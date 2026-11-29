@@ -18,6 +18,9 @@ const { amountCorrectionPreview } = require("tsx/cjs/api").require(
   "../lib/threadflo/sales-finance.ts",
   __filename,
 );
+const { goodsAdjustmentDocument } = require("tsx/cjs/api").require(
+  "../lib/threadflo/goods-adjustment-document.ts", __filename,
+);
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
   out = process.env.SALES_CORRECTION_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/amount-corrections";
 const expect = pwExpect.configure({ timeout: 30000 });
@@ -328,6 +331,12 @@ function makeRecord(wholesale = false) {
             });
           }
           const visit = url.searchParams.get("visit");
+          const document = url.searchParams.get("document");
+          if (document) {
+            const entry = finances.get(visit)?.adjustments.find(row => row.id === document);
+            const paper = goodsAdjustmentDocument(records.get(visit).document.document, entry);
+            return route.fulfill(paper ? { json: paper } : { status: 404, json: {error: "Missing original"} });
+          }
           return route.fulfill({
             json: {
               record: records.get(visit),
@@ -585,12 +594,12 @@ function makeRecord(wholesale = false) {
         .click();
     };
     await page.goto(base + "/sales?visit=" + retail.id + "&context=correction");
-    await expect(
-      page.getByRole("heading", { name: "Invoice", exact: true }),
-    ).toBeVisible();
-    await expect(page.locator(".tf-amount-source-entry")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Invoice record", exact: true })).toBeVisible();
+    const correct = page.getByRole("link", { name: /Correct amount/ });
+    await expect(correct).toContainText("no stock movement");
+    await expect(page.getByRole("button", { name: "Done", exact: true })).toBeInViewport();
     await shot("A01");
-    await page.locator(".tf-amount-source-entry").click();
+    await correct.click();
     await expect(
       page.getByLabel("Corrected unit price", { exact: true }),
     ).toHaveValue("1,050");
@@ -760,13 +769,15 @@ function makeRecord(wholesale = false) {
       await expect(
         page.getByRole("heading", { name: "Amount adjustment", exact: true }),
       ).toBeVisible();
-      await expect(page.locator(".tf-amount-record-card")).toContainText(
-        "₹2,000",
-      );
-      if (method)
-        await expect(
-          page.locator(".tf-amount-record-settlement"),
-        ).toContainText(method);
+      if (method) {
+        await expect(page.locator(".tf-amount-record-card")).toContainText("₹2,000");
+        await expect(page.locator(".tf-amount-record-settlement")).toContainText(method);
+      } else {
+        const paper = page.locator(".invoice-receipt-body article");
+        await expect(paper).toContainText("₹2,000");
+        await expect(paper).toContainText(settlement === "Store credit" ? "Store credit issued" : "Refund due");
+        await expect(page.getByRole("button", { name: "Share adjustment", exact: true })).toBeEnabled();
+      }
       await shot(detailCode);
       assert.equal(
         JSON.stringify(retail.document.document),
@@ -774,7 +785,7 @@ function makeRecord(wholesale = false) {
         "Viewing adjustment does not rewrite SI",
       );
       await page
-        .getByRole("button", { name: "View original invoice", exact: true })
+        .getByRole("button", { name: method ? "View original invoice" : "Done", exact: true })
         .click();
       await expect(page.locator(".tf-amount-source-card")).toBeVisible();
     }
@@ -824,9 +835,8 @@ function makeRecord(wholesale = false) {
     await expect(
       page.getByRole("heading", { name: "Amount adjustment", exact: true }),
     ).toBeVisible();
-    await expect(page.locator(".tf-amount-record-settlement")).toContainText(
-      "Outstanding reduced to ₹19,900",
-    );
+    const outstanding = page.locator(".invoice-receipt-body article dl > div").filter({has:page.getByText("Outstanding", {exact:true})});
+    await expect(outstanding).toHaveText("Outstanding₹19,900");
     await shot("A26");
     retail = seed(false);
     canCorrect = false;

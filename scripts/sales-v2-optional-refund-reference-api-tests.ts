@@ -42,7 +42,7 @@ async function main() {
         [id(7), id(3)],
       )
     ).rows[0].profile;
-    async function issue(quantity = 2) {
+    async function issue(quantity = 2, paid = 1050 * quantity) {
       const stock = randomUUID(),
         visit = randomUUID(),
         line = randomUUID(),
@@ -95,8 +95,8 @@ async function main() {
           { id: visit, revision: 0, status: "active", document },
           {
             requestHash: event,
-            payments: [{ id: event, mode: "UPI", amount: 1050 * quantity }],
-            allowCredit: false,
+            payments: paid ? [{ id: event, mode: "UPI", amount: paid }] : [],
+            allowCredit: paid < 1050 * quantity,
           },
           {
             ...totals,
@@ -116,6 +116,42 @@ async function main() {
           [visit],
         )
       ).rows[0];
+    if (process.argv.includes("--adjustment-documents")) {
+      for (const variant of ["Refund later", "Store credit", "Balance adjustment"]) {
+        const source = await issue(2, variant === "Balance adjustment" ? 0 : 2100);
+        const invoice = await http("/api/sales/visits?id=" + source.visit);
+        assert.equal(invoice.status, 200);
+        const operation = randomUUID();
+        const saved = await http("/api/sales/amount-corrections", {
+          visit: source.visit, action: "commit", operation, request: {
+            revision: invoice.body.revision, date: accountingToday(), reason: "Review original adjustment",
+            settlement: variant === "Store credit" ? variant : "Refund later",
+            method: "Cash", paymentReference: "", paymentSent: false,
+            lines: [{lineId: source.line, unitPrice: 1000}],
+            legalReview: {annualReturnNotFiled:true, taxEligibilityReviewed:true, recipientTaxReviewed:true},
+          },
+        });
+        assert.equal(saved.status, 200, JSON.stringify(saved.body));
+        const before = await counters(source.visit);
+        const endpoint = "/api/sales/amount-corrections?" + new URLSearchParams({visit:source.visit, document:operation});
+        const paper = await http(endpoint);
+        assert.equal(paper.status, 200, JSON.stringify(paper.body));
+        assert.equal(paper.body.reference, saved.body.reference);
+        const rows = Object.fromEntries(paper.body.rows);
+        assert.equal(rows["Original line amount"], "₹2,100");
+        assert.equal(rows["Corrected amount"], "₹2,000");
+        assert.equal(rows[variant === "Balance adjustment" ? "Outstanding" :
+          variant === "Store credit" ? "Store credit issued" : "Refund due"], variant === "Balance adjustment" ? "₹2,000" : "₹100");
+        const pdf = await fetch(base + endpoint + "&format=pdf", {headers});
+        assert.equal(pdf.status, 200);
+        assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString(), "%PDF-");
+        const missing = await http(endpoint.replace(operation, randomUUID()));
+        assert.equal(missing.status, 404);
+        assert.deepEqual(await counters(source.visit), before);
+      }
+      console.log("PASS original refund-due, store-credit and outstanding adjustment papers, scoped PDFs, absent document and zero business writes on read.");
+      return;
+    }
     for (const kind of ["correction", "return"]) {
       for (const method of oldSchema
         ? ["Cash"]

@@ -40,6 +40,7 @@ import {
 } from "@/lib/threadflo/sales-correction-recovery";
 import { FullScreenTask } from "../FullScreenTask";
 import { salesAccountReturn } from "@/lib/threadflo/sales-account-navigation";
+import { goodsAdjustmentDocument } from "@/lib/threadflo/goods-adjustment-document";
 import { serviceCreditAdjustment } from "@/lib/threadflo/sales-service-correction";
 import { SalesReturnDocumentView } from "./SalesReturnDocumentView";
 import { SalesPermissionRequired } from "./SalesPermissionRequired";
@@ -743,6 +744,17 @@ function SalesAmountCorrectionWorkspace() {
         adjustment
       />
     );
+  if (ready && record && readOnly && !pending && !recoveryIssue &&
+      goodsAdjustmentDocument(record.document.document, readOnly)) {
+    return <SalesReturnDocumentView visit={visit} event={readOnly.id} adjustment
+      goodsDetails={<details className="tf-adjustment-history">
+        <summary>Adjustment details and payment history</summary>
+        <RecordedCorrection record={record} entry={readOnly} refunds={refundState} />
+        {refundIssue && <p role="status">{refundIssue}</p>}
+        {refundState?.next != null && <Button variant="navigation"
+          onClick={() => setRefundOffset(refundState.next!)}>Load older refund events</Button>}
+      </details>} />;
+  }
   const originalTax = record?.document.document.taxSnapshot?.lines.find(
     (row) => row.id === lineId,
   );

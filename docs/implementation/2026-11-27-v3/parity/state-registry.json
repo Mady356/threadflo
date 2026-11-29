@@ -7,8 +7,7 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 152,
-      "PARTIAL": 4
+      "PASS": 156
     },
     "More": {
       "PASS": 196,
@@ -12733,11 +12732,25 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32667",
       "state": "05.31 · Amount adjustment document",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32667.png",
       "referenceSha256": "48caa45825459eb6ac1a05add0441fe4f8adb5fcacba34fc7609fca1562b393f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32667",
       "actual": [
+        {
+          "file": "actual/2959-32667-goods-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Original goods adjustment papers and retail correction entry",
+          "route": "/sales/corrections?visit=75000000-0000-4000-8000-000000014300&adjustment=cad7da53-2cf4-4d69-a0c9-bd732e0d1f0b",
+          "observation": "The issued refund-due paper shows the original and revised line values, reduction and obligation. Done returns to its invoice. Current payments and original quantities remain accessible in the disclosure.",
+          "sha256": "068231adbc17fb87c59f9ce12274514f0faf04a1dbf9321cca7518cad6ab2fee"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The issued refund-due paper shows the original and revised line values, reduction and obligation. Done returns to its invoice. Current payments and original quantities remain accessible in the disclosure.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32667-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12746,21 +12759,33 @@
           "sha256": "bf24a5f5ea11d48d2e319b90df4e4142dc7926fa91808bff93ac69dbfd5fd710"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The issued refund-due paper shows the original and revised line values, reduction and obligation. Done returns to its invoice. Current payments and original quantities remain accessible in the disclosure.",
+      "test": "Original goods adjustment papers and retail correction entry"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32718",
       "state": "05.32 · Amount adjustment · unpaid",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32718.png",
       "referenceSha256": "e690b44caba7154216b374a9ddc8d066953a752e877c630335a501ea431959b9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32718",
       "actual": [
+        {
+          "file": "actual/2959-32718-goods-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Original goods adjustment papers and retail correction entry",
+          "route": "/sales/corrections?visit=75000000-0000-4000-8000-000000014400&adjustment=b3f39e28-7c1e-45d6-850f-9641ac7b0cc3",
+          "observation": "The issued outstanding adjustment uses the balance saved with this adjustment and its verified original line amounts. The original document and PDF returned the recorded balance, even without an immediate refund.",
+          "sha256": "d72b4d47eb77e42e86cfade95c34f6875ddb87cc2997adfef22139b767d21129"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The issued outstanding adjustment uses the balance saved with this adjustment and its verified original line amounts. The original document and PDF returned the recorded balance, even without an immediate refund.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32718-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12769,10 +12794,8 @@
           "sha256": "6f2b0373e0e6b8b6326505a2bc13691a0dda92e68bb6a1a6219569fc37ea78d3"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The issued outstanding adjustment uses the balance saved with this adjustment and its verified original line amounts. The original document and PDF returned the recorded balance, even without an immediate refund.",
+      "test": "Original goods adjustment papers and retail correction entry"
     },
     {
       "module": "Sales",
@@ -12809,11 +12832,25 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2960:33174",
       "state": "05.34 · Paid invoice · amount correction entry",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-33174.png",
       "referenceSha256": "483bc3b1cf87e3b951857edbecbc57d0ceea0f87c01dcb269b6de03f83d1aea9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33174",
       "actual": [
+        {
+          "file": "actual/2960-33174-goods-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Original goods adjustment papers and retail correction entry",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000014300&context=correction",
+          "observation": "The paid retail record shows invoice and customer identity, payment status, variant, quantity, unit price, invoice total, correction action and Done. The total also opens invoice details.",
+          "sha256": "9dd13473292f91a7f927387b61da80c32d56b76694e94611baa0fa5600279f92"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The paid retail record shows invoice and customer identity, payment status, variant, quantity, unit price, invoice total, correction action and Done. The total also opens invoice details.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-33174-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12822,10 +12859,8 @@
           "sha256": "5b53cacbc4666d202e3e047af9fa75367fe2e12612325a8b9cf5cb9aba23b271"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The paid retail record shows invoice and customer identity, payment status, variant, quantity, unit price, invoice total, correction action and Done. The total also opens invoice details.",
+      "test": "Original goods adjustment papers and retail correction entry"
     },
     {
       "module": "Sales",
@@ -12867,11 +12902,25 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2960:33262",
       "state": "05.36 · Amount adjustment · store credit",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-33262.png",
       "referenceSha256": "7e95c7d4fa72bd6d2237334dc93c4490f1b4208fe4d92290a9977be22a017ce8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33262",
       "actual": [
+        {
+          "file": "actual/2960-33262-goods-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Original goods adjustment papers and retail correction entry",
+          "route": "/sales/corrections?visit=75000000-0000-4000-8000-000000014300&adjustment=b117871d-1e13-4316-9637-77c75feb6a23",
+          "observation": "The store-credit paper distinguishes the linked credit grant from cash or stock movement. The scoped local API supplied the original reference, ₹100 credit and a readable PDF.",
+          "sha256": "032c245b9b2d2ae5e48e913575acf3e0195889881eb596bbbbd81a5e27c1dcd3"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The store-credit paper distinguishes the linked credit grant from cash or stock movement. The scoped local API supplied the original reference, ₹100 credit and a readable PDF.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-33262-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12880,10 +12929,8 @@
           "sha256": "e92e187ac1a51c97d2a87cdf35d612555054bebb56c040f91c233c48f80d44e0"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The store-credit paper distinguishes the linked credit grant from cash or stock movement. The scoped local API supplied the original reference, ₹100 credit and a readable PDF.",
+      "test": "Original goods adjustment papers and retail correction entry"
     },
     {
       "module": "Sales",

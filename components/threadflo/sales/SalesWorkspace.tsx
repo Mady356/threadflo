@@ -797,6 +797,15 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       onPreview={() => setInvoicePanel({id:visit.id,view:"preview"})}
       onBack={() => router.push(recordReturn || "/sales/history")} />;
   }
+  if (issued && record && params.get("context") === "correction" && !accountReturn &&
+      !params.get("view") && !sheet && !invoiceHistory && !invoiceDetails && !invoicePreview &&
+      !state.error && !state.uncertain && !stockRecoveryDisplay && !issuedOrderId(record) &&
+      !record.amountCorrections?.length && visit.document.h.sale_type === "Retail" &&
+      recordedDue === 0 && isStandardIssuedInvoice(record)) {
+    return <InvoiceRegisterRecord record={record} correctionEntry
+      onBack={() => router.push(recordReturn || "/sales/history")} onCollect={showPayment}
+      onReceipt={setReceiptId} onInvoice={() => setInvoicePanel({id:visit.id,view:"details"})}/>;
+  }
   const mixedAccountRecord = accountReturn && issued && record && isMixedPieceInvoice(record) &&
     !params.get("context") && !params.get("view") && !params.get("receipt") && !sheet && !invoiceDetails && !invoiceHistory &&
     !state.uncertain && !state.error;

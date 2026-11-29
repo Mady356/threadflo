@@ -2251,5 +2251,12 @@
     "scope": "Fixture browser and local PostgreSQL API/browser",
     "detail": "45 fixture captures. The live test recovered the lost acknowledgement for a ₹50 refund, paid ₹50 cash, downloaded its 291323-byte PDF and transferred the remaining ₹50. No additional invoice, stock movement or duplicate command.",
     "latestVerification": "scripts/sales-v2-advance-management-live-browser-tests.cjs"
+  },
+  {
+    "suite": "Original goods adjustment papers and retail correction entry",
+    "result": "PASS",
+    "scope": "Full browser fixture suite and separate isolated native PostgreSQL API/browser suites",
+    "detail": "All 34 correction scenarios plus editor recovery, permissions, malformed source and narrow layouts passed. The three native adjustment variants produced valid scoped PDFs. Confirmed the source hash and business counters were unchanged after reads. Retained-unit correction and zero-value return passed independently.",
+    "latestVerification": "scripts/sales-v2-optional-refund-reference-api-tests.ts --adjustment-documents"
   }
 ]

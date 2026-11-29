@@ -2,16 +2,17 @@
 
 ## Family acceptance checkpoint
 
-27 of 34 screen families pass visual review across all their approved variants. The other 7 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
+28 of 34 screen families pass visual review across all their approved variants. The other 6 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 566 PASS, 25 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 432 VERIFIED, 159 PARTIAL, 4 BLOCKED |
+| Visual parity | 570 PASS, 21 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 435 VERIFIED, 156 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
 Of 595 states, 591 have rendered evidence. 423 have a current authenticated capture. Including preserved earlier screenshots, 434 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- The Sales records, payments, advances and corrections family now passes visual review across every approved variant. The original paid, outstanding and store-credit adjustments exported successfully from the isolated database. [Paid invoice](actual/2960-33174-goods-reviewed.png) · [Store-credit adjustment](actual/2960-33262-goods-reviewed.png)
 - Ten advance states passed visual review. A separate browser test against local PostgreSQL recovered a lost acknowledgement, downloaded the saved payout PDF and transferred the remaining advance. The UPI payout variants and stale-balance screen use fixture evidence. [Payout receipt](actual/2959-32202-advance-reviewed.png) · [Transfer review](actual/2959-32287-advance-reviewed.png)
 - Three Production records tabs passed with authenticated original records. The signed-in worker history test also passed source navigation and quantity checks, with a remaining row-spacing difference. [Orders](actual/2965-33537-originals-auth.png) · [Transfers](actual/2965-33664-originals-auth.png)
 - The Employee Master family now covers both compact work profiles as well as management views. The signed-in owner returned to the same employee to edit or view work history.

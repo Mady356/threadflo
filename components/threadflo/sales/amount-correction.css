@@ -599,3 +599,6 @@
 .tf-app .tf-amount-fields > button.tf-directory-row { display: flex; width: 100%; align-items: center; gap: 12px; padding: 8px 0; min-height: 61px; border: 0; border-bottom: 1px solid var(--tf-border); background: var(--tf-card); text-align: left; }
 .tf-amount-fields > button.tf-directory-row .tf-directory-identity { flex: 1; }
 .tf-app .tf-amount-fields :is(.tf-amount-delta,.tf-amount-settlement) strong { font: var(--tf-type-action); }
+
+.tf-adjustment-history { margin-top: 12px; color: var(--tf-muted); font: var(--tf-type-support); }
+.tf-adjustment-history > summary { padding-block: 12px; cursor: pointer; }

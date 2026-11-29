@@ -34,8 +34,10 @@ export function InvoiceRegisterRecord({
   accountReturn,
   onActions,
   originalDocument = false,
+  correctionEntry = false,
 }: {
   originalDocument?: boolean;
+  correctionEntry?: boolean;
   accountReturn?: string;
   onActions?: () => void;
   record: VisitRecord;
@@ -201,7 +203,7 @@ export function InvoiceRegisterRecord({
               ? ""
               : [line.pieceColour, line.pieceSize || line.size]
                   .filter(Boolean)
-                  .join(" / "),
+                  .join(" / ") || String(line.variant || ""),
             line.serviceOnly && accountReturn
               ? quantity + (quantity === 1 ? " service" : " services")
               : retailPaid || accountReturn
@@ -215,6 +217,23 @@ export function InvoiceRegisterRecord({
       </div>
     );
   });
+  if (correctionEntry) {
+    return <FullScreenTask title="Invoice record"
+      context={reference + " · " + (h.customer_name || "Walk-in")}
+      className="checkout-native-task retail-invoice-record" node="2960:33174" onBack={onBack}
+      footer={<Button variant="primary" onClick={onBack}>Done</Button>}>
+      <small className="invoice-register-status">{status}</small>
+      {items}
+      <button type="button" className="tf-review-value" onClick={onInvoice}
+        aria-label={"Open original invoice, total " + money(record.total)}>
+        <span>Invoice total</span><span>{money(record.total)}</span>
+      </button>
+      <Link className="tf-directory-row" href={"/sales/corrections?" + correctionQuery}>
+        <RecordIdentity name="Correct amount" detail="Linked adjustment · no stock movement" />
+        <span aria-hidden="true">›</span>
+      </Link>
+    </FullScreenTask>;
+  }
   if (retailPaid || accountReturn) {
     const returnHref =
       "/sales/sales-returns?" +

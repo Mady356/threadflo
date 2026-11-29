@@ -4,6 +4,7 @@ import { salesActor, requireVisit, UUID } from "@/lib/server/sales-workspace";
 import { salesDatabase } from "@/lib/server/sales-database";
 import { salesFinancialState } from "@/lib/server/sales-finance";
 import { originalSalesRecordResponse } from "@/lib/server/share/original-sales-record";
+import { goodsAdjustmentDocument } from "@/lib/threadflo/goods-adjustment-document";
 import { serviceCreditAdjustment } from "@/lib/threadflo/sales-service-correction";
 import { correctionTaxDocument } from "@/lib/server/sales-tax";
 import { amountCorrectionPreview } from "@/lib/threadflo/sales-finance";
@@ -33,8 +34,13 @@ export async function GET(request: Request) {
       const entry = state?.adjustments.find(row => row.id === documentId);
       const credit = serviceCreditAdjustment(source.document.document.lines, entry);
       const h = source.document.document.h;
-      if (!UUID.test(documentId) || !credit || !source.sale_id || source.status !== "confirmed" || !h.issued_invoice_number)
-        throw new AuthError("Original credit adjustment not found on this invoice.", 404);
+      if (!UUID.test(documentId) || !source.sale_id || source.status !== "confirmed" || !h.issued_invoice_number)
+        throw new AuthError("Original adjustment not found on this invoice.", 404);
+      if (!credit) {
+        const paper = goodsAdjustmentDocument(source.document.document, entry);
+        if (!paper) throw new AuthError("Original adjustment document unavailable.", 404);
+        return await originalSalesRecordResponse(actor, source.sale_id, paper, "Amount adjustment", url);
+      }
       const money = (amount: number) => "₹" + amount.toLocaleString("en-IN", { maximumFractionDigits: 2 });
       return await originalSalesRecordResponse(actor, source.sale_id, {
         context: credit.entry.reference + " · " + h.issued_invoice_number,

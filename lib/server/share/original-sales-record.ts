@@ -9,6 +9,7 @@ const formats = {
   "Advance refund receipt": { prefix: "Advance-refund-", audit: "sales_order_refund_pdf" },
   "Refund receipt": { prefix: "Refund-", audit: "sales_refund_pdf" },
   "Sales return": { prefix: "Return-", audit: "sales_return_pdf" },
+  "Amount adjustment": { prefix: "Adjustment-", audit: "sales_adjustment_pdf" },
   "Credit adjustment": { prefix: "Adjustment-", audit: "sales_adjustment_pdf" },
 };
 export async function originalSalesRecordResponse(

@@ -14,8 +14,10 @@ export function SalesReturnDocumentView({
   event,
   adjustment = false,
   advance,
+  goodsDetails,
 }: {
   adjustment?: boolean;
+  goodsDetails?: React.ReactNode;
   advance?: {endpoint:string;onBack:()=>void};
   visit: string;
   event: string;
@@ -43,7 +45,7 @@ export function SalesReturnDocumentView({
           visit,
           ...(requestedAccount
             ? { accountReturn: requestedAccount }
-            : { context: "return" }),
+            : { context: adjustment ? "correction" : "return" }),
         }),
     ));
   useEffect(() => {
@@ -123,7 +125,7 @@ export function SalesReturnDocumentView({
         {record ? (
           <article>
             <p>{record.issuer}</p>
-            <h2>{advance ? "Advance refund receipt" : adjustment ? "Credit adjustment · " + record.reference : refund ? kind : kind + " · " + record.reference}</h2>
+            <h2>{advance ? "Advance refund receipt" : adjustment ? (goodsDetails ? "Amount adjustment · " : "Credit adjustment · ") + record.reference : refund ? kind : kind + " · " + record.reference}</h2>
             <dl>
               {record.rows.map(([label, value], i) => (
                 <div key={i}>
@@ -144,6 +146,7 @@ export function SalesReturnDocumentView({
         ) : (
           <p role="status">Opening original document…</p>
         )}
+        {record && goodsDetails}
       </div>
       <PrimaryActionBar flow>
         <Button
