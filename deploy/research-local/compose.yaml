@@ -21,7 +21,7 @@ services:
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
     volumes: [research-db:/var/lib/postgresql/data]
     networks: [collector-internal, db-host]
-    ports: ["127.0.0.1:${RESEARCH_LOCAL_DB_PORT:-55432}:5432"]
+    ports: ["127.0.0.1:${RESEARCH_LOCAL_DB_PORT:-56432}:5432"]
     restart: "no"
   egress-proxy:
     image: ${RESEARCH_LOCAL_IMAGE:?release image}

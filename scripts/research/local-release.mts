@@ -18,11 +18,20 @@ import { join, resolve } from "node:path";
 import { egressAllowlist } from "../../lib/research/egress-proxy";
 
 const ROOT = resolve(".");
+/** System binaries only: `npm run` prepends every ancestor node_modules/.bin, and an unrelated npm package named `docker` exists there. */
+export function systemBin(name: string) {
+  for (const dir of (process.env.PATH ?? "").split(":")) {
+    if (!dir || dir.includes("node_modules")) continue;
+    const candidate = join(dir, name);
+    if (existsSync(candidate)) return candidate;
+  }
+  throw new Error(`${name} is not installed`);
+}
 const PROJECT = process.env.RESEARCH_LOCAL_PROJECT ?? "threadflo-research-local";
 export const BASE_IMAGE = "node@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94";
 const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
 const run = (cmd: string, args: string[], opts: { cwd?: string; input?: string } = {}) =>
-  execFileSync(cmd, args, { cwd: opts.cwd ?? ROOT, input: opts.input, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 }).trim();
+  execFileSync(cmd.includes("/") ? cmd : systemBin(cmd), args, { cwd: opts.cwd ?? ROOT, input: opts.input, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 }).trim();
 
 /** Exact environment names each container may carry. Anything else (simulators, fixtures, dev identity, extra secrets) fails. */
 export const COLLECTOR_ENV = new Set(["NODE_ENV", "RESEARCH_EGRESS_PROXY", "RESEARCH_EGRESS_PROXY_REQUIRED", "RESEARCH_LIVE_MODE", "RESEARCH_LIVE_AUTHORIZATION_REF",
@@ -36,7 +45,7 @@ export function buildBundles(commit: string, out: string) {
   const full = run("git", ["rev-parse", "--verify", `${commit}^{commit}`]);
   const src = mkdtempSync(join(tmpdir(), "ttt-release-src-"));
   try {
-    execFileSync("sh", ["-c", `git archive ${full} | tar -x -C "${src}"`], { cwd: ROOT });
+    execFileSync(systemBin("sh"), ["-c", `"${systemBin("git")}" archive ${full} | "${systemBin("tar")}" -x -C "${src}"`], { cwd: ROOT });
     const lock = readFileSync(join(src, "package-lock.json"));
     const installed = join(ROOT, "node_modules", ".package-lock.json");
     // The local dependency tree must be the one the commit locks; otherwise the bundle is not the reviewed code.

@@ -28,6 +28,7 @@ const suites = [
   ['first-trial-authority', ...node('scripts/research/first-trial-authority-tests.mts')],
   ['provider-trial-authority', ...node('scripts/research/provider-trial-authority-tests.mts')],
   ['provider-test-data', ...node('scripts/research/provider-test-data/seed-tests.mts')],
+  ['egress-isolation', ...node('scripts/research/egress-isolation-tests.mts')],
   ['tally-bridge-transport', ...node('scripts/research/tally-bridge-transport-tests.mts')],
   ['foundation-security', ...node('scripts/research/research-tests.mts')],
   ['connector-registration', ...node('scripts/research/connector-registration-tests.mts')],

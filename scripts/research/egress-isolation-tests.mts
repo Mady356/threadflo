@@ -1,7 +1,7 @@
 // Collector network isolation and local release verification. No provider is contacted:
 // refusals are checked against real names, and the allowed path tunnels only to local test servers.
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer as createTcpServer, connect, type AddressInfo, type Server as TcpServer } from "node:net";
 import { createServer as createTlsServer } from "node:https";
@@ -11,7 +11,7 @@ import { createEgressProxy, egressAllowlist, type EgressDecision } from "../../l
 import { ZOHO_DATA_CENTRES } from "../../lib/research/adapters/zoho";
 import { TRIAL_CONSTANTS as C } from "../../lib/research/trial-rules";
 import { pinnedHttpsTransport } from "../../lib/research/http";
-import { buildBundles, checkContainer } from "./local-release.mts";
+import { buildBundles, checkContainer, systemBin } from "./local-release.mts";
 
 const mode = process.argv[2];
 const listen = (s: TcpServer | ReturnType<typeof createTlsServer>) => new Promise<number>((r) => s.listen(0, "127.0.0.1", () => r((s.address() as AddressInfo).port)));
@@ -75,9 +75,9 @@ try {
   pass("E02 operational, internal, metadata, IP-literal, wrong-port, other-provider and rebinding destinations are refused");
 
   // E03 TLS through the tunnel: certificate and hostname are verified; trusted CA succeeds
-  execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=www.zohoapis.in",
+  execFileSync(systemBin("openssl"), ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=www.zohoapis.in",
     "-addext", "subjectAltName=DNS:www.zohoapis.in", "-keyout", join(work, "key.pem"), "-out", join(work, "cert.pem")], { stdio: "ignore" });
-  execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=wrong.example",
+  execFileSync(systemBin("openssl"), ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=wrong.example",
     "-addext", "subjectAltName=DNS:wrong.example", "-keyout", join(work, "wkey.pem"), "-out", join(work, "wcert.pem")], { stdio: "ignore" });
   const tls = createTlsServer({ key: readFileSync(join(work, "key.pem")), cert: readFileSync(join(work, "cert.pem")) }, (req, res) => res.end(`ok ${req.url}`));
   const tlsPort = await listen(tls);
@@ -86,14 +86,17 @@ try {
   const d3: EgressDecision[] = [];
   const good = await fakeTunnel(["www.zohoapis.in"], tlsPort, d3);
   const bad = await fakeTunnel(["www.zohoapis.in"], wrongPort, d3);
-  const child = (proxyPort: number, ca: string) => spawnSync(process.execPath, ["--import", "tsx", "scripts/research/egress-isolation-tests.mts", "--child-transport", String(proxyPort)],
-    { env: { ...process.env, NODE_EXTRA_CA_CERTS: ca }, encoding: "utf8" });
-  const ok = child(good.port, join(work, "cert.pem"));
+  // Async: the in-process proxy must keep serving while the child runs.
+  const child = (proxyPort: number, ca: string) => new Promise<{ status: number; stdout: string; stderr: string }>((resolve) =>
+    execFile(process.execPath, ["--import", "tsx", "scripts/research/egress-isolation-tests.mts", "--child-transport", String(proxyPort)],
+      { env: { ...process.env, NODE_EXTRA_CA_CERTS: ca }, encoding: "utf8", timeout: 20_000 },
+      (e, stdout, stderr) => resolve({ status: e ? (typeof e.code === "number" ? e.code : 1) : 0, stdout, stderr })));
+  const ok = await child(good.port, join(work, "cert.pem"));
   assert.equal(ok.status, 0, ok.stderr);
   assert.deepEqual(JSON.parse(ok.stdout.trim().split("\n").at(-1)!), { status: 200, body: "ok /books/v3/organizations" });
-  const untrusted = child(good.port, join(work, "wcert.pem"));
+  const untrusted = await child(good.port, join(work, "wcert.pem"));
   assert.notEqual(untrusted.status, 0, "untrusted certificate must fail");
-  const impostor = child(bad.port, join(work, "wcert.pem"));
+  const impostor = await child(bad.port, join(work, "wcert.pem"));
   assert.notEqual(impostor.status, 0, "certificate for another hostname must fail");
   assert.match(impostor.stderr, /altnames|hostname|ERR_TLS_CERT_ALTNAME_INVALID/i);
   good.proxy.close(); bad.proxy.close(); tls.close(); wrong.close();
@@ -146,16 +149,17 @@ try {
   pass("E06 two independent builds of HEAD produce byte-identical collector and proxy bundles");
 
   // E07 real Docker networks: the collector network has no route out except the proxy
-  if (spawnSync("docker", ["info"], { stdio: "ignore" }).status !== 0) { console.log("SKIP E07 docker unavailable"); }
+  if (spawnSync(systemBin("docker"), ["info"], { stdio: "ignore" }).status !== 0) { console.log("SKIP E07 docker unavailable"); }
   else {
     const testProject = `ttt-isolation-${process.pid}`;
     const ctx = join(work, "a");
     writeFileSync(join(ctx, "release.json"), "{}\n");
-    execFileSync("cp", ["deploy/research-local/Dockerfile", join(ctx, "Dockerfile")]);
+    execFileSync(systemBin("cp"), ["deploy/research-local/Dockerfile", join(ctx, "Dockerfile")]);
     const image = `ttt-isolation-test:${process.pid}`;
-    execFileSync("docker", ["build", "-q", "--pull=false", "--network=none", "-t", image, ctx], { stdio: "ignore" });
-    const env = { ...process.env, RESEARCH_LOCAL_IMAGE: image, RESEARCH_LOCAL_OWNER_PASSWORD: "synthetic-test-only", RESEARCH_EGRESS_PROVIDER: "zoho.books.in", RESEARCH_LOCAL_DB_PORT: "0" };
-    const compose = (...args: string[]) => execFileSync("docker", ["compose", "-p", testProject, "-f", "deploy/research-local/compose.yaml", ...args], { env, stdio: "pipe" });
+    execFileSync(systemBin("docker"), ["build", "-q", "--pull=false", "--network=none", "-t", image, ctx], { stdio: "ignore" });
+    const env = { ...process.env, RESEARCH_LOCAL_IMAGE: image, RESEARCH_LOCAL_OWNER_PASSWORD: "synthetic-test-only", RESEARCH_EGRESS_PROVIDER: "zoho.books.in", RESEARCH_LOCAL_DB_PORT: "0",
+      RESEARCH_WORKER_DATABASE_URL: "postgresql://unused@db/research", RESEARCH_CREDENTIAL_PRIVATE_KEYS: "unused", RESEARCH_CREDENTIAL_PUBLIC_KEY: "unused" };
+    const compose = (...args: string[]) => execFileSync(systemBin("docker"), ["compose", "-p", testProject, "-f", "deploy/research-local/compose.yaml", ...args], { env, stdio: "pipe" });
     try {
       compose("up", "-d", "db");
       compose("--profile", "session", "up", "-d", "--no-deps", "egress-proxy");
@@ -170,14 +174,14 @@ try {
           out.supabase=await via("api.supabase.com:443"); out.vercel=await via("app.threadflo.in:443"); out.otherProvider=await via("graph.facebook.com:443");
           out.ipLiteral=await via("1.1.1.1:443"); out.plainPort=await via("www.zohoapis.in:80");
           console.log(JSON.stringify(out));})()`;
-      const out = JSON.parse(execFileSync("docker", ["run", "--rm", "--network", `${testProject}_collector-internal`, "--read-only", "--cap-drop", "ALL", image, "node", "-e", probe], { encoding: "utf8" }).trim());
+      const out = JSON.parse(execFileSync(systemBin("docker"), ["run", "--rm", "--network", `${testProject}_collector-internal`, "--read-only", "--cap-drop", "ALL", image, "node", "-e", probe], { encoding: "utf8" }).trim());
       assert.equal(out.db, "open", "collector reaches the research DB");
       for (const k of ["internet", "dns", "host", "gateway", "metadata"]) assert.notEqual(out[k], "open", `${k} must be unreachable`);
       for (const k of ["supabase", "vercel", "otherProvider", "ipLiteral", "plainPort"]) assert.match(out[k], /403/, k);
       pass(`E07 Docker isolation: DB reachable; internet, DNS, host, gateway and metadata unreachable; proxy refuses operational and other destinations (${JSON.stringify(out)})`);
     } finally {
-      spawnSync("docker", ["compose", "-p", testProject, "-f", "deploy/research-local/compose.yaml", "--profile", "session", "down", "-v", "--remove-orphans"], { env, stdio: "ignore" });
-      spawnSync("docker", ["image", "rm", "-f", image], { stdio: "ignore" });
+      spawnSync(systemBin("docker"), ["compose", "-p", testProject, "-f", "deploy/research-local/compose.yaml", "--profile", "session", "down", "-v", "--remove-orphans"], { env, stdio: "ignore" });
+      spawnSync(systemBin("docker"), ["image", "rm", "-f", image], { stdio: "ignore" });
     }
   }
 } finally {
