@@ -1,8 +1,8 @@
 {
   "summary": {
     "Purchase": {
-      "PARTIAL": 104,
-      "PASS": 3,
+      "PARTIAL": 103,
+      "PASS": 4,
       "BLOCKED": 6
     },
     "Production": {
@@ -10,11 +10,12 @@
       "PASS": 1
     },
     "Sales": {
-      "PARTIAL": 156
+      "PARTIAL": 154,
+      "PASS": 2
     },
     "More": {
-      "PARTIAL": 191,
-      "PASS": 6,
+      "PARTIAL": 184,
+      "PASS": 13,
       "BLOCKED": 6
     },
     "Bridge": {
@@ -351,7 +352,7 @@
       "family": "Invoice capture, upload and recovery",
       "node": "2873:90579",
       "state": "APPROVED · P05 · Upload invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-90579.png",
       "referenceSha256": "3d051fd5e503c48a711a4926a954d9d2f93750a117192bc170d055e9f9214b27",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90579",
@@ -359,13 +360,21 @@
         {
           "file": "actual/2873-90579-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-camera-recovery",
-          "route": "/purchase/purchase-entry",
-          "observation": "The 390 × 300 upload sheet opened over the authenticated scanner. Photo library accepted multiple images, Browse files accepted a single PDF and Cancel returned without a captured page. Text rasterization and the sheet perimeter differ slightly from the reference.",
-          "sha256": "b8b0f3fb9e867205fef4f350fa42aa47c186266cf7b4c3cc87fb0406b2984f95"
+          "suite": "purchase-capture-recovery-e2e.ts",
+          "route": "/purchase/purchase-entry?draft=4079edad-5b0a-4da4-8ab2-7b2bcf7d4534&source=photo",
+          "observation": "Opened Choose invoice file from the authenticated camera flow. Both buttons reached Chromium’s file chooser with the approved image/PDF types and multiplicity. Cancel returned to the original scanner.",
+          "sha256": "90dbac7559e27abe24f7e26d219cc5568fa3d6a27ccdda4cd5017780766940c6"
+        },
+        {
+          "file": "actual/2873-90579-viewport-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-capture-recovery-e2e.ts",
+          "route": "/purchase/purchase-entry?draft=4079edad-5b0a-4da4-8ab2-7b2bcf7d4534&source=photo",
+          "observation": "Full viewport with the real upload dialog open over the virtual camera.",
+          "sha256": "96ead453985fef7abb482acc392dfc298eb85e758f53f49944410b9716c96fa5"
         }
       ],
-      "discrepancy": "The 390 × 300 upload sheet opened over the authenticated scanner. Photo library accepted multiple images, Browse files accepted a single PDF and Cancel returned without a captured page. Text rasterization and the sheet perimeter differ slightly from the reference."
+      "discrepancy": "Compared the 390 × 300 application dialog with the native component, including its outlined frame, rounded surfaces, heading and three actions."
     },
     {
       "module": "Purchase",
@@ -5123,19 +5132,11 @@
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27323",
       "state": "01.11 · Draft Sales · saved list",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-27323.png",
       "referenceSha256": "341790288c79774333726c84209b75f4ed09851ceff6e6ec375d4fd3334641e7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27323",
       "actual": [
-        {
-          "file": "actual/2956-27323-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-sales-registers",
-          "route": "/sales/drafts",
-          "observation": "The owner saw two real parked visits, with amounts, timestamp, separate Resume and Rename actions and working draft-name scan search. These visits have different amounts and save times from the example.",
-          "sha256": "672b07dd65828e76ffcfae2dbc4936cc494ca74bd0ee530d963c52a04669c3a6"
-        },
         {
           "file": "actual/2956-27323-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -5143,37 +5144,45 @@
           "route": "/sales/drafts",
           "observation": "The list has two flat drafts with a separate Rename action, their quantities and saved amounts. The browser checked resume, rename and recovery. Names, dates and totals differ from the example.",
           "sha256": "f10a61449957d6da3ef71656ac43a719dcba6c33f796bb656ff092fa34e9401d"
+        },
+        {
+          "file": "actual/2956-27323-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-registers.cjs",
+          "route": "/sales/drafts",
+          "observation": "Reopened two saved local sales. Checked Meera Textiles, three pieces, ₹2,730 at 11:15 AM on 20 Nov and the walk-in, two pieces, ₹2,100 at 10:32 AM on 19 Nov, with working resume and rename actions.",
+          "sha256": "74a21a1780c79a09b3a69e638d6912185b13792a67c458a67230073ee0033432"
         }
       ],
-      "discrepancy": "The list has two flat drafts with a separate Rename action, their quantities and saved amounts. The browser checked resume, rename and recovery. Names, dates and totals differ from the example."
+      "discrepancy": "Reviewed both real record rows, order, item counts, amounts, times, disclosure icons and heading."
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27366",
       "state": "01.12 · Draft Sales · empty",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-27366.png",
       "referenceSha256": "ca016645d2984fd60376d4c39fd7aac055b972e53804347bd96cb9af2d4cfe18",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27366",
       "actual": [
-        {
-          "file": "actual/2956-27366-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-sales-registers",
-          "route": "/sales/drafts",
-          "observation": "The new owner had zero parked drafts. The draft search, scan and empty explanation rendered. Its help copy and system status area differ from the board.",
-          "sha256": "b8dff4e236cf12a7ad77d46f53b39ce94b0d8e7fb1e2be9ca5c477e1b6743469"
-        },
         {
           "file": "actual/2956-27366-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales worklist-states",
           "observation": "S16",
           "sha256": "5265358cda5daebc6d7b6bd08859c6840733d10be84a02a4ed254ec799cd8877"
+        },
+        {
+          "file": "actual/2956-27366-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-registers.cjs",
+          "route": "/sales/drafts",
+          "observation": "Opened Draft Sales for an authenticated owner before parking any sales. Verified Saved drafts, the empty-state instruction, and contextual search and scan.",
+          "sha256": "1f5a5c2741bebabf6160760e7943df5330fe7bb5a9fa279f831a64073d366d60"
         }
       ],
-      "discrepancy": "The new owner had zero parked drafts. The draft search, scan and empty explanation rendered. Its help copy and system status area differ from the board."
+      "discrepancy": "Reviewed the application header, search field, scan affordance, section heading and empty copy against the native frame."
     },
     {
       "module": "Sales",
@@ -5186,22 +5195,22 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33367",
       "actual": [
         {
-          "file": "actual/2960-33367-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-sales-registers",
-          "route": "/sales/drafts",
-          "observation": "The owner opened the rename sheet on the same parked visit and entered the new name. The existing label and timestamps are local fixture values.",
-          "sha256": "a257648e8f416b5afbd7a5cd0f39752c0672ab2f0dd6573acd5ad707e5f6638e"
-        },
-        {
           "file": "actual/2960-33367-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales worklist-states",
           "observation": "S14",
           "sha256": "c426813f46bac8f6a1ec29ee0f24eff75850d7912b5ed97e81d671df45edba19"
+        },
+        {
+          "file": "actual/2960-33367-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-registers.cjs",
+          "route": "/sales/drafts",
+          "observation": "Opened the walk-in draft, entered Walk-in · evening pickup, captured the in-place sheet, saved, searched using the scanner manual entry and resumed the same visit.",
+          "sha256": "e0a6d4a6d856b573601f8ec35c0b78db2429db56a25634e65c14fb298b96b81e"
         }
       ],
-      "discrepancy": "The owner opened the rename sheet on the same parked visit and entered the new name. The existing label and timestamps are local fixture values."
+      "discrepancy": "The editable name, background records, copy and actions now match. The browser sheet has square lower corners."
     },
     {
       "module": "Sales",
@@ -5254,22 +5263,22 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33375",
       "actual": [
         {
-          "file": "actual/2960-33375-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-sales-registers",
-          "route": "/sales/drafts",
-          "observation": "Saving the new label kept the visit and customer IDs. Scanning the new label returned one original visit; resuming opened its original ID. The local fixture is named Meera and the board shows another example.",
-          "sha256": "5d74af0fe84609ed6b282590aed9e2d4d27cf741a5ab7115158fcce66c6236e0"
-        },
-        {
           "file": "actual/2960-33375-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "Sales worklist-states",
           "observation": "S22",
           "sha256": "dfbd8515041d461e3e2a00ca0a93ee2a9b8e089304a0189c0e0915c0bf49f6e9"
+        },
+        {
+          "file": "actual/2960-33375-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-sales-registers.cjs",
+          "route": "/sales/drafts",
+          "observation": "Persisted the new walk-in label and reopened the same visit. The customer and totals were preserved.",
+          "sha256": "524c1646c636821fc29d7b37ce016b2c97373a82153a4dea01ec6831fd809cd1"
         }
       ],
-      "discrepancy": "Saving the new label kept the visit and customer IDs. Scanning the new label returned one original visit; resuming opened its original ID. The local fixture is named Meera and the board shows another example."
+      "discrepancy": "A successful edit updates the saved timestamp and brings the edited draft to the top. The board preserves its earlier timestamp and ordering."
     },
     {
       "module": "Sales",
@@ -5545,13 +5554,13 @@
         {
           "file": "actual/2956-28606-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-invoice-payment-reviews",
+          "suite": "v3-invoice-payment-reviews.cjs with V3_ACCOUNTING_REVIEW=1",
           "route": "/sales",
-          "observation": "Entered the design name and masked phone, checked duplicate detection with a matching number and confirmed that cancellation preserved the original selection.",
-          "sha256": "1daeab5dd83c7bd38b0b579000c42c548006528b768683c58fb2998c2c761459"
+          "observation": "Entered Aditi Sharma and a new phone number during retail checkout. Verified masking after blur and an enabled save, then cancelled and retained the original checkout customer.",
+          "sha256": "d0ad4eeb781a0aff9001611d79ebeb0ecf37ccb74f0278fce638f4171364643a"
         }
       ],
-      "discrepancy": "Body and fields visually align beneath the Figma-only device bar. Small header, glyph and fixed-footer rendering differences remain.",
+      "discrepancy": "Reviewed the header, masked fields, walk-in hint and both footer actions. Small text and input inset differences remain.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -10669,7 +10678,7 @@
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35061",
       "state": "03 · S22 · New supplier · base form",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35061.png",
       "referenceSha256": "0770f9c097befeb072d56afd8f59a5ce9558e74a59ec71742ff0ce3f370c09b5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35061",
@@ -10685,20 +10694,20 @@
         {
           "file": "actual/2965-35061-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-supplier-states",
+          "suite": "v3-supplier-states.cjs",
           "route": "/more/suppliers",
-          "observation": "Filled Riya Fabrics, phone and state. The original 44 px clear control and shared header are present.",
-          "sha256": "bb3a37d2e53c1c97ab112af103cf2744d20cc4eed17623ef1a37bdd245241cc1"
+          "observation": "Entered Riya Fabrics, 90000 00498 and Rajasthan on the signed-in New supplier form. Cleared and restored the business name before saving.",
+          "sha256": "3b5206b78eb3342e65224662f49926e6cd811a900c677ab2e581446ddbf6a566"
         }
       ],
-      "discrepancy": "The form fields, footer and label hierarchy align. The title glyphs and field text retain small rendering differences."
+      "discrepancy": "Reviewed the header, clear control, name and contact fields, unset GST disclosure and enabled footer against the native frame."
     },
     {
       "module": "More",
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35073",
       "state": "03 · S22B · Select GST registration · bottom sheet",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35073.png",
       "referenceSha256": "b522456f4bf5ef16daef64bcd9067dc0854bdb762b98789d67f289f44e7a9fbd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35073",
@@ -10714,13 +10723,13 @@
         {
           "file": "actual/2965-35073-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-supplier-states",
+          "suite": "v3-supplier-states.cjs",
           "route": "/more/suppliers",
-          "observation": "Opened GST registration, closed it using Escape and the visible close control, reopened it and selected Registered. Keyboard focus returned to the trigger.",
-          "sha256": "6f59b4836b02f585714a38c581993cb9e7d5c031917dac72974751550a0a5254"
+          "observation": "Opened the GST sheet with Not set selected. Verified Escape and Close return focus to the trigger, then selected each GST state.",
+          "sha256": "f793d0331a27213656fdcbb10cbfdb4caf92b9c2029860030bfecee5fda032d7"
         }
       ],
-      "discrepancy": "The 406 px sheet, selection marker, three labelled options and dividers align. Glyph weight, close icon and small baseline differences remain."
+      "discrepancy": "Reviewed the 406px sheet, title, caption, three choices, exact selection glyph and dimmed supplier form."
     },
     {
       "module": "More",
@@ -10743,13 +10752,13 @@
         {
           "file": "actual/2965-35098-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-supplier-states",
+          "suite": "v3-supplier-states.cjs",
           "route": "/more/suppliers",
-          "observation": "Selected Registered and entered the required GSTIN before saving the supplier.",
-          "sha256": "5132f844af32150eb1f72cac0bf8bc2c5dfa2658ca5bb84e92db16c436d0e6c1"
+          "observation": "Verified the registered supplier requires a GSTIN and entered the canonical Rajasthan number.",
+          "sha256": "e8686845fed2136c39951320ad6b16e6ececb5de5bb83347540b614c69271d0d"
         }
       ],
-      "discrepancy": "The extra GSTIN verification status is visible below the field."
+      "discrepancy": "The form preserves the visible GSTIN verification status beneath the number. The approved frame omits that status."
     },
     {
       "module": "More",
@@ -10872,13 +10881,13 @@
         {
           "file": "actual/2965-35164-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-supplier-states",
+          "suite": "v3-supplier-states.cjs",
           "route": "/more/suppliers",
-          "observation": "Reentered a matching supplier before the duplicate check.",
-          "sha256": "9acb81dd4e49d64471d7a5e8d58eada8f0223e6504961a324a5a9dd97faabb4d"
+          "observation": "Filled the existing Riya supplier’s name, phone, state and unregistered status before submitting the duplicate check.",
+          "sha256": "02617067d39ac56ea3bec7850649c329f474e289d8c881c1df2d3070a45e5775"
         }
       ],
-      "discrepancy": "The native preflight shows the read-only registration summary. The application retains the editable name and tax-status selector at this step."
+      "discrepancy": "The app retains its normal create form until duplicate verification on save. The native frame already uses the alternate name field and horizontal GST row."
     },
     {
       "module": "More",
@@ -10901,32 +10910,24 @@
         {
           "file": "actual/2965-35176-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-supplier-states",
+          "suite": "v3-supplier-states.cjs",
           "route": "/more/suppliers",
-          "observation": "Resolved a matching supplier using Open supplier and verified the saved party identity.",
-          "sha256": "e3f583316920d4bf7b6aa0095ac0fe5bdef00f8cdd29026aeb55997b76161af5"
+          "observation": "Opened the matching existing supplier after server duplicate verification and checked it was the previously saved record.",
+          "sha256": "ce2c5971b008cc24cbff194470c45cd9dbda1356239a972bd1d0ccd8e68ce1b5"
         }
       ],
-      "discrepancy": "The duplicate page uses the stored RF code and retains a disclosure for legitimately distinct contacts. The native example shows a supplier number and different warning text."
+      "discrepancy": "The matching warning copy, generated identity and extra recovery disclosure differ from the native duplicate frame."
     },
     {
       "module": "More",
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35188",
       "state": "03 · S22J · New supplier · required name",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35188.png",
       "referenceSha256": "c26bd37731ec049920fefeaba402220798d814a2a7600a957ffb92f0940b655f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35188",
       "actual": [
-        {
-          "file": "actual/2965-35188-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-suppliers-authenticated",
-          "route": "/more/suppliers",
-          "observation": "An empty, blurred business name shows the inline validation message and disables Save. The other fields keep the phone and Rajasthan. The tax row still wraps differently.",
-          "sha256": "36f923e655f3a39da4dae6cfc2178f3ba94fc7dc571e158638c13aad68008df3"
-        },
         {
           "file": "actual/2965-35188-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -10934,9 +10935,17 @@
           "route": "/more/suppliers",
           "observation": "S22J · New supplier · required name",
           "sha256": "4b652624ef6febfd234cfc5fe5f517d5939568d26048491ca5571517177a1373"
+        },
+        {
+          "file": "actual/2965-35188-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "v3-supplier-states.cjs",
+          "route": "/more/suppliers",
+          "observation": "Blurred an empty required name with the approved phone and state present. The inline warning appeared, Save was disabled and the GST value remained operable.",
+          "sha256": "ba722ff0c5ec702b6d09acb3fbc69c1a34fe6f4100ec7bbf9e9aab879349586b"
         }
       ],
-      "discrepancy": "An empty, blurred business name shows the inline validation message and disables Save. The other fields keep the phone and Rajasthan. The tax row still wraps differently."
+      "discrepancy": "Reviewed the warning, horizontal GST row and disabled action paint against the native missing-name frame."
     },
     {
       "module": "More",
@@ -10972,7 +10981,7 @@
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35213",
       "state": "03 · S22L · Edit supplier · Riya Fabrics",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35213.png",
       "referenceSha256": "8323dba77d936193b10dbea4447c4e2d310e14c5b71946d2618d6ced6061132d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35213",
@@ -10988,20 +10997,20 @@
         {
           "file": "actual/2965-35213-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-supplier-states",
-          "route": "/more/parties/2feefbc7-2e48-4f8b-9d2f-16c5d08d6b55",
-          "observation": "Opened the persisted supplier for editing while GST registration was unset.",
-          "sha256": "4b5369b5e96814d6f4c4d68ec2287e4a560ca823b4371fdfdc137bd2aac68425"
+          "suite": "v3-supplier-states.cjs",
+          "route": "/more/parties/5f6688db-bc1d-4b06-8c79-b0c3a9a67c14",
+          "observation": "Reopened the saved Riya supplier and edited its original record. The contact note placeholder and the unset GST value were visible.",
+          "sha256": "1c022f999f99b6c85119ddc31deed4c3076a931f050bdd937e16efec4b4f097e"
         }
       ],
-      "discrepancy": "The five editable rows and bottom action align. Small title and field-text differences remain."
+      "discrepancy": "Reviewed the five labeled fields, note placeholder, original saved values, header and Save changes footer."
     },
     {
       "module": "More",
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35226",
       "state": "03 · S22M · New supplier · Unregistered selected",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35226.png",
       "referenceSha256": "0fa915d9a021bb1fe838556e6f89f88d5a0c77f8cfe0a528b1fc47c48e10400b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35226",
@@ -11017,13 +11026,13 @@
         {
           "file": "actual/2965-35226-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-supplier-states",
+          "suite": "v3-supplier-states.cjs",
           "route": "/more/suppliers",
-          "observation": "Selected Unregistered for a new supplier, confirmed GSTIN was absent and saved it.",
-          "sha256": "9acb81dd4e49d64471d7a5e8d58eada8f0223e6504961a324a5a9dd97faabb4d"
+          "observation": "Switched the new supplier from Registered to Unregistered and verified GSTIN was removed before save.",
+          "sha256": "02617067d39ac56ea3bec7850649c329f474e289d8c881c1df2d3070a45e5775"
         }
       ],
-      "discrepancy": "Input boundaries and footer placement align. Text baselines and the disclosure glyph differ slightly."
+      "discrepancy": "Reviewed the unregistered disclosure, contact fields, business-name clear control and enabled save action."
     },
     {
       "module": "More",
@@ -11075,20 +11084,20 @@
         {
           "file": "actual/2965-35250-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-supplier-states",
-          "route": "/more/parties/2feefbc7-2e48-4f8b-9d2f-16c5d08d6b55",
-          "observation": "Reopened the registered supplier, checked the retained GSTIN and saved a contact edit.",
-          "sha256": "a4586b31e17dd45e1ab0cf7051c275ab630cc13551915c47212f0bb2ab16cb5f"
+          "suite": "v3-supplier-states.cjs",
+          "route": "/more/parties/5f6688db-bc1d-4b06-8c79-b0c3a9a67c14",
+          "observation": "Entered the approved GSTIN while editing the original supplier and confirmed its persisted verification status.",
+          "sha256": "75b0f5b626fe25d51b7111a844dfbb0de6c1a24e06f19d9b9caee005a37e6155"
         }
       ],
-      "discrepancy": "The app additionally shows the GSTIN verification status below the required input."
+      "discrepancy": "The verification message below the GSTIN field is additional to the native edit frame."
     },
     {
       "module": "More",
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35264",
       "state": "03 · S22P · Edit Riya · Unregistered supplier",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35264.png",
       "referenceSha256": "3452c608cc3c9512fdbc078361b58ad6499d1a2a65613638c9b444b8a898c110",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35264",
@@ -11104,13 +11113,13 @@
         {
           "file": "actual/2965-35264-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-supplier-states",
-          "route": "/more/parties/2feefbc7-2e48-4f8b-9d2f-16c5d08d6b55",
-          "observation": "Reopened the unregistered supplier and verified that the saved status survived navigation.",
-          "sha256": "87741a0c981a24e0d7454ca9fc7a79201d9ba8bf9d1140c561f48aad8fd8a4ba"
+          "suite": "v3-supplier-states.cjs",
+          "route": "/more/parties/5f6688db-bc1d-4b06-8c79-b0c3a9a67c14",
+          "observation": "Changed the saved supplier from Registered to Unregistered. Saved and reloaded the original record to confirm persistence.",
+          "sha256": "57d48855291b594648bd8ad209375b18f1b44857f8ed01108d0303935434615a"
         }
       ],
-      "discrepancy": "The fields and footer retain the native arrangement. Label baselines and glyphs differ slightly."
+      "discrepancy": "Reviewed the edit header, contact and note fields, unregistered GST action and footer."
     },
     {
       "module": "More",
@@ -12451,13 +12460,13 @@
         {
           "file": "actual/2965-33920-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-invoice-payment-reviews (accounting)",
+          "suite": "v3-invoice-payment-reviews.cjs with V3_ACCOUNTING_REVIEW=1",
           "route": "/more/integrations",
-          "observation": "Opened the directory for one paired TallyPrime. The row linked to the correct company and device.",
-          "sha256": "3b8ccf8d6c9568f605f8502af3ce47070c143cbd10d9ae864fe83293c14bdbd3"
+          "observation": "Opened the connected local Tally record from the authenticated directory and navigated to the correct connection.",
+          "sha256": "31d5da4631af24b9d3cdea4df0317e3dd0641b6140c9ede3534f7ad9f5dfd5d4"
         }
       ],
-      "discrepancy": "The app retains Connection options for refresh, Bridge management and optional provider setup.",
+      "discrepancy": "The real paired device displays its configured name. The directory also retains Connection options for management and recovery.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "BLOCKED",
@@ -12478,13 +12487,13 @@
         {
           "file": "actual/2965-33941-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-invoice-payment-reviews (accounting)",
-          "route": "/more/integrations/6effaa34-b636-49b6-82ea-fb4845dcd6e4",
-          "observation": "Opened the paired company from Connections, checked the scoped automation setting and followed Check accounting status into the invoice register.",
-          "sha256": "9799a09882f980a53b365daf738c06c97b1ed987baea78dfedc3cda005a84293"
+          "suite": "v3-invoice-payment-reviews.cjs with V3_ACCOUNTING_REVIEW=1",
+          "route": "/more/integrations/28451886-0f91-4df2-afa8-3ba816438f70",
+          "observation": "Verified the owner could open invoice-specific accounting status, and that reading the status created no sync jobs.",
+          "sha256": "390ed35be4f3d2dad2c3ad805c142185d54c9aa7743bc55be4ccb111c8af2aad"
         }
       ],
-      "discrepancy": "The app retains Connection options and uses the stored device name. The paired Windows device is a local fixture.",
+      "discrepancy": "The reviewed screen includes the actual example device, company and historical/new accounting settings. It also retains its Connection options disclosure.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "BLOCKED",
@@ -12524,7 +12533,7 @@
       "family": "Connections · status and accounting delivery",
       "node": "2965:34027",
       "state": "06 · TallyPrime · not connected",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34027.png",
       "referenceSha256": "58cf4ff3254c2b2253c8a16e54620fb590ba95da1fbbfcf01aa894ed4282ff70",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34027",
@@ -12532,13 +12541,13 @@
         {
           "file": "actual/2965-34027-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-invoice-payment-reviews (accounting)",
+          "suite": "v3-invoice-payment-reviews.cjs with V3_ACCOUNTING_REVIEW=1",
           "route": "/more/integrations/tally-status",
-          "observation": "Opened the Tally status route as a newly registered local owner before adding a connection. The server confirmed there was no paired company.",
-          "sha256": "4dfecfdfb036d5a729a7e1f6fbfaef702f6191134a0961ee68fd5b339b66d032"
+          "observation": "Opened TallyPrime before any Tally connection existed in the new local business and verified the not-connected status and Windows Bridge instruction.",
+          "sha256": "780df95810813e514e3eaac3ed464a67ffd5bb4acb44201352524d9c29358040"
         }
       ],
-      "discrepancy": "The application shell omits the native device status strip. Caption spacing and the shared Back glyph still differ slightly from the board.",
+      "discrepancy": "Reviewed the original back glyph, task header, status dot, caption, margins and empty space against the native disconnected screen.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "BLOCKED",

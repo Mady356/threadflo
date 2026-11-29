@@ -398,6 +398,16 @@ export function ContactEditor({
                   aria-label="GST status"
                   onClick={() => setGstChoice(true)}
                 />
+              ) : nameIssue && !form.name.trim() ? (
+                <button
+                  className="tf-review-value more-gst-validation-row"
+                  type="button"
+                  aria-label="GST status"
+                  onClick={() => setGstChoice(true)}
+                >
+                  <span>GST registration (optional)</span>
+                  <span>{form.gstStatus}</span>
+                </button>
               ) : (
                 <button
                   className="more-menu-row more-gst-choice"
@@ -409,7 +419,7 @@ export function ContactEditor({
                     <strong>GST registration (optional)</strong>
                     <small>{form.gstStatus}</small>
                   </span>
-                  <span aria-hidden="true">›</span>
+                  <img src="/approved/icons/filter-chevron.svg" width="16" height="16" alt="" />
                 </button>
               )}
               {form.gstStatus === "Registered" ? (
@@ -643,6 +653,10 @@ export function ContactEditor({
                     setGstChoice(false);
                   }}
                 >
+                  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    {form.gstStatus === status && <circle cx="12" cy="12" r="11" fill="currentColor" />}
+                  </svg>
                   <span>
                     <strong>{status}</strong>
                     <small>

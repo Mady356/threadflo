@@ -76,17 +76,16 @@
 .tf-app .sales-v2 .sv-customer img { flex: none; }
 .tf-app .sales-v2 .sales-v2-drafts-button { width:138px; height:44px; flex:none; }
 .tf-app .sales-v2-drafts { min-height:100dvh; }
+.tf-app .sales-v2-drafts > .tf-task-header { padding:16px 16px 14px; border:1px solid var(--tf-border); }
 .tf-app .sales-v2-drafts-body { padding:12px 20px 24px; display:flex; flex-direction:column; gap:8px; }
 .tf-app .sales-v2-drafts-body > .tf-approved-context-search { flex:none; }
-.tf-app .sales-v2-drafts-count { margin:0; min-height:28px; display:flex; align-items:center; font:var(--tf-type-body); color:var(--tf-ink); }
-.tf-app .sales-v2-draft-row { display:flex; align-items:center; gap:8px; min-height:61px; border-bottom:1px solid var(--tf-border); background:var(--tf-card); }
-.tf-app .sales-v2-draft-resume { display:flex; flex:1; align-items:center; min-width:0; align-self:stretch; padding:8px 0; border:0; background:transparent; text-align:left; color:var(--tf-ink); }
-.tf-app .sales-v2-rename-action { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 4px; border:0; background:transparent; color:var(--tf-ink); font:var(--tf-type-support); }
-.tf-app .sales-v2-rename-action span { font-size:18px; color:var(--tf-muted); }
-
-.tf-app .sales-v2-drafts-empty { margin:2px 0 0; color:var(--tf-muted); font:400 12px/18px var(--tf-font); text-align:center; }
-.tf-app .sales-v2-drafts-empty h2 { margin:0; color:var(--tf-ink); font:400 16px/24px var(--tf-font); }
-.tf-app .sales-v2-drafts-empty p { margin:15px 0 0; font:400 12px/18px var(--tf-font); }
+.tf-app .sales-v2-drafts-body .tf-approved-context-search input::placeholder { color:var(--tf-muted); opacity:1; }
+.tf-app .sales-v2-drafts-count { margin:0; min-height:28px; display:flex; align-items:center; font:600 15px/normal var(--tf-font); color:var(--tf-ink); }
+.tf-app .sales-v2-draft-row { display:flex; align-items:center; gap:8px; min-height:61px; padding:8px 0 9px; background:linear-gradient(var(--tf-border),var(--tf-border)) left 0 bottom 4px / 100% 1px no-repeat; }
+.tf-app .sales-v2-draft-resume { display:flex; flex:1; align-items:center; min-width:0; align-self:stretch; padding:0; border:0; background:transparent; text-align:left; color:var(--tf-ink); }
+.tf-app .sales-v2-rename-action { display:flex; align-items:center; gap:8px; min-height:44px; padding:0; border:0; background:transparent; color:var(--tf-ink); font:500 13px/normal var(--tf-font); }
+.tf-app .sales-v2-draft-row .tf-directory-identity strong { font:500 14px/normal var(--tf-font); }
+.tf-app .sales-v2-draft-row .tf-directory-identity small, .tf-app .sales-v2-drafts-empty { margin:0; color:var(--tf-muted); font:400 12px/normal var(--tf-font); }
 .tf-app .sales-v2-drafts-recovery { margin-top:24px; }
 .tf-app .sales-v2-draft-rename .tf-sheet { min-height:358px; padding:9px 20px 28px; gap:0; border-radius:17px 17px 0 0; }
 .tf-app .sales-v2-draft-rename .tf-grab { margin-bottom:17px; background:var(--tf-muted); }
@@ -1260,8 +1259,8 @@
 .tf-app .sales-v2 .so-worklist { background:var(--tf-card); }
 .tf-app .sales-v2-service-worklist .so-worklist { background:#f9f8fa; }
 .tf-app .sales-v2 .so-worklist > .tf-approved-context-search { margin:0; }
-.tf-app .sales-v2 .so-worklist > .tf-approved-context-search > button { position:relative; }
-.tf-app .sales-v2 .so-worklist > .tf-approved-context-search > button::before { content:""; position:absolute; right:54px; width:1px; height:26px; background:var(--tf-border); }
+.tf-app .sales-v2 :is(.so-worklist,.sales-v2-drafts-body) > .tf-approved-context-search > button { position:relative; }
+.tf-app .sales-v2 :is(.so-worklist,.sales-v2-drafts-body) > .tf-approved-context-search > button::before { content:""; position:absolute; right:54px; width:1px; height:26px; background:var(--tf-border); }
 .tf-app .sales-v2 .sales-v2-order-tools { display:flex; justify-content:flex-end; gap:6px; height:44px; margin:10px 0 14px; }
 .tf-app .sales-v2-order-applied { flex:1; min-width:0; display:flex; align-items:center; gap:6px; overflow:auto; }
 .tf-app .sales-v2-order-applied > button { flex:none; min-width:163px; min-height:44px; position:relative; border:0; border-radius:10px; padding:8px 11px; font:400 12px/18px var(--tf-font); color:var(--tf-ink); background:transparent; display:flex; align-items:center; gap:8px; isolation:isolate; }

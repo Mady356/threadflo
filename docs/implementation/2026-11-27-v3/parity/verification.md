@@ -372,3 +372,19 @@ One custom allocation created one Job Issue. Its receipt created two permanent p
 ### Cancellation after partial delivery and material issue
 
 Confirmed three invoiced pieces remained, the exact two outstanding pieces were cancelled, and the ₹1,000 unapplied advance was preserved. The original active Job Issue, slip, receipt count and stock movement count were unchanged.
+
+### Supplier form and GST selection
+
+Reviewed the create, missing-name, choice sheet and edit frames beside the signed-in application. The native preview reserves 32px at the top for device chrome. Compared screen content below that band and compared the anchored sheet and footer at their rendered viewport positions. Six states match the approved application controls, content and interactions. The registered forms retain an extra verification message. The duplicate check retains its recovery path.
+
+### Sales draft register
+
+Reviewed the native empty, populated, editing and renamed frames beside actual register captures. The signed-in fixture parks both Sales visits through the API and assigns their historical save timestamps inside its own store. Renaming the walk-in advances its actual saved timestamp. This leaves the final order different from the static board.
+
+### Accounting and checkout customer
+
+Reviewed the native Tally directory and status boards, and the Sales customer creation frame. The disconnected Tally state needs no physical Windows session. Connected and delivery states retain their separate local and external transport evidence.
+
+### Purchase invoice file chooser
+
+The approved frame is a 390 × 300 component. The registry includes a browser screenshot of the dialog at that size and its full viewport over the camera. The tests opened both file inputs and returned to the same draft.

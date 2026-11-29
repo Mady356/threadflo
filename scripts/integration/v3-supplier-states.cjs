@@ -163,6 +163,13 @@ async function main() {
     await name.focus();
     await form.getByLabel("State", { exact: true }).focus();
     await expect(button(form, "Save supplier")).toBeDisabled();
+    const invalidStatus = button(form, "GST status");
+    await expect(invalidStatus).toHaveClass(/tf-review-value/);
+    await expect(invalidStatus).toContainText("Not set");
+    await expect(form.getByText("Enter a business name", { exact: true })).toHaveCSS("color", "rgb(128, 80, 15)");
+    await expect(button(form, "Save supplier")).toHaveCSS("opacity", "0.42");
+    await invalidStatus.click();
+    await button(dialog("GST registration"), "Close").click();
     await capture(
       "2965:35188",
       page.getByText("Enter a business name", { exact: true }),
@@ -171,8 +178,14 @@ async function main() {
     await button(form, "Clear business name").click();
     await expect(button(form, "Save supplier")).toBeDisabled();
     await name.fill("Riya Fabrics");
+    const createStatus = button(form, "GST status");
+    await expect(createStatus.locator("strong")).toHaveCSS("font-size", "14px");
+    await expect(createStatus.locator("small")).toHaveCSS("font-size", "12px");
+    await expect(createStatus.locator("img")).toHaveAttribute("src", "/approved/icons/filter-chevron.svg");
     await capture("2965:35061", button(form, "Save supplier"));
     await button(form, "GST status").click();
+    await expect(dialog("GST registration").getByRole("heading")).toHaveCSS("font-size", "17px");
+    await expect(dialog("GST registration").locator(".more-caption")).toHaveCSS("line-height", "16px");
     await capture("2965:35073", dialog("GST registration"));
     const initialChoice = dialog("GST registration");
     await expect(initialChoice.getByRole("button", {name: /^Not set /})).toHaveAttribute("aria-pressed", "true");
@@ -202,6 +215,7 @@ async function main() {
     );
     await detail("Riya Fabrics");
     form = await edit();
+    await expect(button(form, "GST status").locator("span")).toHaveCSS("font-size", "14px");
     await capture("2965:35213", button(form, "Save changes"));
     await setGst(form, "Registered");
     await form.getByLabel("GSTIN *", { exact: true }).fill("08ABCDE1234F1Z5");

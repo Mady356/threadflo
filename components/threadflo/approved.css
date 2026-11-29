@@ -689,9 +689,9 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved .purchase-location-choice input::before { content: ""; position: absolute; width: 12px; height: 12px; top: 16px; right: 0; border: 1px solid var(--tf-muted); border-radius: 50%; }
 .tf-app.tf-approved .purchase-location-choice input:checked::before { border-color: var(--tf-ink); background: var(--tf-ink); }
 .tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet { background: var(--tf-background); }
-.tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet-head h2 { font: 500 20px/28px var(--tf-font); }
+.tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet-head h2 { font: 600 20px/28px var(--tf-font); }
 .tf-app.tf-approved .purchase-invoice-upload-options { background: var(--tf-card); border-radius: 24px 24px 0 0; }
-.tf-app.tf-approved .purchase-invoice-upload-options > .tf-button { height: 50px; min-height: 50px; flex: none; border-radius: 16px; }
+.tf-app.tf-approved .purchase-invoice-upload-options > .tf-button { font: 500 13px/18px var(--tf-font); height: 50px; min-height: 50px; flex: none; border-radius: 16px; }
 .tf-app.tf-approved .purchase-colour-size-editor .tf-editable-field > span { font: 400 11px/15px var(--tf-font); }
 .tf-app.tf-approved .purchase-colour-size-editor .tf-editable-field input { font: 400 13px/18px var(--tf-font); }
 
@@ -728,7 +728,8 @@ body:has(.tf-approved){background:#f6f4f2}
 /* more.css:1176 */
 .tf-app.tf-approved .wf-action-bar > a.tf-primary { width: 100%; display: flex; justify-content: center; align-items: center; min-height: 48px; text-decoration: none; }
 /* more.css:1185 */
-.tf-app.tf-approved .more-contact-footer .tf-primary:disabled { background: #cfd8e9 !important; border-color: #cfd8e9 !important; color: #92939d !important; }
+.tf-app.tf-approved .more-contact-footer .tf-primary:disabled { background: var(--contact-disabled-fill, #cfd8e9) !important; border-color: var(--contact-disabled-fill, #cfd8e9) !important; color: var(--contact-disabled-ink, #92939d) !important; }
+.tf-app.tf-approved .more-supplier-editor + .more-contact-footer .tf-primary:disabled { --contact-disabled-fill: var(--tf-primary); --contact-disabled-ink: var(--tf-ink); opacity: .42; }
 /* production-amendments.css:146 */
 .production-amendment-task .production-task-dock > .tf-button {
   height: 46px;

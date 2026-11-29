@@ -1578,5 +1578,35 @@
     "scope": "Authenticated local PostgreSQL and Supabase, mobile Chromium",
     "result": "PASS",
     "detail": "Confirmed three invoiced pieces remained, the exact two outstanding pieces were cancelled, and the ₹1,000 unapplied advance was preserved. The original active Job Issue, slip, receipt count and stock movement count were unchanged."
+  },
+  {
+    "suite": "Supplier editor visual and functional review",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium, 390 × 844",
+    "detail": "22 screens. Required name, both GST sheet dismissal paths, three GST choices, registered validation, saved edits after reload, duplicate resolution and worker navigation passed. Six editor states received a direct visual pass."
+  },
+  {
+    "suite": "Saved and empty Sales drafts, in-place rename and scoped resume",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "result": "PASS",
+    "detail": "Checked both canonical draft totals and dates, matching saved names, scan search, selected visit identity and source order navigation."
+  },
+  {
+    "suite": "Accounting connection and checkout customer visual review",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "result": "PASS",
+    "detail": "Seven accounting states verified. A real sale queued one scoped entry. Two local job fixtures exercised reconciliation and acknowledgement. Opening the register and status views created no jobs."
+  },
+  {
+    "suite": "Purchase upload dialog and original-page recovery",
+    "scope": "Authenticated local Supabase, private Storage and Chromium virtual camera",
+    "result": "PASS",
+    "detail": "The actual image and PDF choosers returned the expected MIME and multiple-file settings. Original source bytes survived a failed save and recovery. No business post was made."
+  },
+  {
+    "suite": "Sales worklist browser and draft/supplier regression checks",
+    "scope": "Single local fixture renderer and sequential repository tests",
+    "result": "PASS",
+    "detail": "62 native Sales states passed, including the revised empty draft, cart conservation, tax/stock recovery, saved advance and fault paths. test:design-fidelity, test:more, test:ops-security and test:sales:v2:worklist also passed."
   }
 ]

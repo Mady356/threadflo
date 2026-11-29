@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { TaskHeader } from "./ui";
 import "./more.css";
 
 export function MoreSurface({
@@ -13,6 +14,7 @@ export function MoreSurface({
   children,
   node,
   footer,
+  operationalHeader = false,
 }: {
   title: string;
   context?: string;
@@ -22,9 +24,13 @@ export function MoreSurface({
   children: ReactNode;
   node?: string;
   footer?: ReactNode;
+  operationalHeader?: boolean;
 }) {
   return (
     <section className="more-screen" data-figma-node={node}>
+      {operationalHeader ? (
+        <TaskHeader title={title} context={context} back={back} onBack={onBack} action={action} />
+      ) : (
       <header className="more-task-header">
         {onBack ? (
           <button
@@ -43,6 +49,7 @@ export function MoreSurface({
         {context ? <div className="more-task-identity"><h1>{title}</h1><small>{context}</small></div> : <h1>{title}</h1>}
         {action}
       </header>
+      )}
       <div className="more-body">{children}</div>
       {footer ? <MoreFooter>{footer}</MoreFooter> : null}
     </section>

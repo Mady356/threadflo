@@ -12,6 +12,7 @@ export function TallyLookup() {
   const rows = summary.rows.filter((row) => row.provider === "tally");
   return (
     <MoreSurface
+      operationalHeader
       title="TallyPrime"
       node={
         !summary.loading && !summary.error && !rows.length
@@ -85,6 +86,7 @@ export function TallyConnection({
   };
   return (
     <MoreSurface
+      operationalHeader
       title="TallyPrime"
       context={company}
       back={back}

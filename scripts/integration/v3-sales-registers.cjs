@@ -56,7 +56,7 @@ async function main() {
     await page.goto(base + "/sales/drafts");
     await capture(
       "2956:27366",
-      page.getByRole("heading", { name: "No saved drafts yet" }),
+      page.getByText("No saved drafts. Park a sale to resume it later.", { exact: true }),
     );
     const product = randomUUID(),
       customer = randomUUID(),
@@ -78,14 +78,14 @@ async function main() {
       );
       return r.json();
     }
-    let first;
+    let walkInVisit;
     for (const [index, name] of [
       "Meera Textiles",
       "Walk-in · Sale 03",
     ].entries()) {
       const id = randomUUID(),
         date = savedAt.slice(0, 10);
-      if (!index) first = id;
+      if (index) walkInVisit = id;
       const doc = {
         id,
         revision: 0,
@@ -118,7 +118,7 @@ async function main() {
               code: product,
               qty: index ? 2 : 3,
               unit: "pcs",
-              rate: 1050,
+              rate: index ? 1050 : 910,
             },
           ],
           conf: {},
@@ -146,28 +146,35 @@ async function main() {
         action: "save",
         document: doc,
       });
+      const saved = await db.query(
+        "update sales_visits set updated_at=$1 where id=$2 and business_id=$3 and company_entity_id=$4",
+        [index ? "2026-11-19T05:02:00Z" : "2026-11-20T05:45:00Z", id, group, branch],
+      );
+      assert.equal(saved.rowCount, 1);
     }
     await page.reload();
     await expect(
       page.getByText("2 saved drafts", { exact: true }),
     ).toBeVisible();
     await capture("2956:27323", button("Resume Meera Textiles"));
-    await button("Rename Meera Textiles").click();
-    await capture("2960:33367", page.getByLabel("Draft name", { exact: true }));
-    await page
-      .getByLabel("Draft name", { exact: true })
-      .fill("Meera · Wedding");
+    await expect(button("Resume Meera Textiles")).toContainText("3 pcs · ₹2,730 · 20 Nov, 11:15 AM");
+    await expect(button("Resume Walk-in · Sale 03")).toContainText("2 pcs · ₹2,100 · 19 Nov, 10:32 AM");
+    await button("Rename Walk-in · Sale 03").click();
+    const draftName = page.getByLabel("Draft name", { exact: true });
+    await expect(draftName).toHaveValue("Walk-in · Sale 03");
+    await draftName.fill("Walk-in · evening pickup");
+    await capture("2960:33367", draftName);
     await button("Save name").click();
-    await capture("2960:33375", button("Resume Meera · Wedding"));
+    await capture("2960:33375", button("Resume Walk-in · evening pickup"));
     await button("Scan draft or customer").click();
     const manual = page.getByPlaceholder("Type a draft label or customer name");
-    await manual.fill("Wedding");
+    await manual.fill("evening pickup");
     await manual.press("Enter");
     await expect(
       page.getByText("1 matching draft", { exact: true }),
     ).toBeVisible();
-    await button("Resume Meera · Wedding").click();
-    await expect(page).toHaveURL(new RegExp("visit=" + first));
+    await button("Resume Walk-in · evening pickup").click();
+    await expect(page).toHaveURL(new RegExp("visit=" + walkInVisit));
     const order = {
       id: orderId,
       entity: branch,
@@ -215,7 +222,7 @@ async function main() {
       const id = randomUUID();
       await db.query("insert into products(id,business_group_id,title,sku,status,current_entity_id,price,category) values($1,$2,$3,$6,'active',$4,800,$5)", [id, group, title, branch, category, id]);
     }
-    await page.goto(base + "/sales?visit=" + first);
+    await page.goto(base + "/sales?visit=" + walkInVisit);
     const items = page.locator(".wf-catalogue-grid");
     await expect(items).toContainText("Cotton kurta");
     await expect(items).toContainText("Printed dupatta");

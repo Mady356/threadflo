@@ -25,7 +25,7 @@ export function Connections() {
   if (simple) {
     const row = tally[0];
     return (
-      <MoreSurface title="Connections" node="2965:33920">
+      <MoreSurface title="Connections" node="2965:33920" operationalHeader>
         <div className="more-tally-directory">
           <DirectoryRecord
             name="TallyPrime"

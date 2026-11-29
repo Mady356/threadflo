@@ -120,11 +120,11 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
     <TaskHeader title="Draft Sales" back={back} backLabel="Back to Sales"/>
     <div className="sales-v2-drafts-body">
       <div className="tf-approved-context-search">
-        <img src="/approved/icons/sales-draft-search.svg" width="20" height="20" alt=""/>
+        <img src="/approved/icons/sales-draft-search.svg" width="19" height="19" alt=""/>
         <input aria-label="Search draft or customer" placeholder="Search draft or customer" maxLength={100} value={query} onChange={event=>{setQuery(event.target.value);setOffset(0);}}/>
         <button type="button" aria-label="Scan draft or customer" onClick={()=>setScanning(true)}><ApprovedIcon name="scan"/></button>
       </div>
-      <p className="sales-v2-drafts-count" role="status">{loading&&!rows.length?"Loading draft sales…":query?`${count} matching ${count===1?"draft":"drafts"}`:count?`${count} saved ${count===1?"draft":"drafts"}`:"0 parked drafts"}</p>
+      <h2 className="sales-v2-drafts-count" aria-live="polite">{loading&&!rows.length?"Loading draft sales…":query?`${count} matching ${count===1?"draft":"drafts"}`:count?`${count} saved ${count===1?"draft":"drafts"}`:"Saved drafts"}</h2>
       {error?<div role="alert">{error}<Button onClick={()=>setAttempt(value=>value+1)}>Reload drafts</Button></div>:null}
       {recoveryIssue?<p role="alert">{recoveryIssue}</p>:null}
       {pending?<div role="status"><p>Save status is uncertain. Check the original request before changing this draft.</p><Button disabled={busy||Boolean(recoveryIssue)} onClick={()=>void run({id:pending.id} as Draft,pending.action,pending.name)}>Check / retry original request</Button></div>:null}
@@ -139,11 +139,15 @@ function DraftSalesForScope({entity,scope}:{entity:string;scope:string}){
             ].filter(Boolean).join(" · ")}/>
           </button>
           <button type="button" className="sales-v2-rename-action" aria-label={`Rename ${visitLabel(visit)}`} disabled={locked||row.localOnly} onClick={()=>{setRename(row);setName(String(visit.document.h.draft_name||visitLabel(visit)));}}>
-            Rename <span aria-hidden="true">›</span>
+            Rename <img src="/approved/icons/filter-chevron.svg" width="16" height="16" alt="" />
           </button>
         </article>;
       })}
-      {!loading&&!error&&!rows.length?<div className="sales-v2-drafts-empty"><h2>{query?"No matching drafts":"No saved drafts yet"}</h2><p>{query?"Try a different draft label or customer.":"Your active sale is automatically preserved. Drafts appear here when you deliberately set a sale aside."}</p></div>:null}
+      {!loading && !error && !rows.length && (
+        <p className="sales-v2-drafts-empty">
+          {query ? "No matching drafts. Try a different draft label or customer." : "No saved drafts. Park a sale to resume it later."}
+        </p>
+      )}
       {next!==null?<Button disabled={loading} onClick={()=>setOffset(next)}>Load more drafts</Button>:null}
       {removed.length?<details className="sales-v2-drafts-recovery"><summary>Recently discarded</summary>{removed.map(row=><div key={row.id}><span>{visitLabel(row.document)}</span><Button disabled={locked} onClick={()=>void run(row,"restore")}>Restore draft</Button></div>)}{removedNext!==null?<Button disabled={loading} onClick={()=>setRemovedOffset(removedNext)}>Earlier discarded drafts</Button>:null}</details>:null}
     </div>
