@@ -20,9 +20,13 @@ async function verifySelectedReturn({ base, page, context, capture, db, purchase
   const [a, b] = main.slice(1, 3), c = second[0];
   assert(a && b && c);
   const sourceReceipt = async () => (await db.query("select document from purchase_invoice_receipts where purchase_id=$1 and business_id=$2",[purchase, group])).rows[0].document;
+  // The posting response can precede the gallery upload completing on the saved receipt.
+  await expect.poll(async () => (await sourceReceipt()).lines[0].visualUploadStatus).toBe("stored");
   const original = await sourceReceipt();
   await page.goto(base + "/purchase/purchase-returns?purchase=" + purchase + "&mode=return");
   const button = (scope, name) => scope.getByRole("button", {name, exact:true});
+  await capture("2873:92218", button(page,"+ Add items"));
+  await button(page, "+ Add items").click();
   await button(page, "Select pieces").click();
   const picker = page.getByRole("dialog", {name:"Select pieces",exact:true});
   await expect(picker.getByText("30 pieces available")).toBeVisible();
@@ -33,6 +37,29 @@ async function verifySelectedReturn({ base, page, context, capture, db, purchase
     await expect(choice(piece)).toHaveAttribute("aria-pressed","true");
     await picker.locator(".production-task-content").evaluate(el => el.scrollTo(0, 0));
   }
+  async function checkComposer(count, state, reviewState, noteState) {
+    await button(picker, "Use " + count + (count === 1 ? " piece" : " pieces")).click();
+    const edit = button(page,"Edit selected pieces");
+    await expect(edit).toBeVisible();
+    await expect(page.locator(".purchase-return-review-total")).toContainText("₹" + (count * 525).toLocaleString("en-IN"));
+    await capture(state, edit);
+    const addNote = button(page,"+ Add note");
+    await addNote.click();
+    const note = page.getByRole("dialog",{name:"Item note",exact:true});
+    await note.getByLabel("Return item note").fill("Packaging torn");
+    await button(note,"Save note").click();
+    await expect(page.locator(".purchase-return-saved-note")).toHaveText("Packaging torn");
+    await capture(noteState, button(page,"Edit note"));
+    await button(page,"Edit note").click();
+    await note.getByLabel("Return item note").fill("");
+    await button(note,"Save note").click();
+    await button(page,"Review return").click();
+    await expect(page.locator(".purchase-return-review-total")).toContainText("₹" + (count * 525).toLocaleString("en-IN"));
+    await capture(reviewState,button(page,"Confirm return"));
+    await button(page,"Back to return").click();
+    await edit.click();
+    await expect(picker.getByText("30 pieces available")).toBeVisible();
+  }
   await capture("2878:29122", button(picker,"Select pieces"));
   await expect(button(picker,"Select pieces")).toBeDisabled();
   await search.fill(a.barcode);
@@ -41,11 +68,14 @@ async function verifySelectedReturn({ base, page, context, capture, db, purchase
   await search.fill("");
   await expect(picker.getByText("30 pieces available")).toBeVisible();
   await capture("2878:29163",button(picker,"Use 1 piece"));
+  await checkComposer(1,"2878:29204","2878:29218","2879:19736");
   await select(b);
   await capture("2873:92290",button(picker,"Use 2 pieces"));
+  await checkComposer(2,"2931:22799","2873:92331","2873:92262");
   await choice(b).click();
   await select(c);
   await capture("2873:92803",button(picker,"Use 2 pieces"));
+  await checkComposer(2,"2873:92789","2873:92844","2873:92276");
   await select(b);
   await capture("2873:92519",button(picker,"Use 3 pieces"));
   await button(picker,"Use 3 pieces").click();

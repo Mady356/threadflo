@@ -13,9 +13,8 @@ async function capture(page, out, node, checks) {
   writeFileSync(out + "/final-state-actions.json", JSON.stringify(observations, null, 2));
 }
 exports.returnDraftStates = async ({ page, out, plan, main, showroom }) => {
-  const cards = page.locator(".purchase-receipt-card");
-  const card = (name) => cards.filter({ has: page.getByText(name, { exact: true }) });
-  async function add(index) { await page.getByRole("button", { name: "+ Add", exact: true }).nth(index).click(); }
+  const card = name => page.getByRole("article", {name, exact:true});
+  async function add(index) { await page.getByRole("button",{name:"+ Add items",exact:true}).click(); await page.getByRole("button", { name: "+ Add", exact: true }).nth(index).click(); }
   await page.getByRole("button", { name: "Return reason", exact: true }).click();
   const reasons = page.getByRole("dialog", { name: "Return reason", exact: true });
   await expect(reasons.getByRole("button", { name: "Incorrect goods", exact: true })).toBeVisible();
@@ -118,7 +117,8 @@ exports.returnDraftStates = async ({ page, out, plan, main, showroom }) => {
   await note("Kids shirt", "2387:9659");
   for (const name of ["Cotton kurta", "Kids shirt"]) await card(name).getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.getByRole("button", { name: "Review return", exact: true })).toBeDisabled();
-  assert.equal(await page.getByRole("button", { name: "+ Add", exact: true }).count(), 2);
+  await expect(page.getByRole("button",{name:"+ Add items",exact:true})).toBeEnabled();
+  assert.equal(await page.getByRole("button", { name: "+ Add", exact: true }).count(), 0);
 };
 
 // User-approved decisions A/B, verified on the operational route. API values

@@ -358,6 +358,8 @@ export async function GET(request: Request) {
           name: source.name,
           code: source.code,
           supplierCode: source.supplierCode,
+          originalRate: source.rate,
+          originalDiscountPercent: source.disc,
           unit: source.unit || "pcs",
           colour: line.colour,
           size: line.size,

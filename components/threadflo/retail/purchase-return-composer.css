@@ -1,0 +1,54 @@
+.tf-app.tf-approved .purchase-return-workspace > .purchase-return-composer {
+  background: var(--tf-card);
+  padding: 14px var(--tf-gutter) 20px;
+  gap: 8px;
+}
+.purchase-return-original {
+  display: grid; gap: 4px; padding: 4px 0 8px; text-align: left; background: transparent; border: 0;
+}
+.purchase-return-original strong, .purchase-return-selected header strong { font: var(--tf-type-item); }
+.purchase-return-composer > .tf-inline-add-action { align-self: flex-start; }
+.tf-app.tf-approved .purchase-return-composer .purchase-return-selected {
+  display: grid; gap: 5px; background: var(--tf-card); padding: 10px 0;
+  border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0;
+}
+.purchase-return-selected header { display: flex; align-items: center; gap: 10px; }
+.purchase-return-selected header > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.purchase-return-selected header > img { width: 54px; height: 54px; object-fit: cover; border-radius: 10px; }
+.purchase-return-selected header > .tf-icon-action { margin-left: auto; }
+.tf-app.tf-approved .purchase-return-selected > .tf-action-row { width: 100%; padding-inline: 0; min-height: 42px; }
+.tf-app.tf-approved .purchase-return-selected .purchase-return-item-actions > .tf-action-navigation { position: static; padding: 0; }
+.tf-app.tf-approved .purchase-return-selected .purchase-return-item-actions { height: auto; }
+.purchase-return-quantity-editor { display: grid; gap: 8px; padding-block: 6px; }
+.purchase-return-quantity-editor > .tf-action-navigation { justify-self: end; }
+.tf-app.tf-approved .purchase-return-composer > .purchase-return-reason {
+  display: grid; padding: 4px 0; gap: 6px; background: transparent; min-height: auto; border: 0;
+}
+.purchase-return-composer .purchase-return-reason strong {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  min-height: 44px; padding: 8px 12px; border: 1px solid var(--tf-border); border-radius: 10px; font: var(--tf-type-item);
+}
+.purchase-return-composer .purchase-return-reason strong::after { content: "⌄"; color: var(--tf-muted); }
+.purchase-return-review-v3 .purchase-financial-row span { font-weight: 400; }
+.tf-app .purchase-return-start-camera {
+  display: flex; gap: 10px; align-items: center; width: 100%; min-height: 260px; padding: 24px;
+  color: var(--tf-ink); background: var(--tf-primary-soft); border: 0; text-align: left;
+}
+.purchase-return-start-camera span { font: var(--tf-type-support); }
+.purchase-return-review-v3 > header { padding-block: 6px 12px; }
+.purchase-return-review-v3 .purchase-return-review-item { padding: 12px 0; border: 0; }
+.purchase-return-review-item > small + .purchase-review-source-location { border-top: 1px solid var(--tf-border); padding-top: 8px; margin-top: 3px; }
+.purchase-return-review-item > .purchase-review-source-location + .purchase-review-source-location { border: 0; padding-top: 0; margin: 0; }
+.purchase-return-review-v3 .purchase-review-reason { padding-block: 8px 12px; }
+.purchase-return-review-v3 .purchase-financial-row { min-height: 34px; padding-block: 6px; }
+.purchase-return-review-v3 > p { margin-top: 12px; }
+.tf-app.tf-approved .purchase-return-composer[data-searching] { background: var(--tf-background); padding-top: 22px; }
+.purchase-return-composer[data-compact-pieces] .purchase-return-original { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.purchase-return-composer[data-compact-pieces] .purchase-return-original > :is(strong, small) { font: var(--tf-type-support); color: var(--tf-muted); }
+.purchase-return-composer[data-compact-pieces] .purchase-return-original > small::before { content: "· "; }
+.purchase-return-composer[data-compact-pieces] .purchase-return-selected > .tf-action-row > span { display: grid; gap: 4px; text-align: left; }
+.purchase-return-composer[data-compact-pieces] .purchase-return-review-total { padding-block: 10px; border-block: 1px solid var(--tf-border); }
+.purchase-return-composer[data-compact-pieces] .purchase-return-reason strong { padding: 0; min-height: 38px; border-width: 0 0 1px; border-radius: 0; }
+.tf-app.tf-approved .purchase-return-composer + .tf-primary-action-bar .tf-primary:disabled {
+  background: color-mix(in srgb, var(--tf-primary) 44%, white); border-color: transparent;
+}

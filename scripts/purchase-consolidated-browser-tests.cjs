@@ -575,13 +575,17 @@ let browser;
   if (process.env.PURCHASE_FINAL_STATES === "1") {
     await require("./purchase-final-state-scenarios.cjs").returnDraftStates({ page, out, plan, main, showroom });
   }
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`No items selected · source ${plan.invoice}`);
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar small')).toHaveText('Select items and quantities before recording.');
-  await expect(page.locator('.purchase-return-workspace[data-figma-node="2387:9277"] > .purchase-return-content')).toHaveCSS('background-color', 'rgb(249, 247, 250)');
+  const addItems = page.getByRole("button",{name:"+ Add items",exact:true});
+  const selectedTotal = page.locator(".purchase-return-workspace > .tf-primary-action-bar .purchase-return-review-total");
+  await expect(selectedTotal).toHaveText("0 pieces selected");
+  await expect(page.getByRole("button",{name:"Change original purchase"})).toContainText(plan.invoice);
+  await expect(page.locator(".purchase-return-composer")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.getByRole("button",{name:"+ Add",exact:true})).toHaveCount(0);
+  await page.screenshot({ path: out + "/return-empty-restored-390.png" });
+  await addItems.click();
   const unselectedCards=page.locator('.purchase-return-source').filter({has:page.getByRole('button',{name:'+ Add',exact:true})});
   await expect(unselectedCards).toHaveCount(2);
   writeFileSync(out + "/unselected-return-geometry.json", JSON.stringify(await unselectedCards.evaluateAll(elements => elements.map(element => ({ text: element.textContent, height: element.getBoundingClientRect().height, width: element.getBoundingClientRect().width, font: getComputedStyle(element).font, html: element.innerHTML }))), null, 2));
-  await page.screenshot({ path: out + "/return-empty-restored-390.png" });
   assert.ok((await unselectedCards.evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height))).every(height=>Math.abs(height-62)<=1),'Unselected return cards keep the source62px density and full44px Add target');
   await page
     .getByRole("button", { name: "+ Add", exact: true })
@@ -599,7 +603,7 @@ let browser;
   assert.equal(returnCalls, 0);
   await page.screenshot({ path: out + "/return-invalid-390.png" });
   await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar small')).toContainText('cannot exceed');
-  await expect(page.locator('.purchase-return-review-total')).toContainText('99 pcs selected');
+  await expect(page.locator('.purchase-return-review-total')).toContainText('99 pieces selected');
   await expect(page.getByRole("button", {name:"Cancel", exact:true})).toBeEnabled();
   assert.ok((await page.locator('.purchase-return-workspace > .tf-primary-action-bar small').boundingBox()).y < 844, 'Invalid quantity guidance remains in the visible bottom action area');
   await page
@@ -632,16 +636,21 @@ let browser;
     plan.items.unshift(firstItem);
   }
   await page.reload();
+  await addItems.click();
   await page.getByRole("button", {name:"+ Add",exact:true}).first().click();
   await page.getByLabel("Return Cotton kurta Navy M", {exact:true}).fill("2");
   await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
+  await page.locator(".purchase-return-quantity-editor").getByRole("button",{name:"Done",exact:true}).click();
   await page.screenshot({path:out+'/return-one-item-390.png'});
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`2 pcs selected · source ${plan.invoice}`);
+  await expect(selectedTotal).toHaveText("2 pieces selected₹1,050");
+  await addItems.click();
   await page.getByRole('button',{name:'+ Add',exact:true}).click();
   await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
+  await page.locator(".purchase-return-quantity-editor").getByRole("button",{name:"Done",exact:true}).click();
   await page.screenshot({path:out+'/return-multiple-items-source-390.png'});
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`3 pcs · 2 items · original ${plan.invoice}`);
-  await page.locator('.purchase-receipt-card').filter({hasText:'Kids shirt'}).getByRole('button',{name:'Remove',exact:true}).click();
+  await expect(selectedTotal).toContainText("3 pieces selected");
+  await expect(page.locator(".purchase-return-selected")).toHaveCount(2);
+  await page.getByRole('article',{name:'Kids shirt',exact:true}).getByRole('button',{name:'Remove',exact:true}).click();
   await page.getByRole("button", { name: "+ Add note", exact: true }).click();
   const returnNote = page.getByRole("dialog", { name: "Item note", exact: true });
   await returnNote.getByLabel("Return item note", { exact: true }).fill("Check stitching before display");
@@ -661,10 +670,13 @@ let browser;
   await returnNote.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.locator(".purchase-return-content").evaluate(element => { element.scrollTop = 0; });
   await page.screenshot({ path: out + "/return-one-item-saved-note-390.png" });
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`2 pcs selected · source ${plan.invoice}`);
+  await expect(selectedTotal).toHaveText("2 pieces selected₹1,050");
+  await addItems.click();
   await page.getByRole("button", { name: "+ Add", exact: true }).click();
   await page.locator('.purchase-return-content').evaluate(element=>{element.scrollTop=0;});
-  await expect(page.locator('.purchase-return-workspace > .tf-primary-action-bar strong')).toHaveText(`3 pcs · 2 items · original ${plan.invoice}`);
+  await expect(selectedTotal).toContainText("3 pieces selected");
+  await expect(page.locator(".purchase-return-selected")).toHaveCount(2);
+  await page.getByRole("button",{name:"Edit Cotton kurta return quantity",exact:true}).click();
   await page.getByRole("button", { name: "Add location", exact: true }).first().click();
   await page
     .getByLabel("Cotton kurta return allocation 1", { exact: true })
@@ -682,7 +694,7 @@ let browser;
   await page
     .getByRole("heading", { name: "Review return", exact: true })
     .waitFor();
-  await expect(page.locator(".purchase-return-review-total")).toContainText("3 pcs");
+  await expect(page.locator(".purchase-return-review-total")).toContainText("3 pieces");
   await page.screenshot({ path: out + "/return-review-390.png" });
   await page
     .getByRole("button", { name: "Confirm return", exact: true })

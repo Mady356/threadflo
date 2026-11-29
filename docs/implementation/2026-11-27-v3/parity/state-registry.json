@@ -1,8 +1,7 @@
 {
   "summary": {
     "Purchase": {
-      "PASS": 91,
-      "PARTIAL": 22
+      "PASS": 113
     },
     "Production": {
       "PASS": 34,
@@ -3001,11 +3000,25 @@
       "family": "Return goods, selection, review and documents",
       "node": "2873:92218",
       "state": "APPROVED · Return goods · empty",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92218.png",
       "referenceSha256": "b6cb502a4fd0cc08670dcf5c207e6d88174fd885574a6bc5fd0149b203911116",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92218",
       "actual": [
+        {
+          "file": "actual/2873-92218-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns",
+          "observation": "The empty original purchase has source identity, piece search, inline Add items, reason and a disabled review action.",
+          "sha256": "90762af94503a92076576271f98479637b952a0b5cadfa89cbbe584f2f9f785d"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The empty original purchase has source identity, piece search, inline Add items, reason and a disabled review action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92218-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -3015,10 +3028,8 @@
           "sha256": "5bc2a8f8f2efdfe6b4bc9f595ce965f299055983424015e55819efa9df3985ee"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The empty original purchase has source identity, piece search, inline Add items, reason and a disabled review action.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
@@ -3089,11 +3100,25 @@
       "family": "Return goods, selection, review and documents",
       "node": "2878:29204",
       "state": "APPROVED · Return goods · 1 selected piece",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2878-29204.png",
       "referenceSha256": "053dc15be70024218e46b61d68190f242f6f09b1577f3f0d53717dc8f85b559f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2878-29204",
       "actual": [
+        {
+          "file": "actual/2878-29204-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns",
+          "observation": "A single original piece displays its source photo, size, location, edit action and ₹525 in the dock.",
+          "sha256": "094735f7a7ffd52bab1f08d99bcdcf59a937de13f30fcf3989867aaf9841efa1"
+        }
+      ],
+      "checkpointReview": "A single eligible original variant was added and its quantity remained one. The quantity editor and chosen article differ from the example. Explicit selection of a physical barcode is unavailable.",
+      "visualReview": "A single original piece displays its source photo, size, location, edit action and ₹525 in the dock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2878-29204-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -3103,10 +3128,8 @@
           "sha256": "d7c82b33f78aee16b655cad838dddf49ed28361d10c28d143326bbaaf91dcc57"
         }
       ],
-      "checkpointReview": "A single eligible original variant was added and its quantity remained one. The quantity editor and chosen article differ from the example. Explicit selection of a physical barcode is unavailable.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "A single original piece displays its source photo, size, location, edit action and ₹525 in the dock.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
@@ -3145,11 +3168,25 @@
       "family": "Return goods, selection, review and documents",
       "node": "2931:22799",
       "state": "APPROVED · Return goods · 2 pieces · one location",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2931-22799.png",
       "referenceSha256": "0a8e1bd28be9fe87b69c28aa47708f032896365deb804eeb9275102b9b48950d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22799",
       "actual": [
+        {
+          "file": "actual/2931-22799-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns",
+          "observation": "Two exact pieces at one location share one compact line. The item can reopen piece selection and the body shows the source rule and ₹1,050 selected total.",
+          "sha256": "c8dc1d36764aec9097706e1ec753bd25e5c7d403e935e50ad70f9a7decb7c27c"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Two exact pieces at one location share one compact line. The item can reopen piece selection and the body shows the source rule and ₹1,050 selected total.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2931-22799-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -3159,10 +3196,8 @@
           "sha256": "eb252c81b767aaeaef0fb0f79f81c4487f2120ac04edf7d2d33ff12081a13209"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Two exact pieces at one location share one compact line. The item can reopen piece selection and the body shows the source rule and ₹1,050 selected total.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
@@ -3201,11 +3236,25 @@
       "family": "Return goods, selection, review and documents",
       "node": "2873:92789",
       "state": "APPROVED · Return goods · 2 pieces · two locations",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92789.png",
       "referenceSha256": "b4c8fa8c09615c797ed3f276a31074ef409f068c59761f1f3684dd03892b29ae",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92789",
       "actual": [
+        {
+          "file": "actual/2873-92789-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns",
+          "observation": "Two checked original pieces appear as one article with two named locations, the selected count and ₹1,050.",
+          "sha256": "13a77f7653029f9c92dcf9fe2c6445a9fbcbee51c710d73ada2933ea08d80be5"
+        }
+      ],
+      "checkpointReview": "Two selected pieces were allocated to two eligible locations. The interface validates both quantities but does not retain individual selected barcode IDs.",
+      "visualReview": "Two checked original pieces appear as one article with two named locations, the selected count and ₹1,050.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92789-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -3215,10 +3264,8 @@
           "sha256": "be1978532e306383895ad873c54bfbffa2c8b0c0ecfbded479082e223f6bd0c8"
         }
       ],
-      "checkpointReview": "Two selected pieces were allocated to two eligible locations. The interface validates both quantities but does not retain individual selected barcode IDs.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Two checked original pieces appear as one article with two named locations, the selected count and ₹1,050.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
@@ -3257,11 +3304,25 @@
       "family": "Return goods, selection, review and documents",
       "node": "2873:92247",
       "state": "APPROVED · Return goods · two invoice items",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92247.png",
       "referenceSha256": "9262faa40696a03501c0e5b72416d26eacf56b43992cb4d6ad218dd3b2195885",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92247",
       "actual": [
+        {
+          "file": "actual/2873-92247-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=6f078152-de24-4149-a63e-8464a1de6f79&mode=return",
+          "observation": "Two articles retain independent quantity, removal and note actions with three pieces in the footer. The original supplied a photo for each article.",
+          "sha256": "247669ed2ee08e184540b0be025f1f93cfd221428310fec6de5d318b31a672b9"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Two articles retain independent quantity, removal and note actions with three pieces in the footer. The original supplied a photo for each article.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92247-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -3271,28 +3332,26 @@
           "sha256": "22d8cffa7a746c09008c5cb3138e39c8d2ab9002d7cbf3de64c41b99795527d8"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Two articles retain independent quantity, removal and note actions with three pieces in the footer. The original supplied a photo for each article.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92232",
       "state": "APPROVED · Return goods · unavailable selected piece",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92232.png",
       "referenceSha256": "b0990e0d8862b892605b726d2d6dcbf5f8ac1da3339b239c5b09b6e1bcec40c8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92232",
       "actual": [
         {
-          "file": "actual/2873-92232-v3-fixture.png",
+          "file": "actual/2873-92232-return-fixture.png",
           "source": "Rendered app with fixture HTTP",
-          "suite": "purchase-consolidated-browser-tests",
-          "route": "/purchase/purchase-returns",
-          "observation": "Two pieces were selected while eligible. After a reload only one remained available. The draft retained both, disabled Review and showed ₹1,050. Removing a completely unavailable article was tested separately.",
-          "sha256": "24c43b1105732f967a857369e2069ea10d86e5dafc2cac51ccc8657b010aef1a"
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?mode=return&purchase=14f4ebcd-cd5e-400d-a713-6c12c1b8a759",
+          "observation": "A stale piece stays visible with its selected value. The inline warning explains the invalid selection and disables Review return. The fixture posted zero returns. The authenticated stale-identity case also proved atomic rollback.",
+          "sha256": "ee2bcce2d963c10b9f2d315594a705a5ab68cd54048e4f0b6a5ce02b3cd2fadb"
         }
       ],
       "baselineEvidence": {
@@ -3311,20 +3370,46 @@
         ]
       },
       "checkpointReview": "The app edits availability by variant and location. The board shows selected individually identified pieces. The location editor and unselected articles also occupy more space.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "A stale piece stays visible with its selected value. The inline warning explains the invalid selection and disables Review return. The fixture posted zero returns. The authenticated stale-identity case also proved atomic rollback.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92232-v3-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "purchase-consolidated-browser-tests",
+          "route": "/purchase/purchase-returns",
+          "observation": "Two pieces were selected while eligible. After a reload only one remained available. The draft retained both, disabled Review and showed ₹1,050. Removing a completely unavailable article was tested separately.",
+          "sha256": "24c43b1105732f967a857369e2069ea10d86e5dafc2cac51ccc8657b010aef1a"
+        }
+      ],
+      "functionalReview": "A stale piece stays visible with its selected value. The inline warning explains the invalid selection and disables Review return. The fixture posted zero returns. The authenticated stale-identity case also proved atomic rollback.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2879:19736",
       "state": "APPROVED · Return goods · 1 piece · note",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2879-19736.png",
       "referenceSha256": "1bd2e42fdde000d7d7b8c088483293ae834985e059de0db6c6508995e20145cd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2879-19736",
       "actual": [
+        {
+          "file": "actual/2879-19736-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns",
+          "observation": "The single selected piece retains the saved note below its article and location. Edit note reopens the original text.",
+          "sha256": "9eb09c675373d3df9efe713b51aa5cb9d5a9910dd3a0c0b0371cab2dfb295118"
+        }
+      ],
+      "checkpointReview": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
+      "visualReview": "The single selected piece retains the saved note below its article and location. Edit note reopens the original text.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2879-19736-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -3334,21 +3419,33 @@
           "sha256": "57cad852807076d7eddca3caabbd8ac93d24bf9e5b8015eb669ccdf2fed05199"
         }
       ],
-      "checkpointReview": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The single selected piece retains the saved note below its article and location. Edit note reopens the original text.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92262",
       "state": "APPROVED · Return goods · item note · single",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92262.png",
       "referenceSha256": "40f53219c87760d6003dc781a8a62e95b8696330da2164cc1555d24857bbaf02",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92262",
       "actual": [
+        {
+          "file": "actual/2873-92262-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns",
+          "observation": "Both pieces at one location retain their note, edit control and two-piece value.",
+          "sha256": "a96f996b242c53b6d00f85a0d1100984489aa52102e970b162910638a6cb10a1"
+        }
+      ],
+      "checkpointReview": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
+      "visualReview": "Both pieces at one location retain their note, edit control and two-piece value.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92262-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -3358,21 +3455,33 @@
           "sha256": "183cc047ea78656819aa563e1b84f1c51a3e1eba5964e66ea1d3b7e36b9a7ed8"
         }
       ],
-      "checkpointReview": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Both pieces at one location retain their note, edit control and two-piece value.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92276",
       "state": "APPROVED · Return goods · item note · multi",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92276.png",
       "referenceSha256": "9f5fbab64d3acab60fdf0228873fa7ade4dd53962d637618578bb87e2c60a267",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92276",
       "actual": [
+        {
+          "file": "actual/2873-92276-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns",
+          "observation": "Both source locations and the item note are visible on the same article. Editing the selection preserves its source piece identifiers.",
+          "sha256": "e86cac29ad06c747901d312a20c63631b7d80f9636c1ba1b7debe997e911227c"
+        }
+      ],
+      "checkpointReview": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
+      "visualReview": "Both source locations and the item note are visible on the same article. Editing the selection preserves its source piece identifiers.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92276-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -3382,21 +3491,33 @@
           "sha256": "2b74549b0303ffc76056abb4ee6358f9e31cd6d7ddba3a9f1daee20d118db04d"
         }
       ],
-      "checkpointReview": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Both source locations and the item note are visible on the same article. Editing the selection preserves its source piece identifiers.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92560",
       "state": "APPROVED · Return goods · two items · CK-18 note",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92560.png",
       "referenceSha256": "de906a7daaa6d64089750186024b1ca9d09d8f7fed30e3292d8e93c31060514f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92560",
       "actual": [
+        {
+          "file": "actual/2873-92560-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=6f078152-de24-4149-a63e-8464a1de6f79&mode=return",
+          "observation": "The note appears underneath the first of two selected articles. The second article and total remain independently visible.",
+          "sha256": "4a007d346970f84e03b6771935bc61692e8bdcf492b0b8aef5238dc69ca7dc08"
+        }
+      ],
+      "checkpointReview": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
+      "visualReview": "The note appears underneath the first of two selected articles. The second article and total remain independently visible.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92560-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -3406,21 +3527,33 @@
           "sha256": "a1b1756cdb4b153fd557199ef9f189fc319c1e51ff2a2017f49f13532e0d573c"
         }
       ],
-      "checkpointReview": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The note appears underneath the first of two selected articles. The second article and total remain independently visible.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92575",
       "state": "APPROVED · Return goods · two items · SG-25 note",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92575.png",
       "referenceSha256": "3773b829164d6b367963132af2df912e0ca58ed8dd443138eb77ec4ec4f4fbca",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92575",
       "actual": [
+        {
+          "file": "actual/2873-92575-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=6f078152-de24-4149-a63e-8464a1de6f79&mode=return",
+          "observation": "The note is attached to the second article only. The first article keeps its independent Add note action.",
+          "sha256": "fff9795ca96a1a496a0b0ac405cb5771aad74656a5df13b7500d9dc456fcdac8"
+        }
+      ],
+      "checkpointReview": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
+      "visualReview": "The note is attached to the second article only. The first article keeps its independent Add note action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92575-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -3430,10 +3563,8 @@
           "sha256": "7b0d05ef2b00ac5d48f44a9938cac6ec32db8f8fb121a99b1c07dbceca9b1c65"
         }
       ],
-      "checkpointReview": "The saved note appears on its original selected item. The editor retains working quantity and location inputs. Its card layout and exact-piece barcode presentation differ from the approved editor.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The note is attached to the second article only. The first article keeps its independent Add note action.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
@@ -3624,11 +3755,25 @@
       "family": "Return goods, selection, review and documents",
       "node": "2878:29218",
       "state": "APPROVED · Review return · 1 piece",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2878-29218.png",
       "referenceSha256": "e6e1b23d7783ab26a8b76ada879a1201dffaebcaa2c75028f8b5571ccd620dc9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2878-29218",
       "actual": [
+        {
+          "file": "actual/2878-29218-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns",
+          "observation": "The single-piece review shows the original supplier and item, source location, reason, original tax components and the confirmation total.",
+          "sha256": "073496fffe526d88dc646e1ec770b84137d73c1d764ce48f595ba2047f0774f3"
+        }
+      ],
+      "checkpointReview": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+      "visualReview": "The single-piece review shows the original supplier and item, source location, reason, original tax components and the confirmation total.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2878-29218-auth.png",
           "source": "Authenticated local Supabase",
@@ -3646,21 +3791,33 @@
           "sha256": "fdf8b1d54c6d74037a33b62333f459a0379952cffb190a75fcca21e9d82a69f4"
         }
       ],
-      "checkpointReview": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The single-piece review shows the original supplier and item, source location, reason, original tax components and the confirmation total.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92331",
       "state": "APPROVED · Review return · single location",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92331.png",
       "referenceSha256": "7818bd428370c9d2969f08941fa9a6d3c04d434055eb1dbd29832c8ab411ea63",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92331",
       "actual": [
+        {
+          "file": "actual/2873-92331-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns",
+          "observation": "Two pieces from one original location are grouped on review. The ₹1,000 base plus ₹25 each of CGST and SGST matches the ₹1,050 dock.",
+          "sha256": "b06c7add7f50248013e6fe47f283f159c1a7ebe5f3c0992f3d830fb11976b333"
+        }
+      ],
+      "checkpointReview": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+      "visualReview": "Two pieces from one original location are grouped on review. The ₹1,000 base plus ₹25 each of CGST and SGST matches the ₹1,050 dock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92331-auth.png",
           "source": "Authenticated local Supabase",
@@ -3678,21 +3835,33 @@
           "sha256": "7065a59df8ede95c58c42629ad2ea527891d9cf536dc87499565defc7616f250"
         }
       ],
-      "checkpointReview": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Two pieces from one original location are grouped on review. The ₹1,000 base plus ₹25 each of CGST and SGST matches the ₹1,050 dock.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92844",
       "state": "APPROVED · Review return · two locations",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92844.png",
       "referenceSha256": "0347c3942d5b20e25d4cb4a9bb8c31195a17389b1add672715a0971c74292412",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92844",
       "actual": [
+        {
+          "file": "actual/2873-92844-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns",
+          "observation": "One piece from each location is itemised by source above the reason and tax section. Confirmation uses the actual selected unit IDs.",
+          "sha256": "440e3e603099f0ae06e35e4c6f96a7f0018c66b9afcd64c9c066b876e6890d79"
+        }
+      ],
+      "checkpointReview": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+      "visualReview": "One piece from each location is itemised by source above the reason and tax section. Confirmation uses the actual selected unit IDs.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92844-auth.png",
           "source": "Authenticated local Supabase",
@@ -3710,21 +3879,33 @@
           "sha256": "f437b731b8aa623fed993047f25784b2ffc9b6a2c2857c23a871b6b559378616"
         }
       ],
-      "checkpointReview": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "One piece from each location is itemised by source above the reason and tax section. Confirmation uses the actual selected unit IDs.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92350",
       "state": "APPROVED · Review return · two items",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92350.png",
       "referenceSha256": "6e9c420a50e53fc374ce07a644b15455fc9721f34abb07cc0e59281108a2dcd6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92350",
       "actual": [
+        {
+          "file": "actual/2873-92350-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=6f078152-de24-4149-a63e-8464a1de6f79&mode=return",
+          "observation": "Two articles appear in separate original-value rows, followed by reason, taxes and the three-piece confirmation total.",
+          "sha256": "f4cce398ab3004e43013de9c0181f6844cadc020cd4bac8d69dba257405ebbb8"
+        }
+      ],
+      "checkpointReview": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
+      "visualReview": "Two articles appear in separate original-value rows, followed by reason, taxes and the three-piece confirmation total.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92350-auth.png",
           "source": "Authenticated local Supabase",
@@ -3742,21 +3923,33 @@
           "sha256": "22b6c06a90cc815a9f4315850e20705b76c024722f337b1fdf6c33cd42790916"
         }
       ],
-      "checkpointReview": "The review shows the saved supplier reference, individual variant quantities, original tax allocation, reason, return total and confirmation. The source article identifiers and financial values differ from the example. Back preserves the editable selection.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Two articles appear in separate original-value rows, followed by reason, taxes and the three-piece confirmation total.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2878:29237",
       "state": "APPROVED · Return document · 1 piece",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2878-29237.png",
       "referenceSha256": "41b3a9d0ea2ca0f6de2f3671500d3837044d80ac6c19dd7fb4343075dfbaf615",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2878-29237",
       "actual": [
+        {
+          "file": "actual/2878-29237-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=0dd19500-642e-4179-bdba-414d8d784c96&event=b52c52bb-4caa-4966-83b5-33a06a516128&view=document",
+          "observation": "The single-piece return renders its saved A4 PDF, item, original-value columns, tax summary, return value and share/done controls.",
+          "sha256": "aea417f9b575386cd6e2dc3dfb4558d6a3d8d0b43ac46d3fe48c4b5ada0a8a5d"
+        }
+      ],
+      "checkpointReview": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
+      "visualReview": "The single-piece return renders its saved A4 PDF, item, original-value columns, tax summary, return value and share/done controls.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2878-29237-auth.png",
           "source": "Authenticated local Supabase",
@@ -3766,21 +3959,33 @@
           "sha256": "d97701fc546fcb0dbbd5ef0a3ee75df74d1fa922730ed330db75cf882d888551"
         }
       ],
-      "checkpointReview": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The single-piece return renders its saved A4 PDF, item, original-value columns, tax summary, return value and share/done controls.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92370",
       "state": "APPROVED · Generated return document · 2 pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92370.png",
       "referenceSha256": "7ec875628b394d1bad78807ee60b2f876275fc0b583c850afb3447350ba50999",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92370",
       "actual": [
+        {
+          "file": "actual/2873-92370-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=6f078152-de24-4149-a63e-8464a1de6f79&event=38d8121a-69e2-43b2-9c10-e4f845b3f479&view=document",
+          "observation": "The two-piece return renders the seven-column original-value table, tax and total bands, original purchase linkage, Share return and Done.",
+          "sha256": "84966b5e58b30e4e87729ba4e97767a4823af27ec76b2dfc15729428609fb9ae"
+        }
+      ],
+      "checkpointReview": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
+      "visualReview": "The two-piece return renders the seven-column original-value table, tax and total bands, original purchase linkage, Share return and Done.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92370-auth.png",
           "source": "Authenticated local Supabase",
@@ -3790,21 +3995,33 @@
           "sha256": "9faff3b8275b961c3275a526c4587f784554392930ec210a084476d57d434578"
         }
       ],
-      "checkpointReview": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The two-piece return renders the seven-column original-value table, tax and total bands, original purchase linkage, Share return and Done.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92457",
       "state": "APPROVED · Generated return document · 3 pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92457.png",
       "referenceSha256": "f7630332227fe38a09e5bad14d6292594dcf395641e1ffbc8b4cccad95d28811",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92457",
       "actual": [
+        {
+          "file": "actual/2873-92457-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=6f078152-de24-4149-a63e-8464a1de6f79&event=721252f1-8842-458c-ab6f-9f7ee2a0a331&view=document",
+          "observation": "Both articles and three pieces appear on the saved return document. A contextual original attachment remains available below the paper.",
+          "sha256": "41faafc58a9375b7dad2d7dd15d096a258dce2d65df06f1c9b229069774430aa"
+        }
+      ],
+      "checkpointReview": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
+      "visualReview": "Both articles and three pieces appear on the saved return document. A contextual original attachment remains available below the paper.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92457-auth.png",
           "source": "Authenticated local Supabase",
@@ -3822,10 +4039,8 @@
           "sha256": "fba9bd0d2f323014a3a5614afd5e76f54e39e3f38c7212289c71812a8db254df"
         }
       ],
-      "checkpointReview": "The confirmed return opens its own paginated PDF. The PDF uses the saved original item quantities, location, tax and credit. Generated record IDs and original item data differ from the representative document. Individual returned piece IDs are unavailable in the saved allocation.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Both articles and three pieces appear on the saved return document. A contextual original attachment remains available below the paper.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
@@ -3856,11 +4071,25 @@
       "family": "Return goods, selection, review and documents",
       "node": "2873:91880",
       "state": "APPROVED · R05Q · Kalpnaa purchase · choose return items · contextual",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91880.png",
       "referenceSha256": "667d81453fd67a5908c8f8d90309ba019791f8eaa84b8565f4ab92905fa63b2a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91880",
       "actual": [
+        {
+          "file": "actual/2873-91880-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=6c86ecbb-ea3a-4a74-97ea-984866eff1fc&mode=return",
+          "observation": "Search opens the item chooser scoped to the first original invoice. Its item selection and disabled review action refer to that purchase.",
+          "sha256": "a7ec4b84d66679b32d1d7995b1a5ed94a34650695e2c6b8c5e1d808ed56ed99d"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Search opens the item chooser scoped to the first original invoice. Its item selection and disabled review action refer to that purchase.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-91880-auth.png",
           "source": "Authenticated local Supabase",
@@ -3870,21 +4099,33 @@
           "sha256": "7c23346489fa44576eb15b977591d3550b1d3c93714f99a0e92a913f599d847e"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Search opens the item chooser scoped to the first original invoice. Its item selection and disabled review action refer to that purchase.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:91888",
       "state": "APPROVED · R05M · Meera purchase · choose return items · contextual",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91888.png",
       "referenceSha256": "0af5bf008ef1766ffe96b0e2f3b281aad5b74ae20b9d67b37ee2266e2b2db700",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91888",
       "actual": [
+        {
+          "file": "actual/2873-91888-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=bcedcce8-090b-44d8-a213-76e5f548540b&mode=return",
+          "observation": "A second supplier invoice opens its own contextual search and eligible items. Switching source keeps the invoice identity visible.",
+          "sha256": "a7f655886bf3548677f529e47274f67b2925e64fe726688a41257a7123e0b314"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "A second supplier invoice opens its own contextual search and eligible items. Switching source keeps the invoice identity visible.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-91888-auth.png",
           "source": "Authenticated local Supabase",
@@ -3894,21 +4135,33 @@
           "sha256": "c4892c939f4035f3dd07fbbc86d5fa032ccb4925847db642c6314dad7896fada"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "A second supplier invoice opens its own contextual search and eligible items. Switching source keeps the invoice identity visible.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:91896",
       "state": "APPROVED · R08Q · Scan Kalpnaa purchase item · empty example",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91896.png",
       "referenceSha256": "5181407e282cf4940177e92cf17b14b54e9aa3a66b89a57580788caedfd126f5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91896",
       "actual": [
+        {
+          "file": "actual/2873-91896-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=6c86ecbb-ea3a-4a74-97ea-984866eff1fc&mode=return",
+          "observation": "The empty scanner identifies its original purchase and offers camera activation and a barcode fallback. Matching is required before Use matched item.",
+          "sha256": "f63d59811939bb2eab775df2d51ce24c7682c27f3608c0c61f5e7165fbc869e5"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The empty scanner identifies its original purchase and offers camera activation and a barcode fallback. Matching is required before Use matched item.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-91896-auth.png",
           "source": "Authenticated local Supabase",
@@ -3918,21 +4171,33 @@
           "sha256": "a5dc62e355df4dfbfab1dd178b823e20c6ff2d6421b6e6d5c9fa2561871fd4c9"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The empty scanner identifies its original purchase and offers camera activation and a barcode fallback. Matching is required before Use matched item.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:91907",
       "state": "APPROVED · R08M · Scan Meera purchase item · empty example",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-91907.png",
       "referenceSha256": "5d2df115bdaa110ca5b1a9e01393e16b2b39dffffb37beba1e44111f0d0e1211",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91907",
       "actual": [
+        {
+          "file": "actual/2873-91907-return-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+          "route": "/purchase/purchase-returns?purchase=bcedcce8-090b-44d8-a213-76e5f548540b&mode=return",
+          "observation": "The second original purchase has its own scanner context and disabled unmatched action. Physical camera operation remains unverified.",
+          "sha256": "8e19309ba87f53c453e86a91349510a14f27bb3bf1982960f3156fabf25faf44"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The second original purchase has its own scanner context and disabled unmatched action. Physical camera operation remains unverified.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-91907-auth.png",
           "source": "Authenticated local Supabase",
@@ -3942,10 +4207,8 @@
           "sha256": "eddc7236c69cebcbdd44b97ee4d9be724e9e9eb48347ab270f2e2cb4e3f9def9"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The second original purchase has its own scanner context and disabled unmatched action. Physical camera operation remains unverified.",
+      "test": "Purchase return composer, source lookup, exact stock and generated documents"
     },
     {
       "module": "Production",
@@ -20311,10 +20574,11 @@
         "2873:92447",
         "2873:91907"
       ],
-      "review": "Original-piece selection and reason sheets retain their checked rows, note fields and confirmation controls.",
-      "remaining": "The main return composer expands form sections above the selection. Compare document actions separately.",
+      "review": "All 35 selection, reason, note, review, source-search and return-document states passed visual review. The focused original-invoice chooser retains both direct selection and barcode entry. The shared composer stylesheet and purchase-return PDF renderer implement the revised layouts.",
+      "remaining": "Physical camera decoding and device sharing retain independent readiness verdicts.",
       "tests": [
-        "Original purchase-piece selection, accounting and replay"
+        "Original purchase-piece selection, accounting and replay",
+        "Purchase return composer, source lookup, exact stock and generated documents"
       ]
     },
     {

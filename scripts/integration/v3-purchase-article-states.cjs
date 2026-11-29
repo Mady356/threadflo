@@ -367,6 +367,7 @@ async function main() {
     if (process.env.V3_SELECTED_RETURN === "1" || process.env.V3_SUPPLIER_ACCOUNT === "1") {
       await draft([["CK-18", 30, 500, [["", "M", 24, location], ["", "M", 6, showroom]], 30, [["M", 30]]]], { voucher: "PUR-1042" });
       const receiving = await received(30);
+      if (process.env.V3_SELECTED_RETURN === "1") await attachCotton(receiving);
       await button(receiving, "Done").click();
       await button(page, "Review purchase entry").click();
       const preview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
@@ -375,6 +376,7 @@ async function main() {
       const reply = await posted;
       assert(reply.ok(), "Record original purchase for selected returns: " + (reply.ok() ? reply.status() : await reply.text()));
       const purchase = (await reply.json()).purchaseId;
+      await expect(page.getByRole("heading", { name: "Purchase recorded", exact: true })).toBeVisible();
       if (process.env.V3_SUPPLIER_ACCOUNT === "1") {
         const supplierPath = "/more/parties/" + supplier;
         const accountUrl = base + "/api/workspace/party-account?" + new URLSearchParams({ entity: branch, party: supplier, kind: "supplier", offset: "0" });

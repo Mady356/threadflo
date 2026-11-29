@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
+import { Barcode } from "lucide-react";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { captureJSON } from "@/lib/smart-capture/client";
 import { accountingToday } from "@/lib/threadflo/accounting-date";
@@ -27,6 +28,7 @@ import { ProductionFlow } from "../production/ProductionFlow";
 import { ModuleNavigation } from "../ModuleNavigation";
 import "./purchase-receiving.css";
 import "./purchase-return.css";
+import "./purchase-return-composer.css";
 import { AmountCorrection } from "./AmountCorrection";
 import { SupplierCreditNote, SupplierCreditNoteView } from "./SupplierCreditNote";
 import { PurchaseReturnPiecePicker, type ReturnPiece } from "./PurchaseReturnPiecePicker";
@@ -46,6 +48,7 @@ type Item = {
   name: string;
   code: string;
   supplierCode: string;
+  photo?: string;
   colour: string;
   size: string;
   unit: string;
@@ -103,6 +106,7 @@ const dateLabel = (value: string) =>
 const rounded = (value: number) => Math.round(value * 1000) / 1000;
 const returnQuantity = (value: number, unit: string) =>
   `${rounded(value)} ${value === 1 && unit === "pcs" ? "pc" : unit}`;
+const selectionQuantity = (quantity: string) => quantity.replace(/\bpc(s?)\b/g, "piece$1");
 const returnMoney = (value: number) =>
   Math.round(value * 100) % 100 === 0 ? money(value) : taxMoney(value);
 
@@ -140,6 +144,9 @@ function PurchaseReturnFlow() {
     [search, setSearch] = useState(""),
     [scan, setScan] = useState(false),
     [pieceSelection, setPieceSelection] = useState(false),
+    [showChoices, setShowChoices] = useState(false),
+    [searching, setSearching] = useState(false),
+    [editingItem, setEditingItem] = useState<string | null>(null),
     [scanMatch, setScanMatch] = useState<Item | null>(null),
     [reasonOpen, setReasonOpen] = useState(false),
     [busy, setBusy] = useState(false),
@@ -309,6 +316,10 @@ function PurchaseReturnFlow() {
     setError("");
   }
   function select(item: Item) {
+    setEditingItem(item.id);
+    setShowChoices(false);
+    setSearching(false);
+    setSearch("");
     edit(item, [
       {
         id: crypto.randomUUID(),
@@ -343,6 +354,10 @@ function PurchaseReturnFlow() {
       allocation.quantity = allocation.pieces!.length;
     }
     setAllocations(next);
+    setEditingItem(null);
+    setShowChoices(false);
+    setSearching(false);
+    setSearch("");
     setError("");
     setPieceSelection(false);
   }
@@ -564,11 +579,11 @@ function PurchaseReturnFlow() {
     selectedUnitSummary = Object.entries(selectedUnitTotals)
       .map(([unit, count]) => returnQuantity(count, unit))
       .join(" / "),
-    selectedFooterSummary = !selectedItems.length
-      ? `No items selected · source ${plan?.reference || plan?.invoice || ""}`
-      : selectedItems.length === 1
-        ? `${selectedUnitSummary} selected · source ${plan?.reference || plan?.invoice || ""}`
-        : `${selectedUnitSummary} · ${selectedItems.length} items · original ${plan?.reference || plan?.invoice || ""}`;
+    selectedLabel = selectionQuantity(selectedUnitSummary || (unavailableIds.length ? "Unavailable goods" : "0 pieces")) + " selected";
+  const singleItem = selectedItems.length === 1 ? selectedItems[0] : undefined;
+  const singleAllocation = singleItem && allocations[singleItem.id]?.length === 1 ? allocations[singleItem.id][0] : undefined;
+  const compactPieces = Boolean(singleItem && (singleAllocation?.pieces?.length || 0) > 1 && !notes[singleItem.id] && !validationIssue && !searching);
+  const availableChoices = showChoices || Boolean(search.trim());
   const showDocument = recorded && params.get("view") === "document" && Boolean(eventId || result?.id);
   const notedItem = plan?.items.find(item => item.id === noteItem);
   const context = plan
@@ -676,28 +691,21 @@ function PurchaseReturnFlow() {
                 ? "Review return"
                 : "Purchase return recorded"
         }
-        context={mode === "review" ? undefined : context}
+        context={mode === "return" && searching ? `${plan?.invoice || "Purchase"} · original purchase` : mode === "review" || mode === "return" ? undefined : context}
         onBack={() => {
           if (busy) return;
           if (mode === "review") setMode("return");
+          else if (mode === "return" && searching) { setSearching(false); setSearch(""); }
           else router.push("/purchase");
         }}
-        backLabel="Back to Purchase"
+        backLabel={searching ? "Back to return" : "Back to Purchase"}
         backDisabled={busy}
       />
-      {mode === "return" ? (
-        <div className="purchase-return-search">
-          <SearchInput
-            placeholder="Search or scan to add return item"
-            value={search}
-            onChange={setSearch}
-            onScan={() => { setScanMatch(null); setScan(true); }}
-          />
-        </div>
-      ) : null}
       <div
         ref={content}
-        className={`purchase-return-content ${mode === "choose" || mode === "review" ? "purchase-return-focused" : ""}`}
+        data-searching={mode === "return" && searching || undefined}
+        data-compact-pieces={mode === "return" && compactPieces || undefined}
+        className={`purchase-return-content ${mode === "return" ? "purchase-return-composer" : ""} ${mode === "choose" || mode === "review" ? "purchase-return-focused" : ""}`}
       >
         {error ? (
           <p role="alert">
@@ -744,38 +752,45 @@ function PurchaseReturnFlow() {
         ) : null}
         {plan && mode === "return" ? (
           <>
-            <section className="purchase-return-source">
-              <div>
-                <span>
-                  {plan.invoice} · {plan.supplier}
-                </span>
-                <Button
-                  variant="navigation"
-                  disabled={Boolean(intent)}
-                  onClick={() => router.push("/purchase?return=1")}
-                >
-                  Change ›
-                </Button>
-              </div>
-              <small>{dateLabel(plan.date)}</small>
-            </section>
-            {plan.items.some(item => (item.identified || 0) > 0) && (
-              <Button variant="navigation" disabled={Boolean(intent) || busy} onClick={() => setPieceSelection(true)}>Select pieces</Button>
-            )}
-            <strong>Items being returned</strong>
+            {!searching && <button type="button" className="purchase-return-original" aria-label="Change original purchase" disabled={Boolean(intent)} onClick={() => router.push("/purchase?return=1")}>
+              <strong>{plan.supplier}</strong><small>{[...new Set([plan.invoice, plan.reference].filter(Boolean))].join(" · ")}</small>
+            </button>}
+            <div onFocusCapture={event => { if (event.target instanceof HTMLInputElement) { setSearching(true); setShowChoices(false); } }}>
+            <SearchInput placeholder={searching ? "Search or scan to add return item" : "Search or scan pieces"} value={search} onChange={setSearch} onScan={() => { setScanMatch(null); setScan(true); }} />
+            </div>
+            {!searching && <InlineAddAction disabled={Boolean(intent) || !plan.items.length} aria-expanded={availableChoices} onClick={() => { setSearch(""); setShowChoices(!availableChoices); }}>+ Add items</InlineAddAction>}
+            {availableChoices && plan.items.some(item => (item.identified || 0) > 0) && <Button variant="navigation" disabled={Boolean(intent) || busy} onClick={() => setPieceSelection(true)}>Select pieces</Button>}
             {plan.items
-              .filter((item) =>
-                `${item.name} ${item.code} ${item.supplierCode} ${item.colour} ${item.size}`
-                  .toLowerCase()
-                  .includes(search.toLowerCase()),
-              )
+              .filter(item => (!searching && allocations[item.id]?.length) || (availableChoices && [item.name, item.code, item.supplierCode, item.colour, item.size].join(" ").toLowerCase().includes(search.trim().toLowerCase())))
               .sort((a, b) => Number(Boolean(allocations[b.id]?.length)) - Number(Boolean(allocations[a.id]?.length)))
               .map((item) => {
                 const rows = allocations[item.id],
                   received =
                     rows?.reduce((sum, row) => sum + row.quantity, 0) || 0;
-                return rows ? (
-                  <article className="purchase-receipt-card" key={item.id}>
+                return rows?.length ? (
+                  <article className="purchase-receipt-card purchase-return-selected" key={item.id} aria-label={item.name}>
+                    {compactPieces ? <>
+                      <small>Selected pieces</small>
+                      <NavigationAction aria-label="Edit selected pieces" disabled={Boolean(intent)} onClick={() => setPieceSelection(true)}>
+                        <span><strong>{[item.supplierCode || item.code || item.name, item.size && "Size " + item.size].filter(Boolean).join(" · ")}</strong>
+                        <small>{selectionQuantity(returnQuantity(received,item.unit))} · {plan.locations.find(place => place.id === rows[0].location)?.name || "Location unavailable"}</small></span>
+                      </NavigationAction>
+                    </> : <>
+                    <header>
+                      {item.photo && <img src={item.photo} alt="" />}
+                      <div><strong>{item.supplierCode || item.code || item.name}</strong><small>{[item.colour, item.size && "Size " + item.size].filter(Boolean).join(" · ") || item.name}</small></div>
+                      <IconButton label="Remove" icon="minus" disabled={Boolean(intent)} onClick={() => { edit(item, []); if (editingItem === item.id) setEditingItem(null); }} />
+                    </header>
+                    <small>{rows.map(row => (plan.locations.find(loc => loc.id === row.location)?.name || "Location unavailable") + " · " + returnQuantity(row.quantity, item.unit)).join(" · ")}</small>
+                    {notes[item.id] && <p className="purchase-return-saved-note">{notes[item.id]}</p>}
+                    <NavigationAction aria-label={rows.some(row => row.pieces) ? "Edit selected pieces" : "Edit " + item.name + " return quantity"} disabled={Boolean(intent)} onClick={() => {
+                      if (rows.some(row => row.pieces)) setPieceSelection(true);
+                      else setEditingItem(editingItem === item.id ? null : item.id);
+                    }}>
+                      <span>{selectionQuantity(returnQuantity(received, item.unit))} selected</span><small>Edit</small>
+                    </NavigationAction>
+                    </>}
+                    {editingItem === item.id && <section className="purchase-return-quantity-editor" aria-label={item.name + " return allocation"}>
                     <div className="purchase-receipt-top">
                       <div>
                         <strong>{item.name}</strong>
@@ -893,11 +908,6 @@ function PurchaseReturnFlow() {
                           ) : null}
                         </div>
                       ))}
-                      {rows.some(row => row.pieces) && <div className="purchase-exact-allocation">
-                        <small>{rows.flatMap(row => row.pieces || []).map(piece => piece.barcode).join(" · ")}</small>
-                        <Button variant="navigation" disabled={Boolean(intent)} onClick={() => setPieceSelection(true)}>Edit selected pieces</Button>
-                        <Button variant="navigation" disabled={Boolean(intent)} onClick={() => edit(item, rows.map(({ pieces, ...row }) => row))}>Use quantities instead</Button>
-                      </div>}
                       <InlineAddAction
                         disabled={
                           Boolean(intent) ||
@@ -930,7 +940,12 @@ function PurchaseReturnFlow() {
                         Add location
                       </InlineAddAction>
                     </div>
-                    {notes[item.id] && <p className="purchase-return-saved-note">{notes[item.id]}</p>}
+                    <Button variant="navigation" onClick={() => setEditingItem(null)}>Done</Button>
+                    </section>}
+                    {rows.some(row => row.pieces) && <details className="purchase-exact-allocation"><summary>Piece details</summary>
+                      <small>{rows.flatMap(row => row.pieces || []).map(piece => piece.barcode).join(" · ")}</small>
+                      <Button variant="navigation" disabled={Boolean(intent)} onClick={() => { edit(item, rows.map(({ pieces, ...row }) => row)); setEditingItem(item.id); }}>Use quantities instead</Button>
+                    </details>}
                     <div className="purchase-return-item-actions">
                       <Button
                         variant="navigation"
@@ -941,19 +956,6 @@ function PurchaseReturnFlow() {
                         }}
                       >
                         {notes[item.id] ? "Edit note" : "+ Add note"}
-                      </Button>
-                      <Button
-                        variant="navigation"
-                        disabled={Boolean(intent)}
-                        onClick={() =>
-                          setAllocations((current) => {
-                            const next = { ...current };
-                            delete next[item.id];
-                            return next;
-                          })
-                        }
-                      >
-                        Remove
                       </Button>
                     </div>
                   </article>
@@ -985,33 +987,34 @@ function PurchaseReturnFlow() {
                 sold, held or already returned pieces cannot be returned.
               </p>
             ) : null}
-            <small>
-              {!selectedItems.length && plan.items.length
-                ? "Select an original-purchase item to return."
-                : "Only items on the original Purchase can be returned. Review quantities before confirming."}
-            </small>
+            {!searching && !selectedItems.length && plan.items.length > 0 && !availableChoices && !unavailableIds.length && <small>Scan or add pieces to return.</small>}
+            {search.trim() && !plan.items.some(item => [item.name, item.code, item.supplierCode, item.colour, item.size].join(" ").toLowerCase().includes(search.trim().toLowerCase())) && <small role="status">No matching items on this purchase.</small>}
             {validationIssue ? <p role="alert">{validationIssue}</p> : null}
             {unavailableIds.length > 0 && <Button disabled={busy || Boolean(intent)} onClick={() => {
               setAllocations(current => Object.fromEntries(Object.entries(current).filter(([id]) => !unavailableIds.includes(id))));
             }}>Remove unavailable selection</Button>}
-            <button type="button" className="purchase-return-reason" aria-label="Return reason" disabled={Boolean(intent)} onClick={() => setReasonOpen(true)}>
+            {!searching && <button type="button" className="purchase-return-reason" aria-label="Return reason" disabled={Boolean(intent)} onClick={() => setReasonOpen(true)}>
               <span>Reason</span>
               <strong>{reason}</strong>
-            </button>
+            </button>}
+            {compactPieces && <>
+              <small>Selected pieces determine quantity and source location.</small>
+              <div className="purchase-return-review-total"><span>{selectedLabel}</span><strong>{returnMoney(total)}</strong></div>
+            </>}
 
           </>
         ) : null}
         {plan && mode === "review" && (
           <section className="purchase-return-review-v3">
-            <header><strong>{plan.supplier}</strong><small>{[plan.invoice,plan.reference].filter(Boolean).join(" · ")}</small></header>
+            <header><strong>{plan.supplier}</strong><small>{[...new Set([plan.invoice,plan.reference].filter(Boolean))].join(" · ")}</small></header>
             {selectedItems.map(item => {
               const parts=lines.filter(line => line.itemId === item.id);
               const base=parts.reduce((sum,line)=>sum+line.value.base,0);
               const count=parts.reduce((sum,line)=>sum+line.quantity,0);
               return <section className="purchase-return-review-item" key={item.id}>
                 <div><span>{item.supplierCode || item.code || item.name}</span><span>{returnMoney(base)}</span></div>
-                <small>{[item.name,item.colour,item.size,returnQuantity(count,item.unit)].filter(Boolean).join(" · ")}</small>
-                {parts.map(part=><small key={part.operationId}>{plan.locations.find(loc=>loc.id===part.location)?.name || "Location unavailable"} · {returnQuantity(part.quantity,item.unit)}</small>)}
+                <small>{[item.colour,item.size && "Size " + item.size,selectionQuantity(returnQuantity(count,item.unit))].filter(Boolean).join(" · ")}</small>
+                {parts.map(part=><small className="purchase-review-source-location" key={part.operationId}>{plan.locations.find(loc=>loc.id===part.location)?.name || "Location unavailable"} · {selectionQuantity(returnQuantity(part.quantity,item.unit))}</small>)}
                 {parts.find(part=>part.note)?.note && <small>{parts.find(part=>part.note)?.note}</small>}
               </section>;
             })}
@@ -1020,7 +1023,7 @@ function PurchaseReturnFlow() {
               const amount=lines.reduce((sum,line)=>sum+line.value[key],0);
               return (key==="base" || Math.abs(amount)>0.001) && <div className="purchase-financial-row" key={key}><span>{label}</span><span>{returnMoney(amount)}</span></div>;
             })}
-            <p>{selectedUnitSummary} will leave stock on confirmation.</p>
+            <p>{selectionQuantity(selectedUnitSummary)} will leave stock on confirmation.</p>
           </section>
         )}
         {plan && recorded ? (
@@ -1089,7 +1092,7 @@ function PurchaseReturnFlow() {
       </div>
       {mode === "return" ? (
         <PrimaryActionBar flow>
-          {validationIssue ? <div className="purchase-return-review-total"><span>{selectedUnitSummary || "Unavailable goods"} selected</span>{total > 0 && <strong>{returnMoney(total)}</strong>}</div> : <strong>{selectedFooterSummary}</strong>}
+          {!compactPieces && <div className="purchase-return-review-total"><span>{searching && !quantity ? `No items selected · ${plan?.invoice || "Original purchase"}` : selectedLabel}</span>{total > 0 && <strong>{returnMoney(total)}</strong>}</div>}
           <Button
             variant="primary"
             disabled={loading || !quantity || Boolean(validationIssue)}
@@ -1097,12 +1100,12 @@ function PurchaseReturnFlow() {
           >
             Review return
           </Button>
-          {validationIssue && <Button onClick={() => router.push("/purchase")}>Cancel</Button>}
-          <small>{validationIssue || (!selectedItems.length ? 'Select items and quantities before recording.' : 'Only original-purchase pieces can be returned.')}</small>
+          {searching ? <small>{quantity ? "Review the selected goods before confirming." : "Choose an eligible item before reviewing."}</small> : <Button className={compactPieces ? undefined : "purchase-document-back"} disabled={busy || Boolean(intent)} onClick={() => router.push("/purchase")}>Cancel</Button>}
+          {validationIssue && !validationIssue.includes("no longer available") && <small>{validationIssue}</small>}
         </PrimaryActionBar>
       ) : mode === "review" ? (
         <PrimaryActionBar flow>
-          <div className="purchase-return-review-total"><span>{selectedUnitSummary}</span><strong>{returnMoney(total)}</strong></div>
+          <div className="purchase-return-review-total"><span>{selectionQuantity(selectedUnitSummary)}</span><strong>{returnMoney(total)}</strong></div>
           <Button
             variant="primary"
             loading={busy}
@@ -1197,13 +1200,13 @@ function PurchaseReturnFlow() {
           title="Scan return item"
           reviewOnly
           onClose={() => setScan(false)}
-          renderPresentation={({ cameraArea, status, manualCode, setManualCode, lookup }) => (
+          renderPresentation={({ cameraArea, cameraIdle, startCamera, status, manualCode, setManualCode, lookup }) => (
             <ProductionFlow label="Scan return item" onClose={() => setScan(false)}>
               <TaskHeader title="Scan return item" context={`${plan?.invoice || "Purchase"} · selected purchase`} onBack={() => setScan(false)} backLabel="Back to return" />
               <div className="purchase-return-content purchase-return-scan" data-figma-node="2387:9992">
-                <section className="purchase-return-scan-camera"><p>Scan an item from the selected purchase</p>{cameraArea}</section>
-                <small>Only match items from {plan?.invoice}. Review the item and return quantity after scanning.</small>
-                <p role="status">{status}</p>
+                <section className="purchase-return-scan-camera"><p>Scan an item from the selected purchase</p>{cameraIdle ? <button type="button" className="purchase-return-start-camera" aria-label="Start camera" onClick={() => void startCamera()}><Barcode size={44} aria-hidden="true" /><span>Start camera</span></button> : cameraArea}</section>
+                <small>Scan a barcode belonging to {plan?.invoice}.{scanMatch ? "" : " No barcode matched yet."}</small>
+                {(!cameraIdle || status !== "Point the camera at a QR code or barcode label.") && <p role="status">{status}</p>}
                 <details><summary>Enter a barcode manually</summary><EditableField label="Barcode"><input aria-label="Return item barcode" value={manualCode} onChange={event => { setScanMatch(null); setManualCode(event.target.value); }} onKeyDown={event => { if (event.key === "Enter") void lookup(); }} /></EditableField><Button onClick={() => void lookup()}>Find item</Button></details>
                 {scanMatch ? <section className="purchase-return-summary"><strong>{[scanMatch.name, scanMatch.colour, scanMatch.size].filter(Boolean).join(" · ")}</strong><small>Matched to this original purchase. Review available quantities before confirming a return.</small></section> : null}
               </div>

@@ -72,7 +72,9 @@ async function main() {
           .map((item) => ("str" in item ? item.str : ""))
           .join(" ");
         assert(text.includes("Page " + page + " of " + pdf.numPages));
-        if (text.includes("Article ")) assert(text.includes("INCL. GST"));
+        if (text.includes("Article ")) {
+          for (const heading of ["HSN", "ORIG. RATE", "DISC.", "GST", "AMOUNT incl. GST"]) assert(text.includes(heading), "Repeated return table heading: " + heading);
+        }
         pages.push(text);
       }
       const all = pages.join(" ");

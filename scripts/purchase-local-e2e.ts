@@ -1323,8 +1323,13 @@ async function main() {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${base}/purchase/purchase-returns?purchase=${original.purchaseId}&mode=return`);
       await page.getByRole("heading", { name: "Return goods", exact: true }).waitFor();
+      const addItems = page.getByRole("button",{name:"+ Add items",exact:true});
+      await addItems.click();
       await expect(page.getByRole("button", { name: "+ Add", exact: true })).toHaveCount(1);
+      await addItems.click();
       await expect(page.locator(".purchase-return-workspace")).toContainText(String(original.document.h.bill_no));
+      await page.getByPlaceholder("Search or scan pieces",{exact:true}).focus();
+      await expect(page.getByText("Choose an eligible item before reviewing.",{exact:true})).toBeVisible();
       await page.screenshot({ path: `${output}/node-2387-${chooseNode}-390.png` });
       await page.getByRole("button", { name: "Scan invoice item", exact: true }).click();
       const scan = page.getByRole("dialog", { name: "Scan return item", exact: true });

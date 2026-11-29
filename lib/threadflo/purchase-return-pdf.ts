@@ -16,6 +16,8 @@ type SavedReturn = {
       code?: string;
       supplierCode?: string;
       unit?: string;
+      originalRate?: number | string;
+      originalDiscountPercent?: number | string;
     }[];
     locations: { id: string; name: string }[];
   };
@@ -32,6 +34,7 @@ type SavedReturn = {
       credit: number;
       value: ReturnValue;
       note?: string;
+      unitIds?: string[];
     }[];
   };
 };
@@ -144,21 +147,23 @@ export async function purchaseReturnPDF(
       y += size + 5;
     }
   }
-  function fact(label: string, value: string) {
-    const rows = wrap(value, 336, 10);
-    for (const [index, row] of rows.entries()) {
+  function columnsOfText(first: string[], second: string[]) {
+    const sides = [first, second].map(entries => entries.flatMap(entry => wrap(entry, 251, 9)));
+    for (let i = 0; i < Math.max(sides[0].length, sides[1].length); i++) {
       room(14);
-      if (!index) draw(label, left, y, 9, muted);
-      draw(row, 210, y);
+      if (sides[0][i]) draw(sides[0][i], left, y, 9);
+      if (sides[1][i]) draw(sides[1][i], 307, y, 9);
       y += 14;
     }
   }
   const columns = [
-    { x: 34, w: 155, title: "ITEM / SIZE" },
-    { x: 195, w: 72, title: "HSN" },
-    { x: 272, w: 65, title: "QTY" },
-    { x: 343, w: 100, title: "BASE VALUE" },
-    { x: 451, w: 109, title: "INCL. GST" },
+    { x: left, w: 154, title: "ITEM / SIZE" },
+    { x: 188, w: 48, title: "HSN" },
+    { x: 236, w: 45, title: "QTY" },
+    { x: 281, w: 76, title: "ORIG. RATE" },
+    { x: 357, w: 45, title: "DISC." },
+    { x: 402, w: 45, title: "GST" },
+    { x: 447, w: 114, title: "AMOUNT incl. GST" },
   ];
   function tableHeader() {
     room(24);
@@ -168,14 +173,17 @@ export async function purchaseReturnPDF(
   }
   line("threadflo", 11, muted);
   line("Purchase return", 23);
-  line(intent.id, 9, muted);
   y += 8;
-  if (plan.buyerName) fact("Return from", plan.buyerName);
-  fact("Return to · supplier", plan.supplier);
-  if (plan.reference) fact("Purchase entry", plan.reference);
-  fact("Original supplier invoice", plan.invoice);
-  fact("Purchase date", plan.date);
-  fact("Return date", intent.date);
+  columnsOfText(
+    ["RETURN TO · SUPPLIER", plan.supplier, ...(plan.buyerName ? ["Return from · " + plan.buyerName] : [])],
+    [
+      ...(plan.reference ? ["Purchase entry     " + plan.reference] : []),
+      "Supplier invoice     " + plan.invoice,
+      "Purchase date     " + plan.date,
+      "Return date     " + intent.date,
+      "Return reference     " + intent.id,
+    ],
+  );
   y += 8;
   tableHeader();
   const totals = { base: 0, cgst: 0, sgst: 0, igst: 0, other: 0, total: 0 };
@@ -197,7 +205,9 @@ export async function purchaseReturnPDF(
       title || "Original item",
       row.value.hsn || "—",
       row.quantity + " " + unit,
-      currency(row.value.base),
+      item?.originalRate != null && item.originalRate !== "" && Number.isFinite(Number(item.originalRate)) ? currency(Number(item.originalRate)) : "—",
+      item?.originalDiscountPercent != null && item.originalDiscountPercent !== "" ? item.originalDiscountPercent + "%" : "—",
+      row.value.rate + "%",
       currency(row.credit),
     ];
     for (const key of amountFields)
@@ -216,44 +226,41 @@ export async function purchaseReturnPDF(
     }
     y += 6;
   }
-  room(52);
-  band(20);
+  const returnedQuantity = [...units].map(([unit, qty]) => Number(qty.toFixed(3)) + " " + unit).join(" · ");
+  const quantityLines = wrap(returnedQuantity, 199, 9);
+  const totalLines = wrap(currency(totals.total), 108, 10);
+  const totalHeight = 10 + Math.max(quantityLines.length, totalLines.length) * 14;
+  room(totalHeight + 6);
+  band(totalHeight);
   draw("TOTAL", left + 2, y + 4, 9);
-  draw(currency(totals.total), 451, y + 4, 10);
-  y += 27;
-  fact(
-    "Returned quantity",
-    [...units]
-      .map(([unit, qty]) => Number(qty.toFixed(3)) + " " + unit)
-      .join(" · "),
+  quantityLines.forEach((text, i) => draw(text, 236, y + 4 + i * 14, 9));
+  totalLines.forEach((text, i) => draw(text, 449, y + 4 + i * 14, 10));
+  y += totalHeight + 10;
+  const taxes = [
+    ["Base value", totals.base], ["CGST", totals.cgst], ["SGST", totals.sgst],
+    ["IGST", totals.igst], ["Original rounding / adjustments", totals.other],
+  ] as const;
+  columnsOfText(
+    ["RETURN REASON", intent.reason, "", "AMOUNT IN WORDS", amountInWords(totals.total)],
+    ["TAX SUMMARY", ...taxes.filter(([label, value]) => label === "Base value" || value !== 0).map(([label, value]) => label + "     " + currency(value))],
   );
-  fact("Return reason", intent.reason);
-  y += 7;
-  line("Tax summary", 12);
-  for (const [key, label] of [
-    ["base", "Base value"],
-    ["cgst", "CGST"],
-    ["sgst", "SGST"],
-    ["igst", "IGST"],
-    ["other", "Original rounding / adjustments"],
-  ] as const) {
-    if (key === "base" || totals[key]) fact(label, currency(totals[key]));
+  room(52);
+  page.drawRectangle({ x: 302, y: 842 - y - 43, width: right - 302, height: 43, color: soft });
+  draw("RETURN VALUE · INCLUDING GST", 309, y + 4, 8, muted);
+  draw(currency(totals.total), 309, y + 17, 17);
+  y += 51;
+  columnsOfText(
+    ["ORIGINAL PURCHASE", [...new Set([plan.reference, plan.invoice].filter(Boolean))].join(" · ")],
+    ["Supplier credit note     " + creditStatus, "Accounting     " + accounting],
+  );
+  const returnedIds = [...new Set(intent.lines.flatMap(row => row.unitIds || []))];
+  if (returnedIds.length) {
+    y += 6;
+    line("Returned piece identifiers", 9, muted);
+    line(returnedIds.join(" · "), 9);
   }
-  y += 8;
-  room(49);
-  band(43);
-  draw("RETURN VALUE · INCLUDING GST", left + 8, y + 4, 8, muted);
-  draw(currency(totals.total), left + 8, y + 17, 17);
-  y += 52;
-  line(amountInWords(totals.total));
-  fact("Supplier credit note", creditStatus);
-  fact("Accounting", accounting);
   y += 7;
-  line(
-    "The supplier credit note is tracked separately. The original purchase invoice remains unchanged.",
-    9,
-    muted,
-  );
+  line("Generated by Threadflo · The original purchase invoice remains unchanged.", 9, muted);
   const pages = pdf.getPages();
   pages.forEach((p, i) =>
     p.drawText(

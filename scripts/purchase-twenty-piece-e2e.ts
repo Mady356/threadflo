@@ -311,7 +311,7 @@ async function main() {
     await expect(scan).toHaveCount(0);
     await page.getByLabel("Return Cotton kurta Navy M", { exact: true }).fill("2");
     await page.getByRole("button", { name: "Review return", exact: true }).click();
-    await expect(page.locator(".purchase-return-review-total")).toContainText("2 pcs");
+    await expect(page.locator(".purchase-return-review-total")).toContainText("2 pieces");
     await expect(page.getByRole("button", { name: "Confirm return", exact: true })).toBeEnabled();
     await page.screenshot({ path: `${out}/node-2387-9714-390.png` });
     const returning = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/return-batch");
@@ -543,7 +543,7 @@ async function main() {
       if (kind === "existing-single") { manualPurchases.push({ id: manualRecord.purchaseId, kind, total: expectedTotal }); continue; }
       await page.getByRole("link", { name: /^Return or adjust/ }).click();
       await page.getByRole("button", { name: "Choose items & quantities", exact: true }).click();
-      await page.getByPlaceholder("Search or scan to add return item").fill(kind === "new" ? "White 6Y" : "Navy M");
+      await page.getByPlaceholder("Search or scan pieces").fill(kind === "new" ? "White 6Y" : "Navy M");
       await page.getByRole("button", { name: "+ Add", exact: true }).click();
       const returnCount = kind === "new" ? 1 : 2;
       if (kind === "existing") {
@@ -554,7 +554,7 @@ async function main() {
       }
       await page.getByRole("button", { name: "Review return", exact: true }).click();
       const confirmReturn = page.getByRole("button", { name: "Confirm return", exact: true });
-      await expect(page.locator(".purchase-return-review-total")).toContainText(`${returnCount} ${returnCount===1 ? "pc" : "pcs"}`);
+      await expect(page.locator(".purchase-return-review-total")).toContainText(`${returnCount} ${returnCount===1 ? "piece" : "pieces"}`);
       await expect(confirmReturn).toBeEnabled();
       await page.screenshot({path:out+"/v3-review-"+kind+"-"+returnCount+".png"});
       const returningManual = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/return-batch");
@@ -626,17 +626,36 @@ async function main() {
     await reasonSheet.getByRole("button",{name:"Use reason",exact:true}).click();
     await expect(reasonButton).toContainText("Order cancelled");
     async function chooseOriginal(name:string,colour:string,size:string) {
+      await page.getByRole("button",{name:"+ Add items",exact:true}).click();
       const row=page.locator(".purchase-return-unselected").filter({has:page.getByText(name+" · "+[colour,size].join(" / "),{exact:true})});
       await row.getByRole("button",{name:"+ Add",exact:true}).click();
       return page.getByLabel("Return "+[name,colour,size].join(" "),{exact:true});
     }
     await (await chooseOriginal("Cotton kurta","Navy","M")).fill("2");
+    await page.getByRole("button",{name:"+ Add items",exact:true}).click();
     const kid = page.locator(".purchase-return-unselected").filter({hasText:"Kids shirt"}).first();
     await kid.getByRole("button",{name:"+ Add",exact:true}).click();
+    await page.locator(".purchase-return-quantity-editor").getByRole("button",{name:"Done",exact:true}).click();
+    const composer = page.locator(".purchase-return-composer");
+    await composer.evaluate(el => el.scrollTo(0,0));
+    await page.screenshot({path:out+"/2873-92247.png"});
+    const itemNoteSheet = page.getByRole("dialog",{name:"Item note",exact:true});
+    for (const [name, node] of [["Cotton kurta","2873-92560"], ["Kids shirt","2873-92575"]]) {
+      const row = page.getByRole("article",{name, exact:true});
+      await row.getByRole("button",{name:"+ Add note",exact:true}).click();
+      await itemNoteSheet.getByLabel("Return item note").fill("Packaging torn");
+      await itemNoteSheet.getByRole("button",{name:"Save note",exact:true}).click();
+      await expect(row.getByText("Packaging torn",{exact:true})).toBeVisible();
+      await composer.evaluate(el => el.scrollTo(0,0));
+      await page.screenshot({path:out+"/"+node+".png"});
+      await row.getByRole("button",{name:"Edit note",exact:true}).click();
+      await itemNoteSheet.getByLabel("Return item note").fill("");
+      await itemNoteSheet.getByRole("button",{name:"Save note",exact:true}).click();
+    }
     const currentStock=async()=> (await pieces()).filter(piece=>piece.status==="in_stock").reduce((sum,piece)=>sum+Number(piece.quantity),0);
     const stockBeforeThree=await currentStock(), invoiceBeforeThree=await invoice();
     await page.getByRole("button",{name:"Review return",exact:true}).click();
-    await expect(page.locator(".purchase-return-review-total")).toContainText("3 pcs");
+    await expect(page.locator(".purchase-return-review-total")).toContainText("3 pieces");
     await expect(page.locator(".purchase-return-review-item")).toHaveCount(2);
     await expect(page.locator(".purchase-review-reason")).toContainText("Order cancelled");
     await page.screenshot({path:out+"/v3-review-three.png"});

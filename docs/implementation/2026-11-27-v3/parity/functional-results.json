@@ -2004,5 +2004,11 @@
     "result": "PASS",
     "scope": "Isolated local Supabase and signed-in app, 10 manual and scanned states, plus the 25-state authenticated article lifecycle and nine-state review regression.",
     "detail": "Verified preserved manual fields, original PDF bytes after reload, zero OCR requests and unchanged stock, two real supplier choices and two ambiguous products. The contextual alternate action led to the validated article editor. Missing headers and incomplete size splits were refused. The existing full local purchase lifecycle suite also passed, including partial receiving and financial invariants."
+  },
+  {
+    "suite": "Purchase return composer, source lookup, exact stock and generated documents",
+    "result": "PASS",
+    "scope": "Single signed-in browser against isolated Supabase, source-scoped original invoices, serialized units, full 20-piece purchase lifecycle, PDF pagination and consolidated fixture regressions.",
+    "detail": "21 signed-in screenshots and one fixture stale-selection screenshot. Confirmed three exact original pieces and ₹1,575, atomic stale rejection, replay, physical stock balances, posted credits, original PDF preservation and multi-page tax rendering. The browser rejected excess, unavailable and removed selections."
   }
 ]

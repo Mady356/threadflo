@@ -204,6 +204,7 @@ export async function GET(request: Request) {
             sourceLine,
             productId: line.pid,
             name: line.name,
+            ...(line.photo && !line.photo.startsWith("blob:") ? {photo: line.photo} : {}),
             code: line.code,
             supplierCode: line.supplierCode,
             unit: line.unit || "pcs",
