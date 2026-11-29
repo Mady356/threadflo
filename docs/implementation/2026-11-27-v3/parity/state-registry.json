@@ -12,8 +12,8 @@
       "BLOCKED": 25
     },
     "More": {
-      "PARTIAL": 168,
-      "BLOCKED": 35
+      "PARTIAL": 174,
+      "BLOCKED": 29
     },
     "Bridge": {
       "PARTIAL": 52
@@ -5075,13 +5075,13 @@
         {
           "file": "actual/2956-28555-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-invoice-payment-reviews",
+          "suite": "integration/v3-invoice-payment-reviews",
           "route": "/sales",
-          "observation": "Signed-in owner searched for Meera, selected the matching customer and returned to the same active cart.",
-          "sha256": "06df67d5d32661e53e668ab152353cc71bbd3e6542e212787fbe69dacf6003dc"
+          "observation": "Looked up two persisted Aditi Sharma customers, distinguished them by masked phone and selected the one ending 1234.",
+          "sha256": "e020f4017160385cc6a71908d783c870b5b450ab361150de87a20262d00ee3aa"
         }
       ],
-      "discrepancy": "The example names and entered search differ. The native scan/search and chooser spacing still require independent measurement.",
+      "discrepancy": "The lookup retains its entered search. The backend returned the other Aditi first. The representative design shows an empty search and the selected match first.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -5118,13 +5118,13 @@
         {
           "file": "actual/2956-28606-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-invoice-payment-reviews",
+          "suite": "integration/v3-invoice-payment-reviews",
           "route": "/sales",
-          "observation": "The owner opened the new-customer form, supplied a name and phone, and cancelled without changing stock.",
-          "sha256": "9ee1fd18244b6e292b7e9ab20ad505d8cc025cb451ead1920373d8a4f15bcd43"
+          "observation": "Verified duplicate recovery against the existing phone. After entering a distinct number, blur masked the digits and enabled Save. Cancel preserved the checkout selection.",
+          "sha256": "24e4421a3df51c96f5960a44110927c213ceafd2534049606d926496863fed30"
         }
       ],
-      "discrepancy": "The browser has no device status bar. The field heights and top inset still differ from the phone frame.",
+      "discrepancy": "Name, masked four-digit suffix and the two available actions match. The web header begins above the native status bar.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -5161,13 +5161,13 @@
         {
           "file": "actual/2956-28630-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-invoice-payment-reviews",
+          "suite": "integration/v3-invoice-payment-reviews",
           "route": "/sales",
-          "observation": "Opened and backed out of the fully paid retail review. The pre-issue inventory unit remained available.",
-          "sha256": "85c125cc7f3b716d3757ffe5205db9d69bd0b1b5f623bfaf689d3425b9d9da14"
+          "observation": "Reviewed an actual active two-piece retail cart, ₹1,050 per piece, ₹2,100 paid by UPI and zero balance. Back preserved the cart and inventory.",
+          "sha256": "9fcc9e8a1adc39832ffb71df3c8adf556491399f8a5a23b6ed553e7dc96737af"
         }
       ],
-      "discrepancy": "Row insets and the tax-disclosure text treatment differ from the native frame.",
+      "discrepancy": "The item, inclusive total, payment and zero balance match. Text weight and the disclosure divider still differ.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -5204,13 +5204,13 @@
         {
           "file": "actual/2956-28694-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-invoice-payment-reviews",
+          "suite": "integration/v3-invoice-payment-reviews",
           "route": "/sales",
-          "observation": "The authenticated wholesale review displayed a ₹32,000 invoice with ₹12,000 UPI and ₹20,000 outstanding.",
-          "sha256": "6f88b690208556a2d231924bcb9940dc73c3cae3a075d6460e7027c983467ae2"
+          "observation": "Verified 20 × ₹1,000 and 20 × ₹630, a ₹600 discount and ₹12,000 split between UPI and bank on a ₹32,000 wholesale cart.",
+          "sha256": "2f1279ed2edfbdb4391aede14266d1a71024f034c064110fed09fd6859661e61"
         }
       ],
-      "discrepancy": "The item variant strings and vertical rhythm differ. The last payment rows require scrolling at the measured viewport.",
+      "discrepancy": "The two items, total and split payment match. The real due date and extra visible outstanding row differ from the representative frame.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -5247,13 +5247,13 @@
         {
           "file": "actual/2956-28777-v3-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-invoice-payment-reviews",
+          "suite": "integration/v3-invoice-payment-reviews",
           "route": "/sales",
-          "observation": "Reviewed a genuine full-credit wholesale draft before issue. The stock unit remained available after Back.",
-          "sha256": "106937dd30da3b6c85acea650922be5fc10aac1dbcb4704a0866d2cd3e9c0e86"
+          "observation": "Opened the same wholesale lines as a separate genuine full-credit cart and verified ₹32,000 due and ₹0 received.",
+          "sha256": "3b7ab3044082b4a1a933d657bef5678718222183b2a562bb139d471dbed0f51a"
         }
       ],
-      "discrepancy": "The item variants, tax disclosure styling and available vertical space differ from the native full-credit example.",
+      "discrepancy": "Both unit prices, total and received amount match. The application exposes the recorded due date and outstanding amount in the current viewport.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "FAIL",
@@ -7867,23 +7867,23 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34130",
       "actual": [
         {
-          "file": "actual/2965-34130-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-catalogue-authenticated",
-          "route": "/more/products",
-          "observation": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences.",
-          "sha256": "8a1320539425e570eea2cafab029f486facdfc58793dee8583b3747150088f20"
-        },
-        {
           "file": "actual/2965-34130-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
           "route": "/more/products",
           "observation": "S04 · Items · photo-and-code directory",
           "sha256": "05c8f46840cd0815b68bb21a37752ce1043298487b0afbe63ad241fad23aec60"
+        },
+        {
+          "file": "actual/2965-34130-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products",
+          "observation": "Opened the signed-in directory with all four actual private catalogue photos. Authenticated search and clear preserved the design count.",
+          "sha256": "724f99279197020dd190796102e8e27a385f886286dd31c4af369b65ec57e8b7"
         }
       ],
-      "discrepancy": "The seeded directory shows the approved photos from private storage, in design order. Variant creation preserves the parent row count. Header action, typography and directory spacing retain small differences."
+      "discrepancy": "Search uses the approved 52 px height and 20 px gutter. The web header starts above the native device status bar. Row typography and icon weight differ slightly."
     },
     {
       "module": "More",
@@ -8137,13 +8137,13 @@
         {
           "file": "actual/2965-35303-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-catalogue-authenticated",
+          "suite": "integration/v3-item-directory",
           "route": "/more/products?q=Cotton",
-          "observation": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly.",
+          "observation": "Filtered four designs to the Cotton kurta parent and used Clear search to restore the list.",
           "sha256": "bc22ef0259307eea804d728bba0b0b567a855dc41c6d4fdf32ad691740bb1866"
         }
       ],
-      "discrepancy": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly."
+      "discrepancy": "Filtered search uses the approved 44 px height and 18 px gutter. The clear action and thumbnail align relative to the header. Search icon and glyph weights differ."
     },
     {
       "module": "More",
@@ -8498,12 +8498,27 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35930",
       "state": "02 · R08 · Tax details",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35930.png",
       "referenceSha256": "079ce239da3d4edde059230fc0f84304155b90cf145945fa6447b1eb911dcd1a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35930",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35930-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-item-directory",
+          "route": "/more/products/38e0d7d6-2392-481a-b2a7-316c924c6850",
+          "observation": "Read the CK18 suggested HSN 620520, opened Save for review and saved a reason. The real tax-profile endpoint continued to report needs review.",
+          "sha256": "891f78910dd2a441c7739c357fd727629470a23e20c87245ebf147acc5aed1f9"
+        }
+      ],
+      "discrepancy": "The saved category reads Finished apparel, the native example adds verify. The app also allows the owner to read prior tax reviews.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
@@ -9282,12 +9297,27 @@
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:34809",
       "state": "03 · S18 · Job worker details · Ramesh",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-34809.png",
       "referenceSha256": "47a2fbd509554c2d53464564a370643b8077da9a8fe5ad111293db2d271ac60a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34809",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-34809-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue",
+          "route": "/production",
+          "observation": "After a two-plan issue and its complete material return, reopened the same Ramesh contact. Its completed-job count came from the scoped completed-job query.",
+          "sha256": "6dd22745534b1a675def6ea1df2cce47372248f40b178dacf6371a1178031368"
+        }
+      ],
+      "discrepancy": "The approved masked phone, code, type and one completed job appear. The fixture records an additional Embroidery skill and the charges row includes explanatory text.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
@@ -9525,36 +9555,81 @@
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:35549",
       "state": "03 · W18 · Search results · Neha",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35549.png",
       "referenceSha256": "c0c9145e3397f6998974e6942165b53b2291fdc3aa0a922d7650871cc59832f3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35549",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35549-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/karigars",
+          "observation": "Searched for Neha and selected the finishing worker with the original KAR-042 code.",
+          "sha256": "2d94f501bd42f2eff89b3aa72e4fb0ceff8c494ce0dd97b62f288c2323d6d519"
+        }
+      ],
+      "discrepancy": "The approved search, worker code and single result are present. The signed-in owner also has a New action.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:35558",
       "state": "03 · W03 · Neha · details",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35558.png",
       "referenceSha256": "99394d7e5c03f666e1d399b2dbf698a1512868a1cdf42751a677b2b2111c0559",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35558",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35558-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/parties/569f4933-ca0b-4e17-ad38-346feafa2d87",
+          "observation": "Opened KAR-042 from search. Checked the actual telephone target, individual type, finishing work and empty job history.",
+          "sha256": "52d3595f2550dedbd9c614d32656ed7da70fc6e360b9478897978bdd3f197ee8"
+        }
+      ],
+      "discrepancy": "The record has the approved identity, masked phone, type, work type and empty status. The owner also has an Edit action.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2965:35569",
       "state": "03 · W04 · Kiran Workshop · details",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35569.png",
       "referenceSha256": "0ec68b3771ecff9937719a80335c7b260fd95fb5c98b0120fbd744e61522fdd1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35569",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35569-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/parties/cdcb7fc2-a163-4e71-84eb-e66cb9f55ed6",
+          "observation": "Opened KAR-055 Kiran Workshop. Checked the original telephone link, workshop type, stitching work and empty job history.",
+          "sha256": "120400829aee9cb133822fa0d695077bbf931d71e9a44d8cfacad22452db668e"
+        }
+      ],
+      "discrepancy": "Identity, On file, type, work type and empty status match. The owner also has an Edit action.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
@@ -9722,12 +9797,27 @@
       "family": "Supplier Master · tax and accounts",
       "node": "2965:35031",
       "state": "03 · S21D · Example Textiles · Tax details",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-35031.png",
       "referenceSha256": "b76e05fedebf0b636e6c8eba76a76ab105d18e213f02fbf92d0edde343775fed",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35031",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-35031-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-supplier-states",
+          "route": "/more/parties/43a94a05-d532-4b96-b36d-397d5d624d3a",
+          "observation": "Opened the registered SUP-034 contact from its real supplier directory and verified the original GSTIN through the On file disclosure.",
+          "sha256": "68b9a7822a4f432c8aecc8c269715f665e2b4c9378237791be523c42b594b1b4"
+        }
+      ],
+      "discrepancy": "The three tax rows and recorded supplier code match. The web header starts above the native status-bar origin and the value text is slightly heavier.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

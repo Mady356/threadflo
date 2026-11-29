@@ -1187,8 +1187,9 @@ let browser;
   await page.getByText("TallyPrime", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "TallyPrime" })).toBeVisible();
   await expect(
-    page.getByText("Fixture accounting company", { exact: true }),
+    page.locator('[data-figma-node="2965:33941"] header').getByText("Fixture accounting company", { exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".more-tally-status .more-fact").filter({has:page.getByText("Company",{exact:true})}).first()).toContainText("Fixture accounting company");
   await shot("connection-detail");
   await page.getByRole("link", { name: "Back", exact: true }).click();
   await expect(

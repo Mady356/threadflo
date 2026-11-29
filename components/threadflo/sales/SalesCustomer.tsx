@@ -254,7 +254,7 @@ function CheckoutSalesCustomer({
       </button>)}</div>
       {loading ? <p role="status">Loading customers…</p> : !matches.length && !error && <p>No matching customers.</p>}
       {next !== null && <Button disabled={loading} onClick={()=>void load(query,next)}>Load more customers</Button>}
-      <TertiaryAction onClick={()=>setNewForm(true)}>Add new customer</TertiaryAction>
+      <button type="button" className="checkout-add-customer" onClick={()=>setNewForm(true)}>+ Add new customer</button>
       {scanning && <Scanner open title="Scan customer" manualPlaceholder="Enter name or phone" onClose={()=>setScanning(false)} onScanValue={async value=>{setQuery(value.trim());setScanning(false);return true;}}/>}
     </FullScreenTask>
   );

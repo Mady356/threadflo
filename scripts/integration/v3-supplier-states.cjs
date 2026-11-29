@@ -2,6 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { Client } = require("pg");
 const { randomUUID } = require("node:crypto");
 const { expect: assertions } = require("@playwright/test");
 const { base, openLocalOwner } = require("./v3-local-owner.cjs");
@@ -18,7 +19,17 @@ async function main() {
     "Suppliers",
   );
   await fs.mkdir(output, { recursive: true });
+  const config = JSON.parse(await fs.readFile(configFile));
+  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  const db = new Client({ connectionString: config.DB_URL });
   try {
+    await db.connect();
+    const me = await context.request.get(base + "/api/auth/me");
+    const group = (await me.json()).user.businessId;
+    async function assignFixtureCode(id, code) {
+      const result = await db.query("update external_parties set supplier_code=$1 where id=$2 and business_group_id=$3", [code, id, group]);
+      assert.equal(result.rowCount, 1);
+    }
     const page = await context.newPage();
     const errors = [],
       captures = [];
@@ -46,20 +57,21 @@ async function main() {
       });
       captures.push({ node, file, route: new URL(page.url()).pathname });
     }
-    async function seed(name, state, gstStatus) {
+    async function seed(name, state, gstStatus, gstin = "") {
+      const id = randomUUID();
       const response = await context.request.post(
         base + "/api/workspace/contacts",
         {
           headers: { origin: base },
           data: {
-            id: randomUUID(),
+            id,
             operationId: randomUUID(),
             entity: branch,
             name,
             phone: "",
             type: "supplier",
             state,
-            gstin: "",
+            gstin,
             gstStatus,
             note: "",
             location: "",
@@ -70,6 +82,7 @@ async function main() {
         },
       );
       assert(response.ok(), "Seed local supplier: " + response.status());
+      if (name === "Example Textiles") await assignFixtureCode(id, "SUP-034");
     }
     const directory = () => page.goto(base + "/more/suppliers");
     async function detail(name) {
@@ -97,7 +110,7 @@ async function main() {
         .getByRole("button", { name: new RegExp("^" + value + " ") })
         .click();
     }
-    await seed("Example Textiles", "19", "Not set");
+    await seed("Example Textiles", "19", "Registered", "19ABCDE1234F1Z5");
     await seed("Demo Weaves", "19", "Unregistered");
     await seed("Sona", "08", "Not set");
     await directory();
@@ -122,6 +135,12 @@ async function main() {
     );
     await clear.click();
     await expect(search).toHaveValue("");
+    await detail("Example Textiles");
+    await page.getByRole("button",{name:/Tax details/}).click();
+    const registration=page.locator('[data-figma-node="2965:35031"]');
+    await capture("2965:35031",registration.getByText("On file",{exact:true}));
+    await registration.getByText("On file",{exact:true}).click();
+    await expect(registration.getByText("19ABCDE1234F1Z5",{exact:true})).toBeVisible();
     await detail("Demo Weaves");
     await capture(
       "2965:35041",
@@ -215,6 +234,28 @@ async function main() {
     await expect(heading("Riya Fabrics")).toBeVisible();
     assert.equal(new URL(page.url()).pathname, riyaPath);
     assert.deepEqual(errors, []);
+    for(const [name,workerType,work,phone,node] of [
+      ["Neha","Individual","Finishing","9899990142","2965:35558"],
+      ["Kiran Workshop","Workshop","Stitching","9899990155","2965:35569"],
+    ]) {
+      const id = randomUUID();
+      const code = workerType === "Workshop" ? "KAR-055" : "KAR-042";
+      const worker = await context.request.post(base+"/api/workspace/contacts",{headers:{origin:base},data:{
+        id,operationId:randomUUID(),entity:branch,name,phone,type:"karigar",state:"",gstin:"",gstStatus:"Not set",note:"",location:"",customerType:"Retail",workerType,workTypes:[work],
+      }});
+      assert(worker.ok(), "Create actual fictional worker: "+worker.status());
+      await assignFixtureCode(id, code);
+      await page.goto(base+"/more/karigars");
+      await page.getByRole("textbox").fill(name);
+      const row=page.getByRole("link",{name:new RegExp(name+".*"+work)});
+      await expect(row).toContainText(code);
+      if(name==="Neha") await capture("2965:35549",row);
+      await row.click();
+      const record=page.locator(`[data-figma-node="${node}"]`);
+      await expect(record.getByRole("link",{name:"Call "+name})).toHaveAttribute("href","tel:"+phone);
+      await expect(record.getByText(work,{exact:true})).toBeVisible();
+      await capture(node,record.getByText("No work assigned",{exact:true}));
+    }
     await fs.writeFile(
       path.join(output, "captures.json"),
       JSON.stringify(captures, null, 2),
@@ -225,6 +266,7 @@ async function main() {
         " authenticated supplier screens, search, required fields, GST transitions, persistent edits and duplicate resolution.",
     );
   } finally {
+    await db.end();
     await browser.close();
   }
 }

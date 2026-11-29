@@ -388,6 +388,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
         <>
           {identity(true)}
           <MoreCataloguePricing
+            name={data.product.title}
             data={context}
             onSaved={catalogue.reload}
             onHistory={() => setSection("price-history")}

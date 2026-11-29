@@ -1202,20 +1202,20 @@
   content: ""; width: 20px; height: 20px; flex: none; border: 1px solid var(--tf-primary); border-radius: 50%;
 }
 .more-gst-options .more-menu-row[aria-pressed="true"]::before { background: var(--tf-primary); }
-.tf-app.tf-approved .more-body:has(> .more-supplier-identity) { padding: 18px 20px 24px; gap: 8px; }
-.more-supplier-identity, .more-supplier-editor .more-contact-match .more-identity {
+.tf-app.tf-approved .more-body:has(> :is(.more-supplier-identity,.more-worker-identity)) { padding: 18px 20px 24px; gap: 8px; }
+:is(.more-supplier-identity,.more-worker-identity), .more-supplier-editor .more-contact-match .more-identity {
   display: flex; align-items: center; gap: 12px; padding: 8px 0 16px;
 }
-.more-supplier-identity .wf-initials, .more-supplier-editor .more-contact-match .wf-initials {
+:is(.more-supplier-identity,.more-worker-identity) .wf-initials, .more-supplier-editor .more-contact-match .wf-initials {
   width: 56px; height: 56px; flex: none; display: grid; place-items: center;
   color: var(--tf-ink); border-radius: 16px; background: var(--tf-primary-soft); font: 600 18px/25px var(--tf-font);
 }
 .tf-app.tf-approved .more-supplier-identity h2 { font: 600 18px/25px var(--tf-font); }
-.tf-app.tf-approved .more-body:has(> .more-supplier-identity) .more-fact, .tf-app.tf-approved .more-supplier-editor .more-contact-match .more-fact {
+.tf-app.tf-approved .more-body:has(> :is(.more-supplier-identity,.more-worker-identity)) .more-fact, .tf-app.tf-approved .more-supplier-editor .more-contact-match .more-fact {
   display: flex; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 48px; padding: 8px 0 4px; border-bottom: 1px solid var(--tf-border);
 }
-.tf-app.tf-approved .more-body:has(> .more-supplier-identity) .more-fact > *, .tf-app.tf-approved .more-supplier-editor .more-contact-match .more-fact > * {
+.tf-app.tf-approved .more-body:has(> :is(.more-supplier-identity,.more-worker-identity)) .more-fact > *, .tf-app.tf-approved .more-supplier-editor .more-contact-match .more-fact > * {
   color: var(--tf-ink); font: 400 13px/20px var(--tf-font);
 }
 
@@ -1318,3 +1318,17 @@
 .more-tally-indicator::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--tf-primary); }
 .more-tally-options { padding: 8px 0; font: var(--tf-type-support); color: var(--tf-muted); }
 .more-tally-options summary { cursor: pointer; }
+
+.tf-app .more-item-tax-task > .production-task-content { border-radius: 0; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 10px; }
+.more-tax-identity { display: grid; align-content: center; gap: 12px; padding: 12px; min-height: 91px; border-radius: 11px; background: var(--tf-primary-soft); }
+.more-tax-identity strong { font: var(--tf-type-section); }
+.more-tax-identity small, .more-item-tax-task p { font: var(--tf-type-support); color: var(--tf-muted); }
+.tf-app .more-item-tax-task h2 { margin: 8px 0 4px; font: var(--tf-type-support); text-transform: uppercase; color: var(--tf-muted); }
+.more-item-tax-task dl { margin: 0; display: grid; gap: 10px; }
+.more-item-tax-task dl > div { display: grid; align-content: center; gap: 4px; min-height: 59px; padding: 8px 12px; border: 1px solid var(--tf-border); border-radius: var(--tf-radius-input); }
+.more-item-tax-task dt { color: var(--tf-muted); font: var(--tf-type-support); }
+.more-item-tax-task dd { margin: 0; font: 400 14px/20px var(--tf-font); }
+.more-item-tax-task > .production-task-content > div > strong { font: var(--tf-type-item); }
+
+.more-worker-status { padding: 12px; background: var(--tf-primary-soft); color: var(--tf-ink); border-radius: var(--tf-radius-input); font: var(--tf-type-item); }
+.more-worker-identity ~ .more-fact a { color: var(--tf-ink); }

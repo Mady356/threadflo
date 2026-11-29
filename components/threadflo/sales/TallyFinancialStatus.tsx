@@ -61,9 +61,13 @@ export function TallyFinancialStatus({
     };
   }, [visitId, revision, attempt]);
   if (!items.length && !invoice && !error) return null;
+  const current = invoice ? [invoice, ...items.filter(item => item.id !== visitId)] : items;
+  const delivery = current.every(item => item.status === "not_queued")
+    ? "Not queued"
+    : accountingLabelFor(current.filter(item => item.status !== "not_queued"));
   return (
     <details className="sv-notice">
-      <summary>Accounting · {error ? "Needs attention" : accountingLabelFor(invoice ? [invoice, ...items] : items)}</summary>
+      <summary>Accounting · {error ? "Needs attention" : delivery}</summary>
       {invoice && <Link href={`/more/integrations/accounting/${encodeURIComponent(visitId)}`}>Check invoice accounting status</Link>}
       {items.map((i) => (
         <p key={i.id}>

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useAuth } from "@/lib/auth";
 import { bridgeUrl } from "@/lib/bridge/host";
 import type { ErpConnectionView } from "@/lib/bridge/types";
 import { useMoreConnections } from "./MoreConnections";
@@ -60,6 +61,8 @@ export function TallyConnection({
   back: string;
   refresh: () => void;
 }) {
+  const { user } = useAuth();
+  const canReadInvoiceStatus = ["owner", "admin"].includes(user?.role || "");
   const summary = useMoreConnections();
   const sync = summary.rows.find((row) => row.id === connection.id)?.syncLabel;
   const company =
@@ -151,11 +154,11 @@ export function TallyConnection({
                   Manage pairing, printers and ERP configuration on Threadflo
                   Bridge for Windows.
                 </p>
-                <DirectoryRecord
+                {canReadInvoiceStatus && <DirectoryRecord
                   name="Check accounting status"
                   detail="View delivery for a specific record"
                   href="/sales/history?issued=1&from=more"
-                />
+                />}
               </>
             ) : null}
           </>

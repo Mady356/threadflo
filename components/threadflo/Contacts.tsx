@@ -116,8 +116,8 @@ function ScopedContacts({
   const context = `/more/${kind}${query ? `?${new URLSearchParams({ q: query })}` : ""}`;
   return (
     <MoreSurface
-      title={kind === "suppliers" ? "Suppliers" : "Job workers"}
-      node={kind === "suppliers" ? "2655:6811" : "2642:6365"}
+      title={kind === "suppliers" ? "Suppliers" : query ? "Workers" : "Job workers"}
+      node={kind === "suppliers" ? "2655:6811" : query ? "2965:35549" : "2642:6365"}
       action={canWrite ? <NewAction onClick={() => setAdding(true)} /> : null}
     >
       <div className="more-contact-search">
@@ -245,6 +245,12 @@ function workDescription(lines: unknown) {
 }
 type WorkerData = {
   jobs: Job[];
+  directoryAvailable?: boolean;
+  directoryWorkers?: { id: string; activeCount: number }[];
+  legacy?: unknown[];
+  total?: number;
+  draftCount?: number;
+  completedTotal?: number;
   nextCursor: string | null;
   account: {
     recognised: number;
@@ -375,16 +381,18 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     setWorkerLoading(true);
     setWorkerError("");
     void fetch(
-      `/api/production/home?${new URLSearchParams({ entity, view: "workers", worker: id, filter: "All", cursor: String(workerOffset) })}`,
+      `/api/production/home?${new URLSearchParams({ entity, view: "workers", worker: id, filter: pane === "details" ? "Completed" : "All", cursor: String(pane === "details" ? 0 : workerOffset) })}`,
       { cache: "no-store", signal: controller.signal },
     )
       .then(async (response) => {
         const body = await response.json();
         if (!response.ok)
           throw Error(body.error || "Worker records unavailable.");
+        if (pane === "details" && body.directoryAvailable && Number.isSafeInteger(body.total))
+          body.completedTotal = body.total;
         if (!controller.signal.aborted)
           setWorkers((old) =>
-            workerOffset && old
+            pane === "charges" && workerOffset && old
               ? {
                   ...body,
                   jobs: [
@@ -473,6 +481,28 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
       <strong>{value || "Not set"}</strong>
     </div>
   );
+  const worker = Boolean(party && !supplier && !customer);
+  const workshop = party?.metadata?.workerType === "Workshop";
+  const noWork = historyLoaded &&
+    !historyLoading &&
+    !historyError &&
+    !workerLoading &&
+    !workerError &&
+    !historyRows.length &&
+    historyNext === null &&
+    workers?.jobs.length === 0 &&
+    !workers.legacy?.length &&
+    !workers.draftCount &&
+    !workers.directoryWorkers?.some(row => row.id === id && row.activeCount > 0) &&
+    workers.nextCursor === null &&
+    workers.account &&
+    [
+      workers.account.recognised,
+      workers.account.paid,
+      workers.account.due,
+      workers.account.unknown,
+    ].every((value) => value === 0);
+  const closedCount = !workerLoading && !workerError ? workers?.completedTotal : undefined;
   const title =
     pane === "tax"
       ? "Tax details"
@@ -486,7 +516,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
               ? "Supplier details"
               : customer
                 ? "Customer details"
-                : "Job worker details";
+                : noWork ? "Worker details" : "Job worker details";
   return (
     <MoreSurface
       title={title}
@@ -494,12 +524,12 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
       onBack={pane !== "details" ? () => selectPane("details") : undefined}
       node={
         pane === "tax"
-          ? "2658:6879"
+          ? contactGstStatus(party?.metadata) === "Registered" ? "2965:35031" : "2658:6879"
           : pane === "work"
             ? "2645:6413"
             : supplier
               ? "2658:6846"
-              : "2645:6400"
+              : worker && pane === "details" ? (noWork ? (workshop ? "2965:35569" : "2965:35558") : "2965:34809") : "2645:6400"
       }
       action={
         party && canEdit && pane === "details" ? (
@@ -522,10 +552,10 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
             className={
               supplier
                 ? "more-identity more-supplier-identity"
-                : "more-identity"
+                : worker && pane === "details" ? "more-identity more-worker-identity" : "more-identity"
             }
           >
-            <span className="wf-initials">{initials(party.name)}</span>
+            <span className="wf-initials">{worker && !/\s/.test(party.name.trim()) ? party.name.slice(0,2).toUpperCase() : initials(party.name)}</span>
             <span>
               <h2>{party.name}</h2>
               <small>
@@ -545,15 +575,11 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                   party.location ||
                   "",
               )}
-              {fact("GST status", contactGstStatus(party.metadata))}
-              {contactGstStatus(party.metadata) === "Registered" ? (
-                <>
-                  {fact("GSTIN", party.gstin || "")}
-                  <p className="more-caption">
-                    GSTIN verification: Not verified
-                  </p>
-                </>
-              ) : null}
+              {contactGstStatus(party.metadata) === "Registered" ? <>
+                {party.gstin ? <details className="more-tax-registration-number"><summary className="more-fact"><span>GSTIN</span><strong>On file</strong></summary><p>{party.gstin}</p></details> : fact("GSTIN","Not recorded")}
+                {fact("Verification","Not verified")}
+              </> : fact("GST status", contactGstStatus(party.metadata))}
+
             </>
           ) : null}
           {pane === "details" ? (
@@ -565,7 +591,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       "•••• " + party.phone.replace(/\D/g, "").slice(-4),
                     )
                   : null
-                : fact("Phone", party.phone || "")}
+                : worker && party.phone ? <div className="more-fact"><span>Phone</span><a href={"tel:" + party.phone.replace(/[^+\d]/g,"")} aria-label={"Call " + party.name}>{workshop ? "On file" : "•••• " + party.phone.replace(/\D/g,"").slice(-4)}</a></div> : fact("Phone", party.phone || "")}
               {!supplier && !customer
                 ? fact("Type", String(party.metadata?.workerType || ""))
                 : null}
@@ -577,7 +603,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       "",
                   )
                 : fact(
-                    "Work types",
+                    worker ? "Work type" : "Work types",
                     Array.isArray(party.metadata?.workTypes)
                       ? party.metadata.workTypes.join(", ")
                       : "",
@@ -608,6 +634,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                           <p className="more-caption">
                             GSTIN verification: Not verified
                           </p>
+                          <DirectoryRecord name="Tax details" detail="View registration" onClick={() => selectPane("tax")} />
                         </>
                       ) : null}
                       <p className="more-caption">No purchases recorded</p>
@@ -666,23 +693,8 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     <strong>Open customer record</strong>
                     <span aria-hidden="true">›</span>
                   </Link>
-                ) : historyLoaded &&
-                  !historyLoading &&
-                  !historyError &&
-                  !workerLoading &&
-                  !workerError &&
-                  !historyRows.length &&
-                  historyNext === null &&
-                  workers?.jobs.length === 0 &&
-                  workers.nextCursor === null &&
-                  workers.account &&
-                  [
-                    workers.account.recognised,
-                    workers.account.paid,
-                    workers.account.due,
-                    workers.account.unknown,
-                  ].every((value) => value === 0) ? (
-                  <p className="more-caption">No work recorded yet</p>
+                ) : noWork ? (
+                  <p className="more-worker-status">No work assigned</p>
                 ) : (
                   <>
                     <button
@@ -691,7 +703,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     >
                       <span>
                         <strong>Work history</strong>
-                        <small>Linked issues and receipts</small>
+                        <small>{closedCount ? closedCount + (closedCount === 1 ? " completed job" : " completed jobs") : "Linked issues and receipts"}</small>
                       </span>
                       <span aria-hidden="true">›</span>
                     </button>

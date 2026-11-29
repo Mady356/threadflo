@@ -38,8 +38,8 @@ async function main() {
       asset = randomUUID(),
       refs = [];
     await db.query(
-      "insert into external_parties(id,name,party_type,metadata,business_group_id) values($1,'Ramesh','karigar',$2,$3)",
-      [worker, { workTypes: ["Embroidery"] }, group],
+      "insert into external_parties(id,name,party_type,metadata,business_group_id,phone,supplier_code) values($1,'Ramesh','karigar',$2,$3,'9899997319','KAR-021')",
+      [worker, { workerType: "Individual", workTypes: ["Stitching & finishing", "Embroidery"] }, group],
     );
     const original = await fs.readFile(
       "public/visual-decomposition/kurta_front.png",
@@ -317,6 +317,13 @@ async function main() {
     const after = await db.query("select workspace from production_jobs where company_entity_id=$1", [branch]);
     assert.equal(after.rowCount, 1);
     assert.equal(after.rows[0].workspace.status, planCount === 1 ? "active" : "completed");
+    if (planCount === 2) {
+      await page.goto(base + "/more/karigars");
+      await page.getByRole("link", { name: /Ramesh/ }).click();
+      const workerDetails = page.locator('[data-figma-node="2965:34809"]');
+      await expect(workerDetails.getByRole("button", { name: /Work history.*1 completed job/ })).toBeVisible();
+      await capture("2965:34809", workerDetails.getByRole("button", { name: /Charges & payments/ }));
+    }
     assert.deepEqual(errors, []);
     await fs.writeFile(
       path.join(output, "captures.json"),

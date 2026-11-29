@@ -194,6 +194,7 @@ export function CustomerEditor({
   onSaved: (contact: CustomerContact) => void;
   appearance?: "directory" | "sales-contact" | "checkout";
 }) {
+  const [editingPhone, setEditingPhone] = useState(false);
   const auth = useAuth(),
     cache = `threadflo:customer-editor:v1:${auth.user?.businessId}:${auth.user?.id}:${entity}:${customer?.id || "new"}`,
     lock = useRef(false),
@@ -335,8 +336,13 @@ export function CustomerEditor({
     <Button disabled={busy} onClick={onClose}>Cancel</Button></>}>
     <fieldset disabled={!ready||busy||Boolean(pending)}>
       <EditableField label="Name"><input autoComplete="name" maxLength={150} value={value.name} onChange={e=>setValue({...value,name:e.target.value})}/></EditableField>
-      <EditableField label="Phone (optional)"><input type="tel" autoComplete="tel" value={value.phone} onChange={e=>setValue({...value,phone:e.target.value})}/></EditableField>
+      <EditableField label="Phone (optional)"><input type="tel" autoComplete="tel" value={!editingPhone && value.phone.replace(/\D/g,"").length >= 7 ? "•••• " + value.phone.slice(-4) : value.phone}
+        onFocus={()=>setEditingPhone(true)} onBlur={()=>setEditingPhone(false)} onChange={e=>setValue({...value,phone:e.target.value})}/></EditableField>
     </fieldset>
+    {matches.length > 0 && !pending && <div className="more-customer-phone-match">
+      <p>This phone matches an existing customer.</p>
+      {matches.map(match => <Button key={match.id} disabled={busy} onClick={()=>onSaved(match)}>Use {match.name} · {match.phone.slice(-4)}</Button>)}
+    </div>}
     <p className="production-caption">Retail sales can also remain Walk-in.</p>
     {error && <p role="alert">{error}</p>}{pending && <p role="status">Save not confirmed. Check the retained request before creating another customer.</p>}
   </FullScreenTask>;

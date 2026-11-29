@@ -184,13 +184,32 @@ async function main() {
     }
     const button = (scope, name) =>
       scope.getByRole("button", { name, exact: true });
+    const retailCustomer = randomUUID();
+    await db.query("insert into customers(id,business_group_id,name,phone) values($1,$2,'Aditi Sharma','9811111234'),($3,$2,'Aditi Sharma','9811119821')",
+      [retailCustomer, group, randomUUID()]);
+    const reviewItems = [];
+    for (const [name, price, quantity] of [["Cotton kurta",1050,2],["Cotton kurta",1000,20],["Kids shirt",630,20]]) {
+      const pid=randomUUID(), stockId=randomUUID(), code="REVIEW-"+pid, garment=name==="Cotton kurta";
+      const tax={...profile,id:randomUUID()};
+      await db.query("insert into products(id,business_group_id,title,sku,internal_code,status,current_entity_id,price,metadata) values($1,$2,$3,$4,$4,'active',$5,$6,$7)",
+        [pid,group,name,code,branch,price,{unit:"pcs"}]);
+      await db.query("select append_item_tax_profile($1,$2,$3,null)",[group,pid,tax]);
+      await db.query("insert into inventory_units(id,product_id,quantity,company_entity_id,location_id,status,sku,barcode,selling_price,metadata) values($1,$2,$3,$4,$5,'in_stock',$6,$7,$8,$9)",
+        [stockId,pid,quantity,branch,location,code,"REVIEW-"+stockId,price,garment?{pieceColour:"Navy",pieceSize:"M"}:{}]);
+      reviewItems.push({...doc.document.lines[0],id:randomUUID(),pid,name,code,qty:quantity,rate:price,stockId,stockBarcode:"REVIEW-"+stockId,pieceColour:garment?"Navy":"",pieceSize:garment?"M":"",tax_profile:JSON.stringify(tax)});
+    }
     // Review independent active carts before the collection fixture issues its invoice.
-    for (const [channel, paid, node] of [["Retail",32000,"2956:28630"],["Wholesale",12000,"2956:28694"],["Wholesale",0,"2956:28777"]]) {
+    for (const [channel, paid, node] of [["Retail",2100,"2956:28630"],["Wholesale",12000,"2956:28694"],["Wholesale",0,"2956:28777"]]) {
       const cart = structuredClone(doc);
       cart.id = cart.document.id = randomUUID();
       cart.document.h.sale_type = channel;
       cart.document.h.due_date = calendar.tomorrow;
-      cart.payments = paid ? [{id:randomUUID(),mode:"UPI",amount:paid}] : [];
+      cart.document.lines = channel === "Retail" ? reviewItems.slice(0,1) : reviewItems.slice(1);
+      cart.document.h.discount_ch = channel === "Retail" ? 0 : 600;
+      if(channel === "Retail") Object.assign(cart.document.h,{party:retailCustomer,customer_name:"Aditi Sharma",mobile:"9811111234"});
+      cart.payments = !paid ? [] : channel === "Retail" ? [{id:randomUUID(),mode:"UPI",amount:paid}] : [
+        {id:randomUUID(),mode:"UPI",amount:4000},{id:randomUUID(),mode:"Bank transfer",amount:8000,reference:"Fixture transfer"},
+      ];
       const saved = await context.request.post(base + "/api/sales/visits", {data:{
         id:cart.id,revision:0,eventId:randomUUID(),action:"save",document:cart,
       }});
@@ -201,14 +220,20 @@ async function main() {
       if (channel === "Retail") {
         await checkout.locator(".sales-v2-section-title").filter({has:page.getByRole("heading",{name:"Customer",exact:true})}).getByRole("button",{name:"Change",exact:true}).click();
         const choose = page.getByRole("dialog",{name:"Choose customer",exact:true});
-        await choose.getByLabel("Search by name or phone").fill("Meera");
-        await expect(choose.locator(".checkout-contact-results button")).toHaveCount(1);
-        await choose.locator(".checkout-contact-results button").click();
+        await choose.getByLabel("Search by name or phone").fill("Aditi");
+        await expect(choose.locator(".checkout-contact-results button")).toHaveCount(2);
+        await choose.getByRole("button",{name:/Aditi Sharma.*1234/}).click();
         await capture("2956:28555");
         await choose.getByRole("button",{name:"Add new customer"}).click();
         const create = page.getByRole("dialog",{name:"New customer",exact:true});
         await create.getByLabel("Name",{exact:true}).fill("Aditi Sharma");
-        await create.getByLabel("Phone (optional)",{exact:true}).fill("9999991234");
+        const phone = create.getByLabel("Phone (optional)",{exact:true});
+        await phone.fill("9811111234");
+        await expect(create.getByRole("button",{name:/Use Aditi Sharma/})).toBeVisible();
+        await phone.fill("9899991234");
+        await phone.blur();
+        await expect(phone).toHaveValue("•••• 1234");
+        await expect(create.getByRole("button",{name:/Use Aditi Sharma/})).toHaveCount(0);
         await expect(button(create,"Save customer")).toBeEnabled();
         await capture("2956:28606");
         await button(create,"Cancel").click();
@@ -218,6 +243,9 @@ async function main() {
       const review = page.getByRole("dialog",{name:"Review invoice",exact:true});
       await expect(button(review,"Finalize invoice")).toBeEnabled();
       await expect(review).toContainText("Cotton kurta");
+      await expect(review).toContainText(channel === "Retail" ? "2 × ₹1,050" : "20 × ₹1,000");
+      await expect(review).toContainText(channel === "Retail" ? "₹2,100" : "₹32,000");
+      if (channel === "Wholesale") await expect(review).toContainText("20 × ₹630");
       await capture(node);
       await button(review,"Back to checkout").click();
       await expect(checkout).toBeVisible();

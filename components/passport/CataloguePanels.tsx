@@ -285,10 +285,12 @@ export function CataloguePricing({
 /** Compact approved projection; the existing editor still authorises each rate. */
 export function MoreCataloguePricing({
   data,
+  name,
   onSaved,
   onHistory,
 }: {
   data: CatalogueContext;
+  name: string;
   onSaved: () => void;
   onHistory: () => void;
 }) {
@@ -343,7 +345,7 @@ export function MoreCataloguePricing({
         rate.
       </p>
       <h3 className="more-caption more-section-label">Tax</h3>
-      <ItemTaxProfile productId={data.id} more />
+      <ItemTaxProfile productId={data.id} more identity={{name,code:data.code}} />
       <h3 className="more-caption more-section-label">History</h3>
       <button className="more-menu-row" onClick={onHistory}>
         <span>

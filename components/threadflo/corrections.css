@@ -889,8 +889,10 @@ button.wf-people-record { width: 100%; border: 0; border-bottom: 1px solid var(-
 .wf-variant-photo-field span { color: var(--tf-ink); font-size: 14px; }
 
 .tf-app.tf-approved .wf-items-master .tf-body { padding-top: 17px; }
-.tf-app.tf-approved .wf-items-master .im-search { margin: 0 -2px 15px; }
-.tf-app.tf-approved .wf-items-master .tf-search.tf-search-item { flex: 1; min-height: 44px; height: 44px; margin: 0; }
+.tf-app.tf-approved .wf-items-master .im-search { margin: 0 0 15px; }
+.tf-app.tf-approved .wf-items-master .im-search[data-searching="true"] { margin-inline: -2px; }
+.tf-app.tf-approved .wf-items-master .tf-search.tf-search-item { flex: 1; min-height: 52px; height: 52px; margin: 0; }
+.tf-app.tf-approved .wf-items-master .im-search[data-searching="true"] .tf-search.tf-search-item { min-height: 44px; height: 44px; }
 .tf-app.tf-approved .wf-items-master .tf-search-item input { font-size: 12px; }
 .tf-app.tf-approved .wf-items-master .im-directory-list { margin: 0; }
 .tf-app.tf-approved .wf-items-master .im-directory-row { position: relative; border-radius: 0; }

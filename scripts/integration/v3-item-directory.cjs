@@ -98,7 +98,7 @@ async function main() {
     assert(response.ok());
     const location = (await response.json()).locations.find(row => !["transit","external_party"].includes(row.location_type));
     assert(location);
-    for (const [product, amount] of [[one.id, 8000], [ivoryM.id, 1950]]) {
+    for (const [product, amount] of [[one.id, 8000], [ivoryM.id, 1950], [navyM.id,1050], [navyL.id,1050]]) {
       const details = await context.request.get(base + "/api/item-master?product=" + product);
       assert(details.ok());
       const revision = (await details.json()).price.revision;
@@ -106,6 +106,11 @@ async function main() {
         data:{action:"price",product,amount,revision,operationId:randomUUID()}});
       if (!price.ok()) throw Error("Saving the default price returned " + price.status() + ": " + (await price.json()).error);
     }
+    await db.query("select append_item_tax_profile($1,$2,$3,null)",[actor.businessId,cotton.id,{
+      id:randomUUID(),effectiveFrom:"2025-09-22",status:"suggested",hsn:"620520",description:"Fictional supplier classification",
+      category:"Finished apparel",form:"finished garment",construction:"woven",fibre:"cotton",rule:"apparel",treatment:"standard",
+      source:"supplier invoice",reference:"Local catalogue fixture",evidence:"Suggested supplier classification awaiting review.",
+    }]);
     await db.query("begin");
     for (const [product, code, qty] of [[one.id,"EX-LH48-OS",1],[navyM.id,"CK18-NV-M",4],[navyL.id,"CK18-NV-L",4]]) {
       await db.query("insert into inventory_units(product_id,quantity,company_entity_id,location_id,status,sku) values($1,$2,$3,$4,'in_stock',$5)",
@@ -248,6 +253,22 @@ async function main() {
     }
     await expect(page.locator(".more-variant-row strong")).toHaveText(["Navy / M", "Navy / L", "Navy / XL"]);
     await capture("2965:35712", "Cotton design after XL added", page.getByRole("link",{name:/Navy \/ XL/}));
+    await page.getByRole("button",{name:/Pricing & tax/}).click();
+    await page.locator(".more-tax-classification > summary").click();
+    const tax = page.getByRole("dialog",{name:"Tax details",exact:true});
+    await expect(tax.getByText("620520",{exact:true})).toBeVisible();
+    await expect(tax.getByText("Not yet verified",{exact:true})).toBeVisible();
+    await capture("2965:35930","Suggested HSN for CK18, awaiting verification",tax.getByRole("button",{name:"Save for review",exact:true}));
+    await tax.getByRole("button",{name:"Save for review",exact:true}).click();
+    await expect(tax.getByRole("combobox",{name:/^Status\b/})).toHaveValue("needs review").catch(async error => {
+      await page.screenshot({path:path.join(output,"tax-editor-diagnostic.png")});
+      throw error;
+    });
+    await tax.getByLabel("Review reason and evidence").fill("Fictional buyer requested a review of the supplier classification before sale.");
+    await tax.getByRole("button",{name:"Save review",exact:true}).click();
+    await expect(tax.getByText("Tax review saved.",{exact:false})).toBeVisible();
+    const taxRead = await context.request.get(base+"/api/products/"+cotton.id+"/tax-profile");
+    assert.equal((await taxRead.json()).profiles[0].status,"needs review");
     await directory("2965:35819", "Designs after Navy XL", 4);
     await filter("2965:35900", "Cotton", "Cotton kurta");
     await page.getByRole("link", { name: "New item", exact: true }).click();

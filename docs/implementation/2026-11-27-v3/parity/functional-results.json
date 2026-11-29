@@ -1296,5 +1296,35 @@
     "result": "PASS",
     "scope": "Authenticated local Supabase and PostgreSQL",
     "detail": "Fresh owner and confirmed sale, real invoice queue creation, seven rendered states, recovery after stale device heartbeat and original invoice return. Local simulated reconciliation and acknowledgement. Status reads added no jobs."
+  },
+  {
+    "suite": "Signed-in worker details and supplier tax",
+    "result": "PASS",
+    "scope": "Isolated local test environment",
+    "detail": "22 authenticated supplier and worker screens. Verified duplicate resolution, saved tax details, original callable numbers and empty worker history. A separate two-order job was issued and returned and its worker record showed one completed job."
+  },
+  {
+    "suite": "Signed-in catalogue tax review",
+    "result": "PASS",
+    "scope": "Isolated local test environment",
+    "detail": "18 authenticated states. Verified a persisted HSN suggestion, required review evidence, and read back the unapproved needs-review status. Four genuine private images decoded and the directory restored after search."
+  },
+  {
+    "suite": "Signed-in checkout and customer chooser",
+    "result": "PASS",
+    "scope": "Isolated local test environment",
+    "detail": "Three active retail, wholesale split and full-credit carts with real inventory and prices. Tested duplicate recovery, optional-phone masking, two persisted invoice collections and seven accounting states."
+  },
+  {
+    "suite": "More, Bridge, workflow and design-fidelity browser regressions",
+    "result": "PASS",
+    "scope": "Isolated local test environment",
+    "detail": "Sequential local Chromium checks passed for the More redesign, Bridge connections, workflow corrections and design fidelity. The two canonical directory search heights are 52 and 44 px."
+  },
+  {
+    "suite": "Local Bridge, operations authorization and design-fidelity regressions",
+    "result": "PASS",
+    "scope": "Isolated local test environment",
+    "detail": "The Bridge, operations security and design-fidelity package suites passed sequentially."
   }
 ]

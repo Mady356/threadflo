@@ -208,3 +208,9 @@ All 78 selected domain and regression commands passed sequentially, including th
 Seven More accounting frames now have signed-in local screenshots from a single sequential invoice journey. A fresh owner opened the disconnected state, then a locally paired fictional Windows device supplied the connected and offline cases. An actual Sales confirmation created one invoice outbox entry for the selected entity and company. The owner opened its queued status through Invoice actions, refreshed it, and returned from the acknowledged state to the original invoice. Two locally staged transport jobs supplied the checking and acknowledged cases. The read-only screens added no jobs. Actual external Tally transport remains unverified.
 
 Each state was compared to its native frame, including company and device rows, offline recovery, status captions, navigation and footer actions. The application retains the recorded invoice reference and access to connection options. Registry counts include each new image once.
+
+### Checkout, Item Master and worker records
+
+The isolated owner reviewed three saved carts through checkout. The retail cart totaled ₹2,100. Both wholesale carts totaled ₹32,000 after a ₹600 discount, with ₹12,000 received in the split-payment case and ₹0 in the credit case. The customer chooser distinguished two records with the same name by phone. The Item Master suite opened the live classification record, saved an evidence-backed request for review and read its status back.
+
+The worker suite completed an actual two-plan material issue before opening Ramesh’s contact through More. His record showed one completed job. Separate signed-in fixtures verified both no-work states, a worker search and the registered supplier’s tax disclosure. The updated register contains 515 PARTIAL and 80 BLOCKED states, with 642 rendered images. Each updated row identifies the remaining visual differences.
