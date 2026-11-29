@@ -282,7 +282,7 @@ function fixture() {
         `${base}/sales/orders/fulfilment?id=${data.state.order.id}&entity=${f.entity}&view=source&line=${data.state.order.lines[3].id}`,
       );
       await page
-        .getByRole("button", { name: "Select invoice quantities", exact: true })
+        .getByRole("button", { name: "Select eligible pieces", exact: true })
         .click();
       await expect(screen).toBeVisible();
     }
@@ -349,7 +349,7 @@ function fixture() {
     await screen.getByRole("button", { name: "Back", exact: true }).click();
     await expect(
       page.getByRole("button", {
-        name: "Select invoice quantities",
+        name: "Select eligible pieces",
         exact: true,
       }),
     ).toBeVisible();
@@ -359,7 +359,7 @@ function fixture() {
       "Back to the original Source Order does not save or invoice",
     );
     await page
-      .getByRole("button", { name: "Select invoice quantities", exact: true })
+      .getByRole("button", { name: "Select eligible pieces", exact: true })
       .click();
     await nativeSelection();
     await page.setViewportSize({ width: 320, height: 844 });

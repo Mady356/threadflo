@@ -7,8 +7,8 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 101,
-      "PARTIAL": 55
+      "PASS": 119,
+      "PARTIAL": 37
     },
     "More": {
       "PASS": 176,
@@ -9535,11 +9535,25 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28911",
       "state": "03.14 · Deliver together · not reserved",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28911.png",
       "referenceSha256": "a1e0c1b45594e45595ed5d89bb2d18f79a74ca29b3480393c95fc0054a4bb86d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28911",
       "actual": [
+        {
+          "file": "actual/2957-28911-order-fulfilment.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated order preference, original invoice and physical handover",
+          "route": "/sales/orders/fulfilment?id=bda45164-d1b7-478e-af96-2a15dd361243&entity=2a2b4d57-e1a1-4b0b-b21a-bd9aa61423b6",
+          "observation": "The original order and customer appear in the task header. Needed date, preference, demand groups, advance and reserve action follow the board. The verified advance remains accessible.",
+          "sha256": "684abf80a2fb9f701f15b17c7ee2092cfa15e1724d46e03c9a20d8b1b9075093"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The original order and customer appear in the task header. Needed date, preference, demand groups, advance and reserve action follow the board. The verified advance remains accessible.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-28911-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9548,21 +9562,33 @@
           "sha256": "d58b33dc238630a908767ed6052ea8890c79487619d5b266c2d817b2b75e940c"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The original order and customer appear in the task header. Needed date, preference, demand groups, advance and reserve action follow the board. The verified advance remains accessible.",
+      "test": "Authenticated order preference, original invoice and physical handover"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28975",
       "state": "03.15 · Choose delivery preference",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-28975.png",
       "referenceSha256": "7baa9b9e6d4ddc00e6e8b82896163eb0d956411357bc9c962d6f0548c031a136",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28975",
       "actual": [
+        {
+          "file": "actual/2957-28975-order-fulfilment.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated order preference, original invoice and physical handover",
+          "route": "/sales/orders/fulfilment?id=bda45164-d1b7-478e-af96-2a15dd361243&entity=2a2b4d57-e1a1-4b0b-b21a-bd9aa61423b6",
+          "observation": "The two staged radio choices, circular selection, reservation note and full-screen Save and Cancel dock match. Explicit Save persisted the preference on this order.",
+          "sha256": "adc08523c0fb05da5524d123aa155c2eee9a2c07316579d898c04cd40c02abb4"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The two staged radio choices, circular selection, reservation note and full-screen Save and Cancel dock match. Explicit Save persisted the preference on this order.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-28975-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9571,10 +9597,8 @@
           "sha256": "a9fff97ff0e2a09733cd3df977f69451ddd4415a9ca4abf3c6b4c7d1179a4407"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The two staged radio choices, circular selection, reservation note and full-screen Save and Cancel dock match. Explicit Save persisted the preference on this order.",
+      "test": "Authenticated order preference, original invoice and physical handover"
     },
     {
       "module": "Sales",
@@ -9639,11 +9663,25 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29126",
       "state": "03.18 · Deliver together · held",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29126.png",
       "referenceSha256": "97cd6ee67d746564704c401db23b8608da5129f19061c55a2cd32cc6c5719229",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29126",
       "actual": [
+        {
+          "file": "actual/2957-29126-order-fulfilment.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "Held overview groups the three exact reserved barcodes, pending custom demand and planning action. A disclosure retains the original lines and the status details.",
+          "sha256": "f652d944e0d5c51cdaa0e7df0c2862888dc0975f81c03aa7d8c2550f8a1a0b8f"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Held overview groups the three exact reserved barcodes, pending custom demand and planning action. A disclosure retains the original lines and the status details.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-29126-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9652,21 +9690,33 @@
           "sha256": "23f0fb7ef28fe21ae925b00f8d0c429ebe4468a10f4da289c9e0e703deff96f7"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Operational browser regression passed with intercepted local HTTP. Persistence for this exact order stage is independently tracked.",
+      "test": "Fulfilment overview, exact pieces, held preferences and physical handover"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29190",
       "state": "03.19 · All five ready · combined invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29190.png",
       "referenceSha256": "deee434a1a97e69e5040da209f7dcb89e52328519f4ce1631a0683e8fc90515f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29190",
       "actual": [
+        {
+          "file": "actual/2957-29190-order-fulfilment.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "Combined order has all five pieces ready. The original three reservations and two newly received barcodes are visible with the quoted amounts and combined invoice action.",
+          "sha256": "d32ac7530200affbbe995da702177cd4e50bbd71189979cf2a5aabf120ccab5c"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Combined order has all five pieces ready. The original three reservations and two newly received barcodes are visible with the quoted amounts and combined invoice action.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-29190-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9675,21 +9725,33 @@
           "sha256": "dfa0cbf9cc0bfb08447eb96dba1059c568557af2a579c4e8720478bb95a3a96b"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Operational browser regression passed with intercepted local HTTP. Persistence for this exact order stage is independently tracked.",
+      "test": "Fulfilment overview, exact pieces, held preferences and physical handover"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29254",
       "state": "03.20 · Select all five for invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29254.png",
       "referenceSha256": "bc4b892db044ed7f45c339b0094875f17b1973be9a327d2f0c0f125201888425",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29254",
       "actual": [
+        {
+          "file": "actual/2957-29254-order-fulfilment.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "Combined invoice selection has five individual barcode rows with location, variant and quote, filled circular selectors and one checkout dock. Deselecting one piece blocks a combined checkout.",
+          "sha256": "81db0ec9f32ac108d23323fc0fd662e04084907b6181bf82dca203fdd108fa5b"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Combined invoice selection has five individual barcode rows with location, variant and quote, filled circular selectors and one checkout dock. Deselecting one piece blocks a combined checkout.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-29254-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9698,10 +9760,8 @@
           "sha256": "fce9a751cb8d281f8c7b5abd3283a53df4dff0c77f385b6846bd5c803c6b8d15"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Operational browser regression passed with intercepted local HTTP. Persistence for this exact order stage is independently tracked.",
+      "test": "Fulfilment overview, exact pieces, held preferences and physical handover"
     },
     {
       "module": "Sales",
@@ -9807,11 +9867,25 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29513",
       "state": "03.24 · Confirm physical handover",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29513.png",
       "referenceSha256": "308211888a1b4360856e13daeaf9b569351b1d79a45da67fd947e0a19ebad8ca",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29513",
       "actual": [
+        {
+          "file": "actual/2957-29513-order-fulfilment.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=handover&visit=75000000-0000-4000-8000-000000002413",
+          "observation": "Combined handover shows a searchable barcode list, five original invoice lines, method and recipient, followed by the confirm action. Search retains global selection and never confirms delivery.",
+          "sha256": "3ae1f84ce6b6de2e4db83bc9f0eda31ff05444b66f4c71eeca180ed7225cc076"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Combined handover shows a searchable barcode list, five original invoice lines, method and recipient, followed by the confirm action. Search retains global selection and never confirms delivery.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-29513-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9820,21 +9894,33 @@
           "sha256": "087d5daa9b0b1b825305613a48dd1f85283df39e8b8417635f2f831ae4b6aab2"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Operational browser regression passed with intercepted local HTTP. Persistence for this exact order stage is independently tracked.",
+      "test": "Fulfilment overview, exact pieces, held preferences and physical handover"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29605",
       "state": "03.25 · Partial delivery · first three handed over",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29605.png",
       "referenceSha256": "005c7b3464c231159dcd0971b307bb122d8e6501421192ad4e2ec3340fd498c5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29605",
       "actual": [
+        {
+          "file": "actual/2957-29605-order-fulfilment.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated order preference, original invoice and physical handover",
+          "route": "/sales/orders/fulfilment?id=bda45164-d1b7-478e-af96-2a15dd361243&entity=2a2b4d57-e1a1-4b0b-b21a-bd9aa61423b6",
+          "observation": "The authenticated overview shows the first three pieces handed over, two custom pieces awaiting work, the original invoice total and remaining advance. The primary link opens the pending production workflow.",
+          "sha256": "2b980e9db67caaea2c3b96c48eb798c0da287878bd7632f343e6289e0bf79b9b"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The authenticated overview shows the first three pieces handed over, two custom pieces awaiting work, the original invoice total and remaining advance. The primary link opens the pending production workflow.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-29605-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9843,21 +9929,33 @@
           "sha256": "3b3a3beca6f68ab1ac7df9f1ef256462dd8c2cb8ba0450e55c86167163adda6d"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The authenticated overview shows the first three pieces handed over, two custom pieces awaiting work, the original invoice total and remaining advance. The primary link opens the pending production workflow.",
+      "test": "Authenticated order preference, original invoice and physical handover"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:29678",
       "state": "03.26 · Complete · two partial deliveries",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2957-29678.png",
       "referenceSha256": "df2562afdfda3c221c203639da1295e58d9a14e80462e777a168b9e0f7d13146",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-29678",
       "actual": [
+        {
+          "file": "actual/2957-29678-order-fulfilment.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "Completed split fulfilment shows both original invoice links and totals, delivered group quantities and View linked invoices. The saved advance remains accessible.",
+          "sha256": "eba04e1a768c9f0f19aca91dbb535bfdeb9d8307c4601569bfb76068ecefadf6"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Completed split fulfilment shows both original invoice links and totals, delivered group quantities and View linked invoices. The saved advance remains accessible.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2957-29678-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9866,10 +9964,8 @@
           "sha256": "7cf6937740e96ad0f007471a1dfc2decd81573c4f677990f422579a6bd605cee"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Operational browser regression passed with intercepted local HTTP. Persistence for this exact order stage is independently tracked.",
+      "test": "Fulfilment overview, exact pieces, held preferences and physical handover"
     },
     {
       "module": "Sales",
@@ -9960,11 +10056,25 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32199",
       "state": "03.30 · Deliver partially · three ready",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32199.png",
       "referenceSha256": "5661566099758a7524983c2930ad3dd48e606ae76556bd4a53981718669ff86a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32199",
       "actual": [
+        {
+          "file": "actual/2960-32199-order-fulfilment.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated order preference, original invoice and physical handover",
+          "route": "/sales/orders/fulfilment?id=bda45164-d1b7-478e-af96-2a15dd361243&entity=2a2b4d57-e1a1-4b0b-b21a-bd9aa61423b6",
+          "observation": "Authenticated partial order shows two demand groups and the ₹3,000 advance alongside the eligible-piece invoice action. The original order remains reachable through Done.",
+          "sha256": "bf178a2264a51e61a9899578cb2b710f3b7223b2bbcc2684b6b400777e69ef36"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Authenticated partial order shows two demand groups and the ₹3,000 advance alongside the eligible-piece invoice action. The original order remains reachable through Done.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-32199-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9973,21 +10083,33 @@
           "sha256": "a66eaac84318e7d1c0579d9740409c9358890ede16c976664d094c4174ca6c5f"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Authenticated partial order shows two demand groups and the ₹3,000 advance alongside the eligible-piece invoice action. The original order remains reachable through Done.",
+      "test": "Authenticated order preference, original invoice and physical handover"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32251",
       "state": "03.31 · First partial invoice · select pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32251.png",
       "referenceSha256": "2f44b38a22b2c883ba8b438a81dadf2e751c210fe4f7500fba5f3249a4763340",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32251",
       "actual": [
+        {
+          "file": "actual/2960-32251-order-fulfilment.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated order preference, original invoice and physical handover",
+          "route": "/sales/orders/fulfilment?id=bda45164-d1b7-478e-af96-2a15dd361243&entity=2a2b4d57-e1a1-4b0b-b21a-bd9aa61423b6",
+          "observation": "Authenticated partial invoice selection lists the three physically available barcodes, with original product, location and quoted amount. The other two are identified as unfinished.",
+          "sha256": "f56e3d6de507242eea49e55dc23029299c57096218f5aec626e902a708292548"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Authenticated partial invoice selection lists the three physically available barcodes, with original product, location and quoted amount. The other two are identified as unfinished.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-32251-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -9996,10 +10118,8 @@
           "sha256": "6a49d42dd3b704af94cc0ecd37ac837dd82c169075a680d9de03af89efb0d73b"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Authenticated partial invoice selection lists the three physically available barcodes, with original product, location and quoted amount. The other two are identified as unfinished.",
+      "test": "Authenticated order preference, original invoice and physical handover"
     },
     {
       "module": "Sales",
@@ -10086,11 +10206,32 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32460",
       "state": "03.35 · Handover · SI-0101",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32460.png",
       "referenceSha256": "982b347633f98a1c1dcefa31a51e33dfa297355921afc9f271100cad9dd884a6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32460",
       "actual": [
+        {
+          "file": "actual/2960-32460-order-fulfilment.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated order preference, original invoice and physical handover",
+          "route": "/sales/orders/fulfilment?id=bda45164-d1b7-478e-af96-2a15dd361243&entity=2a2b4d57-e1a1-4b0b-b21a-bd9aa61423b6&view=handover&visit=2dd43119-4bd8-463f-89fc-7955ee739a9b",
+          "observation": "Authenticated handover verifies the original three barcodes, recipient and invoice reference. One confirmation persisted exactly three handed-over pieces and retained the original financial records.",
+          "sha256": "9817d1ee8f9942e6ad3a63ed922b886ce927f2574a22402c96a6a0748c1be354"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Authenticated handover verifies the original three barcodes, recipient and invoice reference. One confirmation persisted exactly three handed-over pieces and retained the original financial records.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2960-32460-fixture.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sales physical-handover",
+          "observation": "F19",
+          "sha256": "eaed18334a411e735f69990b82a8ad6f18211591ea004cb72b0ce93fa2255590"
+        },
         {
           "file": "actual/2960-32460-loaded-order-review.png",
           "source": "Rendered app with fixture HTTP",
@@ -10100,32 +10241,33 @@
           "sha256": "1b1d2bb35cc919d1482b355fcd6733628c76f76cb3df7eb210d1bf8945484b40"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Loaded first-invoice handover replaces the earlier loading screenshot. Grouped rows and cards still differ from the approved individual piece rows, scanner and recipient field.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED",
-      "checkpointEvidence": [
-        {
-          "file": "actual/2960-32460-fixture.png",
-          "source": "Rendered app with fixture HTTP",
-          "suite": "Sales physical-handover",
-          "observation": "F19",
-          "sha256": "eaed18334a411e735f69990b82a8ad6f18211591ea004cb72b0ce93fa2255590"
-        }
-      ],
-      "functionalReview": "Loaded first-invoice handover replaces the earlier loading screenshot. Grouped rows and cards still differ from the approved individual piece rows, scanner and recipient field.",
-      "test": "sales-v2-handover-browser-tests.cjs"
+      "functionalReview": "Authenticated handover verifies the original three barcodes, recipient and invoice reference. One confirmation persisted exactly three handed-over pieces and retained the original financial records.",
+      "test": "Authenticated order preference, original invoice and physical handover"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32523",
       "state": "03.36 · Final partial invoice · select pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32523.png",
       "referenceSha256": "e2c4af8981e14936f4f376025db59abe868af90890e5669c8cd8778d0d52ccbb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32523",
       "actual": [
+        {
+          "file": "actual/2960-32523-order-fulfilment.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "The two remaining barcodes appear independently, with a note preserving the earlier invoice and a two-piece checkout total. Previously invoiced stock cannot be selected.",
+          "sha256": "c1acee3d49517d1462ce5de409def46975c48dfbd928948299fdb89aea2ce313"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The two remaining barcodes appear independently, with a note preserving the earlier invoice and a two-piece checkout total. Previously invoiced stock cannot be selected.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-32523-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -10134,10 +10276,8 @@
           "sha256": "13f3829e5a1708a4a689f114597bb8193b54e0c79870b37640ffb75e00663c12"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Operational browser regression passed with intercepted local HTTP. Persistence for this exact order stage is independently tracked.",
+      "test": "Fulfilment overview, exact pieces, held preferences and physical handover"
     },
     {
       "module": "Sales",
@@ -10224,11 +10364,25 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32722",
       "state": "03.40 · Handover · SI-0102",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32722.png",
       "referenceSha256": "5ab7f76b0c060a369f72ceb40a003820daad026720d4869c82a9e3261bb797ac",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32722",
       "actual": [
+        {
+          "file": "actual/2960-32722-order-fulfilment.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=handover&visit=75000000-0000-4000-8000-000000002412",
+          "observation": "Final delivery lists only its two invoiced barcodes. A single-row action can hand over one piece without completing the other, and clearing both disables confirmation.",
+          "sha256": "205b39ab804083190e896234ff4c8fb3a5e6aaa8c266e34bcf5a1356bb535990"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Final delivery lists only its two invoiced barcodes. A single-row action can hand over one piece without completing the other, and clearing both disables confirmation.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-32722-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -10237,21 +10391,33 @@
           "sha256": "d0d899fe3ad86e83a5269d7a69dd839fda191423344c15b1985ec9f18b57fed8"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Operational browser regression passed with intercepted local HTTP. Persistence for this exact order stage is independently tracked.",
+      "test": "Fulfilment overview, exact pieces, held preferences and physical handover"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32775",
       "state": "03.41 · All five invoiced · handover pending",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32775.png",
       "referenceSha256": "4a0773a138fbb3778c61bdc02fce6c7ac07d8ce271f36a088bf0ed6d295f936f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32775",
       "actual": [
+        {
+          "file": "actual/2960-32775-order-fulfilment.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "Fully invoiced combined order shows both demand groups followed by the original ₹10,730 invoice and the five-piece handover. Allocation history remains accessible.",
+          "sha256": "f8b9bc411e01219bddb609b2fc796651620eaead41d0a370b5482d1fb2c36f40"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Fully invoiced combined order shows both demand groups followed by the original ₹10,730 invoice and the five-piece handover. Allocation history remains accessible.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-32775-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -10260,21 +10426,33 @@
           "sha256": "2f3a2331a270a6e3b1219303647bb685afd3bb1f4b69e43d01c1e8cd5fd08fca"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Operational browser regression passed with intercepted local HTTP. Persistence for this exact order stage is independently tracked.",
+      "test": "Fulfilment overview, exact pieces, held preferences and physical handover"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32822",
       "state": "03.42 · Combined order · complete",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32822.png",
       "referenceSha256": "51ad2c898c293d4d75f7193c4eb96843fa79090cee08f3a7f59715a74418c747",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32822",
       "actual": [
+        {
+          "file": "actual/2960-32822-order-fulfilment.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "Completed combined delivery shows its preference, one original invoice, five of five handed over, zero remaining and Done.",
+          "sha256": "89a41b43def4af884dfe320e53e5c4870afa83617c080494ec2c90606019e29c"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Completed combined delivery shows its preference, one original invoice, five of five handed over, zero remaining and Done.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-32822-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -10283,21 +10461,33 @@
           "sha256": "e7aef7d60eb7eaf55a1b6e7bbb025239864b4dcdaa10c516a6b78688e53a5255"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Operational browser regression passed with intercepted local HTTP. Persistence for this exact order stage is independently tracked.",
+      "test": "Fulfilment overview, exact pieces, held preferences and physical handover"
     },
     {
       "module": "Sales",
       "family": "Sales Orders, production links and fulfilment",
       "node": "2960:32864",
       "state": "03.43 · Remaining two ready",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-32864.png",
       "referenceSha256": "8795c4fbeef34a1173b1ea5826ad9ccf1a5884374536e2e0a7f4017d22a982c1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-32864",
       "actual": [
+        {
+          "file": "actual/2960-32864-order-fulfilment.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001",
+          "observation": "The remaining two custom pieces show their exact production barcodes. The fulfilled group, remaining advance and Invoice remaining two match the board. The earlier invoice remains accessible in details.",
+          "sha256": "908119700208d0debfc158423f93b4bca155ce630a12435c6cfdef23f95fe54f"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The remaining two custom pieces show their exact production barcodes. The fulfilled group, remaining advance and Invoice remaining two match the board. The earlier invoice remains accessible in details.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-32864-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -10306,10 +10496,8 @@
           "sha256": "099963bb04f155c017d41ff121914b6b4943d0c3a0e8a55f01911f6ecc1855d0"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Operational browser regression passed with intercepted local HTTP. Persistence for this exact order stage is independently tracked.",
+      "test": "Fulfilment overview, exact pieces, held preferences and physical handover"
     },
     {
       "module": "Sales",
@@ -11423,7 +11611,7 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31335",
       "state": "05.04 · Record ₹8,000 cash",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-31335.png",
       "referenceSha256": "69e2c81b48c7ed82a959da4d8a9459bc00e6b52b9f168da711ce9c3559e9a6d9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31335",
@@ -11446,7 +11634,7 @@
         }
       ],
       "checkpointReview": "Cash entry shows the actual outstanding and previous receipts, an editable amount, payment date and counter. The retained Split payment action is additional. The operational invoice number and date differ from the example.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Authenticated cash collection shows outstanding and previously received values, the ₹8,000 amount, method and date, the cash counter and ₹12,000 remainder. Split payment remains available as a secondary action.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },
@@ -11549,7 +11737,7 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31586",
       "state": "05.08 · Record final ₹12,000 bank",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-31586.png",
       "referenceSha256": "415f8184a67993be07b28cd051fc7382e5057ee55ce70a12d363dcaebbe49b04",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31586",
@@ -11580,7 +11768,7 @@
         }
       ],
       "checkpointReview": "The bank editor shows ₹12,000 outstanding, ₹20,000 previously received, UTR 7281 and a projected zero balance. The screen retains editable split methods and uses a generated invoice reference.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "Authenticated final bank collection shows the ₹12,000 amount, selected bank method, editable bank reference, zero remaining balance and Review payment dock. The focused reference input stays accessible.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNASSESSED"
     },

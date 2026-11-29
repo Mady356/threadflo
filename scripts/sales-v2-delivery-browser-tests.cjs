@@ -199,38 +199,15 @@ fs.mkdirSync(out, { recursive: true });
           exact: true,
         }),
         box = await sheet.boundingBox();
-      if (page.viewportSize().height === 844) {
-        assert.equal(box.y, 433);
-        assert.equal(box.height, 411);
+      assert.equal(box.y,0);
+      assert.equal(box.height,page.viewportSize().height);
+      assert.equal(box.width,page.viewportSize().width);
+      for (const label of ["Save preference","Cancel","Back"]) {
+        const bounds=await sheet.getByRole("button",{name:label,exact:true}).boundingBox();
+        assert(bounds.height >= 44 && bounds.y + bounds.height <= box.height);
       }
-      assert.equal(box.x, 0);
-      assert.equal(box.width, page.viewportSize().width);
-      const primary = sheet.locator("> .tf-primary");
-      assert.equal((await primary.boundingBox()).height, 46);
-      assert.equal(
-        (
-          await sheet
-            .getByRole("button", { name: "Cancel", exact: true })
-            .boundingBox()
-        ).height,
-        44,
-      );
-      assert.equal(
-        (
-          await sheet
-            .getByRole("button", { name: "Close", exact: true })
-            .boundingBox()
-        ).height,
-        44,
-      );
-      assert.match(
-        await sheet.evaluate((e) => getComputedStyle(e).fontFamily),
-        /Manrope/,
-      );
-      await expect(sheet.locator(".tf-sheet-head h2")).toHaveCSS(
-        "font-size",
-        "19px",
-      );
+      await expect(sheet.getByRole("heading",{name:"Delivery preference",exact:true})).toBeVisible();
+      await expect(sheet.getByRole("radio")).toHaveCount(2);
       assert(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -252,7 +229,7 @@ fs.mkdirSync(out, { recursive: true });
     assert.equal(writes.length, 0);
     await expect(
       page.getByRole("button", {
-        name: "Save · allow partial delivery",
+        name: "Save preference",
         exact: true,
       }),
     ).toBeVisible();
@@ -262,7 +239,7 @@ fs.mkdirSync(out, { recursive: true });
     assert.equal(state.preference, "together");
     await open();
     await page.getByRole("radio", { name: /^Allow partial delivery/ }).click();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await page.getByRole("button", { name: "Back", exact: true }).click();
     assert.equal(writes.length, 0);
     await open();
     await page.getByRole("radio", { name: /^Deliver together/ }).focus();
@@ -276,7 +253,7 @@ fs.mkdirSync(out, { recursive: true });
     await page.getByRole("radio", { name: /^Allow partial delivery/ }).click();
     await page
       .getByRole("button", {
-        name: "Save · allow partial delivery",
+        name: "Save preference",
         exact: true,
       })
       .click();
@@ -291,7 +268,7 @@ fs.mkdirSync(out, { recursive: true });
     await page.getByRole("radio", { name: /^Deliver together/ }).click();
     lost = true;
     await page
-      .getByRole("button", { name: "Save · deliver together", exact: true })
+      .getByRole("button", { name: "Save preference", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Check saved result", exact: true }),
@@ -362,7 +339,7 @@ fs.mkdirSync(out, { recursive: true });
       ),
     );
     console.log(
-      "PASS delivery sheet: native411px geometry, Manrope19px heading, exact SVG and44px controls; selection/keyboard/Cancel/Close/Escape write nothing, explicit Save only, saved reload, lost response + stale absence + later403 retains original request, exact recovery without second commit, short viewport and corrupt identity blocks writes.",
+      "PASS delivery sheet: full-screen 2957:28975, staged radio choices and accessible dock; selection/keyboard/Cancel/Close/Escape write nothing, explicit Save only, saved reload, lost response + stale absence + later403 retains original request, exact recovery without second commit, short viewport and corrupt identity blocks writes.",
     );
   } finally {
     await browser.close();

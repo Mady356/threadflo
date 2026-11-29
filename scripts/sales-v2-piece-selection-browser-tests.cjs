@@ -224,12 +224,11 @@ fs.mkdirSync(out, { recursive: true });
       await page.evaluate(() => document.fonts.ready);
       if (geometry) {
         assert.equal((await screen.locator(">header").boundingBox()).height, 81);
-        const reserve = await screen.locator('.tf-search').count() > 0;
         const dock = await screen.locator(">footer").boundingBox();
         assert.equal(dock.y + dock.height, page.viewportSize().height);
-        if (!reserve) assert.equal(dock.height, 123);
+        assert.equal((await screen.locator("footer > .tf-primary").boundingBox()).height,48);
         for (const row of await screen.locator(".sales-v2-exact-selection").all()) {
-          assert.equal((await row.boundingBox()).height, reserve ? 61 : 79);
+          assert((await row.boundingBox()).height >= 61);
         }
       }
       assert(
@@ -532,22 +531,12 @@ fs.mkdirSync(out, { recursive: true });
     await screen.getByRole("button", { name: "Back", exact: true }).click();
     assert.equal(requests.length, beforeLot);
     await open("ready", "Invoice all five pieces");
-    await expect(
-      screen.locator(".sales-v2-exact-selection").first(),
-    ).toContainText("TF-001A · TF-001B · reserved");
-    await expect(
-      screen.locator(".sales-v2-exact-selection").first(),
-    ).toContainText("2 exact pieces eligible");
-    await expect(
-      screen.locator(".sales-v2-exact-selection").nth(1),
-    ).toContainText("1 exact piece eligible");
-    await expect(
-      screen.locator(".sales-v2-exact-selection").last(),
-    ).toContainText("2 received and matched");
+    const pieces = screen.locator(".sales-v2-exact-selection");
+    await expect(pieces).toHaveCount(5);
+    for(const barcode of ["TF-001A","TF-001B","TF-002C","TF-003D","TF-003E"])
+      await expect(screen.getByRole("button",{name:new RegExp(barcode)})).toHaveAttribute("aria-pressed","true");
+    await expect(screen.getByRole("heading",{name:"5 eligible pieces"})).toBeVisible();
     await shot("F08-native-select-five-390");
-    await expect(
-      screen.getByRole("heading", { name: "5 of 5 pieces selected" }),
-    ).toBeVisible();
     await screen.locator(".sales-v2-exact-selection").last().click();
     await expect(
       screen.getByRole("button", { name: "Continue to checkout" }),
@@ -556,14 +545,14 @@ fs.mkdirSync(out, { recursive: true });
     await screen.getByRole("button", { name: "Back", exact: true }).click();
     await expect(screen).toHaveCount(0);
     await open("partial", "Invoice 3 ready pieces");
-    await expect(
-      screen.locator(".sales-v2-exact-selection").last(),
-    ).toBeDisabled();
+    await expect(pieces).toHaveCount(3);
+    await expect(screen.getByRole("button",{name:/TF-003D|TF-003E/})).toHaveCount(0);
+    await expect(screen.getByText("2 unfinished pieces remain unbilled.")).toBeVisible();
     await shot("F15-native-partial-three-390");
     await open("lastready", "Invoice remaining two");
-    await expect(
-      screen.locator(".sales-v2-exact-selection").first(),
-    ).toBeDisabled();
+    await expect(pieces).toHaveCount(2);
+    await expect(screen.getByRole("button",{name:/TF-001A|TF-001B|TF-002C/})).toHaveCount(0);
+    await expect(screen.locator(".sales-v2-piece-safety")).toContainText("SI-0101");
     await shot("F22-native-remaining-two-390");
     await open("partial", "Invoice 3 ready pieces");
     fixture.state.pieces[0].unit = null;

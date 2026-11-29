@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionLink, Button, TaskHeader, money } from "../ui";
 import {
   appendOrderInvoicePage,
-  readOrderInvoicePage,
+  loadOrderInvoicePage,
   type OrderInvoicePage,
 } from "@/lib/threadflo/sales-order-invoices";
 import { fulfilmentQuantityText } from "@/lib/threadflo/sales-fulfilment-overview";
@@ -31,14 +31,7 @@ export function OrderInvoiceProgress({
     setError("");
     void (async () => {
       try {
-        const response = await fetch(
-            `/api/sales/fulfilment?${new URLSearchParams({ entity, order: id, view: "progress", offset: String(offset) })}`,
-            { signal: abort.signal, cache: "no-store" },
-          ),
-          body = await response.json();
-        if (!response.ok)
-          throw Error(body.error || "Could not load original linked invoices.");
-        const page = readOrderInvoicePage(body, id, entity, offset);
+        const page = await loadOrderInvoicePage(entity, id, offset, abort.signal);
         const next =
           offset && current.current
             ? appendOrderInvoicePage(current.current, page)

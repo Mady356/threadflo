@@ -354,21 +354,22 @@ mkdirSync(out, { recursive: true });
     ).toBeEnabled();
     await page.getByRole("button", { name: "UPI", exact: true }).click();
     await expect(
-      page.getByText("Received · ₹2,730", { exact: true }),
-    ).toBeVisible();
+      page.getByText("Received · UPI", { exact: true }).locator(".."),
+    ).toContainText("₹2,730");
     await shot("checkout-retail-390");
     await page
       .getByRole("button", { name: "Review invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Invoice needs details", exact: true }),
+      page.getByRole("region", { name: "Invoice needs details", exact: true }).getByRole("heading", { name: "Review tax details" }),
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Finalize invoice", exact: true }),
     ).toHaveCount(0);
+    await expect(page.getByText("Invoice not issued", {exact:true})).toBeVisible();
     await shot("review-missing-tax-blocked-390");
     measurements.checkout = await page
-      .locator(".sales-v2-checkout-exception")
+      .getByRole("region", {name: "Invoice needs details", exact: true})
       .evaluate((el) => {
         const c = getComputedStyle(el);
         return { width: el.getBoundingClientRect().width, font: c.fontFamily };
@@ -392,7 +393,7 @@ mkdirSync(out, { recursive: true });
     await page
       .getByRole("radio", { name: /Allow partial delivery/ })
       .click();
-    await page.getByRole("button", { name: "Save · allow partial delivery", exact: true }).click();
+    await page.getByRole("button", { name: "Save preference", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Invoice 3 ready pieces", exact: true }),
     ).toBeVisible();

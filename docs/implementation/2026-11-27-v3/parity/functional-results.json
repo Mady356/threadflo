@@ -2132,5 +2132,19 @@
     "scope": "Authenticated isolated Supabase and Chromium",
     "detail": "v3-supplier-states.cjs: thirty screenshots, actual directory, worker matching, source record, duplicate safeguards and tax choices.",
     "latestVerification": "2026-11-29 sequential loopback test, exit 0."
+  },
+  {
+    "suite": "Authenticated order preference, original invoice and physical handover",
+    "result": "PASS",
+    "scope": "Authenticated isolated Supabase and Chromium",
+    "detail": "v3-sales-partial-order.cjs fulfilment. Original order, ₹2,730 invoice, ₹2,000 allocated advance, ₹730 UPI and ₹1,000 remaining. One confirmed handover of three independently identified pieces. Seven actual captures.",
+    "latestVerification": "2026-11-29 sequential loopback run, exit 0."
+  },
+  {
+    "suite": "Fulfilment overview, exact pieces, held preferences and physical handover",
+    "result": "PASS",
+    "scope": "Local rendered application with intercepted HTTP",
+    "detail": "Separate suites passed for overview (20 captures), per-piece selection (16 captures), handover (11 captures), held and normal preferences, order invoice progress, source-order quantities and scoped Sales checkout. Recovery, replay, keyboard selection, paging and mixed-unit safeguards exercised.",
+    "latestVerification": "2026-11-29 sequential loopback runs, exit 0."
   }
 ]

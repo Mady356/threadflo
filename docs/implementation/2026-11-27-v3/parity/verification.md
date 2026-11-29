@@ -6,12 +6,13 @@
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 495 PASS, 96 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 411 VERIFIED, 180 PARTIAL, 4 BLOCKED |
+| Visual parity | 513 PASS, 78 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 417 VERIFIED, 174 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 411 have a current authenticated capture. Including preserved earlier screenshots, 422 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 417 have a current authenticated capture. Including preserved earlier screenshots, 428 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- Sales Orders gained 16 accepted states across delivery preferences, partial and combined fulfilment, invoice selection and handover. Six were rendered and exercised against isolated Supabase. The remaining branches have independent fixture browser evidence. Existing authenticated evidence also supports both cash and bank payment form variants.
 - All 21 Inventory & locations states now have visual and functional acceptance. Worker and catalogue checks verify the same original identifiers, stock, photos and existing-price safeguards after navigation or editing.
 - Reviewed existing Sales Order, exchange and More record pairs against their native frames. The populated invoice register now supplements the earlier authenticated empty-branch evidence. The first partial-handover image now shows the loaded screen. Its grouped selection remains open.
 - Customer Master now has 16 of 17 visual passes. The two source rows show their own document numbers. Authenticated checks cover optional tax, saved notes, wholesale billing, the original UPI receipt and the unchanged ₹1,050 refund payable. The remaining frame has a heading overlap in Figma.

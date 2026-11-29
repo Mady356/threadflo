@@ -365,6 +365,14 @@ export function fulfilmentOverview(state: SalesOrderFulfilmentState) {
                 ),
               ].join(" · ") || "Production"
             } planned · ${allocated} pieces, no Job Receive`;
+      if (group.key === "make" && count > 0 && !billed && state.sourceProjectionVersion === 1) {
+        const received = state.pieces.filter(piece => group.lines.some(line =>
+          piece.allocated_line === line.id && matchesOrderPiece(line, piece)));
+        const barcodes = received.map(piece => piece.barcode);
+        if (barcodes.length <= 3 && barcodes.every(Boolean) && new Set(barcodes).size === barcodes.length &&
+            received.every(piece => piece.quantity === 1) && received.length === count)
+          detail = `${count} received · ${barcodes.join(" / ")}`;
+      }
       if (returned) detail += ` · ${returned} returned`;
       return {
         ...group,

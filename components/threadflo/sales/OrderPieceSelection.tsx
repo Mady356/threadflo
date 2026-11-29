@@ -10,7 +10,6 @@ import {
   type FulfilmentSelection,
   fulfilmentCandidates,
   fulfilmentQuantityStep,
-  isHeldFulfilmentSelection,
 } from "@/lib/threadflo/sales-fulfilment-selection";
 import type { SalesOrderFulfilmentState } from "@/lib/threadflo/sales-fulfilment";
 import { Button, SearchInput, TaskHeader, money } from "../ui";
@@ -126,17 +125,6 @@ export function OrderPieceSelection({
       " · ",
     ),
     holdRows = state.pieces.filter((p) => candidates[p.id] || selected[p.id]),
-    allBilledReady = order.lines.filter(
-      (l) => l.kind === "ready" && l.invoiced >= l.quantity - l.cancelled,
-    ),
-    invoiceRows = [
-      ...(later && allBilledReady.length
-        ? [{ key: "history", lines: allBilledReady }]
-        : []),
-      ...order.lines
-        .filter((l) => !allBilledReady.includes(l) || !later)
-        .map((l) => ({ key: l.id, lines: [l] })),
-    ],
     context = order.reference + " · " + order.customer.name;
   const sourceDescription = (piece: (typeof holdRows)[number]) =>
     [
@@ -186,30 +174,24 @@ export function OrderPieceSelection({
     );
   return (
     <div
-      className={`sales-v2-fulfilment sales-v2-piece-task${hold ? " sales-v3-reserve" : ""}`}
+      className={`sales-v2-fulfilment sales-v2-piece-task sales-v3-exact${hold ? " sales-v3-reserve" : ""}`}
       data-figma-node={
         hold
           ? review
             ? "2957:29073"
             : "2957:29013"
           : later
-            ? "2470:9325"
+            ? "2960:32523"
             : heldInvoice
               ? "2472:9040"
               : state.preference === "together"
-                ? "2470:8793"
-                : "2470:9059"
+                ? "2957:29254"
+                : "2960:32251"
       }
     >
       <TaskHeader
-        title={
-          hold
-            ? "Select pieces to hold"
-            : later
-              ? "Invoice remaining pieces"
-              : "Invoice from Sales Order"
-        }
-        context={context}
+        title={hold ? "Select pieces to hold" : "Select pieces to invoice"}
+        context={hold ? context : order.reference}
         backIcon="invoice-wholesale"
         disabled={busy}
         onBack={back}
@@ -230,7 +212,7 @@ export function OrderPieceSelection({
             ) : null}
           </p>
         ) : null}
-        {hold ? (
+        {hold && (
           <SearchInput
             value={query}
             onChange={setQuery}
@@ -239,223 +221,67 @@ export function OrderPieceSelection({
             scanLabel="Scan piece label"
             onScan={() => setScanning(true)}
           />
-        ) : (
-          <div className="sales-v2-piece-context">
-            <small>
-              {hold
-                ? "Reserve exact ready pieces"
-                : later
-                  ? `${order.reference} · after ${references}`
-                  : state.preference === "together"
-                    ? "Combined invoice · deliver together"
-                    : "Partial delivery · invoice now"}
-            </small>
-          </div>
         )}
         <h2>
-          {quantityLabel} of{" "}
-          {v.pieceOnly
-            ? hold
-              ? v.ready
-              : later
-                ? v.remaining
-                : v.ordered
-            : hold
-              ? v.cumulativeReadyLabel
-              : later
-                ? v.remainingLabel
-                : v.orderedLabel}
-          {v.pieceOnly ? (hold ? "" : later ? " open pieces" : " pieces") : ""}{" "}
-          selected
-        </h2>
-        {!hold && (
-          <p className="sales-v2-piece-caption">
-            {later
-              ? `${v.invoiced} already invoiced · ${v.handed === null ? "handover not verified" : `${v.handed} handed over`}`
-              : heldInvoice
-                ? `The ${quantityWord(count)} exact held pieces remain reserved until invoice issue.`
-                : state.preference === "together"
-                  ? "All ready and matched · no earlier invoices."
-                  : "Customer allows separate delivery."}
-          </p>
-        )}
-        <div className="sales-v2-piece-list">
           {hold
-            ? visibleRows.map((p) => (
-                <div key={p.id}>
-                  <ExactPieceSelectionRow
-                    key={p.id}
-                    selected={Boolean(selected[p.id])}
+            ? `${quantityLabel} of ${v.pieceOnly ? v.ready : v.cumulativeReadyLabel} selected`
+            : v.pieceOnly
+              ? `${v.ready} eligible ${v.ready === 1 ? "piece" : "pieces"}`
+              : "Eligible items"}
+        </h2>
+        <div className="sales-v2-piece-list">
+          {visibleRows.map((p) => (
+            <div key={p.id}>
+              <ExactPieceSelectionRow
+                key={p.id}
+                selected={Boolean(selected[p.id])}
+                disabled={locked}
+                title={p.barcode || "Original lot"}
+                amount={(() => {
+                  const choice = selected[p.id] || candidates[p.id];
+                  const rate = hold
+                    ? p.retailPreset
+                    : order.lines.find((l) => l.id === choice?.lineId)
+                        ?.estimatedRate;
+                  return rate == null
+                    ? "Price pending"
+                    : money(rate * (choice?.quantity ?? p.quantity));
+                })()}
+                description={sourceDescription(p)}
+                status=""
+                onClick={() => toggle([p.id], candidates)}
+              />
+              {p.quantity > 1 && selected[p.id] ? (
+                <label className="sales-v2-piece-lot">
+                  Quantity from original lot
+                  <input
+                    aria-label={`Quantity to ${hold ? "hold" : "invoice"} from ${p.barcode || p.id}`}
+                    type="number"
+                    min={fulfilmentQuantityStep(
+                      order.lines.find((l) => l.id === selected[p.id].lineId)!
+                        .unit,
+                    )}
+                    step={fulfilmentQuantityStep(
+                      order.lines.find((l) => l.id === selected[p.id].lineId)!
+                        .unit,
+                    )}
+                    max={candidates[p.id]?.quantity || p.quantity}
+                    value={selected[p.id].quantity}
                     disabled={locked}
-                    title={p.barcode || "Original lot"}
-                    amount={
-                      p.retailPreset === undefined || p.retailPreset === null
-                        ? "Price pending"
-                        : money(
-                            p.retailPreset *
-                              (selected[p.id]?.quantity ||
-                                candidates[p.id]?.quantity ||
-                                p.quantity),
-                          )
+                    onChange={(e) =>
+                      setSelected({
+                        ...selected,
+                        [p.id]: {
+                          ...selected[p.id],
+                          quantity: Number(e.target.value),
+                        },
+                      })
                     }
-                    description={sourceDescription(p)}
-                    status=""
-                    onClick={() => toggle([p.id], candidates)}
                   />
-                  {p.quantity > 1 && selected[p.id] ? (
-                    <label className="sales-v2-piece-lot">
-                      Quantity from original lot
-                      <input
-                        aria-label={`Quantity to hold from ${p.barcode || p.id}`}
-                        type="number"
-                        min={fulfilmentQuantityStep(
-                          order.lines.find(
-                            (l) => l.id === selected[p.id].lineId,
-                          )!.unit,
-                        )}
-                        step={fulfilmentQuantityStep(
-                          order.lines.find(
-                            (l) => l.id === selected[p.id].lineId,
-                          )!.unit,
-                        )}
-                        max={candidates[p.id]?.quantity || p.quantity}
-                        value={selected[p.id].quantity}
-                        disabled={locked}
-                        onChange={(e) =>
-                          setSelected({
-                            ...selected,
-                            [p.id]: {
-                              ...selected[p.id],
-                              quantity: Number(e.target.value),
-                            },
-                          })
-                        }
-                      />
-                    </label>
-                  ) : null}
-                </div>
-              ))
-            : invoiceRows.map((g) => {
-                const choices = Object.entries(suggestions).filter(([, s]) =>
-                    g.lines.some((l) => l.id === s.lineId),
-                  ),
-                  ids = choices.map(([id]) => id),
-                  available = choices.reduce((n, [, c]) => n + c.quantity, 0),
-                  quantity =
-                    available ||
-                    g.lines.reduce((n, l) => n + l.quantity - l.cancelled, 0),
-                  history = g.key === "history",
-                  pcs = g.lines.every((l) =>
-                    ["pc", "pcs", "piece", "pieces"].includes(
-                      l.unit.toLowerCase(),
-                    ),
-                  ),
-                  barcodes = ids
-                    .map((id) => state.pieces.find((p) => p.id === id)?.barcode)
-                    .filter(Boolean),
-                  groupHeld =
-                    !hold &&
-                    isHeldFulfilmentSelection(
-                      state,
-                      Object.fromEntries(choices),
-                    ),
-                  planReferences = [
-                    ...new Set(
-                      (state.overview?.plans || [])
-                        .filter((p) => g.lines.some((l) => l.id === p.lineId))
-                        .map((p) => p.reference)
-                        .filter(Boolean),
-                    ),
-                  ].join(" · ");
-                return (
-                  <div key={g.key}>
-                    <ExactPieceSelectionRow
-                      selected={
-                        ids.length > 0 &&
-                        ids.every((id) => Boolean(selected[id]))
-                      }
-                      disabled={locked || !ids.length}
-                      unavailable={!ids.length}
-                      title={`${history ? "Ready-made" : g.lines[0].name} · ${quantity} ${pcs ? (quantity === 1 ? "pc" : "pcs") : g.lines[0].unit}`}
-                      amount={money(
-                        g.lines.reduce(
-                          (n, l) =>
-                            n +
-                            l.estimatedRate *
-                              (history
-                                ? l.invoiced
-                                : available
-                                  ? choices
-                                      .filter(([, c]) => c.lineId === l.id)
-                                      .reduce((a, [, c]) => a + c.quantity, 0)
-                                  : l.quantity - l.cancelled - l.invoiced),
-                          0,
-                        ),
-                      )}
-                      description={
-                        history
-                          ? `${references} · previously invoiced`
-                          : ids.length
-                            ? [
-                                planReferences,
-                                heldInvoice
-                                  ? `Held ${barcodes.join(" / ")}`
-                                  : `${barcodes.join(" · ")}${groupHeld ? " · reserved" : ""}`,
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")
-                            : [planReferences, "not received"]
-                                .filter(Boolean)
-                                .join(" · ")
-                      }
-                      status={
-                        history
-                          ? "Already invoiced · excluded"
-                          : ids.length
-                            ? heldInvoice
-                              ? `Reserved for ${order.reference} · eligible`
-                              : groupHeld
-                                ? `${available} exact ${available === 1 ? "piece" : "pieces"} eligible`
-                                : `${available} ${g.lines[0].fulfilment === "Make" ? "received and matched" : "available · selected"}`
-                            : "Not eligible to invoice"
-                      }
-                      onClick={() => toggle(ids, suggestions)}
-                    />
-                    {choices
-                      .filter(
-                        ([id, c]) =>
-                          state.pieces.find((p) => p.id === id)!.quantity > 1 &&
-                          selected[id],
-                      )
-                      .map(([id, c]) => (
-                        <label className="sales-v2-piece-lot" key={id}>
-                          Quantity from original lot
-                          <input
-                            type="number"
-                            min={fulfilmentQuantityStep(
-                              order.lines.find((l) => l.id === c.lineId)!.unit,
-                            )}
-                            max={c.quantity}
-                            step={fulfilmentQuantityStep(
-                              order.lines.find((l) => l.id === c.lineId)!.unit,
-                            )}
-                            disabled={locked}
-                            value={selected[id].quantity}
-                            onChange={(e) =>
-                              setSelected({
-                                ...selected,
-                                [id]: {
-                                  ...selected[id],
-                                  quantity: Number(e.target.value),
-                                },
-                              })
-                            }
-                          />
-                        </label>
-                      ))}
-                  </div>
-                );
-              })}
+                </label>
+              ) : null}
+            </div>
+          ))}
         </div>
         {hold && term && !visibleRows.length && (
           <p role="status">No matching pieces in the loaded stock.</p>
@@ -481,14 +307,16 @@ export function OrderPieceSelection({
               : heldInvoice
                 ? `Only these ${quantityWord(count)} held, eligible pieces enter the first invoice. Their reservations convert consistently on sale; do not release/re-reserve them.`
                 : state.preference === "together"
-                  ? "All selected pieces must be physically ready. This creates one invoice, not two."
-                  : `Only physically available pieces are eligible. Unselected and unreceived quantities stay open on ${order.reference}.`}
+                  ? "Select only eligible pieces linked to this order."
+                  : v.pieceOnly && v.awaiting
+                    ? `${v.awaiting} unfinished pieces remain unbilled.`
+                    : "Unselected quantities stay open on the original order."}
         </aside>
       </div>
       <footer className="sales-v2-fulfilment-footer">
         <strong>
-          {quantityLabel} selected · {hold ? "" : "quoted "}
-          {money(quote)}
+          {quantityLabel}
+          {hold ? " selected" : v.pieceOnly ? " pcs" : ""} · {money(quote)}
         </strong>
         <Button
           variant="primary"
@@ -497,15 +325,6 @@ export function OrderPieceSelection({
         >
           {hold ? "Review reservation" : "Continue to checkout"}
         </Button>
-        {!hold && (
-          <small>
-            {later
-              ? "Never allocate the same advance twice."
-              : heldInvoice
-                ? `The ${quantityWord(v.remaining - count)} custom pieces are not invoiced yet.`
-                : "Recheck exact stock, HSN/GST and price at issue."}
-          </small>
-        )}
       </footer>
       {scanning && (
         <ProductCodeScannerDialog

@@ -226,7 +226,27 @@ async function main() {
       new URLSearchParams({ entity: branch, order: orderId });
     const state = await (await context.request.get(stateURL)).json();
     assert.equal(state.advances[0].remaining, 3000);
-    await post("/api/sales/fulfilment", {
+    const reviewFulfilment = process.argv[4] === "fulfilment";
+    const overviewURL = base + "/sales/orders/fulfilment?" + new URLSearchParams({id:orderId,entity:branch});
+    if (reviewFulfilment) {
+      await page.goto(overviewURL);
+      const preference = page.getByRole("button",{name:/Delivery preference: Deliver together/});
+      await capture("2957:28911", preference);
+      await preference.click();
+      await capture("2957:28975", page.getByRole("radio",{name:/Deliver together/}));
+      await page.getByRole("radio",{name:/Allow partial delivery/}).click();
+      await page.getByRole("button",{name:"Save preference",exact:true}).click();
+      const select = page.getByRole("button",{name:"Invoice 3 ready pieces",exact:true});
+      await expect(select).toBeVisible();
+      assert.equal((await (await context.request.get(stateURL)).json()).preference,"partial");
+      await capture("2960:32199", select);
+      await select.click();
+      const exact = page.locator(".sales-v2-piece-task .sales-v2-exact-selection");
+      await expect(exact).toHaveCount(3);
+      for (const piece of pieces) await expect(exact.filter({hasText:piece.stockBarcode})).toHaveAttribute("aria-pressed","true");
+      await capture("2960:32251",page.getByRole("heading",{name:"3 eligible pieces"}));
+      await page.getByRole("button",{name:"Back",exact:true}).click();
+    } else await post("/api/sales/fulfilment", {
       entity: branch,
       order: orderId,
       operation: id(),
@@ -357,6 +377,26 @@ async function main() {
       ).rows[0].n,
       3,
     );
+    if (reviewFulfilment) {
+      await page.goto(overviewURL);
+      await page.getByRole("link",{name:"Record handover of 3"}).click();
+      const handover=page.locator(".sales-v2-physical-handover");
+      await expect(handover.locator(".sales-v2-exact-selection")).toHaveCount(3);
+      for (const piece of pieces) await expect(handover.getByRole("button",{name:new RegExp(piece.stockBarcode)})).toHaveAttribute("aria-pressed","true");
+      await expect(handover.getByLabel("Received by")).toHaveValue(customer.name);
+      const confirm=handover.getByRole("button",{name:"Confirm 3 pieces handed over"});
+      await capture("2960:32460",confirm);
+      await confirm.click();
+      const source=page.locator(`a[href^="/sales?visit=${saleId}&"]`);
+      await expect(source).toContainText("₹2,730");
+      const after=await (await context.request.get(stateURL)).json();
+      assert.equal(after.handoverCount,1);
+      assert.equal(after.invoices.reduce((n,line)=>n+line.handed,0),3);
+      assert.equal(after.advances[0].remaining,1000);
+      assert.deepEqual(after.order.lines.map(line=>line.invoiced),[2,1,0]);
+      await capture("2957:29605",source);
+      console.log("PASS physical fulfilment from order preference through per-piece selections, posted original invoice and single three-piece handover. Original invoice and advance balances verified.");
+    }
     if (process.argv[4] === "remaining" || cancellation) {
       await require("./v3-sales-remaining-pieces.cjs").finishRemaining({
         base,

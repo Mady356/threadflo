@@ -75,6 +75,7 @@ export function SalesOrderFulfilment() {
   if (params.get("view") === "handover")
     return (
       <OrderPhysicalHandover
+        locations={boot.data?.locations || []}
         key={`${auth.user?.businessId}:${auth.user?.id}:${params.get("entity") || boot.data?.activeEntityId}:${params.get("id")}:${params.get("visit")}`}
         entity={params.get("entity") || boot.data?.activeEntityId || ""}
         id={params.get("id") || ""}
@@ -750,6 +751,7 @@ function SalesOrderFulfilmentWorkspace() {
       ) : null}
       {state && sheet === "preference" ? (
         <DeliveryPreferenceSheet
+          orderReference={state.order.reference}
           key={`${state.order.revision}:${state.revision}`}
           preference={state.preference}
           locked={locked}
