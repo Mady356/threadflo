@@ -11,6 +11,8 @@ export function SalesInvoicePaper({
   node,
   reference,
   issuer,
+  context = reference,
+  heading,
   serviceOnly = false,
   onBack,
   onPreview,
@@ -20,6 +22,8 @@ export function SalesInvoicePaper({
   node: string;
   reference: string;
   issuer: string;
+  context?: string;
+  heading?: string;
   serviceOnly?: boolean;
   onBack: () => void;
   onPreview?: () => void;
@@ -35,14 +39,14 @@ export function SalesInvoicePaper({
     >
       <TaskHeader
         title="Sales invoice"
-        context={reference}
+        context={context}
         onBack={onBack}
         backIcon="invoice-wholesale"
       />
       <div className="invoice-receipt-body">
         <article>
           <p>{issuer}</p>
-          <h2>{serviceOnly ? "Service invoice" : "Sales invoice"} · {reference}</h2>
+          <h2>{heading ?? ((serviceOnly ? "Service invoice" : "Sales invoice") + " · " + reference)}</h2>
           {children}
         </article>
         {message && <p role="status">{message}</p>}

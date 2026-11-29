@@ -1,3 +1,4 @@
+import type { VisitRecord } from "./sales-visit";
 import {
   validSalesExchangeLink,
   type SalesExchangeLink,
@@ -63,5 +64,20 @@ export function validExchangePage(
       (Number.isSafeInteger(page.next) &&
         page.next === offset + 30 &&
         page.links.length === 30))
+  );
+}
+
+export function replacementExchangeFor(record: VisitRecord) {
+  const page = {
+    available: record.exchangeLinksAvailable,
+    links: record.exchangeLinks,
+    next: record.exchangeLinksNext ?? null,
+  };
+  if (!validExchangePage(page, record.id, 0)) return undefined;
+  return page.links.find(
+    (link) =>
+      link.replacementVisitId === record.id &&
+      Math.round(link.replacementTotal * 100) ===
+        Math.round(record.total * 100),
   );
 }

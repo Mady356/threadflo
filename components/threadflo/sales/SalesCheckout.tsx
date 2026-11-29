@@ -385,91 +385,127 @@ export function SalesCheckout({
   return createPortal(
     <section
       className={`sales-v2-task sales-v2-checkout${wholesale ? " sales-v2-wholesale-checkout" : ""}${nativeCredit ? " tf-store-credit-checkout" : ""}`}
-      data-standard={standardCheckout || undefined}
+      data-standard={standardCheckout || nativeCredit || undefined}
       aria-label="Invoice checkout"
       data-figma-node={
-        verifiedOriginal ? "2548:13739" : wholesale ? "2455:7611" : "2455:7457"
+        nativeCredit
+          ? credit > 0
+            ? "2959:30954"
+            : "2959:30892"
+          : verifiedOriginal
+            ? "2548:13739"
+            : wholesale
+              ? "2455:7611"
+              : "2455:7457"
       }
     >
       <TaskHeader
         title="Checkout"
+        context={nativeCredit ? customer + " · Retail" : undefined}
+        action={
+          nativeCredit ? (
+            <details className="credit-checkout-options">
+              <summary aria-label="Checkout options">•••</summary>
+              <div>
+                <Button disabled={busy} onClick={onCustomer}>
+                  Change customer
+                </Button>
+                <Button disabled={busy} onClick={onCart}>
+                  Edit cart
+                </Button>
+                <Button disabled={busy} onClick={() => onChannel("Wholesale")}>
+                  Switch to wholesale
+                </Button>
+                <Button disabled={busy} onClick={() => setSplit(true)}>
+                  Edit payment
+                </Button>
+              </div>
+            </details>
+          ) : undefined
+        }
         onBack={onBack}
         backIcon="invoice"
         disabled={busy}
       />
       <div className="sales-v2-checkout-scroll">
-        <div
-          className="sales-v2-channel"
-          role="group"
-          aria-label="Sale channel"
-        >
-          {["Retail", "Wholesale"].map((channel) => (
-            <button
-              key={channel}
-              aria-pressed={
-                String(visit.document.h.sale_type || "Retail") === channel
-              }
-              disabled={busy}
-              onClick={() => onChannel(channel)}
-            >
-              {channel}
-            </button>
-          ))}
-        </div>
-        {standardCheckout ? (
-          <button
-            className="checkout-customer-row"
-            aria-label={`Change customer · ${customer}`}
-            onClick={onCustomer}
-            disabled={busy}
-          >
-            <span>
-              <strong>{customer}</strong>
-              <small>
-                {customerContact}
-                {billingSaved && " · Billing saved"}
-              </small>
-            </span>
-            <img
-              src="/approved/icons/people-chevron.svg"
-              width="16"
-              height="16"
-              alt=""
-            />
-          </button>
-        ) : (
+        {!nativeCredit && (
           <>
-            <div className="sales-v2-section-title">
-              <h2>Customer</h2>
-              <button onClick={onCustomer} disabled={busy}>
-                Change
-              </button>
+            <div
+              className="sales-v2-channel"
+              role="group"
+              aria-label="Sale channel"
+            >
+              {["Retail", "Wholesale"].map((channel) => (
+                <button
+                  key={channel}
+                  aria-pressed={
+                    String(visit.document.h.sale_type || "Retail") === channel
+                  }
+                  disabled={busy}
+                  onClick={() => onChannel(channel)}
+                >
+                  {channel}
+                </button>
+              ))}
             </div>
-            <div className="sales-v2-customer-record">
-              <strong>{customer}</strong>
-              <small>
-                {visit.document.h.mobile
-                  ? `Phone · •••• ${String(visit.document.h.mobile).slice(-4)}`
-                  : visit.document.h.party
-                    ? "Customer selected"
-                    : "Guest sale · no customer selected"}
-              </small>
-              {wholesale ? (
-                <small>GSTIN / billing details saved in Customer Master</small>
-              ) : null}
+            {standardCheckout ? (
+              <button
+                className="checkout-customer-row"
+                aria-label={`Change customer · ${customer}`}
+                onClick={onCustomer}
+                disabled={busy}
+              >
+                <span>
+                  <strong>{customer}</strong>
+                  <small>
+                    {customerContact}
+                    {billingSaved && " · Billing saved"}
+                  </small>
+                </span>
+                <img
+                  src="/approved/icons/people-chevron.svg"
+                  width="16"
+                  height="16"
+                  alt=""
+                />
+              </button>
+            ) : (
+              <>
+                <div className="sales-v2-section-title">
+                  <h2>Customer</h2>
+                  <button onClick={onCustomer} disabled={busy}>
+                    Change
+                  </button>
+                </div>
+                <div className="sales-v2-customer-record">
+                  <strong>{customer}</strong>
+                  <small>
+                    {visit.document.h.mobile
+                      ? `Phone · •••• ${String(visit.document.h.mobile).slice(-4)}`
+                      : visit.document.h.party
+                        ? "Customer selected"
+                        : "Guest sale · no customer selected"}
+                  </small>
+                  {wholesale ? (
+                    <small>
+                      GSTIN / billing details saved in Customer Master
+                    </small>
+                  ) : null}
+                </div>
+              </>
+            )}
+            <div className="sales-v2-section-title">
+              <h2>
+                {standardCheckout
+                  ? "Items"
+                  : `Items · ${quantity} ${quantity === 1 ? "piece" : "pieces"}`}
+              </h2>
+              <button onClick={onCart} disabled={busy}>
+                Edit cart
+              </button>
             </div>
           </>
         )}
-        <div className="sales-v2-section-title">
-          <h2>
-            {standardCheckout
-              ? "Items"
-              : `Items · ${quantity} ${quantity === 1 ? "piece" : "pieces"}`}
-          </h2>
-          <button onClick={onCart} disabled={busy}>
-            Edit cart
-          </button>
-        </div>
         <div className="sales-v2-checkout-items">
           {groups.map((lines) => {
             const line = lines[0],
@@ -518,7 +554,12 @@ export function SalesCheckout({
           onClick={onLocation}
           disabled={busy}
         >
-          {standardCheckout ? (
+          {nativeCredit ? (
+            <>
+              <strong>{location || "Choose godown"}</strong>
+              <span aria-hidden="true">⌄</span>
+            </>
+          ) : standardCheckout ? (
             <>
               <small>Selling from</small>
               <strong>{location || "Choose godown"}</strong>
@@ -531,7 +572,16 @@ export function SalesCheckout({
             </>
           )}
         </button>
-        {standardCheckout ? (
+        {nativeCredit ? (
+          <button
+            className="checkout-bill-row"
+            onClick={() => setEditor("charges")}
+            disabled={busy}
+          >
+            <span>Total · GST inclusive</span>
+            <span>{money(totals.net)}</span>
+          </button>
+        ) : standardCheckout ? (
           <button
             className="checkout-bill-row"
             disabled={busy}
@@ -591,7 +641,9 @@ export function SalesCheckout({
             <span>Edit</span>
           </button>
         )}
-        {standardCheckout && wholesale ? (
+        {nativeCredit ? (
+          <h2 className="sales-v2-payment-title">Payment</h2>
+        ) : standardCheckout && wholesale ? (
           <>
             <div className="sales-v2-section-title">
               <h2>Payment</h2>
@@ -824,8 +876,54 @@ export function SalesCheckout({
           }
           busy={busy}
           update={update}
+          compact={nativeCredit}
           onState={setCreditState}
         />
+        {nativeCredit && (
+          <>
+            {(!credit || !visit.payments.length) && (
+              <div
+                className="sales-v2-payment-methods"
+                role="group"
+                aria-label="Payment method"
+              >
+                {(["UPI", "Cash", "Bank transfer"] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    disabled={busy}
+                    aria-pressed={(visit.payments[0]?.mode || "UPI") === mode}
+                    onClick={() => method(mode)}
+                  >
+                    {mode === "Bank transfer" ? "Bank" : mode}
+                  </button>
+                ))}
+              </div>
+            )}
+            {visit.payments.length > 0 && (
+              <button
+                className="checkout-bill-row"
+                onClick={() => setSplit(true)}
+                disabled={busy}
+              >
+                <span>
+                  {visit.payments[0].mode === "Bank transfer"
+                    ? "Bank"
+                    : visit.payments[0].mode}{" "}
+                  received
+                </span>
+                <span>{money(visit.payments[0].amount)}</span>
+              </button>
+            )}
+            {allocation && (
+              <div className="tf-review-value">
+                <span>
+                  {visit.payments.length ? "Outstanding" : "To collect"}
+                </span>
+                <span>{money(allocation.remaining)}</span>
+              </div>
+            )}
+          </>
+        )}
         <CheckoutAdvance
           visit={visit}
           total={totals.net}
@@ -909,39 +1007,40 @@ export function SalesCheckout({
         >
           Review invoice
         </Button>
-        {(!standardCheckout || stockReviewedVisit === visit.id) && (
-          <small>
-            {verifiedOriginal
-              ? "Original request verified · retry with same ID"
-              : nativeCredit && creditState
-                ? creditState.applied > 0
-                  ? `${money(creditState.applied)} credit${allocation?.paid ? " + " + money(allocation.paid) + " " + visit.payments.map((p) => (p.mode === "Bank transfer" ? "Bank" : p.mode)).join(" + ") : ""}`
-                  : `${money(creditState.available || 0)} credit can be applied`
-                : wholesale
-                  ? allocation?.paid
-                    ? `${money(allocation.paid)} received · ${money(allocation.remaining)} outstanding`
-                    : `No payment received · ${money(allocation?.remaining || 0)} due`
-                  : visit.payments.length
-                    ? visit.payments
-                        .map((p) => `${p.mode} · ${money(p.amount)}`)
-                        .join(" + ")
-                    : "No money received"}
-            {!verifiedOriginal &&
-            !nativeCredit &&
-            !wholesale &&
-            allocation?.remaining
-              ? ` · ${money(allocation.remaining)} outstanding`
-              : !verifiedOriginal && !nativeCredit && !wholesale && credit > 0
-                ? " · balance settled with credit"
-                : verifiedOriginal || wholesale || nativeCredit
-                  ? ""
-                  : stockReviewedVisit === visit.id
-                    ? " · actual receipt"
-                    : " · full receipt"}
-          </small>
-        )}
+        {!nativeCredit &&
+          (!standardCheckout || stockReviewedVisit === visit.id) && (
+            <small>
+              {verifiedOriginal
+                ? "Original request verified · retry with same ID"
+                : nativeCredit && creditState
+                  ? creditState.applied > 0
+                    ? `${money(creditState.applied)} credit${allocation?.paid ? " + " + money(allocation.paid) + " " + visit.payments.map((p) => (p.mode === "Bank transfer" ? "Bank" : p.mode)).join(" + ") : ""}`
+                    : `${money(creditState.available || 0)} credit can be applied`
+                  : wholesale
+                    ? allocation?.paid
+                      ? `${money(allocation.paid)} received · ${money(allocation.remaining)} outstanding`
+                      : `No payment received · ${money(allocation?.remaining || 0)} due`
+                    : visit.payments.length
+                      ? visit.payments
+                          .map((p) => `${p.mode} · ${money(p.amount)}`)
+                          .join(" + ")
+                      : "No money received"}
+              {!verifiedOriginal &&
+              !nativeCredit &&
+              !wholesale &&
+              allocation?.remaining
+                ? ` · ${money(allocation.remaining)} outstanding`
+                : !verifiedOriginal && !nativeCredit && !wholesale && credit > 0
+                  ? " · balance settled with credit"
+                  : verifiedOriginal || wholesale || nativeCredit
+                    ? ""
+                    : stockReviewedVisit === visit.id
+                      ? " · actual receipt"
+                      : " · full receipt"}
+            </small>
+          )}
       </footer>
-      {wholesale && split ? (
+      {(wholesale || nativeCredit) && split ? (
         <CheckoutPaymentBreakdown
           visit={visit}
           credit={credit}

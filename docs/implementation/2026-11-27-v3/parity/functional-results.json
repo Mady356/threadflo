@@ -2216,5 +2216,19 @@
     "scope": "Authenticated local Supabase and Chromium; scoped read regression",
     "detail": "Checked visibly dated registered purchases, exclusive return selection, retained search, original PDF bytes and zero writes. Unit coverage includes absent dates, mixed units and business and branch filters.",
     "latestVerification": "2026-11-29, both regressions exited 0."
+  },
+  {
+    "suite": "Store-credit checkout, credit conflicts and settled invoice papers",
+    "result": "PASS",
+    "scope": "Chromium against loopback app with fixture HTTP",
+    "detail": "30 screenshots, two explicit invoice commands. Invalid and already-consumed grants, lost source, recovery, entered-money preservation, and issuing without selecting credit were exercised.",
+    "latestVerification": "2026-11-29, full browser regression exited 0."
+  },
+  {
+    "suite": "Exchange settlement and linked replacement papers",
+    "result": "PASS",
+    "scope": "Chromium against loopback app with fixture HTTP",
+    "detail": "51 screenshots, six fixture exchange commits, original-invoice navigation, saleable and held returns, zero and top-up tenders, and uncertain-outcome recovery.",
+    "latestVerification": "2026-11-29, full browser regression exited 0."
   }
 ]

@@ -17,11 +17,12 @@ import {
 import { money } from "../ui";
 import "./store-credit.css";
 
-export function useStoreCreditSource(record: VisitRecord, enabled = true) {
+export function useStoreCreditSource(record: VisitRecord | null, enabled = true) {
   const auth = useAuth(),
-    entity = String(record.document.document.h.company_entity_id || ""),
-    party = String(record.document.document.h.party || ""),
-    customer = record.customer_id || party,
+    entity = String(record?.document.document.h.company_entity_id || ""),
+    party = String(record?.document.document.h.party || ""),
+    customer = record?.customer_id || party,
+    visit = record?.id || "",
     actor = `${auth.user?.businessId}:${auth.user?.id}`,
     [state, setState] = useState<{
       history: StoreCreditHistory | null;
@@ -31,11 +32,11 @@ export function useStoreCreditSource(record: VisitRecord, enabled = true) {
   useEffect(() => {
     const controller = new AbortController();
     setState({ history: null, loading: enabled, error: "" });
-    if (!enabled) return () => controller.abort();
+    if (!enabled || !visit) return () => controller.abort();
     if (
       !customerUUID.test(entity) ||
       !customerUUID.test(customer) ||
-      !customerUUID.test(record.id) ||
+      !customerUUID.test(visit) ||
       (party && party !== customer)
     ) {
       setState({
@@ -47,7 +48,7 @@ export function useStoreCreditSource(record: VisitRecord, enabled = true) {
       return () => controller.abort();
     }
     void loadStoreCreditHistory(
-      { entity, customer, visit: record.id },
+      { entity, customer, visit },
       0,
       controller.signal,
     )
@@ -66,12 +67,12 @@ export function useStoreCreditSource(record: VisitRecord, enabled = true) {
           });
       });
     return () => controller.abort();
-  }, [actor, entity, customer, party, record.id, record.revision, enabled]);
+  }, [actor, entity, customer, party, visit, record?.revision, enabled]);
   const current =
     state.history &&
     state.history.entity === entity &&
     state.history.customer === customer &&
-    state.history.visit === record.id;
+    state.history.visit === visit;
   return {
     ...state,
     history: current ? state.history : null,

@@ -57,6 +57,10 @@ import {SalesNavigator} from './SalesNavigator';
 import {SalesSaleGuard, SalesNewAction} from './SalesSaleGuard';
 import {localParkedDrafts,unconfirmedParkedDrafts} from '@/lib/threadflo/sales-drafts';
 import { catalogueLine, channelItem, useSalesCatalogue, useSalesWorkspace, type CatalogueItem } from "./useSalesCatalogue";
+import { LinkedSalesInvoiceDocument } from "./LinkedSalesInvoiceDocument";
+import { useStoreCreditSource } from "./StoreCreditSource";
+import { verifiedStoreCreditSettlement } from "@/lib/threadflo/sales-store-credit";
+import { replacementExchangeFor } from "@/lib/threadflo/sales-exchange-display";
 import { CheckoutInvoiceDocument, isStandardIssuedInvoice } from "./CheckoutInvoiceDocument";
 import { OrderInvoiceDocument } from "./OrderInvoiceDocument";
 import { orderInvoiceDocumentValues } from "@/lib/threadflo/sales-issued-display";
@@ -257,6 +261,8 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   const issuedService = issued && Boolean(record) && visit.document.lines.length === 1 && Boolean(visit.document.lines[0].serviceOnly);
   const [invoicePanel, setInvoicePanel] = useState<{id: string; view: "invoice" | "history" | "details" | "preview"}>({id: "", view: "invoice"}),
     [sharedInvoiceId, setSharedInvoiceId] = useState<string | null>(null);
+  const storeCredit = useStoreCreditSource(issued ? record : null, issued && !visit.exchange &&
+    !visit.document.h.apply_return_credit && Boolean(visit.credits?.some(c => c.amount > 0)));
   const issuedOrderSource = useIssuedOrderInvoice(issued ? record : null);
   const invoiceHistory = invoicePanel.id === visit.id && invoicePanel.view === "history",
     invoiceDetails = invoicePanel.id === visit.id && invoicePanel.view === "details",
@@ -761,6 +767,19 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     if (values) return <OrderInvoiceDocument key={record.id} record={record} values={values}
       onBack={() => router.push(`/sales/orders/fulfilment?id=${issuedOrderSource.orderId}&entity=${issuedOrderSource.entity}&view=progress`)} />;
   }
+  if (issued && record && !accountReturn && !sheet && !params.get("view") && !invoiceDetails && !invoiceHistory && !invoicePreview &&
+      !state.error && !state.uncertain && !record.returned && !record.adjusted && !record.amountCorrections?.length && !issuedOrderId(record)) {
+    const exchange = params.get("context") === "exchange" ? replacementExchangeFor(record) : undefined;
+    const credit = newlyIssued && !params.get("context") ? verifiedStoreCreditSettlement(record, storeCredit.history) : null;
+    const exchangeBalances = exchange?.returnDocument && recordedDue === 0 &&
+      Math.round(exchange.returnDocument.amount * 100) + exchange.payments.reduce((sum, payment) => sum + Math.round(payment.amount * 100), 0) === Math.round(record.total * 100);
+    if ((exchangeBalances && record.exchangeLinksNext == null && record.exchangeLinks?.length === 1) || credit) {
+      return <LinkedSalesInvoiceDocument record={record} exchange={exchange} credit={credit} source={storeCredit}
+        issuer={workspace.data?.entities.find(entity => entity.id === visit.document.h.company_entity_id)?.name || "Issuer not recorded"}
+        onPreview={() => setInvoicePanel({id:visit.id,view:"preview"})}
+        onBack={() => router.push(exchange ? "/sales?visit=" + exchange.originalVisitId + "&context=exchange" : recordReturn || "/sales/history")}/>;
+    }
+  }
   if (newlyIssued && issuedService && record && !accountReturn && !sheet && !params.get("context") && !params.get("view") &&
       !invoiceDetails && !invoiceHistory && !invoicePreview && !state.error && !state.uncertain) {
     const values = serviceIssueDocument(record);
@@ -872,6 +891,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
         )}
         <div className="sv-bill-scroll">
           {invoicePreview && record ? <InvoicePreview record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}/> : invoiceDetails && record ? <InvoiceDetails record={record} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} onPreview={()=>setInvoicePanel({id:visit.id,view:'preview'})}/> : issuedService && record ? <ServiceInvoiceRecord record={record} issuer={workspace.data?.entities.find(entity=>entity.id===visit.document.h.company_entity_id)?.name||''} location={workspace.data?.locations.find(location=>location.id===loc)?.name||''} collect={showPayment} tax={()=>setSheet('tax')}/> : issued && record ? <IssuedInvoiceRecord
+            storeCredit={storeCredit}
             orderSource={issuedOrderSource}
             postIssue={newlyIssued}
             stockRecoveryContext={Boolean(stockRecoveryDisplay)&&stockRecoveryDisplay===checkoutStockDisplayKey(record.document)}

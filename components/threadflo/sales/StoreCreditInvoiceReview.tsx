@@ -9,7 +9,8 @@ import {
 import { groupCartLines, checkoutItemTotals } from "@/lib/threadflo/sales-cart";
 import { creditSourceLabel } from "@/lib/threadflo/sales-store-credit";
 import { number } from "@/lib/threadflo/voucher-config";
-import { Button, Sheet, money } from "../ui";
+import { FullScreenTask } from "../FullScreenTask";
+import { Button, RecordIdentity, money } from "../ui";
 import {
   creditUsedOn,
   loadCheckoutCredit,
@@ -72,8 +73,8 @@ export function StoreCreditInvoiceReview({
   } catch {}
   const approval = Boolean(
       allocation?.remaining &&
-        (!visit.document.h.party ||
-          !["owner", "admin", "manager"].includes(auth.user?.role || "")),
+      (!visit.document.h.party ||
+        !["owner", "admin", "manager"].includes(auth.user?.role || "")),
     ),
     unresolved = visit.document.lines.some(
       (l) => !l.serviceOnly && l.pid && !l.stockId,
@@ -139,107 +140,111 @@ export function StoreCreditInvoiceReview({
       <StoreCreditUnavailable
         customer={customer}
         references={references}
+        total={total.net}
+        requested={applied}
         available={unavailable.available}
         usedOn={unavailable.usedOn}
         onClose={onClose}
       />
     );
   return (
-    <div
-      className={`tf-store-credit-sheet tf-store-credit-review${applied > 0 ? " tf-store-credit-review-applied" : ""}${error ? " tf-store-credit-sheet-error" : ""}`}
-      data-figma-node={applied > 0 ? "2527:12581" : "2529:12785"}
+    <FullScreenTask
+      title="Review invoice"
+      context={customer + " · Retail"}
+      onBack={onClose}
+      locked={busy || checking}
+      className="checkout-native-task"
+      node={applied ? "2959:31014" : "2529:12785"}
+      footer={
+        <>
+          <Button
+            variant="primary"
+            disabled={disabled}
+            onClick={() => void confirm()}
+          >
+            {busy
+              ? "Issuing invoice…"
+              : checking
+                ? "Checking credit…"
+                : "Finalize invoice"}
+          </Button>
+          <Button disabled={busy || checking} onClick={onClose}>
+            Back
+          </Button>
+        </>
+      }
     >
-      <Sheet title="Review invoice" paused={busy || checking} onClose={onClose}>
-        <section className="tf-credit-review-card">
-          <div className="tf-credit-review-items">
-            {groups.map((lines) => (
-              <div key={lines[0].id}>
-                <span>
-                  {lines[0].name}
-                  {[
-                    lines[0].requestedColour || lines[0].pieceColour,
-                    lines[0].requestedSize || lines[0].pieceSize,
-                  ].filter(Boolean).length
-                    ? ` · ${[lines[0].requestedColour || lines[0].pieceColour, lines[0].requestedSize || lines[0].pieceSize].filter(Boolean).join(" / ")}`
-                    : lines[0].variant
-                      ? ` · ${lines[0].variant}`
-                      : ""}
-                  {lines.reduce((sum, l) => sum + number(l.qty), 0) > 1
-                    ? ` · ${lines.reduce((sum, l) => sum + number(l.qty), 0)} pcs`
-                    : ""}
-                </span>
-                <strong>
-                  {money(
-                    lines.reduce(
-                      (sum, line) =>
-                        sum +
-                        (items.lines.find((item) => item.id === line.id)
-                          ?.amount ?? 0),
-                      0,
-                    ),
-                  )}
-                </strong>
-              </div>
-            ))}
+      {groups.map((lines) => {
+        const line = lines[0],
+          quantity = lines.reduce((sum, item) => sum + number(item.qty), 0);
+        const variant =
+          [
+            line.requestedColour || line.pieceColour,
+            line.requestedSize || line.pieceSize,
+          ]
+            .filter(Boolean)
+            .join(" / ") || line.variant;
+        const amount = lines.reduce(
+          (sum, line) =>
+            sum +
+            (items.lines.find((item) => item.id === line.id)?.amount ?? 0),
+          0,
+        );
+        return (
+          <div key={line.id} className="tf-directory-row">
+            <RecordIdentity
+              name={line.name}
+              detail={[variant, quantity + (quantity === 1 ? " pc" : " pcs")]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+            <span>{money(amount)}</span>
           </div>
-          {applied > 0 ? (
-            <div className="tf-credit-review-credit">
-              <span>Store credit{references ? ` · ${references}` : ""}</span>
-              <strong>−{money(applied)}</strong>
-            </div>
-          ) : null}
-          {allocation?.allocations.length ? (
-            allocation.allocations.map((p) => (
-              <div className="tf-credit-review-payment" key={p.id}>
-                <span>
-                  {p.mode === "Bank transfer" ? "Bank" : p.mode} received
-                </span>
-                <strong>{money(p.amount)}</strong>
-              </div>
-            ))
-          ) : (
-            <div className="tf-credit-review-payment">
-              <span>No money received</span>
-              <strong>{money(0)}</strong>
-            </div>
-          )}
-          <div className="tf-credit-review-outstanding">
-            <strong>Outstanding</strong>
-            <strong>{money(allocation?.remaining ?? total.net)}</strong>
+        );
+      })}
+      <div className="tf-review-value">
+        <span>Invoice total</span>
+        <span>{money(total.net)}</span>
+      </div>
+      {applied > 0 && (
+        <div className="tf-review-value">
+          <span>Store credit{references && " · " + references}</span>
+          <span>{money(applied)}</span>
+        </div>
+      )}
+      {allocation?.allocations.length ? (
+        allocation.allocations.map((p) => (
+          <div className="tf-review-value" key={p.id}>
+            <span>{p.mode === "Bank transfer" ? "Bank" : p.mode} received</span>
+            <span>{money(p.amount)}</span>
           </div>
-          {allocation?.allocations.some((p) => p.change > 0) ? (
-            <div className="tf-credit-review-payment">
-              <span>Cash change</span>
-              <strong>
-                {money(
-                  allocation.allocations.reduce((sum, p) => sum + p.change, 0),
-                )}
-              </strong>
-            </div>
-          ) : null}
-        </section>
-        {error ? (
-          <p className="tf-credit-review-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <Button
-          variant="primary"
-          disabled={disabled}
-          onClick={() => void confirm()}
-        >
-          {busy
-            ? "Issuing invoice…"
-            : checking
-              ? "Checking credit…"
-              : "Issue invoice"}
-        </Button>
-        <small className="tf-credit-sheet-caption">
-          {applied > 0
-            ? "Credit balance updates when the invoice is issued."
-            : `${customer.trim().split(/\s+/)[0]}’s store credit remains available.`}
-        </small>
-      </Sheet>
-    </div>
+        ))
+      ) : (
+        <div className="tf-review-value">
+          <span>No money received</span>
+          <span>{money(0)}</span>
+        </div>
+      )}
+      {allocation?.allocations.some((p) => p.change > 0) && (
+        <div className="tf-review-value">
+          <span>Cash change</span>
+          <span>
+            {money(
+              allocation.allocations.reduce((sum, p) => sum + p.change, 0),
+            )}
+          </span>
+        </div>
+      )}
+      <div className="tf-review-value">
+        <span>Outstanding</span>
+        <span>{money(allocation?.remaining ?? total.net)}</span>
+      </div>
+      <p className="production-caption">
+        {applied > 0
+          ? "Credit balance changes only when invoice is issued."
+          : customer + "’s store credit remains available."}
+      </p>
+      {error && <p role="alert">{error}</p>}
+    </FullScreenTask>
   );
 }

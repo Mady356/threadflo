@@ -7,8 +7,8 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 135,
-      "PARTIAL": 21
+      "PASS": 142,
+      "PARTIAL": 14
     },
     "More": {
       "PASS": 191,
@@ -11313,11 +11313,25 @@
       "family": "Returns, exchanges and store credit",
       "node": "2959:30670",
       "state": "04.21 · Exchange · replacement invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30670.png",
       "referenceSha256": "d109fd468aaf2f0d80e1a27dc9bbcbfb633ebdce103f59c04ee3c9c78d8834cd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30670",
       "actual": [
+        {
+          "file": "actual/2959-30670-retail-settlement.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Exchange settlement and linked replacement papers",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000025000&context=exchange",
+          "observation": "Replacement invoice paper identifies the original sale, separate return, actual replacement, credit from the return, UPI top-up and outstanding. The original invoice remains directly linked.",
+          "sha256": "b97396ec3309e43f4a8a5137b1e728872fd549ab74c3fd7837f43d45411ee839"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Replacement invoice paper identifies the original sale, separate return, actual replacement, credit from the return, UPI top-up and outstanding. The original invoice remains directly linked.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30670-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11326,10 +11340,8 @@
           "sha256": "56105ad2e5a02eb64157677a4bb655938318494f9763c27ad3f4b46d5be11655"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Verified on the real browser route with intercepted business responses. Exact live settlement and device sharing remain independently tracked.",
+      "test": "Exchange settlement and linked replacement papers"
     },
     {
       "module": "Sales",
@@ -11441,11 +11453,25 @@
       "family": "Returns, exchanges and store credit",
       "node": "2959:30892",
       "state": "04.25 · Checkout · store credit available",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30892.png",
       "referenceSha256": "2ff102559774adff67b246b28cd5d7bd07debae092c9f1d66f350613c1ea3348",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30892",
       "actual": [
+        {
+          "file": "actual/2959-30892-retail-settlement.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Store-credit checkout, credit conflicts and settled invoice papers",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000025000&checkout=1",
+          "observation": "The retail checkout shows the item, selling godown, inclusive total, available store credit before tender selection and the amount to collect. Customer, cart, channel and payment editing remain reachable.",
+          "sha256": "191d464a16cd22613c70aac249cf0ee8726734908888266070d3dc6dcfc5d903"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The retail checkout shows the item, selling godown, inclusive total, available store credit before tender selection and the amount to collect. Customer, cart, channel and payment editing remain reachable.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30892-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11454,21 +11480,33 @@
           "sha256": "a9ed0ddc2c0398a5f73f31bb26562aa020e912b86067dafda1da74a121c4fa9b"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Verified on the real browser route with intercepted business responses. Exact live settlement and device sharing remain independently tracked.",
+      "test": "Store-credit checkout, credit conflicts and settled invoice papers"
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30954",
       "state": "04.26 · Checkout · store credit applied",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30954.png",
       "referenceSha256": "0a2f27a34673f4e0633e083b3d0ef444606842638032c93a715029f9b8735d53",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30954",
       "actual": [
+        {
+          "file": "actual/2959-30954-retail-settlement.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Store-credit checkout, credit conflicts and settled invoice papers",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000025000&checkout=1",
+          "observation": "Applied credit shows its original SC reference and value, actual UPI received and outstanding. The saved payment is independently editable.",
+          "sha256": "0c66c9e9c97bdce6bc05be52b20601282f1a857c0d47a2773b55392872ac18b1"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Applied credit shows its original SC reference and value, actual UPI received and outstanding. The saved payment is independently editable.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30954-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11477,21 +11515,33 @@
           "sha256": "65ddadd2843c2ea6a1ae69797ddfb303956dfaabb496139f64c73e7c101a95f2"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Verified on the real browser route with intercepted business responses. Exact live settlement and device sharing remain independently tracked.",
+      "test": "Store-credit checkout, credit conflicts and settled invoice papers"
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:31014",
       "state": "04.27 · Review credit-funded invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-31014.png",
       "referenceSha256": "095e9728ab72cfb0cc6e5706b20cfebb4ccdd9b1dd5a1790025a9b8dff5d7bf8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31014",
       "actual": [
+        {
+          "file": "actual/2959-31014-retail-settlement.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Store-credit checkout, credit conflicts and settled invoice papers",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000025000&checkout=1",
+          "observation": "The full-page review separates product, invoice total, original store credit, actual money and outstanding, with explicit finalization and back controls.",
+          "sha256": "43a65b0767505a00c77339d7f320644439d1dae764db0dd5b33f07f7c3653fb2"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The full-page review separates product, invoice total, original store credit, actual money and outstanding, with explicit finalization and back controls.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-31014-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11500,21 +11550,33 @@
           "sha256": "09dc72a6b51d035df37db108c1ae40ff5bdf6fb7b2bd9eae3e4d951370b1e235"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Verified on the real browser route with intercepted business responses. Exact live settlement and device sharing remain independently tracked.",
+      "test": "Store-credit checkout, credit conflicts and settled invoice papers"
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:31061",
       "state": "04.28 · Issued invoice · store credit",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-31061.png",
       "referenceSha256": "d3ba86b8a06fb84a81385c2ca92bdaca64ab21bf519818b577b9d3fbdc2976ca",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31061",
       "actual": [
+        {
+          "file": "actual/2959-31061-retail-settlement.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Store-credit checkout, credit conflicts and settled invoice papers",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000025000&issued=1",
+          "observation": "The issued paper shows the customer, sold item, linked credit, actual receipt and outstanding with Share invoice and Done. A matching immutable allocation is required before this paper appears.",
+          "sha256": "d215b924476bd4f77ff5a645c78ab51592bfdf07730878a09679fce458d7cc47"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The issued paper shows the customer, sold item, linked credit, actual receipt and outstanding with Share invoice and Done. A matching immutable allocation is required before this paper appears.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-31061-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11523,21 +11585,33 @@
           "sha256": "670e8a3b15c8228a33b1214dbf5000a5581501eacdc658656b732e31d0e5c79d"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Verified on the real browser route with intercepted business responses. Exact live settlement and device sharing remain independently tracked.",
+      "test": "Store-credit checkout, credit conflicts and settled invoice papers"
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:31107",
       "state": "04.29 · Credit conflict",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-31107.png",
       "referenceSha256": "725fc335c565ad0db93f9b6681288681c14f29bd32260b558422edc1ec5c2cf5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31107",
       "actual": [
+        {
+          "file": "actual/2959-31107-retail-settlement.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Store-credit checkout, credit conflicts and settled invoice papers",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000025000&checkout=1",
+          "observation": "The full-page conflict identifies the invoice total, selection and currently available credit. Update payment returns to the original checkout; a known competing invoice is preserved as recovery detail.",
+          "sha256": "7037b2350598d87434ab0f68e19f7a3d3ab3d612ef7f77d942596e799da12252"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The full-page conflict identifies the invoice total, selection and currently available credit. Update payment returns to the original checkout; a known competing invoice is preserved as recovery detail.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-31107-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11546,10 +11620,8 @@
           "sha256": "f098dd8542b4322f408e7b90f3fba45d32a8284a7e07629d6a7b4a609c8aadf5"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Verified on the real browser route with intercepted business responses. Exact live settlement and device sharing remain independently tracked.",
+      "test": "Store-credit checkout, credit conflicts and settled invoice papers"
     },
     {
       "module": "Sales",
@@ -11598,11 +11670,25 @@
       "family": "Returns, exchanges and store credit",
       "node": "2960:33046",
       "state": "04.31 · Exchange · equal-value replacement invoice",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-33046.png",
       "referenceSha256": "8d8f3a7c286bc45eeef2420673bc95574f0845d569a1220341676129e44747d7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33046",
       "actual": [
+        {
+          "file": "actual/2960-33046-retail-settlement.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Exchange settlement and linked replacement papers",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000025000&context=exchange",
+          "observation": "Equal-value replacement paper shows original and return identifiers, the replacement item and applied return amount, zero additional payment, outstanding, sharing and Done.",
+          "sha256": "3e45c4501a8a994f54c37c8710b1753e2e836b3711a4b07c724f034c49336af2"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Equal-value replacement paper shows original and return identifiers, the replacement item and applied return amount, zero additional payment, outstanding, sharing and Done.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-33046-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11611,10 +11697,8 @@
           "sha256": "20200daa99f9a78a4449a9da813bb22f3c36700b9e75f603ee258e22ae1d95e7"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Verified on the real browser route with intercepted business responses. Exact live settlement and device sharing remain independently tracked.",
+      "test": "Exchange settlement and linked replacement papers"
     },
     {
       "module": "Sales",

@@ -19,7 +19,7 @@ const {
   grants,
 } = require("./fixtures/sales-store-credit.cjs");
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198",
-  out = "/private/tmp/threadflo-sales-v2-qa/store-credit";
+  out = process.env.STORE_CREDIT_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/store-credit";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
 mkdirSync(out, { recursive: true });
 const expect = pwExpect.configure({ timeout: 30000 });
@@ -413,10 +413,10 @@ const nodes = {
     await shot("SC01");
     await page.getByRole("link", { name: "Return goods" }).click();
     await expect(
-      page.getByRole("button", { name: "Add to return" }),
+      page.getByRole("button", { name: /Add to return/ }),
     ).toBeVisible();
     await shot("SC02");
-    await page.getByRole("button", { name: "Add to return" }).click();
+    await page.getByRole("button", { name: /Add to return/ }).click();
     await expect(
       page.getByRole("group", {
         name: "Condition · Cotton kurta",
@@ -435,7 +435,7 @@ const nodes = {
     await shot("SC09");
     await openCheckout();
     await expect(
-      page.getByText("To collect · ₹1,950", { exact: true }),
+      page.locator(".tf-review-value").filter({ hasText: "To collect" }).getByText("₹1,950", { exact: true }),
     ).toBeVisible();
     assert.equal(record.document.payments.length, 0);
     await shot("SC10");
@@ -461,7 +461,7 @@ const nodes = {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.getByRole("button", { name: "UPI", exact: true }).click();
     await expect(
-      page.getByText("Received · ₹900", { exact: true }),
+      page.getByRole("button", { name: /UPI received.*₹900/ }),
     ).toBeVisible();
     await shot("SC12");
     await page
@@ -477,10 +477,10 @@ const nodes = {
       "Selection and review cannot consume credit",
     );
     await page
-      .getByRole("button", { name: "Issue invoice", exact: true })
+      .getByRole("button", { name: "Finalize invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Invoice", exact: true }),
+      page.getByRole("heading", { name: "Sales invoice", level: 1, exact: true }),
     ).toBeVisible();
     await expect(page.locator(".tf-store-credit-applied-link")).toBeVisible();
     await shot("SC14");
@@ -499,7 +499,7 @@ const nodes = {
       .getByRole("button", { name: "Apply to checkout", exact: true })
       .click();
     await expect(
-      page.getByRole("dialog", { name: "Credit no longer available" }),
+      page.getByRole("dialog", { name: "Checkout" }),
     ).toBeVisible();
     await expect(
       page.getByText("The credit has already been used on SI-1140.", {
@@ -508,7 +508,7 @@ const nodes = {
     ).toBeVisible();
     await shot("SC16");
     await page
-      .getByRole("button", { name: "Back to checkout", exact: true })
+      .getByRole("button", { name: "Update payment", exact: true })
       .click();
     assert.deepEqual(record.document.credits, []);
     used = false;
@@ -530,14 +530,17 @@ const nodes = {
     ).toBeVisible();
     await shot("SC22");
     await page
-      .getByRole("button", { name: "Issue invoice", exact: true })
+      .getByRole("button", { name: "Finalize invoice", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "Invoice", exact: true }),
+      page.getByRole("heading", { name: "Sales invoice", level: 1, exact: true }),
     ).toBeVisible();
     await expect(page.locator(".tf-store-credit-applied-link")).toHaveCount(0);
-    await expect(page.locator(".sales-v2-service-record-source")).toContainText("Retail sale · Festive kurta");
-    await expect(page.locator(".sales-v2-service-record-source")).not.toContainText("1 piece from");
+    const issuedPaper = page.locator(".invoice-receipt-body article");
+    await expect(issuedPaper).toContainText("Festive kurta");
+    await expect(issuedPaper).toContainText("Received · UPI");
+    await expect(issuedPaper).toContainText("₹1,950");
+    await expect(issuedPaper).not.toContainText("Credit applied");
     await shot("SC23");
     await expect(page.locator(".sales-v2-invoice-actions")).toHaveCount(0);
     assert.equal(posts.filter((p) => p.action === "confirm").length, 2);
@@ -693,7 +696,7 @@ const nodes = {
       .click();
     creditMode = "error";
     await page
-      .getByRole("button", { name: "Issue invoice", exact: true })
+      .getByRole("button", { name: "Finalize invoice", exact: true })
       .click();
     await expect(
       page
@@ -704,11 +707,11 @@ const nodes = {
     creditMode = "ok";
     used = true;
     await page
-      .getByRole("button", { name: "Issue invoice", exact: true })
+      .getByRole("button", { name: "Finalize invoice", exact: true })
       .click();
     await expect(
       page.getByRole("dialog", {
-        name: "Credit no longer available",
+        name: "Checkout",
         exact: true,
       }),
     ).toBeVisible();
