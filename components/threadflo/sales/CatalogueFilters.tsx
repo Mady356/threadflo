@@ -5,7 +5,7 @@ import {
   clearCatalogueFacets,
   type FacetOptions,
 } from "@/lib/threadflo/catalogue-filters";
-import { Button, Sheet } from "../ui";
+import { Button, IconButton, Sheet } from "../ui";
 import "./catalogue-filters.css";
 
 type Filters = SalesVisit["filters"];
@@ -118,10 +118,13 @@ export function CatalogueFilters({
             ? facets.find(([key]) => key === facet)![1]
             : "Filters"
       }
+      className={!sortOnly && (!facet || facet === "categories") ? "sales-catalogue-filter-panel" : ""}
       onClose={onClose}
-      onBack={facet ? back : undefined}
+      onBack={facet && facet !== "categories" ? back : undefined}
       headerAction={
-        facet ? (
+        facet === "categories" ? (
+          <IconButton icon="return-close" label="Back to filters" onClick={back} />
+        ) : facet ? (
           <Button variant="navigation" onClick={back} disabled={priceInvalid}>
             Done
           </Button>

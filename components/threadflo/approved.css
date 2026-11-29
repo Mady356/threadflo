@@ -117,7 +117,7 @@ body:has(.tf-approved){background:#f6f4f2}
 .tf-app.tf-approved :is(.sales-v2-draft-rename,.sales-v2-sale-guard) .tf-sheet-head h2{font:400 18px/28px var(--tf-font)}
 .tf-app.tf-approved :is(.sales-v2-draft-rename,.sales-v2-sale-guard) .tf-sheet>.tf-button{height:46px;min-height:44px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved :is(.sales-v2-draft-rename,.sales-v2-sale-guard) .tf-sheet>.tf-button:last-child{height:44px;font:400 12px/18px var(--tf-font);border-radius:12px}
-.tf-app.tf-approved .sales-v2 .sales-v2-drafts-button{font:400 13px/18px var(--tf-font);background:var(--tf-primary-soft);border:1px solid var(--tf-primary);border-radius:10px;color:var(--tf-ink)}
+.tf-app.tf-approved .sales-v2 .sales-v2-drafts-button{font:400 13px/18px var(--tf-font);background:var(--tf-primary-soft);border:0;border-radius:14px;color:var(--tf-ink)}
 .tf-app.tf-approved .sales-v2-order-options .tf-sheet-head h2{font:400 18px/26px var(--tf-font)}
 .tf-app.tf-approved .sales-v2-order-options-footer .tf-button{height:46px;min-height:44px;font:500 13px/18px var(--tf-font)}
 .tf-app.tf-approved .sales-v2-order-options-footer .tf-button:not(.tf-primary){font:400 12px/18px var(--tf-font);border-radius:12px}
@@ -870,3 +870,4 @@ body:has(.tf-approved){background:#f6f4f2}
   width: 92px; height: 44px; min-height: 44px; padding: 0 12px; font: 500 13px/18px var(--tf-font);
   background: var(--tf-primary-soft); border: 1px solid var(--tf-primary); border-radius: 10px;
 }
+.tf-app.tf-approved .sales-catalogue-filter-panel > .tf-primary { margin-top: 3px; min-height: 48px; }

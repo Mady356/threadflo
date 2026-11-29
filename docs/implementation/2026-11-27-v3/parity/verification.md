@@ -6,11 +6,14 @@ Seven of 34 screen families pass the visual review across all their approved var
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 224 PASS, 367 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 246 VERIFIED, 345 PARTIAL, 4 BLOCKED |
+| Visual parity | 235 PASS, 356 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 258 VERIFIED, 333 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 342 have a current authenticated capture. Including preserved earlier screenshots, 345 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+Of 595 states, 591 have rendered evidence. 343 have a current authenticated capture. Including preserved earlier screenshots, 346 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+
+- Fourteen of the 16 Sell, catalogue and Draft Sales states pass visual review. The real empty and active carts, staged category filters and in-place draft rename have signed-in captures. The 26-state fixture run covered photos, product details, customer selection and cart safeguards. Both Sales Orders tabs retain extra navigation and remain visually PARTIAL. [Empty cart](actual/2956-26634-sell-live.png) · [Category panel](actual/2956-27148-sell-panel-auth.png) · [Rename](actual/2960-33367-sell-live.png) · [Filtered orders](actual/2956-27244-sell-worklist.png)
+- TypeScript, Sales V2, design fidelity and operational security checks passed. The sequential cross-module redesign browser suite passed four viewport widths and a keyboard-height layout, including draft restoration, stock-location filters, cancellation and cart retention. Two earlier attempts to run browser-local fixtures against the server-backed catalogue stopped at missing fixture data. The final runs used each suite’s intended data source. [Regression scopes](functional-results.json)
 
 - The three Production homes now have settled, signed-in renders. The Jobs scan icon loaded, both real plans appeared in Orders, and the partial transfer row showed one of two pieces received before reopening the same source. [Jobs](actual/2940-22547-settled-home-auth.png) · [Orders](actual/2940-22624-settled-home-auth.png) · [Transfers](actual/2940-22698-settled-home-auth.png)
 - All 36 More Settings variants pass the visual review. Fourteen naming screens were re-rendered after correcting the group spacing, separators, ambiguous search rows and version editor. Advanced configuration remains accessible from the part control. The suite exercised an extra naming part and custom separator, and checked immutable codes after a lost-response retry. [Figma editor](reference/2965-38928.png) · [Authenticated editor](actual/2965-38928-rules-auth.png) · [Alias search](actual/2965-39020-rules-auth.png)

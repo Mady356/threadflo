@@ -9,8 +9,8 @@
       "PARTIAL": 49
     },
     "Sales": {
-      "PARTIAL": 122,
-      "PASS": 34
+      "PASS": 45,
+      "PARTIAL": 111
     },
     "More": {
       "PASS": 108,
@@ -6234,11 +6234,33 @@
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:26634",
       "state": "01.01 · Sell · empty cart",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-26634.png",
       "referenceSha256": "3168ee3769e6b8636f2dc139d684817f06c3b34b70a3f7d71e567250021b44ea",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-26634",
       "actual": [
+        {
+          "file": "actual/2956-26634-sell-live.png",
+          "sha256": "6e4406360e2cc36a5bc127172e8353a8bf8620c8b768fbe223e017734137720d",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "No drafts or cart action on the empty visit. Reviewed an actual unpriced item without adding it.",
+          "route": "/sales"
+        },
+        {
+          "file": "actual/2956-26634-sell-worklist.png",
+          "sha256": "ae0b72e896e60c68261f559ec7e0784ecdfef06441becb8ab4ff70b84ecafaa5",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "No drafts or cart action on the empty visit. Reviewed an actual unpriced item without adding it.",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000001000"
+        }
+      ],
+      "checkpointReview": "Live catalogue and cart interactions retain both feedback buttons. The mobile worklist has different draft-tab copy and supplementary actions, and the authenticated tenant has different inventory.",
+      "visualReview": "The Walk-in row, empty cart, scan, filter and sort controls, and two-column product grid match. Known and unpriced inventory both use the corner action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-26634-auth.png",
           "source": "Authenticated local Supabase",
@@ -6264,21 +6286,41 @@
           "sha256": "283420e89921f50d4e0575acdfb0cca6af00db09853346b086c76b40f1ecd6dd"
         }
       ],
-      "checkpointReview": "Live catalogue and cart interactions retain both feedback buttons. The mobile worklist has different draft-tab copy and supplementary actions, and the authenticated tenant has different inventory.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "No drafts or cart action on the empty visit. Reviewed an actual unpriced item without adding it.",
+      "test": "Signed-in Sell catalogue, filter panels and draft register"
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:26737",
       "state": "01.02 · Sell · active cart",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-26737.png",
       "referenceSha256": "882f7c670f7dcf6349ad3e74ea274bd548dec5545f2c4b4fb26e8bc51a120ba7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-26737",
       "actual": [
+        {
+          "file": "actual/2956-26737-sell-live.png",
+          "sha256": "442d888709ab8a27c24cbe86cf8fa265af19bcb5c350dcca99e561d75e983876",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Reopened a two-piece walk-in cart and verified its amount and cart action.",
+          "route": "/sales"
+        },
+        {
+          "file": "actual/2956-26737-sell-worklist.png",
+          "sha256": "10e5aa43f5f9238214bbfe2d8d38e5239c428ab106cc370ac20124b7134a3125",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "Reopened a two-piece walk-in cart and verified its amount and cart action.",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000001000"
+        }
+      ],
+      "checkpointReview": "Live catalogue and cart interactions retain both feedback buttons. The mobile worklist has different draft-tab copy and supplementary actions, and the authenticated tenant has different inventory.",
+      "visualReview": "The active quantity stepper, cart total, Draft Sales count and navigation match. The fixture includes an in-stock design with an actual photo.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-26737-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6287,21 +6329,33 @@
           "sha256": "222455be45197eb15bad0995f9138221b125406900079c7dcc2efdb81505f8db"
         }
       ],
-      "checkpointReview": "Live catalogue and cart interactions retain both feedback buttons. The mobile worklist has different draft-tab copy and supplementary actions, and the authenticated tenant has different inventory.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Reopened a two-piece walk-in cart and verified its amount and cart action.",
+      "test": "Signed-in Sell catalogue, filter panels and draft register"
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:26850",
       "state": "01.03 · Sell · selected customer",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-26850.png",
       "referenceSha256": "1271c7cc26474fb33162ef814fe6b20ba0cefc1209a5f0480cec8eda53dcfb85",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-26850",
       "actual": [
+        {
+          "file": "actual/2956-26850-sell-worklist.png",
+          "sha256": "59122d83154ee957522fc2954d4e6de2ae70ba3813d197ffa8db7f68516eb278",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "Verified the chosen customer and two-piece cart before opening its rows.",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000001000"
+        }
+      ],
+      "checkpointReview": "Live catalogue and cart interactions retain both feedback buttons. The mobile worklist has different draft-tab copy and supplementary actions, and the authenticated tenant has different inventory.",
+      "visualReview": "The selected customer and drafts share the first row. Product quantities and the fixed cart action remain visible.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-26850-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6310,21 +6364,33 @@
           "sha256": "f29828139c90afd966a891b97401b30b3ae43df18a6003bd6284ffe832bb3405"
         }
       ],
-      "checkpointReview": "Live catalogue and cart interactions retain both feedback buttons. The mobile worklist has different draft-tab copy and supplementary actions, and the authenticated tenant has different inventory.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Verified the chosen customer and two-piece cart before opening its rows.",
+      "test": "Sell worklist and draft safeguards across 26 browser states"
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:26963",
       "state": "01.04 · Sell · resumable draft",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-26963.png",
       "referenceSha256": "283aa6cc064997e9db8e623e21a1aaa41d1040ea46e5ba36504bd11a4c295477",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-26963",
       "actual": [
+        {
+          "file": "actual/2956-26963-sell-worklist.png",
+          "sha256": "5c66add482da5f1ec9bbbc15a78e18366e07f01d5da4b19dd1ab2cc0813037a8",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "Verified the resumed three-piece cart, reduced parked count and original customer.",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000001000"
+        }
+      ],
+      "checkpointReview": "Live catalogue and cart interactions retain both feedback buttons. The mobile worklist has different draft-tab copy and supplementary actions, and the authenticated tenant has different inventory.",
+      "visualReview": "Resuming the saved named draft restores the customer, item quantities and cart total on the catalogue.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-26963-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6333,21 +6399,27 @@
           "sha256": "e95f0ec5e8689d04155d9732c3c1deea2f2f609b112f31876fca1ff0f139dffc"
         }
       ],
-      "checkpointReview": "Live catalogue and cart interactions retain both feedback buttons. The mobile worklist has different draft-tab copy and supplementary actions, and the authenticated tenant has different inventory.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Verified the resumed three-piece cart, reduced parked count and original customer.",
+      "test": "Sell worklist and draft safeguards across 26 browser states"
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27081",
       "state": "01.05 · Sell · empty search",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-27081.png",
       "referenceSha256": "116581640936d7355fec352790c48a67752427e081d287264b51b4a78fc19b3d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27081",
       "actual": [
+        {
+          "file": "actual/2956-27081-sell-worklist.png",
+          "sha256": "c0be4e149bdbbd154a064cef141aa3f1a2fc75ff283ff4f34a7a851a391092d2",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "An unmatched query rendered the empty result and retained its search value.",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000001000"
+        },
         {
           "file": "actual/2956-27081-auth.png",
           "source": "Authenticated local Supabase",
@@ -6363,7 +6435,13 @@
             "horizontalOverflow": 0
           },
           "sha256": "ee5c606441a35ef7c6b5d3a9d03b8f49de66e82e5432409c7e947d088d857b10"
-        },
+        }
+      ],
+      "checkpointReview": "Live catalogue and cart interactions retain both feedback buttons. The mobile worklist has different draft-tab copy and supplementary actions, and the authenticated tenant has different inventory.",
+      "visualReview": "The unmatched search, explanatory text and Clear search row match. The product grid gives way to the empty state.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-27081-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6372,21 +6450,33 @@
           "sha256": "c0be4e149bdbbd154a064cef141aa3f1a2fc75ff283ff4f34a7a851a391092d2"
         }
       ],
-      "checkpointReview": "Live catalogue and cart interactions retain both feedback buttons. The mobile worklist has different draft-tab copy and supplementary actions, and the authenticated tenant has different inventory.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "An unmatched query rendered the empty result and retained its search value.",
+      "test": "Sell worklist and draft safeguards across 26 browser states"
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27107",
       "state": "01.06 · Product details · retained variant picker",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-27107.png",
       "referenceSha256": "60dbb9546cd9ebf9ee0fcef6c1ed622b9962212f941c316c791c77ef5bf1d088",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27107",
       "actual": [
+        {
+          "file": "actual/2956-27107-sell-worklist.png",
+          "sha256": "7fe3664033232ab26fbf31fe23492458e9447c17dcfd0527ba3fde015df22ad6",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "Changed gallery photo, used the retained quantity and returned to the original cart.",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000001000"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The real product photo, gallery indicator, attributes, available quantity, selectors and cart action follow the reference.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-27107-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6395,28 +6485,34 @@
           "sha256": "7fe3664033232ab26fbf31fe23492458e9447c17dcfd0527ba3fde015df22ad6"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Changed gallery photo, used the retained quantity and returned to the original cart.",
+      "test": "Sell worklist and draft safeguards across 26 browser states"
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27137",
       "state": "01.07 · Retained inline filters · reference",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-27137.png",
       "referenceSha256": "4ace6b5065d5aa02877411a1dffcc766b1d44918051e98be7a566d598ec65472",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27137",
       "actual": [
         {
-          "file": "actual/2956-27137-v3-auth.png",
+          "file": "actual/2956-27137-sell-panel-auth.png",
+          "sha256": "6faace5f6d104e46f624b7c4b485c0a1256cb55e27c51cc4c3cbe1beb36d0162",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-sales-registers",
-          "route": "/sales",
-          "observation": "Opened the filter sheet from the signed-in selling catalogue with three distinct real categories. The filter summary showed Main Godown and all seven supported dimensions.",
-          "sha256": "4c6d34d603e9ec163b262adecb3967ba5e527bb0a270f4489a7df40c7b9dd24d"
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Rendered dialog cropped at its boundary for direct comparison with the native component.",
+          "route": "/sales"
+        },
+        {
+          "file": "actual/2956-27137-sell-live.png",
+          "sha256": "35c2711d58a4d13ebe903143e74133e01ef1e498b554c976e19a40c2bf65a08d",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Opened all seven filtering dimensions for the real selling location. Applied and cleared a category without changing the cart.",
+          "route": "/sales"
         }
       ],
       "baselineEvidence": {
@@ -6426,27 +6522,47 @@
         "actual": []
       },
       "checkpointReview": "The Figma reference contains the filter component in isolation. The web screen shows its dimmed catalogue, a bottom-sheet container, different side padding and row heights.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "All seven summary rows, left and right labels, close control and Show items action match the native panel. The 350 px panel renders three pixels taller.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2956-27137-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-sales-registers",
+          "route": "/sales",
+          "observation": "Opened the filter sheet from the signed-in selling catalogue with three distinct real categories. The filter summary showed Main Godown and all seven supported dimensions.",
+          "sha256": "4c6d34d603e9ec163b262adecb3967ba5e527bb0a270f4489a7df40c7b9dd24d"
+        }
+      ],
+      "functionalReview": "Opened all seven filtering dimensions for the real selling location. Applied and cleared a category without changing the cart.",
+      "test": "Signed-in Sell catalogue, filter panels and draft register"
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27148",
       "state": "01.08 · Retained category filter · reference",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-27148.png",
       "referenceSha256": "c350eb67bfbfb2cdb3eeafe7192252e9c876e7be660785252158f2dfb5f196f3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27148",
       "actual": [
         {
-          "file": "actual/2956-27148-v3-auth.png",
+          "file": "actual/2956-27148-sell-panel-auth.png",
+          "sha256": "ded146f37d64d23dad993e43ba228e7ef1af205ceabe155182a7dacef9cd6979",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-sales-registers",
-          "route": "/sales",
-          "observation": "Selected Kurtas from the three catalogue categories. Show items applied that selection directly, leaving only Cotton kurta. Clear filters restored the other categories.",
-          "sha256": "5a0f97f6fde78c13b66c28a303c0b8bf5b1346c8a2a5c7e07381c167ad1ec252"
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Rendered dialog cropped at its boundary for direct comparison with the native component.",
+          "route": "/sales"
+        },
+        {
+          "file": "actual/2956-27148-sell-live.png",
+          "sha256": "5ec32c071417fded63063297c03c530f5ab497030ab49cbd84de8d7977644b55",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Selected one real category, applied it, verified a single matching product, then restored all items.",
+          "route": "/sales"
         }
       ],
       "baselineEvidence": {
@@ -6456,9 +6572,21 @@
         "actual": []
       },
       "checkpointReview": "The options and selected indicator reflect actual catalogue values. The app sorts categories alphabetically and retains navigation back to the other staged facets. The Figma component has different header controls and padding.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "Four category options, one check mark, the close control and Show items match the 350 × 276 panel. Categories follow the available catalogue.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2956-27148-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-sales-registers",
+          "route": "/sales",
+          "observation": "Selected Kurtas from the three catalogue categories. Show items applied that selection directly, leaving only Cotton kurta. Clear filters restored the other categories.",
+          "sha256": "5a0f97f6fde78c13b66c28a303c0b8bf5b1346c8a2a5c7e07381c167ad1ec252"
+        }
+      ],
+      "functionalReview": "Selected one real category, applied it, verified a single matching product, then restored all items.",
+      "test": "Signed-in Sell catalogue, filter panels and draft register"
     },
     {
       "module": "Sales",
@@ -6470,6 +6598,28 @@
       "referenceSha256": "f40e09e227a684d2f14a603662dcd00abb2e3976bee0c3e57d02c38540b5595e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27156",
       "actual": [
+        {
+          "file": "actual/2956-27156-sell-live.png",
+          "sha256": "8a22592422dc64eb71c296de9c0476bd286ee0143a161c50db2f987a53bf30b5",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Opened the linked original order. Its URL carried the saved order ID.",
+          "route": "/sales/orders"
+        },
+        {
+          "file": "actual/2956-27156-sell-worklist.png",
+          "sha256": "6229b6adea9878fcefe3d241c22f572ec775accaadda3240b3a9be2069334816",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "Opened the linked original order. Its URL carried the saved order ID.",
+          "route": "/sales/orders"
+        }
+      ],
+      "checkpointReview": "The list renders flat customer rows with SO, quantity and work status. The test verified the original order ID. Customer alterations and Saved drafts remain accessible. The seeded open orders differ from the example.",
+      "visualReview": "Open Sales Orders rows and the fixed action match. The additional New sale, Customer alterations and Saved drafts controls remain visible.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-27156-auth.png",
           "source": "Authenticated local Supabase",
@@ -6495,10 +6645,8 @@
           "sha256": "e2b7ea116437fb873fd24d903a17e61bdc1e4e46bb0652c4751f51792bdd41ed"
         }
       ],
-      "checkpointReview": "The list renders flat customer rows with SO, quantity and work status. The test verified the original order ID. Customer alterations and Saved drafts remain accessible. The seeded open orders differ from the example.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Opened the linked original order. Its URL carried the saved order ID.",
+      "test": "Signed-in Sell catalogue, filter panels and draft register"
     },
     {
       "module": "Sales",
@@ -6510,6 +6658,20 @@
       "referenceSha256": "9b88e8513abdf7f652eb95e6a335b71234c5336585e7ebc363396fd09fc55a8a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27244",
       "actual": [
+        {
+          "file": "actual/2956-27244-sell-worklist.png",
+          "sha256": "0281738102655f856042de66274f562c04e8a1cc3ba03b2550ece8fb192d969d",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "Applied Needs production. The filtered row reports ten needed, six planned and four unplanned.",
+          "route": "/sales/orders"
+        }
+      ],
+      "checkpointReview": "Filtering to Needs production returned only SO-2057 with ten needed, six planned and four unplanned. Clearing restored the complete list. The fixture returns one matching order; the reference shows two.",
+      "visualReview": "The needs-production list and fixed action match. Its removable filter chip, count badge and additional navigation controls remain visible.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-27244-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6527,10 +6689,8 @@
           "sha256": "437edfa13e43f5acadafa61809a9f37d04f178b609095330468f29cebeab260c"
         }
       ],
-      "checkpointReview": "Filtering to Needs production returned only SO-2057 with ten needed, six planned and four unplanned. Clearing restored the complete list. The fixture returns one matching order; the reference shows two.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Applied Needs production. The filtered row reports ten needed, six planned and four unplanned.",
+      "test": "Sell worklist and draft safeguards across 26 browser states"
     },
     {
       "module": "Sales",
@@ -6542,6 +6702,22 @@
       "referenceSha256": "341790288c79774333726c84209b75f4ed09851ceff6e6ec375d4fd3334641e7",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27323",
       "actual": [
+        {
+          "file": "actual/2956-27323-sell-live.png",
+          "sha256": "74a21a1780c79a09b3a69e638d6912185b13792a67c458a67230073ee0033432",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Verified both parked records and their original totals and saved times.",
+          "route": "/sales/drafts"
+        }
+      ],
+      "checkpointReview": "Reviewed both real record rows, order, item counts, amounts, times, disclosure icons and heading.",
+      "visualReview": "The register shows two flat draft rows with separate resume and rename actions, quantities, amounts and saved times.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in Sell catalogue, filter panels and draft register",
+      "functionalReview": "Verified both parked records and their original totals and saved times.",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-27323-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6558,13 +6734,7 @@
           "observation": "Reopened two saved local sales. Checked Meera Textiles, three pieces, ₹2,730 at 11:15 AM on 20 Nov and the walk-in, two pieces, ₹2,100 at 10:32 AM on 19 Nov, with working resume and rename actions.",
           "sha256": "74a21a1780c79a09b3a69e638d6912185b13792a67c458a67230073ee0033432"
         }
-      ],
-      "checkpointReview": "Reviewed both real record rows, order, item counts, amounts, times, disclosure icons and heading.",
-      "visualReview": "Reviewed both real record rows, order, item counts, amounts, times, disclosure icons and heading.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Saved and empty Sales drafts, in-place rename and scoped resume",
-      "functionalReview": "Reopened two saved local sales. Checked Meera Textiles, three pieces, ₹2,730 at 11:15 AM on 20 Nov and the walk-in, two pieces, ₹2,100 at 10:32 AM on 19 Nov, with working resume and rename actions."
+      ]
     },
     {
       "module": "Sales",
@@ -6576,6 +6746,22 @@
       "referenceSha256": "ca016645d2984fd60376d4c39fd7aac055b972e53804347bd96cb9af2d4cfe18",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27366",
       "actual": [
+        {
+          "file": "actual/2956-27366-sell-live.png",
+          "sha256": "1f5a5c2741bebabf6160760e7943df5330fe7bb5a9fa279f831a64073d366d60",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Verified an empty signed-in register before parking any sales.",
+          "route": "/sales/drafts"
+        }
+      ],
+      "checkpointReview": "Reviewed the application header, search field, scan affordance, section heading and empty copy against the native frame.",
+      "visualReview": "The empty register has the search/scan control followed by the Saved drafts heading and empty message.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in Sell catalogue, filter panels and draft register",
+      "functionalReview": "Verified an empty signed-in register before parking any sales.",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-27366-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6591,24 +6777,34 @@
           "observation": "Opened Draft Sales for an authenticated owner before parking any sales. Verified Saved drafts, the empty-state instruction, and contextual search and scan.",
           "sha256": "1f5a5c2741bebabf6160760e7943df5330fe7bb5a9fa279f831a64073d366d60"
         }
-      ],
-      "checkpointReview": "Reviewed the application header, search field, scan affordance, section heading and empty copy against the native frame.",
-      "visualReview": "Reviewed the application header, search field, scan affordance, section heading and empty copy against the native frame.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Saved and empty Sales drafts, in-place rename and scoped resume",
-      "functionalReview": "Opened Draft Sales for an authenticated owner before parking any sales. Verified Saved drafts, the empty-state instruction, and contextual search and scan."
+      ]
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2960:33367",
       "state": "01.13 · Rename draft · in-place sheet",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2960-33367.png",
       "referenceSha256": "c37b75d63306d3db6c48736bce8397f55edd9bfc80859e16323497c9915a623c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33367",
       "actual": [
+        {
+          "file": "actual/2960-33367-sell-live.png",
+          "sha256": "175ca5ecfc88aae4aea98448afc19d295a76190dd55fb5aa67f8175049b3ca3f",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Renamed the parked walk-in draft and verified its original identity on resume.",
+          "route": "/sales/drafts"
+        }
+      ],
+      "checkpointReview": "The editable name, background records, copy and actions now match. The browser sheet has square lower corners.",
+      "visualReview": "The in-place rename sheet matches the approved handle, corners, explanation, editable label and stacked actions.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in Sell catalogue, filter panels and draft register",
+      "functionalReview": "Renamed the parked walk-in draft and verified its original identity on resume.",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-33367-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6624,24 +6820,32 @@
           "observation": "Opened the walk-in draft, entered Walk-in · evening pickup, captured the in-place sheet, saved, searched using the scanner manual entry and resumed the same visit.",
           "sha256": "e0a6d4a6d856b573601f8ec35c0b78db2429db56a25634e65c14fb298b96b81e"
         }
-      ],
-      "checkpointReview": "The editable name, background records, copy and actions now match. The browser sheet has square lower corners.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Saved and empty Sales drafts, in-place rename and scoped resume",
-      "functionalReview": "Opened the walk-in draft, entered Walk-in · evening pickup, captured the in-place sheet, saved, searched using the scanner manual entry and resumed the same visit."
+      ]
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27413",
       "state": "01.14 · Resume draft · active cart safeguard",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-27413.png",
       "referenceSha256": "6b051a3babc1bc88ddeb4cd5efd866959250bd72ce6bc04c06f24683abbb497e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27413",
       "actual": [
+        {
+          "file": "actual/2956-27413-sell-worklist.png",
+          "sha256": "276c1fc308ca2f0e233bebae0932c400deb42849d5fe78e148ff6c6da7aaa874",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "Kept the current sale, then saved it before resuming a different original draft.",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000001000&resumeDraft=75000000-0000-4000-8000-000000001001&resumeName=Meera+Textiles"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The resume safeguard has the original customer, current-sale summary and both choices above the bottom edge.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-27413-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6650,21 +6854,33 @@
           "sha256": "20bfacf59fd2f1d66b905219bc858a14143af5263942453a492a54015e868791"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Kept the current sale, then saved it before resuming a different original draft.",
+      "test": "Sell worklist and draft safeguards across 26 browser states"
     },
     {
       "module": "Sales",
       "family": "Sales home, catalogue and Draft Sales",
       "node": "2956:27537",
       "state": "01.15 · New sale · active cart safeguard",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2956-27537.png",
       "referenceSha256": "0e248d9308ae8386ccd32af9f19a2bb81acc1230584a688b1b7a532905f9ee3b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2956-27537",
       "actual": [
+        {
+          "file": "actual/2956-27537-sell-worklist.png",
+          "sha256": "95c736cf2bd734b312b9b4bd64480b23a26d13183ce4e8b5e7ff2ba507776c52",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Sell worklist and draft safeguards across 26 browser states",
+          "observation": "Canceled a new sale without losing the cart, then parked it and started an independent sale.",
+          "route": "/sales?visit=75000000-0000-4000-8000-000000001000"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The new-sale safeguard matches the handle, explanatory text, current-sale summary and action stack.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2956-27537-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6673,10 +6889,8 @@
           "sha256": "3c4ee5d526f959038dfac904b0e5cc9c232450ba93e803df6dcc1c13658327bc"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Canceled a new sale without losing the cart, then parked it and started an independent sale.",
+      "test": "Sell worklist and draft safeguards across 26 browser states"
     },
     {
       "module": "Sales",
@@ -6688,6 +6902,22 @@
       "referenceSha256": "8813209f9a7a6c6780341c47edcbcad76036ad265b36e7502c5fd5ed660b0066",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2960-33375",
       "actual": [
+        {
+          "file": "actual/2960-33375-sell-live.png",
+          "sha256": "524c1646c636821fc29d7b37ce016b2c97373a82153a4dea01ec6831fd809cd1",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in Sell catalogue, filter panels and draft register",
+          "observation": "Verified the saved label, searched for it, and resumed the same visit.",
+          "route": "/sales/drafts"
+        }
+      ],
+      "checkpointReview": "A successful edit updates the saved timestamp and brings the edited draft to the top. The board preserves its earlier timestamp and ordering.",
+      "visualReview": "The renamed register retains the row structure and both actions. The newly edited sale sorts first by actual saved time.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in Sell catalogue, filter panels and draft register",
+      "functionalReview": "Verified the saved label, searched for it, and resumed the same visit.",
+      "checkpointEvidence": [
         {
           "file": "actual/2960-33375-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -6703,13 +6933,7 @@
           "observation": "Persisted the new walk-in label and reopened the same visit. The customer and totals were preserved.",
           "sha256": "524c1646c636821fc29d7b37ce016b2c97373a82153a4dea01ec6831fd809cd1"
         }
-      ],
-      "checkpointReview": "A successful edit updates the saved timestamp and brings the edited draft to the top. The board preserves its earlier timestamp and ordering.",
-      "visualReview": "Draft rows have timestamps, rename and resume actions. Catalogue feedback remains available.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Saved and empty Sales drafts, in-place rename and scoped resume",
-      "functionalReview": "Persisted the new walk-in label and reopened the same visit. The customer and totals were preserved."
+      ]
     },
     {
       "module": "Sales",
@@ -18905,17 +19129,25 @@
       "implementation": [
         "components/threadflo/sales/SalesHome.tsx",
         "components/threadflo/sales/SalesCatalogue.tsx",
-        "components/threadflo/sales/DraftSales.tsx"
+        "components/threadflo/sales/DraftSales.tsx",
+        "components/threadflo/sales/SalesWorkspace.tsx",
+        "components/threadflo/sales/CatalogueFilters.tsx",
+        "components/threadflo/sales/SalesProductDetails.tsx"
       ],
       "representatives": [
         "2956:26634",
-        "2956:27156",
-        "2960:33375"
+        "2956:26737",
+        "2956:27137",
+        "2960:33367",
+        "2956:27244"
       ],
-      "review": "Draft rows have timestamps, rename and resume actions. Catalogue feedback remains available.",
-      "remaining": "Catalogue cards use a full-width review button where Figma shows an add or review affordance in the corner.",
+      "review": "Fourteen catalogue, filter and draft states match. The price review remains reachable through the card action, both reactions remain available, and changing the draft preserves the original sale.",
+      "remaining": "Both Sales Orders tabs include extra navigation. The filtered tab also shows a removable filter chip and count badge.",
       "tests": [
-        "Sales worklist browser and draft/supplier regression checks"
+        "Sales worklist browser and draft/supplier regression checks",
+        "Signed-in Sell catalogue, filter panels and draft register",
+        "Sell worklist and draft safeguards across 26 browser states",
+        "Cross-module filter, stock and recovery browser regression"
       ]
     },
     {

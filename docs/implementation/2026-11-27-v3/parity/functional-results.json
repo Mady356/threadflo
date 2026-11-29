@@ -1872,5 +1872,23 @@
     "result": "PASS",
     "scope": "Loopback application, actual Production API and isolated native PostgreSQL",
     "detail": "Verified item rename and quantity cancellation, original issue and permanent pieces, affected-piece selection, lost-response retry, explicit acceptance and refusal, linked PDFs, preserved receipt selection on Back, and unchanged stock and financial records. The compact editor exposes only unissued quantities initially."
+  },
+  {
+    "suite": "Signed-in Sell catalogue, filter panels and draft register",
+    "result": "PASS",
+    "scope": "Isolated Supabase, genuine owner and browser on a prebuilt app",
+    "detail": "Checked an actually unpriced item, a zero-draft empty cart, a resumed two-piece cart, opening the price review, three scoped categories, selection, apply and clear. Verified original draft rename, scan, resume and original order navigation."
+  },
+  {
+    "suite": "Sell worklist and draft safeguards across 26 browser states",
+    "result": "PASS",
+    "scope": "Rendered local-store and HTTP fixtures, scripts/sales-v2-worklist-browser-tests.cjs, SALES_WORKLIST_ONLY=1",
+    "detail": "Completed all 26 bounded native Sell states, empty/populated inventories and drafts, retained cart totals, source denial, recovery, product photo navigation and search."
+  },
+  {
+    "suite": "Cross-module filter, stock and recovery browser regression",
+    "result": "PASS",
+    "scope": "scripts/final-redesign-browser-tests.cjs with repository browser-local fixtures",
+    "detail": "Sequential run passed Purchase draft resume, Production batch recovery, Sell staged facet changes, dismissal, source retention, cart preservation and godown stock errors across four widths and a keyboard-height viewport. Design-fidelity browser also passed price review and unknown-price handling."
   }
 ]

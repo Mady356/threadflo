@@ -38,7 +38,9 @@ async function main() {
       await expect(target).toBeVisible();
       await page.evaluate(async () => {
         await document.fonts.ready;
+        await Promise.all(Array.from(document.images).filter(img => img.getBoundingClientRect().width).map(img => img.decode().catch(() => {})));
         document.activeElement?.blur();
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       });
       assert.equal(
         await page.evaluate(
@@ -69,6 +71,21 @@ async function main() {
       "insert into customers(id,business_group_id,name) values($1,$2,'Meera Textiles')",
       [customer, group],
     );
+    await db.query("update inventory_locations set name='Main Godown' where id=$1 and company_entity_id=$2", [location, branch]);
+    await db.query("update products set category='Kurtas' where id=$1 and business_group_id=$2", [product, group]);
+    for (const [title, category, price] of [["Kids shirt", "Shirts", 800], ["Printed dupatta", "Dupattas", null]]) {
+      const id = randomUUID();
+      await db.query("insert into products(id,business_group_id,title,sku,status,current_entity_id,price,category) values($1,$2,$3,$6,'active',$4,$7,$5)", [id, group, title, branch, category, id, price]);
+    }
+    await page.goto(base + "/sales");
+    const items = page.locator(".wf-catalogue-grid");
+    const reviewPrice = button("Review price for Printed dupatta");
+    await expect(items).toContainText("Cotton kurta");
+    await expect(reviewPrice).toBeVisible();
+    await expect(page.getByRole("button", {name:/^Draft Sales/})).toHaveCount(0);
+    await expect(page.getByRole("button", {name:/View cart/})).toHaveCount(0);
+    await capture("2956:26634", reviewPrice);
+    await page.goto(base + "/sales/drafts");
     const savedAt = new Date().toISOString();
     async function save(route, data) {
       const r = await context.request.post(base + route, { data });
@@ -216,20 +233,21 @@ async function main() {
     );
     await link.click();
     await expect(page).toHaveURL(new RegExp("id=" + orderId));
-    await db.query("update inventory_locations set name='Main Godown' where id=$1 and company_entity_id=$2", [location, branch]);
-    await db.query("update products set category='Kurtas' where id=$1 and business_group_id=$2", [product, group]);
-    for (const [title, category] of [["Kids shirt", "Shirts"], ["Printed dupatta", "Dupattas"]]) {
-      const id = randomUUID();
-      await db.query("insert into products(id,business_group_id,title,sku,status,current_entity_id,price,category) values($1,$2,$3,$6,'active',$4,800,$5)", [id, group, title, branch, category, id]);
-    }
     await page.goto(base + "/sales?visit=" + walkInVisit);
-    const items = page.locator(".wf-catalogue-grid");
     await expect(items).toContainText("Cotton kurta");
     await expect(items).toContainText("Printed dupatta");
+    await expect(reviewPrice).toBeVisible();
+    await capture("2956:26737", page.getByRole("button", { name: /View cart/ }));
+    await reviewPrice.click();
+    const detail = page.getByRole("region", {name: "Product details"});
+    await expect(detail).toContainText("Printed dupatta");
+    await button("Back to Sell").click();
+    await expect(items).toBeVisible();
     await button("Filter sales inventory").click();
     const filters = page.getByRole("dialog", {name:"Filters",exact:true});
     await expect(filters).toContainText("Main Godown");
     await capture("2956:27137", filters);
+    await filters.screenshot({ path: path.join(output, "2956-27137-panel.png"), animations: "disabled" });
     await filters.getByRole("button",{name:/^Category/}).click();
     const category = page.getByRole("dialog",{name:"Category",exact:true});
     const kurtas = category.getByRole("button",{name:"Kurtas",exact:true});
@@ -238,6 +256,7 @@ async function main() {
     await expect(category.getByRole("button",{name:"Shirts",exact:true})).toBeVisible();
     await expect(category.getByRole("button",{name:"Dupattas",exact:true})).toBeVisible();
     await capture("2956:27148", category);
+    await category.screenshot({ path: path.join(output, "2956-27148-panel.png"), animations: "disabled" });
     await category.getByRole("button",{name:"Show items",exact:true}).click();
     await expect(items.locator(".wf-catalogue-card")).toHaveCount(1);
     await expect(items).toContainText("Cotton kurta");
@@ -249,7 +268,7 @@ async function main() {
       JSON.stringify(captures, null, 2),
     );
     console.log(
-      "PASS authenticated empty and saved drafts, scoped scan search, rename and resume of the original visit, and source order navigation.",
+      "PASS authenticated empty and saved drafts, scoped scan search, rename and resume of the original visit, source order navigation, unpriced item review, and staged category filtering.",
     );
   } finally {
     await db.end();

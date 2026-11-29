@@ -494,9 +494,7 @@ store.media = [
       "₹0",
     );
     await expect(
-      page.locator('[data-price-known="false"] button', {
-        hasText: "Review item",
-      }),
+      page.locator('[data-price-known="false"]').getByRole("button", { name: /^Review price for / }),
     ).toBeEnabled();
     await expect(
       page.getByRole("button", { name: "Add Cotton dupatta", exact: true }),
@@ -510,7 +508,7 @@ store.media = [
     ).toHaveAttribute("title", longName);
     await shot("sales-real-data");
     await page
-      .getByRole("button", { name: "Review item", exact: true })
+      .getByRole("button", { name: /^Review price for / })
       .click();
     const productDetails = page.getByRole("region", {
       name: "Product details", exact: true,

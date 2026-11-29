@@ -67,3 +67,24 @@
   background: var(--tf-card);
   font: 400 14px/20px var(--tf-font);
 }
+
+.tf-app.tf-approved .tf-sheet.sales-catalogue-filter-panel {
+  width: min(350px, 100%); align-self: flex-end; margin: 0 auto;
+  padding: 4px 3px max(3px, env(safe-area-inset-bottom)); gap: 0;
+  border: 1px solid var(--tf-border); border-radius: 16px;
+}
+.tf-app.tf-approved .sales-catalogue-filter-panel .tf-sheet-head {
+  min-height: 38px; margin: 0 8px; align-items: flex-start;
+}
+.tf-app.tf-approved .sales-catalogue-filter-panel .tf-sheet-head h2 {
+  margin: 3px 0 0; font: 600 16px/21px var(--tf-font);
+}
+.tf-app.tf-approved .sales-catalogue-filter-panel .tf-sheet-head .tf-icon-action {
+  width: 40px; min-width: 40px; height: 40px; min-height: 40px;
+  border-radius: 11px; background: var(--tf-primary-soft);
+}
+.sales-catalogue-filter-panel .tf-filter-options { padding: 0 8px; }
+.tf-app.tf-approved .sales-catalogue-filter-panel .tf-filter-summary { min-height: 37px; height: auto; }
+.tf-app.tf-approved .sales-catalogue-filter-panel .tf-filter-option { min-height: 44px; height: auto; }
+.sales-catalogue-filter-panel .tf-filter-stock { margin-top: 0; }
+.sales-catalogue-filter-panel .tf-filter-stock::before { display: none; }
