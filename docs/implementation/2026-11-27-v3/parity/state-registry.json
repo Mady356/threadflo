@@ -14,9 +14,9 @@
       "BLOCKED": 7
     },
     "More": {
-      "PARTIAL": 189,
+      "PARTIAL": 193,
       "PASS": 4,
-      "BLOCKED": 10
+      "BLOCKED": 6
     },
     "Bridge": {
       "PARTIAL": 52
@@ -11300,48 +11300,108 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39803",
       "state": "04 · More · JR-601 · Historical receipt · 3 Nov 2026",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39803.png",
       "referenceSha256": "0b56591dd4243a0aeee33cf624c12040ff7e3c96dcd8428f498d593ff88a2492",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39803",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39803-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue history",
+          "route": "/more/production/source/receipt/7644b066-c8e3-44ff-88ed-ea4b4b7ace93?return=%2Fmore%2Fproduction%3Ftab%3Dissues",
+          "observation": "Opened the posted receipt in More and checked the original database lines and signed PDF. Six kurtas and four dupattas were consumed. Both finished products and both stored destinations are visible.",
+          "sha256": "e1d4ceb9fb32544dc49f66f07712e8bc8fd7df7b2eb567117df79b1a6c593292"
+        }
+      ],
+      "discrepancy": "The test receipt covers two plans and two destinations. Its permanent reference wraps across lines. The board shows one plan and one destination.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39848",
       "state": "04 · More · JI-501 · Completed historical issue",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39848.png",
       "referenceSha256": "b2cc7951594ee5302535238587a8a2829b50b72cf74dfdd8d70374cc353c0d06",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39848",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39848-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue history",
+          "route": "/more/production/source/issue/f7da3502-7cac-4348-ab59-bd4a3b36e644?return=%2Fmore%2Fproduction%3Ftab%3Dissues&from=%2Fmore%2Fproduction%2Fsource%2Freceipt%2F7644b066-c8e3-44ff-88ed-ea4b4b7ace93%3Freturn%3D%252Fmore%252Fproduction%253Ftab%253Dissues",
+          "observation": "Followed Original issue from the receipt. Verified the stored issue, both quantities given and consumed, zero returns and the links to the receipt and both plans.",
+          "sha256": "1de73c030a7d945d42cfa8575c23498278069b6b74a3e2c9eb0d32ee1ca2175d"
+        }
+      ],
+      "discrepancy": "The additional real plan and the length of the saved receipt identifier change the linked-record list.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:39342",
       "state": "04 · More · JI-501 · Original issue slip",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2965-39342.png",
       "referenceSha256": "28ffc11cd1a40773a813be63839223a96134fc6b29bd59cc976d5a94fa43a91b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39342",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2965-39342-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue history",
+          "route": "/more/production/source/issue/f7da3502-7cac-4348-ab59-bd4a3b36e644?return=%2Fmore%2Fproduction%3Ftab%3Dissues&view=slip",
+          "observation": "Opened the original slip from More, inspected both issued materials and their plan groups, deselected the PDF and selected the separately stored original photo.",
+          "sha256": "b6e2dd2e79ff4f62e3dc022cf168ad25b573e595d2e0b95ee3b58319b5b7407f"
+        }
+      ],
+      "discrepancy": "The slip retains two real plans, one original photo, Open and Print / Save PDF. The board shows one plan and two reference files. Stock codes were pending on the original handover.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:39915",
       "state": "04 · More · PRD-101 · Historical production order",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-39915.png",
       "referenceSha256": "b512b181eb985262177394e5d3dad8e992a2be7173d594f7fba4cdce58c5b867",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39915",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-39915-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-job-issue history",
+          "route": "/more/production/source/issue/f7da3502-7cac-4348-ab59-bd4a3b36e644?return=%2Fmore%2Fproduction%3Ftab%3Dissues&plan=e975f7ed-b1bd-49b5-87ec-8742b3c0f591",
+          "observation": "Followed PRD-101 to the snapshot saved at issue. Checked each recorded planned item, instruction and quantity, then returned through its issued work. The receipt count stayed at one.",
+          "sha256": "208cac4ef85c0d2793282df2a1bbf6aee5b2a039d89d1939122e1bb434835d1c"
+        }
+      ],
+      "discrepancy": "The original PRD-101 has one six-piece embroidery output. The four-piece tassel work was issued from a second plan. The reference has two items under one customer-linked plan.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

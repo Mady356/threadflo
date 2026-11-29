@@ -9,6 +9,7 @@ import {
 import type { Job } from "@/lib/production/workspace";
 import { Button, RecordIdentity } from "../ui";
 import { ProductionTask } from "./ProductionTask";
+import "./production-issue.css";
 
 export function JobIssueSlip({
   job,
@@ -16,12 +17,14 @@ export function JobIssueSlip({
   source,
   entity,
   onClose,
+  historical = false,
 }: {
   job: Job;
   worker: string;
   source: string;
   entity: string;
   onClose: () => void;
+  historical?: boolean;
 }) {
   const adapter = useMemo(
     () => productionShareAdapter(job, worker),
@@ -124,9 +127,19 @@ export function JobIssueSlip({
   return (
     <ProductionTask
       title="Issue slip"
-      context={job.reference + " · " + worker}
-      node={job.orderGroups?.length === 1 ? "2941:27090" : "2940:23017"}
-      className="production-issue-slip"
+      context={historical ? undefined : job.reference + " · " + worker}
+      node={
+        historical
+          ? "2965:39342"
+          : job.orderGroups?.length === 1
+            ? "2941:27090"
+            : "2940:23017"
+      }
+      className={
+        historical
+          ? "production-issue-slip production-historical-slip"
+          : "production-issue-slip"
+      }
       onBack={onClose}
       footer={
         <>
@@ -142,7 +155,14 @@ export function JobIssueSlip({
       }
     >
       <section className="production-slip-document">
-        <h2>{entity.toUpperCase()} · JOB ISSUE</h2>
+        {historical ? (
+          <>
+            <strong>{entity.toUpperCase()}</strong>
+            <h2>JOB ISSUE · {job.reference}</h2>
+          </>
+        ) : (
+          <h2>{entity.toUpperCase()} · JOB ISSUE</h2>
+        )}
         <dl>
           <div>
             <dt>Issued to</dt>
@@ -157,29 +177,67 @@ export function JobIssueSlip({
             <dd>{dateLabel}</dd>
           </div>
         </dl>
-        <h3>Items</h3>
-        <dl>
-          {job.inputs.map((input) => {
-            const group = job.orderGroups?.find(
-              (row) => row.id === input.orderGroupId,
-            );
+        {historical ? (
+          Array.from(
+            new Set(job.inputs.map((input) => input.orderGroupId)),
+          ).map((id) => {
+            const group = job.orderGroups?.find((row) => row.id === id);
             return (
-              <div key={input.id}>
-                <dt>
-                  {[group?.snapshot.reference, input.name]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </dt>
-                <dd>
-                  {input.quantity} {input.unit}
-                </dd>
-              </div>
+              <section
+                className="production-slip-group"
+                key={id || "ungrouped"}
+              >
+                <h3>
+                  {group
+                    ? [group.snapshot.reference, group.snapshot.name]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : "Items"}
+                </h3>
+                <dl>
+                  {job.inputs
+                    .filter((input) => input.orderGroupId === id)
+                    .map((input) => (
+                      <div key={input.id}>
+                        <dt>
+                          {[input.name, input.code].filter(Boolean).join(" · ")}
+                        </dt>
+                        <dd>
+                          {input.quantity} {input.unit}
+                        </dd>
+                      </div>
+                    ))}
+                </dl>
+              </section>
             );
-          })}
-        </dl>
+          })
+        ) : (
+          <>
+            <h3>Items</h3>
+            <dl>
+              {job.inputs.map((input) => {
+                const group = job.orderGroups?.find(
+                  (row) => row.id === input.orderGroupId,
+                );
+                return (
+                  <div key={input.id}>
+                    <dt>
+                      {[group?.snapshot.reference, input.name]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </dt>
+                    <dd>
+                      {input.quantity} {input.unit}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </>
+        )}
         {instructionText && <p>{instructionText}</p>}
       </section>
-      <h2>Reference files</h2>
+      {!historical && <h2>Reference files</h2>}
       {files.map((file) => (
         <div key={file.id} className="production-slip-file">
           <label>

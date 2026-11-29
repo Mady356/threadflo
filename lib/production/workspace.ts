@@ -1,5 +1,8 @@
 import type {IssueOrderGroup} from './orders';
 import {productionOutputVariant} from './output-variant';
+export const jobReceiptReference = (id: string) =>
+  "JR/" + id.replaceAll("-", "").toUpperCase();
+
 /** One physical handover, append-only events. Planning is separate. */
 export type Material = {
   id: string;

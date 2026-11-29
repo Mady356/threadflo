@@ -6,13 +6,14 @@ import {
 } from "@/lib/server/production-workspace";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
+import { moreJobRecord } from "@/lib/server/more-job-record";
 import { UUID } from "@/lib/server/sales-workspace";
 export async function GET(request: Request) {
   try {
     const params = new URL(request.url).searchParams,
       actor = await productionActor(request),
       entity = params.get("entity") || "";
-    await productionAccess(actor, entity);
+    const access = await productionAccess(actor, entity);
     const id = params.get("id") || "",
       kind = params.get("kind") || "",
       tab = params.get("tab") || "orders",
@@ -27,6 +28,19 @@ export async function GET(request: Request) {
     )
       throw new AuthError("Check production filters.", 400);
     if (id) {
+      if (UUID.test(id) && (kind === "issue" || kind === "receipt")) {
+        const record = await moreJobRecord(
+          actor,
+          entity,
+          kind,
+          id,
+          offset,
+          access,
+        );
+        return NextResponse.json(record, {
+          headers: { "Cache-Control": "private, no-store" },
+        });
+      }
       if (!UUID.test(id) || !["order", "transfer"].includes(kind))
         throw new AuthError("Invalid source record.", 400);
       const [record] = await productionLimitedRows(

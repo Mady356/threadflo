@@ -1524,5 +1524,11 @@
     "scope": "Cotton and Sage before and after creating their variants",
     "result": "PASS",
     "detail": "The 19-state directory regression checked one exact match per search, the returned design and code, the required original photo or empty tile, the cast font weights and sizes and the clear action. Reviewed all four actual screenshots beside their native references."
+  },
+  {
+    "suite": "More historical production sources",
+    "scope": "Authenticated local production build, original issue and receipt, More schema, More functional and design-fidelity regression",
+    "result": "PASS",
+    "detail": "A signed-in More journey resolved two receipt lines, both destinations, original PDF, selectable private photo and immutable planned work. Foreign tenant receipt and invalid branch were refused. One receipt and ten permanent finished barcodes remained. More schema ran on a fresh temporary PostgreSQL server."
   }
 ]

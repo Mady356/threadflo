@@ -1388,3 +1388,19 @@
 .tf-app.tf-approved .more-body:has(> .more-purchased-identity) .more-tax-classification > .more-menu-row {
   min-height: 61px; padding: 8px 0;
 }
+
+.more-history-fact { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0; font: 400 13px/20px var(--tf-font); }
+.more-history-fact > :last-child { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.more-history-receipt { display: grid; gap: 4px; background: var(--tf-card); border: 1px solid var(--tf-border); border-radius: 14px; padding: 16px; }
+.tf-app .more-history-receipt h2, .tf-app .more-body:has(.more-history-line) h3 { overflow-wrap:anywhere; margin: 0; font: 600 16px/22px var(--tf-font); }
+.more-history-line { border-bottom: 1px solid var(--tf-border); padding: 8px 0; }
+.more-history-line small, .more-history-receipt small { display:block; color:var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.more-history-line p { margin-top: 8px; }
+.more-screen:has(.more-history-receipt) { background: var(--tf-background); }
+.more-screen:has(.more-history-line, .more-history-receipt) .more-body { gap: 8px; padding-top: 12px; }
+.more-history-receipt { border-radius: var(--tf-radius-card, 16px); }
+.more-history-receipt > strong { font: 500 14px/20px var(--tf-font); }
+.tf-app .more-history-receipt h2 { font: 600 15px/21px var(--tf-font); }
+.more-history-receipt .more-history-fact { padding: 4px 0; }
+.more-history-status { display: flex; align-items: center; gap: 8px; min-height: 26px; color: var(--tf-muted); font: var(--tf-type-support); }
+.more-history-status::before { content: ""; width: 8px; height: 8px; background: var(--tf-primary); border-radius: 50%; }

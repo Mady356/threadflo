@@ -10,8 +10,8 @@ const expect = assertions.configure({ timeout: 30000 });
 
 async function main() {
   const [configPath, output, scenario = "two"] = process.argv.slice(2);
-  assert(["one", "two", "finished"].includes(scenario));
-  const finished = scenario === "finished";
+  assert(["one", "two", "finished", "history"].includes(scenario));
+  const finished = scenario === "finished" || scenario === "history";
   const planCount = scenario === "one" ? 1 : 2;
   assert(configPath && output);
   const config = JSON.parse(await fs.readFile(configPath));
@@ -162,7 +162,7 @@ async function main() {
         path: path.join(output, file),
         animations: "disabled",
       });
-      captures.push({ node, file, route: "/production" });
+      captures.push({ node, file, route: page.url().slice(base.length) });
     }
     await page.goto(base + "/production");
     await button(page, "New Job Issue").click();
@@ -288,6 +288,9 @@ async function main() {
     const receive = page.getByRole("dialog", { name: "Job Receive", exact: true });
     if (finished) {
       await require("./v3-production-output-locations.cjs").verify({context,base,db,group,branch,location,page,job:jobs.rows[0].workspace,refs,receive,capture});
+      if (scenario === "history") await require("./v3-more-job-history.cjs").verify({
+        page, context, db, base, branch, job: jobs.rows[0].workspace, capture, output,
+      });
       assert.deepEqual(errors, []);
       await fs.writeFile(path.join(output, "captures.json"), JSON.stringify(captures, null, 2));
       return;

@@ -146,7 +146,9 @@ function ScopedRecords({ entity }: { entity: string }) {
           ? rows.map((row) => (
               <DirectoryRecord
                 key={`${row.kind}:${row.id}`}
-                href={`${row.href}${row.href.includes("?") ? "&" : "?"}return=${encodeURIComponent(context)}`}
+                href={["receipt","issue"].includes(row.kind)
+                  ? `/more/production/source/${row.kind}/${row.id}?return=${encodeURIComponent(context)}`
+                  : `${row.href}${row.href.includes("?") ? "&" : "?"}return=${encodeURIComponent(context)}`}
                 name={[row.reference, row.title].filter(Boolean).join(" · ")}
                 detail={[
                   row.kind === "receipt" ? "Receipt" : row.kind === "issue" ? "Issue" : "",

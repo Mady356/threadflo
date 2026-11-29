@@ -336,3 +336,7 @@ The historical Sell browser test now follows the current inventory, cart, staff 
 ### Item Master search before and after variant creation
 
 Compared the signed-in Cotton and Sage searches with all four original boards at native scale. Corrected the original Figma search and chevron outlines, the vertical position of Clear search and the empty Sage photo tile. The browser asserted the Manrope sizes and weights of the query, name, code and action, verified the exact result and tested clearing the search. The four frames now pass. The phone operating system owns the 32 px status area.
+
+### Historical production records in More
+
+The signed-in owner followed the receipt from More through its original issue, printable slip and retained PRD-101 snapshot. The old voucher had attributed all ten pieces to the first article. The new receipt shows six Cotton kurtas and four Red dupattas, records both finished products and links the two source plans. The receipt PDF opened and the original photo remained separately selectable. Register navigation produced no new receipt. The More functional, schema and design-fidelity suites passed. The four states have authenticated screenshot evidence. Each retains its specific difference from the sample transaction.

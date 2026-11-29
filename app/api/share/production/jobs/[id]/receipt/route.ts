@@ -10,6 +10,7 @@ import {
   authorizeShare,
   auditShare,
 } from "@/lib/server/share/access";
+import { jobReceiptReference } from "@/lib/production/workspace";
 import { productionReceiptPdf } from "@/lib/server/share/production-receipt";
 import { UUID } from "@/lib/server/sales-workspace";
 export const runtime = "nodejs";
@@ -39,7 +40,7 @@ export async function GET(
     const place = (id: string) =>
       detail.locations.find((location) => location.id === id)?.name ||
       "Recorded location";
-    const reference = `JR/${receipt.replaceAll("-", "").toUpperCase()}`;
+    const reference = jobReceiptReference(receipt);
     const bytes = await productionReceiptPdf(
       {
         reference,

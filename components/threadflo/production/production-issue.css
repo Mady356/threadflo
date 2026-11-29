@@ -537,3 +537,50 @@
 .production-finished-receipt .production-slip-document a { color: inherit; }
 .production-receipt-detail dl > div { margin: 8px 0; }
 .production-receipt-detail dd { margin: 0; color: var(--tf-muted); }
+
+.tf-app .production-historical-slip > .production-task-content {
+  gap: 8px;
+  padding: 9px var(--tf-gutter) 12px;
+  background: #f9f8fa;
+}
+.production-historical-slip .production-slip-document {
+  display: grid;
+  gap: 9px;
+  padding: 13px;
+  background: var(--tf-card);
+}
+.production-historical-slip .production-slip-document strong,
+.tf-app .production-historical-slip .production-slip-document h3 {
+  min-height: 0;
+  font: 600 12px/17px var(--tf-font);
+}
+.tf-app .production-historical-slip .production-slip-document h2 {
+  min-height: 0;
+  font: 600 13px/18px var(--tf-font);
+  overflow-wrap: anywhere;
+}
+.production-historical-slip .production-slip-document dl,
+.production-slip-group { display: grid; gap: 9px; }
+.production-slip-group { border-top: 1px solid var(--tf-border); padding-top: 9px; }
+.production-historical-slip .production-slip-document dl > div {
+  min-height: 0;
+  border: 0;
+  align-items: baseline;
+  font: 400 12px/17px var(--tf-font);
+}
+.production-historical-slip .production-slip-document dd {
+  flex: 0 0 30%;
+  color: var(--tf-muted);
+  text-align: left;
+  font: 500 11px/16px var(--tf-font);
+}
+.tf-app .production-historical-slip .production-slip-document p {
+  border-top: 1px solid var(--tf-border);
+  padding-top: 9px;
+  margin: 0;
+  font: 400 11px/16px var(--tf-font);
+}
+.production-historical-slip .production-slip-file {
+  min-height: 56px;
+  background: var(--tf-card);
+}
