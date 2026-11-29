@@ -7,6 +7,8 @@ import {
   salesActor,
   UUID,
 } from "@/lib/server/sales-workspace";
+import { originalSalesRecordResponse } from "@/lib/server/share/original-sales-record";
+import { advanceRefundReceipt } from "@/lib/threadflo/advance-refund-receipt";
 import { salesDatabase } from "@/lib/server/sales-database";
 import {
   readAdvanceAftercareIntent,
@@ -114,17 +116,17 @@ export async function GET(request: Request) {
             "Original advance operation could not be verified.",
             503,
           );
-        if (!v.confirmedAbsent)
-          readAdvanceManagementResult(
-            v.result,
-            readAdvanceManagementIntent({
-              version: 2,
-              entity,
-              orderId,
-              operation,
-              request: v.request,
-            }),
-          );
+        if (!v.confirmedAbsent) {
+          const intent = readAdvanceManagementIntent({version:2,entity,orderId,operation,request:v.request});
+          const original = readAdvanceManagementResult(v.result,intent);
+          if(q.get("document") === "refund") {
+            if(intent.request.action !== "refund_payment") throw new AuthError("Original advance payout receipt unavailable.",404);
+            const {data:issuer,error} = await salesDatabase().from("company_entities").select("name").eq("id",entity).eq("business_group_id",actor.businessGroupId).maybeSingle();
+            if(error || !issuer) throw new AuthError("Could not check the original store.",503);
+            const paper = advanceRefundReceipt(original,intent.request,issuer.name);
+            return await originalSalesRecordResponse(actor,orderId,paper,"Advance refund receipt",new URL(request.url));
+          }
+        } else if(q.get("document") === "refund") throw new AuthError("Original advance payout receipt unavailable.",404);
         return json(v);
       }
       if (targets) {

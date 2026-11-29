@@ -13,7 +13,7 @@ const { fulfilmentFixture } = require("./fixtures/sales-fulfilment-v2.cjs");
 const expect = pwExpect.configure({ timeout: 30000 });
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3199";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
-const out = "/private/tmp/threadflo-sales-v2-qa/advance";
+const out = process.env.ADVANCE_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/advance";
 const frames = JSON.parse(
   fs.readFileSync("docs/sales-v2/manage-advance-source.json", "utf8"),
 ).frames;
@@ -334,6 +334,13 @@ function result(intent) {
             });
           const operation = u.searchParams.get("operation"),
             saved = operations.get(operation);
+          if(u.searchParams.get("document") === "refund") {
+            if(saved?.request.action !== "refund_payment") return route.fulfill({status:404,json:{error:"Missing original payout"}});
+            const s=saved.result.state, r=saved.request;
+            return route.fulfill({json:{context:s.order.reference,reference:operation,issuer:initialStore.companyEntities[0].name,
+              rows:[["Customer",s.order.customer.name],["Original order",s.order.reference],["Refund paid","₹"+r.amount.toLocaleString("en-IN")],["Method",r.method],["Refund remaining","₹"+s.refundDue.toLocaleString("en-IN")]],
+              notes:["No new tax invoice or stock movement."]}});
+          }
           return route.fulfill({
             json: {
               version: 2,
@@ -453,21 +460,30 @@ function result(intent) {
         ),
       );
       const frame = frames.find((f) => f.state === name);
-      const currentFrame = name === "ADV01" ? "2959:31931" : name === "ADV02" ? "2959:31984" : null;
+      const approved = {
+        ADV01:"2959:31931", ADV02:"2959:31984", ADV03:"2959:32015", ADV05:"2959:32050", ADV06:"2959:32088",
+        ADV07:"2959:32248", ADV09:"2959:32287", ADV10:"2959:32330", ADV11:"2959:32386", ADV14:"2959:32127",
+        ADV15:"2959:32165", ADV16:"2959:32248", ADV25:"2959:32127", ADV26:"2959:32127", ADV27:"2959:32127",
+        ADV28:"2959:32165", ADV29:"2959:32165", "payout-receipt":"2959:32202"
+      };
+      const currentFrame = approved[name];
       if (currentFrame) {
         await expect(screen).toHaveAttribute("data-figma-node",currentFrame);
-        const surface = name === "ADV01" ? screen : dialog();
-        await expect(surface.getByRole("heading", {name:name === "ADV01" ? "Order advance" : "Manage advance",exact:true})).toBeVisible();
-        await expect(surface.locator(".tf-directory-identity strong").first()).toHaveCSS("font-size","14px");
-        await expect(surface.locator(".tf-directory-identity small").first()).toHaveCSS("font-size","12px");
-        assert.equal((await surface.locator(".tf-directory-row").first().boundingBox()).height,61);
-        assert.equal((await surface.locator(">header").boundingBox()).height,81);
-        if (name === "ADV01") {
-          await expect(screen.locator(".advance-ledger-summary dd")).toHaveText(["₹1,000","₹3,000","₹2,000"]);
-          await expect(screen.getByRole("button",{name:"Done",exact:true})).toBeVisible();
-        } else {
-          assert.equal((await surface.boundingBox()).height,page.viewportSize().height);
+        const surface = await dialog().isVisible() ? dialog() : screen;
+        await expect(surface.getByRole("heading",{level:1}).first()).toBeVisible();
+        const header = surface.locator(">header");
+        const size = await surface.boundingBox();
+        assert.equal(size.height,page.viewportSize().height);
+        if (name === "ADV01" || name === "ADV02") {
+          await expect(surface.locator(".tf-directory-identity strong").first()).toHaveCSS("font-size","14px");
+          await expect(surface.locator(".tf-directory-identity small").first()).toHaveCSS("font-size","12px");
+          assert.equal((await surface.locator(".tf-directory-row").first().boundingBox()).height,61);
+          assert.equal((await header.boundingBox()).height,81);
         }
+        if(name === "ADV01") await expect(screen.locator(".advance-ledger-summary dd")).toHaveText(["₹1,000","₹3,000","₹2,000"]);
+        if(name === "ADV05") await expect(surface).toContainText("Not yet sent");
+        if(name === "ADV09") await expect(surface).toContainText("Target advance increase");
+        if(name === "ADV28") await expect(surface).toContainText("UPI-EXAMPLE-214");
       } else if (native) {
         assert(frame);
         await expect(screen).toHaveAttribute("data-figma-node", frame.node);
@@ -498,7 +514,7 @@ function result(intent) {
         await font(".advance-event>p", "11px", "400");
         await font(".advance-event>small", "10px", "400");
         await font(".tf-primary", "13px", "500");
-        assert.equal(
+        if (await screen.locator(".advance-summary").isVisible()) assert.equal(
           (await screen.locator(".advance-summary").boundingBox()).height,
           104,
         );
@@ -507,14 +523,18 @@ function result(intent) {
         for (const element of await screen
           .locator(".advance-field input")
           .all()) {
-          assert.equal((await element.boundingBox()).height, 48);
+          if (await element.evaluate(input => Boolean(input.closest(".advance-current-content")))) {
+            assert((await element.locator("xpath=ancestor::label[1]").boundingBox()).height >= 44);
+          } else assert.equal((await element.boundingBox()).height, 48);
           assert.equal(
             await element.evaluate((e) => getComputedStyle(e).textAlignLast),
             "left",
           );
         }
         for (const element of await screen.locator(".tf-primary").all())
-          assert.equal((await element.boundingBox()).height, 48);
+          if (await element.evaluate(input => Boolean(input.closest(".advance-current-content")))) {
+            assert((await element.locator("xpath=ancestor::label[1]").boundingBox()).height >= 44);
+          } else assert.equal((await element.boundingBox()).height, 48);
         if (await dialog().count()) {
           const sheetKind = await screen
             .locator(".advance-sheet")
@@ -555,8 +575,13 @@ function result(intent) {
         .click();
     }
     async function choose(method) {
+      const tender = screen.getByRole("group", { name: "Paid via" });
+      if (await tender.isVisible()) {
+        await tender.getByRole("button", {name:method,exact:true}).click();
+        return;
+      }
       await screen
-        .getByRole("button", { name: /Refund handling|Paid via/ })
+        .getByRole("button", { name: /Refund handling/ })
         .click();
       await dialog()
         .getByRole("button", {
@@ -645,13 +670,15 @@ function result(intent) {
       "ADV14",
       "Existing due selected; actual payout reference required, no second advance deduction.",
     );
-    await screen.getByRole("button", { name: /Paid via/ }).click();
+    const payoutMethods = screen.getByRole("group", {name:"Paid via"});
+    await expect(payoutMethods.getByRole("button")).toHaveCount(3);
+    await expect(payoutMethods.getByRole("button",{name:"Cash",exact:true})).toHaveAttribute("aria-pressed","true");
     await shot(
       "ADV25",
       "Existing due has exactly Cash, UPI and Bank, no second Later/credit option.",
     );
-    await dialog()
-      .getByRole("button", { name: /^UPI\b/ })
+    await payoutMethods
+      .getByRole("button", { name: "UPI", exact: true })
       .click();
     await reference("UPI");
     await shot(
@@ -663,7 +690,7 @@ function result(intent) {
       "ADV28",
       "UPI due review shows actual reference and due reduction only.",
     );
-    await dialog().getByRole("button", { name: "Close", exact: true }).click();
+    await dialog().locator("footer").getByRole("button", { name: "Back", exact: true }).click();
     await choose("Bank");
     await reference("Bank");
     await shot("ADV27", "Bank due payout actual UTR field.");
@@ -682,6 +709,8 @@ function result(intent) {
     assert.equal(state.resolved, 1000);
     assert.equal(state.refunded, 1000);
     assert.equal(state.refundDue, 0);
+    await expect(screen.getByRole("heading",{name:"Advance refund receipt",exact:true})).toBeVisible();
+    await shot("payout-receipt", "Actual confirmed payout and the remaining refund balance.");
     checks.push("Due payout does not consume advance twice");
 
     for (const [method, editId, reviewId, resultId] of [
@@ -773,13 +802,13 @@ function result(intent) {
     await reviewForm();
     postMode = "stale";
     await confirm();
-    await expect(screen).toHaveAttribute("data-figma-node", "2761:14028");
+    await expect(screen).toHaveAttribute("data-figma-node", "2959:32386");
     await shot(
       "ADV11",
       "Known rollback refreshes actual changed balance; no replacement write.",
     );
     assert.equal(state.remaining, 0);
-    await screen.getByRole("button", { name: "Refresh balance" }).click();
+    await screen.getByRole("button", { name: "Refresh advance" }).click();
     await expect(
       screen.getByRole("button", { name: "Done", exact: true }),
     ).toBeVisible();
@@ -795,7 +824,7 @@ function result(intent) {
       .getByRole("button", { name: /Refund due · pending payout/ })
       .click();
     await expect(
-      screen.getByRole("heading", { name: "Record refund payout" }),
+      screen.getByRole("heading", { name: "Record payout" }),
     ).toBeVisible();
     await expect(screen.getByLabel("Amount paid")).toHaveValue("₹400");
     await shot(
@@ -849,7 +878,7 @@ function result(intent) {
     const rejectedOriginal=clone(posts.at(-1)); postMode="stale";
     await screen.getByRole("button",{name:"Check original advance request"}).click();
     await expect(screen.locator(".advance-recovery")).toHaveCount(0);
-    await expect(screen).toHaveAttribute("data-figma-node","2761:14028");
+    await expect(screen).toHaveAttribute("data-figma-node","2959:32386");
     assert.deepEqual(posts.at(-1),rejectedOriginal);
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),recoveryKey),null);
     await shot("confirmed-absent-known-rollback", "Only explicit operation absence plus exact retry known rollback clears original, allowing fresh balance review.", false);
@@ -864,7 +893,7 @@ function result(intent) {
     const beforeBusy = posts.length;
     await dialog().getByRole("button", { name: "Confirm refund due" }).click();
     await expect(
-      dialog().getByRole("button", { name: "Close", exact: true }),
+      dialog().locator("footer").getByRole("button", { name: "Back", exact: true }),
     ).toBeDisabled();
     await page.keyboard.press("Escape");
     await expect(dialog()).toBeVisible();

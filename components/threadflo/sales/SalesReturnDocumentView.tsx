@@ -13,8 +13,10 @@ export function SalesReturnDocumentView({
   visit,
   event,
   adjustment = false,
+  advance,
 }: {
   adjustment?: boolean;
+  advance?: {endpoint:string;onBack:()=>void};
   visit: string;
   event: string;
 }) {
@@ -22,11 +24,11 @@ export function SalesReturnDocumentView({
   const params = useSearchParams(),
     requestedAccount = params.get("accountReturn"),
     refund = params.get("refund");
-  const kind = adjustment ? "Amount adjustment" : refund ? "Refund receipt" : "Sales return",
-    shareLabel = adjustment ? "Share adjustment" : refund ? "Share receipt" : "Share return";
-  const endpoint = adjustment ? "/api/sales/amount-corrections?" + new URLSearchParams({visit, document:event}) :
+  const kind = advance ? "Refund receipt" : adjustment ? "Amount adjustment" : refund ? "Refund receipt" : "Sales return",
+    shareLabel = adjustment ? "Share adjustment" : advance || refund ? "Share receipt" : "Share return";
+  const endpoint = advance?.endpoint || (adjustment ? "/api/sales/amount-corrections?" + new URLSearchParams({visit, document:event}) :
     `/api/sales/visits/${encodeURIComponent(visit)}/returns/${encodeURIComponent(event)}` +
-    (refund ? "?" + new URLSearchParams({ refund }) : "");
+    (refund ? "?" + new URLSearchParams({ refund }) : ""));
   const [record, setRecord] = useState<SalesReturnRecord | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -34,7 +36,7 @@ export function SalesReturnDocumentView({
   const [preparing, setPreparing] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [message, setMessage] = useState("");
-  const back = () =>
+  const back = advance?.onBack || (() =>
     router.push(
       "/sales?" +
         new URLSearchParams({
@@ -43,7 +45,7 @@ export function SalesReturnDocumentView({
             ? { accountReturn: requestedAccount }
             : { context: "return" }),
         }),
-    );
+    ));
   useEffect(() => {
     const controller = new AbortController();
     setRecord(null);
@@ -78,7 +80,7 @@ export function SalesReturnDocumentView({
       setFile(
         new File(
           [await response.blob()],
-          (adjustment ? "Adjustment-" : refund ? "Refund-" : "Return-") +
+          (adjustment ? "Adjustment-" : advance ? "Advance-refund-" : refund ? "Refund-" : "Return-") +
             fileSafe(record.reference) +
             ".pdf",
           { type: "application/pdf" },
@@ -121,7 +123,7 @@ export function SalesReturnDocumentView({
         {record ? (
           <article>
             <p>{record.issuer}</p>
-            <h2>{adjustment ? "Credit adjustment · " + record.reference : refund ? kind : kind + " · " + record.reference}</h2>
+            <h2>{advance ? "Advance refund receipt" : adjustment ? "Credit adjustment · " + record.reference : refund ? kind : kind + " · " + record.reference}</h2>
             <dl>
               {record.rows.map(([label, value], i) => (
                 <div key={i}>

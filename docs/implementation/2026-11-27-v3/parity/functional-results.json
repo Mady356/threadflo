@@ -2244,5 +2244,12 @@
     "scope": "Isolated Supabase with two authenticated owners",
     "detail": "Verified quantities, identities, worker and location search, source navigation, cross-branch denial and zero business writes. The read model continues to restrict execution to the service role.",
     "latestVerification": "scripts/integration/v3-existing-production-register.cjs"
+  },
+  {
+    "suite": "Order advance forms, decision screens and original payout receipt",
+    "result": "PASS",
+    "scope": "Fixture browser and local PostgreSQL API/browser",
+    "detail": "45 fixture captures. The live test recovered the lost acknowledgement for a ₹50 refund, paid ₹50 cash, downloaded its 291323-byte PDF and transferred the remaining ₹50. No additional invoice, stock movement or duplicate command.",
+    "latestVerification": "scripts/sales-v2-advance-management-live-browser-tests.cjs"
   }
 ]

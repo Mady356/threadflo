@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { authorizeShare, auditShare } from "./access";
+import { authorizeOrderAdvanceReceipt, authorizeShare, auditShare } from "./access";
 import { salesRecordPdf } from "./sales-receipt";
 import { fileSafe } from "@/lib/share/filename";
 import type { SalesReturnRecord } from "@/lib/threadflo/sales-return-documents";
 import type { OperationalActor } from "../operational/authz";
 
 const formats = {
+  "Advance refund receipt": { prefix: "Advance-refund-", audit: "sales_order_refund_pdf" },
   "Refund receipt": { prefix: "Refund-", audit: "sales_refund_pdf" },
   "Sales return": { prefix: "Return-", audit: "sales_return_pdf" },
   "Credit adjustment": { prefix: "Adjustment-", audit: "sales_adjustment_pdf" },
@@ -31,7 +32,8 @@ export async function originalSalesRecordResponse(
     deviceLocal: false,
     operational: actor,
   };
-  await authorizeShare(exportActor, "sale", sale, "document");
+  if (kind === "Advance refund receipt") await authorizeOrderAdvanceReceipt(exportActor, sale);
+  else await authorizeShare(exportActor, "sale", sale, "document");
   const title = kind + " " + record.reference;
   const lines = [
     record.issuer,

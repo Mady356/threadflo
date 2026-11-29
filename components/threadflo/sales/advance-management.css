@@ -565,3 +565,20 @@
   margin: 0;
   font: 400 12px/17px var(--tf-font);
 }
+
+.tf-app .advance-current-content { gap: 0; }
+.tf-app .advance-value { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--tf-border); font: var(--tf-type-item); }
+.tf-app .advance-value > :last-child { text-align: right; overflow-wrap: anywhere; }
+.tf-app .advance-current-content .advance-field, .tf-app .advance-date { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--tf-border); border-radius: 11px; }
+.tf-app .advance-current-content .tf-field { gap: 2px; }
+.tf-app .advance-current-content .tf-field > span:first-child, .tf-app .advance-date small { color: var(--tf-muted); font: var(--tf-type-support); }
+.tf-app .advance-current-content .tf-field input { min-height: 26px; height: 26px; padding: 0; border: 0; background: transparent; font: var(--tf-type-item); }
+.tf-app .advance-date { display: grid; gap: 4px; font: var(--tf-type-item); }
+.tf-app .advance-method-options { display: flex; gap: 8px; margin: 0 0 2px; }
+.tf-app .advance-method-options button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: var(--tf-primary-soft); color: var(--tf-ink); font: var(--tf-type-item); }
+.tf-app .advance-method-options button[aria-pressed=true] { background: var(--tf-primary); }
+.tf-app .advance-current-content .advance-note { margin: 12px 0; }
+.tf-app .advance-outcome-history { color: var(--tf-muted); margin-top: 12px; }
+.tf-app .advance-outcome-history summary { padding: 8px 0; cursor: pointer; }
+.tf-app .advance-outcome-history .advance-event { margin: 8px 0; }
+.tf-app .advance-selected-target::before { content: ""; width: 20px; height: 20px; flex: none; border-radius: 50%; background: var(--tf-primary); }

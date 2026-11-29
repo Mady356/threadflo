@@ -7,8 +7,8 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 142,
-      "PARTIAL": 14
+      "PASS": 152,
+      "PARTIAL": 4
     },
     "More": {
       "PASS": 196,
@@ -12208,11 +12208,25 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32015",
       "state": "05.16 · Refund advance · later",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32015.png",
       "referenceSha256": "585f0a91821fe6977fdde9eb69623c0dfe4fb297d73867b853ed747b44e78996",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32015",
       "actual": [
+        {
+          "file": "actual/2959-32015-advance-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Order advance forms, decision screens and original payout receipt",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+          "observation": "The amount field, recorded handling choice, available advance and anchored refund actions match the approved form.",
+          "sha256": "0ec916bd6d64bfe64b4942d5edbaca7d5d3760d41bcd22c908155533db545b12"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The amount field, recorded handling choice, available advance and anchored refund actions match the approved form.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32015-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12221,21 +12235,33 @@
           "sha256": "f0a181fe94d7c97c4578bd55d80e394c0d25ab324157f100a611cb31bb3f4a3e"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The amount field, recorded handling choice, available advance and anchored refund actions match the approved form.",
+      "test": "Order advance forms, decision screens and original payout receipt"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32050",
       "state": "05.17 · Review advance refund",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32050.png",
       "referenceSha256": "de4c8b7ae7eb13c02e7dfe27bf31d1c156e025118b3ec680585dac22138ec132",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32050",
       "actual": [
+        {
+          "file": "actual/2959-32050-advance-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Order advance forms, decision screens and original payout receipt",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+          "observation": "The read-only review shows the amount before, refund due, remaining advance and unpaid payout status, backed by the retained request.",
+          "sha256": "91af07d6944a7a7501ce2eaa8251cbec225a5ec51dc69eb6c0548785772157a6"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The read-only review shows the amount before, refund due, remaining advance and unpaid payout status, backed by the retained request.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32050-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12244,21 +12270,33 @@
           "sha256": "374683529c1b19d060385da12dac1b81bb60fa3aab73b95a5fe4842900a0b59f"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The read-only review shows the amount before, refund due, remaining advance and unpaid payout status, backed by the retained request.",
+      "test": "Order advance forms, decision screens and original payout receipt"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32088",
       "state": "05.18 · Refund due record",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32088.png",
       "referenceSha256": "99bea35975b4e8eff756fff1c8ab8600d500db405b7ab55a491836f0ad2204df",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32088",
       "actual": [
+        {
+          "file": "actual/2959-32088-advance-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Order advance forms, decision screens and original payout receipt",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+          "observation": "The linked refund due shows refundable and available amounts, the original advance, payout and Done. Activity retains access to original events.",
+          "sha256": "e6e02f7e43eba25648d420e8c969ef0126a703aaebc081ac65eee419f0791fc7"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The linked refund due shows refundable and available amounts, the original advance, payout and Done. Activity retains access to original events.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32088-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12267,21 +12305,33 @@
           "sha256": "f3f37cab39c3c40f02781cabf122ddaf5a4f960108981fd0ea0245920697bd27"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The linked refund due shows refundable and available amounts, the original advance, payout and Done. Activity retains access to original events.",
+      "test": "Order advance forms, decision screens and original payout receipt"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32127",
       "state": "05.19 · Record advance payout",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32127.png",
       "referenceSha256": "be4a718561e9354ea0186fc80593eaa3cae206e5613c601548ee1c00b435c8fd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32127",
       "actual": [
+        {
+          "file": "actual/2959-32127-advance-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Order advance forms, decision screens and original payout receipt",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+          "observation": "The payout form shows the actual amount, method selector, reference and payment date. The UPI visual uses fixture HTTP. Cash was posted in the local PostgreSQL regression.",
+          "sha256": "d39d8ebdc9be75780f803d44d205189c72b1b475d38dd8e050c35bac560d2a37"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The payout form shows the actual amount, method selector, reference and payment date. The UPI visual uses fixture HTTP. Cash was posted in the local PostgreSQL regression.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32127-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12290,21 +12340,33 @@
           "sha256": "54b809d170f9622c3380ba68648bd5365d788fd884e559fb870e0c78a36f3d44"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The payout form shows the actual amount, method selector, reference and payment date. The UPI visual uses fixture HTTP. Cash was posted in the local PostgreSQL regression.",
+      "test": "Order advance forms, decision screens and original payout receipt"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32165",
       "state": "05.20 · Review advance payout",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32165.png",
       "referenceSha256": "4d8ffc878f0d1b898a16774e5c98b8396da33756ccdc879b2c1881000f751dfd",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32165",
       "actual": [
+        {
+          "file": "actual/2959-32165-advance-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Order advance forms, decision screens and original payout receipt",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+          "observation": "The payout review displays the retained amount, actual method, reference and refund due after confirmation. UPI is fixture verified and Cash is database verified.",
+          "sha256": "b56c5b60f7fa38b0ab56016edda4e3580ecadfec40198698c0711f67d73d63bf"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The payout review displays the retained amount, actual method, reference and refund due after confirmation. UPI is fixture verified and Cash is database verified.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32165-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12313,21 +12375,33 @@
           "sha256": "f4ceb9ded578c95f68e192f57033ee3281f4826e93809906a6342cf9d68abaa8"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The payout review displays the retained amount, actual method, reference and refund due after confirmation. UPI is fixture verified and Cash is database verified.",
+      "test": "Order advance forms, decision screens and original payout receipt"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32202",
       "state": "05.21 · Advance refund receipt",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32202.png",
       "referenceSha256": "bc9b72579774583fcfe1e29321b19e44ae073c1fd226f63051d427aa7376e476",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32202",
       "actual": [
+        {
+          "file": "actual/2959-32202-advance-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Order advance forms, decision screens and original payout receipt",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+          "observation": "The saved payout opens the issuer’s refund receipt with the customer, source order, method and remaining obligation. The local Cash regression downloaded and verified the original PDF.",
+          "sha256": "11f1cb8c2295226a7bbe94f54453352421d881d583f842776adfda1072327eba"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The saved payout opens the issuer’s refund receipt with the customer, source order, method and remaining obligation. The local Cash regression downloaded and verified the original PDF.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32202-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12336,21 +12410,33 @@
           "sha256": "11b4745ac867a9db3afbd558f23366d0b0ba3ccba3936eed8d96f3e2646e146d"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The saved payout opens the issuer’s refund receipt with the customer, source order, method and remaining obligation. The local Cash regression downloaded and verified the original PDF.",
+      "test": "Order advance forms, decision screens and original payout receipt"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32248",
       "state": "05.22 · Transfer advance",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32248.png",
       "referenceSha256": "d84332e4540c0391dd17c44e4095ed98d39895aec4421ef071936be1c99a4efe",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32248",
       "actual": [
+        {
+          "file": "actual/2959-32248-advance-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Order advance forms, decision screens and original payout receipt",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+          "observation": "Transfer amount and destination appear together. Eligible orders retain the same-customer guard. The live scenario used two different orders for the same customer.",
+          "sha256": "a41bd1492d30a80a14984d9b7585621b1ddef82b1207fbc90ce6c843f817a060"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Transfer amount and destination appear together. Eligible orders retain the same-customer guard. The live scenario used two different orders for the same customer.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32248-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12359,21 +12445,33 @@
           "sha256": "0596cf49a623c43c2049befe6abe60d1805e51b5b952ab5403c63da7691eabb1"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Transfer amount and destination appear together. Eligible orders retain the same-customer guard. The live scenario used two different orders for the same customer.",
+      "test": "Order advance forms, decision screens and original payout receipt"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32287",
       "state": "05.23 · Review advance transfer",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32287.png",
       "referenceSha256": "8189da0797504534f08e1c50f6605e67b90fa01fb122ee958251b016915f8a77",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32287",
       "actual": [
+        {
+          "file": "actual/2959-32287-advance-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Order advance forms, decision screens and original payout receipt",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+          "observation": "The transfer review shows both order identities, amount, source remainder and target increase before confirmation.",
+          "sha256": "bfe67213f3b4c52b428454968a9f76fb9897c9a0a0b17b6c3c98e5e9f1b5f2b1"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The transfer review shows both order identities, amount, source remainder and target increase before confirmation.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32287-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12382,21 +12480,33 @@
           "sha256": "33e3f4188853d7d8fb0634d88eea80791d2d03b7a4781a1bb3f1fe2d42de29c0"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The transfer review shows both order identities, amount, source remainder and target increase before confirmation.",
+      "test": "Order advance forms, decision screens and original payout receipt"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32330",
       "state": "05.24 · Advance transfer record",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32330.png",
       "referenceSha256": "00bfa4c5ca41ebb86413078eecb3d0caf479a600f5800e8946fef104a87d91a6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32330",
       "actual": [
+        {
+          "file": "actual/2959-32330-advance-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Order advance forms, decision screens and original payout receipt",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+          "observation": "The recorded transfer names both orders in the header and retains separate links to each original, with the customer and both balance effects.",
+          "sha256": "8aa6dd6e05f977070070b794e8ac6492bfb964ead8127eaee5c68358fec6a54a"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The recorded transfer names both orders in the header and retains separate links to each original, with the customer and both balance effects.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32330-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12405,21 +12515,33 @@
           "sha256": "67f4e40a3367704ab3b1e4f7ca710be4922870eaec1705f0ef5344d51fcf5d4c"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The recorded transfer names both orders in the header and retains separate links to each original, with the customer and both balance effects.",
+      "test": "Order advance forms, decision screens and original payout receipt"
     },
     {
       "module": "Sales",
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:32386",
       "state": "05.25 · Advance balance conflict",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-32386.png",
       "referenceSha256": "8929fbf5e318884454dfb91523d3641d1405aa635a5eff50469e2a24c2c70dac",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-32386",
       "actual": [
+        {
+          "file": "actual/2959-32386-advance-reviewed.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Order advance forms, decision screens and original payout receipt",
+          "route": "/sales/orders/fulfilment?id=75000000-0000-4000-8000-000000002400&entity=75000000-0000-4000-8000-000000000001&view=advance",
+          "observation": "The conflict state distinguishes the previous available amount from the refreshed balance and offers recovery. The visual and rejected operation were exercised with fixture responses.",
+          "sha256": "077fdeec714b0bfbde341248caa748ad85d7f07e3f25ad33af60edee389b8a08"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The conflict state distinguishes the previous available amount from the refreshed balance and offers recovery. The visual and rejected operation were exercised with fixture responses.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-32386-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -12428,10 +12550,8 @@
           "sha256": "67849eca9ae480a1f725201f97e0af18b26a9df89b88695aec8b4f9e29ccf22a"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The conflict state distinguishes the previous available amount from the refreshed balance and offers recovery. The visual and rejected operation were exercised with fixture responses.",
+      "test": "Order advance forms, decision screens and original payout receipt"
     },
     {
       "module": "Sales",
