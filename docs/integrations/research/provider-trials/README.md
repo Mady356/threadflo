@@ -13,16 +13,20 @@
 
 ## 1. Shared environment status
 
+Revised 29 November 2026 for the **local** environment the owner chose. Details: [local trial environment](local-trial-environment.md). Release check: [release verification](release-verification.md).
+
 | Requirement | Status |
 | --- | --- |
-| Dedicated research PostgreSQL | Ready locally (migrations 001–015 on a separate PostgreSQL 17 cluster). No hosted target exists. The Supabase projects reachable from this session hold operational data and are not used. |
-| Research Explorer, identity broker, separate web/worker/broker/retention logins | Existing; unchanged and re-verified by the regression suite. |
-| Worker-only provider credentials, release-specific logins | Existing design. Hosted secret injection and attestation are still open (see [local environment](local-trial-environment.md#gap-analysis)). |
-| HTTPS OAuth callback | Not provisioned. Zoho and Razorpay need a reachable HTTPS redirect host; Shopify accepts a registered HTTPS URL. Decision needed: local `https://research.localhost` (browser-only redirect) or a hosted ingress. |
-| Provider network restrictions | Per-provider fixed origins now enforced in the database approval and in the reviewed request rules (`lib/research/trial-rules.ts`). OS/container egress allowlist is not yet built. |
-| Account-specific authorization | **Implemented for all six cloud providers** (section 5). |
-| Evidence, checkpoints, retention, emergency revocation, backup/restore | Existing procedures in [first-trial setup](../integration/first-trial-environment.md#recovery-retention-and-rollback); local backup procedure in the [local environment](local-trial-environment.md). |
-| Real-provider transport in the synthetic launcher | Still refused (`NODE_ENV=production` required by `assertEgressPermitted`). Unchanged. |
+| Dedicated research PostgreSQL | **Configured**: isolated container `127.0.0.1:56432`, migrations 001–015, no fixture marker, separate from `.research-dev`. |
+| Explorer, independent identity broker | Launcher ready (`research:local -- web`, production build, HTTPS `research.localhost:8443`). Waiting on owner L2 (identity project) and L3 (certificate trust). |
+| Separate worker/web/broker/retention identities | **Configured**: `ttt_web`, `ttt_broker`, `ttt_retention`, release-scoped `rw_<commit12>`; migration-era generic logins disabled. |
+| Worker-only provider credentials, protected secrets | **Configured**: Keychain → collector container only; web refuses worker secrets. |
+| Release-specific runtime credentials, deployment verification | **Implemented and rehearsed** (reproducible bundles, `verify` with zero problems). Recording a local deployment needs owner approval of the [limited exception](release-verification.md). |
+| HTTPS OAuth callback | `https://research.localhost:8443/api/internal/research/oauth/callback` (browser redirect only). |
+| Provider network restrictions | **Implemented and tested**: collector on an internal Docker network, one-provider exact-host egress proxy, transport requires the proxy. |
+| Account-specific authorization | Implemented for all six (section 5). |
+| Evidence, checkpoints, retention, revocation, backup | Existing store procedures; `emergency-stop` and `backup` commands added; backup rehearsed, restore not rehearsed this round. |
+| Real transport in the synthetic launcher | Still refused. |
 
 ## 2. Incremental cost estimates
 
@@ -77,14 +81,17 @@ See the single [owner checklist](owner-checklist.md) and the [drafted access req
 
 ## 10. Acceptance and regression
 
-| Suite | Result |
-| --- | --- |
-| `provider-trial-authority` (new, PostgreSQL 17) | 14/14 |
-| `provider-test-data` seeder self-check (new) | 5/5 |
-| `first-trial-authority` (Zoho/Tally regression) | 7/7 |
-| `npm run test:research:ci` | 30/31 in the harness; the one failure was ESLint resolving the parent checkout's config from this nested worktree. `eslint --no-eslintrc -c .eslintrc.json .` on this tree: 0 errors (164 pre-existing warnings). TypeScript passes. |
+`npm run test:research:ci`: **33/33 suites** (the original 31, plus `egress-isolation` 7/7 and `provider-test-data` 5/5), including lint (0 errors) using this worktree's own config. That config now has `"root": true`, so a nested worktree no longer inherits its parent's config. Also passing: `provider-trial-authority` 14/14 and `first-trial-authority` 7/7. Re-run after the last edits: egress 7/7, seeds 5/5, TypeScript and lint clean. Evidence: [provider-trial-results.json](../evidence/provider-trial-results.json). This is local acceptance only; no provider was contacted, and remote CI on [#52](https://github.com/Mady356/threadflo/pull/52) is separate.
 
-Evidence: [provider-trial-results.json](../evidence/provider-trial-results.json). Remote CI has not run on this branch.
+### Seeder safety review
+
+| Risk | Control |
+| --- | --- |
+| Production or other accounts | `SEED_APPROVED_ACCOUNT` must exactly equal `shopify:<domain>`, `zoho:<dc>:<org>` or `razorpay:test:<key id>`, plus a live check: Shopify `plan.partnerDevelopment` and business name; Zoho organization ID, name and currency. A missing field fails closed. |
+| Real money | Shopify development stores cannot take real payments (manual gateway only). Razorpay accepts only `rzp_test_` keys. Zoho payments are bookkeeping entries. |
+| Shipments | No booking code exists. Shiprocket, Delhivery and Meta are plan-only, and a source check (S04) asserts that no courier, AWB, pickup, wallet or campaign-creation endpoint appears in the seeder. Shopify fulfilments are records only. |
+| Customer notifications | Shopify `sendReceipt`, `sendFulfillmentReceipt`, `notifyCustomer` and refund `notify` are all false. Zoho invoices are created with `send=false`. Every customer email uses the undeliverable `.invalid` domain. The owner also turns off store and organization notifications (checklist S2/Z1). |
+| Secrets | Read from the environment or Keychain only; never argv or logs. Apply logs hold provider IDs only (S03/S04). |
 
 ## 11. Proposed Brain update
 

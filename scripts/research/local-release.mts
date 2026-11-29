@@ -51,7 +51,8 @@ export function buildBundles(commit: string, out: string) {
     // The local dependency tree must be the one the commit locks; otherwise the bundle is not the reviewed code.
     const installedLock = JSON.parse(readFileSync(installed, "utf8")).packages;
     const locked = JSON.parse(lock.toString()).packages;
-    for (const [path, meta] of Object.entries<any>(installedLock)) if (locked[path]?.version !== meta.version) throw new Error(`installed ${path} differs from the commit lockfile`);
+    for (const [path, meta] of Object.entries<any>(installedLock))
+      if (locked[path]?.version !== meta.version || (meta.integrity && locked[path]?.integrity !== meta.integrity)) throw new Error(`installed ${path} differs from the commit lockfile`);
     symlinkSync(join(ROOT, "node_modules"), join(src, "node_modules"));
     mkdirSync(out, { recursive: true });
     const esbuild = join(ROOT, "node_modules", ".bin", "esbuild");

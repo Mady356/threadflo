@@ -1,71 +1,60 @@
-# Owner checklist — one pass
+# Owner checklist — everything you personally need to do
 
-Do these in order whenever convenient; each block is independent. Never paste a password, OTP, token or secret into chat. When a step says **"store in Keychain"**, run the given `security` command in your own terminal; it prompts for the value so it never appears in shell history.
+The environment is local: $0 incremental cost. Do the blocks in order; within a block each step names the exact page. Never paste a password, OTP, token or secret into chat. Where a step says **Keychain**, run the given command in your own Terminal: it prompts for the value, so it never appears on screen or in shell history:
 
-Expected cost for every block: **₹0 / $0** if you stay on the named free plan or test mode. Stop if any screen asks for payment, a wallet recharge, KYC for live mode or ad spend.
+```bash
+security add-generic-password -U -a threadflo-research-local -s <NAME> -w
+```
 
-## 0. Decide once
+Stop and tell me if any screen asks for payment, a wallet recharge, live-mode KYC, a paid plan or ad spend.
 
-- [ ] Choose the trial environment: **local protected trial** (recommended, $0) or minimal hosted (~$37–49/month). See [local trial environment](local-trial-environment.md#decision-needed). Reply in chat with "local" or "hosted".
-- [ ] Reply in chat with the names you approve, for example: *"Approved disposable accounts: Zoho org 'Threadflo Test Textiles (Disposable)', Shopify dev store threadflo-test-textiles.myshopify.com."* I seed and connect only what you name.
+## L. Local environment (about 10 minutes, once)
 
-## 1. Zoho Books (first trial)
+| # | Action | Details |
+| --- | --- | --- |
+| L1 | Approve the release-verification exception | Read [release-verification.md](release-verification.md). Reply in chat with the approval sentence it gives, and name the reviewer (yourself or a second person). |
+| L2 | Choose the researcher identity project | Researchers sign in to the Explorer through the existing Supabase auth project; the broker only verifies sign-ins and writes nothing there. Reply with which project to use (normally production `app.threadflo.in`). Then store its URL and its **public** anon key in Keychain as `identity-supabase-origin` and `identity-supabase-public-key` (Supabase dashboard → Project Settings → API). |
+| L3 | Trust the local HTTPS certificate | After I first run `npm run research:local -- web`, open Keychain Access → File → Import Items → choose `.research-local/tls/cert.pem` in the worktree → double-click "research.localhost" → Trust → "Always Trust". |
+| L4 | Approve your researcher grant | Reply: *"Grant me read, manage, import on tenant Threadflo Test Textiles until <date>."* I then run the `research:admin` commands, which record you as the granting owner. |
 
-| Step | Where | What to enter / do | Authorization |
+## Z. Zoho Books — first actual trial (about 15 minutes)
+
+| # | Where | What to enter | Authorization / cost |
 | --- | --- | --- | --- |
-| 1.1 | https://www.zoho.com/in/books/ → **Sign up free** (use a new Zoho account, not the operational one) | Organization name `Threadflo Test Textiles (Disposable)`, country India, currency INR, time zone Asia/Kolkata. Choose the **Free** plan. Leave GST registration **off** (no GSTIN). Do not start a paid-edition trial. | Your new Zoho login |
-| 1.2 | Zoho Books → Settings → Organization profile | Copy the **Organization ID** into chat (it is not a secret). | — |
-| 1.3 | Zoho Books → Settings → Preferences → Customers & Vendors / Email notifications | Confirm automatic email to customers is off. | — |
-| 1.4 | https://api-console.zoho.in → **Add Client → Server-based Applications** | Name `Threadflo Research (test)`, homepage `https://research.localhost`, redirect URI exactly the value I give after decision 0 (for local: `https://research.localhost/api/internal/research/oauth/callback`). Then store the client ID and secret: `security add-generic-password -a threadflo-research -s ZOHO_RESEARCH_CLIENT_ID_IN -w` and `... -s ZOHO_RESEARCH_CLIENT_SECRET_IN -w` | Zoho developer console, same login |
-| 1.5 | https://api-console.zoho.in → **Add Client → Self Client** | Scope `ZohoBooks.fullaccess.all`, duration 10 minutes, description "TTT seeding". Generate the code, then exchange it in your own terminal within 10 minutes (prompts hide every value): `read -s "c?code: " && read -s "i?self-client id: " && read -s "s?self-client secret: " && curl -s https://accounts.zoho.in/oauth/v2/token --data-urlencode grant_type=authorization_code --data-urlencode "code=$c" --data-urlencode "client_id=$i" --data-urlencode "client_secret=$s" | python3 -c 'import json,sys,subprocess; t=json.load(sys.stdin)["access_token"]; subprocess.run(["security","add-generic-password","-U","-a","threadflo-research","-s","ZOHO_SEED_ACCESS_TOKEN","-w",t],check=True); print("stored")'`. The access token lasts one hour. This seeding credential is separate from research and is deleted after seeding. | Same login |
+| Z1 | https://www.zoho.com/in/books/signup/ (the sign-in page is already open in the Claude browser pane) | Use a new Zoho account dedicated to testing. Organization name **Threadflo Test Textiles**, country India, currency INR, time zone Asia/Kolkata. Choose the **Free** plan; do not start a paid-edition trial. Leave GST **unregistered** (no GSTIN). Accept the terms yourself. | Your new login; ₹0 |
+| Z2 | Zoho Books → Settings (gear) → Organization Profile | Paste the **Organization ID** into chat (it is not a secret). | — |
+| Z3 | https://api-console.zoho.in → Add Client → **Server-based Applications** | Client name `Threadflo Research (test)`. Homepage `https://research.localhost:8443`. Authorized redirect URI exactly `https://research.localhost:8443/api/internal/research/oauth/callback`. Create, then store **Client ID** → Keychain `ZOHO_RESEARCH_CLIENT_ID_IN` and **Client Secret** → Keychain `ZOHO_RESEARCH_CLIENT_SECRET_IN`. | Same login; ₹0 |
+| Z4 | https://api-console.zoho.in → Add Client → **Self Client** → Generate Code | Scope `ZohoBooks.fullaccess.all`, time 10 minutes, description `TTT seeding`. Then within 10 minutes run `npm run research:seed-token -- zoho` in the worktree. It prompts for the code and the Self Client ID/secret with hidden input, and stores a one-hour seeding token in Keychain. This credential is used only to create the fictional data and is separate from research. | Same login; ₹0 |
+| Z5 | Chat | *"Zoho ready."* I seed 6 contacts, 10 items, 4 invoices (marked sent, no email), 4 payments and 1 credit note, and record the seeding day. | — |
+| Z6 | Chat | Approve the exact first trial I send you: organization ID, India origins, dataset `invoices`, the one seeding day, a 30-minute enrollment window and a 24-hour expiry. | Explicit approval |
+| Z7 | Explorer (`https://research.localhost:8443/internal/research`) | Sign in, choose Threadflo Test Textiles → Zoho Books (India) → Connect. Approve the Zoho consent screen (settings read only), then confirm in chat that the organization shown is yours. I bind it; you approve the second consent screen (adds invoices read). | Your consent on Zoho's page |
+| Z8 | After the trial | https://accounts.zoho.in/home → Connected Apps → revoke `Threadflo Research (test)`. | — |
 
-After 1.2 and 1.5, tell me "Zoho ready". I seed the data, then send the approval SQL for you to run as research owner.
+## S. Shopify — second trial (about 15 minutes)
 
-## 2. Shopify (second trial)
-
-| Step | Where | What to enter / do | Authorization |
+| # | Where | What to enter | Authorization / cost |
 | --- | --- | --- | --- |
-| 2.1 | https://dev.shopify.com → sign up / sign in → create an organization `Threadflo Test` | Free. | Shopify account |
-| 2.2 | Dev Dashboard → **Stores → Create store → Dev** (or let me run `shopify store create dev` after you sign in to Shopify CLI in a terminal) | Store name `Threadflo Test Textiles`, domain `threadflo-test-textiles`, **no** demo data. Settings → General → currency INR, time zone Asia/Kolkata. | Org owner |
-| 2.3 | Dev Dashboard → **Apps → Create app** `Threadflo Research (test)` | Scopes `read_products, read_orders, read_locations, read_inventory`; redirect URL as in 1.4; enable expiring offline tokens; protected customer data → request level 1 for orders (dev-store use). Store `RESEARCH_SHOPIFY_CLIENT_ID` and `RESEARCH_SHOPIFY_CLIENT_SECRET` in Keychain. | Org owner |
-| 2.4 | Dev Dashboard → **Apps → Create app** `TTT Seeder (test)` | Scopes `write_products, write_inventory, write_locations, write_orders, write_merchant_managed_fulfillment_orders`. Install on the dev store only. Store its Admin API token as `SHOPIFY_SEED_ADMIN_TOKEN`. I uninstall it after seeding. | Org owner |
-| 2.5 | Shopify admin → Settings → Notifications | Confirm customer notifications are off or route to `.invalid` addresses only (all seeded customers use `.invalid`). | Store owner |
+| S1 | https://dev.shopify.com (log-in page open in the Claude browser pane) | Sign in or create a Shopify account. Create an organization **Threadflo Test**. Accept the Partner terms yourself. | Free |
+| S2 | Dev Dashboard → Stores → Create store → **Dev** | Name **Threadflo Test Textiles**; domain `threadflo-test-textiles` (or the closest available, which you tell me). No demo data. Then in the store admin: Settings → General → currency **INR**, time zone Asia/Kolkata. Settings → Notifications → turn off customer notifications. | Free dev store |
+| S3 | Dev Dashboard → Apps → Create app `Threadflo Research (test)` | Scopes exactly `read_products,read_orders,read_locations,read_inventory`. Redirect URL `https://research.localhost:8443/api/internal/research/oauth/callback`. Use expiring offline tokens. Protected customer data → request the level-1 order fields for development-store use. Store **Client ID** → Keychain `RESEARCH_SHOPIFY_CLIENT_ID` and **Client secret** → `RESEARCH_SHOPIFY_CLIENT_SECRET`. | Free |
+| S4 | Dev Dashboard → Apps → Create app `TTT Seeder (test)` | Scopes `write_products,write_inventory,write_locations,write_orders,write_merchant_managed_fulfillment_orders`. Install on the dev store only. Store its Admin API access token → Keychain `SHOPIFY_SEED_ADMIN_TOKEN`. I uninstall it after seeding. | Free |
+| S5 | Chat | *"Shopify ready: <store domain>."* I seed 2 locations, 10 variants, 6 orders, 5 fulfilments, a refund and a cancellation, with all notifications suppressed. | — |
+| S6 | Chat + Explorer | Approve the exact trial (shop, `shop` + `orders`, the seeding day), then install the research app from the Explorer's Connect button. | Explicit approval |
 
-Tell me "Shopify ready".
+## R. Razorpay — third trial (test mode; partner access runs in parallel)
 
-## 3. Razorpay (test mode; partner approval runs in parallel)
-
-| Step | Where | What | Authorization |
+| # | Where | What | Authorization / cost |
 | --- | --- | --- | --- |
-| 3.1 | https://dashboard.razorpay.com/signup | Create an account for `Threadflo Test Textiles`. Stay in **Test Mode**; do not submit live KYC. | Your login |
-| 3.2 | Dashboard (Test Mode) → Account & Settings → API Keys → Generate test key | Store `RAZORPAY_TEST_KEY_ID` (`rzp_test_…`) and `RAZORPAY_TEST_KEY_SECRET` in Keychain. Used only for seeding orders/refunds. | Your login |
-| 3.3 | Send the [Razorpay partner request](access-requests.md#razorpay) from the account email | Asks for Technology Partner access with `read_only` OAuth in test mode. | You send it |
-| 3.4 | After I create test orders: open each Razorpay test payment link I provide and pay with a test instrument from Razorpay's own test-card page; use the documented failure instrument for TTT-1006. | No real money; test mode only. | Your browser |
+| R1 | https://dashboard.razorpay.com/signup | Business name **Threadflo Test Textiles**. Stay in **Test Mode** (toggle at the top); do not submit live KYC. | ₹0 |
+| R2 | Dashboard (Test Mode) → Account & Settings → API Keys → Generate Test Key | Store Key ID (`rzp_test_…`) → Keychain `RAZORPAY_TEST_KEY_ID` and secret → `RAZORPAY_TEST_KEY_SECRET`. These are used only by the seeder; research never uses key pairs. | ₹0 |
+| R3 | Email/ticket | Send the [Razorpay partner request](access-requests.md#razorpay) to obtain `read_only` partner OAuth in test mode. | Provider decision |
+| R4 | Browser, after I create the 6 test orders | Open each test checkout link I give you and pay with an instrument from Razorpay's own test-card page (https://razorpay.com/docs/payments/payments/test-card-details/); use a documented failing instrument for TTT-1006. Test mode only. | No real money |
+| R5 | When partner access is granted | Partner dashboard → create test application, redirect `https://research.localhost:8443/api/internal/research/oauth/callback`; store `RESEARCH_RAZORPAY_CLIENT_ID` / `RESEARCH_RAZORPAY_CLIENT_SECRET` in Keychain. | Provider-enabled |
 
-## 4. Shiprocket (needs your explicit exception)
+## P. Parallel requests (send now; nothing else until they reply)
 
-| Step | Where | What | Authorization |
-| --- | --- | --- | --- |
-| 4.1 | https://app.shiprocket.in/register | Free plan, company `Threadflo Test Textiles`. **Do not** recharge the wallet. | Your login |
-| 4.2 | Settings → Communication / Notifications | Turn off buyer SMS, WhatsApp and email notifications. | — |
-| 4.3 | Settings → API → Configure → **Create an API user** | Email `api-research@<your domain>` (must differ from the login). Modules: Orders and Shipments **view** only where offered; buyer details **hidden**. The password is emailed to the account owner. Screenshot the module selection for the record. | Account owner |
-| 4.4 | Send the [Shiprocket request](access-requests.md#shiprocket) | Asks for a sandbox or written confirmation of read-only module scope. | You send it |
-| 4.5 | In chat: *"I approve a broad Shiprocket credential exception SR-EXC-… for company <id>, read-only use, until <date>."* | Required by the approval table. | You |
+- **Delhivery:** send the [staging request](access-requests.md#delhivery).
+- **Shiprocket:** create the free account at https://app.shiprocket.in/register (no wallet recharge). Settings → Communication: turn off buyer SMS, WhatsApp and email. Send the [Shiprocket request](access-requests.md#shiprocket). Do **not** approve a broad-credential exception yet; I will bring you its exact wording for review.
+- **Meta:** https://developers.facebook.com/apps → Create app (type Business) `Threadflo Research (test)`, add the "Create & manage ads with Marketing API" use case. Paste the app ID into chat. The sandbox ad account and tokens come later.
 
-## 5. Delhivery (provider intervention)
-
-- [ ] 5.1 Send the [Delhivery staging request](access-requests.md#delhivery). Nothing else until they reply with a staging account, token and AWBs.
-- [ ] 5.2 When received, store `DELHIVERY_STAGING_TOKEN` in Keychain and approve exception `DLV-EXC-…` in chat as in 4.5.
-
-## 6. Meta Ads
-
-| Step | Where | What | Authorization |
-| --- | --- | --- | --- |
-| 6.1 | https://developers.facebook.com/apps → Create app → type **Business** | Name `Threadflo Research (test)`, attach to a test business portfolio `Threadflo Test Textiles` (create it at https://business.facebook.com if needed). No business verification is needed for a sandbox account. | Your Meta login |
-| 6.2 | App → Use cases → add **Create & manage ads with Marketing API** → Tools → **Create sandbox ad account** | Currency INR, time zone Asia/Kolkata. Copy the `act_…` ID and business ID into chat. One sandbox account per app. | App admin |
-| 6.3 | Same Tools page → generate token with **ads_read** only | Store as `META_RESEARCH_TOKEN`. | App admin |
-| 6.4 | Same page → generate a second token with **ads_management** for the sandbox account | Store as `META_SEED_TOKEN`; used only to create the two PAUSED sandbox campaigns, then discarded. Sandbox ads never deliver or spend. | App admin |
-
-## After everything
-
-I report which accounts are bound, run each first trial in the order Zoho → Shopify → Razorpay → Shiprocket → Delhivery → Meta, and give you the revoke steps for each provider console.
+That is the complete list. Everything else (seeding, approvals SQL, enrollment, collection, comparison, revocation checks) I run once these are done.

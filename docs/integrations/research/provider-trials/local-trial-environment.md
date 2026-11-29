@@ -1,36 +1,49 @@
-# Protected local trial environment
+# Isolated local real-provider environment
 
-Question: can the owner's own Mac host the first real-provider trials for disposable test accounts without weakening the existing release, identity and provider gates? Short answer: **all controls except independent deployment attestation and public callback ingress can be met locally at $0**. Those two need an explicit decision, not new spend.
+Configured on this Mac on 29 November 2026. It is entirely separate from the synthetic `research:dev` launcher: it has its own Docker project, database volume, logins, keys and port, it carries no fixture-identity marker, and its web build uses its own dist directory.
 
-## Layout
+| Component | Where | Identity / secrets |
+| --- | --- | --- |
+| Research DB | Container `threadflo-research-local-db-1` (digest-pinned `postgres:17`), volume `threadflo-research-local_research-db`, `127.0.0.1:56432`. Migrations 001–015 applied. | Owner `research_owner` (admin only). Dedicated logins `ttt_web` (research_app), `ttt_broker` (research_identity_broker), `ttt_retention` (research_retention), one `rw_<commit12>` per release (research_worker). The migration-created `research_web`/`research_collector` logins are disabled. |
+| Collector | Container from the verified release image. Network `collector-internal` only (no route off-host). | Release worker login, X25519 private key, refresh HMAC key and one provider's client secret, read from Keychain at session start. |
+| Egress proxy | Same image. Networks `collector-internal` and `egress`. | None. Exact hosts on port 443 for one provider. Refuses IP literals, other ports, unlisted names and any DNS answer containing a private or reserved address. Logs host and decision only. |
+| Explorer | `next start` (production) from a clean release worktree, behind HTTPS at `https://research.localhost:8443`. | `ttt_web`, public sealing key and public client IDs only. Refuses to start if any worker secret is present. |
+| Identity broker | Host process on `127.0.0.1:3293`. | `ttt_broker`. Verifies researcher sign-in against the approved Supabase identity project (owner checklist L2). |
+| Secrets | macOS login Keychain, account `threadflo-research-local`. | Never printed or written to files. |
 
-| Component | Local form |
-| --- | --- |
-| Research store | Separate PostgreSQL 17 cluster (`initdb` in `~/threadflo-research-trial`, `listen_addresses='127.0.0.1'`, `scram-sha-256`, no trust auth), migrations 001–015 via `npm run research:admin -- migrate` as owner. Never the fixture `.research-dev` cluster and never Supabase. |
-| Logins | Owner (admin only), `research_web` group login for Explorer, broker login, unique release-scoped worker login per build, retention login. Created by the owner as in [first-trial setup](../integration/first-trial-environment.md#immutable-release-and-database-setup). |
-| Explorer + broker | `NODE_ENV=production next start` from a clean checkout of the reviewed commit with `RESEARCH_ISOLATED_WEB=1`; broker as a separate process. |
-| Collector | Docker container built from the reviewed commit (`docker build`, image digest recorded as `build_digest`), run on demand with `npm run research:worker -- --session`. Container network: an internal Docker network plus an egress proxy that permits only the one provider's approved origins. |
-| Secrets | Owner enters provider secrets into macOS Keychain; a launcher reads them and passes them only to the collector container's environment. Explorer never receives them. |
-| Callback | Browser-only redirect to `https://research.localhost/api/internal/research/oauth/callback` with a locally trusted certificate (owner installs `mkcert` on approval). The provider never calls this host, so no public ingress is needed. *verify* that each provider console accepts a `localhost` HTTPS redirect (Zoho, Shopify and Razorpay test apps generally do). |
-| Backups | `pg_dump -Fc` daily during the trial, encrypted with `age` or an encrypted APFS disk image, 7-day retention, restore rehearsed to a blank cluster with egress disabled. |
-| Retention / revocation | Existing `research:retention` login and `live-withdraw`; provider-console revoke per [owner checklist](owner-checklist.md). Stopping the container removes all egress. |
+## Commands
 
-## Gap analysis
+```bash
+npm run research:local -- init
+```
 
-| Gate | Local result |
-| --- | --- |
-| Isolated research DB, separate identities | Met. |
-| Worker-only provider credentials | Met by Keychain → collector container only. |
-| Account-specific authorization | Met (migration 015 and trial rules). |
-| Provider network restriction | Met if the egress proxy is built; not yet built. |
-| Persistent evidence, checkpoints, retention, revocation, backup/restore | Met with the procedures above. |
-| Secure HTTPS callback | Met for browser-redirect OAuth if providers accept the localhost redirect; otherwise needs a hosted ingress. |
-| **Independent deployment attestation** | **Not met.** The existing rule requires a trusted control plane, separate from the application identities, to attest the running digest and inject the release login. Locally the owner is both deployer and operator, so the attestation is owner-asserted. |
-| Hosted OAuth log canary | Not applicable as written; the local equivalent is checking the container, proxy and Next logs with `oauth-log-canary.mjs`. |
+```bash
+npm run research:local -- release <reviewed-commit>
+```
 
-## Decision needed
+```bash
+npm run research:local -- session zoho.books.in
+```
 
-1. **Local, reduced attestation (recommended for disposable test accounts only)**: record in the Brain that for named disposable test accounts the owner may act as the trusted deployer, recording the Docker image digest and source commit in `research.trial_deployments`. Real merchant research would still require hosted attestation. Cost $0.
-2. **Hosted**: keep the attestation rule as is and provision the minimal hosted layout (~$37–49/month). Required before any real merchant in any case.
+```bash
+npm run research:local -- verify <reviewed-commit> zoho.books.in
+```
 
-No code change is needed for either choice; the database already binds approvals to the recorded deployment login and digest.
+```bash
+npm run research:local -- web
+```
+
+```bash
+npm run research:local -- emergency-stop
+```
+
+`init` is idempotent. `session` keeps live access disabled unless `RESEARCH_LIVE_MODE=authorized` and the approved reference are set for an exactly approved trial. `backup` writes a custom-format dump to `.research-local/backups/` on the FileVault-protected disk. Restore by running `pg_restore` into a fresh project with no session running, then reapplying expired-scope withdrawal before use. This round did not rehearse a restore.
+
+## Verified on this Mac
+
+- `init`: DB container started, migrations applied, dedicated logins created, no fixture marker.
+- `release ebe5c81a`: build digest `sha256:bd83f904…`, worker login `rw_ebe5c81a7fd5`.
+- `session zoho.books.in` (live disabled): the collector started with the release login and reported "live research is not authorized". The proxy allowlist was `accounts.zoho.in`, `www.zohoapis.in`.
+- `verify`: zero problems. Verifying the same containers as `meta.ads` failed with two provider mismatches.
+- `backup`: 249,662-byte dump. The session was stopped afterwards.
+- Port 55432 belongs to another local PostgreSQL (the v3-design-system worktree), so the launcher reads the container's published port from Docker and never assumes one.

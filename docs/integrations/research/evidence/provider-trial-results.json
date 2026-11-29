@@ -1,166 +1,180 @@
 {
   "date": "2026-11-29",
-  "base": "a2af4ca920fd90fa954e32d4d53d79cc9759419b",
-  "scope": "local synthetic acceptance only; no provider contacted",
-  "newSuites": {
-    "provider-trial-authority": "14/14",
-    "provider-test-data": "5/5"
+  "commit": "0589257d0e27c75e03bef52dc10add85b46f1ccd",
+  "scope": "local acceptance only; no provider contacted",
+  "summary": "33/33 suites",
+  "localEnvironmentRehearsal": {
+    "release": "ebe5c81a7fd51eca95b1ada2d0bd2bafaeaee43b",
+    "buildDigest": "sha256:bd83f90438437ffb843d1f81d41b5fa56e80d13d27afbd0e05953e1e123196db",
+    "verifyProblems": 0,
+    "wrongProviderVerifyProblems": 2,
+    "backupBytes": 249662
   },
   "ci": [
     {
       "id": "registry-coverage",
       "status": "PASS",
-      "durationMs": 240
+      "durationMs": 194
     },
     {
       "id": "tally-zoho",
       "status": "PASS",
-      "durationMs": 11195
+      "durationMs": 10345
     },
     {
       "id": "tally-consistency",
       "status": "PASS",
-      "durationMs": 1398
+      "durationMs": 1562
     },
     {
       "id": "accounting-evidence-pins",
       "status": "PASS",
-      "durationMs": 1774
+      "durationMs": 1720
     },
     {
       "id": "meta-ads",
       "status": "PASS",
-      "durationMs": 2848
+      "durationMs": 2432
     },
     {
       "id": "shopify-razorpay",
       "status": "PASS",
-      "durationMs": 2583
+      "durationMs": 2215
     },
     {
       "id": "shiprocket",
       "status": "PASS",
-      "durationMs": 181
+      "durationMs": 153
     },
     {
       "id": "delhivery",
       "status": "PASS",
-      "durationMs": 193
+      "durationMs": 155
     },
     {
       "id": "logistics-reports",
       "status": "PASS",
-      "durationMs": 216
+      "durationMs": 166
     },
     {
       "id": "logistics-source-faults",
       "status": "PASS",
-      "durationMs": 192
+      "durationMs": 153
     },
     {
       "id": "logistics-cohort-races",
       "status": "PASS",
-      "durationMs": 1318
+      "durationMs": 1046
     },
     {
       "id": "logistics-worker-integration",
       "status": "PASS",
-      "durationMs": 2748
+      "durationMs": 2364
     },
     {
       "id": "logistics-experiments",
       "status": "PASS",
-      "durationMs": 157
+      "durationMs": 138
     },
     {
       "id": "final-security-boundaries",
       "status": "PASS",
-      "durationMs": 1091
+      "durationMs": 1104
     },
     {
       "id": "on-demand-collector",
       "status": "PASS",
-      "durationMs": 22411
+      "durationMs": 22143
     },
     {
       "id": "first-trial-authority",
       "status": "PASS",
-      "durationMs": 1973
+      "durationMs": 2666
     },
     {
       "id": "provider-trial-authority",
       "status": "PASS",
-      "durationMs": 1046
+      "durationMs": 1008
+    },
+    {
+      "id": "provider-test-data",
+      "status": "PASS",
+      "durationMs": 156
+    },
+    {
+      "id": "egress-isolation",
+      "status": "PASS",
+      "durationMs": 15466
     },
     {
       "id": "tally-bridge-transport",
       "status": "PASS",
-      "durationMs": 1736
+      "durationMs": 1796
     },
     {
       "id": "foundation-security",
       "status": "PASS",
-      "durationMs": 10566
+      "durationMs": 10352
     },
     {
       "id": "connector-registration",
       "status": "PASS",
-      "durationMs": 957
+      "durationMs": 955
     },
     {
       "id": "fixture-registration",
       "status": "PASS",
-      "durationMs": 356
+      "durationMs": 325
     },
     {
       "id": "collection-hardening",
       "status": "PASS",
-      "durationMs": 1358
+      "durationMs": 1399
     },
     {
       "id": "oauth-security",
       "status": "PASS",
-      "durationMs": 1364
+      "durationMs": 1228
     },
     {
       "id": "observation-provenance",
       "status": "PASS",
-      "durationMs": 1104
+      "durationMs": 1076
     },
     {
       "id": "explorer-standard-worker",
       "status": "PASS",
-      "durationMs": 152709
+      "durationMs": 165138
     },
     {
       "id": "typescript",
       "status": "PASS",
-      "durationMs": 20222
+      "durationMs": 22080
     },
     {
       "id": "lint",
-      "status": "PASS (worktree-only eslint config; harness FAIL was parent-config resolution)",
-      "durationMs": 1030
+      "status": "PASS",
+      "durationMs": 12321
     },
     {
       "id": "operational-accounting",
       "status": "PASS",
-      "durationMs": 233
+      "durationMs": 286
     },
     {
       "id": "operational-zoho",
       "status": "PASS",
-      "durationMs": 450
+      "durationMs": 355
     },
     {
       "id": "operational-bridge",
       "status": "PASS",
-      "durationMs": 3948
+      "durationMs": 6093
     },
     {
       "id": "operational-integration",
       "status": "PASS",
-      "durationMs": 5114
+      "durationMs": 4003
     }
   ]
 }

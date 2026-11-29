@@ -9,7 +9,9 @@
  * Seeding tokens are write-capable, test-only credentials read from the environment (never argv, never logged), on
  * the named disposable account only. Each apply verifies the target before writing and suppresses every notification.
  */
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { systemBin } from "../local-release.mts";
 import { join } from "node:path";
 import { ACCOUNTING_SKU_OVERRIDES, BUSINESS, CAMPAIGNS, CUSTOMERS, LOCATIONS, ORDERS, PRODUCTS, SUPPLIERS, expectedResults, orderTotals, variantFor } from "./business";
 
@@ -18,8 +20,13 @@ const LOG_DIR = ".research-seed";
 const ZOHO_API: Record<string, string> = { in: "www.zohoapis.in", com: "www.zohoapis.com", eu: "www.zohoapis.eu", au: "www.zohoapis.com.au", jp: "www.zohoapis.jp", ca: "www.zohoapis.ca", sa: "www.zohoapis.sa", ae: "www.zohoapis.ae" };
 
 export class SeedRefused extends Error {}
+/** Environment first, then the owner's Keychain (account threadflo-research-local). Never argv, never printed. */
+const keychainValue = (name: string) => {
+  try { return execFileSync(systemBin("security"), ["find-generic-password", "-a", "threadflo-research-local", "-s", name, "-w"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); }
+  catch { return undefined; }
+};
 const need = (name: string) => {
-  const v = process.env[name];
+  const v = process.env[name] ?? (name === "SEED_APPROVAL_REF" || name === "SEED_APPROVED_ACCOUNT" ? undefined : keychainValue(name));
   if (!v) throw new SeedRefused(`${name} must be supplied through the environment`);
   return v;
 };

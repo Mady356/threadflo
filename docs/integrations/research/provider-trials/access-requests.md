@@ -60,3 +60,11 @@ Send each from the provider account's registered email. Replace `<…>`. None co
 ## Zoho, Shopify, Meta
 
 No provider intervention is needed for the first trials. Shopify protected customer data beyond level 1 and Meta Advanced Access (for accounts we do not own) would each need their own review later.
+
+## Broad-credential exceptions — drafts for owner review (not approved)
+
+Shiprocket API-user tokens and Delhivery static tokens cannot be proven read-only. The approval table refuses a Shiprocket or Delhivery trial without an exception reference. Review these only after the provider replies; I will not record either without your explicit approval in chat.
+
+> **SR-EXC-<yyyymmdd>-01 (draft).** For Shiprocket company `<company_id>` (Threadflo Test Textiles, free plan, wallet balance ₹0, buyer notifications off), I accept that the API-user token may be technically able to create orders, assign AWBs or request pickups. Threadflo research may use it only through the reviewed rule: login, one shipment-identity read and order/shipment/return lists for `<day>`. Valid until `<date, at most 7 days>`. I will delete the API user afterwards.
+
+> **DLV-EXC-<yyyymmdd>-01 (draft).** For Delhivery **staging** client `<client>` only, I accept that the staging token may permit manifest or pickup actions on staging. Threadflo research may use it only for tracking the AWBs in the uploaded staging report, at `staging-express.delhivery.com`. Not valid for production. Valid until `<date>`.
