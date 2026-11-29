@@ -175,7 +175,7 @@ export function ItemCatalog() {
         <div className="im-search" data-searching={minimal && Boolean(q)}>
           <SearchInput
             density={minimal ? "item" : "standard"}
-            icon={minimal && q ? <span aria-hidden="true" className="wf-item-search-icon">⌕</span> : undefined}
+            icon={minimal && q ? <img src="/approved/icons/catalogue-search.svg" alt="" className="wf-item-search-icon" width="11" height="11" /> : undefined}
             value={q}
             onChange={(v) => setParam("q", v)}
             placeholder={
@@ -282,7 +282,7 @@ export function ItemCatalog() {
                           </small>
                         ) : null}
                       </span>
-                      {minimal ? <span className="wf-item-chevron" aria-hidden="true">›</span> : <ChevronRight size={17} />}
+                      {minimal ? <img src="/approved/icons/catalogue-chevron.svg" alt="" className="wf-item-chevron" width="6" height="9" /> : <ChevronRight size={17} />}
                     </button>
                   </div>
                 ))}

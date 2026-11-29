@@ -332,3 +332,7 @@ The original-value screen retains a footer spacing difference. The 390 × 541 ed
 ### Retail browser entry point
 
 The historical Sell browser test now follows the current inventory, cart, staff lookup and invoice screens. A scoped lookup denial blocked selection until a successful retry. Attaching the first customer preserved the guest cart and left contact consent off. Selecting a different customer preserved the original shopper’s cart and opened an empty visit. An interrupted finalization was recovered after reload with exactly one issued invoice. The complete retail browser command passed Sell, Purchase and Item Master sequentially.
+
+### Item Master search before and after variant creation
+
+Compared the signed-in Cotton and Sage searches with all four original boards at native scale. Corrected the original Figma search and chevron outlines, the vertical position of Clear search and the empty Sage photo tile. The browser asserted the Manrope sizes and weights of the query, name, code and action, verified the exact result and tested clearing the search. The four frames now pass. The phone operating system owns the 32 px status area.

@@ -266,7 +266,7 @@ async function main() {
             el.filter((x) => !x.textContent.includes("Sage green kurta"))
               .length,
         );
-        await expect(rows.locator("img")).toHaveCount(expectedPhotos);
+        await expect(rows.locator(".im-directory-photo img")).toHaveCount(expectedPhotos);
       }
       if (await page.locator("input:focus,select:focus").count())
         await page
@@ -307,6 +307,16 @@ async function main() {
       await search.fill(query);
       await expect(rows).toHaveCount(1);
       await expect(rows).toContainText(title);
+      for (const [control, weight, size] of [
+        [search, "400", "12px"], [rows.locator("b"), "600", "15px"],
+        [rows.locator("small"), "400", "12px"], [btn("Clear search"), "500", "13px"],
+      ]) {
+        await expect(control).toHaveCSS("font-family", /Manrope/);
+        await expect(control).toHaveCSS("font-weight", weight);
+        await expect(control).toHaveCSS("font-size", size);
+      }
+      await expect(page.locator(".wf-item-search-icon")).toHaveAttribute("src", "/approved/icons/catalogue-search.svg");
+      await expect(rows.locator(".wf-item-chevron")).toHaveAttribute("src", "/approved/icons/catalogue-chevron.svg");
       await capture(node, "Search " + query, btn("Clear search"));
       await btn("Clear search").click();
       await expect(search).toHaveValue("");

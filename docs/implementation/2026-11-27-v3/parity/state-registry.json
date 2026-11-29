@@ -14,7 +14,8 @@
       "BLOCKED": 7
     },
     "More": {
-      "PARTIAL": 193,
+      "PARTIAL": 189,
+      "PASS": 4,
       "BLOCKED": 10
     },
     "Bridge": {
@@ -8765,7 +8766,7 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35303",
       "state": "02 · R33 · Search items · Cotton",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35303.png",
       "referenceSha256": "2436808d3744515aebfc1c45b406562e445ee09b330b763309d170224e6c7cef",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35303",
@@ -8775,11 +8776,11 @@
           "source": "Authenticated local Supabase",
           "suite": "integration/v3-item-directory",
           "route": "/more/products?q=Cotton",
-          "observation": "Filtered four designs to the Cotton kurta parent and used Clear search to restore the list.",
-          "sha256": "bc22ef0259307eea804d728bba0b0b567a855dc41c6d4fdf32ad691740bb1866"
+          "observation": "Signed-in search found exactly Cotton kurta · CK18 before the XL variant. Clear search restored the full directory.",
+          "sha256": "870557c1f98faec0ce5e8797a8966e8bcaa42ced682d167569c14a94242eee3e"
         }
       ],
-      "discrepancy": "Filtered search uses the approved 44 px height and 18 px gutter. The clear action and thumbnail align relative to the header. Search icon and glyph weights differ."
+      "discrepancy": "Reviewed the approved result row and the actual signed-in screen. The result, photo or empty photo slot, original glyphs, Manrope text styles, divider and clear action matched within the application viewport."
     },
     {
       "module": "More",
@@ -9023,7 +9024,7 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35771",
       "state": "02 · R35 · Search items · Sage design",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35771.png",
       "referenceSha256": "b7b0bf3cf64265d1a380fe4a946d27a3c9c03c769692aff0e671ac33a40c2fb1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35771",
@@ -9031,13 +9032,13 @@
         {
           "file": "actual/2965-35771-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-catalogue-authenticated",
+          "suite": "integration/v3-item-directory",
           "route": "/more/products?q=Sage",
-          "observation": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly.",
-          "sha256": "23c0dae2f9de00482f3ce79b805cb2c60179103f52408d7c815caef9629c1ebc"
+          "observation": "Signed-in search found exactly Sage green kurta · SG25 before creating its first variant. Clear search restored the full directory.",
+          "sha256": "316ab49d36823a132978b7e5a5f8316f8afca4552b2a0a37f960dde31455300b"
         }
       ],
-      "discrepancy": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly."
+      "discrepancy": "Reviewed the approved result row and the actual signed-in screen. The result, photo or empty photo slot, original glyphs, Manrope text styles, divider and clear action matched within the application viewport."
     },
     {
       "module": "More",
@@ -9107,7 +9108,7 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35900",
       "state": "02 · R34 · Search items · Cotton after XL",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35900.png",
       "referenceSha256": "2436808d3744515aebfc1c45b406562e445ee09b330b763309d170224e6c7cef",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35900",
@@ -9115,20 +9116,20 @@
         {
           "file": "actual/2965-35900-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-catalogue-authenticated",
+          "suite": "integration/v3-item-directory",
           "route": "/more/products?q=Cotton",
-          "observation": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly.",
-          "sha256": "bc22ef0259307eea804d728bba0b0b567a855dc41c6d4fdf32ad691740bb1866"
+          "observation": "Signed-in search found exactly Cotton kurta · CK18 after creating Navy XL. Clear search restored the full directory.",
+          "sha256": "49c30aa706dfd40191be443fe7ce4018efb1342a6804c17d937fc68e6cc0489a"
         }
       ],
-      "discrepancy": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly."
+      "discrepancy": "Reviewed the approved result row and the actual signed-in screen. The result, photo or empty photo slot, original glyphs, Manrope text styles, divider and clear action matched within the application viewport."
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35915",
       "state": "02 · R36 · Search items · Sage variant",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35915.png",
       "referenceSha256": "7fee85de0113957036bbad13018a902ba279ad1fc057500125fe7c05d66bce5d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35915",
@@ -9136,13 +9137,13 @@
         {
           "file": "actual/2965-35915-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-catalogue-authenticated",
+          "suite": "integration/v3-item-directory",
           "route": "/more/products?q=Sage",
-          "observation": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly.",
-          "sha256": "23c0dae2f9de00482f3ce79b805cb2c60179103f52408d7c815caef9629c1ebc"
+          "observation": "Signed-in search found exactly Sage green kurta · SG25 after saving Sage M. Clear search restored the full directory.",
+          "sha256": "316ab49d36823a132978b7e5a5f8316f8afca4552b2a0a37f960dde31455300b"
         }
       ],
-      "discrepancy": "One matching design, exact code, clear action, and result count were checked in the authenticated app. The search field, photo slot, divider and clear action align after the 32 px device bar. Glyph weight and icon rendering still differ slightly."
+      "discrepancy": "Reviewed the approved result row and the actual signed-in screen. The result, photo or empty photo slot, original glyphs, Manrope text styles, divider and clear action matched within the application viewport."
     },
     {
       "module": "More",
