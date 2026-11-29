@@ -193,7 +193,7 @@ function ScopedIssuedReturnHistory({ record }: { record: VisitRecord }) {
                 className={`tf-return-source-card${row.payments.length ? " tf-return-source-card-paid" : ""}`}
                 data-return-event={document.event_id}
               >
-                <strong>{row.title}</strong>
+                <strong><Link prefetch={false} href={`/sales/return-documents/${record.id}/${document.event_id}`}>{row.title}</Link></strong>
                 <small>{row.summary}</small>
                 {row.lineDetails.map((detail) => (
                   <small key={detail}>{detail}</small>

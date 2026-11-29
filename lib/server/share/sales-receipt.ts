@@ -48,6 +48,10 @@ export async function salesReceiptPdf(
   receipt: CollectionDocument,
   origin: string,
 ) {
+  return salesRecordPdf(salesReceiptLines(receipt), `Payment receipt ${receipt.reference}`, origin);
+}
+
+export async function salesRecordPdf(lines: string[], title: string, origin: string) {
   const pdf = await PDFDocument.create();
   // Full embedding is intentional: the installed PDF/fontkit subsetter drops
   // composite outlines (even though extracted Unicode still looks correct).
@@ -169,7 +173,7 @@ export async function salesReceiptPdf(
     }
     y -= size + 8;
   };
-  for (const [index, value] of salesReceiptLines(receipt).entries()) {
+  for (const [index, value] of lines.entries()) {
     const size = index === 0 ? 19 : index === 2 ? 17 : 11;
     const emphasis = index === 0 || index === 2;
     let row = "";
@@ -187,6 +191,6 @@ export async function salesReceiptPdf(
       y -= 6;
     }
   }
-  pdf.setTitle(`Payment receipt ${receipt.reference}`);
+  pdf.setTitle(title);
   return pdf.save();
 }

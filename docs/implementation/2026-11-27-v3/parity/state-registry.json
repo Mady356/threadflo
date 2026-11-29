@@ -8,8 +8,8 @@
       "PARTIAL": 71
     },
     "Sales": {
-      "PARTIAL": 137,
-      "BLOCKED": 19
+      "PARTIAL": 140,
+      "BLOCKED": 16
     },
     "More": {
       "PARTIAL": 175,
@@ -6733,36 +6733,81 @@
       "family": "Returns, exchanges and store credit",
       "node": "2959:30093",
       "state": "04.11 · Return document · refund due",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-30093.png",
       "referenceSha256": "4f8cba45b37017eb565e8fa748d2c7c731f9f069573c3ac9a2a90f4f6c10f1be",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30093",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-30093-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales/return-documents/01fbc8eb-ab0f-41a8-a8ba-536bd202301e/969e8916-6df6-4629-bde6-04b762ab7d1a",
+          "observation": "Opened the original ₹1,050 saleable return from Aditi Sharma’s issued invoice. Checked the original sold barcode and receiving location, downloaded the authorized PDF and verified its original reference and page count.",
+          "sha256": "2164d28ff0dae5214a0a33bbefe24d4fadc73a1bfabd007484988249550528e2"
+        }
+      ],
+      "discrepancy": "The return uses its actual assigned document, invoice and barcode identifiers. The fixture and native design differ in identifier lengths and browser font rendering. Physical sharing remains unverified.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30144",
       "state": "04.12 · Return document · QC hold",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-30144.png",
       "referenceSha256": "7dcf258d9c5c973454545d95bf6f10985be3119b73a8fba969c7383f393bdbdb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30144",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-30144-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales/return-documents/01fbc8eb-ab0f-41a8-a8ba-536bd202301e/cf7d5ad6-1360-493d-ac09-5891a2d3ace4",
+          "observation": "Returned the other sold barcode to QC hold. Verified its distinct original return, held disposition, outstanding ₹1,050, and the absence of the first piece’s UPI history.",
+          "sha256": "03a5788d400cd9931fe95a2f9f612d3c0eb9ddeb773a2c475d5daedfb74794c8"
+        }
+      ],
+      "discrepancy": "The original condition, location, QC warning and amount are visible. Generated identifiers and text rendering differ from the reference. Physical sharing remains unverified.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30195",
       "state": "04.13 · Return document · paid refund",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-30195.png",
       "referenceSha256": "5bf062d278db786d41fa502c5342e40d54b446191d3919bc33ccaff6a217fc04",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30195",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-30195-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales/return-documents/01fbc8eb-ab0f-41a8-a8ba-536bd202301e/969e8916-6df6-4629-bde6-04b762ab7d1a",
+          "observation": "Recorded a UPI payout against the first original payable. Reopened the same return and verified the ₹1,050 paid amount, external UPI reference and disappearance of Refund due.",
+          "sha256": "24ffa1f33746cde04cff0efe6beb2b7b3cf2b34349eed1762f1902d4a8ef48b0"
+        }
+      ],
+      "discrepancy": "The record shows the generated refund receipt reference alongside the external reference. The design uses descriptive linked-refund text. Physical sharing remains unverified.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",

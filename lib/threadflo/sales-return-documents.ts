@@ -102,3 +102,10 @@ export function validSalesReturnDocument(
     ) === 0
   );
 }
+
+export type SalesReturnRecord = {
+  reference: string;
+  issuer: string;
+  rows: [string, string][];
+  notes: string[];
+};

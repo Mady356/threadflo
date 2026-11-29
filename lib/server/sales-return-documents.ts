@@ -8,17 +8,20 @@ export async function salesReturnDocuments(
   actor: OperationalActor,
   visit: { id: string; company_entity_id: string },
   offset = 0,
+  event?: string,
 ) {
   if (!Number.isSafeInteger(offset) || offset < 0)
     throw new AuthError("Check the return-history page.", 400);
-  const result = await salesDatabase()
+  const query = salesDatabase()
     .from("sales_return_documents")
     .select(
       "event_id,visit_id,reference,accounting_date,amount,outcome,snapshot,created_at",
     )
     .eq("business_id", actor.businessId)
     .eq("company_entity_id", visit.company_entity_id)
-    .eq("visit_id", visit.id)
+    .eq("visit_id", visit.id);
+  if (event) query.eq("event_id", event);
+  const result = await query
     .order("created_at", { ascending: false })
     .order("event_id", { ascending: false })
     .range(offset, offset + 30);

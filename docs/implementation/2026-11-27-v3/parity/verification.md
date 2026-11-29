@@ -248,3 +248,7 @@ The signed-in owner issued a separate ₹14,280 purchase and reopened the origin
 ### Serialized Sales return
 
 The owner selected a sold barcode on the original ₹2,100 invoice. One ₹1,050 payable was recorded for the selected piece. Search, two-piece selection, cancellation, and the original source linked after confirmation were checked. The six related browser regressions passed individually. The historical return-source test now reads the unscaled native side of its checked-in Figma comparison instead of a machine-specific temporary directory. The registry contains 540 PARTIAL and 55 BLOCKED states with 667 rendered images.
+
+### Issued Sales return documents
+
+Two physical pieces on one invoice generated separate original return documents. The app showed the saleable and QC-held dispositions against their original barcodes. Recording a ₹1,050 UPI payment changed only its linked payable. The signed-in browser opened each numbered document from the invoice, and the downloaded PDF retained the original return reference. A request for the document under a different invoice was rejected. The Sales aftercare, receipt-generation and four-page Poppler regressions passed. The registry contains 543 PARTIAL and 52 BLOCKED states with 670 rendered images.

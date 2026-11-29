@@ -1,0 +1,154 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { downloadFiles, handOff } from "@/lib/share/native";
+import { fileSafe } from "@/lib/share/filename";
+import type { SalesReturnRecord } from "@/lib/threadflo/sales-return-documents";
+import { Button, Sheet, TaskHeader } from "../ui";
+import "./sales-v2.css";
+import { PrimaryActionBar } from "../foundation";
+
+export function SalesReturnDocumentView({
+  visit,
+  event,
+}: {
+  visit: string;
+  event: string;
+}) {
+  const router = useRouter();
+  const endpoint = `/api/sales/visits/${encodeURIComponent(visit)}/returns/${encodeURIComponent(event)}`;
+  const [record, setRecord] = useState<SalesReturnRecord | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [sharing, setSharing] = useState(false);
+  const [preparing, setPreparing] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [message, setMessage] = useState("");
+  const back = () =>
+    router.push(
+      "/sales?visit=" + encodeURIComponent(visit) + "&context=return",
+    );
+  useEffect(() => {
+    const controller = new AbortController();
+    setError("");
+    fetch(endpoint, { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        const body = await response.json();
+        if (!response.ok) throw Error(body.error);
+        if (!controller.signal.aborted) setRecord(body);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setError(error.message);
+      });
+    return () => controller.abort();
+  }, [endpoint, attempt]);
+  async function prepare() {
+    if (!record || preparing) return;
+    setSharing(true);
+    setPreparing(true);
+    setMessage("");
+    setFile(null);
+    try {
+      const response = await fetch(endpoint + "?format=pdf", {
+        cache: "no-store",
+      });
+      if (!response.ok) throw Error((await response.json()).error);
+      setFile(
+        new File(
+          [await response.blob()],
+          "Return-" + fileSafe(record.reference) + ".pdf",
+          { type: "application/pdf" },
+        ),
+      );
+    } catch (error) {
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Could not prepare the return.",
+      );
+    } finally {
+      setPreparing(false);
+    }
+  }
+  async function share() {
+    if (!file || !record) return;
+    const result = await handOff(
+      { title: record.reference, files: [file] },
+      { withText: false },
+    );
+    setMessage(
+      result.status === "shared"
+        ? "Share options opened."
+        : result.status === "cancelled"
+          ? "Share cancelled."
+          : result.reason,
+    );
+  }
+  return (
+    <section className="sales-v2-collection-task invoice-receipt-summary sales-return-document">
+      <TaskHeader
+        title="Sales return"
+        context={record?.reference}
+        onBack={back}
+        backLabel="Back"
+        backIcon="invoice-wholesale"
+      />
+      <div className="invoice-receipt-body">
+        {record ? (
+          <article>
+            <p>{record.issuer}</p>
+            <h2>Sales return · {record.reference}</h2>
+            <dl>
+              {record.rows.map(([label, value], i) => (
+                <div key={i}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {record.notes.map((note, i) => (
+              <small key={i}>{note}</small>
+            ))}
+          </article>
+        ) : error ? (
+          <>
+            <p role="alert">{error}</p>
+            <Button onClick={() => setAttempt((a) => a + 1)}>Retry</Button>
+          </>
+        ) : (
+          <p role="status">Opening original return…</p>
+        )}
+      </div>
+      <PrimaryActionBar flow>
+        <Button
+          variant="primary"
+          disabled={!record || preparing}
+          onClick={() => void prepare()}
+        >
+          Share return
+        </Button>
+        <Button variant="secondary" onClick={back}>
+          Done
+        </Button>
+      </PrimaryActionBar>
+      {sharing && (
+        <Sheet title="Share return" onClose={() => setSharing(false)}>
+          <p>{record?.reference}</p>
+          {preparing && <p role="status">Preparing return PDF…</p>}
+          {message && <p role="status">{message}</p>}
+          {file ? (
+            <>
+              <Button onClick={() => void share()}>Share PDF</Button>
+              <Button onClick={() => downloadFiles([file])}>
+                Download PDF
+              </Button>
+            </>
+          ) : (
+            !preparing && <Button onClick={() => void prepare()}>Retry</Button>
+          )}
+        </Sheet>
+      )}
+    </section>
+  );
+}

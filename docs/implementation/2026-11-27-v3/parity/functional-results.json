@@ -1404,5 +1404,11 @@
     "result": "PASS",
     "scope": "Authenticated local Supabase, PostgreSQL and Chromium plus six sequential HTTP-fixture suites",
     "detail": "The owner issued two barcoded pieces for ₹2,100. Cancel cleared both selections, and a single selected piece produced one original return and a ₹1,050 payable. Minimal returns, return-source recovery and pagination, collection and receipt, consolidated Purchase, retail Purchase and Item Master regressions passed. The historical receipt detail and the current split-receipt summary were both checked."
+  },
+  {
+    "suite": "Issued Sales return documents, refund ledger and PDF regression",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, Chromium, Sales aftercare regressions and Poppler",
+    "detail": "Opened two separate numbered returns on one paid invoice. The saleable piece settled only after a ₹1,050 UPI payout, while the other remained in QC with ₹1,050 due. Verified the original PDF title, cross-invoice rejection, retained read-only history, Unicode receipt rendering and pagination across four PDF pages."
   }
 ]

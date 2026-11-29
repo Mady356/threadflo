@@ -77,7 +77,7 @@ assert(lines.includes("Outstanding after this receipt: ₹11,900.00"));
 assert(!lines.join(" ").includes("₹20,000.00 paid"));
 assert.deepEqual(receipt, before);
 async function main() {
-  const out = "/private/tmp/threadflo-sales-v2-qa/collection-unit";
+  const out = process.env.THREADFLO_RECEIPT_OUTPUT || "/private/tmp/threadflo-sales-v2-qa/collection-unit";
   await mkdir(out, { recursive: true });
   for (const [name, expected] of [
     ["Regular", 400],

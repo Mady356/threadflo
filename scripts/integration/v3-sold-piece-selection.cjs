@@ -151,6 +151,98 @@ exports.verify = async function verify({
   ).rows;
   assert.equal(payable.length, 1);
   assert.equal(Number(payable[0].amount), 1050);
+  async function openReturn(event) {
+    await page.locator(`[data-return-event="${event}"] a`).click();
+    await expect(
+      page.getByRole("heading", { name: "Sales return", exact: true }),
+    ).toBeVisible();
+    const card = page.locator(".sales-return-document article");
+    await expect(card).toContainText("Aditi Sharma");
+    return card;
+  }
+  const returnId = source[0].event_id;
+  const card = await openReturn(returnId);
+  await expect(card).toContainText(codes[0]);
+  await expect(card).not.toContainText(codes[1]);
+  await expect(card).toContainText("Saleable");
+  await expect(card).toContainText("Refund due₹1,050");
+  await capture("2959:30093");
+  await button(page, "Share return").click();
+  const sheet = page.getByRole("dialog", { name: "Share return", exact: true });
+  await expect(button(sheet, "Download PDF")).toBeEnabled();
+  const download = page.waitForEvent("download");
+  await button(sheet, "Download PDF").click();
+  const downloaded = await download;
+  assert(downloaded.suggestedFilename().endsWith(".pdf"));
+  const bytes = await require("node:fs/promises").readFile(
+    await downloaded.path(),
+  );
+  const pdf = await require("pdf-lib").PDFDocument.load(bytes);
+  assert.equal(pdf.getTitle(), "Sales return " + source[0].reference);
+  assert(pdf.getPageCount() >= 1);
+  await button(sheet, "Close").click();
+  await button(page, "Done").click();
+  const refunds = await (
+    await context.request.get(base + "/api/sales/refunds?visit=" + cart.id)
+  ).json();
+  const original = refunds.payables.find((row) => row.id === returnId);
+  const payment = await context.request.post(base + "/api/sales/refunds", {
+    data: {
+      version: 1,
+      visit: cart.id,
+      payable: returnId,
+      operation: randomUUID(),
+      revision: original.revision,
+      date: original.accounting_date,
+      payments: [{ method: "UPI", amount: 1050, reference: "UPI-RF-1125" }],
+    },
+  });
+  assert(payment.ok(), JSON.stringify(await payment.json()));
+  await page.reload();
+  await openReturn(returnId);
+  await expect(card).toContainText("Refund paid · UPI₹1,050");
+  await expect(card).toContainText("UPI-RF-1125");
+  await expect(card).not.toContainText("Refund due");
+  await capture("2959:30195");
+  await button(page, "Done").click();
+  await page.goto(base + "/sales/sales-returns?visit=" + cart.id);
+  await open();
+  await expect(one).toHaveCount(0);
+  await two.click();
+  await button(picker, "Add selected items").click();
+  await button(page, "Not saleable").click();
+  await page.getByRole("button", { name: /Settlement Refund/ }).click();
+  await page
+    .getByRole("dialog", { name: "How should we settle this?", exact: true })
+    .getByRole("button", { name: /^Refund Pay now or record for later$/ })
+    .click();
+  await button(page, "Review return").click();
+  await button(review, "Confirm return").click();
+  await expect(page).toHaveURL(
+    new RegExp("visit=" + cart.id + "&context=return"),
+  );
+  const held = (
+    await db.query(
+      "select event_id,snapshot from sales_return_documents where visit_id=$1 and event_id<>$2",
+      [cart.id, returnId],
+    )
+  ).rows;
+  assert.equal(held.length, 1);
+  assert.equal(held[0].snapshot.lines[0].disposition, "Hold for check");
+  await openReturn(held[0].event_id);
+  await expect(card).toContainText(codes[1]);
+  await expect(card).toContainText("Not saleable");
+  await expect(card).toContainText("QC hold");
+  await expect(card).toContainText("Refund due₹1,050");
+  await expect(card).not.toContainText("UPI-RF-1125");
+  await capture("2959:30144");
+  const wrong = await context.request.get(
+    base + `/api/sales/visits/${doc.id}/returns/${returnId}?format=pdf`,
+  );
+  assert.equal(wrong.status(), 404);
+  console.log(
+    "PASS immutable return, QC-held second barcode, later UPI settlement, linked PDF and cross-invoice rejection.",
+  );
   console.log(
     "PASS exact sold-piece IDs, cancel, search, two-piece selection and single-piece return with one ₹1,050 refund payable.",
   );

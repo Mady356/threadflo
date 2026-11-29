@@ -3318,3 +3318,14 @@
 .tf-app .checkout-native-task .checkout-tax-review summary::after { font: 400 20px/24px var(--tf-font); }
 
 .tf-app .retail-invoice-record button.tf-directory-row > .tf-directory-value { margin-inline-start: auto; }
+
+/* Generated sales return document, shared across the due, held and paid states. */
+.sales-return-document .invoice-receipt-body article { display: grid; gap: 4px; padding: 16px; }
+.sales-return-document .invoice-receipt-body p { font: 500 14px/normal var(--tf-font); }
+.sales-return-document .invoice-receipt-body h2 { font: 600 15px/normal var(--tf-font); }
+.sales-return-document .invoice-receipt-body dl { display: grid; gap: 4px; }
+.sales-return-document .invoice-receipt-body dl > div { display: grid; grid-template-columns: minmax(0, 178fr) minmax(0, 132fr); gap: 8px; align-items: center; padding: 4px 0; }
+.sales-return-document .invoice-receipt-body dt { min-width: 0; overflow-wrap: anywhere; }
+.sales-return-document .invoice-receipt-body small { font: 400 12px/normal var(--tf-font); }
+.tf-app .sales-return-document > .tf-primary-action-bar .tf-button { font: 500 13px/normal var(--tf-font); }
+.tf-return-source-card > strong > a { color: inherit; }
