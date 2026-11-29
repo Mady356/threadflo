@@ -527,9 +527,33 @@ async function main() {
     const reasonButton=page.getByRole("button",{name:"Return reason",exact:true});
     await reasonButton.click();
     const reasonSheet=page.getByRole("dialog",{name:"Return reason",exact:true});
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const choices = reasonSheet.getByRole("button");
+    const reasonTitle = reasonSheet.getByRole("heading", { name: "Return reason" });
+    await expect(reasonTitle).toHaveCSS("font-weight", "600");
+    await expect(reasonTitle).toHaveCSS("font-family", /Manrope/);
+    await expect(reasonTitle).toHaveCSS("font-size", "16px");
+    await expect(choices).toHaveText(["Incorrect goods", "Damaged goods", "Other reason", "Cancel"]);
+    for (const choice of await choices.all()) {
+      await expect(choice).toHaveCSS("font-weight", "500");
+      await expect(choice).toHaveCSS("background-color", "rgb(226, 231, 239)");
+      await expect(choice).toHaveCSS("border-radius", "14px");
+    }
     await reasonSheet.screenshot({path:out+"/v3-reason-sheet.png"});
     await reasonSheet.getByRole("button",{name:"Other reason",exact:true}).click();
-    await reasonSheet.getByLabel("Reason",{exact:true}).fill("Order cancelled");
+    const customField = reasonSheet.getByLabel("Reason", {exact:true});
+    const confirmReason = reasonSheet.getByRole("button", {name:"Use reason",exact:true});
+    await customField.fill("   ");
+    await expect(confirmReason).toBeDisabled();
+    await customField.fill("Unsaved reason");
+    await reasonSheet.getByRole("button", {name:"Cancel",exact:true}).click();
+    await expect(reasonButton).not.toContainText("Unsaved reason");
+    await reasonButton.click();
+    await reasonSheet.getByRole("button",{name:"Other reason",exact:true}).click();
+    await customField.fill("Order cancelled");
+    await expect(customField).toHaveCSS("font-weight", "400");
+    await expect(customField).toHaveCSS("font-size", "14px");
+    await expect(confirmReason).toHaveCSS("background-color", "rgb(139, 158, 196)");
     await reasonSheet.getByLabel("Reason",{exact:true}).blur();
     await reasonSheet.screenshot({path:out+"/v3-custom-reason.png"});
     await reasonSheet.getByRole("button",{name:"Use reason",exact:true}).click();

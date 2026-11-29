@@ -340,3 +340,7 @@ Compared the signed-in Cotton and Sage searches with all four original boards at
 ### Historical production records in More
 
 The signed-in owner followed the receipt from More through its original issue, printable slip and retained PRD-101 snapshot. The old voucher had attributed all ten pieces to the first article. The new receipt shows six Cotton kurtas and four Red dupattas, records both finished products and links the two source plans. The receipt PDF opened and the original photo remained separately selectable. Register navigation produced no new receipt. The More functional, schema and design-fidelity suites passed. The four states have authenticated screenshot evidence. Each retains its specific difference from the sample transaction.
+
+### Purchase return reasons
+
+Both signed-in sheets were compared at native size with the approved Figma components. The four standard actions, custom field, button hierarchy and spacing matched. The browser run also checked blank input, cancellation and the persisted custom reason after confirming the three-piece return. The underlying purchase completed its 20 invoiced, 16 initially received and four later received scenario.

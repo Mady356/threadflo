@@ -1,8 +1,8 @@
 {
   "summary": {
     "Purchase": {
-      "PARTIAL": 106,
-      "PASS": 1,
+      "PARTIAL": 104,
+      "PASS": 3,
       "BLOCKED": 6
     },
     "Production": {
@@ -2299,19 +2299,11 @@
       "family": "Return goods, selection, review and documents",
       "node": "2873:92431",
       "state": "APPROVED · Return reason",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92431.png",
       "referenceSha256": "7981276aad22b7dca2c4f7738fdd4955ce521e0424ed1ce08e3b81b41a124caf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92431",
       "actual": [
-        {
-          "file": "actual/2873-92431-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-purchase-returns",
-          "route": "/purchase/purchase-returns",
-          "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
-          "sha256": "310b7f86139445e3571edd766c56001054b9e306ab50ad0da861e3c11f5c7328"
-        },
         {
           "file": "actual/2873-92431-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -2319,28 +2311,28 @@
           "route": "/purchase/purchase-returns",
           "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
           "sha256": "70d6ff52ff90f54797a2d4ca823f1dfe02e6558b007fc8a24afd258c19a5627a"
+        },
+        {
+          "file": "actual/2873-92431-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-twenty-piece-e2e",
+          "route": "/purchase/purchase-returns",
+          "observation": "Checked all four actions in order against the native Figma component. The signed-in sheet uses the specified Manrope title and medium 13 px actions, 14 px action corners and soft fill.",
+          "sha256": "4c67a44d4fd0615eebb344c2cd02c68037e2c5e5389451b36e718cbd0e77bf9d"
         }
       ],
-      "discrepancy": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example."
+      "discrepancy": "Native 350 × 271 component and signed-in capture reviewed at their original size. The rounded edges reveal the live page backdrop. Browser text antialiasing differs at individual pixels."
     },
     {
       "module": "Purchase",
       "family": "Return goods, selection, review and documents",
       "node": "2873:92447",
       "state": "APPROVED · Custom return reason",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92447.png",
       "referenceSha256": "132ca78b47f3fc37d3433323f2cbccea4a34fc0577e348c4fbc3883d18c31121",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92447",
       "actual": [
-        {
-          "file": "actual/2873-92447-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "v3-purchase-returns",
-          "route": "/purchase/purchase-returns",
-          "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
-          "sha256": "475c07020d2b5b39e239c012d66e647901b892dc3525b4d54b299c404314f7f0"
-        },
         {
           "file": "actual/2873-92447-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -2348,9 +2340,17 @@
           "route": "/purchase/purchase-returns",
           "observation": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example.",
           "sha256": "18c94ca63feb7f323530e962fbab0c0db3aeccaf4e5abb43f2a01e8653c9473b"
+        },
+        {
+          "file": "actual/2873-92447-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-twenty-piece-e2e",
+          "route": "/purchase/purchase-returns",
+          "observation": "Entered the reference value Order cancelled. Whitespace disabled Use reason, Cancel discarded the edit and the confirmed custom reason reached the saved return.",
+          "sha256": "3c689377f1e94d5158c3277fb463d208fb703742c2e60ebaedb016ebe9ee8eb5"
         }
       ],
-      "discrepancy": "The 350 px reason sheet supports the approved choices and retains the draft when cancelled. The custom reason is editable and returns to the originating form. The focus and type rendering differ slightly from the native example."
+      "discrepancy": "Native 350 × 250 component and signed-in capture reviewed at their original size. Field label, value, primary and secondary actions match their source styles. Browser text antialiasing differs at individual pixels."
     },
     {
       "module": "Purchase",

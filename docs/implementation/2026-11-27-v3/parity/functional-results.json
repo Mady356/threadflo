@@ -1530,5 +1530,11 @@
     "scope": "Authenticated local production build, original issue and receipt, More schema, More functional and design-fidelity regression",
     "result": "PASS",
     "detail": "A signed-in More journey resolved two receipt lines, both destinations, original PDF, selectable private photo and immutable planned work. Foreign tenant receipt and invalid branch were refused. One receipt and ten permanent finished barcodes remained. More schema ran on a fresh temporary PostgreSQL server."
+  },
+  {
+    "suite": "Purchase common and custom return reasons",
+    "scope": "Sequential authenticated twenty-piece purchase and return workflow",
+    "result": "PASS",
+    "detail": "Verified the exact native options, fonts, action colours, corner radii and confirmed reason through a real three-piece return. Blank text disabled confirmation and cancelling a custom reason left the draft unchanged."
   }
 ]
