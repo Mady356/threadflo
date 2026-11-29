@@ -228,3 +228,9 @@ This checkpoint has 529 PARTIAL and 66 BLOCKED states with 656 rendered captures
 A signed-in retail checkout issued two cotton kurtas for ₹2,100. The browser lost the acknowledgement after the local server committed it. Checking the invoice recovered the original event. The database showed one original confirmation, ₹2,100 paid and zero remaining pieces in the original stock lot. Opening the saved invoice from More exposed its original item, UPI receipt and source-linked return and exchange actions.
 
 The separate fixture suite covered 25 recovery and register captures, including a newer remote draft, unavailable lookup, denied retry and a successful original-id retry. The authenticated and fixture suites ran separately. The registry now contains 531 PARTIAL and 64 BLOCKED states and 658 rendered images.
+
+### Original split receipt and linked wholesale account
+
+A genuine 40-piece checkout posted ₹32,000 on the local backend. The original receipt contained ₹10,000 UPI and ₹2,000 bank. Comparison with the Figma account exposed a row that showed only one payment leg. The account now reads the full ₹12,000 receipt amount and lists the original invoice first. The receipt shows each method, the issuing operator and the original ₹20,000 outstanding. Opening Share, returning to the account and opening payment entry left the original receipt unchanged.
+
+The registry contains 533 PARTIAL and 62 BLOCKED states and 660 rendered images. The account and receipt each retain a comparison with the native frame, the authenticated route and the screenshot hash.

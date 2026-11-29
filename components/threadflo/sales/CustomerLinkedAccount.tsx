@@ -18,6 +18,9 @@ import {
   salesAccountCreditHref,
 } from "@/lib/threadflo/sales-account-navigation";
 import { loadStoreCreditHistory } from "@/lib/threadflo/sales-store-credit";
+import { FullScreenTask } from "../FullScreenTask";
+import { orderedReceiptMethods } from "@/lib/threadflo/sales-receipt-display";
+import { receiptMethodLabel } from "@/lib/threadflo/sales-issued-display";
 import { CustomerIdentity } from "../CustomerEditor";
 import { PrimaryActionBar } from "../foundation";
 import "./customer-linked-account.css";
@@ -439,6 +442,108 @@ export function CustomerLinkedAccount({
           )}
         </div>
       </section>
+    );
+  }
+  const collectHref =
+    unique &&
+    salesAccountInvoiceHref(unique.id, customer, entity, { payment: true });
+  if (
+    !safeSale &&
+    !safeSource &&
+    !loading &&
+    !error &&
+    unpaid &&
+    collectHref &&
+    account &&
+    c &&
+    summary &&
+    Number.isFinite(summary.originalInvoiced) &&
+    Number.isFinite(summary.actualCollected) &&
+    !summary.amountCorrections &&
+    !summary.spendableCredit &&
+    !summary.unappliedAdvance &&
+    !summary.refundDue &&
+    !account.advances?.length &&
+    !account.refundPayables?.length &&
+    !account.amountCorrections?.length &&
+    account.linkedSourcesAvailable !== false &&
+    account.collectionDocumentsAvailable !== false &&
+    rows.length > 0 &&
+    rows.every((row) => row.kind === "invoice" || row.collectionDocument)
+  ) {
+    return (
+      <FullScreenTask
+        title="Customer account"
+        context={[c.name, c.phone && "•••• " + c.phone.slice(-4)]
+          .filter(Boolean)
+          .join(" · ")}
+        node="2959:31196"
+        className="checkout-native-task"
+        onBack={() => router.push(back)}
+        footer={
+          <>
+            <ActionLink variant="primary" href={collectHref}>
+              Record payment
+            </ActionLink>
+            <Button onClick={() => router.push(back)}>Done</Button>
+          </>
+        }
+      >
+        <h2>Balance</h2>
+        {[
+          ["Outstanding", summary.balanceDue],
+          ["Invoiced", summary.originalInvoiced],
+          ["Received", summary.actualCollected],
+        ].map(([label, value]) => (
+          <div key={label} className="tf-review-value">
+            <span>{label}</span>
+            <span>{money(Number(value))}</span>
+          </div>
+        ))}
+        <h2>Activity</h2>
+        {rows.map((row) => {
+          const invoice = salesAccountInvoiceHref(
+            row.invoice_id,
+            customer,
+            entity,
+          );
+          const receipt = row.collectionDocument,
+            source = row.invoiceSource;
+          const detail = receipt
+            ? orderedReceiptMethods(receipt)
+                .map((p) => receiptMethodLabel(p.mode) + " " + money(p.amount))
+                .join(" + ")
+            : [
+                source?.saleType
+                  ? source.saleType + " invoice"
+                  : "Sales invoice",
+                source &&
+                  source.quantity +
+                    " " +
+                    (source.units.length === 1 ? source.units[0] : "items"),
+              ]
+                .filter(Boolean)
+                .join(" · ");
+          return (
+            <DirectoryRecord
+              key={row.key}
+              name={receipt?.reference || row.reference}
+              detail={detail}
+              value={money(receipt?.amount ?? row.amount)}
+              href={
+                invoice
+                  ? invoice +
+                    (receipt
+                      ? "&receipt=" + encodeURIComponent(receipt.event_id)
+                      : "")
+                  : activity(row).href
+              }
+            />
+          );
+        })}
+        {pagination}
+        <small>Balances derive from linked records.</small>
+      </FullScreenTask>
     );
   }
   return (

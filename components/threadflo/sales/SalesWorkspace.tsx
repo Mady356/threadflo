@@ -688,7 +688,14 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
   const accountReturn=salesAccountReturn(params.get('accountReturn'),String(record?.customer_id||visit.document.h.party||''),String(visit.document.h.company_entity_id),visit.id);
   // More record navigation (PR #33) opens invoices with ?return=; only More or invoice-index targets are honoured.
   const sourceReturn=params.get('return')||'', recordReturn=/^\/sales\/history(?:\?[^#]*)?$/.test(sourceReturn)?sourceReturn:safeMoreReturn(sourceReturn,'');
-  if(receipt&&record)return <PaymentReceipt collection={receipt} visitId={record.id} source={record} onBack={()=>setReceiptId(null)} onInvoice={()=>{setReceiptId(null);setInvoicePanel({id:visit.id,view:'invoice'});}}/>;
+  if(receipt&&record)return <PaymentReceipt collection={receipt} visitId={record.id} source={record} onBack={()=>{
+    if(accountReturn && params.get("receipt") === receiptId) router.push(accountReturn);
+    else setReceiptId(null);
+  }} onInvoice={()=>{
+    setReceiptId(null);
+    if(params.get("view") === "record") router.push("/sales/record-sale?visit=" + visit.id);
+    else setInvoicePanel({id:visit.id,view:"invoice"});
+  }}/>;
   if(issued&&record&&sheet==='collect-payment')return <RecordInvoicePayment
     key={`${scope}:${visit.id}`} record={record} scope={scope}
     location={workspace.data?.locations.find(location=>location.id===loc)?.name||''}

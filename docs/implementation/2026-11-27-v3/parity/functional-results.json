@@ -1374,5 +1374,17 @@
     "result": "PASS",
     "scope": "Isolated local HTTP fixtures",
     "detail": "25 invoice-list and recovery captures across mobile widths, including failed lookup, permission denial, changed remote draft and original confirmation recovery. The separate fulfilment conflict browser suite also passed."
+  },
+  {
+    "suite": "Original wholesale split-payment receipt and customer account",
+    "result": "PASS",
+    "scope": "Signed-in Chromium, local Supabase and PostgreSQL",
+    "detail": "Verified forty issued pieces, ₹32,000 invoiced, two methods totaling ₹12,000 in one receipt and ₹20,000 still due. The same receipt reopened through its original account. Share options, Done and opening Record payment created no additional document."
+  },
+  {
+    "suite": "Wholesale receipt domain and shared design regressions",
+    "result": "PASS",
+    "scope": "Local repository package tests",
+    "detail": "test:sales:v2:collections and test:design-fidelity passed sequentially after implementing the linked account and receipt."
   }
 ]

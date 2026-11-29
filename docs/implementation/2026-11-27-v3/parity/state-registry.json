@@ -8,12 +8,12 @@
       "PARTIAL": 71
     },
     "Sales": {
-      "PARTIAL": 133,
-      "BLOCKED": 23
+      "PARTIAL": 134,
+      "BLOCKED": 22
     },
     "More": {
-      "PARTIAL": 174,
-      "BLOCKED": 29
+      "PARTIAL": 175,
+      "BLOCKED": 28
     },
     "Bridge": {
       "PARTIAL": 52
@@ -7066,12 +7066,27 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31196",
       "state": "05.02 · Customer account · linked records",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2959-31196.png",
       "referenceSha256": "323b22f3d9a3d2e8efb45019f769a041fc3ce10ec6228cadfc553a26b30e8e9f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31196",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2959-31196-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/more/customers/a12d38f6-4f61-4cb9-9d5c-d1b6c37fc8b4/account",
+          "observation": "Opened Meera Textiles from More. Forty issued pieces produced ₹32,000 invoiced, ₹12,000 received and ₹20,000 due. The account listed the original invoice first and the receipt included both paid amounts. Record payment opened the same outstanding source.",
+          "sha256": "8b15cd5a99510fde00bcfd47cfde488f3f9fbbff6dc7277a6d59abee70fc120b"
+        }
+      ],
+      "discrepancy": "The original invoice, receipt and operator identifiers are locally assigned. The amount, party phone suffix, stock quantity and payment methods match. Account row heights, secondary text and typography still differ.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -11113,12 +11128,27 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2967:41471",
       "state": "04 · RC-8198 · original split payment receipt",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-41471.png",
       "referenceSha256": "caccc7ba066ed9f16360033bf100127e99e05c412e24056e6848632a1a1b4539",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-41471",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2967-41471-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-invoice-payment-reviews",
+          "route": "/sales",
+          "observation": "Opened the original receipt from the customer account. The local invoice recorded UPI ₹10,000 and bank ₹2,000 under one event. Opening the file-sharing options and returning to the account created no additional collection.",
+          "sha256": "6115abdc5b81e4d4c5485a762fd7b8429be4fd3697a3da1483e01c061ca118f8"
+        }
+      ],
+      "discrepancy": "The receipt now has separate method rows, the actual recorded operator and an original outstanding amount of ₹20,000. The web rendering differs in text weight and spacing, and the local reference/date differ from the sample.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "More",

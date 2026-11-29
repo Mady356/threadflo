@@ -198,19 +198,25 @@ async function main() {
         [stockId,pid,quantity,branch,location,code,"REVIEW-"+stockId,price,garment?{pieceColour:"Navy",pieceSize:"M"}:{}]);
       reviewItems.push({...doc.document.lines[0],id:randomUUID(),pid,name,code,qty:quantity,rate:price,stockId,stockBarcode:"REVIEW-"+stockId,pieceColour:garment?"Navy":"",pieceSize:garment?"M":"",tax_profile:JSON.stringify(tax)});
     }
-    let retailCart;
+    const wholesaleCustomer = randomUUID();
+    await db.query("insert into customers(id,business_group_id,name,phone) values($1,$2,'Meera Textiles','9820007788')", [wholesaleCustomer,group]);
+    let retailCart, splitCart;
     // Review independent active carts before the collection fixture issues its invoice.
     for (const [channel, paid, node] of [["Retail",2100,"2956:28630"],["Wholesale",12000,"2956:28694"],["Wholesale",0,"2956:28777"]]) {
       const cart = structuredClone(doc);
       cart.id = cart.document.id = randomUUID();
       if (channel === "Retail") retailCart = cart.id;
+      if (channel === "Wholesale" && paid) {
+        splitCart = cart.id;
+        Object.assign(cart.document.h, {party:wholesaleCustomer,mobile:"9820007788"});
+      }
       cart.document.h.sale_type = channel;
       cart.document.h.due_date = calendar.tomorrow;
       cart.document.lines = channel === "Retail" ? reviewItems.slice(0,1) : reviewItems.slice(1);
       cart.document.h.discount_ch = channel === "Retail" ? 0 : 600;
       if(channel === "Retail") Object.assign(cart.document.h,{party:retailCustomer,customer_name:"Aditi Sharma",mobile:"9811111234"});
       cart.payments = !paid ? [] : channel === "Retail" ? [{id:randomUUID(),mode:"UPI",amount:paid}] : [
-        {id:randomUUID(),mode:"UPI",amount:4000},{id:randomUUID(),mode:"Bank transfer",amount:8000,reference:"Fixture transfer"},
+        {id:randomUUID(),mode:"UPI",amount:10000},{id:randomUUID(),mode:"Bank transfer",amount:2000,reference:"Fixture transfer"},
       ];
       const saved = await context.request.post(base + "/api/sales/visits", {data:{
         id:cart.id,revision:0,eventId:randomUUID(),action:"save",document:cart,
@@ -498,6 +504,10 @@ async function main() {
     if (process.env.V3_CHECKOUT_RECOVERY === "1")
       await require("./v3-invoice-recovery-review.cjs").verify({
         page, base, db, cart:retailCart, stock:reviewItems[0].stockId, capture,
+      });
+    if (process.env.V3_WHOLESALE_RECEIPT === "1")
+      await require("./v3-wholesale-receipt-review.cjs").verify({
+        page, base, db, cart: splitCart, customer: wholesaleCustomer, items: reviewItems.slice(1), capture,
       });
     await fs.writeFile(
       output + "/captures.json",

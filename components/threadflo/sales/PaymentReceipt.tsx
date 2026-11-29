@@ -6,6 +6,7 @@ import type {
 } from "@/lib/threadflo/sales-visit";
 import { invoiceDate } from "@/lib/threadflo/sales-invoice-display";
 import {
+  orderedReceiptMethods,
   receiptDisplay,
   receiptNavigation,
 } from "@/lib/threadflo/sales-receipt-display";
@@ -108,18 +109,21 @@ export function PaymentReceipt({
     c,
     source?.id === visitId ? source : undefined,
   );
-  const summary = completed && !details && !preview;
+  const originalSplit = c.snapshot.origin === "invoice_issue" && display.split;
+  const summary = (completed || originalSplit) && !details && !preview;
   return (
     <section
-      className={`sales-v2-collection-task${summary ? " invoice-receipt-summary" : ""}`}
+      className={`sales-v2-collection-task${summary ? " invoice-receipt-summary" : ""}${summary && originalSplit ? " invoice-original-split" : ""}`}
       data-figma-node={
-        summary
-          ? Number(c.due_after) === 0
-            ? "2959:31695"
-            : "2959:31444"
-          : preview
-            ? "2475:9704"
-            : "2475:9628"
+        summary && originalSplit
+          ? "2967:41471"
+          : summary
+            ? Number(c.due_after) === 0
+              ? "2959:31695"
+              : "2959:31444"
+            : preview
+              ? "2475:9704"
+              : "2475:9628"
       }
     >
       <TaskHeader
@@ -128,7 +132,7 @@ export function PaymentReceipt({
         onBack={
           preview
             ? () => setPreview(false)
-            : completed && details
+            : (completed || originalSplit) && details
               ? () => setDetails(false)
               : onBack
         }
@@ -165,33 +169,54 @@ export function PaymentReceipt({
                 <dt>Received on</dt>
                 <dd>{invoiceDate(c.accounting_date)}</dd>
               </div>
-              <div>
-                <dt>Payment method</dt>
-                <dd>
-                  {c.snapshot.methods
-                    .map((p) =>
-                      [
-                        p.mode === "Bank transfer" ? "Bank" : p.mode,
-                        display.split ? money(p.amount) : "",
-                        p.reference ||
-                          (p.mode === "Cash" ? c.snapshot.location : ""),
-                      ]
-                        .filter(Boolean)
-                        .join(" · "),
-                    )
-                    .join(" + ")}
-                </dd>
-              </div>
+              {originalSplit ? (
+                orderedReceiptMethods(c).map((method, index) => (
+                  <div key={index}>
+                    <dt>
+                      {method.mode === "Bank transfer" ? "Bank" : method.mode}
+                    </dt>
+                    <dd>{money(method.amount)}</dd>
+                  </div>
+                ))
+              ) : (
+                <div>
+                  <dt>Payment method</dt>
+                  <dd>
+                    {c.snapshot.methods
+                      .map((p) =>
+                        [
+                          p.mode === "Bank transfer" ? "Bank" : p.mode,
+                          display.split ? money(p.amount) : "",
+                          p.reference ||
+                            (p.mode === "Cash" ? c.snapshot.location : ""),
+                        ]
+                          .filter(Boolean)
+                          .join(" · "),
+                      )
+                      .join(" + ")}
+                  </dd>
+                </div>
+              )}
               <div className="invoice-receipt-total">
-                <dt>Amount received</dt>
+                <dt>{originalSplit ? "Total received" : "Amount received"}</dt>
                 <dd>{money(c.amount)}</dd>
               </div>
               <div>
                 <dt>Outstanding after receipt</dt>
                 <dd>{money(c.due_after)}</dd>
               </div>
+              {originalSplit && c.snapshot.recordedBy && (
+                <div>
+                  <dt>Recorded by</dt>
+                  <dd>{c.snapshot.recordedBy}</dd>
+                </div>
+              )}
             </dl>
-            <small>Issued sales invoice remains unchanged.</small>
+            <small>
+              {originalSplit
+                ? display.footer
+                : "Issued sales invoice remains unchanged."}
+            </small>
           </article>
         </div>
       ) : preview ? (

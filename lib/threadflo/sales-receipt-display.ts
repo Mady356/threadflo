@@ -1,6 +1,12 @@
 import type { CollectionDocument } from "./sales-visit";
 
-const receivedModes = new Set(["Cash", "UPI", "Card", "Bank transfer"]);
+const paymentOrder = ["Cash", "UPI", "Card", "Bank transfer"];
+const receivedModes = new Set(paymentOrder);
+
+/** Original receipt legs come back in database order. Use the checkout method order for display. */
+export function orderedReceiptMethods(receipt: CollectionDocument) {
+  return receipt.snapshot.methods.toSorted((a, b) => paymentOrder.indexOf(a.mode) - paymentOrder.indexOf(b.mode));
+}
 const amount = (value: number) =>
   `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 /** This projection describes the original receipt event, never today's invoice

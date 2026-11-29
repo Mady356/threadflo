@@ -8,8 +8,8 @@ Each row links to the approved Figma state, its exported image, and the availabl
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Purchase | 113 | 0 | 101 | 0 | 12 |
 | Production | 71 | 0 | 71 | 0 | 0 |
-| Sales | 156 | 0 | 133 | 0 | 23 |
-| More | 203 | 0 | 174 | 0 | 29 |
+| Sales | 156 | 0 | 134 | 0 | 22 |
+| More | 203 | 0 | 175 | 0 | 28 |
 | Bridge | 52 | 0 | 52 | 0 | 0 |
 
 PASS requires a reviewed visual and functional match. PARTIAL indicates relevant rendered evidence with outstanding checks or discrepancies. FAIL identifies an observed mismatch in layout or behavior. BLOCKED identifies an exact state that still lacks verified evidence.
@@ -407,7 +407,7 @@ PASS requires a reviewed visual and functional match. PARTIAL indicates relevant
 | State | Verdict | Reference | Actual | Review |
 | --- | --- | --- | --- | --- |
 | [05.01 · Invoices · More records](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31143) | PARTIAL | [Design](reference/2959-31143.png) | [Authenticated](actual/2959-31143-v3-auth.png) | The local invoice and its linked payments are genuine. Its source identity, number of rows and retained draft recovery disclosure differ from the board. |
-| [05.02 · Customer account · linked records](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31196) | BLOCKED | [Design](reference/2959-31196.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
+| [05.02 · Customer account · linked records](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31196) | PARTIAL | [Design](reference/2959-31196.png) | [Authenticated](actual/2959-31196-v3-auth.png) | The original invoice, receipt and operator identifiers are locally assigned. The amount, party phone suffix, stock quantity and payment methods match. Account row heights, secondary text and typography still differ. |
 | [05.03 · Invoice record · partly paid](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31253) | PARTIAL | [Design](reference/2959-31253.png) | [Authenticated](actual/2959-31253-v3-auth.png) | The signed-in record shows actual totals, item values and linked payments. The test invoice contains one garment and no discount. The board shows two items and a bill discount. |
 | [05.04 · Record ₹8,000 cash](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31335) | PARTIAL | [Design](reference/2959-31335.png) | [Authenticated](actual/2959-31335-auth.png) · [HTTP fixture](actual/2959-31335-fixture.png) | Cash entry shows the actual outstanding and previous receipts, an editable amount, payment date and counter. The retained Split payment action is additional. The operational invoice number and date differ from the example. |
 | [05.05 · Review cash receipt](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31393) | PARTIAL | [Design](reference/2959-31393.png) | [Authenticated](actual/2959-31393-auth.png) · [HTTP fixture](actual/2959-31393-fixture.png) | The owner reviewed ₹8,000 cash and ₹20,000 before / ₹12,000 after. Back created no receipt. Text rendering and the generated invoice number differ from the native example. |
@@ -629,7 +629,7 @@ PASS requires a reviewed visual and functional match. PARTIAL indicates relevant
 | [04 · SI-1042 · correct alteration charge](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39677) | BLOCKED | [Design](reference/2967-39677.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
 | [04 · SI-1042 · review credit adjustment](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39720) | BLOCKED | [Design](reference/2967-39720.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
 | [04 · ADJ-104 · adjustment document](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-39767) | BLOCKED | [Design](reference/2967-39767.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
-| [04 · RC-8198 · original split payment receipt](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-41471) | BLOCKED | [Design](reference/2967-41471.png) | — | The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required. |
+| [04 · RC-8198 · original split payment receipt](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-41471) | PARTIAL | [Design](reference/2967-41471.png) | [Authenticated](actual/2967-41471-v3-auth.png) | The receipt now has separate method rows, the actual recorded operator and an original outstanding amount of ₹20,000. The web rendering differs in text weight and spacing, and the local reference/date differ from the sample. |
 
 ### Inventory & locations · godowns, stock and movement history
 
