@@ -1932,5 +1932,11 @@
     "result": "PASS",
     "scope": "Built Bridge desktop renderer at 1040 × 680 with responsive 390 px coverage and an in-memory native adapter. Root TypeScript check passed.",
     "detail": "Verified explicit company and ambiguous ledger selection, guarded progress, party identity recovery, four exact-mapping groups, saved and reopened Cash and UPI destinations, continued availability of Bank transfer, read-only snapshot navigation and enabling sync only after review. A live Tally installation and accounting delivery remain unverified. The remaining Bridge desktop policy, identity, financial, purchase export, historical snapshot, print and Zoho renderer regressions ran sequentially and passed."
+  },
+  {
+    "suite": "Employee saved confirmation and reopened work history",
+    "result": "PASS",
+    "scope": "Signed-in local employee directory and database with a new isolated branch.",
+    "detail": "Created a fourth employee, verified the four confirmation facts, reopened Work history, checked original record IDs, saved phone and retained search. Database checks found four employees and one app user."
   }
 ]

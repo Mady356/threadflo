@@ -43,6 +43,7 @@ export function Employees() {
     [offset, setOffset] = useState(0),
     [next, setNext] = useState<number | null>(null),
     [detail, setDetail] = useState<Employee | null>(null),
+    [createdDetail, setCreatedDetail] = useState(false),
     [history, setHistory] = useState(false),
     [form, setForm] = useState<Save | null>(null),
     [pending, setPending] = useState<Save | null>(null),
@@ -155,6 +156,7 @@ export function Employees() {
       localStorage.removeItem(cache);
       setPending(null);
       setForm(null);
+      setCreatedDetail(request.revision === 0);
       setDetail(body.employee);
       setOffset(0);
       setAttempt((value) => value + 1);
@@ -227,7 +229,10 @@ export function Employees() {
                   key={employee.id}
                   name={employee.name}
                   detail={`${employee.code} · ${employee.role_label || "Role not set"}${employee.status === "inactive" ? " · Inactive" : ""}`}
-                  onClick={() => setDetail(employee)}
+                  onClick={() => {
+                    setCreatedDetail(false);
+                    setDetail(employee);
+                  }}
                 />
               ))}
             </div>
@@ -291,11 +296,11 @@ export function Employees() {
               <strong>Not linked</strong>
             </div>
 
-            <DirectoryRecord
+            {!createdDetail && <DirectoryRecord
               name="Work history"
               detail="Linked work records and assignments"
               onClick={() => setHistory(true)}
-            />
+            />}
           </div>
         </ProductionFlow>
       ) : null}

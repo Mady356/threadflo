@@ -13,8 +13,8 @@
       "PARTIAL": 92
     },
     "More": {
-      "PASS": 108,
-      "PARTIAL": 91,
+      "PASS": 109,
+      "PARTIAL": 90,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -12620,26 +12620,26 @@
       "family": "Employee Master · directory, role and details",
       "node": "2965:34745",
       "state": "03 · S16C · New employee · saved details",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34745.png",
       "referenceSha256": "ea972303cf459e130e8fa3a381e441012cae981303e7dc01a343c3b704ed693f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34745",
       "actual": [
         {
-          "file": "actual/2965-34745-people-auth.png",
-          "sha256": "7ae2f7bf82e8b040c9d3c3966bb538679121c5bc5778f893b954b9d3bd706010",
+          "file": "actual/2965-34745-saved-employee-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in employee directory and compact work history",
-          "observation": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code.",
-          "route": "/more/staff"
+          "suite": "Employee saved confirmation and reopened work history",
+          "route": "/more/staff",
+          "observation": "The create confirmation shows the saved identity and four facts. Reopening the same employee in the directory restores the Work history action.",
+          "sha256": "bc37a949c06aebfc89bffe6ef6ad410448509952cee8fae983dc9cf136a7125a"
         }
       ],
       "checkpointReview": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code.",
-      "visualReview": "The saved employee facts and surface match. The shared view includes the work-history entry below App login.",
+      "visualReview": "The create confirmation shows the saved identity and four facts. Reopening the same employee in the directory restores the Work history action.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in employee directory and compact work history",
-      "functionalReview": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code.",
+      "test": "Employee saved confirmation and reopened work history",
+      "functionalReview": "The create confirmation shows the saved identity and four facts. Reopening the same employee in the directory restores the Work history action.",
       "checkpointEvidence": [
         {
           "file": "actual/2965-34745-auth.png",
@@ -12656,6 +12656,14 @@
           "route": "/more/staff",
           "observation": "S16C · New employee · saved details",
           "sha256": "8c7257f7a13ce1df235a2165b5a1294a6b485e7c9cb4644d481235704967ef8e"
+        },
+        {
+          "file": "actual/2965-34745-people-auth.png",
+          "sha256": "7ae2f7bf82e8b040c9d3c3966bb538679121c5bc5778f893b954b9d3bd706010",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in employee directory and compact work history",
+          "observation": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code.",
+          "route": "/more/staff"
         }
       ]
     },
@@ -19788,10 +19796,11 @@
         "2965:35519"
       ],
       "review": "Employee details now use the white surface and shared operational record row for work history. The directory, forms, saved contact and populated history were reviewed against the original frames.",
-      "remaining": "The saved-new and two shorter read-only reference variants differ from the owner detail in field grouping or action visibility.",
+      "remaining": "The two abbreviated directory records show role and location separately or omit location. The authenticated manager view retains the full employee record and its actions.",
       "tests": [
         "Employee directory, scope and immutable employee identity",
-        "Signed-in employee directory and compact work history"
+        "Signed-in employee directory and compact work history",
+        "Employee saved confirmation and reopened work history"
       ]
     },
     {

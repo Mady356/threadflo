@@ -133,12 +133,15 @@ async function main() {
     );
     await create.getByRole("button", { name: "Save employee" }).click();
     await capture("2965:34745", heading("Arjun Shah"));
+    await expect(page.getByRole("button", { name: /Work history/ })).toHaveCount(0);
     await button("Edit employee").click();
     await capture("2965:34770", edit.getByLabel("Name", { exact: true }));
     await button("Back from employee form").click();
     await button("Back to employees").click();
     await page.reload();
     await capture("2965:34784", record("Arjun Shah"));
+    await record("Arjun Shah").click();
+    await expect(page.getByRole("button", { name: /Work history/ })).toBeVisible();
     assert.equal(
       (
         await db.query(
