@@ -346,7 +346,7 @@ let browser;
   await page.getByRole("button", { name: /^Received items/ }).click();
   await page
     .getByRole("dialog", { name: "Received items", exact: true })
-    .getByRole("button", { name: "Continue", exact: true })
+    .getByRole("button", { name: "Done", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: "Review purchase entry", exact: true }),
@@ -404,7 +404,7 @@ let browser;
   await page.screenshot({ path: out + "/purchase-short-390.png" });
   await page
     .getByRole("dialog", { name: "Received items", exact: true })
-    .getByRole("button", { name: "Continue", exact: true })
+    .getByRole("button", { name: "Done", exact: true })
     .click();
   await page.getByRole('button', {name:'Apply item details',exact:true}).click();
   await expect(page.getByRole('button',{name:'Edit Corrected design',exact:true})).toHaveAttribute('aria-expanded','false');
@@ -420,7 +420,7 @@ let browser;
     .fill("11");
   await page
     .getByRole("dialog", { name: "Received items", exact: true })
-    .getByRole("button", { name: "Continue", exact: true })
+    .getByRole("button", { name: "Done", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Review purchase entry", exact: true })
@@ -429,7 +429,7 @@ let browser;
   await expect(
     page.getByRole("dialog", { name: "Purchase entry preview", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Back to edit", exact: true }).click();
+  await page.getByRole("button", { name: "Back to items", exact: true }).click();
   assert.equal(commits, 0, "Back to edit preserves draft without posting");
   await page
     .getByRole("button", { name: "Review purchase entry", exact: true })

@@ -176,6 +176,16 @@ export function receivingErrors(
     return errors;
   });
 }
+export function receivingLocationIds(doc: VoucherDocument): string[] {
+  const ids = new Set<string>();
+  for (const line of doc.lines) {
+    for (const part of receivingAllocations(line, String(doc.h.godown || ""))) {
+      if (part.quantity > 0 && part.location) ids.add(part.location);
+    }
+  }
+  return [...ids];
+}
+
 export function receiptSummary(doc: VoucherDocument) {
   const units = new Map<string, { received: number; invoiced: number }>();
   for (const line of doc.lines) {

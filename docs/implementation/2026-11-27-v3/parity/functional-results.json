@@ -1326,5 +1326,41 @@
     "result": "PASS",
     "scope": "Isolated local test environment",
     "detail": "The Bridge, operations security and design-fidelity package suites passed sequentially."
+  },
+  {
+    "suite": "Purchase article intake, allocation and printable invoice",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium",
+    "detail": "Fifteen mobile captures from genuine drafts and a posted invoice. Retook a photo, saved its allocation, protected against incomplete splits, preserved the invoiced M8/L4 with two pieces awaiting receipt, and verified 12 immutable stock pieces on the posted ₹6,300 invoice."
+  },
+  {
+    "suite": "Purchase 20-piece receipt and follow-up delivery",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and PostgreSQL",
+    "detail": "Verified 20 invoiced, 16 initially received and four later received against the same ₹9,240 liability with one accounting event and unchanged original barcodes."
+  },
+  {
+    "suite": "Purchase source-to-stock and private evidence",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, Storage and Chromium",
+    "detail": "Exercised supplier creation, draft posting, receiving, return, correction and replay, exact private file hashes, lawful corrections, access guards, authenticated form upload and reload."
+  },
+  {
+    "suite": "Purchase and Item Master browser regressions",
+    "result": "PASS",
+    "scope": "Isolated local HTTP fixtures",
+    "detail": "purchase-consolidated-browser-tests, retail-purchase-browser-tests and retail-master-browser-tests passed sequentially. Retained the original invoiced sizes separately from actually received sizes."
+  },
+  {
+    "suite": "Retail domain, Purchase source and design fidelity",
+    "result": "PASS",
+    "scope": "Repository package scripts",
+    "detail": "test:retail, test:purchase-source and test:design-fidelity passed sequentially."
+  },
+  {
+    "suite": "test:retail:browser historical Sales entry point",
+    "result": "FAIL",
+    "scope": "Isolated local HTTP fixtures",
+    "detail": "The first script waits for the former .sv-products inventory surface on /sales. The two following constituent scripts passed individually. The original aggregate remains red."
   }
 ]

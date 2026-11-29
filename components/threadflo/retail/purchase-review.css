@@ -609,3 +609,37 @@
 .purchase-inline-sizes .tf-editable-field:nth-child(2) { flex: 0 1 76px; }
 .purchase-manual-document .tf-action-row { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 52px; border-bottom: 1px solid var(--tf-border); }
 .purchase-manual-document .tf-action-row small { color: var(--tf-muted); }
+
+.purchase-entry-summary {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 30px 20px 20px;
+  background: var(--tf-card);
+  font: 400 14px/20px var(--tf-font);
+}
+.purchase-entry-summary section { margin-bottom: 24px; }
+.purchase-entry-summary h2, .purchase-entry-summary small, .purchase-entry-summary > p {
+  color: var(--tf-muted);
+  font: 400 12px/18px var(--tf-font);
+}
+.tf-app.tf-approved .purchase-entry-summary h2 { margin: 0 0 10px; color: var(--tf-muted); font: 400 12px/18px var(--tf-font); }
+.purchase-entry-summary section > small, .purchase-summary-item small { display: block; margin-top: 4px; }
+.purchase-summary-item, .purchase-summary-value, .purchase-summary-total, .purchase-summary-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.purchase-summary-item { min-height: 62px; border-bottom: 1px solid var(--tf-border); }
+.purchase-summary-item:last-child { border-bottom: 0; }
+.purchase-summary-value { min-height: 28px; }
+.purchase-summary-value span { color: var(--tf-muted); }
+.purchase-summary-value strong { font-weight: 500; }
+.purchase-summary-total { padding: 12px 0; border-top: 1px solid var(--tf-border); font-weight: 600; }
+.purchase-summary-total strong { font-size: 20px; }
+.purchase-entry-summary > p { margin: 8px 0 16px; }
+.purchase-summary-footer { width: 100%; color: var(--tf-ink); }
+.purchase-summary-footer small { color: var(--tf-muted); }
+
+.purchase-product-card[data-compact-article] .purchase-product-identity { align-items: center; }
+.purchase-article-amount { margin-left: auto; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.purchase-product-card[data-compact-article] > :is(.purchase-inline-sizes,.purchase-product-variants,.tf-tertiary-action) { margin-left: 70px; }
+.purchase-inline-sizes > div:last-child { justify-content: space-between; }

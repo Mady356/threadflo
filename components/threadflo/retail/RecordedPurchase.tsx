@@ -29,7 +29,7 @@ import { PurchaseLinkedHistory } from "./PurchaseLinkedHistory";
 import { PurchaseCreditEvidence } from "./PurchaseCreditEvidence";
 import { PurchaseEntryPreview } from "./PurchaseEntryPreview";
 import { receiptPartitions } from "@/lib/threadflo/receipt-partitions";
-import { receiptSummary, receivingAllocations } from "@/lib/threadflo/purchase-receiving";
+import { receiptSummary, receivingLocationIds } from "@/lib/threadflo/purchase-receiving";
 const Scanner = dynamic(() =>
   import("@/components/os/ProductCodeScannerDialog").then(
     (module) => module.ProductCodeScannerDialog,
@@ -81,8 +81,8 @@ export function RecordedPurchase({
   )
     .map(([unit, quantity]) => `${quantity} ${unit}`)
     .join(" / ");
-  const receivedPlaces = new Set(doc.lines.flatMap(line => receivingAllocations(line, String(doc.h.godown || "")).filter(row => row.quantity > 0).map(row => row.location)).filter(Boolean)),
-    receivingLocation = receivedPlaces.size > 1 ? `${receivedPlaces.size} locations` : locationName,
+  const receivedPlaces = receivingLocationIds(doc),
+    receivingLocation = receivedPlaces.length > 1 ? `${receivedPlaces.length} locations` : locationName,
     compactManual = Boolean(doc.h.purchase_manual_entry) && !hasPurchaseSource(doc) && Number(doc.h.receipt_revision || 0) === 0 && !doc.lines.some(line => number(line.receivedQty ?? line.qty) < number(line.qty));
   const receiptInspection = <NavigationAction
     disabled={!onReceived || Number(doc.h.purchase_receiving_version) !== 1}
@@ -272,7 +272,7 @@ export function RecordedPurchase({
           busy={false}
           errors={[]}
           back={() => setViewing(false)}
-          confirm={() => {
+          share={() => {
             setViewing(false);
             share();
           }}

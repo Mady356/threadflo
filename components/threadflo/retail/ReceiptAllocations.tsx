@@ -90,6 +90,7 @@ export function ReceiptAllocations({
                 </option>
               ))}
             </select>
+            <div className="purchase-allocation-value"><small>Qty</small>
             {needsVariants ? <button
               type="button"
               className="purchase-allocation-toggle"
@@ -114,6 +115,7 @@ export function ReceiptAllocations({
                 )
               }
             />}
+            </div>
             {index > 0 ? (
               <IconButton
                 icon="return-close"

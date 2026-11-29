@@ -296,7 +296,7 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   await page.locator(".purchase-receiving-action").click();
   await expect(page.locator(".purchase-receiving-count")).toHaveText("1 item · 12 pcs invoiced");
   await capture(page, out, "2387:4839", ["The manual existing-item receipt uses the same saved product.", "Invoiced quantity stays twelve; receiving is a separate edit."]);
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
   await capture(page, out, "2387:5777", ["The selected canonical saved product survives reload and explicit receipt confirmation.", "The manual existing-item review is ready for its financial preview."]);
   async function preview(fitNode, fullNode) {
     if (await page.getByRole("list", { name: "Details to check" }).isVisible()) writeFileSync(out + "/preview-blocking-details.txt", await page.getByRole("list", { name: "Details to check" }).innerText());
@@ -306,14 +306,16 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
     await expect(view.getByRole("button", { name: "Confirm purchase", exact: true })).toBeEnabled();
     await capture(page, out, fitNode, ["Preview projects the actual retained draft without posting.", "The confirmation remains explicit and Back preserves the draft."]);
     if (fullNode) {
+      await view.getByRole("button", { name: "View purchase document", exact: true }).click();
       await view.getByRole("button", { name: "Full document · open to read all details", exact: true }).click();
       await expect(view.getByRole("button", { name: "Confirm purchase", exact: true })).toHaveCount(0);
       await expect(view.getByRole("button", { name: "Close preview", exact: true })).toBeVisible();
       await capture(page, out, fullNode, ["Full document preserves all invoice content in its scrollable view.", "Close preview returns to fit review; it does not confirm or leave the purchase."]);
       await view.getByRole("button", { name: "Close preview", exact: true }).click();
+      await view.getByRole("button", { name: "Back to summary", exact: true }).click();
       await expect(view.getByRole("button", { name: "Confirm purchase", exact: true })).toBeEnabled();
     }
-    await view.getByRole("button", { name: "Back to edit", exact: true }).click();
+    await view.getByRole("button", { name: "Back to items", exact: true }).click();
   }
   await preview("2387:6379", "2387:6527");
   const photo = structuredClone(document); photo.h.purchase_manual_entry = false;
@@ -326,7 +328,7 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
     return current;
   }
   async function verifySaved(current, received, locations) {
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "Received items", exact: true })).toHaveCount(0);
     await expect.poll(async () => (await stored(current.key)).lines.reduce((n, l) => n + Number(l.receivedQty), 0)).toBe(received);
     const saved = await stored(current.key);
@@ -352,7 +354,7 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   await page.getByLabel("Kids shirt location 2", { exact: true }).selectOption(showroom);
   await page.getByLabel("Kids shirt allocation 2", { exact: true }).fill("3");
   await page.getByLabel("Kids shirt allocation 1", { exact: true }).fill("5");
-  await expect(page.locator(".purchase-receiving-summary")).toHaveText("20 received");
+  await expect(page.locator(".purchase-receiving-summary")).toHaveText("20 of 20 pcs received");
   await capture(page, out, "2387:4440", ["Kids shirt is explicitly split five Main Godown plus three Showroom.", "Cotton remains twelve; total received equals the twenty invoiced pieces."]);
   await verifySaved(current, 20, 2);
   await capture(page, out, "2387:4603", ["The reviewed Kids allocation retains two locations after Continue.", "The invoice amounts remain unchanged."]);
@@ -385,7 +387,7 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   await page.locator(".purchase-receiving-action").click();
   await expect(page.locator(".purchase-receiving-count")).toHaveText("1 item · 8 pcs invoiced");
   await capture(page, out, "2387:4847", ["Manual new-item receiving uses eight actual invoiced pieces.", "The stock allocation remains separate from the full financial invoice."]);
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
   await capture(page, out, "2387:5973", ["The manual new-item review has one actual fictional invoice line and an explicitly confirmed receipt.", "No original supplier file is fabricated; financial preview is enabled."]);
   await preview("2387:6107", "2387:6255");
   await page.getByRole("button", { name: "White 6Y 8", exact: true }).click();
@@ -454,7 +456,7 @@ exports.entryAndReceivingStates = async ({ page, out, base, document, manual, en
   await page.getByLabel("Variant 1 quantity", { exact: true }).fill("8");
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.locator(".purchase-receiving-action").click();
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
   writeFileSync(out + "/allocation-correction-diagnostic.json", JSON.stringify({ body: await page.locator("body").innerText(), doc: await stored(allocationCurrent.key) }, null, 2));
   await expect(page.getByRole("button", { name: "Review purchase entry", exact: true })).toBeEnabled();
 };
@@ -622,9 +624,9 @@ exports.incrementalVariantState = async ({ page, out, base, document, entity, ma
   await expect(large).toHaveValue("0");
   await large.fill("4");
   await page.getByLabel("Cotton kurta  quantity at location 1", { exact: true }).fill("0");
-  await expect(page.locator(".purchase-receiving-summary")).toHaveText("20 received");
+  await expect(page.locator(".purchase-receiving-summary")).toHaveText("20 of 20 pcs received");
   await page.screenshot({ path: out + "/incremental-variant-editor-390.png" });
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Received items", exact: true })).toHaveCount(0);
   const saved = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).doc, key);
   assert.deepEqual(saved.lines.map(l => [l.qty, l.rate]), document.lines.map(l => [l.qty, l.rate]));

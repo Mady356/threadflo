@@ -428,7 +428,7 @@ async function main() {
       page.getByRole("heading", { name: "Received items", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: `${output}/local-received-partial-390.png` });
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
     await page
       .getByRole("button", { name: "Review purchase entry", exact: true })
       .click();

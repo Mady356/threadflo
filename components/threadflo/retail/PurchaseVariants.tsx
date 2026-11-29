@@ -52,6 +52,9 @@ export function PurchaseInlineSizes({line, location, initialOpen, onChange}: {
         else setRows(current => current.filter(part => part.id !== row.id));
       }}>−</Button>
     </div>)}
+    <small aria-live="polite">{allocated > received
+      ? `${allocated - received} ${line.unit || "pcs"} over the received quantity`
+      : `${received - allocated} of ${received} ${line.unit || "pcs"} remaining`}</small>
     <div><TertiaryAction disabled={rows.length >= 50} onClick={() => setRows(current => [...current, makeRow(Math.max(0, received-allocated))])}>Add size</TertiaryAction>
     <Button variant="navigation" disabled={!valid} onClick={() => onChange(rows.map(row => ({...row, size:row.size?.trim(), location})))}>Done</Button></div>
   </section>;

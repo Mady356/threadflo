@@ -14,6 +14,7 @@ import {
 import { receiptPartitions, partitionErrors } from "@/lib/threadflo/receipt-partitions";
 import {
   receiptSummary,
+  receivingLocationIds,
   receiptInvoicedSummary,
   receivingAllocations,
   receivingErrors,
@@ -62,6 +63,8 @@ export function RetailPurchaseReview({
   sourcePages,
   onLocationCreated,
   onContextChange,
+  receiving,
+  setReceiving,
 }: {
   doc: VoucherDocument;
   errors: string[];
@@ -81,11 +84,12 @@ export function RetailPurchaseReview({
   hasOriginal?: boolean;
   sourcePages?: number;
   onLocationCreated?: () => void;
+  receiving: boolean;
+  setReceiving: (open: boolean) => void;
   onContextChange?: (context: string) => void;
 }) {
   const [preview, setPreview] = useState(false),
     [taxReview, setTaxReview] = useState(false),
-    [receiving, setReceiving] = useState(false),
     [search, setSearch] = useState(""),
     [scan, setScan] = useState(false),
     [notes, setNotes] = useState<string | null>(null),
@@ -99,8 +103,9 @@ export function RetailPurchaseReview({
   const places = [...locations, ...newPlaces],
     recorded = Boolean(doc.confirmed) || doc.h.purchase_stage === "received",
     t = calculate(doc, invoiceInterstate(doc)),
-    location =
-      places.find((place) => place.id === doc.h.godown)?.name ||
+    receivingPlaces = receivingLocationIds(doc),
+    location = receivingPlaces.length > 1 ? receivingPlaces.length + " locations" :
+      places.find((place) => place.id === (receivingPlaces[0] || doc.h.godown))?.name ||
       "Location not set";
   const parsed = new Date(`${doc.h.date}T12:00:00`),
     date = Number.isNaN(parsed.getTime())
@@ -301,8 +306,13 @@ export function RetailPurchaseReview({
             return null;
           const groups = receiptPartitions(item),
             photoUrl = photoFor(item);
+          const code = String(item.supplierCode || "").trim().toLowerCase();
+          const name = String(item.name || "").trim().toLowerCase();
+          const repeatsCode = Boolean(code && (name === code || name.endsWith(" " + code)));
+          const compactArticle = itemsFirst && repeatsCode;
+          const unitPrice = `${number(item.qty)} ${item.unit || "pcs"} · ${money(number(item.rate))}/${item.unit === "pcs" || !item.unit ? "pc" : item.unit}`;
           return (
-            <article className="purchase-product-card" id={`purchase-review-item-${item.id}`} key={item.id}>
+            <article className="purchase-product-card" data-compact-article={compactArticle || undefined} id={`purchase-review-item-${item.id}`} key={item.id}>
               <div className="purchase-product-identity">
                 <button
                   type="button"
@@ -320,7 +330,7 @@ export function RetailPurchaseReview({
                         height="22"
                         alt=""
                       />
-                      <small>Photo</small>
+                      <small>{compactArticle ? "Add photo" : "Photo"}</small>
                     </>
                   )}
                 </button>
@@ -334,12 +344,13 @@ export function RetailPurchaseReview({
                   }
                 >
                   <strong>{item.name}</strong>
-                  <small>
+                  {compactArticle ? <small>{unitPrice}</small> : <small>
                     Supplier article{" "}
                     {String(item.supplierCode || item.code || "Not set")}
                     {expanded === item.id ? ` · ${number(item.qty)} ${item.unit || "units"}` : ""}
-                  </small>
+                  </small>}
                 </button>
+                {compactArticle ? <strong className="purchase-article-amount">{money(t.lines[index].taxable)}</strong> : null}
               </div>
               {expanded === item.id ? (
                 <div
@@ -398,15 +409,15 @@ export function RetailPurchaseReview({
                   </span>
                 </label>
               ) : null}
-              {expanded !== item.id ? <div className="purchase-product-value">
+              {!compactArticle && expanded !== item.id ? <div className="purchase-product-value">
                 <small>
                   {number(item.qty)} {String(item.unit || "pcs")} ·{" "}
                   {money(number(item.rate))}/{item.unit === 'pcs' || !item.unit ? 'pc' : String(item.unit)}
                 </small>
                 <strong>{money(t.lines[index].taxable)}</strong>
               </div> : null}
-              {itemsFirst && !doc.h.purchase_manual_entry && !groups.length && !item.size && !item.receiptVariantPlan && !item.receiptPartitions && doc.h.godown && number(item.receivedQty ?? item.qty) > 0 ? (
-                <PurchaseInlineSizes line={item} location={String(item.receivingLocation || doc.h.godown)} initialOpen={index === 0}
+              {itemsFirst && !groups.length && !item.size && !item.receiptVariantPlan && !item.receiptPartitions && doc.h.godown && number(item.receivedQty ?? item.qty) > 0 ? (
+                <PurchaseInlineSizes line={item} location={String(item.receivingLocation || doc.h.godown)} initialOpen={!doc.h.purchase_manual_entry && index === 0}
                   onChange={rows => update(current => {
                     const line = current.lines.find(line => line.id === item.id);
                     if (line) {
@@ -596,6 +607,10 @@ export function RetailPurchaseReview({
       {receiving ? (
         <ReceivedItems
           doc={doc}
+          label="Done"
+          onSaveDraft={leave}
+          photoFor={photoFor}
+          onPhoto={photo}
           locations={places}
           update={update}
           onClose={() => setReceiving(false)}

@@ -6,12 +6,14 @@ import {
 } from "@/lib/threadflo/voucher-config";
 import { invoiceInterstate } from "@/lib/threadflo/purchase-invoice";
 import {
-  receivingAllocations,
+  receivingLocationIds,
   receiptSummary,
+  receiptInvoicedSummary,
   receiptProgressSummary,
 } from "@/lib/threadflo/purchase-receiving";
 import { PurchaseInvoiceDocument } from "../PurchaseInvoiceDocument";
-import { Button, TaskHeader } from "../ui";
+import { PurchaseEntrySummary } from "./PurchaseEntrySummary";
+import { Button, TaskHeader, money } from "../ui";
 import { PrimaryActionBar } from "../foundation";
 import { ProductionFlow } from "../production/ProductionFlow";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
@@ -24,6 +26,7 @@ export function PurchaseEntryPreview({
   errors,
   back,
   confirm,
+  share,
   readOnly = false,
 }: {
   doc: VoucherDocument;
@@ -31,23 +34,16 @@ export function PurchaseEntryPreview({
   busy: boolean;
   errors: string[];
   back: () => void;
-  confirm: () => void;
-  readOnly?: boolean;
-}) {
-  const [expanded, setExpanded] = useState(false),
+} & ({ readOnly?: false; confirm: () => void; share?: never } | { readOnly: true; share: () => void; confirm?: never })) {
+  const [showPaper, setShowPaper] = useState(readOnly),
+    [expanded, setExpanded] = useState(false),
     [singlePage, setSinglePage] = useState(false),
     totals = calculate(doc, invoiceInterstate(doc));
   const bootstrap = useWorkspaceBootstrap(),
     buyer = bootstrap.data?.entities.find(
       (entity) => entity.id === doc.h.company_entity_id,
     );
-  const receivingPlaces = new Set(
-    doc.lines.flatMap((line) =>
-      receivingAllocations(line, String(doc.h.godown || ""))
-        .filter((part) => part.quantity > 0)
-        .map((part) => part.location),
-    ),
-  ).size;
+  const receivingPlaces = receivingLocationIds(doc).length;
   const partial = doc.lines.some(
     (line) => Number(line.receivedQty ?? line.qty) < Number(line.qty),
   );
@@ -71,20 +67,26 @@ export function PurchaseEntryPreview({
     observer.observe(element);
     observer.observe(paper);
     return () => observer.disconnect();
-  }, []);
+  }, [showPaper]);
+  function goBack() {
+    if (expanded) setExpanded(false);
+    else if (showPaper && !readOnly) setShowPaper(false);
+    else back();
+  }
   return (
-    <ProductionFlow label="Purchase entry preview" locked={busy} onClose={back}>
+    <ProductionFlow label="Purchase entry preview" locked={busy} onClose={goBack}>
       <TaskHeader
-        title="Purchase entry"
+        title={readOnly ? "Purchase invoice" : "Purchase entry"}
         context={
-          expanded ? "Full document" : readOnly ? String(doc.h.bill_no || "") : "Preview before confirming"
+          expanded ? "Full document" : readOnly ? String(doc.h.bill_no || "") : showPaper ? "Document preview" : undefined
         }
-        onBack={expanded ? () => setExpanded(false) : back}
+        onBack={goBack}
         backLabel={
-          expanded ? "Back to preview" : readOnly ? "Back to recorded purchase" : "Back to edit purchase"
+          expanded ? "Back to preview" : readOnly ? "Back to recorded purchase" : showPaper ? "Return to purchase summary" : "Return to purchase items"
         }
         backDisabled={busy}
       />
+      {!showPaper ? <PurchaseEntrySummary doc={doc} location={receivingPlaces > 1 ? receivingPlaces + " locations" : location} showDocument={() => setShowPaper(true)} /> :
       <div className="wf-document-preview purchase-entry-document-preview" ref={content}>
         {partial || receivingPlaces > 1 ? (
           <p className="purchase-preview-receiving-summary">
@@ -110,6 +112,7 @@ export function PurchaseEntryPreview({
             }
             preview
             compactPreview
+            recordedInvoice={readOnly}
             singlePagePreview={singlePage}
           />
         </div>
@@ -122,14 +125,15 @@ export function PurchaseEntryPreview({
             ? "Fit document"
             : "Full document · open to read all details"}
         </button> : null}
-      </div>
+      </div>}
       {errors.length ? (
         <p className="wf-preview-error" role="alert">
           {errors.join(" ")}
         </p>
       ) : null}
       <PrimaryActionBar flow>
-        {expanded ? <Button onClick={() => setExpanded(false)}>Close preview</Button> : readOnly ? <Button variant="primary" onClick={back}>Back to purchase</Button> : <>
+        {expanded ? <Button onClick={() => setExpanded(false)}>Close preview</Button> : readOnly ? <><Button variant="primary" onClick={share}>Share invoice</Button><Button onClick={back}>Done</Button></> : showPaper ? <Button onClick={() => setShowPaper(false)}>Back to summary</Button> : <>
+          <div className="purchase-summary-footer"><small>{doc.lines.length} {doc.lines.length === 1 ? "item" : "items"} · {receiptInvoicedSummary(doc)}</small><strong>{money(totals.net)}</strong></div>
         <Button
           variant="primary"
           disabled={busy || errors.length > 0 || !Number.isFinite(totals.net)}
@@ -140,7 +144,7 @@ export function PurchaseEntryPreview({
               : "Confirm purchase"}
         </Button>
           <Button disabled={busy} onClick={back}>
-            Back to edit
+            Back to items
           </Button>
         </>}
       </PrimaryActionBar>

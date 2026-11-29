@@ -1,5 +1,6 @@
 // Acceptance may only target the original Purchase stack or the isolated V3 stack.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -16,11 +17,16 @@ export function purchaseLocalOrigin(defaultPort = 3195) {
 }
 
 export function purchaseLocalStatus() {
-  const cli = process.env.SUPABASE_LOCAL_CLI;
-  assert(cli, "Set SUPABASE_LOCAL_CLI to the installed local CLI JavaScript entry point");
-  const args = [cli, "status", "-o", "json"];
-  if (v3) args.push("--workdir", ".threadflo-local/v3-supabase");
-  const status = JSON.parse(execFileSync(process.execPath, args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
+  let status;
+  if (v3 && process.env.PURCHASE_USE_SAVED_LOCAL_STATUS === "1") {
+    status = JSON.parse(readFileSync(new URL("../.threadflo-local/v3-auth/status.json", import.meta.url), "utf8"));
+  } else {
+    const cli = process.env.SUPABASE_LOCAL_CLI;
+    assert(cli, "Set SUPABASE_LOCAL_CLI to the installed local CLI JavaScript entry point");
+    const args = [cli, "status", "-o", "json"];
+    if (v3) args.push("--workdir", ".threadflo-local/v3-supabase");
+    status = JSON.parse(execFileSync(process.execPath, args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
+  }
   const db = new URL(status.DB_URL);
   assert.equal(db.hostname, "127.0.0.1");
   assert.equal(db.port, v3 ? "55722" : "55422");

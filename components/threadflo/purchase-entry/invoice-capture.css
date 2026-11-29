@@ -279,3 +279,14 @@
 .tf-app.tf-approved .purchase-invoice-upload-overlay .tf-sheet { height: min(300px, calc(100dvh - 16px)); padding: 0; gap: 0; }
 .purchase-invoice-upload-overlay .tf-sheet-head { height: 75px; min-height: 75px; padding: 0 20px 10px; align-items: flex-end; }
 .purchase-invoice-upload-options { padding: 20px 20px 35px; display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+
+.purchase-item-viewfinder > span small {
+  position: absolute;
+  top: calc(50% + 34px);
+  left: 20px;
+  font: inherit;
+}
+.purchase-product-camera[data-variant-photo] .purchase-item-photo-card > img {
+  aspect-ratio: 318/260;
+  border-radius: 0;
+}

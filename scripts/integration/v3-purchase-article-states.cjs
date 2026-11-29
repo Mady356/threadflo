@@ -1,0 +1,492 @@
+/** One isolated owner, genuine saved purchase drafts and the application's normal photo and receipt flows. */
+const assert = require("node:assert/strict");
+const { randomUUID } = require("node:crypto");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const { Client } = require("pg");
+const { expect: assertions } = require("@playwright/test");
+const { base, openLocalOwner } = require("./v3-local-owner.cjs");
+
+const expect = assertions.configure({ timeout: 15000 });
+async function main() {
+  const [configPath, out] = process.argv.slice(2);
+  const config = JSON.parse(await fs.readFile(configPath));
+  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  const { branch, browser, context } = await openLocalOwner(
+    configPath,
+    "PurchaseArticles",
+  );
+  const db = new Client({ connectionString: config.DB_URL });
+  await fs.mkdir(out, { recursive: true });
+  const page = await context.newPage();
+  const captures = [],
+    errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const button = (scope, name) =>
+    scope.getByRole("button", { name, exact: true });
+  const article = (name) =>
+    page
+      .locator(".purchase-product-card")
+      .filter({
+        has: page.getByRole("button", {
+          name: "Edit Article " + name,
+          exact: true,
+        }),
+      });
+  async function capture(node, target) {
+    await expect(target).toBeVisible();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      if (document.activeElement instanceof HTMLElement)
+        document.activeElement.blur();
+    });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    const file = node.replace(":", "-") + ".png";
+    await page.screenshot({
+      path: path.join(out, file),
+      animations: "disabled",
+    });
+    captures.push({ node, file, route: new URL(page.url()).pathname });
+    await fs.writeFile(
+      path.join(out, "captures.json"),
+      JSON.stringify(captures, null, 2),
+    );
+  }
+  try {
+    await db.connect();
+    const actor = (
+      await (await context.request.get(base + "/api/auth/me")).json()
+    ).user;
+    const location = (
+      await db.query(
+        "select id from inventory_locations where company_entity_id=$1 and business_group_id=$2 order by created_at limit 1",
+        [branch, actor.businessId],
+      )
+    ).rows[0].id;
+    await db.query(
+      "update inventory_locations set name='Main Godown' where id=$1 and company_entity_id=$2",
+      [location, branch],
+    );
+    const showroom = randomUUID();
+    await db.query(
+      "insert into inventory_locations(id,name,company_entity_id,business_group_id) values($1,'Showroom',$2,$3)",
+      [showroom, branch, actor.businessId],
+    );
+    const supplier = randomUUID();
+    const savedSupplier = await context.request.post(
+      base + "/api/workspace/contacts",
+      {
+        headers: { origin: base },
+        data: {
+          entity: branch,
+          id: supplier,
+          operationId: randomUUID(),
+          type: "supplier",
+          name: "Example Textiles",
+          phone: "",
+          state: "19",
+          gstStatus: "Registered",
+          gstin: "19ABCDE1234F1Z5",
+          location: "",
+          note: "",
+          customerType: "Retail",
+          workerType: "Individual",
+          workTypes: [],
+        },
+      },
+    );
+    assert(
+      savedSupplier.ok(),
+      "Save the branch supplier: " + savedSupplier.status(),
+    );
+    async function draft(items) {
+      const d = {
+        id: randomUUID(),
+        form: "pe",
+        conf: {},
+        history: [],
+        h: {
+          item_identity_version: 3,
+          purchase_receiving_version: 1,
+          company_entity_id: branch,
+          godown: location,
+          party: supplier,
+          supplier_name: "Example Textiles",
+          purchase_supplier_state: "matched",
+          bill_no: "EX-1042",
+          date: "2026-11-02",
+          purchase_manual_entry: true,
+          physical_receipt_confirmed: false,
+          tax_treatment: "cgst_sgst",
+          reverse: false,
+        },
+        lines: items.map(([code, qty, rate, parts, receivedQty = qty, invoicedSizes]) => ({
+          id: randomUUID(),
+          pid: "",
+          name: "Article " + code,
+          supplierCode: code,
+          code: "",
+          category: code === "KS-07" ? "shirt" : "kurta",
+          qty,
+          receivedQty,
+          unit: "pcs",
+          rate,
+          gst: 5,
+          hsn: "6205",
+          ...(invoicedSizes ? {receiptVariantPlan: JSON.stringify(invoicedSizes.map(([size, quantity]) => ({colour: "", size, quantity})))} : {}),
+          ...(parts
+            ? {
+                receiptPartitions: JSON.stringify(
+                  parts.map(([colour, size, quantity, place = location]) => ({
+                    id: randomUUID(),
+                    colour,
+                    size,
+                    quantity,
+                    location: place,
+                  })),
+                ),
+              }
+            : {}),
+        })),
+      };
+      const response = await context.request.post(
+        base + "/api/purchase-invoices/identity",
+        { data: { document: d } },
+      );
+      assert(response.ok(), "Resolve purchase identity: " + response.status());
+      const prepared = (await response.json()).document;
+      const key = `threadflo:draft:v1:${actor.businessId}:${actor.id}:${branch}:pe:${d.id}`;
+      const write = await context.request.put(
+        base + "/api/visual-decomposition/draft",
+        {
+          data: {
+            key,
+            businessId: actor.businessId,
+            savedAt: Date.now(),
+            doc: prepared,
+          },
+        },
+      );
+      assert(write.ok(), "Persist the actual draft: " + write.status());
+      await page.goto(base + "/purchase/purchase-entry?draft=" + d.id);
+      await expect(
+        page.getByRole("heading", { name: "Review purchase", exact: true }),
+      ).toBeVisible();
+      return d.id;
+    }
+    const ck = ["CK-18", 12, 500],
+      sg = ["SG-25", 10, 480],
+      ks = ["KS-07", 8, 350];
+    async function received(qty) {
+      await page.locator(".purchase-receiving-action").click();
+      const screen = page.getByRole("dialog", {
+        name: "Received items",
+        exact: true,
+      });
+      await expect(screen).toContainText(qty + " pcs invoiced");
+      return screen;
+    }
+    async function photo(nodeCapture, nodeReview, detail) {
+      const camera = page.locator(".purchase-product-camera");
+      const choose = button(camera, "Choose from gallery");
+      await expect(choose).toBeEnabled();
+      await expect(camera).not.toContainText("Opening camera…");
+      await capture(nodeCapture, choose);
+      const file = path.resolve("public/visual-decomposition/kurta_front.png");
+      async function upload() {
+        const prompt = page.waitForEvent("filechooser");
+        await choose.click();
+        await (await prompt).setFiles(file);
+        const img = camera.getByRole("img", { name: "Item photo to check" });
+        await expect(img).toBeVisible();
+        assert(
+          await img.evaluate(async (img) => {
+            await img.decode();
+            return img.naturalWidth > 0;
+          }),
+        );
+      }
+      await upload();
+      await expect(
+        camera.getByRole("button", { name: "Add detail / another angle" }),
+      ).toHaveCount(detail ? 1 : 0);
+      await capture(nodeReview, button(camera, "Use photo"));
+      await button(camera, "Retake").click();
+      await expect(choose).toBeVisible();
+      await upload();
+      await button(camera, "Use photo").click();
+      await expect(camera).toHaveCount(0);
+    }
+    async function attachCotton(screen) {
+      await button(screen, "Add photo for Article CK-18").click();
+      const camera = page.locator(".purchase-product-camera");
+      const chooser = page.waitForEvent("filechooser");
+      await button(camera, "Choose from gallery").click();
+      await (
+        await chooser
+      ).setFiles(path.join(__dirname, "../fixtures/v3-item-photos/cotton.png"));
+      await button(camera, "Use photo").click();
+      await expect(screen).toBeVisible();
+      const img = button(screen, "View photo for Article CK-18").locator("img");
+      await expect(img).toBeVisible();
+      assert(
+        await img.evaluate(async (img) => {
+          await img.decode();
+          return img.naturalWidth > 0;
+        }),
+      );
+    }
+    await draft([ck, sg, ks]);
+    let screen = await received(30);
+    await expect(screen.locator(".purchase-receipt-card")).toHaveCount(3);
+    await attachCotton(screen);
+    await expect(screen.getByText("Size not set", { exact: true })).toHaveCount(
+      3,
+    );
+    await capture(
+      "2873:92193",
+      screen.getByLabel("Received Article CK-18", { exact: true }),
+    );
+    await button(screen, "Back to purchase").click();
+    await button(article("KS-07"), "Add photo for Article KS-07").click();
+    await photo("2873:91077", "2873:91091", true);
+    await draft([
+      [
+        "CK-18",
+        12,
+        500,
+        [
+          ["", "M", 8],
+          ["", "", 4],
+        ],
+      ],
+      sg,
+      ks,
+    ]);
+    screen = await received(30);
+    await expect(
+      screen.locator(".purchase-receipt-card").first(),
+    ).toContainText("M");
+    await attachCotton(screen);
+    await expect(
+      screen.locator(".purchase-received-sizes").first(),
+    ).toContainText("4 pcs size not set");
+    await capture(
+      "2873:92203",
+      screen.getByLabel("Received Article CK-18", { exact: true }),
+    );
+    await draft([
+      [
+        "CK-18",
+        12,
+        500,
+        [
+          ["Navy", "M", 8],
+          ["Navy", "L", 4],
+        ],
+      ],
+    ]);
+    await article("CK-18")
+      .getByRole("button", { name: /Navy.*M.*8/ })
+      .click();
+    await page
+      .getByRole("button", { name: "Photo for Navy M", exact: true })
+      .click();
+    await photo("2873:91111", "2873:91121", false);
+    const manualId = await draft([ck]);
+    const card = article("CK-18");
+    await button(card, "Add sizes").click();
+    const sizes = card.getByRole("region", { name: "Article CK-18 sizes" });
+    const size = (n) =>
+      sizes.getByLabel("Article CK-18 size " + n, { exact: true });
+    const quantity = (n) =>
+      sizes.getByLabel("Article CK-18 size quantity " + n, { exact: true });
+    await size(1).fill("M");
+    await quantity(1).fill("8");
+    await expect(button(sizes, "Done")).toBeDisabled();
+    await button(sizes, "Add size").click();
+    await size(2).fill("L");
+    await expect(quantity(2)).toHaveValue("4");
+    await expect(sizes.getByText("0 of 12 pcs remaining")).toBeVisible();
+    await capture("2880:19976", button(sizes, "Done"));
+    await button(sizes, "Done").click();
+    screen = await received(12);
+    await expect(
+      screen.getByLabel("Received Article CK-18", { exact: true }),
+    ).toHaveValue("12");
+    await capture(
+      "2880:19874",
+      screen.getByText("Main Godown", { exact: true }).first().locator(".."),
+    );
+    await button(screen, "Done").click();
+    await expect(button(page, "Review purchase entry")).toBeEnabled();
+    await capture("2873:91580", button(page, "Review purchase entry"));
+    await button(page, "Review purchase entry").click();
+    const preview = page.getByRole("dialog", {
+      name: "Purchase entry preview",
+    });
+    await expect(button(preview, "Confirm purchase")).toBeEnabled();
+    await expect(preview.locator(".purchase-summary-total")).toHaveText(
+      "Total₹6,300",
+    );
+    await expect(preview.locator(".purchase-summary-value")).toHaveText([
+      "Taxable amount₹6,000",
+      "CGST 2.5%₹150",
+      "SGST 2.5%₹150",
+    ]);
+    await capture("2880:19884", button(preview, "Confirm purchase"));
+    const untouched = await db.query(
+      "select count(*)::int as n from inventory_units where company_entity_id=$1",
+      [branch],
+    );
+    assert.equal(untouched.rows[0].n, 0);
+    await button(preview, "View purchase document").click();
+    await expect(preview.locator(".pi-net strong")).toContainText("6,300");
+    await button(preview, "Full document · open to read all details").click();
+    await expect(button(preview, "Confirm purchase")).toHaveCount(0);
+    await button(preview, "Close preview").click();
+    await button(preview, "Back to summary").click();
+    await button(preview, "Back to items").click();
+    for (const [state, parts, n] of [
+      [
+        "2873:92863",
+        [
+          ["", "M", 8],
+          ["", "L", 4],
+        ],
+        12,
+      ],
+      [
+        "2882:62664",
+        [
+          ["", "M", 8],
+          ["", "L", 2],
+        ],
+        10,
+      ],
+      [
+        "2882:62693",
+        [
+          ["", "M", 8],
+          ["", "L", 4, showroom],
+        ],
+        12,
+      ],
+    ]) {
+      await draft([["CK-18", 12, 500, parts, n, [["M",8],["L",4]]], sg, ks]);
+      screen = await received(30);
+      await button(screen, "Done").click();
+      await expect(screen).toHaveCount(0);
+      if (state === "2882:62693") {
+        await expect(page.locator(".purchase-receiving-action")).toContainText(
+          "2 locations",
+        );
+        await page
+          .locator(".purchase-review-content")
+          .evaluate((el) => el.scrollTo(0, 0));
+        await capture(
+          "2873:92163",
+          button(article("CK-18"), "Edit Article CK-18"),
+        );
+      }
+      await button(page, "Review purchase entry").click();
+      await expect(preview.locator(".purchase-summary-total")).toHaveText(
+        "Total₹14,280",
+      );
+      await expect(preview.locator(".purchase-summary-value")).toHaveText([
+        "Taxable amount₹13,600",
+        "CGST 2.5%₹340",
+        "SGST 2.5%₹340",
+      ]);
+      await expect(
+        preview.locator(".purchase-entry-summary > p"),
+      ).toContainText(
+        18 +
+          n +
+          " of 30 pieces · " +
+          (state === "2882:62693" ? "2 locations" : "Main Godown"),
+      );
+      await capture(state, button(preview, "Confirm purchase"));
+      await button(preview, "Back to items").click();
+    }
+    assert.equal(
+      (
+        await db.query(
+          "select count(*)::int as n from inventory_units where company_entity_id=$1",
+          [branch],
+        )
+      ).rows[0].n,
+      0,
+    );
+    await page.goto(base + "/purchase/purchase-entry?draft=" + manualId);
+    await button(page, "Review purchase entry").click();
+    const posted = page.waitForResponse(
+      (res) =>
+        res.request().method() === "POST" &&
+        new URL(res.url()).pathname === "/api/purchase-invoices/share-post",
+    );
+    await button(preview, "Confirm purchase").click();
+    const res = await posted;
+    assert(
+      res.ok(),
+      "Post manual purchase: " +
+        res.status() +
+        " " +
+        (!res.ok() ? await res.text() : ""),
+    );
+    const purchase = (await res.json()).purchaseId;
+    await expect(
+      page.getByRole("heading", { name: "Purchase recorded", exact: true }),
+    ).toBeVisible();
+    const saved = await db.query(
+      "select total from purchase_entries where id=$1 and company_entity_id=$2",
+      [purchase, branch],
+    );
+    assert.equal(Number(saved.rows[0].total), 6300);
+    await page.goto(base + "/r/" + purchase);
+    await button(page, "View ›").click();
+    await expect(preview.locator(".pi-net strong")).toContainText("6,300");
+    await expect(preview.locator(".pi-preview-paper")).toContainText("CK-18");
+    await capture("2880:19913", button(preview, "Share invoice"));
+    await button(preview, "Share invoice").click();
+    const sharing = page.getByRole("dialog", {
+      name: "Share purchase",
+      exact: true,
+    });
+    await expect(
+      sharing.getByRole("button", { name: /Share selected files/ }),
+    ).toBeEnabled();
+    await expect(sharing.getByRole("checkbox")).toHaveCount(1);
+    assert.equal(
+      (
+        await db.query(
+          "select count(*)::int as n from inventory_units where metadata->>'purchaseId'=$1 and company_entity_id=$2",
+          [purchase, branch],
+        )
+      ).rows[0].n,
+      12,
+    );
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS " +
+        captures.length +
+        " authenticated Purchase states. Verified real draft identities, article photos, retake, allocation limits and the 12-piece receipt, original ₹6,300 invoice, generated file selector and exactly 12 posted pieces.",
+    );
+  } catch (error) {
+    await page
+      .screenshot({ path: path.join(out, "diagnostic.png") })
+      .catch(() => {});
+    throw error;
+  } finally {
+    await db.end();
+    await browser.close();
+  }
+}
+main().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

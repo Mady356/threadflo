@@ -214,3 +214,11 @@ Each state was compared to its native frame, including company and device rows, 
 The isolated owner reviewed three saved carts through checkout. The retail cart totaled ₹2,100. Both wholesale carts totaled ₹32,000 after a ₹600 discount, with ₹12,000 received in the split-payment case and ₹0 in the credit case. The customer chooser distinguished two records with the same name by phone. The Item Master suite opened the live classification record, saved an evidence-backed request for review and read its status back.
 
 The worker suite completed an actual two-plan material issue before opening Ramesh’s contact through More. His record showed one completed job. Separate signed-in fixtures verified both no-work states, a worker search and the registered supplier’s tax disclosure. The updated register contains 515 PARTIAL and 80 BLOCKED states, with 642 rendered images. Each updated row identifies the remaining visual differences.
+
+### Purchase article photos, physical receipt and original invoice
+
+Fifteen signed-in Purchase screens were compared with their native frames. The app kept the article photo attached to its original draft and restored the receiving editor after a retake. The three-article invoice displayed ₹14,280 in all three cases, including a 28-of-30 receipt and delivery across two godowns. The partial receipt preserved the original eight M and four L on the invoice. Posting the separate ₹6,300 manual invoice produced 12 stock pieces, and its printable document reopened through the saved record.
+
+The 20-piece and full Purchase regressions passed against the isolated backend. The 20-piece run posted 16 pieces first and four later, preserving the original ₹9,240 liability and original barcodes. The consolidated Purchase, retail Purchase and Item Master browser scripts also passed sequentially. The historical retail browser aggregate still fails on its pre-redesign Sales inventory selector. The ledger records that failure separately.
+
+This checkpoint has 529 PARTIAL and 66 BLOCKED states with 656 rendered captures. Device-camera capture, physical flash and native system sharing still require device evidence.

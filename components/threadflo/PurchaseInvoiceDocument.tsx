@@ -26,6 +26,7 @@ type Props = {
   preview?: boolean;
   compactPreview?: boolean;
   singlePagePreview?: boolean;
+  recordedInvoice?: boolean;
   supplier?: InvoiceParty;
   buyer?: InvoiceParty;
   location?: string;
@@ -42,6 +43,7 @@ export function PurchaseInvoiceDocument({
   preview = false,
   compactPreview = false,
   singlePagePreview = false,
+  recordedInvoice = false,
   supplier,
   buyer,
   location,
@@ -145,7 +147,7 @@ export function PurchaseInvoiceDocument({
           <div className="pi-wordmark">
             thread<span>flo</span>
           </div>
-          <h1>{preview ? "Purchase entry" : "Purchase invoice"}</h1>
+          <h1>{preview && !recordedInvoice ? "Purchase entry" : "Purchase invoice"}</h1>
           <div className="pi-document-stage">
             <span>{compactPreview ? h.vchr && h.vchr !== 'Auto on confirmation' ? String(h.vchr) : String(h.bill_no || '') : show("vchr", "Draft")}</span>
             {!preview ? (

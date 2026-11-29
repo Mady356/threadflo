@@ -1,8 +1,8 @@
 {
   "summary": {
     "Purchase": {
-      "PARTIAL": 87,
-      "BLOCKED": 26
+      "PARTIAL": 101,
+      "BLOCKED": 12
     },
     "Production": {
       "PARTIAL": 71
@@ -719,24 +719,54 @@
       "family": "Supplier, saved items and manual entry",
       "node": "2873:91580",
       "state": "APPROVED · Review manual purchase · CK-18",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-91580.png",
       "referenceSha256": "560146356d0d79da4a312e23b604b6122507c435c6967d1f6a653fb8064b6ac3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91580",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-91580-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Returned from confirming the physical count to the original CK-18 draft. Its saved split and enabled review action were verified before opening the entry.",
+          "sha256": "9d5ff111e7a2024613b844f667d82473f8a883214f5b0c7e23efa45703c39a2a"
+        }
+      ],
+      "discrepancy": "The quantity, price and split are visible. The web register also shows tax, note, supplier and discount controls.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
       "family": "Supplier, saved items and manual entry",
       "node": "2880:19976",
       "state": "APPROVED · Manual purchase · Assign sizes",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2880-19976.png",
       "referenceSha256": "ff717680df4bbd00424290bb3f17173cbf4b368daa997320019784ecfecdae1e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2880-19976",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2880-19976-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Manually assigned eight M, checked that an incomplete split could not be saved, then added four L and verified zero remaining.",
+          "sha256": "8ff026b0aca6c61f1dcc38e1eee72ba056a99b69fb650f90dcb8facfed5275d8"
+        }
+      ],
+      "discrepancy": "The size editor now respects the 12-piece total and supports row removal. The native frame shows an already acknowledged receipt. Confirmation stays disabled in this earlier stage of the genuine draft.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -833,12 +863,27 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:92163",
       "state": "APPROVED · Review purchase · received into two locations",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92163.png",
       "referenceSha256": "4e63d689f571d891a452bdd04f1fa06957a375277837e7b5ced500ee4e300dfa",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92163",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92163-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "After accepting 30 pieces in two persisted locations, returned to the top of the original three-article review. Checked that the receiving summary identified both destinations.",
+          "sha256": "f41ac07309d2168d4f549ec1f5f8acf3246a732fbd8d88214bd41da887695560"
+        }
+      ],
+      "discrepancy": "The first article has no private photo in this fixture. The retained tax and note actions and three confirmed allocation groups use more vertical space than the reference.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -1029,48 +1074,108 @@
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:91077",
       "state": "APPROVED · P40 · Add photo",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-91077.png",
       "referenceSha256": "9771ab08c6b149aaebcb12fdf9517beed57782d29a8b8021d8ecc3cd694b4dec",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91077",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-91077-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Opened the main photo for KS-07 from its purchase line. The browser exposed its actual camera permission state and gallery option.",
+          "sha256": "ab3a02b3f81c1c90bd6f637be61774ce73687cd22c864f7e62c33f20b9a59b55"
+        }
+      ],
+      "discrepancy": "The whole-garment guide and article context are present. Chromium reported an unavailable camera and flash. The physical shutter remains unverified.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:91091",
       "state": "APPROVED · P41 · Item photo",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-91091.png",
       "referenceSha256": "7ae6767cc7216c2834d7bb3ce52f29d84b17b3102bee2d771ffec622ce5d9ee2",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91091",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-91091-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Decoded the selected fixture file, retook it and kept a main article image under the authenticated draft. The extra-angle action remained available.",
+          "sha256": "6efa501bfa5bf461410e01ff84b12fe5153cc54046fee86a473db3e94afbd11e"
+        }
+      ],
+      "discrepancy": "The browser displays the selected garment photograph; the native reference uses an illustrative shirt. The secondary main-photo action has different type weight.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:91111",
       "state": "APPROVED · P48 · Add photo",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-91111.png",
       "referenceSha256": "feeaf81f53afda92c5cef6afc25b0b1220fa4a4424eceadba0549757fc7d2be1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91111",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-91111-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Opened the Navy M allocation for CK-18 and launched its own camera. Verified the single-photo controls and gallery fallback.",
+          "sha256": "47eeedb7d898aba0e66ca5275aef7a12271d803bc7f975784fbed52e169a7882"
+        }
+      ],
+      "discrepancy": "The compact camera omits the flash and garment guidance as designed. The app retains the real variant context and the camera permission message.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
       "family": "Review purchase, sizes, captured details, photos and corrections before posting",
       "node": "2873:91121",
       "state": "APPROVED · P49 · Item photo",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-91121.png",
       "referenceSha256": "a69d3516c6e0316899c16389005eb955f3951ccd1cd0e259cf2ac7ea78daf617",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-91121",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-91121-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Verified the allocation image decoded, the extra-angle action was absent, and Retake and Use photo operated on this allocation.",
+          "sha256": "e56f31837faf5506d1ac913310b97b788328cde67c86325c899cac3b53789742"
+        }
+      ],
+      "discrepancy": "The compact review places the code above the image. It shows a real retained photo and includes Navy / M in the header.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -1244,24 +1349,54 @@
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92193",
       "state": "APPROVED · Received items · no sizes entered yet",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92193.png",
       "referenceSha256": "033b424fa26aa8ba94fb67fc7536f57ae2e8c7344a0e4773d77b994702385fd2",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92193",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92193-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Opened a 30-piece draft with three unsized articles. Attached the original Cotton kurta photo inside receiving and returned to the same editor. All three articles showed Size not set.",
+          "sha256": "8ab20f6d1d23ec3a7351c5dfd65a7e1a3bb54a6aa5d33bbdc0ad8b100ca5d272"
+        }
+      ],
+      "discrepancy": "Reference photo, article counts and missing-size facts are present. Web row heights, location controls and the Save draft treatment differ.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92203",
       "state": "APPROVED · Received items · only M 8 entered",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92203.png",
       "referenceSha256": "6df1c6fcc0e18b5e925bd7a336c629fa0c714524512589ceb682bef3168b7283",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92203",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92203-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Opened the same three article identities with exactly eight pieces of CK-18 assigned to M and four without a size. The other two articles still had no size.",
+          "sha256": "4185f3279a2374fe7b0a18521cddde4411549690dadbe78f173fe7ce5c03199a"
+        }
+      ],
+      "discrepancy": "The actual editor shows the recorded partial allocation and the approved thumbnail. The location selector and secondary footer action use different styling.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -1289,24 +1424,54 @@
       "family": "Received items, final entry, labels and invoice",
       "node": "2880:19874",
       "state": "APPROVED · Manual purchase · Received items",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2880-19874.png",
       "referenceSha256": "455e158fcf46097a0d9a5a9f39c7e2a75bff435faa4307e7c7ed976e51b5d1cf",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2880-19874",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2880-19874-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Saved the manual size split, opened receiving and checked the original 12 pieces and the saved eight M and four L.",
+          "sha256": "cd51123cfa845a50c27a4f5d571294ccfa714d683345fa6f181858c74cec0283"
+        }
+      ],
+      "discrepancy": "The fixture retained no primary photo for this manual invoice. The app offers Add photo in that slot and its location control differs.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92863",
       "state": "APPROVED · 03 Final purchase entry",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2873-92863.png",
       "referenceSha256": "8fdfcb89369faf17fc3813976be84b87cdaedd8b69af52d2467a103f2a81ad1d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92863",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2873-92863-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Reviewed three fully received articles in Main Godown, verified the saved size allocation and ₹14,280 net with ₹340 each CGST and SGST. Back returned to the draft.",
+          "sha256": "b3a3f19004ecdc8355015b585ce38a2d4264acff3e0db0ecc64f155dc1eb0dfa"
+        }
+      ],
+      "discrepancy": "Actual row heights, label weights and the optional document action differ. The real data, quantities and destination match the example.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -1319,35 +1484,50 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2882-62664",
       "actual": [
         {
-          "file": "actual/2882-62664-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "purchase-twenty",
-          "route": "/purchase/purchase-entry?draft=8105e5e6-d130-43a9-91ea-3a45a545d5b0",
-          "observation": "P16P · Purchase entry preview · 16 received / 4 pending · conditional",
-          "sha256": "c0ce53df2a0644b961e58dba37682578a76761dde9fcfcbea95da83e47f8558c"
-        },
-        {
           "file": "actual/2882-62664-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "purchase",
           "route": "/purchase/purchase-entry?draft=84cb4591-628d-4ce4-b2dc-011ea7feb3d6",
           "observation": "P16P · Purchase entry preview · 16 received / 4 pending · conditional",
           "sha256": "8a607062ebe1b02d09960151f6f142faec5b95bc33edc05250de418e0c40bbcc"
+        },
+        {
+          "file": "actual/2882-62664-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Reviewed 28 of 30 received against the complete ₹14,280 invoice. No stock was posted during preview.",
+          "sha256": "ac5b842b63efa3a6d6468342b345bcb51cb4992325a5e2f4baef4256a570b574"
         }
       ],
-      "discrepancy": "A rendered state is linked. A visual and interaction review against this V3 frame is still open."
+      "discrepancy": "Two pieces remained outstanding. The preview retains the invoiced eight M and four L. The paper document shortcut, text weights and secondary button styling differ from the reference."
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2882:62693",
       "state": "APPROVED · Purchase entry · Multiple receiving locations",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2882-62693.png",
       "referenceSha256": "ac4291f0c338f96c682fa42bc35f16b1777a9b6b5fe09dcab0a493a1631754eb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2882-62693",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2882-62693-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Reviewed all 30 pieces across Main Godown and Showroom. Both the three-article review and the final entry reported two receiving locations.",
+          "sha256": "827cd6007e377286357ebfcb88db9ef409d4801da38d2dd052be5338c7a2700b"
+        }
+      ],
+      "discrepancy": "The summary uses the actual two destinations and the approved taxable amounts. The visible document action and secondary button styling differ.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -1366,12 +1546,27 @@
       "family": "Received items, final entry, labels and invoice",
       "node": "2880:19884",
       "state": "APPROVED · Manual purchase · Final entry",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2880-19884.png",
       "referenceSha256": "db81ac0a7ba3d7091fb153a01e7bd3df57152b1604bdea6313b81028829f94b9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2880-19884",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2880-19884-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Reviewed a 12-piece entry, verified ₹6,000 taxable, ₹150 CGST, ₹150 SGST and ₹6,300 total. Opened, enlarged and closed the printable document without posting.",
+          "sha256": "08a1a42e65501892376a91be3fe1472d770973640a82d200ffae2e9761dbc980"
+        }
+      ],
+      "discrepancy": "The native section hierarchy, line, taxes and footer amount are present. The app also provides access to the printable document and uses a filled secondary button.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",
@@ -1432,12 +1627,27 @@
       "family": "Received items, final entry, labels and invoice",
       "node": "2880:19913",
       "state": "APPROVED · Manual purchase invoice · Share and Done",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2880-19913.png",
       "referenceSha256": "d9b5aac9cb0413ede4ec74c7e8d3662d15516bf5d75ab10e2ba23c554b36a2e2",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2880-19913",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2880-19913-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/r/24d67a01-2869-42df-843e-ad9d7125497d",
+          "observation": "Posted the original manual draft, reopened the saved ₹6,300 invoice and prepared its single generated file through Share invoice. The database contained exactly 12 original stock pieces.",
+          "sha256": "990062b80118b449a2ee35060318ddedfbcd7605379f0731cba7815371a947d3"
+        }
+      ],
+      "discrepancy": "The generated document contains local store and supplier data, a system-issued identifier and the real CK-18 line. Its page content and footer styling differ from the reference; physical OS sharing remains unverified.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Purchase",

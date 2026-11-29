@@ -116,12 +116,15 @@ async function main() {
     await page.getByRole("button", { name: "Done allocating Cotton kurta at location 1", exact: true }).click();
     await expect(page.getByRole("button", { name: "Edit Cotton kurta variant allocations at location 1", exact: true })).toHaveAttribute("aria-expanded", "false");
     await page.screenshot({ path: `${out}/node-2387-4286-390.png` });
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
     await page.screenshot({ path: `${out}/node-2387-4304-390.png` });
     await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
     const preview = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
+    await expect(preview.locator(".purchase-summary-total strong")).toContainText("9,240");
+    await preview.getByRole("button", { name: "View purchase document", exact: true }).click();
     await expect(preview.locator(".pi-net strong")).toContainText("9,240");
     await page.screenshot({ path: `${out}/node-2387-3283-390.png` });
+    await preview.getByRole("button", { name: "Back to summary", exact: true }).click();
     const submitted = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/share-post");
     await preview.getByRole("button", { name: "Confirm purchase", exact: true }).click();
     const initialResponse = await submitted, recorded = await json(initialResponse), postIntent = initialResponse.request().postDataJSON();
@@ -398,7 +401,7 @@ async function main() {
         await expect(page.getByLabel("Received Cotton kurta", { exact: true })).toHaveValue("12");
         await expect(page.getByLabel("Cotton kurta location 2", { exact: true })).toBeVisible();
       }
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
       await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
       const manualView = page.getByRole("dialog", { name: "Purchase entry preview", exact: true });
       const confirming = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/share-post");
@@ -447,7 +450,7 @@ async function main() {
         await json(await context.request.put(base + "/api/visual-decomposition/draft", { data: { key: duplicateKey, businessId: me.businessId, savedAt: Date.now(), doc: duplicate } }));
         await page.goto(`${base}/purchase/purchase-entry?draft=${duplicate.id}`);
         await page.getByRole("heading", { name: "Review purchase", exact: true }).waitFor();
-        await page.locator(".purchase-receiving-action").click(); await page.getByRole("button", { name: "Continue", exact: true }).click();
+        await page.locator(".purchase-receiving-action").click(); await page.getByRole("dialog", {name:"Received items", exact:true}).getByRole("button", { name: "Done", exact: true }).click();
         await page.getByRole("button", { name: "Review purchase entry", exact: true }).click();
         const refusing = page.waitForResponse(response => response.request().method() === "POST" && new URL(response.url()).pathname === "/api/purchase-invoices/share-post");
         await page.getByRole("button", { name: "Confirm purchase", exact: true }).click();
