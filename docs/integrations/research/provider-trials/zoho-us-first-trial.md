@@ -9,7 +9,7 @@ The owner created **Threadflo Test Textiles** on Zoho Books **US Student Edition
 | Egress allowlist (one provider per session) | `accounts.zoho.com`, `www.zohoapis.com` |
 | OAuth client | Server-based client in `https://api-console.zoho.com`; Keychain `ZOHO_RESEARCH_CLIENT_ID_COM` / `ZOHO_RESEARCH_CLIENT_SECRET_COM` |
 | Redirect URI | `https://research.localhost:8443/api/internal/research/oauth/callback` |
-| Organization ID | `949157003` (as given in your message; please confirm it is the Organization ID from Settings → Organization Profile) |
+| Organization ID | `949157003` (confirmed by the owner, 29 Nov 2026) |
 | Currency | USD (the organization's own currency). The seeder refuses any org whose currency is not USD. |
 | Stage 1 (identity) | `ZohoBooks.settings.READ` only → `GET /organizations` → you confirm the organization → owner binding |
 | Stage 2 (collection) | Reauthorize the same connection with `ZohoBooks.settings.READ` + `ZohoBooks.invoices.READ` → one invoice list for the single seeding day |
@@ -32,7 +32,7 @@ The owner created **Threadflo Test Textiles** on Zoho Books **US Student Edition
 | # | Where | What to do |
 | --- | --- | --- |
 | V1 | https://books.zoho.com → Settings → Subscription (or your profile → Subscription) | Confirm the plan name and expiry, and whether **Developer Space / API** appears under Settings → Developer Space. Then open the Student Edition terms linked from that page or from your sign-up email, and tell me whether they restrict API or integration use. Paste only the plan name and any restriction wording. |
-| V2 | Settings → Organization Profile | Confirm the **Organization ID** (`949157003`?) and that the currency is **USD**. |
+| V2 | Settings → Organization Profile | Confirm the currency is **USD** (Organization ID 949157003 is confirmed). |
 | V3 | Settings → Preferences → General / Email notifications | Confirm automatic emails to customers are off. All fictional contacts use `.invalid` emails anyway. |
 | Z3 | https://api-console.zoho.com → **Add Client** → **Server-based Applications** | Client name `Threadflo Research (test)`. Homepage URL `https://research.localhost:8443`. Authorized Redirect URI exactly `https://research.localhost:8443/api/internal/research/oauth/callback`. Click Create. Then in your own Terminal store the two values (each command prompts with hidden input): `security add-generic-password -U -a threadflo-research-local -s ZOHO_RESEARCH_CLIENT_ID_COM -w` and `security add-generic-password -U -a threadflo-research-local -s ZOHO_RESEARCH_CLIENT_SECRET_COM -w`. If the console refuses the `research.localhost` redirect or the Student Edition account cannot create a client, tell me the exact message. |
 | Z4 | https://api-console.zoho.com → **Add Client** → **Self Client** → Create → **Generate Code** tab | Scope `ZohoBooks.fullaccess.all`, time duration 10 minutes, description `TTT seeding`. Copy the code. Then within 10 minutes, in the worktree folder: `npm run research:seed-token -- zoho com`. It asks for the code and the Self Client ID and secret with hidden input, and stores a one-hour **seeding** token in Keychain. Research never uses this credential. |
