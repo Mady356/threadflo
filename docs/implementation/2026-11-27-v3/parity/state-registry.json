@@ -4,8 +4,8 @@
       "PASS": 113
     },
     "Production": {
-      "PASS": 34,
-      "PARTIAL": 37
+      "PASS": 40,
+      "PARTIAL": 31
     },
     "Sales": {
       "PASS": 64,
@@ -4371,11 +4371,27 @@
       "family": "Job Issue · selection, issue and slip",
       "node": "2940:22772",
       "state": "04 · New Job Issue",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-22772.png",
       "referenceSha256": "ed6a5ac235341734549f8e3d7ed02be6a9ccd25a12d819fead18644308e032ee",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-22772",
       "actual": [
+        {
+          "file": "actual/2940-22772-issue-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated one- and two-order Job Issue and worker slips",
+          "route": "/production",
+          "observation": "The named draft shows its selected worker, editable issue and due dates, source location, order lookup and fixed confirmation/draft actions. Saving and reopening restored the worker without authorizing a handover.",
+          "sha256": "03fa9c33f87257ff0e59fbbccc3d0a20efd9f513e85e7b4be407d9c56d1b76db"
+        }
+      ],
+      "checkpointReview": "The signed-in owner selected Ramesh, named the issue, chose 3 and 8 November and opened the scoped godown. Browser date formatting, the generated reference and system status bar differ from the example.",
+      "visualReview": "The named draft shows its selected worker, editable issue and due dates, source location, order lookup and fixed confirmation/draft actions. Saving and reopening restored the worker without authorizing a handover.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated one- and two-order Job Issue and worker slips",
+      "functionalReview": "The named draft shows its selected worker, editable issue and due dates, source location, order lookup and fixed confirmation/draft actions. Saving and reopening restored the worker without authorizing a handover.",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-22772-auth.png",
           "source": "Authenticated local Supabase",
@@ -4392,24 +4408,32 @@
           "observation": "The owner can edit the issue name and both dates, choose an authorised godown and find or scan a Production Order. The fixture has no selected worker at this point. Its locale, date picker, initial values and disabled draft differ from the populated native example.",
           "sha256": "c321974aea7da6ee1972f9a31863ce582a0ce627a05c5fb94f7bb33e9aeba0ca"
         }
-      ],
-      "checkpointReview": "The signed-in owner selected Ramesh, named the issue, chose 3 and 8 November and opened the scoped godown. Browser date formatting, the generated reference and system status bar differ from the example.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Single-order material issue, private slip and partial return",
-      "functionalReview": "The signed-in owner selected Ramesh, named the issue, chose 3 and 8 November and opened the scoped godown. Browser date formatting, the generated reference and system status bar differ from the example."
+      ]
     },
     {
       "module": "Production",
       "family": "Job Issue · selection, issue and slip",
       "node": "2940:22823",
       "state": "05 · Select karigar",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-22823.png",
       "referenceSha256": "712cdaa2f43454d3d70405477d6ae9d6364b45ed99efe4c1bdfffcc7e1db7983",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-22823",
       "actual": [
+        {
+          "file": "actual/2940-22823-issue-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated one- and two-order Job Issue and worker slips",
+          "route": "/production",
+          "observation": "The selected karigar has a filled indicator, name and work types. The picker retains search, scan, Add karigar, explicit confirmation and Cancel.",
+          "sha256": "601aee619722e33a6ebfc6ad671b88a596af95ecda9eec46f0ccef77b446cc24"
+        }
+      ],
+      "checkpointReview": "The current picker has a full-screen native dialog, divided selectable rows, a 52px search and a persistent confirm/cancel footer. The operational fixture verifies the selections. The reference includes different search results and source data.",
+      "visualReview": "The selected karigar has a filled indicator, name and work types. The picker retains search, scan, Add karigar, explicit confirmation and Cancel.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-22823-auth.png",
           "source": "Authenticated local Supabase",
@@ -4437,10 +4461,8 @@
           "sha256": "46a72da1854e504a4674a33888ff216e2f56a0e0e6c88772f0f2e8c31ab16631"
         }
       ],
-      "checkpointReview": "The current picker has a full-screen native dialog, divided selectable rows, a 52px search and a persistent confirm/cancel footer. The operational fixture verifies the selections. The reference includes different search results and source data.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The selected karigar has a filled indicator, name and work types. The picker retains search, scan, Add karigar, explicit confirmation and Cancel.",
+      "test": "Authenticated one- and two-order Job Issue and worker slips"
     },
     {
       "module": "Production",
@@ -4477,11 +4499,27 @@
       "family": "Job Issue · selection, issue and slip",
       "node": "2941:26484",
       "state": "62 · Job Issue · one order",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-26484.png",
       "referenceSha256": "b4f9311d28374be3482c1425481e93ece734ef88648135b10280e4c3bd4b5f25",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26484",
       "actual": [
+        {
+          "file": "actual/2941-26484-issue-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated one- and two-order Job Issue and worker slips",
+          "route": "/production",
+          "observation": "The single Production Order shows source material, selected and available quantities, instructions and Add material. The signed-in issue posted against the original allocation.",
+          "sha256": "a653449192b7ec683b4f218e8014c1257bb13e5d56e8a919c1e9f645acacd345"
+        }
+      ],
+      "checkpointReview": "PRD-101 retained the selected Navy M kurta, quantity, instructions and private image. The owner confirmed its real source stock. The representative board shows different material and secondary controls.",
+      "visualReview": "The single Production Order shows source material, selected and available quantities, instructions and Add material. The signed-in issue posted against the original allocation.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated one- and two-order Job Issue and worker slips",
+      "functionalReview": "The single Production Order shows source material, selected and available quantities, instructions and Add material. The signed-in issue posted against the original allocation.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-26484-auth.png",
           "source": "Authenticated local Supabase",
@@ -4498,24 +4536,34 @@
           "observation": "One selected PRD has a distinct heading, source material row, instructions and Add material. The two-order journey verified the original material, quantity, plan item and instructions. The fixture has one material and a different issue date.",
           "sha256": "bb70f475454939d47389151f21032f1ecd87ab07793bb4deaea308296da78dc0"
         }
-      ],
-      "checkpointReview": "PRD-101 retained the selected Navy M kurta, quantity, instructions and private image. The owner confirmed its real source stock. The representative board shows different material and secondary controls.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Single-order material issue, private slip and partial return",
-      "functionalReview": "PRD-101 retained the selected Navy M kurta, quantity, instructions and private image. The owner confirmed its real source stock. The representative board shows different material and secondary controls."
+      ]
     },
     {
       "module": "Production",
       "family": "Job Issue · selection, issue and slip",
       "node": "2940:22881",
       "state": "06 · Job Issue · two orders",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-22881.png",
       "referenceSha256": "6b4b36d5fbd08a430647008dba35acd5416a8608b61d533714cd3f5289daf311",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-22881",
       "actual": [
+        {
+          "file": "actual/2940-22881-issue-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated one- and two-order Job Issue and worker slips",
+          "route": "/production",
+          "observation": "Two orders have independent source-material lists and left-aligned Add material actions. Each order heading provides access to its instructions and references.",
+          "sha256": "b46b2409ec7fd045ae35fb4bbcf2c05b53251a0f247ab92b317dac9afa373aa0"
+        }
+      ],
+      "checkpointReview": "One handover issued two separately linked allocations from PRD-101 and PRD-102. Their original instructions and quantities survived. Each order has its own Add material and instructions actions; the board uses a more compact arrangement.",
+      "visualReview": "Two orders have independent source-material lists and left-aligned Add material actions. Each order heading provides access to its instructions and references.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated one- and two-order Job Issue and worker slips",
+      "functionalReview": "Two orders have independent source-material lists and left-aligned Add material actions. Each order heading provides access to its instructions and references.",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-22881-auth.png",
           "source": "Authenticated local Supabase",
@@ -4532,13 +4580,7 @@
           "observation": "Two separately identified PRDs retained their original items and quantities. One confirmation posted the fixture handover. The live layout retains a separate instructions action for each order and real stock metadata. The approved example shows a compact add link and a shared instruction note.",
           "sha256": "43352e29caa6f3f12d7855f0aac0124d91189d5c933aa1781a1bdfae3ba960de"
         }
-      ],
-      "checkpointReview": "One handover issued two separately linked allocations from PRD-101 and PRD-102. Their original instructions and quantities survived. Each order has its own Add material and instructions actions; the board uses a more compact arrangement.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Single-order material issue, private slip and partial return",
-      "functionalReview": "One handover issued two separately linked allocations from PRD-101 and PRD-102. Their original instructions and quantities survived. Each order has its own Add material and instructions actions; the board uses a more compact arrangement."
+      ]
     },
     {
       "module": "Production",
@@ -4569,11 +4611,27 @@
       "family": "Job Issue · selection, issue and slip",
       "node": "2941:27090",
       "state": "71 · Job Issue slip · one order",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-27090.png",
       "referenceSha256": "7f9f2eeba66f31f0d078d0e7116f6275044c50292a8a5c468b0762c0a4aea347",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-27090",
       "actual": [
+        {
+          "file": "actual/2941-27090-issue-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated one- and two-order Job Issue and worker slips",
+          "route": "/production",
+          "observation": "The single-order slip shows its issuer, karigar, date and issued items above the selectable PDF and original attachment. The prepared file used the saved issue and original image bytes.",
+          "sha256": "cde5d178da0461e746cf70965671475931b0d178e76356af8ffcaf4d75a40502"
+        }
+      ],
+      "checkpointReview": "The one-order slip retained the original PDF and privately stored Reference-front.png. The original bytes were verified, both files could be selected, and Done returned to the same record. The generated issue reference, garment and some typography differ.",
+      "visualReview": "The single-order slip shows its issuer, karigar, date and issued items above the selectable PDF and original attachment. The prepared file used the saved issue and original image bytes.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated one- and two-order Job Issue and worker slips",
+      "functionalReview": "The single-order slip shows its issuer, karigar, date and issued items above the selectable PDF and original attachment. The prepared file used the saved issue and original image bytes.",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-27090-auth.png",
           "source": "Authenticated local Supabase",
@@ -4582,24 +4640,34 @@
           "observation": "The one-order slip retained the original PDF and privately stored Reference-front.png. The original bytes were verified, both files could be selected, and Done returned to the same record. The generated issue reference, garment and some typography differ.",
           "sha256": "8b53ceee981510776d267af0ea2390b973d6d435e4aa76481a005ffd8c9b6f8d"
         }
-      ],
-      "checkpointReview": "The one-order slip retained the original PDF and privately stored Reference-front.png. The original bytes were verified, both files could be selected, and Done returned to the same record. The generated issue reference, garment and some typography differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Single-order material issue, private slip and partial return",
-      "functionalReview": "The one-order slip retained the original PDF and privately stored Reference-front.png. The original bytes were verified, both files could be selected, and Done returned to the same record. The generated issue reference, garment and some typography differ."
+      ]
     },
     {
       "module": "Production",
       "family": "Job Issue · selection, issue and slip",
       "node": "2940:23017",
       "state": "08 · Job Issue slip",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-23017.png",
       "referenceSha256": "f889045f840997b08abfebb0e1546288883d2b108efed1497a7635ebd7fe13f4",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-23017",
       "actual": [
+        {
+          "file": "actual/2940-23017-issue-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated one- and two-order Job Issue and worker slips",
+          "route": "/production",
+          "observation": "The two-order slip retains each source order and quantity. The browser checked that sharing the selected original file excluded the unselected PDF.",
+          "sha256": "a4d656eafd1253088e02635e97e6f8d31c866f826bb29d9b9177d51f9b5ac92d"
+        }
+      ],
+      "checkpointReview": "The two-order slip shows both original plans and units. The signed-in owner downloaded the immutable PDF, verified the private image byte-for-byte and prepared both selected files. Item descriptions, generated identifiers and secondary spacing differ.",
+      "visualReview": "The two-order slip retains each source order and quantity. The browser checked that sharing the selected original file excluded the unselected PDF.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated one- and two-order Job Issue and worker slips",
+      "functionalReview": "The two-order slip retains each source order and quantity. The browser checked that sharing the selected original file excluded the unselected PDF.",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-23017-auth.png",
           "source": "Authenticated local Supabase",
@@ -4616,13 +4684,7 @@
           "observation": "P08",
           "sha256": "48362829f0d78903cacc8ff19a98d0261431a834acd77334e46783491e92a68f"
         }
-      ],
-      "checkpointReview": "The two-order slip shows both original plans and units. The signed-in owner downloaded the immutable PDF, verified the private image byte-for-byte and prepared both selected files. Item descriptions, generated identifiers and secondary spacing differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Single-order material issue, private slip and partial return",
-      "functionalReview": "The two-order slip shows both original plans and units. The signed-in owner downloaded the immutable PDF, verified the private image byte-for-byte and prepared both selected files. Item descriptions, generated identifiers and secondary spacing differ."
+      ]
     },
     {
       "module": "Production",
@@ -20607,17 +20669,19 @@
       "family": "Job Issue · selection, issue and slip",
       "implementation": [
         "components/threadflo/production/JobIssueComposer.tsx",
-        "components/threadflo/production/JobIssueSlip.tsx"
+        "components/threadflo/production/JobIssueSlip.tsx",
+        "components/threadflo/production/JobIssueSurface.tsx"
       ],
       "representatives": [
         "2940:22772",
         "2940:22881",
         "2940:23017"
       ],
-      "review": "The order and material selectors retain their row hierarchy and confirmed action.",
-      "remaining": "Issue forms surface extra instructions and expanded method controls.",
+      "review": "All eight issue states passed visual review. Six new authenticated captures cover the form, worker choice, grouped materials and the one- and two-order slips.",
+      "remaining": "Physical printing and system sharing retain independent readiness assessments.",
       "tests": [
-        "Single-order material issue, private slip and partial return"
+        "Single-order material issue, private slip and partial return",
+        "Authenticated one- and two-order Job Issue and worker slips"
       ]
     },
     {

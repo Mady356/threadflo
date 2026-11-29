@@ -8,6 +8,7 @@ import type { Job, Stock, Material } from "@/lib/production/workspace";
 import type { ProductionOrder } from "@/lib/production/orders";
 import "./production-issue.css";
 import { ProductionSearchScan } from "./ProductionActions";
+import { formatAccountingDate } from "@/lib/format";
 import { workerUnavailable } from "@/lib/production/workers";
 import { validProductionPlan } from "@/lib/production/plan-work-state";
 
@@ -52,6 +53,7 @@ type Props = {
     item?: string,
     editingId?: string,
   ) => void;
+  canSaveLocally: boolean;
   save: (confirm?: boolean) => void;
   onClose: () => void;
 };
@@ -167,6 +169,8 @@ export function JobIssueSurface(props: Props) {
     setMeta(false);
   }
 
+  const multipleOrders = (job.orderGroups?.length || 0) > 1;
+  const canSaveDraft = Boolean(job.worker && job.orderGroups?.length) || (props.canSaveLocally && Boolean(job.name?.trim() || job.worker));
   function material(groupId: string, input?: Material) {
     setSelectedStock(
       input
@@ -208,7 +212,7 @@ export function JobIssueSurface(props: Props) {
           </Button>
           <Button
             disabled={
-              disabled || submitting || !job.worker || !job.orderGroups?.length
+              disabled || submitting || !canSaveDraft
             }
             onClick={() => props.save(false)}
           >
@@ -254,7 +258,7 @@ export function JobIssueSurface(props: Props) {
         </>
       ) : (
         <DirectoryRecord name={workerLabel}
-          detail={[job.issueDate, source, job.due && `Due ${job.due}`].filter(Boolean).join(" · ")}
+          detail={[job.issueDate && formatAccountingDate(job.issueDate), source, job.due && `Due ${formatAccountingDate(job.due)}`].filter(Boolean).join(" · ")}
           label={`Edit issue details for ${workerLabel}`} disabled={disabled} onClick={() => setMeta(true)} />
       )}
       <ProductionSearchScan label="Find Production Order" placeholder="Find Production Order"
@@ -263,9 +267,10 @@ export function JobIssueSurface(props: Props) {
       {!job.orderGroups?.length && <p className="production-caption">Select an order and its source materials.</p>}
       {job.orderGroups?.map(group => {
         const instructions = group.snapshot.items.map(item => item.instructions.text).filter(Boolean);
+        const title = [group.snapshot.reference, group.snapshot.name || group.snapshot.customer?.name].filter(Boolean).join(" · ");
         return (
           <section className="production-issue-group" key={group.id}>
-            <h2>{[group.snapshot.reference, group.snapshot.name || group.snapshot.customer?.name].filter(Boolean).join(" · ")}</h2>
+            <h2>{multipleOrders ? <button type="button" className="production-issue-group-heading" aria-label={`Instructions for ${title}`} onClick={() => setInstruction({ group: group.id, item: "" })}>{title}</button> : title}</h2>
             {job.inputs.filter(input => input.orderGroupId === group.id).map(input => {
               const stock = sourceRows.find(row => row.id === input.stockId);
               const quantity = `${input.quantity} ${input.unit}`;
@@ -273,13 +278,16 @@ export function JobIssueSurface(props: Props) {
                 detail={`${input.code} · ${quantity} selected${stock ? ` / ${stock.quantity} available` : ""}`}
                 disabled={disabled} onClick={() => material(group.id, input)} />;
             })}
-            <DirectoryRecord name="Instructions" detail={instructions.join(" · ") || "View item instructions and reference files"}
-              onClick={() => setInstruction({ group: group.id, item: "" })} />
-            <DirectoryRecord name="Add material" detail="Choose source pieces or quantities" label="Add material"
-              disabled={disabled || !job.source} onClick={() => material(group.id)} />
+            {multipleOrders ? <button type="button" className="production-picker-add" aria-label="Add material" disabled={disabled || !job.source} onClick={() => material(group.id)}>+ Add material</button> : <>
+              <DirectoryRecord name="Instructions" detail={instructions.join(" · ") || "View item instructions and reference files"}
+                onClick={() => setInstruction({ group: group.id, item: "" })} />
+              <DirectoryRecord name="Add material" detail="Choose source pieces or quantities" label="Add material"
+                disabled={disabled || !job.source} onClick={() => material(group.id)} />
+            </>}
           </section>
         );
       })}
+      {multipleOrders && <p className="production-caption">Select an order heading to view its instructions and reference files.</p>}
       {workerSheet ? (
         <ProductionTask title="Select karigar" context="Job Issue" node="2940:22823"
           className="production-issue-picker" onBack={() => setWorkerSheet(false)}

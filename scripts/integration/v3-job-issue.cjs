@@ -184,6 +184,8 @@ async function main() {
       .click();
     const karigar = page.getByRole("dialog", { name: "Select karigar" });
     await karigar.getByRole("button", { name: /Ramesh/ }).click();
+    await expect(karigar.getByRole("button",{name:/Ramesh/})).toHaveAttribute("aria-pressed","true");
+    await capture("2940:22823",button(karigar,"Use selected karigar"));
     await button(karigar, "Use selected karigar").click();
     await task.getByLabel("Issue date", { exact: true }).fill("2026-11-03");
     await task.getByLabel("Due date", { exact: true }).fill("2026-11-08");
@@ -191,6 +193,14 @@ async function main() {
       "2940:22772",
       task.getByRole("button", { name: /Karigar Ramesh/ }),
     );
+    if (scenario === "one") {
+      await button(task,"Save draft").click();
+      await expect(task).toHaveCount(0);
+      await button(page,"New Job Issue").click();
+      await expect(task.getByLabel("Issue name",{exact:true})).toHaveValue("Ramesh · festive embroidery");
+      await expect(task.getByRole("button",{name:/Karigar Ramesh/})).toBeVisible();
+      await expect(button(task,"Confirm Job Issue")).toBeDisabled();
+    }
     const orderSearch = task.getByRole("textbox", { name: "Find Production Order", exact: true });
     await orderSearch.click();
     const orders = page.getByRole("dialog", { name: "Select Production Orders", exact: true });

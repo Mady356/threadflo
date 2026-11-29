@@ -548,6 +548,7 @@ export function JobIssueComposer({
           setScan(true);
         }}
         addStock={addStock}
+        canSaveLocally={!initialJob && job.revision === 0}
         save={(confirm) => void save(confirm)}
         onClose={onClose}
         scanner={

@@ -2010,5 +2010,11 @@
     "result": "PASS",
     "scope": "Single signed-in browser against isolated Supabase, source-scoped original invoices, serialized units, full 20-piece purchase lifecycle, PDF pagination and consolidated fixture regressions.",
     "detail": "21 signed-in screenshots and one fixture stale-selection screenshot. Confirmed three exact original pieces and ₹1,575, atomic stale rejection, replay, physical stock balances, posted credits, original PDF preservation and multi-page tax rendering. The browser rejected excess, unavailable and removed selections."
+  },
+  {
+    "suite": "Authenticated one- and two-order Job Issue and worker slips",
+    "result": "PASS",
+    "scope": "Signed-in local Supabase for one and two distinct Production Orders, followed by the issue-selection and handover fixture regression.",
+    "detail": "Saved a named worker draft without stock or an order, reopened it and verified that confirmation remained disabled. Issued real original allocations, checked private reference bytes and slip membership, then reconciled stock after the material-only return. The fixture also verified multiple plans, quantities, immutable instructions, a single handover and Back."
   }
 ]
