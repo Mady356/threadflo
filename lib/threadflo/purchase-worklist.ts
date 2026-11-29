@@ -2,6 +2,7 @@ import type { VoucherDocument } from "./voucher-config";
 export type PurchaseRecordSummary = {
   reference: string | null;
   invoice: string | null;
+  invoiceDate?: string | null;
   quantities: Array<{ unit: string | null; quantity: number }>;
   total: number | null;
 };

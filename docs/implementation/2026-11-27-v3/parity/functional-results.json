@@ -2209,5 +2209,12 @@
     "scope": "Rendered Chromium, local fixture HTTP",
     "detail": "Full More browser suite covering real navigation and edit controls, separate M/L defaults, replay after lost acknowledgement, immutable stock prices, labels, godown switching, read-only access and responsive overflow. Printer delivery is unverified.",
     "latestVerification": "2026-11-29 complete More browser suite, exit 0."
+  },
+  {
+    "suite": "Authenticated purchase register invoice dates and original document",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium; scoped read regression",
+    "detail": "Checked visibly dated registered purchases, exclusive return selection, retained search, original PDF bytes and zero writes. Unit coverage includes absent dates, mixed units and business and branch filters.",
+    "latestVerification": "2026-11-29, both regressions exited 0."
   }
 ]

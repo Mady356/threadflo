@@ -1,6 +1,6 @@
 # Threadflo V3 acceptance by screen family
 
-**24 of 34 families have a visual PASS for every variant.** Across 595 states: 543 PASS, 48 PARTIAL, 4 BLOCKED.
+**24 of 34 families have a visual PASS for every variant.** Across 595 states: 544 PASS, 47 PARTIAL, 4 BLOCKED.
 
 The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.
 
@@ -39,7 +39,7 @@ The 34 families cover all 595 approved frames. Each state has three independent 
 | [More · Employee Master · directory, role and details](#family-23) | 12 | 10 PASS, 2 PARTIAL | 12 VERIFIED | 12 UNASSESSED |
 | [More · Job Worker Master · work types, work history and payments](#family-24) | 21 | 15 PASS, 2 PARTIAL, 4 BLOCKED | 16 VERIFIED, 1 PARTIAL, 4 BLOCKED | 17 UNASSESSED, 4 BLOCKED |
 | [More · Supplier Master · tax and accounts](#family-25) | 24 | 24 PASS | 17 VERIFIED, 7 PARTIAL | 24 UNASSESSED |
-| [More · Records · registers, historical documents, refunds and adjustments](#family-26) | 32 | 28 PASS, 4 PARTIAL | 23 VERIFIED, 9 PARTIAL | 32 UNASSESSED |
+| [More · Records · registers, historical documents, refunds and adjustments](#family-26) | 32 | 29 PASS, 3 PARTIAL | 23 VERIFIED, 9 PARTIAL | 32 UNASSESSED |
 | [More · Inventory & locations · godowns, stock and movement history](#family-27) | 21 | 21 PASS | 21 VERIFIED | 21 UNASSESSED |
 | [More · Connections · status and accounting delivery](#family-28) | 7 | 7 PASS | 4 VERIFIED, 3 PARTIAL | 7 UNVERIFIED |
 | [More · Settings · edit-in-place business details and naming rules](#family-29) | 36 | 36 PASS | 36 VERIFIED | 36 UNASSESSED |
@@ -923,11 +923,11 @@ Populated sales registers, empty and matching searches, historical issue and rec
 
 **Family regressions.** More original refund payment, review and immutable receipt, Purchase register and settled historical source. [Results](functional-results.json)
 
-**Representative comparisons.** [2965:33476](reference/2965-33476.png) / [Authenticated](actual/2965-33476-family-auth.png) · [HTTP fixture](actual/2965-33476-fixture.png) · [2967:38930](reference/2967-38930.png) / [Authenticated](actual/2967-38930-v3-auth.png) · [2967:41471](reference/2967-41471.png) / [Authenticated](actual/2967-41471-v3-auth.png)
+**Representative comparisons.** [2965:33476](reference/2965-33476.png) / [Authenticated](actual/2965-33476-original-date.png) · [2967:38930](reference/2967-38930.png) / [Authenticated](actual/2967-38930-v3-auth.png) · [2967:41471](reference/2967-41471.png) / [Authenticated](actual/2967-41471-v3-auth.png)
 
 | State | Visual | Functional | Readiness | Design and actual | Visual review |
 | --- | --- | --- | --- | --- | --- |
-| [04 · Purchase records · register](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33476) | PARTIAL | VERIFIED · Recorded purchases with invoice references, quantities, suppliers and totals. | UNASSESSED | [Figma](reference/2965-33476.png) · [Authenticated](actual/2965-33476-family-auth.png) · [HTTP fixture](actual/2965-33476-fixture.png) | Family reviewed. This variant remains open. |
+| [04 · Purchase records · register](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33476) | PASS | VERIFIED · The Recent purchases register has the approved search and two-line rows. Each row shows its recorded supplier and available reference, invoice identifier, quantity, original invoice date and known amount. Opening the row resolves to the selected original. | UNASSESSED | [Figma](reference/2965-33476.png) · [Authenticated](actual/2965-33476-original-date.png) | The Recent purchases register has the approved search and two-line rows. Each row shows its recorded supplier and available reference, invoice identifier, quantity, original invoice date and known amount. Opening the row resolves to the selected original. |
 | [04 · Production records · Orders](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33537) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2965-33537.png) · [HTTP fixture](actual/2965-33537-fixture.png) | Family reviewed. This variant remains open. |
 | [04 · Production records · Issues & receipts](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33596) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2965-33596.png) · [HTTP fixture](actual/2965-33596-fixture.png) | Family reviewed. This variant remains open. |
 | [04 · Production records · Transfers](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33664) | PARTIAL | PARTIAL | UNASSESSED | [Figma](reference/2965-33664.png) · [HTTP fixture](actual/2965-33664-fixture.png) | Family reviewed. This variant remains open. |

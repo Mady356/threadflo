@@ -11,8 +11,8 @@
       "PARTIAL": 21
     },
     "More": {
-      "PASS": 190,
-      "PARTIAL": 9,
+      "PASS": 191,
+      "PARTIAL": 8,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -16745,11 +16745,35 @@
       "family": "Records · registers, historical documents, refunds and adjustments",
       "node": "2965:33476",
       "state": "04 · Purchase records · register",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-33476.png",
       "referenceSha256": "78469a3f75627531142833a38f340e31f8c29ed52e92340364f78c28cc2fa759",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-33476",
       "actual": [
+        {
+          "file": "actual/2965-33476-original-date.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated purchase register invoice dates and original document",
+          "route": "/more/purchases",
+          "observation": "The Recent purchases register has the approved search and two-line rows. Each row shows its recorded supplier and available reference, invoice identifier, quantity, original invoice date and known amount. Opening the row resolves to the selected original.",
+          "sha256": "0a4b530779352b90a181e2d6fad0fb9886e7df916c4c87e62ab7165cb0c62b2b"
+        }
+      ],
+      "checkpointReview": "Recorded purchases with invoice references, quantities, suppliers and totals. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example.",
+      "visualReview": "The Recent purchases register has the approved search and two-line rows. Each row shows its recorded supplier and available reference, invoice identifier, quantity, original invoice date and known amount. Opening the row resolves to the selected original.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated purchase register invoice dates and original document",
+      "functionalReview": "The Recent purchases register has the approved search and two-line rows. Each row shows its recorded supplier and available reference, invoice identifier, quantity, original invoice date and known amount. Opening the row resolves to the selected original.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2965-33476-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "purchase-register-authenticated",
+          "route": "/more/purchases",
+          "observation": "Recorded purchases with invoice references, quantities, suppliers and totals.",
+          "sha256": "24dd1ee6292fcc04c593f59d5fe4c3b6d60454552ec0ffaaa812c6713c0d35c3"
+        },
         {
           "file": "actual/2965-33476-family-auth.png",
           "source": "Authenticated local Supabase",
@@ -16765,22 +16789,6 @@
           "route": "/more/purchases?q=PUR-1042",
           "observation": "S02 · Purchase records · searchable register",
           "sha256": "2cf6445b6f984c9d515ca7bb5b319b1fc999c97296e729046bbcae86c8f50c9e"
-        }
-      ],
-      "checkpointReview": "Recorded purchases with invoice references, quantities, suppliers and totals. The local authenticated owner exercised the register using genuine saved purchases. Its supplier and invoice data differ from the Figma example.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Purchase register and settled historical source",
-      "functionalReview": "Recorded purchases with invoice references, quantities, suppliers and totals.",
-      "checkpointEvidence": [
-        {
-          "file": "actual/2965-33476-auth.png",
-          "source": "Authenticated local Supabase",
-          "suite": "purchase-register-authenticated",
-          "route": "/more/purchases",
-          "observation": "Recorded purchases with invoice references, quantities, suppliers and totals.",
-          "sha256": "24dd1ee6292fcc04c593f59d5fe4c3b6d60454552ec0ffaaa812c6713c0d35c3"
         }
       ]
     },

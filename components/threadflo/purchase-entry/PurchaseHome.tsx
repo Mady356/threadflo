@@ -102,7 +102,12 @@ function PurchaseHomeContent({recordsOnly}:{recordsOnly:boolean}){
      ? purchaseQuantityText(summary.quantities)
      : `${count} ${count === 1 ? 'item' : 'items'}`;
    const total = summary ? summary.total : record.doc.sourceTotal;
+   const date = summary?.invoiceDate ?? header.date;
+   const invoiceDate = typeof date === 'string' ? new Date(date + 'T12:00:00Z') : null;
    const details = [summary?.invoice || header.bill_no || 'Invoice not added', quantity];
+   if (invoiceDate && Number.isFinite(invoiceDate.getTime())) {
+     details.push(invoiceDate.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }));
+   }
    const target = `/more/purchases/${encodeURIComponent(record.href.split('/').pop() || record.id)}`;
    const href = search ? `${target}?q=${encodeURIComponent(search)}` : target;
    return <article role="listitem" key={record.id}>

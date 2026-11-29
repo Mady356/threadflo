@@ -6,12 +6,13 @@
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 543 PASS, 48 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Visual parity | 544 PASS, 47 PARTIAL, 0 FAIL, 4 BLOCKED |
 | Functional verification | 422 VERIFIED, 169 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
 Of 595 states, 591 have rendered evidence. 420 have a current authenticated capture. Including preserved earlier screenshots, 431 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- The authenticated Purchase register now shows the date stored on the original invoice. Its scoped read and browser regressions passed, including search restoration, PDF sharing and zero purchase writes.
 - Item Master now covers the design and child identities, permanent labels, per-variant price edits and acknowledgements. Two captures use authenticated saved design and extraction records. The remaining nine use the full UI with identified fixture responses. Printer delivery remains independently unverified.
 - Six Sales amount-correction states passed visual review against their approved frames. The live PostgreSQL flow verified that a lost response created one original adjustment, and that returning fully credited goods created no second financial effect.
 - All Sales Orders, production links and fulfilment variants pass visual review. The last three have authenticated captures of the custom Make/Source editor and original-demand Production Order, with additional browser coverage of media, revisions, drafts and validation.

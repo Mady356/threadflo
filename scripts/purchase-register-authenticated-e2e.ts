@@ -82,6 +82,7 @@ async function main() {
     const register = page.getByRole("list", {name: "Purchase records"});
     await expect(register.getByRole("link").first()).toBeVisible();
     await expect(page.getByRole("heading", {name: "Recent purchases"})).toBeVisible();
+    await expect(register.locator("small").filter({ hasText: / · \d{1,2} [A-Za-z]{3,4}$/ }).first()).toBeVisible();
     await capture("2965:33476", "Recorded purchases with invoice references, quantities, suppliers and totals.");
     const invoice = (await register.locator("small").first().innerText()).split(" · ")[0];
     const query = page.getByRole("textbox", {name:"Search supplier, invoice or item code"});
