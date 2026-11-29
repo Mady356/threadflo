@@ -1,8 +1,12 @@
 "use client";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import type { Stock } from "@/lib/production/workspace";
 import { ApprovedIcon } from "../ApprovedIcon";
-import { Button, Sheet } from "../ui";
+import { Button, Sheet, SearchInput, RecordIdentity } from "../ui";
+
+import { ProductionTask } from "./ProductionTask";
+const Scanner = dynamic(() => import("@/components/os/ProductCodeScannerDialog").then(module => module.ProductCodeScannerDialog), {ssr:false});
 
 export type TransferStock = { stock: Stock; name: string; code: string };
 type Page = {
@@ -16,6 +20,9 @@ export function TransferStockPicker({
   entity,
   from,
   product,
+  context,
+  sourceName,
+  matchesGroup,
   initial,
   onDone,
   onClose,
@@ -23,6 +30,9 @@ export function TransferStockPicker({
   entity: string;
   from: string;
   product?: string;
+  context: string;
+  sourceName: string;
+  matchesGroup?: (row: TransferStock) => boolean;
   initial: TransferStock[];
   onDone: (rows: TransferStock[]) => void;
   onClose: () => void;
@@ -33,6 +43,7 @@ export function TransferStockPicker({
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
+  const [scanning,setScanning] = useState(false);
   const generation = useRef(0),
     lock = useRef(false);
   async function fetchPage(offset: number, signal?: AbortSignal) {
@@ -106,21 +117,12 @@ export function TransferStockPicker({
       setBusy(false);
     }
   }
-  return (
-    <Sheet
-      title={product ? "Select barcodes" : "Add transfer item"}
-      onClose={onClose}
-    >
-      <div className="tf-approved-context-search">
-        <ApprovedIcon name="search" />
-        <input
-          aria-label="Search available transfer items"
-          placeholder="Search item or barcode"
-          value={query}
-          maxLength={200}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
+  const choices = page.stocks.flatMap(stock => {
+    const item = page.products.find(product => product.id === stock.product_id);
+    const row = {stock, name:item?.title || stock.sku || "Item", code:String(item?.metadata?.business_product_code || stock.sku || "")};
+    return !matchesGroup || matchesGroup(row) ? [row] : [];
+  });
+  const list = <>
       {error ? (
         <p role="alert">
           {error}
@@ -130,17 +132,13 @@ export function TransferStockPicker({
         </p>
       ) : null}
       {busy ? <p role="status">Loading inventory…</p> : null}
-      {!busy && !error && !page.stocks.length ? (
+      {!busy && !error && !choices.length ? (
         <p>No available items at this location.</p>
       ) : null}
       <div className="production-transfer-picker">
-        {page.stocks.map((stock) => {
-          const checked = selected.some((row) => row.stock.id === stock.id),
-            p = page.products.find((p) => p.id === stock.product_id),
-            name = p?.title || stock.sku || "Item",
-            code = String(
-              p?.metadata?.business_product_code || stock.sku || "",
-            );
+        {choices.map(row => {
+          const {stock, name, code} = row;
+          const checked = selected.some(row => row.stock.id === stock.id);
           return (
             <label key={stock.id}>
               <input
@@ -154,14 +152,14 @@ export function TransferStockPicker({
                   )
                 }
               />
-              <span>
+              {matchesGroup ? <>
+                <RecordIdentity name={stock.barcode || code} detail={name + " · " + sourceName} />
+                <small>1 pc</small>
+              </> : <span>
                 <strong>{name}</strong>
-                <small>
-                  {code} · {stock.quantity}{" "}
-                  {String(stock.metadata?.unit || "pcs")} available
-                </small>
+                <small>{code} · {stock.quantity} {String(stock.metadata?.unit || "pcs")} available</small>
                 <small>{stock.barcode || "Quantity / lot tracked"}</small>
-              </span>
+              </span>}
             </label>
           );
         })}
@@ -171,13 +169,30 @@ export function TransferStockPicker({
           Load more items
         </Button>
       ) : null}
-      <Button
-        variant="primary"
-        disabled={Boolean(error) || busy}
-        onClick={() => onDone(selected)}
-      >
-        Use selected items ({selected.length})
-      </Button>
-    </Sheet>
+    </>;
+  if (matchesGroup) return (
+    <ProductionTask title="Select pieces" node="2941:26924" context={context} className="transfer-exact-picker"
+      onBack={onClose} footer={<>
+        <Button variant="primary" disabled={Boolean(error) || busy} onClick={() => onDone(selected)}>
+          Done · {selected.length} {selected.length === 1 ? "piece" : "pieces"}
+        </Button>
+        <Button onClick={onClose}>Cancel</Button>
+      </>}>
+      <SearchInput placeholder="Search or scan barcode" maxLength={200} value={query} onChange={setQuery} onScan={() => setScanning(true)} />
+      {list}
+      <div className="tf-review-value"><span>Selected</span><span>{selected.length} pcs</span></div>
+      <p className="production-caption">Quantity follows the verified individual barcodes.</p>
+      {scanning && <Scanner open title="Find transfer piece" onClose={() => setScanning(false)}
+        onScanValue={async value => {setQuery(value); setScanning(false); return true;}} />}
+    </ProductionTask>
   );
+  return <Sheet title="Add transfer item" onClose={onClose}>
+    <div className="tf-approved-context-search">
+      <ApprovedIcon name="search" />
+      <input aria-label="Search available transfer items" placeholder="Search item or barcode" value={query}
+        maxLength={200} onChange={event => setQuery(event.target.value)} />
+    </div>
+    {list}
+    <Button variant="primary" disabled={Boolean(error) || busy} onClick={() => onDone(selected)}>Use selected items ({selected.length})</Button>
+  </Sheet>;
 }

@@ -396,3 +396,29 @@
   content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 1px; background: var(--tf-border); pointer-events: none;
 }
 .production-transfer-task.transfer-record-v3 > .production-task-dock { border-top: 0; }
+
+.transfer-editor-v3 .transfer-item-identity {
+  display: flex; width: 100%; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 6px 0; min-height: 44px; border: 0; background: transparent; color: inherit; text-align: left;
+}
+.transfer-item-identity .tf-directory-identity { flex: 1; }
+.transfer-item-identity .tf-directory-identity small { display: block; color: var(--tf-muted); font: var(--tf-type-support); }
+.transfer-editor-v3 .transfer-barcode-row { border-block: 1px solid var(--tf-border); }
+.production-transfer-task.transfer-editor-v3 .transfer-operational-status { display: flex; align-items: center; gap: 8px; font: var(--tf-type-support); }
+.transfer-editor-v3 .transfer-operational-status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tf-primary); }
+.transfer-editor-v3.production-transfer-review .production-transfer-review-card > div { font-weight: 400; }
+.transfer-exact-picker .production-task-content { display: grid; align-content: start; gap: 10px; padding: 12px var(--tf-gutter); }
+.transfer-exact-picker .production-transfer-picker label {
+  display: flex; align-items: center; gap: 10px; padding: 12px 0; border: 0;
+  border-bottom: 1px solid var(--tf-border); border-radius: 0; background: var(--tf-card);
+}
+.transfer-exact-picker .production-transfer-picker label > .tf-directory-identity { flex: 1; }
+.transfer-exact-picker .production-transfer-picker label input {
+  appearance: none; width: 22px; height: 22px; flex: none; margin: 0; border: 1px solid var(--tf-primary); border-radius: 50%;
+}
+.transfer-exact-picker .production-transfer-picker label input:checked { background: var(--tf-primary); }
+.transfer-exact-picker .tf-review-value { border-block: 1px solid var(--tf-border); }
+.transfer-check-details { font: var(--tf-type-support); }
+.transfer-check-details summary { padding-block: 8px; cursor: pointer; }
+.transfer-editor-v3 .production-transfer-field:has(input[aria-invalid="true"]) { border-color: var(--tf-warning, #947038); }
+.transfer-editor-v3 .transfer-quantity-error { color: var(--tf-warning, #765827); margin: 4px 0; }

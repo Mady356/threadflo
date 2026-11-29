@@ -2022,5 +2022,11 @@
     "result": "PASS",
     "scope": "Authenticated issue lifecycle against isolated Supabase, plus seven sequential fixture scenarios including a lost acknowledgement, two returned source barcodes and different material units.",
     "detail": "The signed-in split receipt persisted ten unique output barcodes and their correct destination quantities. The browser returned two selected original source pieces without creating finished items, checked five units left on a partial output and independently reconciled each issue in a two-issue receipt. A lost acknowledgement reused the original command after reload."
+  },
+  {
+    "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+    "result": "PASS",
+    "scope": "Authenticated Supabase transfer lifecycle, with 22 captures across transfers and the module home, plus the Production completion-read regressions.",
+    "detail": "Verified six eligible pieces, two checked barcodes, Cancel after staging a third, no-stock-write review and over-quantity rejection. Verified original dispatch recovery, exact partial and final arrival identities, a discrepancy with zero stock effects, records pagination and eight metres dispatched from a 40 m lot. Completion reads checked transfer intent, scoped SQL search, plan progress, source projections and receipt PDF generation."
   }
 ]

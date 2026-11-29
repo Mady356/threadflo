@@ -60,6 +60,36 @@ async function available(
   return null;
 }
 
+/** Availability is informational. Selection and posting still validate the actual stock rows. */
+export function useTransferSourceAvailability(entity: string, location: string, groups: {
+  key: string; serialized: boolean; rows: {stock: Stock}[];
+}[]) {
+  const requests = JSON.stringify(groups.flatMap(group => {
+    const first = group.rows[0]?.stock;
+    if (!group.serialized || !first || !group.rows.every(row =>
+      row.stock.status === "in_stock" && stockIdentity(row.stock) === stockIdentity(first))) return [];
+    return [[group.key, first.product_id, stockIdentity(first)]];
+  }));
+  const scope = JSON.stringify([entity, location, requests]);
+  const [result, setResult] = useState<{scope:string; balances: Record<string, number>}>({scope:"", balances:{}});
+  useEffect(() => {
+    if (!location || requests === "[]") return;
+    const controller = new AbortController();
+    async function load() {
+      const balances: Record<string, number> = {};
+      for (const [key, product, identity] of JSON.parse(requests) as string[][]) {
+        const count = await available(entity, location, product, identity, controller.signal);
+        if (controller.signal.aborted) return;
+        if (count !== null) balances[key] = count;
+      }
+      setResult({scope, balances});
+    }
+    void load().catch(() => { /* Exact barcode selection stays available without a count. */ });
+    return () => controller.abort();
+  }, [entity, location, requests, scope]);
+  return result.scope === scope ? result.balances : {};
+}
+
 export function TransferMovementPreview({
   entity,
   from,

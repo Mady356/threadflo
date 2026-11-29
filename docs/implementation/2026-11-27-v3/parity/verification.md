@@ -2,16 +2,17 @@
 
 ## Family acceptance checkpoint
 
-17 of 34 screen families pass visual review across all their approved variants. The other 17 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
+18 of 34 screen families pass visual review across all their approved variants. The other 16 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
 
 | Acceptance dimension | Result |
 | --- | --- |
-| Visual parity | 385 PASS, 206 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 375 VERIFIED, 216 PARTIAL, 4 BLOCKED |
+| Visual parity | 396 PASS, 195 PARTIAL, 0 FAIL, 4 BLOCKED |
+| Functional verification | 376 VERIFIED, 215 PARTIAL, 4 BLOCKED |
 | Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
 
 Of 595 states, 591 have rendered evidence. 389 have a current authenticated capture. Including preserved earlier screenshots, 397 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+- All 71 Production states pass visual review. The transfer suite verified exact piece selection and cancellation, recovery against the original dispatch, partial and final arrivals, a discrepancy with no stock adjustment, and eight metres dispatched from a 40 m lot. The Production completion-read regressions passed. [Barcode picker](actual/2941-26924-transfer-auth.png) · [Insufficient stock](actual/2941-24844-transfer-auth.png) · [Measured transfer](actual/2941-25684-transfer-auth.png)
 - All 21 Job Receive states pass visual review. The split-location receipt persisted ten permanent output barcodes. Seven fixture scenarios additionally checked original-piece selection, material-only returns, partial and complete receipts, two independent issues and recovery after a lost acknowledgement. [Signed-in split location](actual/2941-25852-receive-auth.png) · [Two returned source pieces](actual/2941-25808-receive-fixture.png) · [Multiple issues](actual/2940-24340-receive-fixture.png)
 - All eight Job Issue states pass visual review. The signed-in one- and two-order scenarios verified local draft restoration, original source allocations, saved slips, private reference bytes and stock balances after return. The Job Issue browser regression passed for selection, instructions and handover. [Worker picker](actual/2940-22823-issue-auth.png) · [Two-order issue](actual/2940-22881-issue-auth.png) · [Saved slip](actual/2940-23017-issue-auth.png)
 - All 113 Purchase states pass visual review. The final 22 return variants cover original-invoice search, selection, notes, unavailable pieces, review and the generated PDF. The authenticated return posted ₹1,575 for three exact pieces. A stale submission left stock unchanged and a retry preserved the original credit. The 20-piece lifecycle, multi-page PDF regression and consolidated Purchase browser suite passed. [Two source locations](actual/2873-92789-return-auth.png) · [Stale selection](actual/2873-92232-return-fixture.png) · [Return document](actual/2873-92370-return-auth.png)

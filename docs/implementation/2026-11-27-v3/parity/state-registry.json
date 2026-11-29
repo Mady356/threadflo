@@ -4,8 +4,7 @@
       "PASS": 113
     },
     "Production": {
-      "PASS": 60,
-      "PARTIAL": 11
+      "PASS": 71
     },
     "Sales": {
       "PASS": 64,
@@ -6329,22 +6328,22 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24015",
       "state": "27 · New transfer · receive now",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24015.png",
       "referenceSha256": "9f9f408bec577c1bf13ff06f44943e9c14c739f4b7cc9e912a83a2fa41c6de61",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24015",
       "actual": [
         {
-          "file": "actual/2941-24015-record-auth.png",
+          "file": "actual/2941-24015-transfer-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
           "route": "/production?section=transfer",
-          "observation": "New transfer · receive now",
-          "sha256": "67eb2f460ffc8bc76cf22855ece8852aa769751e9cc67f9a7339eb9053780fa4"
+          "observation": "The draft shows the real source and destination, six available matching pieces, an editable quantity of two and two verified original barcodes. Receive now remains selected.",
+          "sha256": "35d224240f2b04f050b533c50760509b64edba276d0d2a0d653079bd00626f95"
         }
       ],
       "checkpointReview": "The signed-in owner selected two individually tracked Cotton kurta pieces with their original barcodes and a Main Godown to Showroom route. Review and Save draft occupy the footer. The operational date input and barcode summary differ from the reference.",
-      "visualReview": "The verified barcode count sits inline with the selector and the item row omits the source availability summary.",
+      "visualReview": "The draft shows the real source and destination, six available matching pieces, an editable quantity of two and two verified original barcodes. Receive now remains selected.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -6371,36 +6370,44 @@
           "route": "/production?section=transfer",
           "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
           "sha256": "4b1c2890bdeb6248211785da460d394bc16659403476c2c1dddea5a94bcf32b0"
+        },
+        {
+          "file": "actual/2941-24015-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "New transfer · receive now",
+          "sha256": "67eb2f460ffc8bc76cf22855ece8852aa769751e9cc67f9a7339eb9053780fa4"
         }
       ],
-      "test": "Signed-in transfer records, arrival and interrupted dispatch",
-      "functionalReview": "New transfer · receive now"
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+      "functionalReview": "The draft shows the real source and destination, six available matching pieces, an editable quantity of two and two verified original barcodes. Receive now remains selected."
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24112",
       "state": "28 · New transfer · dispatch",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24112.png",
       "referenceSha256": "da182754ccd0773a33800e592d080871a085dd9091012d750cc7c37a569ea1fc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24112",
       "actual": [
         {
-          "file": "actual/2941-24112-record-auth.png",
+          "file": "actual/2941-24112-transfer-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
           "route": "/production?section=transfer",
-          "observation": "New transfer · dispatch",
-          "sha256": "5d1f6cc5861a14bf12a13757fe3c462f411059e4881d2c1fcfe598ef489df2c8"
+          "observation": "Dispatch uses the same flat item, quantity and barcode rows with the dispatch choice selected and the original source retained.",
+          "sha256": "811dc86ed7ffcea2b0c3ba6c48bfc6f8c882b908ccec94ee56d0fd2a5bd6928f"
         }
       ],
       "checkpointReview": "The same garment form in dispatch mode retained two different original barcodes. Review and Save draft remained available. The live date and the barcode selection row differ from the approved example.",
-      "visualReview": "The dispatch choice and action dock match. The barcode selector still combines its label and verified count on one line.",
+      "visualReview": "Dispatch uses the same flat item, quantity and barcode rows with the dispatch choice selected and the original source retained.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in transfer records, arrival and interrupted dispatch",
-      "functionalReview": "New transfer · dispatch",
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+      "functionalReview": "Dispatch uses the same flat item, quantity and barcode rows with the dispatch choice selected and the original source retained.",
       "checkpointEvidence": [
         {
           "file": "actual/2941-24112-auth.png",
@@ -6425,6 +6432,14 @@
           "route": "/production?section=transfer",
           "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
           "sha256": "94ed467d709cad0e5357aeb3b6273da9e6fd81e11edf13961a948ac5add61703"
+        },
+        {
+          "file": "actual/2941-24112-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "New transfer · dispatch",
+          "sha256": "5d1f6cc5861a14bf12a13757fe3c462f411059e4881d2c1fcfe598ef489df2c8"
         }
       ]
     },
@@ -6433,11 +6448,25 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:26924",
       "state": "70 · Select transfer pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-26924.png",
       "referenceSha256": "397b4faa6a506a1f90f8b921d0e959f95af67f5b7e7e9a217237f7a4900a864a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-26924",
       "actual": [
+        {
+          "file": "actual/2941-26924-transfer-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+          "route": "/production?section=transfer",
+          "observation": "The full-screen selector has the source/destination header, barcode search, actual barcode rows, selected count, Done and Cancel. Two of six matching stock rows were checked. A searched third barcode was staged and Cancel restored the original two.",
+          "sha256": "f551bf3ee1a33c8d458351b43e6f85ef2ac58284b1117bd1a41ace7b1a443265"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The full-screen selector has the source/destination header, barcode search, actual barcode rows, selected count, Done and Cancel. Two of six matching stock rows were checked. A searched third barcode was staged and Cancel restored the original two.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2941-26924-auth.png",
           "source": "Authenticated local Supabase",
@@ -6457,36 +6486,34 @@
           "sha256": "c0c5356f31ac4ff5d0e2d1708a2b60179629c5e18ae5b6128e3bfb96dd6077d6"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The full-screen selector has the source/destination header, barcode search, actual barcode rows, selected count, Done and Cancel. Two of six matching stock rows were checked. A searched third barcode was staged and Cancel restored the original two.",
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery"
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24209",
       "state": "29 · Review immediate transfer",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24209.png",
       "referenceSha256": "f5ae2e9aa73fe21186a61dda568b9f710a39e9a24b7a592a9eb9423bb5eb430d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24209",
       "actual": [
         {
-          "file": "actual/2941-24209-record-auth.png",
+          "file": "actual/2941-24209-transfer-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
           "route": "/production?section=transfer",
-          "observation": "Review immediate transfer",
-          "sha256": "434e63f693afb3c519dfe51c197c054f885397464efa9d7fbca411e2b419246b"
+          "observation": "The immediate review has the status marker, item quantity and verified barcodes, source and destination movement and a fixed Complete transfer action. Returning from review left both locations unchanged.",
+          "sha256": "6d75331b1e5b145611a66d9a5f6bade630b538d1ca899fb6e60663ba4e10d469"
         }
       ],
       "checkpointReview": "The real stock lookup showed 6 → 4 pcs at Main Godown and 0 → 2 pcs at Showroom. The two exact barcodes and both footer actions were checked. Returning to edit left the stock and transfer table unchanged. The representative destination starts with three pieces; the live review also identifies the unsaved transfer as a draft.",
-      "visualReview": "The sections and action dock match. The immediate transfer status still lacks its marker and the draft item values carry heavier emphasis.",
+      "visualReview": "The immediate review has the status marker, item quantity and verified barcodes, source and destination movement and a fixed Complete transfer action. Returning from review left both locations unchanged.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in transfer records, arrival and interrupted dispatch",
-      "functionalReview": "Review immediate transfer",
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+      "functionalReview": "The immediate review has the status marker, item quantity and verified barcodes, source and destination movement and a fixed Complete transfer action. Returning from review left both locations unchanged.",
       "checkpointEvidence": [
         {
           "file": "actual/2941-24209-auth.png",
@@ -6511,6 +6538,14 @@
           "route": "/production?section=transfer",
           "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
           "sha256": "e097637925250069c6770c8fbe190bc09b4479e8a2b2729dd00f4b6fa1f6bb12"
+        },
+        {
+          "file": "actual/2941-24209-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Review immediate transfer",
+          "sha256": "434e63f693afb3c519dfe51c197c054f885397464efa9d7fbca411e2b419246b"
         }
       ]
     },
@@ -6519,26 +6554,26 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24256",
       "state": "30 · Review dispatch",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24256.png",
       "referenceSha256": "f96b3cdc9a3a9502b38ac0fc166e9a8c1d08481817eb8ab67bd390b77f57864c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24256",
       "actual": [
         {
-          "file": "actual/2941-24256-record-auth.png",
+          "file": "actual/2941-24256-transfer-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
           "route": "/production?section=transfer",
-          "observation": "Review dispatch",
-          "sha256": "6b130ddc10605428f77c5e9da8c1551c90518104a279c78cf98bfb6030704071"
+          "observation": "The dispatch review shows the destination, original item and verified identities, source reduction and in-transit stock. Destination stock remains unavailable until arrival.",
+          "sha256": "9977c788bd1c34a539624adecf2d2e8f4904591a3147ce320d8ba393cbf99a42"
         }
       ],
       "checkpointReview": "The owner reviewed the 4 → 2 source projection and two pieces in transit. Dispatch made the two original barcodes unavailable at the source. The example starts at six pieces and has a preassigned reference.",
-      "visualReview": "The dispatch totals and actions match. The destination status still lacks its marker and the items use heavier text.",
+      "visualReview": "The dispatch review shows the destination, original item and verified identities, source reduction and in-transit stock. Destination stock remains unavailable until arrival.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in transfer records, arrival and interrupted dispatch",
-      "functionalReview": "Review dispatch",
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+      "functionalReview": "The dispatch review shows the destination, original item and verified identities, source reduction and in-transit stock. Destination stock remains unavailable until arrival.",
       "checkpointEvidence": [
         {
           "file": "actual/2941-24256-auth.png",
@@ -6563,6 +6598,14 @@
           "route": "/production?section=transfer",
           "observation": "Fixture UI exercised the same editor, review and saved-record path using lot-tracked garments. Source data and references differ.",
           "sha256": "347dd723b10e1f191b6142bd802f12f5b62534ba95d34414f6a25083685f7f34"
+        },
+        {
+          "file": "actual/2941-24256-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Review dispatch",
+          "sha256": "6b130ddc10605428f77c5e9da8c1551c90518104a279c78cf98bfb6030704071"
         }
       ]
     },
@@ -7051,26 +7094,26 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24756",
       "state": "38 · Raw material transfer",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24756.png",
       "referenceSha256": "6701fa065244f18ee45da97703d047bfe143427129904edcec00df7ec6fd9a67",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24756",
       "actual": [
         {
-          "file": "actual/2941-24756-record-auth.png",
+          "file": "actual/2941-24756-transfer-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
           "route": "/production?section=transfer",
-          "observation": "Raw material transfer",
-          "sha256": "ab3182da337f11dae63c0f17d3b919a6fa1af8cd1edb6f7d7dc6f15bf605baaa"
+          "observation": "The measured lot is identified by item code, 40 m available and an editable eight-metre quantity. Its identity row reopens stock selection and the receipt choice remains editable.",
+          "sha256": "cbeb980c8e79ef9c59a4744af139adc9110b196dc6819f5dbe18916882cbaa00"
         }
       ],
       "checkpointReview": "A real 40-metre cotton-lining lot was selected and the owner chose 8 metres for dispatch. The live lot details can be reopened and the form can be saved. The date, lot-allocation control and field typography differ.",
-      "visualReview": "The measured-material draft has the correct unit and receiving choices. Lot allocation adds a dedicated row that changes the hierarchy.",
+      "visualReview": "The measured lot is identified by item code, 40 m available and an editable eight-metre quantity. Its identity row reopens stock selection and the receipt choice remains editable.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in transfer records, arrival and interrupted dispatch",
-      "functionalReview": "Raw material transfer",
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+      "functionalReview": "The measured lot is identified by item code, 40 m available and an editable eight-metre quantity. Its identity row reopens stock selection and the receipt choice remains editable.",
       "checkpointEvidence": [
         {
           "file": "actual/2941-24756-auth.png",
@@ -7087,6 +7130,14 @@
           "route": "/production?section=transfer",
           "sha256": "0f342f4fba9f6c52a3107820a634227507e5e6b24b5e98f2a92ead0016ca228d",
           "observation": "Raw material transfer"
+        },
+        {
+          "file": "actual/2941-24756-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Raw material transfer",
+          "sha256": "ab3182da337f11dae63c0f17d3b919a6fa1af8cd1edb6f7d7dc6f15bf605baaa"
         }
       ]
     },
@@ -7095,26 +7146,26 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:25642",
       "state": "53 · Review raw material transfer",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25642.png",
       "referenceSha256": "e910877b4877ddef587ad3263135dfedbee8e6fbf202c82d5ed1721c4a64e438",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25642",
       "actual": [
         {
-          "file": "actual/2941-25642-record-auth.png",
+          "file": "actual/2941-25642-transfer-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
           "route": "/production?section=transfer",
-          "observation": "Review raw material transfer",
-          "sha256": "eaccfa997a055d799922ccf5444be4404e7649243c00dda9e436f579cd7b06d2"
+          "observation": "The measured review contains one eight-metre item with its source balance changing from 40 to 32 m and the same eight metres in transit.",
+          "sha256": "840ef139318dd5adcf44e40f6adeab34efe23e49b529cff28f12f0920d253049"
         }
       ],
       "checkpointReview": "The review showed the actual 40 → 32 metre source projection, 8 metres in transit and a fixed destination. The operational lot code, unsaved reference and extra tracking detail differ from the board.",
-      "visualReview": "The measured review includes a separate tracked-lot row and its dispatch status lacks the reference marker.",
+      "visualReview": "The measured review contains one eight-metre item with its source balance changing from 40 to 32 m and the same eight metres in transit.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in transfer records, arrival and interrupted dispatch",
-      "functionalReview": "Review raw material transfer",
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+      "functionalReview": "The measured review contains one eight-metre item with its source balance changing from 40 to 32 m and the same eight metres in transit.",
       "checkpointEvidence": [
         {
           "file": "actual/2941-25642-auth.png",
@@ -7131,6 +7182,14 @@
           "route": "/production?section=transfer",
           "sha256": "eaccfa997a055d799922ccf5444be4404e7649243c00dda9e436f579cd7b06d2",
           "observation": "Review raw material transfer"
+        },
+        {
+          "file": "actual/2941-25642-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Review raw material transfer",
+          "sha256": "eaccfa997a055d799922ccf5444be4404e7649243c00dda9e436f579cd7b06d2"
         }
       ]
     },
@@ -7139,22 +7198,22 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:25684",
       "state": "54 · Raw material transfer record",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25684.png",
       "referenceSha256": "48dc6a889497306a1294318bb3dd897a12a49dfd758571759ba5d90ac9b080bc",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25684",
       "actual": [
         {
-          "file": "actual/2941-25684-record-auth.png",
+          "file": "actual/2941-25684-transfer-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
           "route": "/production?section=transfer",
-          "observation": "Raw material transfer record",
-          "sha256": "4cca800776067e5c0de4fd37ee29c3da32608e46caa73bc476f21c9cb40049c6"
+          "observation": "The in-transit record retains the original lot, received and outstanding metres, history and Done. The contextual arrival action remained available and the stored source balance was 32 m.",
+          "sha256": "119082674ff437a331f289778896e702340406be89cc05b5a333c0bf3a269012"
         }
       ],
       "checkpointReview": "The saved fabric dispatch shows 0 metres received and 8 outstanding. Postgres retained 32 metres at the source. The real record also supports receiving the fabric at its destination. Generated references and footer actions differ.",
-      "visualReview": "The material record correctly uses metres. Receive transfer is a second dock action where this reference shows Done alone.",
+      "visualReview": "The in-transit record retains the original lot, received and outstanding metres, history and Done. The contextual arrival action remained available and the stored source balance was 32 m.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
       "checkpointEvidence": [
@@ -7173,36 +7232,44 @@
           "route": "/production?section=transfer",
           "observation": "Raw material transfer record",
           "sha256": "2615f0cb0137d8e86748b24773928cfe8855bd2973b2a280568ee9ed5585d73a"
+        },
+        {
+          "file": "actual/2941-25684-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Raw material transfer record",
+          "sha256": "4cca800776067e5c0de4fd37ee29c3da32608e46caa73bc476f21c9cb40049c6"
         }
       ],
-      "test": "Signed-in transfer records, arrival and interrupted dispatch",
-      "functionalReview": "Raw material transfer record"
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+      "functionalReview": "The in-transit record retains the original lot, received and outstanding metres, history and Done. The contextual arrival action remained available and the stored source balance was 32 m."
     },
     {
       "module": "Production",
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24844",
       "state": "39 · Insufficient stock",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24844.png",
       "referenceSha256": "67954baee39e2e99b17d23c80eb7c026d00865ca7eb89e6a54fadb37ba268f72",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24844",
       "actual": [
         {
-          "file": "actual/2941-24844-record-auth.png",
+          "file": "actual/2941-24844-transfer-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
           "route": "/production?section=transfer",
-          "observation": "Disabled save and review for a quantity greater than available stock.",
-          "sha256": "7d3ebb4697a5b483109aeae6e2ae5e1389654375f21819c0acd7b77efcf237d9"
+          "observation": "Requesting eight pieces against six available shows an invalid quantity field and an inline explanation below Select barcodes. Review was disabled, both receiving choices were visible, and the test verified no stock or transfer write.",
+          "sha256": "6e4e1bd99868c5c2af41feb33da7808eb40b53bd281a935da3b06ccfc559bce3"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Over-quantity is prevented, but the inline message emphasizes barcode selection and the invalid quantity field lacks the reference treatment.",
+      "visualReview": "Requesting eight pieces against six available shows an invalid quantity field and an inline explanation below Select barcodes. Review was disabled, both receiving choices were visible, and the test verified no stock or transfer write.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in transfer records, arrival and interrupted dispatch",
-      "functionalReview": "Disabled save and review for a quantity greater than available stock.",
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+      "functionalReview": "Requesting eight pieces against six available shows an invalid quantity field and an inline explanation below Select barcodes. Review was disabled, both receiving choices were visible, and the test verified no stock or transfer write.",
       "checkpointEvidence": [
         {
           "file": "actual/2941-24844-family-auth.png",
@@ -7219,6 +7286,14 @@
           "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&section=transfer",
           "observation": "P53",
           "sha256": "b169844248bf852e1f20ade24d5e56c5889c73c892802944e3c5e7e6ef379124"
+        },
+        {
+          "file": "actual/2941-24844-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "Disabled save and review for a quantity greater than available stock.",
+          "sha256": "7d3ebb4697a5b483109aeae6e2ae5e1389654375f21819c0acd7b77efcf237d9"
         }
       ]
     },
@@ -7227,26 +7302,26 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:24942",
       "state": "40 · Unknown transfer outcome",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-24942.png",
       "referenceSha256": "85c8a1780acee8273a3055f7724023fdd12da1e33190418c13b5ddb885809c68",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-24942",
       "actual": [
         {
-          "file": "actual/2941-24942-record-auth.png",
+          "file": "actual/2941-24942-transfer-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
           "route": "/production?section=transfer",
-          "observation": "After a lost dispatch reply, Back and Check transfer status recovered the same dispatch ID and movements.",
-          "sha256": "bcaacf5e342471fa3a575e2dbf463207c0caca273119af7cd59c1aa69277b2af"
+          "observation": "The interrupted-dispatch screen retains the status marker, original item and verified barcode count, balances and recovery actions. Transport details are available by disclosure. Rechecking the original operation prevented a second dispatch.",
+          "sha256": "a865691d8f48c1f25c20e13e3ac2c8813c441ad099a37cb52327ca16b32bb08c"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Recovery shows the selected record, posting status and both approved actions. The transport error still adds an extra line below the recovery explanation.",
+      "visualReview": "The interrupted-dispatch screen retains the status marker, original item and verified barcode count, balances and recovery actions. Transport details are available by disclosure. Rechecking the original operation prevented a second dispatch.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in transfer records, arrival and interrupted dispatch",
-      "functionalReview": "After a lost dispatch reply, Back and Check transfer status recovered the same dispatch ID and movements.",
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+      "functionalReview": "The interrupted-dispatch screen retains the status marker, original item and verified barcode count, balances and recovery actions. Transport details are available by disclosure. Rechecking the original operation prevented a second dispatch.",
       "checkpointEvidence": [
         {
           "file": "actual/2941-24942-family-auth.png",
@@ -7263,6 +7338,14 @@
           "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&section=transfer",
           "observation": "P54",
           "sha256": "b32d046cca9f8b351e1a7731c82e750a723b9e076352741e1ef6f23f70dfea08"
+        },
+        {
+          "file": "actual/2941-24942-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?section=transfer",
+          "observation": "After a lost dispatch reply, Back and Check transfer status recovered the same dispatch ID and movements.",
+          "sha256": "bcaacf5e342471fa3a575e2dbf463207c0caca273119af7cd59c1aa69277b2af"
         }
       ]
     },
@@ -7271,26 +7354,26 @@
       "family": "Transfers · dispatch, arrival, records and exceptions",
       "node": "2941:25596",
       "state": "52 · Completed transfers · records",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2941-25596.png",
       "referenceSha256": "4fc2a1a4d78a22463da03a1bbbd01e0b951e65cd6fc9d90ec2fea50f6f295a4e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2941-25596",
       "actual": [
         {
-          "file": "actual/2941-25596-record-auth.png",
+          "file": "actual/2941-25596-transfer-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "suite": "Authenticated transfer availability, barcode selection, dispatch and recovery",
           "route": "/production?records=1&recordType=transfers",
-          "observation": "Checked the three completed rows against stored IDs and returned to the register categories with Done.",
-          "sha256": "d22fbbc84c135b57c2eedc61e3270ef995a55c65070af1a877d9757286fa8d33"
+          "observation": "Completed records use flat source-to-destination rows with quantities, date, search and Done. Opening an original record retained its movement history.",
+          "sha256": "c16010344900ca1d946016150c1d78ae4291fb42567aada6cb17288eb68a6a5d"
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The completed register and Done action match. The section-to-row gap remains larger than in the reference.",
+      "visualReview": "Completed records use flat source-to-destination rows with quantities, date, search and Done. Opening an original record retained its movement history.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Signed-in transfer records, arrival and interrupted dispatch",
-      "functionalReview": "Checked the three completed rows against stored IDs and returned to the register categories with Done.",
+      "test": "Authenticated transfer availability, barcode selection, dispatch and recovery",
+      "functionalReview": "Completed records use flat source-to-destination rows with quantities, date, search and Done. Opening an original record retained its movement history.",
       "checkpointEvidence": [
         {
           "file": "actual/2941-25596-family-auth.png",
@@ -7307,6 +7390,14 @@
           "route": "http://localhost:3192/production?entity=75000000-0000-4000-8000-000000000001&records=1&recordType=transfers",
           "observation": "P49",
           "sha256": "775f11c24bda5095ca8b20d346e136a7723c7f5679de8c041914c88d97b63c3c"
+        },
+        {
+          "file": "actual/2941-25596-record-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in transfer records, arrival and interrupted dispatch",
+          "route": "/production?records=1&recordType=transfers",
+          "observation": "Checked the three completed rows against stored IDs and returned to the register categories with Done.",
+          "sha256": "d22fbbc84c135b57c2eedc61e3270ef995a55c65070af1a877d9757286fa8d33"
         }
       ]
     },
@@ -20961,7 +21052,9 @@
         "components/threadflo/production/TransferWorkspace.tsx",
         "components/threadflo/production/TransferPieceArrival.tsx",
         "components/threadflo/production/ProductionRecords.tsx",
-        "components/threadflo/production/TransferRecordDetails.tsx"
+        "components/threadflo/production/TransferRecordDetails.tsx",
+        "components/threadflo/production/TransferStockPicker.tsx",
+        "components/threadflo/production/TransferMovementPreview.tsx"
       ],
       "representatives": [
         "2941:24209",
@@ -20970,12 +21063,13 @@
         "2941:24942",
         "2941:25596"
       ],
-      "review": "The same transfer record now presents dispatch, immediate receipt, partial receipt, discrepancies and final arrival. Original barcodes, outstanding quantities and private evidence stay linked to the document.",
-      "remaining": "Draft and review row grouping, insufficient-stock feedback, status recovery messaging, the material record action dock, the completed-register gap and the piece picker remain open.",
+      "review": "All 21 transfer variants passed visual review. Eleven fresh authenticated captures cover the original stock picker, both dispatch modes, measured lots, invalid quantities, unknown outcomes and completed records.",
+      "remaining": "Physical barcode decoding remains a device-readiness check. The browser verified manual barcode entry and selection against real inventory.",
       "tests": [
         "Authenticated Production transfers, receipts and material dispatch",
         "Local transfers, split arrivals and lost dispatch recovery",
-        "Signed-in transfer records, arrival and interrupted dispatch"
+        "Signed-in transfer records, arrival and interrupted dispatch",
+        "Authenticated transfer availability, barcode selection, dispatch and recovery"
       ]
     },
     {

@@ -119,7 +119,8 @@ async function main() {
     const exact = (name) => page.getByRole("button", { name, exact: true });
     const capture = async (node, visible) => {
       await expect(visible).toBeVisible();
-      if (["2941:24362", "2941:25684"].includes(node))
+      if (node === "2941:25684") await expect(exact("Done")).toBeEnabled();
+      if (node === "2941:24362")
         await expect(exact("Receive transfer")).toBeEnabled();
       await page.evaluate(async () => {
         await document.fonts.ready;
@@ -187,11 +188,23 @@ async function main() {
     await page.goto(base + "/production?section=transfer&entity=" + branch);
     const first = await compose(codes.slice(0, 2), 8);
     await expect(exact("Review transfer")).toBeDisabled();
+    await expect(first.getByRole("alert")).toContainText("Only 6 pcs are available");
     await capture("2941:24844", first.getByRole("alert"));
     assert.deepEqual(await counts(garment), before);
     assert.equal((await documents()).length, 0);
     await first.getByRole("spinbutton").fill("2");
     await capture("2941:24015", exact("Save draft"));
+    await first.getByRole("button",{name:/Select barcodes/}).click();
+    const pieces = page.getByRole("dialog",{name:"Select pieces",exact:true});
+    await expect(pieces.getByRole("checkbox")).toHaveCount(6);
+    await expect(pieces.getByRole("checkbox",{checked:true})).toHaveCount(2);
+    await capture("2941:26924", pieces.getByRole("button",{name:"Done · 2 pieces",exact:true}));
+    await pieces.getByRole("textbox",{name:"Search or scan barcode"}).fill(codes[2]);
+    await expect(pieces.getByRole("checkbox")).toHaveCount(1);
+    await pieces.getByRole("checkbox").check();
+    await pieces.getByRole("button",{name:"Cancel",exact:true}).click();
+    await expect(first.getByRole("button",{name:/Select barcodes/})).toContainText("2 of 2 verified");
+
     await exact("Review transfer").click();
     await expect(page.getByText("6 → 4 pcs", { exact: true })).toBeVisible();
     await expect(page.getByText("0 → 2 pcs", { exact: true })).toBeVisible();
@@ -355,6 +368,9 @@ async function main() {
       ).quantity,
       32,
     );
+    await page.getByText("Arrival actions",{exact:true}).click();
+    await expect(exact("Receive transfer")).toBeEnabled();
+    await page.getByText("Arrival actions",{exact:true}).click();
     const saved = (await documents()).map((r) => r.document);
     assert.equal(saved.length, 4);
     assert.deepEqual(saved.map((d) => d.status).sort(), [

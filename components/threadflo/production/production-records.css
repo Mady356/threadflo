@@ -102,3 +102,5 @@
   padding: 12px var(--tf-gutter);
   border-top: 0;
 }
+.production-records-task .production-transfer-home .production-transfer-section-title { min-height: 22px; }
+.production-records-task .production-transfer-home { gap: 4px; }
