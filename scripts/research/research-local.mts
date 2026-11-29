@@ -163,11 +163,12 @@ function web() {
   if (!existsSync(releaseDir)) sh("git", ["worktree", "add", "--detach", releaseDir, r.commit]);
   if (!existsSync(join(releaseDir, "node_modules"))) sh("ln", ["-s", join(process.cwd(), "node_modules"), join(releaseDir, "node_modules")]);
   const supabaseOrigin = keychain.need("identity-supabase-origin"), supabaseKey = keychain.need("identity-supabase-public-key");
+  const identityEnv = supabaseOrigin === "https://hedaspnaeqwekzdeuukd.supabase.co" ? "production" : "staging";
   const webEnv: NodeJS.ProcessEnv = {
     PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "production", NEXT_DIST_DIR: ".next-research-local",
-    // The researcher identity project is the staging Supabase project (owner decision, 29 Nov 2026); the app's
-    // environment binding check requires the declared environment to match it. Nothing is written to it.
-    SATVASEEKR_APP_ENV: "staging", NEXT_PUBLIC_SATVASEEKR_APP_ENV: "staging",
+    // The app's environment-binding check requires the declared environment to match the identity project
+    // (production = heda…, owner decision 29 Nov 2026). The broker only verifies sign-ins; nothing is written there.
+    SATVASEEKR_APP_ENV: identityEnv, NEXT_PUBLIC_SATVASEEKR_APP_ENV: identityEnv, NEXT_PUBLIC_OPERATIONAL_BACKEND: "supabase",
     RESEARCH_EXPLORER_ENABLED: "1", RESEARCH_ISOLATED_WEB: "1",
     RESEARCH_WEB_DATABASE_URL: url("ttt_web", keychain.need("db-ttt_web")), RESEARCH_CREDENTIAL_PUBLIC_KEY: keychain.need("sealing-public-key"),
     RESEARCH_IDENTITY_BROKER_ORIGIN: `http://127.0.0.1:${brokerPort}`, RESEARCH_OAUTH_CALLBACK_URL: "https://research.localhost:8443/api/internal/research/oauth/callback",
