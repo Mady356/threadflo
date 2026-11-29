@@ -79,7 +79,7 @@ export function PurchaseEntryPreview({
       <TaskHeader
         title={readOnly ? "Purchase invoice" : "Purchase entry"}
         context={
-          expanded ? "Full document" : readOnly ? String(doc.h.bill_no || "") : showPaper ? "Document preview" : undefined
+          expanded ? "Full document" : showPaper && !readOnly ? "Document preview" : undefined
         }
         onBack={goBack}
         backLabel={
@@ -116,16 +116,10 @@ export function PurchaseEntryPreview({
             recordedInvoice={readOnly}
             singlePagePreview={singlePage}
           />
+          {!expanded && <button type="button" className="purchase-paper-zoom"
+            aria-label="Full document · open to read all details" title="Open full document"
+            aria-expanded={false} onClick={() => setExpanded(true)} />}
         </div>
-        {!expanded ? <button
-          className="wf-text-action"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((value) => !value)}
-        >
-          {expanded
-            ? "Fit document"
-            : "Full document · open to read all details"}
-        </button> : null}
       </div>}
       {errors.length ? (
         <p className="wf-preview-error" role="alert">
@@ -144,7 +138,7 @@ export function PurchaseEntryPreview({
               ? "Recording…"
               : "Confirm purchase"}
         </Button>
-          <Button disabled={busy} onClick={back}>
+          <Button variant="navigation" className="purchase-summary-back" disabled={busy} onClick={back}>
             Back to items
           </Button>
         </>}

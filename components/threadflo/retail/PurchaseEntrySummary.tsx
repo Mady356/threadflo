@@ -1,4 +1,5 @@
 "use client";
+import { useId } from "react";
 import {
   calculate,
   type VoucherDocument,
@@ -22,6 +23,7 @@ export function PurchaseEntrySummary({
   location: string;
   showDocument: () => void;
 }) {
+  const totalId = useId();
   const totals = calculate(doc, invoiceInterstate(doc));
   const taxRates = [...new Set(invoiceTaxSummary(doc).map((row) => row.rate))];
   const rate = taxRates.length === 1 ? taxRates[0] : undefined;
@@ -104,19 +106,16 @@ export function PurchaseEntrySummary({
           ) : null,
         )}
       </section>
-      <div className="purchase-summary-total">
+      <button type="button" className="purchase-summary-total" aria-label="View purchase document" title="View purchase document" aria-describedby={totalId} onClick={showDocument}>
         <span>Total</span>
-        <strong>{money(totals.net)}</strong>
-      </div>
+        <strong id={totalId}>{money(totals.net)}</strong>
+      </button>
       <p>
         {receiptSummary(doc)
           .replaceAll(" pcs received", " pieces")
           .replaceAll(" received", "")}{" "}
         · {location}
       </p>
-      <button type="button" className="wf-text-action" onClick={showDocument}>
-        View purchase document
-      </button>
     </div>
   );
 }

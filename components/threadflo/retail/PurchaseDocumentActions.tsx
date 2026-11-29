@@ -76,7 +76,8 @@ export function PurchaseDocumentActions({
           Share {kind}
         </Button>
         <Button
-          className={kind === "return" ? "purchase-document-back" : undefined}
+          variant={kind === "invoice" ? "navigation" : "secondary"}
+          className={kind === "return" ? "purchase-document-back" : "purchase-summary-back"}
           onClick={onDone}
         >
           Done

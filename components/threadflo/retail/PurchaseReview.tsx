@@ -136,9 +136,13 @@ export function RetailPurchaseReview({
     ...receivingErrors([item], String(doc.h.godown || ""), places.map(place => place.id)),
   ]]));
   const allocationIssues = doc.lines.filter(item => allocationErrors.get(item.id)?.length);
+  const missingOnlyHsn = itemIssues.length > 0 && itemIssues.every(item =>
+    !item.ocrUnresolved && !String(item.hsn || "").trim() && item.gst != null && item.gst !== "" &&
+    Number.isFinite(Number(item.gst)) && Number(item.gst) >= 0 && Number(item.gst) <= 100);
+  const itemsFirst = !expanded && !allocationIssues.length && (!itemIssues.length || missingOnlyHsn);
   const checkingTax = doc.lines.find(item => item.id === expanded && item.id === taxConfirmation),
     validTaxDetails = !checkingTax || (/^\d{4}(?:\d{2})?(?:\d{2})?$/.test(String(checkingTax.hsn || "").trim()) && checkingTax.gst !== "" && checkingTax.gst !== undefined && Number.isFinite(Number(checkingTax.gst)) && Number(checkingTax.gst) >= 0 && Number(checkingTax.gst) <= 100 && number(checkingTax.qty) > 0 && Number.isFinite(Number(checkingTax.rate)) && number(checkingTax.rate) >= 0),
-    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length ? `Invoice read · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : expanded ? (doc.h.purchase_manual_entry ? "Manual entry · check the details" : "Invoice read · check the details") : "";
+    reviewContext = checkingTax ? `${checkingTax.name} · verify HSN / GST` : itemIssues.length && !(itemsFirst && missingOnlyHsn) ? `Invoice read · ${itemIssues.length} ${itemIssues.length === 1 ? "detail needs" : "details need"} checking` : expanded ? (doc.h.purchase_manual_entry ? "Manual entry · check the details" : "Invoice read · check the details") : "";
   useEffect(() => { onContextChange?.(recorded ? "" : reviewContext); }, [onContextChange, recorded, reviewContext]);
   function allocationMessage(item: VoucherLine) {
     const unassigned = receivingAllocations(item, String(doc.h.godown || "")).filter(row => !row.colour && !row.size).reduce((sum, row) => sum + number(row.quantity), 0);
@@ -240,10 +244,6 @@ export function RetailPurchaseReview({
         confirm={post}
       />
     );
-  const missingOnlyHsn = itemIssues.length > 0 && itemIssues.every(item =>
-    !item.ocrUnresolved && !String(item.hsn || "").trim() && item.gst != null && item.gst !== "" &&
-    Number.isFinite(Number(item.gst)) && Number(item.gst) >= 0 && Number(item.gst) <= 100);
-  const itemsFirst = !expanded && !allocationIssues.length && (!itemIssues.length || missingOnlyHsn);
   const invoiceSource = (
 <section className="purchase-source-card">
           <div>
@@ -287,7 +287,7 @@ export function RetailPurchaseReview({
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder={itemsFirst ? "Search items or scan" : "Find or add invoice item"}
+          placeholder={itemsFirst && !missingOnlyHsn ? "Search items or scan" : "Find or add invoice item"}
           onScan={() => setScan(true)}
         />
       </div>
@@ -354,7 +354,7 @@ export function RetailPurchaseReview({
                 </button>
                 <button
                   type="button"
-                  className="purchase-identity-action"
+                  className={itemsFirst && missingOnlyHsn ? "purchase-identity-action purchase-hsn-edit" : "purchase-identity-action"}
                   aria-label={`Edit ${item.name}`}
                   aria-expanded={expanded === item.id}
                   onClick={() =>
@@ -362,7 +362,7 @@ export function RetailPurchaseReview({
                   }
                 >
                   <strong>{item.name}</strong>
-                  {sizeReview && <img className="purchase-edit-chevron" src="/approved/icons/filter-chevron.svg" alt="" />}
+                  {(sizeReview || (itemsFirst && missingOnlyHsn)) && <img className="purchase-edit-chevron" src="/approved/icons/filter-chevron.svg" alt="" />}
                   {compactArticle ? <>{!sizeReview && !repeatsCode && item.supplierCode && <small>{item.supplierCode}</small>}<small>{unitPrice}</small></> : <small>
                     Supplier article{" "}
                     {String(item.supplierCode || item.code || "Not set")}
@@ -486,7 +486,7 @@ export function RetailPurchaseReview({
               </TertiaryAction>
               {!checkingTax && !String(item.hsn || "").trim() && item.gst != null && item.gst !== "" && (
                 <button type="button" className="purchase-item-validation purchase-hsn-issue" onClick={() => reviewItem(item.id)}>
-                  HSN needs checking<small>{item.name} · verify against invoice</small>
+                  HSN needs checking<small>{item.name} · verify against original invoice</small>
                 </button>
               )}
               {!sizeReview && !(itemsFirst && missingOnlyHsn) && <div className="purchase-product-tax">

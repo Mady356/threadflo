@@ -221,3 +221,11 @@
 .tf-app [data-article-receiving] .purchase-allocation-value :is(input,button) {
   width: 100%; min-height: 24px; height: 24px; padding: 0; border: 0; text-align: left;
 }
+
+.tf-app [data-article-receiving] .purchase-location-row select {
+  appearance: none; padding-right: 24px;
+  background: transparent url("/approved/icons/compact-nav-down.svg") right 6px center / 15px 15px no-repeat;
+}
+.tf-app [data-article-receiving] .purchase-receipt-locations > .tf-inline-add-action { color: var(--tf-ink); }
+.purchase-pending-sizes { margin: 0 0 8px; color: var(--tf-muted); font: 400 11px/16px var(--tf-font); }
+.purchase-pending-sizes > summary { cursor: pointer; }

@@ -158,7 +158,7 @@ async function checkCapturedPurchase({
   await expect(detail).toHaveCount(0);
   await expect(page.locator(".purchase-product-card")).toContainText("₹510");
   await button(page, "Save draft").click();
-  await expect(page).not.toHaveURL(new RegExp("purchase-entry"));
+  await expect(page).toHaveURL(base + "/purchase", { timeout: 30000 });
   await page.goto(base + "/purchase/purchase-entry?draft=" + doc.id);
   await open.click();
   await expect(detail.locator("dd")).toHaveText([

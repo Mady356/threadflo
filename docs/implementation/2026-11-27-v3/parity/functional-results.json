@@ -1974,5 +1974,17 @@
     "result": "PASS",
     "scope": "Local prebuilt app with real Supabase Auth, storage and PostgreSQL, then a separate sequential HTTP-fixture browser run.",
     "detail": "Twenty invoiced, sixteen received initially, four received later against the same purchase. The original barcodes and unit costs remained stable, the ₹9,240 purchase produced one accounting event, a two-piece return generated ₹1,050 credit and the ₹105 retained-piece correction was replay-safe. The saved supplier file was byte-identical on read. Duplicate selection made no stock change. The 22-state authenticated article suite and consolidated Purchase browser suite passed, including supply selection, lost-response recovery and responsive layouts."
+  },
+  {
+    "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
+    "result": "PASS",
+    "scope": "One signed-in browser on the prebuilt local application. 25 state captures and a separate SQL receiving regression.",
+    "detail": "Verified original and received quantities, two distinct locations, partial size allocation, pending-size disclosure, full document zoom, both paper invoices, enabled sharing and genuine saved stock. Unknown or inconsistent plans display only their verified pending quantity."
+  },
+  {
+    "suite": "Authenticated partial and complete purchase label selection",
+    "result": "PASS",
+    "scope": "Signed-in 20-piece purchase lifecycle on isolated local Supabase and a simulated offline printer. One browser, genuine print queue, no physical device.",
+    "detail": "Verified partial 16 and complete 20 received. Print later did not enqueue. After a two-piece return the 18 available identities remained individually editable. Preview created no job, confirmed queue contained unique original barcodes and correct paper. Invoice, stock and single accounting event remained intact."
   }
 ]

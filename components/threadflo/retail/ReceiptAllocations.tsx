@@ -131,6 +131,12 @@ export function ReceiptAllocations({
               />
             ) : null}
           </div>
+          {groups.length > 1 && !expanded.includes(parts[0].id) && (
+            <small className="purchase-receipt-variant">
+              {parts.filter(part => part.quantity > 0 && (part.colour || part.size))
+                .map(part => `${[part.colour, part.size].filter(Boolean).join(" / ")} ${part.quantity}`).join(" · ")}
+            </small>
+          )}
           {needsVariants && expanded.includes(parts[0].id) ? (
             <div className="purchase-inline-variants">
               {parts.map((part) => (

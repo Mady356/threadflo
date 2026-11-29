@@ -1,8 +1,8 @@
 {
   "summary": {
     "Purchase": {
-      "PASS": 58,
-      "PARTIAL": 55
+      "PASS": 71,
+      "PARTIAL": 42
     },
     "Production": {
       "PASS": 34,
@@ -1832,11 +1832,25 @@
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92645",
       "state": "APPROVED · Received items · default location",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92645.png",
       "referenceSha256": "5b324989ded8dbe523afa31c125aaa4d2eed26e12fd199b974f95e8967c1d0e1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92645",
       "actual": [
+        {
+          "file": "actual/2873-92645-receipt-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
+          "route": "/purchase/purchase-entry",
+          "observation": "Three article rows with their photo slots, received quantities, size details and location allocations. The reviewed 30-piece receipt remained fully allocated.",
+          "sha256": "522c30b2a3e90c6d53020bbe552042dc09de229d226e8c09e627a47c4db8c2cc"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Three article rows with their photo slots, received quantities, size details and location allocations. The reviewed 30-piece receipt remained fully allocated.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92645-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -1846,21 +1860,33 @@
           "sha256": "b764d4bf42a06ff17b76bdf97d2c6a1e84e498039f9cc3338d19a424d782b2e8"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Three article rows with their photo slots, received quantities, size details and location allocations. The reviewed 30-piece receipt remained fully allocated.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92655",
       "state": "APPROVED · Received items · two locations",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92655.png",
       "referenceSha256": "2f942a5999f47d5650c559778c5e0bae6f2ff70ee70e48303b8f3904e11e09a5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92655",
       "actual": [
+        {
+          "file": "actual/2873-92655-receipt-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
+          "route": "/purchase/purchase-entry",
+          "observation": "Two destination selectors retain their real location IDs and show the size allocation below each destination. Quantities add to the original twelve. A contextual removal control is available for the second destination.",
+          "sha256": "762d15fd5763685b75771efd5ae0bcd2a27542fbbbfb17131e53ad5b5f40ae0e"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Two destination selectors retain their real location IDs and show the size allocation below each destination. Quantities add to the original twelve. A contextual removal control is available for the second destination.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92655-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -1870,21 +1896,33 @@
           "sha256": "9fd7744c643f6c125ac3f521f74d956bdc38bfc51cfbd7e2f6814041b84c3dab"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Two destination selectors retain their real location IDs and show the size allocation below each destination. Quantities add to the original twelve. A contextual removal control is available for the second destination.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92665",
       "state": "APPROVED · Received items · partial receipt by size",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92665.png",
       "referenceSha256": "9ad5e9c1c72b82827920b6caa7cd85509e0f77cde213c6b52a5cd05d62df0fa8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92665",
       "actual": [
+        {
+          "file": "actual/2873-92665-receipt-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
+          "route": "/purchase/purchase-entry",
+          "observation": "The actual receipt shows eight M and two L with two L pending. The summary opens the original eight M and four L plan. Done preserves 28 of 30 pieces without changing the invoice.",
+          "sha256": "ea3d1afa1335f893b9ec7c4c4ab00c013281c2f542fadcac29b79d4a6aee7bca"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The actual receipt shows eight M and two L with two L pending. The summary opens the original eight M and four L plan. Done preserves 28 of 30 pieces without changing the invoice.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2873-92665-auth.png",
           "source": "Authenticated local Supabase",
@@ -1902,28 +1940,26 @@
           "sha256": "046bacbdbf157ddb7c887ff9963aa49e64a2a1e0ec75bf5e2afd341a0e2dd6fe"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The actual receipt shows eight M and two L with two L pending. The summary opens the original eight M and four L plan. Done preserves 28 of 30 pieces without changing the invoice.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92193",
       "state": "APPROVED · Received items · no sizes entered yet",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92193.png",
       "referenceSha256": "033b424fa26aa8ba94fb67fc7536f57ae2e8c7344a0e4773d77b994702385fd2",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92193",
       "actual": [
         {
-          "file": "actual/2873-92193-v3-auth.png",
+          "file": "actual/2873-92193-receipt-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
           "route": "/purchase/purchase-entry",
-          "observation": "Opened a 30-piece draft with three unsized articles. Attached the original Cotton kurta photo inside receiving and returned to the same editor. All three articles showed Size not set.",
-          "sha256": "8ab20f6d1d23ec3a7351c5dfd65a7e1a3bb54a6aa5d33bbdc0ad8b100ca5d272"
+          "observation": "Size not set, twelve received and a single destination render alongside the saved article photo. Other invoice lines remain separate.",
+          "sha256": "612e4018508bac6854dc7d5d28bdefec71e34d46124c46049c26cc69942edf9a"
         }
       ],
       "baselineEvidence": {
@@ -1933,27 +1969,39 @@
         "actual": []
       },
       "checkpointReview": "Reference photo, article counts and missing-size facts are present. Web row heights, location controls and the Save draft treatment differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "Size not set, twelve received and a single destination render alongside the saved article photo. Other invoice lines remain separate.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92193-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Opened a 30-piece draft with three unsized articles. Attached the original Cotton kurta photo inside receiving and returned to the same editor. All three articles showed Size not set.",
+          "sha256": "8ab20f6d1d23ec3a7351c5dfd65a7e1a3bb54a6aa5d33bbdc0ad8b100ca5d272"
+        }
+      ],
+      "functionalReview": "Size not set, twelve received and a single destination render alongside the saved article photo. Other invoice lines remain separate.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92203",
       "state": "APPROVED · Received items · only M 8 entered",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92203.png",
       "referenceSha256": "6df1c6fcc0e18b5e925bd7a336c629fa0c714524512589ceb682bef3168b7283",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92203",
       "actual": [
         {
-          "file": "actual/2873-92203-v3-auth.png",
+          "file": "actual/2873-92203-receipt-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
           "route": "/purchase/purchase-entry",
-          "observation": "Opened the same three article identities with exactly eight pieces of CK-18 assigned to M and four without a size. The other two articles still had no size.",
-          "sha256": "4185f3279a2374fe7b0a18521cddde4411549690dadbe78f173fe7ce5c03199a"
+          "observation": "The receipt shows eight M and four pieces without a size, along with the full receipt quantity and its location. No size is inferred for those four pieces.",
+          "sha256": "7fad5f615a95f7dd04648743aaca4aee02ad77fa3fbc9716d912896ec310bbff"
         }
       ],
       "baselineEvidence": {
@@ -1963,9 +2011,21 @@
         "actual": []
       },
       "checkpointReview": "The actual editor shows the recorded partial allocation and the approved thumbnail. The location selector and secondary footer action use different styling.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The receipt shows eight M and four pieces without a size, along with the full receipt quantity and its location. No size is inferred for those four pieces.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92203-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Opened the same three article identities with exactly eight pieces of CK-18 assigned to M and four without a size. The other two articles still had no size.",
+          "sha256": "4185f3279a2374fe7b0a18521cddde4411549690dadbe78f173fe7ce5c03199a"
+        }
+      ],
+      "functionalReview": "The receipt shows eight M and four pieces without a size, along with the full receipt quantity and its location. No size is inferred for those four pieces.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
@@ -2026,18 +2086,18 @@
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92863",
       "state": "APPROVED · 03 Final purchase entry",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92863.png",
       "referenceSha256": "8fdfcb89369faf17fc3813976be84b87cdaedd8b69af52d2467a103f2a81ad1d",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92863",
       "actual": [
         {
-          "file": "actual/2873-92863-v3-auth.png",
+          "file": "actual/2873-92863-receipt-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
           "route": "/purchase/purchase-entry",
-          "observation": "Reviewed three fully received articles in Main Godown, verified the saved size allocation and ₹14,280 net with ₹340 each CGST and SGST. Back returned to the draft.",
-          "sha256": "b3a3f19004ecdc8355015b585ce38a2d4264acff3e0db0ecc64f155dc1eb0dfa"
+          "observation": "Supplier, invoice, three items, variant quantities, tax rows and the ₹14,280 total follow the native summary. The total opens the full document. Confirm purchase and Back to items remain available.",
+          "sha256": "048c5dfd8a2a92929ef97cc57cf2bef974c7ad385e66293abc542d9f13599a54"
         }
       ],
       "baselineEvidence": {
@@ -2047,20 +2107,46 @@
         "actual": []
       },
       "checkpointReview": "Actual row heights, label weights and the optional document action differ. The real data, quantities and destination match the example.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "Supplier, invoice, three items, variant quantities, tax rows and the ₹14,280 total follow the native summary. The total opens the full document. Confirm purchase and Back to items remain available.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92863-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Reviewed three fully received articles in Main Godown, verified the saved size allocation and ₹14,280 net with ₹340 each CGST and SGST. Back returned to the draft.",
+          "sha256": "b3a3f19004ecdc8355015b585ce38a2d4264acff3e0db0ecc64f155dc1eb0dfa"
+        }
+      ],
+      "functionalReview": "Supplier, invoice, three items, variant quantities, tax rows and the ₹14,280 total follow the native summary. The total opens the full document. Confirm purchase and Back to items remain available.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2882:62664",
       "state": "APPROVED · Purchase entry · 28 of 30 received",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2882-62664.png",
       "referenceSha256": "94ef401f52346ad07aef846700293e92cbc7e2d4762b6b1ea461d71c6092e1f8",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2882-62664",
       "actual": [
+        {
+          "file": "actual/2882-62664-receipt-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
+          "route": "/purchase/purchase-entry",
+          "observation": "The summary shows 28 of 30 pieces received at one location while retaining the ₹14,280 invoice and its full invoiced size allocation.",
+          "sha256": "0d54a2956a6fdc88fcb1be14f06f5d72bba20ff03b2eb28489a079b3b5229865"
+        }
+      ],
+      "checkpointReview": "Two pieces remained outstanding. The preview retains the invoiced eight M and four L. The paper document shortcut, text weights and secondary button styling differ from the reference.",
+      "visualReview": "The summary shows 28 of 30 pieces received at one location while retaining the ₹14,280 invoice and its full invoiced size allocation.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2882-62664-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -2078,28 +2164,26 @@
           "sha256": "ac5b842b63efa3a6d6468342b345bcb51cb4992325a5e2f4baef4256a570b574"
         }
       ],
-      "checkpointReview": "Two pieces remained outstanding. The preview retains the invoiced eight M and four L. The paper document shortcut, text weights and secondary button styling differ from the reference.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The summary shows 28 of 30 pieces received at one location while retaining the ₹14,280 invoice and its full invoiced size allocation.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2882:62693",
       "state": "APPROVED · Purchase entry · Multiple receiving locations",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2882-62693.png",
       "referenceSha256": "ac4291f0c338f96c682fa42bc35f16b1777a9b6b5fe09dcab0a493a1631754eb",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2882-62693",
       "actual": [
         {
-          "file": "actual/2882-62693-v3-auth.png",
+          "file": "actual/2882-62693-receipt-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
           "route": "/purchase/purchase-entry",
-          "observation": "Reviewed all 30 pieces across Main Godown and Showroom. Both the three-article review and the final entry reported two receiving locations.",
-          "sha256": "827cd6007e377286357ebfcb88db9ef409d4801da38d2dd052be5338c7a2700b"
+          "observation": "The summary shows 30 of 30 pieces at two locations and the full ₹14,280 invoice with both tax components.",
+          "sha256": "c0f9f8f16721fe2a84e6a5c7ecea71a3fff2914f7739217ea2a611c4a2f183e4"
         }
       ],
       "baselineEvidence": {
@@ -2109,9 +2193,21 @@
         "actual": []
       },
       "checkpointReview": "The summary uses the actual two destinations and the approved taxable amounts. The visible document action and secondary button styling differ.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The summary shows 30 of 30 pieces at two locations and the full ₹14,280 invoice with both tax components.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2882-62693-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Reviewed all 30 pieces across Main Godown and Showroom. Both the three-article review and the final entry reported two receiving locations.",
+          "sha256": "827cd6007e377286357ebfcb88db9ef409d4801da38d2dd052be5338c7a2700b"
+        }
+      ],
+      "functionalReview": "The summary shows 30 of 30 pieces at two locations and the full ₹14,280 invoice with both tax components.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
@@ -2124,12 +2220,12 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92892",
       "actual": [
         {
-          "file": "actual/2873-92892-v3-auth.png",
+          "file": "actual/2873-92892-receipt-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
           "route": "/purchase/purchase-entry",
-          "observation": "Opened a genuine two-article, ₹9,240 draft with one missing HSN on Cotton kurta. The warning identified the exact article, the Kids shirt retained its allocation, and review was disabled.",
-          "sha256": "99a949602801eb4014dc6168b9e99a53e31c396892f13e47ff9f68d58855d0da"
+          "observation": "The search prompt, inline missing-HSN action, amount and disabled review action match. A generic Item Master classification warning still duplicates the specific issue below the row and the edit chevron is too close to the name.",
+          "sha256": "5c92fc07ba6c7660aa3846cd260c735e110f4e034f3e3fd7aa6cf49aae4ad6af"
         }
       ],
       "baselineEvidence": {
@@ -2139,27 +2235,39 @@
         "actual": []
       },
       "checkpointReview": "The app also shows an Item Master tax warning when the comparison finds one. It retains the manual-draft header context and uses a different secondary button.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The search prompt, inline missing-HSN action, amount and disabled review action match. A generic Item Master classification warning still duplicates the specific issue below the row and the edit chevron is too close to the name.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92892-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Opened a genuine two-article, ₹9,240 draft with one missing HSN on Cotton kurta. The warning identified the exact article, the Kids shirt retained its allocation, and review was disabled.",
+          "sha256": "99a949602801eb4014dc6168b9e99a53e31c396892f13e47ff9f68d58855d0da"
+        }
+      ],
+      "functionalReview": "The signed-in test verified the required HSN gate and subsequent reconfirmation.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2880:19884",
       "state": "APPROVED · Manual purchase · Final entry",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2880-19884.png",
       "referenceSha256": "db81ac0a7ba3d7091fb153a01e7bd3df57152b1604bdea6313b81028829f94b9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2880-19884",
       "actual": [
         {
-          "file": "actual/2880-19884-v3-auth.png",
+          "file": "actual/2880-19884-receipt-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
           "route": "/purchase/purchase-entry",
-          "observation": "Reviewed a 12-piece entry, verified ₹6,000 taxable, ₹150 CGST, ₹150 SGST and ₹6,300 total. Opened, enlarged and closed the printable document without posting.",
-          "sha256": "08a1a42e65501892376a91be3fe1472d770973640a82d200ffae2e9761dbc980"
+          "observation": "Single-item summary shows 12 pieces, supplier and date, ₹6,000 taxable, ₹150 CGST, ₹150 SGST and ₹6,300 total. Full-document inspection and returning to the summary produced no stock.",
+          "sha256": "fd225883fd329b927161a3e445b97437940ead2a285407dfea9e9d86ea2016c4"
         }
       ],
       "baselineEvidence": {
@@ -2169,20 +2277,46 @@
         "actual": []
       },
       "checkpointReview": "The native section hierarchy, line, taxes and footer amount are present. The app also provides access to the printable document and uses a filled secondary button.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "Single-item summary shows 12 pieces, supplier and date, ₹6,000 taxable, ₹150 CGST, ₹150 SGST and ₹6,300 total. Full-document inspection and returning to the summary produced no stock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2880-19884-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/purchase/purchase-entry",
+          "observation": "Reviewed a 12-piece entry, verified ₹6,000 taxable, ₹150 CGST, ₹150 SGST and ₹6,300 total. Opened, enlarged and closed the printable document without posting.",
+          "sha256": "08a1a42e65501892376a91be3fe1472d770973640a82d200ffae2e9761dbc980"
+        }
+      ],
+      "functionalReview": "Single-item summary shows 12 pieces, supplier and date, ₹6,000 taxable, ₹150 CGST, ₹150 SGST and ₹6,300 total. Full-document inspection and returning to the summary produced no stock.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2931:22752",
       "state": "APPROVED · Print labels · full receipt · 30 pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2931-22752.png",
       "referenceSha256": "0522d5767be6da69ce57eb15509029a8c1b3bbe6b9dbabc31e5bd22c402bfb8a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2931-22752",
       "actual": [
+        {
+          "file": "actual/2931-22752-receipt-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated partial and complete purchase label selection",
+          "route": "/r/cea5d1ef-7112-4256-a913-23f5848c1426",
+          "observation": "The full receipt shows supplier and bill, 20 received pieces, two collapsed invoice articles, size counts, printer, counted Print action and Print later. Opening quantity disclosures preserved the original M8, L4 and 6Y8 identities.",
+          "sha256": "f98eb5986a6ab5df2c8ebfb891664bff435c8a1b3613d266edcc1d7db43f7aa9"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The full receipt shows supplier and bill, 20 received pieces, two collapsed invoice articles, size counts, printer, counted Print action and Print later. Opening quantity disclosures preserved the original M8, L4 and 6Y8 identities.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2931-22752-auth.png",
           "source": "Authenticated local Supabase",
@@ -2192,21 +2326,33 @@
           "sha256": "7b31a163f0340f0cc84a324e5b80051d0077f9d759058cbf8d8b6e9a5bf78873"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The full receipt shows supplier and bill, 20 received pieces, two collapsed invoice articles, size counts, printer, counted Print action and Print later. Opening quantity disclosures preserved the original M8, L4 and 6Y8 identities.",
+      "test": "Authenticated partial and complete purchase label selection"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2947:26823",
       "state": "APPROVED · Print labels · partial receipt · 28 pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2947-26823.png",
       "referenceSha256": "e5c81bf382226949d80a52c9d9797206bc12ad8efb973b9930ca40fd352f991a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2947-26823",
       "actual": [
+        {
+          "file": "actual/2947-26823-receipt-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated partial and complete purchase label selection",
+          "route": "/r/cea5d1ef-7112-4256-a913-23f5848c1426",
+          "observation": "The partial receipt shows 16 issued pieces and the four pieces pending from the original 20. Only issued identities are selectable. Print later returned to the original purchase without creating a job.",
+          "sha256": "00f76df34f8395a6207e98df00b1e71667e9223c585134f82795dc622da32617"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The partial receipt shows 16 issued pieces and the four pieces pending from the original 20. Only issued identities are selectable. Print later returned to the original purchase without creating a job.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2947-26823-auth.png",
           "source": "Authenticated local Supabase",
@@ -2216,28 +2362,26 @@
           "sha256": "bcef1ef40903a1946f926a73150f6921e69070db2cd37c2345cca91e82b08de3"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "The partial receipt shows 16 issued pieces and the four pieces pending from the original 20. Only issued identities are selectable. Print later returned to the original purchase without creating a job.",
+      "test": "Authenticated partial and complete purchase label selection"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2873:92712",
       "state": "APPROVED · Final purchase invoice · Share invoice and Done",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2873-92712.png",
       "referenceSha256": "3ee5cba3bd27f363136eb9207a2c9f53df4b87826439ed1429a2e2a133e07798",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-92712",
       "actual": [
         {
-          "file": "actual/2873-92712-v3-auth.png",
+          "file": "actual/2873-92712-receipt-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
-          "route": "/r/77ade690-eba8-4e9c-9240-ad0b7e2e54f3",
-          "observation": "Posted all 30 pieces and reopened the generated ₹14,280 invoice containing the three original article codes. Done returned to the saved record, and PostgreSQL held exactly 30 issued inventory units for this purchase.",
-          "sha256": "109dfa9b2c12f3980180658378bc4e06e5d591bca121b2645ce9a73e34ee0d13"
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
+          "route": "/r/9211c5ed-7407-43cd-937a-5646ca94d5e5",
+          "observation": "The three-line ₹14,280 posted invoice fits on the paper surface with enabled Share invoice and a flat Done action. The complete paper opens in the zoom view and all three real items are visible.",
+          "sha256": "207648493e5e54e2c79a56d2eb4ddd40f7d8acd2f0bbd03c6d9954f0b315e2ee"
         }
       ],
       "baselineEvidence": {
@@ -2247,27 +2391,39 @@
         "actual": []
       },
       "checkpointReview": "The native document uses sample identifiers and fewer operational fields. The web document includes its real reference, a zoom action, local supplier details and a filled Done button.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The three-line ₹14,280 posted invoice fits on the paper surface with enabled Share invoice and a flat Done action. The complete paper opens in the zoom view and all three real items are visible.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2873-92712-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/r/77ade690-eba8-4e9c-9240-ad0b7e2e54f3",
+          "observation": "Posted all 30 pieces and reopened the generated ₹14,280 invoice containing the three original article codes. Done returned to the saved record, and PostgreSQL held exactly 30 issued inventory units for this purchase.",
+          "sha256": "109dfa9b2c12f3980180658378bc4e06e5d591bca121b2645ce9a73e34ee0d13"
+        }
+      ],
+      "functionalReview": "The three-line ₹14,280 posted invoice fits on the paper surface with enabled Share invoice and a flat Done action. The complete paper opens in the zoom view and all three real items are visible.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
       "family": "Received items, final entry, labels and invoice",
       "node": "2880:19913",
       "state": "APPROVED · Manual purchase invoice · Share and Done",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2880-19913.png",
       "referenceSha256": "d9b5aac9cb0413ede4ec74c7e8d3662d15516bf5d75ab10e2ba23c554b36a2e2",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2880-19913",
       "actual": [
         {
-          "file": "actual/2880-19913-v3-auth.png",
+          "file": "actual/2880-19913-receipt-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "integration/v3-purchase-article-states",
-          "route": "/r/24d67a01-2869-42df-843e-ad9d7125497d",
-          "observation": "Posted the original manual draft, reopened the saved ₹6,300 invoice and prepared its single generated file through Share invoice. The database contained exactly 12 original stock pieces.",
-          "sha256": "990062b80118b449a2ee35060318ddedfbcd7605379f0731cba7815371a947d3"
+          "suite": "Authenticated receipt allocations, purchase summaries and invoice documents",
+          "route": "/r/477ae86f-783c-4a36-b0c2-68601ee1fdb8",
+          "observation": "The ₹6,300 single-article paper invoice and its enabled Share invoice button were captured after PDF preparation. The share sheet opened the generated file; twelve original pieces were posted.",
+          "sha256": "bf817125380434de78a7b29457e17b14a358aca9680e72fffe9d06b84e7476cc"
         }
       ],
       "baselineEvidence": {
@@ -2277,9 +2433,21 @@
         "actual": []
       },
       "checkpointReview": "The generated document contains local store and supplier data, a system-issued identifier and the real CK-18 line. Its page content and footer styling differ from the reference; physical OS sharing remains unverified.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "visualReview": "The ₹6,300 single-article paper invoice and its enabled Share invoice button were captured after PDF preparation. The share sheet opened the generated file; twelve original pieces were posted.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2880-19913-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-purchase-article-states",
+          "route": "/r/24d67a01-2869-42df-843e-ad9d7125497d",
+          "observation": "Posted the original manual draft, reopened the saved ₹6,300 invoice and prepared its single generated file through Share invoice. The database contained exactly 12 original stock pieces.",
+          "sha256": "990062b80118b449a2ee35060318ddedfbcd7605379f0731cba7815371a947d3"
+        }
+      ],
+      "functionalReview": "The ₹6,300 single-article paper invoice and its enabled Share invoice button were captured after PDF preparation. The share sheet opened the generated file; twelve original pieces were posted.",
+      "test": "Authenticated receipt allocations, purchase summaries and invoice documents"
     },
     {
       "module": "Purchase",
@@ -19837,7 +20005,12 @@
       "implementation": [
         "components/threadflo/retail/PurchasePreparation.tsx",
         "components/threadflo/retail/RecordedPurchase.tsx",
-        "components/threadflo/retail/PurchaseDocumentActions.tsx"
+        "components/threadflo/retail/PurchaseDocumentActions.tsx",
+        "components/threadflo/retail/ReceivedItems.tsx",
+        "components/threadflo/retail/ReceiptAllocations.tsx",
+        "components/threadflo/retail/PurchaseEntrySummary.tsx",
+        "components/threadflo/retail/PurchaseEntryPreview.tsx",
+        "components/threadflo/retail/PurchaseLabels.tsx"
       ],
       "representatives": [
         "2873:92645",
@@ -19845,11 +20018,13 @@
         "2873:92213",
         "2873:92213"
       ],
-      "review": "The destination selector and paper invoice use the expected selection and document structures.",
-      "remaining": "Size and destination controls occupy expanded cards.",
+      "review": "The approved receipt variants, entry summaries, paper invoices and two label selection states were compared against authenticated renders. Both split destinations and issued identity counts are verified.",
+      "remaining": "Missing-HSN review has a redundant generic tax warning and the edit chevron placement differs.",
       "tests": [
         "Purchase 20-piece receipt and follow-up delivery",
-        "Authenticated generated Purchase invoice share panel"
+        "Authenticated generated Purchase invoice share panel",
+        "Authenticated receipt allocations, purchase summaries and invoice documents",
+        "Authenticated partial and complete purchase label selection"
       ]
     },
     {

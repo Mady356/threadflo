@@ -546,6 +546,22 @@ async function main() {
     ]) {
       await draft([["CK-18", 12, 500, parts, n, [["M",8],["L",4]]], sg, ks]);
       screen = await received(30);
+      await attachCotton(screen);
+      const firstReceipt = screen.locator(".purchase-receipt-card").first();
+      await expect(firstReceipt.getByLabel("Received Article CK-18", {exact:true})).toHaveValue(String(n));
+      if (n === 10) {
+        const pending = firstReceipt.locator(".purchase-pending-sizes");
+        await expect(pending.locator("summary")).toHaveText("2 L pending");
+        await pending.locator("summary").click();
+        await expect(pending).toContainText("Invoiced sizes · M 8 · L 4");
+        await pending.locator("summary").click();
+      }
+      if (state === "2882:62693") {
+        await expect(firstReceipt.getByRole("combobox", { name: "Article CK-18 location 1", exact: true })).toHaveValue(location);
+        await expect(firstReceipt.getByRole("combobox", { name: "Article CK-18 location 2", exact: true })).toHaveValue(showroom);
+      }
+      const receiptNode = state === "2882:62693" ? "2873:92655" : n === 10 ? "2873:92665" : "2873:92645";
+      await capture(receiptNode, button(screen, "Done"));
       await button(screen, "Done").click();
       await expect(screen).toHaveCount(0);
       if (state === "2882:62693") {
@@ -618,6 +634,7 @@ async function main() {
     await button(page, "View ›").click();
     await expect(preview.locator(".pi-net strong")).toContainText("6,300");
     await expect(preview.locator(".pi-preview-paper")).toContainText("CK-18");
+    await expect(button(preview, "Share invoice")).toBeEnabled();
     await capture("2880:19913", button(preview, "Share invoice"));
     await checkInvoiceShare(page, preview, dialog => capture("2873:92213", dialog.getByRole("link"), dialog));
     await button(preview, "Done").click();
@@ -667,6 +684,7 @@ async function main() {
     await expect(preview.locator(".pi-net strong")).toContainText("14,280");
     for (const code of ["CK-18","SG-25","KS-07"])
       await expect(preview.locator(".pi-preview-paper")).toContainText(code);
+    await expect(button(preview, "Share invoice")).toBeEnabled();
     await capture("2873:92712",button(preview,"Share invoice"));
     await button(preview,"Done").click();
     assert.equal((await db.query("select count(*)::int as n from inventory_units where metadata->>'purchaseId'=$1 and company_entity_id=$2", [full,branch])).rows[0].n,30);

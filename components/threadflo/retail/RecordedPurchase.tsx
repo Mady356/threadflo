@@ -280,6 +280,7 @@ export function RecordedPurchase({
       ) : null}
       {printing && doc.recordId ? (
         <PurchaseLabels
+          document={doc}
           purchaseId={doc.recordId}
           allReceipts
           receiptRevision={Number(doc.h.receipt_revision || 0)}

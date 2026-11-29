@@ -450,19 +450,20 @@ let browser;
   await page
     .getByRole("button", { name: "Print labels Choose ›", exact: true })
     .click();
+  await page.locator(".purchase-label-article summary").filter({hasText:"ET-SA-18"}).click();
   const labelQuantity = page.getByRole("textbox", {
     name: "Label quantity Cotton saree Navy M",
     exact: true,
   });
   await labelQuantity.fill("7");
   await expect(
-    page.getByRole("button", { name: "Preview labels", exact: true }),
+    page.getByRole("button", { name: "Print 11 labels", exact: true }),
   ).toBeDisabled();
   assert.equal(printRequests, 0, "invalid quantity never queues a job");
   await labelQuantity.fill("6");
   await page.screenshot({ path: out + "/purchase-label-quantities-390.png" });
   await page
-    .getByRole("button", { name: "Preview labels", exact: true })
+    .getByRole("button", { name: "Print 11 labels", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Label preview", exact: true }),

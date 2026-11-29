@@ -16,6 +16,7 @@ import {
   receiptProgressSummary,
   receiptSummary,
   receiptVariantSummary,
+  pendingReceiptSummary,
   receivingVariantPlan,
 } from "@/lib/threadflo/purchase-receiving";
 import { receiptPartitions, type ReceiptPartition } from "@/lib/threadflo/receipt-partitions";
@@ -92,6 +93,7 @@ export function ReceivedItems({
             (number(line.receivedQty ?? line.qty) !== number(line.qty) || receiptPartitions(line).some(part => part.colour));
 
           const receivedParts = receivingAllocations(line, defaultLocation);
+          const pending = onPhoto ? pendingReceiptSummary(line, receivedParts) : "";
           const quantities = new Map<string, number>();
           for (const row of receivedParts) {
             const name = [row.colour, row.size].filter(Boolean).join(" / ");
@@ -142,7 +144,10 @@ export function ReceivedItems({
                   {number(line.qty)} {String(line.unit || "pcs")}
                 </b>
               </div>}
-              {showPlan ? <small className="purchase-invoiced-variants"><span>Invoiced sizes · </span>{plannedVariants}</small> : null}
+              {pending ? <details className="purchase-pending-sizes">
+                <summary>{pending}</summary>
+                {plannedVariants && <small className="purchase-invoiced-variants">Invoiced sizes · {plannedVariants}</small>}
+              </details> : showPlan ? <small className="purchase-invoiced-variants"><span>Invoiced sizes · </span>{plannedVariants}</small> : null}
               <ReceiptAllocations
                 line={line}
                 defaultLocation={defaultLocation}
@@ -190,7 +195,7 @@ export function ReceivedItems({
         >
           {label}
         </Button>
-        {onSaveDraft ? <Button disabled={busy} onClick={onSaveDraft}>Save draft</Button> : null}
+        {onSaveDraft ? <Button variant="navigation" className="purchase-summary-back" disabled={busy} onClick={onSaveDraft}>Save draft</Button> : null}
       </PrimaryActionBar>
     </ProductionFlow>
   );

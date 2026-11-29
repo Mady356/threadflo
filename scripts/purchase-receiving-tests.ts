@@ -5,7 +5,7 @@ import {retailPurchaseFixture,id} from './retail-test-fixture';
 import {calculate,type VoucherDocument} from '../lib/threadflo/voucher-config';
 import {purchaseIntent} from '../lib/threadflo/retail-workflow';
 import {hashPayload} from '../lib/server/operational/authz';
-import {receivingErrors,setReceivingQuantity,receivingAllocations,receiptInvoicedSummary,receiptProgressSummary,receiptVariantSummary} from '../lib/threadflo/purchase-receiving';
+import {pendingReceiptSummary,receivingErrors,setReceivingQuantity,receivingAllocations,receiptInvoicedSummary,receiptProgressSummary,receiptVariantSummary} from '../lib/threadflo/purchase-receiving';
 
 async function main(){
  const db=await retailPurchaseFixture();
@@ -37,6 +37,11 @@ async function main(){
   const partial=setReceivingQuantity(multi,'16',id(5));assert.equal(receivingAllocations(partial,id(5))[0].quantity,8,'No invented M/L split');assert(receivingErrors([partial],id(5),[id(5)]).some(error=>error.includes('equal')));
   assert.equal(receiptVariantSummary(multi),'Navy · M 8 · L 12');assert.equal(receiptVariantSummary(partial),'Navy · M 8 · L 12','Partial edits retain the invoiced variant plan in the card');
   assert.equal(receiptVariantSummary({...doc.lines[0],receiptPartitions:undefined,colour:'Navy',size:'M'}),'Navy · M','Legacy line-level colour and size remain visible without partitions');
+  const invoicePlan = {...partial, receiptVariantPlan: multi.receiptPartitions};
+  const actualReceipt = receivingAllocations(invoicePlan, id(5)).map(row => ({...row, quantity: 8}));
+  assert.equal(pendingReceiptSummary(invoicePlan, actualReceipt), '4 Navy / L pending');
+  assert.equal(pendingReceiptSummary(invoicePlan, actualReceipt.slice(1)), '4 pcs pending', 'Unreconciled receipt cannot identify a missing size');
+  assert.equal(pendingReceiptSummary({...invoicePlan, receiptVariantPlan: '[]'}, actualReceipt), '4 pcs pending', 'Unknown invoice allocation shows only the verified pending count');
   const addingLocation={...doc.lines[0],receiptPartitions:JSON.stringify([{id:'existing',colour:'Navy',size:'M',quantity:16,location:id(5)},{id:'added',colour:'Navy',size:'M',quantity:0,location:''}])};
   assert.equal(receivingAllocations(addingLocation,id(5))[1].location,'','Add location stays an explicit pending choice instead of silently merging into the default');
   assert(receivingErrors([addingLocation],id(5),[id(5)]).some(error=>error.includes('choose an available')),'A pending zero allocation must be chosen or removed before reaching the receipt RPC');
