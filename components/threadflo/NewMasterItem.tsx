@@ -354,6 +354,16 @@ export function NewMasterItem() {
         JSON.stringify({ request: next, created: saved }),
       );
       setCreated(saved);
+      if (parent && auth.user) {
+        try {
+          sessionStorage.setItem(
+            `threadflo:variant-added:${auth.user.businessId}:${auth.user.id}:${next.entity}:${parent}`,
+            saved.id,
+          );
+        } catch {
+          // A blocked session store only suppresses the confirmation on the details screen.
+        }
+      }
       window.dispatchEvent(new Event("catalogue-changed"));
       if (row) void attach(saved.id, row);
       try {

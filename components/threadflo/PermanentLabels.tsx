@@ -183,7 +183,10 @@ export function PermanentLabels({
         </Button>
       ) : null}
       {more ? (
-        <MoreFooter className="more-label-footer">{printAction}</MoreFooter>
+        <>
+          {rows.length > 0 && <p className="more-caption">Each reprint uses the original piece barcode.</p>}
+          <MoreFooter className="more-label-footer">{printAction}</MoreFooter>
+        </>
       ) : (
         printAction
       )}

@@ -2195,5 +2195,19 @@
     "scope": "Local browser fixture plus independent live browser/API/PostgreSQL test",
     "detail": "All 34 fixture states and recovery, denial, audit eligibility and short viewport paths passed. Live kept-unit correction reduced two retained pieces from ₹2,100 to ₹2,000, recovered one adjustment after a dropped reply, and returned two fully credited goods with no new payable or payment.",
     "latestVerification": "2026-11-29 sales-v2-amount-correction-browser-tests and sales-v2-kept-correction-live-browser-tests, exit 0."
+  },
+  {
+    "suite": "Authenticated catalogue imagery, variant creation and saved design",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase and Chromium",
+    "detail": "Validated saved design, variant identities, original extraction image, swatches and independent motif/border crops. The separate original design and new XL variant were read back after creation.",
+    "latestVerification": "2026-11-29 signed local item-directory and item-extraction suites, exit 0."
+  },
+  {
+    "suite": "Design and variant identity, permanent labels and per-variant pricing",
+    "result": "PASS",
+    "scope": "Rendered Chromium, local fixture HTTP",
+    "detail": "Full More browser suite covering real navigation and edit controls, separate M/L defaults, replay after lost acknowledgement, immutable stock prices, labels, godown switching, read-only access and responsive overflow. Printer delivery is unverified.",
+    "latestVerification": "2026-11-29 complete More browser suite, exit 0."
   }
 ]

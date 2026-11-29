@@ -80,7 +80,7 @@ module.exports = async function ({page,expect,assert,id,goto,shot,chooseInline,c
   await goto(`/more/products/${id(12)}`);await page.getByRole('button',{name:/^Pricing & tax/}).click();await S('2598:5617','Pricing & tax',page.getByText('Default selling prices',{exact:true}));
   for(const [size,editNode,savedNode,value] of [['M','2598:5711','2598:5782','1100'],['L','2598:5841','2598:5889','1200']]){
     await page.getByRole('button',{name:new RegExp(`^Navy / ${size} CK18`)}).click();
-    const form=page.getByRole('dialog',{name:'Edit default price',exact:true});await expect(form).toBeVisible();await form.getByLabel('New default selling price').fill(value);await S(editNode,'Edit default price',form.getByRole('button',{name:'Save default price',exact:true}));
+    const form=page.getByRole('dialog',{name:'Edit default price',exact:true});await expect(form).toBeVisible();await form.getByLabel('New default price').fill(value);await form.getByLabel('New default price').blur();await expect(form.getByLabel('New default price')).toHaveValue(Number(value).toLocaleString('en-IN'));await S(editNode,'Edit default price',form.getByRole('button',{name:'Save default price',exact:true}));
     await form.getByRole('button',{name:'Save default price',exact:true}).click();await expect(form).toHaveCount(0);await expect(page.getByText(size==='M'?'₹1,100':'₹1,200',{exact:true})).toBeVisible();await S(savedNode,'Pricing & tax',page.getByText('Default selling prices',{exact:true}));
   }
   setPricingEligible(false);
@@ -100,8 +100,10 @@ module.exports = async function ({page,expect,assert,id,goto,shot,chooseInline,c
     const size = await page.evaluate(async src => { const image = new Image(); image.src = src; await image.decode(); return [image.naturalWidth, image.naturalHeight]; }, url);
     assert.deepEqual(size, [486,586]);
   }
+  const about = page.getByText('About this design',{exact:true});
+  await S('2585:5522','Item details',about);
+  await about.click();
   await expect(page.getByText('Fabric', {exact:true})).toBeVisible();
-  await S('2585:5522','Item details',page.getByText('About this design',{exact:true}));
   setDetailedAttributes(false);
 
   // Employee create, saved detail, edit and updated directory states.

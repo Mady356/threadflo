@@ -454,7 +454,7 @@ let browser;
     errors = [],
     writes = [];
   let expectedNetworkAborts=0;const observedExpectedNetworkFailures=[];
-  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("pageerror", (error) => { errors.push(error.message); console.error(error.message); });
   page.on("console",message=>{if(message.type()!=="error")return;if(/net::ERR_FAILED/.test(message.text())&&expectedNetworkAborts>0){expectedNetworkAborts--;observedExpectedNetworkFailures.push({message:message.text(),url:message.location().url,reason:"Intentional lost-response replay test"});return;}if(!/Failed to load resource: the server responded with a status of (403|409|503)/.test(message.text()))errors.push(message.text());});
   page.setDefaultTimeout(25000);
   page.setDefaultNavigationTimeout(120000);
@@ -1366,7 +1366,7 @@ let browser;
   await expect(page.locator(".more-record-row")).toHaveCount(1);
   await shot("movements-filtered");
   await goto(`/more/products/${id(10)}/journey`);
-  await expect(page.getByText("6 used → 6 pcs · Embroidered kurta ›",{exact:true})).toBeVisible();
+  await expect(page.getByText("6 input units used",{exact:true})).toBeVisible();
   await expect(page.getByText("6 pcs · Embroidered kurta ›")).toBeVisible();
   await expect(page.getByText("4 available · Main Godown")).toBeVisible();
   await shot("journey");
@@ -1551,7 +1551,7 @@ let browser;
   await shot("item-pricing-tax");
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page
-    .getByRole("button", { name: /^Available stock/ })
+    .getByRole("button", { name: /pcs available|pieces available/ })
     .click();
   await expect(page.getByText("4 pieces available", { exact: true })).toBeVisible();
   await shot("item-stock");

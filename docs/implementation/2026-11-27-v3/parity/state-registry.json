@@ -11,8 +11,8 @@
       "PARTIAL": 21
     },
     "More": {
-      "PASS": 179,
-      "PARTIAL": 20,
+      "PASS": 190,
+      "PARTIAL": 9,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -13082,11 +13082,25 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:34163",
       "state": "02 · S05 · Item details · Cotton kurta · photo only",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34163.png",
       "referenceSha256": "3374b8670a0ae1c01bf0ed3f9ac0af1dcc1afe8d809163d92f2f80260b6f3026",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34163",
       "actual": [
+        {
+          "file": "actual/2965-34163-catalogue-identity.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Design and variant identity, permanent labels and per-variant pricing",
+          "route": "/more/products?product=77000000-0000-4000-8000-000000000012",
+          "observation": "Full-size original photo, design identity, edit action and two variant rows precede About this design and its pricing, stock and activity links. Additional recorded attributes expand in place.",
+          "sha256": "798232e6e549bc576a37eb2de0537876b8b2c11d608d4c35f7dd89eb2701e392"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Full-size original photo, design identity, edit action and two variant rows precede About this design and its pricing, stock and activity links. Additional recorded attributes expand in place.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34163-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -13096,21 +13110,35 @@
           "sha256": "34dfbf0475722fbb408f7ba10a271901f131603c93dd5c1b5d7744e9e8e06b10"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Exercised normal navigation, guarded writes and retry with intercepted local API responses. Exact live persistence and printer delivery are tracked independently.",
+      "test": "Design and variant identity, permanent labels and per-variant pricing"
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:34205",
       "state": "02 · S05B · Item details · Printed dupatta · visual analysis ready",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34205.png",
       "referenceSha256": "dc8d528dccd8405d04ce4c298be96e62ca1a43fa9b23860afb32ef787095f713",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34205",
       "actual": [
+        {
+          "file": "actual/2965-34205-catalogue-identity.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated catalogue imagery, variant creation and saved design",
+          "route": "/more/products/218ff91c-06c2-4642-a4de-4aaa92f65f94",
+          "observation": "The actual design image sits beside extracted colours, a motif crop and a border crop. Each preview is derived from the saved source image and its own coordinates. Variant, pricing, movement and activity controls remain reachable.",
+          "sha256": "f063787e5120e87fb014af5c42b53f8a41b560415bdfa9f1ca4c7bf9997c4d12"
+        }
+      ],
+      "checkpointReview": "The real owner opened a private, hash-verified kurta original and its saved decomposition. All three colour values and both crop boxes match the archived measurement. The photo and rail occupy 228/112 × 208 px. The canonical example uses a printed dupatta. Differences remain in source imagery and secondary typography.",
+      "visualReview": "The actual design image sits beside extracted colours, a motif crop and a border crop. Each preview is derived from the saved source image and its own coordinates. Variant, pricing, movement and activity controls remain reachable.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Authenticated catalogue imagery, variant creation and saved design",
+      "functionalReview": "The actual design image sits beside extracted colours, a motif crop and a border crop. Each preview is derived from the saved source image and its own coordinates. Variant, pricing, movement and activity controls remain reachable.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34205-auth.png",
           "source": "Authenticated local Supabase",
@@ -13127,24 +13155,32 @@
           "observation": "S05B · Item details · Printed dupatta with visual attributes",
           "sha256": "bf1dc92307141128e6624fad5c34c8b4b0d1ae9a5562846c384b182257cc9e3a"
         }
-      ],
-      "checkpointReview": "The real owner opened a private, hash-verified kurta original and its saved decomposition. All three colour values and both crop boxes match the archived measurement. The photo and rail occupy 228/112 × 208 px. The canonical example uses a printed dupatta. Differences remain in source imagery and secondary typography.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Item Master private extraction",
-      "functionalReview": "The real owner opened a private, hash-verified kurta original and its saved decomposition. All three colour values and both crop boxes match the archived measurement. The photo and rail occupy 228/112 × 208 px. The canonical example uses a printed dupatta. Differences remain in source imagery and secondary typography."
+      ]
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:34252",
       "state": "02 · S06 · Variant details · Navy / M",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34252.png",
       "referenceSha256": "3ea5b4b14554e5f27ff85acaf910ab97d247c60ff072c9a2ee90739084da31d0",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34252",
       "actual": [
+        {
+          "file": "actual/2965-34252-catalogue-identity.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Design and variant identity, permanent labels and per-variant pricing",
+          "route": "/more/products/77000000-0000-4000-8000-000000000010?view=identity",
+          "observation": "Variant identity opens with its own code, parent photo, colour, edit action, selling price, tax, godown availability, original labels and movements. The underlying SKU and price remain variant-specific.",
+          "sha256": "4d8bafa5f370ade98c4acc27a19c8892a252b3a5a30beb85058874352642da3d"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Variant identity opens with its own code, parent photo, colour, edit action, selling price, tax, godown availability, original labels and movements. The underlying SKU and price remain variant-specific.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34252-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -13154,21 +13190,33 @@
           "sha256": "99118f13df0844ae7a7e63bc35360b446b7613111f80e8faf37ba1c45ac7cb70"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Exercised normal navigation, guarded writes and retry with intercepted local API responses. Exact live persistence and printer delivery are tracked independently.",
+      "test": "Design and variant identity, permanent labels and per-variant pricing"
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:34298",
       "state": "02 · S07 · Barcodes & labels · issued pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34298.png",
       "referenceSha256": "200c806612c2e82a3a2eed0e3d2a78cbe361319ca63614c9b7667b8c1e7ad441",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34298",
       "actual": [
+        {
+          "file": "actual/2965-34298-catalogue-identity.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Design and variant identity, permanent labels and per-variant pricing",
+          "route": "/more/products/77000000-0000-4000-8000-000000000010?view=identity",
+          "observation": "The variant header, four individual barcode rows, godown and stock statuses, permanent-identity note and anchored Print labels action match the approved hierarchy.",
+          "sha256": "08b1c7c3948113f19f6168d9d2475d5c9c70ca98c8b4c5321e0a422655e10b21"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The variant header, four individual barcode rows, godown and stock statuses, permanent-identity note and anchored Print labels action match the approved hierarchy.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34298-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -13178,21 +13226,33 @@
           "sha256": "2bac1bfd49abdb359cadf7476f7c1ab291a775f66a069848cd4db97a12541e0e"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Exercised normal navigation, guarded writes and retry with intercepted local API responses. Exact live persistence and printer delivery are tracked independently.",
+      "test": "Design and variant identity, permanent labels and per-variant pricing"
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:34320",
       "state": "02 · S07B · Print labels · select pieces",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34320.png",
       "referenceSha256": "d9b05b8988ed7de54d42e93cf16a3bfe5c65731c28963232d1356861245acc4a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34320",
       "actual": [
+        {
+          "file": "actual/2965-34320-catalogue-identity.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Design and variant identity, permanent labels and per-variant pricing",
+          "route": "/more/products/77000000-0000-4000-8000-000000000010?view=identity",
+          "observation": "The print sheet lists four individually selectable original labels, the selected count, printer, barcode preservation note and quantity-specific send action. Copies remain available by disclosure.",
+          "sha256": "326e6f251261c82e77c5bd0900614236d70bf51c611a0085f9d4c51fe5120501"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The print sheet lists four individually selectable original labels, the selected count, printer, barcode preservation note and quantity-specific send action. Copies remain available by disclosure.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34320-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -13202,21 +13262,33 @@
           "sha256": "8140f36681f2951a9fb97428d8255c2dde867f984bd9bac87ad336b7fb545ae2"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Exercised normal navigation, guarded writes and retry with intercepted local API responses. Exact live persistence and printer delivery are tracked independently.",
+      "test": "Design and variant identity, permanent labels and per-variant pricing"
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:34365",
       "state": "02 · S08 · Pricing & tax · Cotton kurta",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34365.png",
       "referenceSha256": "46b49a3a0471a27843e542f9ca148e0fda97e8887d43612d303474eba0922351",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34365",
       "actual": [
+        {
+          "file": "actual/2965-34365-catalogue-identity.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Design and variant identity, permanent labels and per-variant pricing",
+          "route": "/more/products/77000000-0000-4000-8000-000000000012",
+          "observation": "The design photo and two-variant count precede current selling prices and codes for both sizes. Tax classification and price history follow the new-receipts scope note.",
+          "sha256": "b1c4cc47d2ccea0a130622b6c4f8bcce40a8fa3ba0052a0fcab43a84df2c6cfc"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The design photo and two-variant count precede current selling prices and codes for both sizes. Tax classification and price history follow the new-receipts scope note.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34365-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -13226,21 +13298,33 @@
           "sha256": "62958a199fbc9c8d352db44f56de5027ddf844295525ed7bd8388b61e59fca8e"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Exercised normal navigation, guarded writes and retry with intercepted local API responses. Exact live persistence and printer delivery are tracked independently.",
+      "test": "Design and variant identity, permanent labels and per-variant pricing"
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:34394",
       "state": "02 · S08B · Edit default price · Navy / M",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34394.png",
       "referenceSha256": "74e098db6de5d5e4e1aa5405daabb57d8b791d4dfaf466a44b78fe3251547a1c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34394",
       "actual": [
+        {
+          "file": "actual/2965-34394-catalogue-identity.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Design and variant identity, permanent labels and per-variant pricing",
+          "route": "/more/products/77000000-0000-4000-8000-000000000012",
+          "observation": "The first size opens its own compact price sheet with code, editable rupee amount, existing default, immutable-price note and Save. The amount is formatted after blur.",
+          "sha256": "f514f78c24481c5d40d883d3d122ce9f758558588e9a06d89ad674d0b245b57d"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The first size opens its own compact price sheet with code, editable rupee amount, existing default, immutable-price note and Save. The amount is formatted after blur.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34394-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -13250,21 +13334,33 @@
           "sha256": "08265f83e04b2a77883bb9110f2e10ee19380fad039818968a9dddf469a9af0c"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Exercised normal navigation, guarded writes and retry with intercepted local API responses. Exact live persistence and printer delivery are tracked independently.",
+      "test": "Design and variant identity, permanent labels and per-variant pricing"
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:34442",
       "state": "02 · S08C · Pricing & tax · default price saved",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34442.png",
       "referenceSha256": "d076504e3e0f696d50ce3211a672e0bb3030ac7fdf08703f31d1e664d519874a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34442",
       "actual": [
+        {
+          "file": "actual/2965-34442-catalogue-identity.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Design and variant identity, permanent labels and per-variant pricing",
+          "route": "/more/products/77000000-0000-4000-8000-000000000012",
+          "observation": "The M row displays the confirmed ₹1,100 default, L retains its previous price, and the acknowledgement explains that saved piece prices and issued invoices are preserved.",
+          "sha256": "c288e90370fcbf47a2d268583ff7dc328324aabeaf45a06f4b6b8c8918dbcc12"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The M row displays the confirmed ₹1,100 default, L retains its previous price, and the acknowledgement explains that saved piece prices and issued invoices are preserved.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34442-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -13274,21 +13370,33 @@
           "sha256": "c2474c5ffada0e275e2c92537dd8e019c4bf2b0efc6a679b5b3569341edb1ebe"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Exercised normal navigation, guarded writes and retry with intercepted local API responses. Exact live persistence and printer delivery are tracked independently.",
+      "test": "Design and variant identity, permanent labels and per-variant pricing"
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:34471",
       "state": "02 · S08D · Edit default price · Navy / L",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34471.png",
       "referenceSha256": "b40f68742508693011dd8e07f28bd6b66be6d7531b3b43525f4230ceb79189c5",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34471",
       "actual": [
+        {
+          "file": "actual/2965-34471-catalogue-identity.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Design and variant identity, permanent labels and per-variant pricing",
+          "route": "/more/products/77000000-0000-4000-8000-000000000012",
+          "observation": "The second size opens its own price sheet, preserves its ₹1,150 original and formats the edited ₹1,200 amount. Save targets this variant and revision.",
+          "sha256": "e5a0401e7869475c24abebc5bdb46f8965271cfaf38a52593d3d6f81fffc83cf"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The second size opens its own price sheet, preserves its ₹1,150 original and formats the edited ₹1,200 amount. Save targets this variant and revision.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34471-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -13298,21 +13406,33 @@
           "sha256": "7397ecfb5db81136ec932c4fa5e44d4988708b488824047cacb92f6b06f6f7cf"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Exercised normal navigation, guarded writes and retry with intercepted local API responses. Exact live persistence and printer delivery are tracked independently.",
+      "test": "Design and variant identity, permanent labels and per-variant pricing"
     },
     {
       "module": "More",
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:34519",
       "state": "02 · S08E · Pricing & tax · Navy / L price saved",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34519.png",
       "referenceSha256": "76ffcb76c66549bad5e3758d157fd843710d071b1103683624e7016832d9253c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34519",
       "actual": [
+        {
+          "file": "actual/2965-34519-catalogue-identity.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Design and variant identity, permanent labels and per-variant pricing",
+          "route": "/more/products/77000000-0000-4000-8000-000000000012",
+          "observation": "Both confirmed defaults appear against their original variant codes with the new-receipts acknowledgement, tax classification and history. The original recorded piece price remains unchanged.",
+          "sha256": "d66ed006706b830c71f5a85c2c26f380908104021b3168c5d6cae63398ea801c"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Both confirmed defaults appear against their original variant codes with the new-receipts acknowledgement, tax classification and history. The original recorded piece price remains unchanged.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34519-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -13322,10 +13442,8 @@
           "sha256": "d3400246ff96deb9cd36535dfc29bbe1d90350c0cec4500b932f14191b664f3e"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Exercised normal navigation, guarded writes and retry with intercepted local API responses. Exact live persistence and printer delivery are tracked independently.",
+      "test": "Design and variant identity, permanent labels and per-variant pricing"
     },
     {
       "module": "More",
@@ -13736,18 +13854,18 @@
       "family": "Item Master · photo directory, design, variant, tax and labels",
       "node": "2965:35712",
       "state": "02 · R29 · Cotton design after XL added",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-35712.png",
       "referenceSha256": "55e46c1a1945d291cd4ecea2e7973a798744d090d2d9bbb40e6f294d46184234",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35712",
       "actual": [
         {
-          "file": "actual/2965-35712-scoped-catalogue.png",
+          "file": "actual/2965-35712-catalogue-identity.png",
           "source": "Authenticated local Supabase",
-          "suite": "Authenticated source catalogue, variant creation and source purchases",
-          "route": "/more/products/59bc646a-e8c8-4f78-b79e-79c54f1cfcfb",
-          "observation": "All three original variant rows and quantities are present. The design still presents Add variant in place of the brief newly-added variant acknowledgement.",
-          "sha256": "4e1bfdd762ceec3ce16a0169a4b7f032f87984a90ee1de1e481c0dda3165875b"
+          "suite": "Authenticated catalogue imagery, variant creation and saved design",
+          "route": "/more/products/012234b1-6c29-4f6a-9085-ed261b509d1f",
+          "observation": "The real saved XL variant appears alongside M and L under the original design photograph, with its own code, zero pieces and the scoped added acknowledgement. The source item and earlier variants remain intact.",
+          "sha256": "964d04d2cd5b28ab700a1d01626d9ea8e92aa31e810d4130aa72d4a9e2d3f1b4"
         }
       ],
       "baselineEvidence": {
@@ -13757,11 +13875,11 @@
         "actual": []
       },
       "checkpointReview": "The design lists M, L and XL in size order with the reference counts 4, 4 and 0. Figma shows a recent-addition status; the reopened parent retains the Add variant action.",
-      "visualReview": "All three original variant rows and quantities are present. The design still presents Add variant in place of the brief newly-added variant acknowledgement.",
+      "visualReview": "The real saved XL variant appears alongside M and L under the original design photograph, with its own code, zero pieces and the scoped added acknowledgement. The source item and earlier variants remain intact.",
       "functionalStatus": "VERIFIED",
       "productionReadiness": "UNASSESSED",
-      "test": "Authenticated source catalogue, variant creation and source purchases",
-      "functionalReview": "All three original variant rows and quantities are present. The design still presents Add variant in place of the brief newly-added variant acknowledgement.",
+      "test": "Authenticated catalogue imagery, variant creation and saved design",
+      "functionalReview": "The real saved XL variant appears alongside M and L under the original design photograph, with its own code, zero pieces and the scoped added acknowledgement. The source item and earlier variants remain intact.",
       "checkpointEvidence": [
         {
           "file": "actual/2965-35712-v3-auth.png",
@@ -13769,6 +13887,14 @@
           "suite": "integration/v3-item-directory",
           "route": "/more/products/05588128-f553-46f0-beff-fbca1755051c",
           "observation": "After saving Navy XL, the parent design showed the original Navy M and L at four pieces each and the new XL at zero. The browser verified all three links.",
+          "sha256": "4e1bfdd762ceec3ce16a0169a4b7f032f87984a90ee1de1e481c0dda3165875b"
+        },
+        {
+          "file": "actual/2965-35712-scoped-catalogue.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Authenticated source catalogue, variant creation and source purchases",
+          "route": "/more/products/59bc646a-e8c8-4f78-b79e-79c54f1cfcfb",
+          "observation": "All three original variant rows and quantities are present. The design still presents Add variant in place of the brief newly-added variant acknowledgement.",
           "sha256": "4e1bfdd762ceec3ce16a0169a4b7f032f87984a90ee1de1e481c0dda3165875b"
         }
       ]

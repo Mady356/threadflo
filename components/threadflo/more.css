@@ -733,7 +733,7 @@ a.more-variant-photo { display: block; }
 .tf-app.tf-approved
   .more-screen:is(
     [data-figma-node="2582:5514"],
-    [data-figma-node="2588:5538"],
+    :is([data-figma-node="2588:5538"],[data-figma-node="2965:34252"]),
     [data-figma-node="2592:5546"],
     [data-figma-node="2598:5617"]
   )
@@ -820,7 +820,7 @@ a.more-variant-photo { display: block; }
   min-height: 64px;
   padding: 10px 12px;
 }
-.tf-app.tf-approved .more-screen[data-figma-node="2588:5538"] .more-fact {
+.tf-app.tf-approved .more-screen:is([data-figma-node="2588:5538"],[data-figma-node="2965:34252"]) .more-fact {
   flex-direction: row;
   align-items: center;
   min-height: 64px;
@@ -829,13 +829,13 @@ a.more-variant-photo { display: block; }
   padding: 12px 0;
 }
 .tf-app.tf-approved
-  .more-screen[data-figma-node="2588:5538"]
+  .more-screen:is([data-figma-node="2588:5538"],[data-figma-node="2965:34252"])
   .more-fact
   > span {
   flex: 0 0 45%;
 }
 .tf-app.tf-approved
-  .more-screen[data-figma-node="2588:5538"]
+  .more-screen:is([data-figma-node="2588:5538"],[data-figma-node="2965:34252"])
   .more-fact
   strong {
   font-size: 12px;
@@ -849,7 +849,7 @@ a.more-variant-photo { display: block; }
 .tf-app.tf-approved
   .more-screen:is(
     [data-figma-node="2582:5514"],
-    [data-figma-node="2588:5538"],
+    :is([data-figma-node="2588:5538"],[data-figma-node="2965:34252"]),
     [data-figma-node="2598:5617"]
   )
   .more-menu-row {
@@ -877,6 +877,7 @@ a.more-variant-photo { display: block; }
 .tf-app.tf-approved .more-tax-classification > .more-menu-row {
   border-bottom: 0;
 }
+.more-design-attributes > summary { cursor: pointer; padding: 17px 0 4px; font: var(--tf-type-section); }
 .more-item-extra {
   margin-top: 8px;
   font-size: 12px;
@@ -905,6 +906,7 @@ a.more-variant-photo { display: block; }
   flex-direction: column;
   gap: 14px;
 }
+.more-price-editor .more-caption { margin: 0; }
 .more-price-identity {
   display: flex;
   flex-direction: column;
@@ -988,7 +990,10 @@ a.more-variant-photo { display: block; }
   font-size: 16px;
   line-height: 24px;
 }
-.tf-app.tf-approved .more-print-labels .im-field {
+.tf-app.tf-approved .tf-sheet:has(.more-price-editor) {
+  padding-bottom: max(env(safe-area-inset-bottom), min(84px, 10dvh));
+}
+.tf-app.tf-approved :is(.more-print-labels, .more-price-editor) .im-field {
   margin: 0;
   font-size: 12px;
 }
@@ -1582,12 +1587,13 @@ a.more-variant-photo { display: block; }
   min-height: 61px; gap: 8px; padding-bottom: 4px;
   background: linear-gradient(var(--tf-border),var(--tf-border)) left bottom 4px / 100% 1px no-repeat;
 }
-.tf-app .more-work-type-sheet input[type="checkbox"] {
+.tf-app .more-work-type-sheet input[type="checkbox"],
+.tf-app .more-barcode-choice input[type="checkbox"] {
   appearance: none; width: 22px; height: 22px; flex: none; margin: 0;
   border: 1px solid var(--tf-primary); border-radius: 50%; background: var(--tf-card);
 }
-.tf-app .more-work-type-sheet input:checked { background: var(--tf-primary); }
-.tf-app .more-work-type-sheet input:focus-visible { outline: 2px solid var(--tf-ink); outline-offset: 2px; }
+.tf-app .more-work-type-sheet input:checked, .tf-app .more-barcode-choice input:checked { background: var(--tf-primary); }
+.tf-app .more-work-type-sheet input:focus-visible, .tf-app .more-barcode-choice input:focus-visible { outline: 2px solid var(--tf-ink); outline-offset: 2px; }
 
 .more-gstin-field { display: grid; gap: 4px; }
 .more-gstin-field:not(:focus-within) > small { display: none; }
@@ -1659,3 +1665,8 @@ a.more-variant-photo { display: block; }
   border-radius: 12px; background: var(--tf-nav-surface, #e2e7ef); color: var(--tf-ink);
   font: 500 16px/1 var(--tf-font);
 }
+
+.tf-app.tf-approved .more-family-availability { align-items: flex-start; justify-content: center; flex-direction: column; gap: 4px; }
+
+.tf-app .more-family-swatch { position: absolute; inset: auto 4px 4px auto; width: 18px; height: 18px; border: 2px solid white; border-radius: 50%; }
+.more-product-identity.is-variant .more-identity-media { position: relative; }

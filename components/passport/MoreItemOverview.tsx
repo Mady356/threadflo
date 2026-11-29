@@ -1,6 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@/lib/auth";
 import { useSearchParams } from "next/navigation";
 import { ItemExtractionPreview } from "./ItemExtractionPreview";
 import { VariantMovementPreview } from "./VariantMovementPreview";
@@ -32,8 +33,8 @@ const attributes: Record<string, string> = {
   "sleeve.length": "Sleeve",
 };
 const apparelSizes = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"];
-function sizeRank(size = "") {
-  const normalized = size.toUpperCase().replace(/^2XL$/, "XXL").replace(/^XXXL$/, "3XL");
+function sizeRank(size?: string | null) {
+  const normalized = (size || "").toUpperCase().replace(/^2XL$/, "XXL").replace(/^XXXL$/, "3XL");
   const position = apparelSizes.indexOf(normalized);
   return position < 0 ? apparelSizes.length : position;
 }
@@ -50,6 +51,12 @@ type Section =
 /** Approved More presentation over the same passport, catalogue, tax and media services. */
 export function MoreItemOverview(props: PassportOverviewProps) {
   const params = useSearchParams();
+  const {user} = useAuth();
+  const fromDesign = params.get("view") === "identity";
+  const [addedVariantId, setAddedVariantId] = useState("");
+  const [previewAsset, setPreviewAsset] = useState("");
+  const [priceSavedFor, setPriceSavedFor] = useState("");
+  const asset = props.selected || props.photos[0]?.asset_id;
   const { data, stock } = props,
     catalogue = useCatalogueContext(data.product.id),
     context = catalogue.data,
@@ -58,7 +65,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
     ),
     [options, setOptions] = useState(false),
     [editing, setEditing] = useState(false);
-  const designId = !props.image && section === "stock" ? context?.parentId : null;
+  const designId = !props.image && (section === "stock" || fromDesign) ? context?.parentId : null;
   const designPhoto = useCatalogueProfiles(data.product.entity, designId ? [designId] : [])
     .find(profile => profile.productId === designId)?.photoUrl;
   const details = data.knowledge
@@ -77,12 +84,27 @@ export function MoreItemOverview(props: PassportOverviewProps) {
       ).sort((a, b) => (a.colour || "").localeCompare(b.colour || "") ||
         sizeRank(a.size) - sizeRank(b.size) ||
         (a.size || "").localeCompare(b.size || "", undefined, {numeric:true})) || [],
-    onlyVariant = variants.length === 1 ? variants[0] : undefined,
+    hasExtraction = Boolean(data.canInspect && asset && asset === previewAsset),
+    onlyVariant = variants.length === 1 && !hasExtraction ? variants[0] : undefined,
     variant = Boolean(context?.parentId),
     available = stock?.locations.reduce(
       (total, row) => total + row.available,
       0,
     );
+  const added = variants.find(row => row.id === addedVariantId);
+  useEffect(() => {
+    if (!user || !context || context.id !== data.product.id || context.parentId) return;
+    const key = `threadflo:variant-added:${user.businessId}:${user.id}:${data.product.entity}:${data.product.id}`;
+    try {
+      const saved = sessionStorage.getItem(key);
+      if (saved && context.variants.some(row => row.id === saved)) {
+        setAddedVariantId(saved);
+        sessionStorage.removeItem(key);
+      }
+    } catch {
+      // Storage is optional for this acknowledgement. The saved variant is still in the directory.
+    }
+  }, [context, data.product.id, data.product.entity, user]);
   const title =
     section === "price-history"
       ? "Price history"
@@ -115,7 +137,9 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           .filter(Boolean)
           .join(" / ") || data.product.title
       : data.product.title;
-  const asset = props.selected || props.photos[0]?.asset_id;
+  const colour = selectedVariant?.colour?.trim();
+  const swatch = colour && (/^#[a-f0-9]{6}$/i.test(colour) || (/^[a-z]+$/i.test(colour) &&
+    !/^(currentcolor|inherit|initial|unset|revert|transparent)$/i.test(colour) && typeof CSS !== "undefined" && CSS.supports("color",colour))) ? colour : undefined;
   const identity = (compact = false) => (
     <div
       className={`more-product-identity ${variant ? "is-variant" : ""} ${compact ? "is-compact" : ""}`}
@@ -153,8 +177,9 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           {data.canEdit ? "+ Add photo" : data.product.title.slice(0, 1)}
         </button>
       )}
+      {fromDesign && variant && !compact && swatch && <span className="more-family-swatch" role="img" aria-label={"Variant colour: " + colour} style={{backgroundColor: swatch}}/>}
       {!compact && !variant && data.canInspect && data.profile && asset && !asset.startsWith("legacy:") &&
-        <ItemExtractionPreview key={asset} product={data.product.id} profile={data.profile.profile_id} asset={asset} colour={selectedVariant?.colour} />}
+        <ItemExtractionPreview key={asset} product={data.product.id} profile={data.profile.profile_id} asset={asset} onPreview={setPreviewAsset} colour={selectedVariant?.colour} />}
       </div>
       <div className="more-item-title">
         <span>
@@ -162,7 +187,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           <small>
             {variant && parent ? <>{parent.title} · </> : null}
             {data.product.code || "Code not set"}
-            {section === "stock" && !variant && variants.length ? ` · ${variants.length} ${variants.length === 1 ? "variant" : "variants"}` : null}
+            {(section === "stock" || section === "pricing") && !variant && variants.length ? ` · ${variants.length} ${variants.length === 1 ? "variant" : "variants"}` : null}
           </small>
           {variant && !compact && data.canEdit ? (
             <button className="more-text-action" disabled={!context} onClick={() => setEditing(true)}>
@@ -210,14 +235,14 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           ? "2592:5546"
           : section === "pricing"
             ? "2598:5617"
-            : variant && section === "item" ? "2965:35438" : variant
+            : variant && section === "item" ? (fromDesign ? "2965:34252" : "2965:35438") : variant
               ? "2588:5538"
               : "2582:5514"
       }
     >
       {section === "item" ? (
         <>
-          {variant && context ? <div className="more-purchased-identity">
+          {variant && context && !fromDesign ? <div className="more-purchased-identity">
             {props.image ? <button onClick={props.onViewer} aria-label="View original photo"><img src={props.image} alt={data.product.title} onError={props.onImageError}/></button> :
               <span aria-hidden="true">{(parent?.title || data.product.title).trim().split(/\s+/).slice(0,2).map(word=>word[0]).join("").toUpperCase()}</span>}
             <div><h2>{parent && displayName !== data.product.title ? parent.title + " · " + displayName : data.product.title}</h2><small>{data.product.code || context.code}</small></div>
@@ -226,7 +251,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
             <>
               <div className="more-section-heading">
                 <h3>Variants</h3>
-                {data.canEdit ? (
+                {added ? <small role="status">{added.size || added.colour || added.title} variant added</small> : data.canEdit ? (
                   <Link href={`/more/products/new?parent=${data.product.id}`}>
                     + Add variant
                   </Link>
@@ -237,7 +262,7 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                   <Link
                     className="more-variant-row"
                     key={row.id}
-                    href={`/more/products/${row.id}`}
+                    href={`/more/products/${row.id}?view=identity`}
                   >
                     <span>
                       <strong>
@@ -270,10 +295,9 @@ export function MoreItemOverview(props: PassportOverviewProps) {
                 {menu("Activity", "View recorded movements", () => setSection("activity"))}
                 {knownAttributes}
               </> : <>
-              <h3 className="more-caption more-section-label">
-                About this design
-              </h3>
-              {knownAttributes}
+              {knownAttributes ? <details className="more-design-attributes">
+                <summary>About this design</summary>{knownAttributes}
+              </details> : <h3 className="more-caption more-section-label">About this design</h3>}
               {menu(
                 "Pricing & tax",
                 "Rates and tax classification",
@@ -302,17 +326,27 @@ export function MoreItemOverview(props: PassportOverviewProps) {
             </>
           ) : (
             <>
+              {fromDesign && <>
+                <h3 className="more-caption more-section-label">Pricing &amp; identity</h3>
+                <div className="more-fact"><span>Variant code</span><strong>{context?.code || data.product.code || "Code not set"}</strong></div>
+              </>}
               <button className="more-fact more-fact-action" onClick={() => setSection("pricing")}>
                 <span>Selling price</span><strong>{context ? catalogueMoney(context.price.amount) : "Not available"}
                   {context?.unit ? " / " + (quantityUnit(context.unit) === "pcs" ? "piece" : context.unit) : ""}</strong>
               </button>
               <ItemTaxProfile productId={data.product.id} more />
-              <button className="more-variant-availability" onClick={()=>setSection("stock")}>
-                <small>Available stock</small><strong>{available === undefined ? "Unavailable" : availableLabel(available,context?.unit || "pcs")}</strong>
-                <small>{props.stockError || stock?.locations.filter(row=>row.available>0).map(row=>row.name).join(" · ") || (stock ? "No available stock" : "Checking availability…")}</small>
+              {fromDesign && <h3 className="more-caption more-section-label">Inventory</h3>}
+              <button className={fromDesign ? "more-menu-row more-family-availability" : "more-variant-availability"} onClick={()=>setSection("stock")}>
+                {fromDesign ? <strong>{available === undefined ? "Availability unavailable" : `${availableLabel(available,context?.unit || "pcs")} available`}</strong> :
+                  <><small>Available stock</small><strong>{available === undefined ? "Unavailable" : availableLabel(available,context?.unit || "pcs")}</strong></>}
+                <small>{props.stockError || stock?.locations.filter(row=>fromDesign || row.available>0).map(row=>fromDesign ? row.name + " · " + row.available : row.name).join(" / ") || (stock ? "No available stock" : "Checking availability…")}</small>
               </button>
-              <VariantMovementPreview key={data.product.id} entity={data.product.entity} product={data.product.id}
-                variant={[selectedVariant?.colour,selectedVariant?.size].filter(Boolean).join(" / ")}/>
+              {fromDesign ? <>
+                {menu("Barcodes & labels","Unique piece IDs and label printing",()=>setSection("labels"))}
+                <h3 className="more-caption more-section-label">Activity</h3>
+                {menu("Recorded movements","Purchase, work issues and sales",()=>setSection("activity"))}
+              </> : <VariantMovementPreview key={data.product.id} entity={data.product.entity} product={data.product.id}
+                variant={[selectedVariant?.colour,selectedVariant?.size].filter(Boolean).join(" / ")}/>}
               {known.length ? (
                 <details className="more-item-extra">
                   <summary>Known attributes</summary>
@@ -332,11 +366,12 @@ export function MoreItemOverview(props: PassportOverviewProps) {
               </button>
               {options ? (
                 <div className="more-actions">
+                  {added && data.canEdit && <Link href={`/more/products/new?parent=${data.product.id}`}>Add variant</Link>}
                   {data.canEdit && <button onClick={props.onDetails}>Edit garment details</button>}
                   {variant && <>
                     {data.canEdit && <button onClick={() => setEditing(true)}>Edit variant</button>}
                     {data.canEdit && <button onClick={props.onCapture}>{props.image ? "Add photo" : "Add variant photo"}</button>}
-                    {menu("Barcodes & labels","Issued barcodes and label printing",()=>setSection("labels"))}
+                    {!fromDesign && menu("Barcodes & labels","Issued barcodes and label printing",()=>setSection("labels"))}
                     <Link href={`/more/stock-movements?product=${data.product.id}`}>Recorded movements</Link>
                   </>}
                   {onlyVariant && !variant && <>
@@ -385,7 +420,8 @@ export function MoreItemOverview(props: PassportOverviewProps) {
           <MoreCataloguePricing
             name={data.product.title}
             data={context}
-            onSaved={catalogue.reload}
+            saved={priceSavedFor === context.id}
+            onSaved={() => { setPriceSavedFor(context.id); catalogue.reload(); }}
             onHistory={() => setSection("price-history")}
           />
         </>

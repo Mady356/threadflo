@@ -7,11 +7,13 @@ export function ItemExtractionPreview({
   profile,
   asset,
   colour,
+  onPreview,
 }: {
   product: string;
   profile: string;
   asset: string;
   colour?: string | null;
+  onPreview?: (asset: string) => void;
 }) {
   const clipId = useId();
   const [result, setResult] = useState<{
@@ -40,14 +42,16 @@ export function ItemExtractionPreview({
           body.profileId === profile &&
           body.assetId === asset &&
           body.preview
-        )
+        ) {
           setResult(body);
+          if (body.preview.swatches?.length || body.preview.crops?.length) onPreview?.(asset);
+        }
       })
       .catch(() => {
         /* The original photo stays available when analysis is absent. */
       });
     return () => controller.abort();
-  }, [product, profile, asset]);
+  }, [product, profile, asset, onPreview]);
   if (!result) return null;
   const { preview, imageUrl } = result;
   if (!preview.swatches.length && !preview.crops.length) return null;

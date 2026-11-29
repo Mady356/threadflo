@@ -9,7 +9,8 @@ const { createServerClient } = require("@supabase/ssr");
 const { createClient } = require("@supabase/supabase-js");
 
 const [statusFile, identitiesFile, output] = process.argv.slice(2);
-const base = "http://127.0.0.1:3218";
+const base = process.env.V3_AUTHENTICATED_BASE || "http://127.0.0.1:3218";
+assert(["http://127.0.0.1:3218", "http://127.0.0.1:3224"].includes(base));
 const itemOperation = "61a86000-0000-4000-8000-000000000001";
 const photoOperation = "61a86000-0000-4000-8000-000000000002";
 const variantOperation = "61a86000-0000-4000-8000-000000000003";

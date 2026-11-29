@@ -550,6 +550,7 @@ async function main() {
       await expect(page.getByRole("link",{name:new RegExp("Navy / " + size + ".*" + qty + " pcs")})).toBeVisible();
     }
     await expect(page.locator(".more-variant-row strong")).toHaveText(["Navy / M", "Navy / L", "Navy / XL"]);
+    await expect(page.getByRole("status").filter({hasText:"XL variant added"})).toBeVisible();
     await capture("2965:35712", "Cotton design after XL added", page.getByRole("link",{name:/Navy \/ XL/}));
     await page.getByRole("button",{name:/Pricing & tax/}).click();
     await page.locator(".more-tax-classification > summary").click();
