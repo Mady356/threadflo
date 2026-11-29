@@ -7,8 +7,8 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 119,
-      "PARTIAL": 37
+      "PASS": 120,
+      "PARTIAL": 36
     },
     "More": {
       "PASS": 179,
@@ -11919,11 +11919,25 @@
       "family": "Records, payments, advances and amount corrections",
       "node": "2959:31905",
       "state": "05.13 · Unknown payment outcome",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-31905.png",
       "referenceSha256": "b07db7957913e9031c656f9567e145ae022f37fe8cbaeb4ae547517397cb83ab",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-31905",
       "actual": [
+        {
+          "file": "actual/2959-31905-collection-recovery.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Collection uncertainty, reconciliation and exact receipt replay",
+          "route": "/sales/record-sale",
+          "observation": "Check payment status shows the original invoice, tender, recorded amount and date, the uncertainty indicator and check/back actions. A lost committed acknowledgement recovers the same immutable receipt without changing the invoice or stock twice.",
+          "sha256": "a60af08775580bd16b18b420481ead335a2bb14024dcbdbee185e2b96067e9a7"
+        }
+      ],
+      "checkpointReview": "The recovery screen retains the same original payment and exposes a status read. Its warning card, heading and back action differ from the approved status task.",
+      "visualReview": "Check payment status shows the original invoice, tender, recorded amount and date, the uncertainty indicator and check/back actions. A lost committed acknowledgement recovers the same immutable receipt without changing the invoice or stock twice.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-31905-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11932,10 +11946,8 @@
           "sha256": "aa0ad38743924038c81b24a9556495de68f7727c35d7fe2938ea4038b24455a6"
         }
       ],
-      "checkpointReview": "The recovery screen retains the same original payment and exposes a status read. Its warning card, heading and back action differ from the approved status task.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Check payment status shows the original invoice, tender, recorded amount and date, the uncertainty indicator and check/back actions. A lost committed acknowledgement recovers the same immutable receipt without changing the invoice or stock twice.",
+      "test": "Collection uncertainty, reconciliation and exact receipt replay"
     },
     {
       "module": "Sales",

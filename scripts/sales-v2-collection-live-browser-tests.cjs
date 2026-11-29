@@ -315,10 +315,10 @@ mkdirSync(out, { recursive: true });
       .getByRole("button", { name: "Confirm payment", exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: "Check recorded payments", exact: true }),
+      page.getByRole("button", { name: "Check payment status", exact: true }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: "Check recorded payments", exact: true })
+      .getByRole("button", { name: "Check payment status", exact: true })
       .click();
     await expect(
       page.getByRole("heading", {

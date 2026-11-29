@@ -2167,5 +2167,12 @@
     "scope": "Authenticated Chromium with isolated Supabase",
     "detail": "The historical Production Order links to the original Sales order, shows its actual work and quantities, instructions, issued material and Done. The two received outputs were subsequently invoiced once without changing the first invoice.",
     "latestVerification": "2026-11-29 sequential local browser run, exit 0."
+  },
+  {
+    "suite": "Collection uncertainty, reconciliation and exact receipt replay",
+    "result": "PASS",
+    "scope": "Rendered HTTP fixture and separate live local PostgreSQL browser/API regression",
+    "detail": "The UI checked the original transaction before retry. A signed test adapter then verified a real ₹1,050 invoice, ₹200 initial UPI, ₹600 split collection, final ₹250 bank collection and one immutable receipt/stock effect after a dropped reply.",
+    "latestVerification": "2026-11-29 sales-v2-collection-browser-tests and sales-v2-collection-live-browser-tests, exit 0."
   }
 ]

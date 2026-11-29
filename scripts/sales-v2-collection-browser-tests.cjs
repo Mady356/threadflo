@@ -742,22 +742,24 @@ mkdirSync(out, { recursive: true });
       .dblclick();
     await expect(
       page.getByRole("button", {
-        name: "Check recorded payments",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", {
-        name: "Payment status uncertain",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
     await shot("I25");
-    geometry.uncertain = await page
-      .locator(".tf-payment-safeguard-reason")
-      .boundingBox();
-    assert.equal(geometry.uncertain.y, 298); // +2px: V3 shared 76px task header (554:164)
-    assert.equal(geometry.uncertain.height, 108);
+    const unknown = page.getByRole("dialog",{name:"Check payment status",exact:true});
+    const explanation = unknown.locator(".tf-review-value");
+    await expect(explanation).toContainText("Original payment");
+    await expect(explanation).toContainText("₹8,000");
+    geometry.uncertain = await unknown.boundingBox();
+    assert.equal(geometry.uncertain.y,0);
+    assert.equal(geometry.uncertain.height,page.viewportSize().height);
     assert.equal(writes.length, 1, "Double tap creates one original command");
     assert.equal(
       await page
@@ -931,13 +933,13 @@ mkdirSync(out, { recursive: true });
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment status uncertain",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
     const originalPending = JSON.stringify(writes[2]);
     await page
-      .getByRole("button", { name: "Check recorded payments", exact: true })
+      .getByRole("button", { name: "Check payment status", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Retry same operation", exact: true }),
@@ -948,7 +950,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await expect(
       page.getByRole("button", {
-        name: "Check recorded payments",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
@@ -965,7 +967,7 @@ mkdirSync(out, { recursive: true });
     await shot("I25-unavailable-recheck");
     readBlocked = false;
     await page
-      .getByRole("button", { name: "Check recorded payments", exact: true })
+      .getByRole("button", { name: "Check payment status", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "Retry same operation", exact: true }),
@@ -976,7 +978,7 @@ mkdirSync(out, { recursive: true });
       .click();
     await expect(
       page.getByRole("heading", {
-        name: "Payment status uncertain",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
@@ -996,12 +998,12 @@ mkdirSync(out, { recursive: true });
     await page.reload();
     await expect(
       page.getByRole("heading", {
-        name: "Payment status uncertain",
+        name: "Check payment status",
         exact: true,
       }),
     ).toBeVisible();
     await page
-      .getByRole("button", { name: "Check recorded payments", exact: true })
+      .getByRole("button", { name: "Check payment status", exact: true })
       .click();
     await page
       .getByRole("button", { name: "Retry same operation", exact: true })

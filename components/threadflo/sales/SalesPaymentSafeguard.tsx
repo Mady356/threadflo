@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { FullScreenTask } from "../FullScreenTask";
 import { Button, TaskHeader } from "../ui";
 import "./payment-safeguard.css";
 
@@ -7,6 +8,8 @@ export function SalesPaymentSafeguard({
   permission,
   reference,
   context,
+  tender,
+  original,
   checkedAbsent,
   error,
   onBack,
@@ -17,6 +20,8 @@ export function SalesPaymentSafeguard({
   permission: boolean;
   reference: string;
   context: string;
+  tender: string;
+  original: string;
   checkedAbsent: boolean;
   error: string;
   onBack: () => void;
@@ -34,15 +39,64 @@ export function SalesPaymentSafeguard({
       setChecking(false);
     }
   }
+  if (!permission) {
+    return (
+      <FullScreenTask
+        title="Check payment status"
+        context={[reference, tender].filter(Boolean).join(" · ")}
+        node="2959:31905"
+        className="checkout-native-task"
+        onBack={onBack}
+        locked={checking}
+        footer={
+          <>
+            <Button
+              variant="primary"
+              disabled={checking}
+              onClick={() => void check()}
+            >
+              {checking
+                ? "Checking…"
+                : checkedAbsent
+                  ? "Retry same operation"
+                  : "Check payment status"}
+            </Button>
+            <Button variant="secondary" disabled={checking} onClick={onBack}>
+              Back
+            </Button>
+          </>
+        }
+      >
+        <p className="order-fulfilment-status">Could not confirm receipt</p>
+        <div className="tf-review-value">
+          <span>Original payment</span>
+          <strong>{original || "Check original request"}</strong>
+        </div>
+        <p className="checkout-note">
+          Check whether a receipt already exists. Do not record the same payment
+          again before the outcome is known.
+        </p>
+        {checkedAbsent && (
+          <p role="status">
+            The latest authorised read found no completed original operation.
+            Retry sends the same saved request.
+          </p>
+        )}
+        {checking && <p role="status">Checking the original payment…</p>}
+        {error &&
+          !/Result uncertain|network|previous operation needs reconciliation/i.test(
+            error,
+          ) && <p role="alert">{error}</p>}
+      </FullScreenTask>
+    );
+  }
   return (
     <section
       className="sales-v2-collection-task tf-payment-safeguard"
-      data-figma-node={permission ? "2475:10046" : "2475:10008"}
+      data-figma-node="2475:10046"
     >
       <TaskHeader
-        title={
-          permission ? "Payment access required" : "Payment status uncertain"
-        }
+        title="Payment access required"
         onBack={onBack}
         backLabel="Back to invoice"
         backIcon="invoice-wholesale"
@@ -51,78 +105,37 @@ export function SalesPaymentSafeguard({
         <span className="tf-payment-safety-icon" aria-hidden="true">
           <span>!</span>
         </span>
-        <h2>
-          {permission
-            ? "You cannot record this payment"
-            : "Could not confirm receipt"}
-        </h2>
+        <h2>You cannot record this payment</h2>
         <p className="tf-payment-safeguard-context">{context}</p>
         <section className="tf-payment-safeguard-reason">
           <h3>What happened</h3>
-          <p>
-            {permission
-              ? "Your current access does not allow this receipt to be created."
-              : "A network error prevented confirmation of whether the payment was saved."}
-          </p>
+          <p>Your current access does not allow this receipt to be created.</p>
         </section>
         <aside>
           <h3>Before proceeding</h3>
           <p>
-            {permission
-              ? "Ask an authorized cashier or finance user to record collected funds. Do not work around permissions."
-              : "Do not record the same payment again until you check whether a linked receipt already exists."}
+            Ask an authorized cashier or finance user to record collected funds.
+            Do not work around permissions.
           </p>
         </aside>
         <button
           type="button"
           className="sales-v2-record-option"
-          onClick={permission ? onHistory : onBack}
+          onClick={onHistory}
         >
-          <span>
-            {permission ? "View existing payment history" : "Back to invoice"}
-          </span>
+          <span>View existing payment history</span>
           <span aria-hidden="true">›</span>
         </button>
         <p className="tf-payment-safeguard-note">
           No new receipt or invoice is created on this screen.
         </p>
-        {checkedAbsent ? (
-          <p role="status">
-            The latest authorised read found no completed original operation.
-            Retry sends that same saved request, not a new payment.
-          </p>
-        ) : null}
-        {checking ? <p role="status">Checking the original payment…</p> : null}
-        {!permission &&
-        error &&
-        !/Result uncertain|network|previous operation needs reconciliation/i.test(
-          error,
-        ) ? (
-          <p role="alert">{error}</p>
-        ) : null}
       </div>
       <footer className="sales-v2-service-record-footer sales-v2-record-task-footer">
-        <strong>
-          {permission
-            ? "Collection not recorded"
-            : `${reference} · confirmation pending`}
-        </strong>
-        <Button
-          variant="primary"
-          disabled={checking}
-          onClick={permission ? onBack : () => void check()}
-        >
-          {permission
-            ? "Back to invoice"
-            : checkedAbsent
-              ? "Retry same operation"
-              : "Check recorded payments"}
+        <strong>Collection not recorded</strong>
+        <Button variant="primary" onClick={onBack}>
+          Back to invoice
         </Button>
-        <small>
-          {permission
-            ? "No receipt, payment, invoice or inventory changed."
-            : "An unknown response is not proof of failure."}
-        </small>
+        <small>No receipt, payment, invoice or inventory changed.</small>
       </footer>
     </section>
   );

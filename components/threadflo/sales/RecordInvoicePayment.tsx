@@ -267,11 +267,9 @@ export function RecordInvoicePayment({
       <SalesPaymentSafeguard
         permission={permissionDenied && !uncertain}
         reference={reference}
-        context={
-          permissionDenied && !uncertain
-            ? `${reference} · ${customer}`
-            : `${reference} · ${payments.map((p) => `${money(p.amount)} ${methodLabel(p.mode).toLowerCase()}`).join(" + ")} · ${invoiceDate(date)}`
-        }
+        context={`${reference} · ${customer}`}
+        tender={ready && entered > 0 ? payments.filter(p => p.amount > 0).map(p => `${money(p.amount)} ${methodLabel(p.mode).toLowerCase()}`).join(" + ") : ""}
+        original={ready && entered > 0 ? money(entered) + " · " + invoiceDate(date) : ""}
         checkedAbsent={checkedAbsent}
         error={error}
         onBack={onBack}
