@@ -20401,7 +20401,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The isolated Zoho screen component renders the approved organization selection design. The installed desktop hands this operation to authenticated browser settings. Its native route does not render this model.",
+      "visualReview": "The two organization rows, codes and Continue control match in the component capture. The desktop Connect action opens browser settings; a native organization picker is missing.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21417,7 +21417,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The component shows the exception count, account and supplier rows, suggestions and Finish later. The installed desktop opens settings for exception review.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21451,7 +21451,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The account picker has a searchable list and a Use account action in the component capture. No account-choice view opens inside the installed desktop.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21485,7 +21485,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The component renders the organization, setup and connection rows with Enable sync and Review mappings. The installed desktop sends synchronization setup to settings.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21519,7 +21519,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The captured active view includes synchronization activity and pause/disconnect actions. The installed desktop route shows its connected summary and a settings handoff.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21552,7 +21552,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The isolated Zoho screen component renders the approved synchronization activity design. The installed desktop hands this operation to authenticated browser settings. Its native route does not render this model.",
+      "visualReview": "The component renders the document activity rows and their synchronization statuses. The installed desktop does not open this activity list.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21578,7 +21578,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The component renders the affected document, issue status, destination and mapping-review action. An issue detail route is missing in the installed desktop.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21612,7 +21612,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The isolated Zoho screen component renders the approved disconnect confirmation design. The installed desktop hands this operation to authenticated browser settings. Its native route does not render this model.",
+      "visualReview": "The component capture shows the disconnect explanation and destructive and cancel controls. The installed desktop delegates disconnect to the authorized browser.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21647,7 +21647,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The component shows discovery progress, its read-only explanation and Cancel. The installed desktop only exposes its browser handoff and connection-status refresh.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21681,7 +21681,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The component shows the no-exceptions outcome, suggested mappings and Review and continue. This review state is missing from the installed desktop flow.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21715,7 +21715,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The component renders the mapping groups, review links, approve and finish-later actions. The installed desktop opens settings to maintain mappings.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21749,7 +21749,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The component shows supplier search, candidate rows, selection and replacement actions. The installed desktop has no equivalent supplier picker.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21783,7 +21783,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The component shows the discovery error with Try again and Finish later. The installed desktop has a generic connection-status check and settings handoff.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
@@ -21817,7 +21817,7 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "Family reviewed. This variant remains open.",
+      "visualReview": "The component shows item search, local and remote identities and per-item change controls. The installed desktop has no item-link review route.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
       "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
