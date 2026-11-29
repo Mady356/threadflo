@@ -83,6 +83,16 @@ async function main() {
       errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const button = (name) => page.getByRole("button", { name, exact: true });
+    const verifyEditor = async () => {
+      for (const name of ["Godown name", "Location note"]) {
+        const input = page.getByLabel(name, { exact: true });
+        await expect(input).toHaveCSS("font-family", /Manrope/);
+        await expect(input).toHaveCSS("font-weight", "400");
+        await expect(input).toHaveCSS("font-size", "14px");
+        await expect(input.locator("..")).toHaveCSS("row-gap", "4px");
+        await expect(input.locator("..")).toHaveCSS("line-height", "17px");
+      }
+    };
     const capture = async (node, visible) => {
       await expect(visible).toBeVisible();
       await expect(
@@ -114,6 +124,7 @@ async function main() {
     await button("+ New").click();
     await page.getByLabel("Godown name").fill("Overflow Godown");
     await page.getByLabel("Location note").fill("Unit 2 · Back entrance");
+    await verifyEditor();
     await capture("2965:39142", button("Save godown"));
     assert.equal(
       (
@@ -146,6 +157,7 @@ async function main() {
     await page.getByRole("button", { name: /Edit details/ }).click();
     await expect(page.getByLabel("Location note")).toBeEditable();
     await page.getByLabel("Location note").fill("Use the side entrance");
+    await verifyEditor();
     await capture("2965:39178", button("Save changes"));
     await button("Save changes").click();
     await capture(

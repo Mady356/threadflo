@@ -14,8 +14,8 @@
       "BLOCKED": 7
     },
     "More": {
-      "PARTIAL": 193,
-      "PASS": 4,
+      "PARTIAL": 191,
+      "PASS": 6,
       "BLOCKED": 6
     },
     "Bridge": {
@@ -12176,7 +12176,7 @@
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:39142",
       "state": "05 · Master · Add godown",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-39142.png",
       "referenceSha256": "15965e4828a7f2ed2f676886c239f3bc453e4388b0b579aaa40b7fbaf523b308",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39142",
@@ -12184,13 +12184,13 @@
         {
           "file": "actual/2965-39142-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-godown-master",
+          "suite": "integration/v3-godown-master",
           "route": "/more/locations",
-          "observation": "The signed-in owner entered the approved new name and location note. The checked form has separate fields and a persistent Save action. There was no database row before confirmation. Header and field typography differ slightly from the device frame.",
-          "sha256": "040a41bea4c8f2235e3654611aa8ce2a006d6881c81205967724be0efacfa8f0"
+          "observation": "Entered Overflow Godown and Unit 2 · Back entrance. Verified both regular-weight Manrope fields and the native Save godown footer. Only confirming created the new location.",
+          "sha256": "703dd2a5352ec221743f452e4225dcfd061592c4324ff81e143867a55c0adac5"
         }
       ],
-      "discrepancy": "The signed-in owner entered the approved new name and location note. The checked form has separate fields and a persistent Save action. There was no database row before confirmation. Header and field typography differ slightly from the device frame."
+      "discrepancy": "The signed-in editor matches the native heading, labels, values, field spacing and fixed action. The 32 px status strip belongs to the device."
     },
     {
       "module": "More",
@@ -12260,7 +12260,7 @@
       "family": "Inventory & locations · godowns, stock and movement history",
       "node": "2965:39178",
       "state": "05 · Master · edit godown",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-39178.png",
       "referenceSha256": "d119635bd54ccadcc1749c31aea308518e31d072149a0c94a9f44c792fee2036",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39178",
@@ -12268,13 +12268,13 @@
         {
           "file": "actual/2965-39178-auth.png",
           "source": "Authenticated local Supabase",
-          "suite": "v3-godown-master",
+          "suite": "integration/v3-godown-master",
           "route": "/more/locations",
-          "observation": "The owner edited the existing Main Godown note and confirmed the original location identity. The editable controls, name context and Save changes action were compared to the native edit board. Browser type rendering differs.",
-          "sha256": "de1f5738d7fddfaf5f93595274018d7cb5e78f6b8e0c75c2d4052ba400c52869"
+          "observation": "Opened Main Godown, entered Use the side entrance and saved the existing identity. The persisted note survived reload and original stock and movement totals were unchanged.",
+          "sha256": "9cb24340386ddadc0cca6fd6bdcb8fae1b6af872c9300ab9b798afd2e733dfcb"
         }
       ],
-      "discrepancy": "The owner edited the existing Main Godown note and confirmed the original location identity. The editable controls, name context and Save changes action were compared to the native edit board. Browser type rendering differs."
+      "discrepancy": "The signed-in edit state matches the approved header, original name, regular-weight field values, field spacing and Save changes footer below device chrome."
     },
     {
       "module": "More",

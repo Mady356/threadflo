@@ -1226,8 +1226,8 @@
 .godown-editor-fields { flex: 1; min-height: 0; overflow: auto; background: var(--tf-background); padding: 16px 20px; }
 .godown-editor-fields fieldset, .godown-master dl { display: grid; gap: 10px; padding: 0; margin: 0; border: 0; }
 .godown-editor-fields label, .godown-master dl > div { display: grid; gap: 2px; border: 1px solid var(--tf-border); padding: 8px 12px; min-height: 58px; border-radius: 12px; }
-.godown-editor-fields label { background: var(--tf-card); color: var(--tf-muted); font: var(--tf-type-support); }
-.godown-editor-fields input { width: 100%; border: 0; color: var(--tf-ink); background: transparent; padding: 0; font: var(--tf-type-item); }
+.godown-editor-fields label { gap: 4px; background: var(--tf-card); color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
+.godown-editor-fields input { width: 100%; border: 0; color: var(--tf-ink); background: transparent; padding: 0; font: 400 14px/20px var(--tf-font); }
 .more-body:has(> .godown-master) { padding: 16px 20px; background: var(--tf-background); }
 .godown-master { display: grid; align-content: start; gap: 10px; }
 .godown-master aside { display: grid; gap: 4px; background: var(--tf-primary-soft); border-radius: var(--tf-radius-card); padding: 14px; }

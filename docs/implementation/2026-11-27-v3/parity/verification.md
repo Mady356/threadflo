@@ -344,3 +344,7 @@ The signed-in owner followed the receipt from More through its original issue, p
 ### Purchase return reasons
 
 Both signed-in sheets were compared at native size with the approved Figma components. The four standard actions, custom field, button hierarchy and spacing matched. The browser run also checked blank input, cancellation and the persisted custom reason after confirming the three-piece return. The underlying purchase completed its 20 invoiced, 16 initially received and four later received scenario.
+
+### Add and edit godown
+
+The two editor screenshots use the same business names and notes as the native designs. The shared fields now use regular Manrope values and the reference label spacing. One saved location was created, the existing Main Godown kept its identity and its edited note survived reload. The seven-state signed-in suite confirmed that the stock and movement totals stayed intact.

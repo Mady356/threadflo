@@ -1536,5 +1536,11 @@
     "scope": "Sequential authenticated twenty-piece purchase and return workflow",
     "result": "PASS",
     "detail": "Verified the exact native options, fonts, action colours, corner radii and confirmed reason through a real three-piece return. Blank text disabled confirmation and cancelling a custom reason left the draft unchanged."
+  },
+  {
+    "suite": "More godown add and edit visual acceptance",
+    "scope": "Seven signed-in real location and movement states",
+    "result": "PASS",
+    "detail": "Compared two 390 px native form boards to their rendered application screens. Checked label and value fonts and spacing, confirmed one new location, reloaded the edited location, and confirmed the inventory quantity and movement count."
   }
 ]
