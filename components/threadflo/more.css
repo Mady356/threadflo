@@ -1348,7 +1348,6 @@
 .tf-app.tf-approved .more-gst-choice > span:first-child { display: grid; gap: 4px; }
 .tf-app.tf-approved .more-gst-choice strong { font: 500 14px/normal var(--tf-font); }
 .tf-app.tf-approved .more-gst-choice small { font: 400 12px/normal var(--tf-font); }
-.tf-app.tf-approved .more-supplier-editor + .more-contact-footer .tf-button { font: 500 13px/normal var(--tf-font); }
 .tf-app.tf-approved .tf-overlay:has(.supplier-gst-sheet) { background: rgba(0,0,0,.24); }
 .tf-app.tf-approved .tf-sheet.supplier-gst-sheet {
   height: 406px; max-height: calc(100dvh - 12px); padding: 12px 18px max(18px, env(safe-area-inset-bottom));

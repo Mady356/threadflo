@@ -765,6 +765,7 @@ export function ProductionOrders({
           open={salesDemandOpen}
           initialOrder={sourceWanted}
           fulfilmentEntry={params.get("sourceContext") === "fulfilment"}
+          orderEntry={params.get("sourceContext") === "order"}
           canWrite={canWrite && !request && !quarantined}
           onOpen={resumeSalesDemand}
           onClose={() => setSalesDemandOpen(false)}

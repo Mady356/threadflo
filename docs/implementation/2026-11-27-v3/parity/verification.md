@@ -312,3 +312,9 @@ Compared the full, partial and split receipt documents with native frames 2940:2
 Compared the mixed editor, waiting order, received-piece chooser, confirmation and matched order against their five native frames. The genuine Purchase writer gave the two garments supplier-specific business codes. The source chooser and the fulfilled order now show those codes, and the chooser continues to accept the original SKU and barcode.
 
 A signed-in run exposed a Sales reference upload that was being validated as a Purchase voucher photo. A dedicated Sales capture target now retains the original asset, order, line, branch, uploader and quota checks. The local run confirmed the unchanged original image, a rejected different-line read, one persisted source match, two unchanged stock pieces and the original ₹3,000 advance. Purchase photo validation and existing stored references retain their original pathways.
+
+### Mixed made-to-order Sales Orders and Production planning
+
+Compared the made-to-order editor, saved order and original single-line Production plan with the approved native frames. The signed-in workflow checked the original customer photo, saved and recovered the plan draft, and created exactly one allocation for the custom garment. Ready-made items had no allocations or stock movement. The matching sourced order passed again, including its equally sized add controls.
+
+The complete Sales v2 functional suite and operational security checks passed. The design audit first found footer styles outside the shared action stylesheet. After consolidating them, the design audit and its downstream planning regressions passed. The 15-capture legacy sourcing browser suite and the six-state demand-planning browser regression also passed separately.

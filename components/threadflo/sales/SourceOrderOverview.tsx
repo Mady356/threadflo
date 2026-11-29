@@ -1,6 +1,7 @@
 "use client";
 import {
-  isMixedSourceOrder,
+  isMixedCustomOrder,
+  readyOrderGroupLabel,
   type SalesOrder,
   type SalesOrderLine,
 } from "@/lib/threadflo/sales-order";
@@ -56,11 +57,11 @@ export function SourceOrderOverview({
       actual &&
       locations.find((location) => location.id === actual.location_id)?.name;
   if (
-    isMixedSourceOrder(order, line) &&
+    isMixedCustomOrder(order, line) &&
     (!linked.length || (available.length === 1 && quantity === 1))
   ) {
     const readyLines = order.lines.filter((row) => row.kind === "ready");
-    const designs = new Set(readyLines.map((row) => row.productId)).size;
+
     const readyPieces = readyLines.reduce((sum, row) => sum + row.quantity, 0);
     const readyTotal = readyLines.reduce(
       (sum, row) => sum + row.quantity * row.estimatedRate,
@@ -120,11 +121,7 @@ export function SourceOrderOverview({
           detail={
             ready
               ? readyPieces + " pieces · original order"
-              : designs +
-                (designs === 1 ? " design" : " designs") +
-                " · " +
-                readyPieces +
-                (readyPieces === 1 ? " piece" : " pieces")
+              : readyOrderGroupLabel(readyLines)
           }
           value={money(readyTotal)}
           href={original}

@@ -369,6 +369,7 @@ export function DirectoryRecord({
   onClick,
   value,
   disabled,
+  expanded,
   label,
   className,
 }: {
@@ -378,6 +379,7 @@ export function DirectoryRecord({
   onClick?: () => void;
   value?: string;
   disabled?: boolean;
+  expanded?: boolean;
   label?: string;
   className?: string;
 }) {
@@ -399,7 +401,7 @@ export function DirectoryRecord({
       {content}
     </Link>
   ) : (
-    <button type="button" className={rowClass} aria-label={label} disabled={disabled} onClick={onClick}>
+    <button type="button" className={rowClass} aria-label={label} aria-expanded={expanded} disabled={disabled} onClick={onClick}>
       {content}
     </button>
   );

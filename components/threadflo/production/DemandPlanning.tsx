@@ -47,6 +47,7 @@ export function DemandPlanning({
   orders,
   open,
   initialOrder = "",
+  orderEntry = false,
   fulfilmentEntry = false,
   canWrite,
   onOpen,
@@ -59,6 +60,7 @@ export function DemandPlanning({
   orders: UnplannedOrder[];
   open: boolean;
   initialOrder?: string;
+  orderEntry?: boolean;
   fulfilmentEntry?: boolean;
   canWrite: boolean;
   onOpen: () => void;
@@ -218,6 +220,7 @@ export function DemandPlanning({
     unit = rows[0]?.line.unit || "pcs",
     groups = demandPresentationGroups(rows, overrides),
     directEdit = direct && stage === "edit" && rows.length === 1,
+    orderPlan = directEdit && orderEntry && sources[0]?.id === initialOrder && ["pc", "pcs"].includes(unit),
     requestedSource = orders.find(
       (order) => order.id === initialOrder && order.sourceKind === "order",
     ),
@@ -530,7 +533,7 @@ export function DemandPlanning({
     finish();
     router.push(href);
   }
-  const title = fulfilmentMode
+  const title = orderPlan ? "Production Order" : fulfilmentMode
     ? "Plan production"
     : stage === "select"
       ? "Select Sales Orders"
@@ -545,16 +548,16 @@ export function DemandPlanning({
   return (
     <ProductionFlow
       consolidated
-      className={`demand-planning${fulfilmentMode ? " fulfilment-demand-plan" : directEdit ? " demand-direct" : ""}`}
+      className={`demand-planning${orderPlan ? " demand-order-plan checkout-native-task" : ""}${fulfilmentMode ? " fulfilment-demand-plan" : directEdit ? " demand-direct" : ""}`}
       label={title}
       onClose={close}
       locked={busy}
     >
       <TaskHeader
         title={title}
-        context={confirmed ? created.reference : undefined}
+        context={orderPlan ? sources[0].reference + " · " + sources[0].customer : confirmed ? created.reference : undefined}
         backIcon={
-          confirmed || fulfilmentMode ? undefined : directEdit ? "invoice" : "people"
+          confirmed || fulfilmentMode || orderPlan ? undefined : directEdit ? "invoice" : "people"
         }
         onBack={
           fulfilmentMode
@@ -591,7 +594,7 @@ export function DemandPlanning({
                 ? batch
                   ? "2941:25125"
                   : "2941:25994"
-                : directEdit
+                : orderPlan ? "2957:28688" : directEdit
                   ? "2464:14170"
                   : sources.length > 1
                     ? "2464:15005"
@@ -755,6 +758,7 @@ export function DemandPlanning({
             onWorkType={setWorkType}
             onDue={setDue}
             onWorker={setPreferredWorker}
+            details={orderPlan ? {name, onName:setName, onQuantity:(value:number) => setSelected(current=>({...current,[demandLineKey(rows[0].order.id,rows[0].line.id)]:value}))} : undefined}
           />
         ) : stage === "edit" ? (
           <>
@@ -947,7 +951,7 @@ export function DemandPlanning({
             {sources[0].reference} · plan {quantity} custom{" "}
             {unit === "pcs" ? "pieces" : unit}
           </strong>
-        ) : directEdit ? (
+        ) : directEdit && !orderPlan ? (
           <strong>
             {quantity} {unit} · from {sources[0].reference}
           </strong>
@@ -957,6 +961,7 @@ export function DemandPlanning({
           loading={busy}
           disabled={
             corrupt.current ||
+            (orderPlan && (!Number.isInteger(quantity) || quantity < 1 || quantity > rows[0].line.quantity)) ||
             (stage !== "created" && mediaUnavailable) ||
             !canWrite ||
             Boolean(pending) ||
@@ -992,6 +997,8 @@ export function DemandPlanning({
               : ""}
             no stock movement
           </small>
+        ) : orderPlan ? (
+          <Button disabled={busy || Boolean(pending)} onClick={() => retain()}>Save draft</Button>
         ) : directEdit ? (
           <p>Production remains linked to this Sales Order</p>
         ) : stage !== "select" ? (

@@ -155,4 +155,3 @@
 .tf-app .source-mixed-picker > .source-order-footer {
   min-height: 0; gap: 8px; border: 0; padding: 12px 20px max(12px, env(safe-area-inset-bottom));
 }
-.tf-app .source-mixed-picker > .source-order-footer > .tf-button { border-radius: 14px; }

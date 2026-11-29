@@ -9,8 +9,8 @@
       "PASS": 1
     },
     "Sales": {
-      "PARTIAL": 146,
-      "BLOCKED": 10
+      "PARTIAL": 149,
+      "BLOCKED": 7
     },
     "More": {
       "PARTIAL": 192,
@@ -5766,12 +5766,27 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28163",
       "state": "03.01 · New Sales Order · ready and custom",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28163.png",
       "referenceSha256": "51b5172bc80effb3ab5ebb2d405f38677a67a7adfff255c4bcddd7abcca0e09c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28163",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28163-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-order-source-states / Make",
+          "route": "/sales/orders?new=1",
+          "observation": "Opened a signed-in mixed order with three ready-made designs, one made-to-order lehenga, the retained REF-LH12 photo and a ₹3,000 advance. Expanded the ready group and saved the ₹12,680 order.",
+          "sha256": "93d2d1e0efe5697081ba89ba82ccc065d07dbddf860b874d194c84daeb2fc858"
+        }
+      ],
+      "discrepancy": "The original article, quantities, prices, two add actions, advance and footer match the example. Label weights, section separators and row spacing differ.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -5788,11 +5803,11 @@
           "source": "Authenticated local Supabase",
           "suite": "integration/v3-order-source-states",
           "route": "/sales/orders?new=1",
-          "observation": "The signed-in editor restored a branch-local mixed order with three ready-made designs and a sourced custom garment. Saving committed the ₹12,680 order and one ₹3,000 advance.",
-          "sha256": "0e885d8fedcf616647df4aaec34fff439e0a18e7a9ac8351ace8a2ab050d7b82"
+          "observation": "Restored the sourced ₹12,680 order, expanded and collapsed its three ready-made designs, and committed the original order and ₹3,000 advance.",
+          "sha256": "b75e6b1d19c7f15c0513e0909cbc6ed05462b8508743314ef693518b20ee5c6b"
         }
       ],
-      "discrepancy": "The items, masked customer phone, date, advance and quote match. Add-item button widths, typography and some vertical spacing differ.",
+      "discrepancy": "The paired add buttons now have equal widths. The form still has type weight, row spacing and separator differences.",
       "baselineEvidence": {
         "commit": "0bd23973",
         "status": "BLOCKED",
@@ -5845,12 +5860,27 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28419",
       "state": "03.05 · Sales Order · needs production",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28419.png",
       "referenceSha256": "626b5896d77b8fc595f372dcc263919352bd0d9d94e050c99c1ad78e4b9f1b2e",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28419",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28419-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-order-source-states / Make",
+          "route": "/sales/orders",
+          "observation": "Viewed the saved ₹12,680 order with exactly one unplanned custom piece and no reserved stock. Opened the customer reference and verified its bytes before following Create Production Order.",
+          "sha256": "84286dd877ec0568ae26b16a177bb0642a54cc3bba31beb4b9ca14abd02a1d67"
+        }
+      ],
+      "discrepancy": "The zero-of-one planning balance, group totals, advance and needed-by date match the approved state. The issued store reference is longer and wraps in the header.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",
@@ -5965,12 +5995,27 @@
       "family": "Sales Orders, production links and fulfilment",
       "node": "2957:28688",
       "state": "03.10 · Plan production · linked Sales Order",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2957-28688.png",
       "referenceSha256": "f9b989ae386b7a702b553feae7c6e00136293d30460fe9453e68c7bc5fdb11ca",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2957-28688",
-      "actual": [],
-      "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required."
+      "actual": [
+        {
+          "file": "actual/2957-28688-v3-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "integration/v3-order-source-states / Make",
+          "route": "/production",
+          "observation": "Edited the linked plan name and work type, rejected two pieces against one unplanned, saved a local draft and recovered it. Created exactly one allocation for the original custom line and original photo. No inventory was created.",
+          "sha256": "e83d958f7ef1528323379660e288302db949047f104db1c6d89a3947ba0bb963"
+        }
+      ],
+      "discrepancy": "The source row, name, work type, planned quantity, instructions, reference and actions are present. Real identifiers wrap, the input typography differs and additional worker/date options are available in a disclosure.",
+      "baselineEvidence": {
+        "commit": "0bd23973",
+        "status": "BLOCKED",
+        "discrepancy": "The current exact state has no verified after capture. Fixture or local session setup and a rendered comparison are still required.",
+        "actual": []
+      }
     },
     {
       "module": "Sales",

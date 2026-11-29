@@ -500,3 +500,19 @@
   background: url("/approved/icons/people-chevron.svg") center / contain no-repeat;
 }
 .demand-confirmed-detail[open] summary::after { transform: rotate(90deg); }
+
+.tf-app .demand-order-plan .demand-planning-content {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 24px;
+}
+.demand-order-plan .demand-planning-content > * { flex-shrink: 0; }
+.tf-app .demand-order-plan .demand-order-field {
+  display: grid; gap: 4px; min-height: 58px; padding: 8px 12px;
+  border: 1px solid var(--tf-border); border-radius: 12px; font: var(--tf-type-support); color: var(--tf-muted);
+}
+.tf-app .demand-order-field input {
+  min-width: 0; width: 100%; padding: 0; color: var(--tf-ink); border: 0; background: transparent; font: var(--tf-type-item);
+}
+.demand-order-field:focus-within { outline: 2px solid var(--tf-primary); }
+.tf-app .demand-order-plan .demand-planning-content h2 { min-height: 28px; margin: 0; padding: 0; font: var(--tf-type-section); }
+.tf-app .demand-order-plan .demand-planning-dock { min-height: 0; border: 0; padding: 12px 20px max(12px,env(safe-area-inset-bottom)); gap: 8px; }
+.demand-order-options { color: var(--tf-muted); font: var(--tf-type-support); }

@@ -840,3 +840,12 @@ body:has(.tf-approved){background:#f6f4f2}
   min-height: 48px;
   border-radius: 14px;
 }
+
+/* Action appearance shared by approved document, order and planning footers. */
+.tf-app.tf-approved .more-supplier-editor + .more-contact-footer .tf-button,
+.tf-app .production-receive-review .production-task-dock .tf-button,
+.tf-app .sales-return-document > .tf-primary-action-bar .tf-button,
+.tf-app .checkout-native-task .tf-primary-action-bar .tf-button { font: 500 13px/normal var(--tf-font); }
+.tf-app .so-mixed-source .so-footer > .tf-button { height: 48px; min-height: 48px; border-radius: 14px; }
+.tf-app .source-mixed-picker > .source-order-footer > .tf-button { border-radius: 14px; }
+.tf-app .demand-order-plan .demand-planning-dock > .tf-button { min-height: 48px; height: 48px; border-radius: 14px; }

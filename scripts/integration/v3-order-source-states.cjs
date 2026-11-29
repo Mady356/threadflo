@@ -9,7 +9,8 @@ const { base, openLocalOwner } = require("./v3-local-owner.cjs");
 const expect = assertions.configure({ timeout: 30000 });
 
 async function main() {
-  const [configFile, output] = process.argv.slice(2);
+  const [configFile, output, fulfilment = "Source"] = process.argv.slice(2);
+  assert(["Source", "Make"].includes(fulfilment));
   assert(configFile && output);
   const config = JSON.parse(await fs.readFile(configFile));
   assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
@@ -140,7 +141,7 @@ async function main() {
       quantity: 1,
       unit: "pcs",
       estimatedRate: 8000,
-      fulfilment: "Source",
+      fulfilment,
       instructions: "full sleeves · floor-length",
       referenceAssets: [media.asset],
       invoiced: 0,
@@ -192,7 +193,11 @@ async function main() {
         file,
         route:
           new URL(page.url()).pathname +
-          (node === "2957:28234" ? "?new=1" : "?view=source"),
+          (node === "2957:28234" || node === "2957:28163"
+            ? "?new=1"
+            : fulfilment === "Source"
+              ? "?view=source"
+              : ""),
       });
       await fs.writeFile(
         path.join(output, "captures.json"),
@@ -212,7 +217,17 @@ async function main() {
     );
     await page.reload();
     await expect(page.locator(".so-footer")).toContainText("₹12,680");
-    await capture("2957:28234", button("Save sales order"));
+    await page.getByRole("button", { name: "Expand ready-made items" }).click();
+    await expect(
+      page.getByRole("button", { name: /Cotton kurta/ }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Collapse ready-made items" })
+      .click();
+    await capture(
+      fulfilment === "Make" ? "2957:28163" : "2957:28234",
+      button("Save sales order"),
+    );
     const confirmed = page.waitForResponse(
       (r) =>
         new URL(r.url()).pathname === "/api/sales/orders" &&
@@ -224,6 +239,100 @@ async function main() {
       response.ok(),
       "Save order " + response.status() + " " + (await response.json()).error,
     );
+    if (fulfilment === "Make") {
+      const detailPath = base + "/sales/orders?id=" + orderId;
+      await page.goto(detailPath);
+      const create = page.getByRole("link", {
+        name: "Create Production Order",
+        exact: true,
+      });
+      await expect(create).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: /Order advance/ }),
+      ).toContainText("₹3,000 collected");
+      await expect(
+        page
+          .locator(".source-mixed-value")
+          .filter({ hasText: "Custom pieces planned" }),
+      ).toHaveText("Custom pieces planned0 of 1");
+      await capture("2957:28419", create);
+      await page.getByRole("button", { name: /Custom lehenga/ }).click();
+      const original = page.getByRole("link", {
+        name: "Open reference photo 1",
+      });
+      assert.deepEqual(
+        await (
+          await context.request.get(
+            base + (await original.getAttribute("href")),
+          )
+        ).body(),
+        image,
+      );
+      const destination = new URL(
+        await create.getAttribute("href"),
+        base,
+      ).toString();
+      await create.click();
+      const plan = page.getByRole("dialog", {
+        name: "Production Order",
+        exact: true,
+      });
+      await expect(plan.getByLabel("Order name")).toBeVisible();
+      await plan.getByLabel("Order name").fill("Aditi · custom lehenga");
+      await plan.getByLabel("Work type").fill("Stitching");
+      await plan.getByLabel("Planned quantity").fill("2");
+      await expect(
+        plan.getByRole("button", { name: /^Create production order$/i }),
+      ).toBeDisabled();
+      await plan.getByLabel("Planned quantity").fill("1");
+      await expect(
+        plan.getByRole("button", { name: /^Create production order$/i }),
+      ).toBeEnabled();
+      await capture(
+        "2957:28688",
+        plan.getByRole("button", { name: "Save draft", exact: true }),
+      );
+      await plan
+        .getByRole("button", { name: "Save draft", exact: true })
+        .click();
+      await page.goto(destination);
+      await expect(plan.getByLabel("Order name")).toHaveValue(
+        "Aditi · custom lehenga",
+      );
+      await expect(plan.getByLabel("Work type")).toHaveValue("Stitching");
+      await plan
+        .getByRole("button", { name: /^Create production order$/i })
+        .click();
+      await expect(
+        page.getByRole("button", { name: /Create Job Issue/i }),
+      ).toBeVisible();
+      const allocations = (
+        await db.query(
+          "select sales_order_line_id,quantity,source_snapshot from production_plan_allocations where sales_order_id=$1",
+          [orderId],
+        )
+      ).rows;
+      assert.equal(allocations.length, 1);
+      assert.equal(allocations[0].sales_order_line_id, sourceLine);
+      assert.equal(Number(allocations[0].quantity), 1);
+      assert(
+        allocations[0].source_snapshot.referenceAssets.includes(media.asset),
+      );
+      assert.equal(
+        (
+          await db.query(
+            "select count(*)::int n from inventory_units where company_entity_id=$1",
+            [branch],
+          )
+        ).rows[0].n,
+        0,
+      );
+      assert.deepEqual(errors, []);
+      console.log(
+        "PASS three signed-in made-to-order states, original reference photo, edited and recovered draft, one linked custom piece and zero inventory.",
+      );
+      return;
+    }
     const sourceRoute =
       base +
       "/sales/orders/fulfilment?" +

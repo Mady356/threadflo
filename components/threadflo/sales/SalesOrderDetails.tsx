@@ -1,7 +1,15 @@
 "use client";
 import Link from "next/link";
-import type { SalesOrder } from "@/lib/threadflo/sales-order";
-import { ActionLink, Button, Photo, money } from "../ui";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { FullScreenTask } from "../FullScreenTask";
+import "./source-order.css";
+import {
+  isMixedCustomOrder,
+  readyOrderGroupLabel,
+  type SalesOrder,
+} from "@/lib/threadflo/sales-order";
+import { ActionLink, Button, DirectoryRecord, Photo, money } from "../ui";
 import { orderReferenceUrl } from "./OrderReferencePhotos";
 import { orderActionsDisplay } from "@/lib/threadflo/sales-order-actions-display";
 export type OrderOverview = {
@@ -63,6 +71,8 @@ export function SalesOrderDetails({
   overview: OrderOverview | null;
   justSaved?: boolean;
 }) {
+  const router = useRouter();
+  const [expanded, setExpanded] = useState<"ready" | "custom" | null>(null);
   const ready = order.lines.filter((l) => l.kind === "ready"),
     custom = order.lines.filter((l) => l.kind === "custom"),
     qty = (lines: SalesOrder["lines"]) =>
@@ -159,6 +169,123 @@ export function SalesOrderDetails({
           : ready.length === order.lines.length
             ? "Back to Sales Orders"
             : "Order fulfillment";
+  if (
+    overview &&
+    canPlan &&
+    planned === 0 &&
+    overview.reserved === 0 &&
+    !overview.custodyId &&
+    !overview.impacts.length &&
+    order.lines.every((row) => !row.invoiced && !row.cancelled) &&
+    customMake[0] &&
+    isMixedCustomOrder(order, customMake[0])
+  ) {
+    const line = customMake[0];
+    const due =
+      order.neededBy &&
+      new Date(order.neededBy + "T12:00:00").toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+      });
+    return (
+      <FullScreenTask
+        title="Order details"
+        context={order.reference + " · " + order.customer.name}
+        node="2957:28419"
+        className="checkout-native-task source-mixed-task"
+        onBack={() => router.push("/sales/orders")}
+        footer={
+          <>
+            <ActionLink
+              variant="primary"
+              href={destination + "&sourceContext=order"}
+            >
+              Create Production Order
+            </ActionLink>
+            <Button onClick={() => router.push("/sales/orders")}>Done</Button>
+          </>
+        }
+      >
+        <p className="source-mixed-status">
+          {due ? "Open · needed by " + due : "Open"}
+        </p>
+        <h2>Items</h2>
+        <DirectoryRecord
+          name="Ready-made"
+          detail={readyOrderGroupLabel(ready, true) + " · not reserved"}
+          value={money(
+            ready.reduce(
+              (sum, row) => sum + row.quantity * row.estimatedRate,
+              0,
+            ),
+          )}
+          expanded={expanded === "ready"}
+          onClick={() => setExpanded(expanded === "ready" ? null : "ready")}
+        />
+        {expanded === "ready" && (
+          <div>
+            {ready.map((row) => (
+              <div key={row.id} className="tf-review-value source-mixed-value">
+                <span>{row.name}</span>
+                <span>
+                  {row.quantity} {row.unit}
+                </span>
+              </div>
+            ))}
+            <Link href={base}>View fulfilment</Link>
+          </div>
+        )}
+        <DirectoryRecord
+          name={line.name}
+          detail={[line.colour, line.size, "1 pc", "needs Production"]
+            .filter(Boolean)
+            .join(" · ")}
+          value={money(line.quantity * line.estimatedRate)}
+          expanded={expanded === "custom"}
+          onClick={() => setExpanded(expanded === "custom" ? null : "custom")}
+        />
+        {expanded === "custom" && (
+          <div>
+            <p>{[line.code, line.instructions].filter(Boolean).join(" · ")}</p>
+            {line.referenceAssets?.map((asset, i) => (
+              <a
+                key={asset}
+                href={orderReferenceUrl(order.entity, order.id, line.id, asset)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open reference photo {i + 1}
+              </a>
+            ))}
+          </div>
+        )}
+        <div className="tf-review-value source-mixed-value">
+          <span>Quote</span>
+          <span>{money(total)}</span>
+        </div>
+        <DirectoryRecord
+          name="Order advance"
+          detail={money(overview.advanceReceived) + " collected"}
+          href={base + "&view=advance"}
+        />
+        <h2>Production planning</h2>
+        <div className="tf-review-value source-mixed-value">
+          <span>Custom pieces planned</span>
+          <span>
+            {planned} of {makeQuantity}
+          </span>
+        </div>
+        <p className="source-mixed-note">
+          Ready-made items are not sent to Production.
+        </p>
+        <DirectoryRecord
+          name="Order actions"
+          detail="Instructions, changes or cancellation"
+          href={`/sales/orders?id=${order.id}&actions=1`}
+        />
+      </FullScreenTask>
+    );
+  }
   return (
     <>
       <div

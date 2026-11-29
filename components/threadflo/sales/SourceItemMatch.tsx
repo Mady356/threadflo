@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  isMixedSourceOrder,
+  isMixedCustomOrder,
   type SalesOrder,
   type SalesOrderLine,
 } from "@/lib/threadflo/sales-order";
@@ -53,7 +53,7 @@ export function SourceItemMatch({
   pieces: SalesOrderFulfilmentState["pieces"];
   onInvoice: () => void;
 }) {
-  const mixed = isMixedSourceOrder(order, line);
+  const mixed = isMixedCustomOrder(order, line);
   const [scanning, setScanning] = useState(false);
   const [items, setItems] = useState<Actual[]>([]),
     [selected, setSelected] = useState(""),

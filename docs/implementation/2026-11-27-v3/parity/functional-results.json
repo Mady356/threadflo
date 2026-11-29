@@ -1488,5 +1488,11 @@
     "scope": "Saved order, original attachment, independent purchase in two destinations, explicit match, reload and retained inventory",
     "result": "PASS",
     "detail": "Five browser captures. The authorized original image was byte-identical after save. A different order line could not read it. The local database contained exactly one source match and two unchanged received pieces."
+  },
+  {
+    "suite": "Mixed Sales Orders and direct Production planning",
+    "scope": "Signed-in source and make orders, draft recovery, source photo, quantity bound, actual production allocation",
+    "result": "PASS",
+    "detail": "Both mixed-order journeys passed sequentially. One custom piece was allocated, all ready-made lines excluded, zero inventory created. Existing source-order and demand-planning browser regressions, the full Sales v2 functional suite, operational security and design-fidelity suites passed."
   }
 ]

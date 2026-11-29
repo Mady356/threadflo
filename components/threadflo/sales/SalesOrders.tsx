@@ -6,10 +6,11 @@ import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
   orderQuantities,
+  readyOrderGroupLabel,
   validateSalesOrder,
   validateSalesOrderLine,
   type SalesOrder,
-  isMixedSourceOrder,
+  isMixedCustomOrder,
   type SalesOrderLine,
   type OrderProductionImpact,
 } from "@/lib/threadflo/sales-order";
@@ -357,11 +358,11 @@ function SalesOrderEditor({
     boot.data?.locations.find((l) => l.company_entity_id === entity)?.id || "";
   const readyLines = order?.lines.filter((l) => l.kind === "ready") || [],
     readyQuantity = readyLines.reduce((n, l) => n + l.quantity, 0);
-  const mixedSource = Boolean(
+  const mixedEditor = Boolean(
     order &&
     !order.revision &&
     editing &&
-    order.lines.some((line) => isMixedSourceOrder(order, line)),
+    order.lines.some((line) => isMixedCustomOrder(order, line)),
   );
   async function reviewRevision() {
     if (!order || lock.current || pending) return;
@@ -479,10 +480,16 @@ function SalesOrderEditor({
     <section
       className={
         "so-screen sales-v2-order-editor" +
-        (mixedSource ? " so-mixed-source" : "")
+        (mixedEditor ? " so-mixed-source" : "")
       }
       data-figma-node={
-        mixedSource ? "2957:28234" : fromVisit ? "2464:13787" : "2464:13734"
+        mixedEditor
+          ? order?.lines.some((line) => line.fulfilment === "Source")
+            ? "2957:28234"
+            : "2957:28163"
+          : fromVisit
+            ? "2464:13787"
+            : "2464:13734"
       }
     >
       <TaskHeader
@@ -493,7 +500,7 @@ function SalesOrderEditor({
               ? "New Sales Order"
               : "Sales order"
         }
-        backIcon={mixedSource ? undefined : "invoice"}
+        backIcon={mixedEditor ? undefined : "invoice"}
         back={
           params.get("actions") === "1"
             ? `/sales/orders?id=${id}`
@@ -586,7 +593,7 @@ function SalesOrderEditor({
                   </Button>
                 </div>
               ) : null}
-              {mixedSource ? (
+              {mixedEditor ? (
                 <>
                   <div className="so-mixed-heading">
                     <h2>Customer</h2>
@@ -633,7 +640,7 @@ function SalesOrderEditor({
                 </div>
               )}
               <label className="so-date">
-                <span>{mixedSource ? "Needed by" : "NEEDED BY"}</span>
+                <span>{mixedEditor ? "Needed by" : "NEEDED BY"}</span>
                 <span className="so-date-value">
                   {invoiceDate(order.neededBy) || "Choose date"}
                 </span>
@@ -651,23 +658,19 @@ function SalesOrderEditor({
               </label>
               <div className="so-section-heading">
                 <h2>Items</h2>
-                {!mixedSource && <span>{quantities?.ordered || 0} pieces</span>}
+                {!mixedEditor && <span>{quantities?.ordered || 0} pieces</span>}
               </div>
-              {mixedSource ? (
+              {mixedEditor ? (
                 <DirectoryRecord
                   name="Ready-made"
-                  detail={
-                    new Set(readyLines.map((l) => l.productId)).size +
-                    " designs · " +
-                    readyQuantity +
-                    " pieces"
-                  }
+                  detail={readyOrderGroupLabel(readyLines)}
                   value={money(
                     readyLines.reduce(
                       (n, l) => n + l.quantity * l.estimatedRate,
                       0,
                     ),
                   )}
+                  expanded={readyExpanded}
                   label={
                     readyExpanded
                       ? "Collapse ready-made items"
@@ -710,7 +713,7 @@ function SalesOrderEditor({
               {order.lines
                 .filter((item) => item.kind !== "ready" || readyExpanded)
                 .map((item) =>
-                  mixedSource ? (
+                  mixedEditor ? (
                     <DirectoryRecord
                       key={item.id}
                       name={item.name}
@@ -799,7 +802,7 @@ function SalesOrderEditor({
                   </button>
                 </div>
               ) : null}
-              {mixedSource ? (
+              {mixedEditor ? (
                 <>
                   <DirectoryRecord
                     name="Advance"
@@ -866,7 +869,7 @@ function SalesOrderEditor({
       {order?.status === "open" && editing ? (
         <footer className="so-footer">
           <strong>
-            {quantities?.ordered || 0} {mixedSource ? "pcs" : "pieces"} ·{" "}
+            {quantities?.ordered || 0} {mixedEditor ? "pcs" : "pieces"} ·{" "}
             {money(total)}
           </strong>
           <Button
@@ -882,7 +885,7 @@ function SalesOrderEditor({
                 ? "Save sales order"
                 : "Choose customer"}
           </Button>
-          {!mixedSource && (
+          {!mixedEditor && (
             <small>
               {!order.customer.id
                 ? "Choose a customer before saving a committed Sales Order."

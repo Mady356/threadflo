@@ -3327,7 +3327,6 @@
 .sales-return-document .invoice-receipt-body dl > div { display: grid; grid-template-columns: minmax(0, 178fr) minmax(0, 132fr); gap: 8px; align-items: center; padding: 4px 0; }
 .sales-return-document .invoice-receipt-body dt { min-width: 0; overflow-wrap: anywhere; }
 .sales-return-document .invoice-receipt-body small { font: 400 12px/normal var(--tf-font); }
-.tf-app .sales-return-document > .tf-primary-action-bar .tf-button { font: 500 13px/normal var(--tf-font); }
 .tf-return-source-card > strong > a { color: inherit; }
 .checkout-native-task .checkout-note, .checkout-native-task .sold-piece-search { color: var(--tf-muted); font: var(--tf-type-support); }
 .checkout-native-task .sold-piece-search summary { padding-block: 8px; cursor: pointer; }
@@ -3344,7 +3343,6 @@
 .tf-app .checkout-native-task .tf-directory-value { margin-inline-start: auto; font: 500 13px/normal var(--tf-font); }
 .tf-app .checkout-native-task .tf-review-value, .tf-app .checkout-native-task button.tf-review-value > .tf-directory-value { font: 400 13px/20px var(--tf-font); }
 .tf-app .checkout-native-task > .production-task-content > h2 { min-height: 28px; margin: 0; padding: 0; font: 600 15px/normal var(--tf-font); }
-.tf-app .checkout-native-task .tf-primary-action-bar .tf-button { font: 500 13px/normal var(--tf-font); }
 
 .tf-app .checkout-native-task .checkout-tax-review { border: 0; }
 .tf-app .checkout-native-task .checkout-tax-review summary {
@@ -3365,9 +3363,8 @@
 }
 .tf-app .so-mixed-source .so-date .so-date-value { font: var(--tf-type-item); }
 .tf-app .so-mixed-source .so-section-heading { margin: 0; min-height: 28px; padding: 0; align-items: center; }
-.tf-app .so-mixed-source .so-add-row { gap: 8px; margin: 4px 0 0; }
+.tf-app .so-mixed-source .so-add-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 44px; gap: 8px; margin: 4px 0 0; padding: 0; border: 0; }
 .tf-app .so-mixed-source .so-add-row button { min-height: 44px; border: 0; border-radius: 14px; background: var(--tf-primary-soft); }
 .so-mixed-quote { min-height: 45px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--tf-border); font: 400 13px/20px var(--tf-font); }
 .tf-app .so-mixed-source .so-footer { min-height: 0; border: 0; margin: 0; gap: 8px; padding: 12px 20px max(12px,env(safe-area-inset-bottom)); }
 .tf-app .so-mixed-source .so-footer > strong { font: var(--tf-type-item); }
-.tf-app .so-mixed-source .so-footer > .tf-button { height: 48px; min-height: 48px; border-radius: 14px; }
