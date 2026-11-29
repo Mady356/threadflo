@@ -2174,5 +2174,12 @@
     "scope": "Rendered HTTP fixture and separate live local PostgreSQL browser/API regression",
     "detail": "The UI checked the original transaction before retry. A signed test adapter then verified a real ₹1,050 invoice, ₹200 initial UPI, ₹600 split collection, final ₹250 bank collection and one immutable receipt/stock effect after a dropped reply.",
     "latestVerification": "2026-11-29 sales-v2-collection-browser-tests and sales-v2-collection-live-browser-tests, exit 0."
+  },
+  {
+    "suite": "Exchange item selection, paid difference and full-screen review",
+    "result": "PASS",
+    "scope": "Real Chromium application with fictional HTTP financial and stock responses",
+    "detail": "51 captures, 6 fixture atomic commits. Covered equal value, ₹900 top-up, QC hold, source caps, exact-piece picker, missing price, permission loss after lost response, original-operation recovery and 320px/short review viewports.",
+    "latestVerification": "2026-11-29 sales-v2-exchange-browser-tests.cjs, sequential loopback run, exit 0."
   }
 ]

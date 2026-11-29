@@ -29,7 +29,7 @@ const { validSalesExchangeLink } = requireTS(
 );
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198";
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
-const out = "/private/tmp/threadflo-sales-v2-qa/exchange";
+const out = process.env.SALES_EXCHANGE_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/exchange";
 fs.mkdirSync(out, { recursive: true });
 const expect = pwExpect.configure({ timeout: 30000 });
 const scope = `demo-palki-2026:u-owner:${entity}`;
@@ -568,7 +568,7 @@ function activeRecord(visit, revision = visit.revision) {
       return route.fulfill({ json: { profiles: [] } });
     });
     async function capture(name) {
-      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(async () => { await document.fonts.ready; if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur(); });
       await page.waitForFunction(() =>
         [...document.images].every(
           (image) => image.complete && image.naturalWidth > 0,
@@ -636,8 +636,13 @@ function activeRecord(visit, revision = visit.revision) {
           );
       }
       if (name === "X08") assert.equal(measurements[name].sheet.height, 394);
-      if (["X10", "X11", "X16", "X21", "X22"].includes(name))
-        assert.equal(measurements[name].sheet.height, 408);
+      if (["X10", "X11", "X16", "X21", "X22"].includes(name)) {
+        const review = page.getByRole("dialog", { name: "Review exchange" });
+        await expect(review.getByRole("heading", { name: "Original piece returned" })).toBeVisible();
+        await expect(review.getByRole("heading", { name: "Replacement" })).toBeVisible();
+        await expect(review.getByRole("button", { name: "Back to exchange" })).toBeInViewport();
+        assert.equal(Math.round((await review.boundingBox()).height), await page.evaluate(() => innerHeight));
+      }
       console.log("Captured", name);
       fs.writeFileSync(
         `${out}/measurements.json`,
@@ -774,7 +779,7 @@ function activeRecord(visit, revision = visit.revision) {
       await open(makeVisit({ held: true }));
       await capture("X14");
       await page
-        .getByRole("button", { name: /Replacement Choose item/ })
+        .getByRole("button", { name: "Choose replacement", exact: true })
         .click();
       await expect(
         page.getByRole("textbox", { name: "Search replacement products" }),
@@ -823,7 +828,9 @@ function activeRecord(visit, revision = visit.revision) {
       await capture("picker-unreviewed-tax-blocked");
       // Changed revision, cumulative caps, zero-price/low-value residual and scopes fail closed.
       await open(makeVisit({ replacement: true }));
+      await page.getByRole("button", {name: /Edit returned quantity/}).click();
       await page.getByRole("spinbutton").fill("3");
+      await page.getByRole("button", {name:"Done", exact:true}).click();
       await expect(
         page.locator(".tf-exchange-footer > .tf-primary"),
       ).toBeDisabled();
@@ -1001,7 +1008,7 @@ function activeRecord(visit, revision = visit.revision) {
     ).toBeDisabled();
     await capture("no-remaining-delivered-stock");
     await open(makeVisit({ chosen: false }));
-    await page.getByRole("button", { name: "Remove", exact: true }).click();
+    await page.getByRole("button", { name: "Remove piece", exact: true }).click();
     await expect(
       page.getByText("Items on invoice", { exact: true }),
     ).toBeVisible();

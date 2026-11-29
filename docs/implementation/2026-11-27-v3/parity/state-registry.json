@@ -7,8 +7,8 @@
       "PASS": 71
     },
     "Sales": {
-      "PASS": 120,
-      "PARTIAL": 36
+      "PASS": 126,
+      "PARTIAL": 30
     },
     "More": {
       "PASS": 179,
@@ -11044,11 +11044,25 @@
       "family": "Returns, exchanges and store credit",
       "node": "2959:30246",
       "state": "04.14 · Exchange · choose replacement",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30246.png",
       "referenceSha256": "13e7e125528fff165868cccefc46b06ae2a805536e53ae3482befff4b4143c53",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30246",
       "actual": [
+        {
+          "file": "actual/2959-30246-exchange-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Exchange item selection, paid difference and full-screen review",
+          "route": "/sales/sales-returns?mode=exchange",
+          "observation": "The returned identity, quantity, condition, original receiving location and Choose replacement row precede the disabled review action. Quantity editing and additional eligible invoice lines are available in context.",
+          "sha256": "960013a99c2e75cfb162bbb2b11d133d0d92e8e07a93abe506722d60687d7e50"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The returned identity, quantity, condition, original receiving location and Choose replacement row precede the disabled review action. Quantity editing and additional eligible invoice lines are available in context.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30246-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11057,10 +11071,8 @@
           "sha256": "d6e807ad0b7e5b3c9f569aa64da823c4480d9c6ddc1397e0454aee23622528e5"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Chromium exercised normal controls, six fixture commits and recovery paths. Persisted stock and ledger results for this exact variant are separately tracked.",
+      "test": "Exchange item selection, paid difference and full-screen review"
     },
     {
       "module": "Sales",
@@ -11090,11 +11102,25 @@
       "family": "Returns, exchanges and store credit",
       "node": "2959:30357",
       "state": "04.16 · Exchange · same value",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30357.png",
       "referenceSha256": "d6b0d4543c6639b4ad0892f7509e0c7a74dcf10ae1671b04b6fd8e4644548349",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30357",
       "actual": [
+        {
+          "file": "actual/2959-30357-exchange-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Exchange item selection, paid difference and full-screen review",
+          "route": "/sales/sales-returns?mode=exchange",
+          "observation": "Equal-value exchange shows the verified replacement, zero difference and enabled Review exchange. Per-line amounts and the selected original location remain visible.",
+          "sha256": "c82f11256be9d38a42b9267db60aa2fe8c70458fbc2a8620791ec00e32e8fce1"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Equal-value exchange shows the verified replacement, zero difference and enabled Review exchange. Per-line amounts and the selected original location remain visible.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30357-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11103,21 +11129,33 @@
           "sha256": "0bf1bfb58e5aea6017b6ed77cab30ec78d7b1111276c3b9d1f4821d336d4fd86"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Chromium exercised normal controls, six fixture commits and recovery paths. Persisted stock and ledger results for this exact variant are separately tracked.",
+      "test": "Exchange item selection, paid difference and full-screen review"
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30422",
       "state": "04.17 · Exchange · ₹900 top-up",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30422.png",
       "referenceSha256": "87ec5354e89fc4e7bb17e18417bff105f61508be5aca2f3d9a37c7d43b4b4526",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30422",
       "actual": [
+        {
+          "file": "actual/2959-30422-exchange-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Exchange item selection, paid difference and full-screen review",
+          "route": "/sales/sales-returns?mode=exchange",
+          "observation": "The higher-value replacement shows the ₹900 difference, confirmed UPI method and editable UPI reference above the review dock. Opening payment selection creates no receipt.",
+          "sha256": "1a55935a118c36779f0582a70e47ddca5be9412b962efef4ce735f2f2e54e5da"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The higher-value replacement shows the ₹900 difference, confirmed UPI method and editable UPI reference above the review dock. Opening payment selection creates no receipt.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30422-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11126,21 +11164,33 @@
           "sha256": "a3cb367de09a016233eee954067676c92a9d34d5c5c9cb702bccbadbb8229ab6"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Chromium exercised normal controls, six fixture commits and recovery paths. Persisted stock and ledger results for this exact variant are separately tracked.",
+      "test": "Exchange item selection, paid difference and full-screen review"
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30499",
       "state": "04.18 · Review equal-value exchange",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30499.png",
       "referenceSha256": "2ae369cc9188821d8618e6579eef845954e61b1f985f24a876a5e85afb4f1af4",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30499",
       "actual": [
+        {
+          "file": "actual/2959-30499-exchange-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Exchange item selection, paid difference and full-screen review",
+          "route": "/sales/sales-returns?mode=exchange",
+          "observation": "The full-screen review lists the original piece and deducted amount, condition, verified replacement, zero difference and no additional payment. Confirm and Back to exchange remain reachable at narrow and short viewports.",
+          "sha256": "a04f01c0e326e9cb67a387728e016c3af402ba1bb819b350175460b0ddf47dfc"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The full-screen review lists the original piece and deducted amount, condition, verified replacement, zero difference and no additional payment. Confirm and Back to exchange remain reachable at narrow and short viewports.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30499-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11149,21 +11199,33 @@
           "sha256": "a51840ff333c65de958af1cfdc119e923b37486f53c3474f8f64b35cd5f11511"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Chromium exercised normal controls, six fixture commits and recovery paths. Persisted stock and ledger results for this exact variant are separately tracked.",
+      "test": "Exchange item selection, paid difference and full-screen review"
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30556",
       "state": "04.19 · Review exchange · UPI top-up",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30556.png",
       "referenceSha256": "d850798d8ed9f1a022e3775dfb295511b3971f8b7feff5e939da202b76e85a22",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30556",
       "actual": [
+        {
+          "file": "actual/2959-30556-exchange-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Exchange item selection, paid difference and full-screen review",
+          "route": "/sales/sales-returns?mode=exchange",
+          "observation": "The higher-value review displays the original deduction, replacement value and ₹900 UPI received. The entered transfer reference remains available in a disclosure.",
+          "sha256": "606fbf8809ea1f95450c01d8dca3852298dffe8a08eb43854f286405888fee9d"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The higher-value review displays the original deduction, replacement value and ₹900 UPI received. The entered transfer reference remains available in a disclosure.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30556-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11172,21 +11234,33 @@
           "sha256": "d035b85d68c8cb54e24d243c51bdcfcd1ea459a0831500d011b5f0f6747e6d40"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Chromium exercised normal controls, six fixture commits and recovery paths. Persisted stock and ledger results for this exact variant are separately tracked.",
+      "test": "Exchange item selection, paid difference and full-screen review"
     },
     {
       "module": "Sales",
       "family": "Returns, exchanges and store credit",
       "node": "2959:30613",
       "state": "04.20 · Review exchange · QC hold",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2959-30613.png",
       "referenceSha256": "d477ba02006ae9eba9814e4a099376111479acb11e3a268c6b5966ce7778b9b6",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2959-30613",
       "actual": [
+        {
+          "file": "actual/2959-30613-exchange-review.png",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Exchange item selection, paid difference and full-screen review",
+          "route": "/sales/sales-returns?mode=exchange",
+          "observation": "The condition row records the non-saleable piece and QC hold. The replacement, zero difference, no additional payment and explicit confirmation match the approved review.",
+          "sha256": "ad5fed6fc8296409e3ba4bdfd0bc213592fd65c6e963b4962594055446a8a2ee"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "The condition row records the non-saleable piece and QC hold. The replacement, zero difference, no additional payment and explicit confirmation match the approved review.",
+      "functionalStatus": "PARTIAL",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2959-30613-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -11195,10 +11269,8 @@
           "sha256": "407ec159c8feae3006e90f6266c02e34fbfb028e34e849767ec560d28735784d"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "functionalReview": "Chromium exercised normal controls, six fixture commits and recovery paths. Persisted stock and ledger results for this exact variant are separately tracked.",
+      "test": "Exchange item selection, paid difference and full-screen review"
     },
     {
       "module": "Sales",
