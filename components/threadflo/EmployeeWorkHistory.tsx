@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { MoreSurface } from "./MoreSurface";
-import { Button, PeopleIdentity } from "./ui";
+import { Button, DirectoryRecord, PeopleIdentity } from "./ui";
 type Event = {
   id: string;
   event_type: string;
@@ -67,7 +66,7 @@ export function EmployeeWorkHistory({
     return () => controller.abort();
   }, [entity, id, offset, attempt]);
   return (
-    <MoreSurface title="Work history" onBack={onBack} node="2635:6135">
+    <MoreSurface className="more-employee-history" title="Work history" onBack={onBack} node="2635:6135">
       <PeopleIdentity name={name} detail={code || "Code not set"} heading />
       <h3 className="more-caption">Linked work</h3>
       {loading ? <p role="status">Loading linked work history…</p> : null}
@@ -80,25 +79,20 @@ export function EmployeeWorkHistory({
         </p>
       ) : null}
       {!error
-        ? rows.map((row) => (
-            <Link className="more-record-row" key={row.id} href={row.href}>
-              <span>
-                <strong>{row.reference}</strong>
-                <small>
-                  {row.event_type.replaceAll("_", " ")} ·{" "}
-                  {new Date(row.created_at).toLocaleDateString("en-IN")}
-                </small>
-                <small>
-                  {row.actor_name
-                    ? `Posted by ${row.actor_name}`
-                    : row.actor_user_id
-                      ? "Posting account recorded"
-                      : "Posting account not recorded"}
-                </small>
-              </span>
-              <span aria-hidden="true">›</span>
-            </Link>
-          ))
+        ? rows.map((row) => {
+            const event = row.event_type.replaceAll("_", " ");
+            const actor = row.actor_name ? "Posted by " + row.actor_name
+              : row.actor_user_id ? "Posting account recorded" : "Posting account not recorded";
+            const date = new Date(row.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+            return (
+              <DirectoryRecord
+                key={row.id}
+                href={row.href}
+                name={row.reference + " · " + event.charAt(0).toUpperCase() + event.slice(1)}
+                detail={date + " · " + actor}
+              />
+            );
+          })
         : null}
       {!loading && !error && !rows.length ? (
         <p>No work history is explicitly linked to this employee record.</p>

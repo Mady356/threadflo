@@ -1317,7 +1317,7 @@ let browser;
   await expect(
     page.getByRole("button", { name: "Review new version" }),
   ).toBeDisabled();
-  await chooseInline("Separator","Slash (/)");
+  await chooseInline("Separator","Slash ( / )");
   await shot("codes-edit");
   await page.getByRole("button", { name: "Review new version" }).click();
   await shot("codes-review");
@@ -1336,7 +1336,7 @@ let browser;
     page.getByText("2 matches · confirm the exact colour and size"),
   ).toBeVisible();
   await expect(
-    page.locator(".more-disclosure-content .more-record-row"),
+    page.getByRole("button", { name: /kurta.*Retained alias/i }),
   ).toHaveCount(2);
   await shot("code-ambiguous");
   await goto("/more/locations");
@@ -1519,7 +1519,7 @@ let browser;
     .getByRole("button", { name: "Work history", exact: false })
     .click();
   await expect(
-    page.getByText("Posted by Fixture owner", { exact: true }),
+    page.getByRole("link", { name: /Purchase recorded.*Posted by Fixture owner/ }),
   ).toBeVisible();
   await shot("employee-history");
   await goto("/more/customers");

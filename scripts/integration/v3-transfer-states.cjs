@@ -306,6 +306,9 @@ async function main() {
     const linked = await movementRows(active.id);
     await exact("Done").click();
     const openRecord = page.locator(".production-transfer-list-card").filter({hasText:active.reference});
+    await expect(openRecord).toContainText("Partial arrival");
+    await expect(openRecord).toContainText("1 of 2 received");
+    await capture("2940:22698", openRecord);
     await openRecord.click();
     await page.getByRole("button", {name:/Report discrepancy/}).click();
     const report = page.getByRole("dialog", {name:"Report discrepancy",exact:true});

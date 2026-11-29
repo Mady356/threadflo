@@ -51,13 +51,13 @@ module.exports = async function ({page,expect,assert,id,goto,shot,chooseInline,c
   await button('Edit rule').click();await S('2713:8807','Codes & names',page.getByRole('combobox',{name:'Part 1',exact:true}));await button('Cancel').click();
   await page.getByRole('button',{name:/^Finished goods/}).click();await button('Edit rule').click();
   await expect(button('Review new version')).toBeDisabled();await S('2713:8747','Codes & names',button('Review new version'));
-  await page.getByRole('combobox',{name:'Separator',exact:true}).click();await S('2713:8757','Codes & names',page.getByRole('listbox',{name:'Separator',exact:true}).getByRole('option',{name:'Slash (/)',exact:true}));
-  await page.getByRole('listbox',{name:'Separator',exact:true}).getByRole('option',{name:'Slash (/)',exact:true}).click();await expect(button('Review new version')).toBeEnabled();await S('2714:9016','Codes & names',button('Review new version'));
+  await page.getByRole('combobox',{name:'Separator',exact:true}).click();await S('2713:8757','Codes & names',page.getByRole('listbox',{name:'Separator',exact:true}).getByRole('option',{name:'Slash ( / )',exact:true}));
+  await page.getByRole('listbox',{name:'Separator',exact:true}).getByRole('option',{name:'Slash ( / )',exact:true}).click();await expect(button('Review new version')).toBeEnabled();await S('2714:9016','Codes & names',button('Review new version'));
   await button('Review new version').click();await S('2713:8767','Codes & names',button('Save new version'));
   await button('Save new version').click();await expect(page.getByText('New version saved.',{exact:false})).toBeVisible();await S('2713:8777','Codes & names',button('Edit rule'));
   await page.getByRole('button',{name:/^Finished goods/}).click();await S('2715:30338','Codes & names',page.getByRole('button',{name:/^Find by code/}));
   await page.getByRole('button',{name:/^Finished goods/}).click();await button('Edit rule').click();await S('2715:30348','Codes & names',button('Cancel'));
-  await page.getByRole('combobox',{name:'Separator',exact:true}).click();await S('2715:30368','Codes & names',page.getByRole('listbox',{name:'Separator',exact:true}).getByRole('option',{name:'Slash (/)',exact:true}));
+  await page.getByRole('combobox',{name:'Separator',exact:true}).click();await S('2715:30368','Codes & names',page.getByRole('listbox',{name:'Separator',exact:true}).getByRole('option',{name:'Slash ( / )',exact:true}));
   await page.keyboard.press('Escape');await button('Cancel').click();await page.getByRole('button',{name:/^Find by code/}).click();await S('2713:8787','Codes & names',page.getByRole('textbox',{name:'Enter exact item code or alias'}));
 
   // Inline location and movement choosers retain the same route and exact scope.

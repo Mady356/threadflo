@@ -5,16 +5,16 @@
       "PARTIAL": 68
     },
     "Production": {
-      "PARTIAL": 54,
-      "PASS": 17
+      "PASS": 20,
+      "PARTIAL": 51
     },
     "Sales": {
       "PARTIAL": 122,
       "PASS": 34
     },
     "More": {
-      "PASS": 96,
-      "PARTIAL": 103,
+      "PASS": 108,
+      "PARTIAL": 91,
       "BLOCKED": 4
     },
     "Bridge": {
@@ -3380,11 +3380,25 @@
       "family": "Module homes",
       "node": "2940:22547",
       "state": "01 · Jobs home",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-22547.png",
       "referenceSha256": "170ed5e1fd6bf0a02d7c0a06a92217c8d133eee29c008102c35abb6d07e634da",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-22547",
       "actual": [
+        {
+          "file": "actual/2940-22547-settled-home-auth.png",
+          "sha256": "02a8d838860a4320d4b65099f9c3ccc471569319f18cee6aa8083b7d4dd68f3b",
+          "source": "Authenticated local Supabase",
+          "suite": "Settled Production homes and original work records",
+          "observation": "Verified the issued job reference and enabled Receive action after returning from the original slip. The Jobs scan icon decoded before capture.",
+          "route": "/production"
+        }
+      ],
+      "checkpointReview": "Job records and selection counts now use flat rows with working source and receive actions. The local records, status presentation and bottom action differ from the illustrated examples.",
+      "visualReview": "The three tabs, working scanner affordance, Receive action, active-job rows, issue button and bottom navigation match.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-22547-auth.png",
           "source": "Authenticated local Supabase",
@@ -3410,21 +3424,33 @@
           "sha256": "371c6c57db7e61297d39f480c6c31699bcc1732894241395ad35eb48d020209f"
         }
       ],
-      "checkpointReview": "Job records and selection counts now use flat rows with working source and receive actions. The local records, status presentation and bottom action differ from the illustrated examples.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Settled Production homes and original work records",
+      "functionalReview": "Verified the issued job reference and enabled Receive action after returning from the original slip. The Jobs scan icon decoded before capture."
     },
     {
       "module": "Production",
       "family": "Module homes",
       "node": "2940:22624",
       "state": "02 · Production Orders home",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-22624.png",
       "referenceSha256": "06cbcc62b8a521506dc27c73d0b9330e98ce7ef3fe1d4b831cd0fb0d893ee168",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-22624",
       "actual": [
+        {
+          "file": "actual/2940-22624-settled-home-auth.png",
+          "sha256": "86162db3430800b8fd43c289a3f67c0ecb45f84cabf028c8948acbb444b175bf",
+          "source": "Authenticated local Supabase",
+          "suite": "Settled Production homes and original work records",
+          "observation": "Waited for both saved planning references and their Planned statuses in the active register.",
+          "route": "/production?section=orders"
+        }
+      ],
+      "checkpointReview": "The home register uses flat shared rows and preserves source details and pagination. The authenticated tenant lacks the populated register shown in Figma. Fixture coverage exercises populated rows.",
+      "visualReview": "The active Orders register shows the search and scan controls, actual plan summaries, progress column, chevrons and new-order dock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-22624-auth.png",
           "source": "Authenticated local Supabase",
@@ -3450,21 +3476,33 @@
           "sha256": "a97a9babfcd579d970523cd7ac19353fe5626ae3b7ad4134532c138c80b4e09a"
         }
       ],
-      "checkpointReview": "The home register uses flat shared rows and preserves source details and pagination. The authenticated tenant lacks the populated register shown in Figma. Fixture coverage exercises populated rows.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Settled Production homes and original work records",
+      "functionalReview": "Waited for both saved planning references and their Planned statuses in the active register."
     },
     {
       "module": "Production",
       "family": "Module homes",
       "node": "2940:22698",
       "state": "03 · Transfers home",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2940-22698.png",
       "referenceSha256": "638e80b31238da7f60a6eaa93477f004399ddd8b4091c8383dbefcbcb84f1543",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2940-22698",
       "actual": [
+        {
+          "file": "actual/2940-22698-settled-home-auth.png",
+          "sha256": "b4bd8ed87450fe8f3513b085402ef7adca35cf0f644cac3d8cd1a5bb4d2c5ead",
+          "source": "Authenticated local Supabase",
+          "suite": "Settled Production homes and original work records",
+          "observation": "Verified the original partially received transfer and one-of-two count in the active register before reopening it.",
+          "route": "/production?section=transfer"
+        }
+      ],
+      "checkpointReview": "The home register uses flat shared rows and preserves source details and pagination. The authenticated tenant lacks the populated register shown in Figma. Fixture coverage exercises populated rows.",
+      "visualReview": "The active Transfers register shows the selected tab, scan control, original transfer, partial-arrival quantity, chevron and new-transfer dock.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "checkpointEvidence": [
         {
           "file": "actual/2940-22698-auth.png",
           "source": "Authenticated local Supabase",
@@ -3490,10 +3528,8 @@
           "sha256": "7f4201b8f15f84144f744b9134775494d68bde1e22b279c4dfc91f2f62dc65ed"
         }
       ],
-      "checkpointReview": "The home register uses flat shared rows and preserves source details and pagination. The authenticated tenant lacks the populated register shown in Figma. Fixture coverage exercises populated rows.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED"
+      "test": "Settled Production homes and original work records",
+      "functionalReview": "Verified the original partially received transfer and one-of-two count in the active register before reopening it."
     },
     {
       "module": "Production",
@@ -11796,11 +11832,27 @@
       "family": "Employee Master · directory, role and details",
       "node": "2965:34693",
       "state": "03 · S15 · Employee details · Ananya Rao",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34693.png",
       "referenceSha256": "5d3681ae860863a7ad22c9ed592ebff29f49f3efe467bba69f353500ba6885ca",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34693",
       "actual": [
+        {
+          "file": "actual/2965-34693-people-auth.png",
+          "sha256": "425fd635c26ea8659769f545d8a08178ad9313efcdb46088bc5fcf902128e135",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in employee directory and compact work history",
+          "observation": "Ananya’s saved code, role, Main Store, active status, phone and independent login state are visible. The owner opened work history and edited the same employee. The example and local employee have different activity.",
+          "route": "/more/staff"
+        }
+      ],
+      "checkpointReview": "Ananya’s saved code, role, Main Store, active status, phone and independent login state are visible. The owner opened work history and edited the same employee. The example and local employee have different activity.",
+      "visualReview": "The white detail view matches the identity, work profile, status, phone, app login and linked-history rows.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in employee directory and compact work history",
+      "functionalReview": "Ananya’s saved code, role, Main Store, active status, phone and independent login state are visible. The owner opened work history and edited the same employee. The example and local employee have different activity.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34693-auth.png",
           "source": "Authenticated local Supabase",
@@ -11817,24 +11869,42 @@
           "observation": "S15 · Employee details · Ananya Rao",
           "sha256": "a60bfd6661cac66fcf0622a790bfadc0b76271cbc18c2e17503d4447dfef88e3"
         }
-      ],
-      "checkpointReview": "Ananya’s saved code, role, Main Store, active status, phone and independent login state are visible. The owner opened work history and edited the same employee. The example and local employee have different activity.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Employee directory, scope and immutable employee identity",
-      "functionalReview": "Ananya’s saved code, role, Main Store, active status, phone and independent login state are visible. The owner opened work history and edited the same employee. The example and local employee have different activity."
+      ]
     },
     {
       "module": "More",
       "family": "Employee Master · directory, role and details",
       "node": "2965:34706",
       "state": "03 · S15B · Employee work history · Ananya Rao",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34706.png",
       "referenceSha256": "27f85b695ecc976addfdd9fef2b5cbe25100a28e2c51d0ec8afb75329c9c4413",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34706",
       "actual": [
+        {
+          "file": "actual/2965-34706-work-history-fixture.png",
+          "sha256": "0080a92afc27d146ea38190478edb64c46babeac77399988336ab7fbe9143bb6",
+          "source": "Rendered app with fixture HTTP",
+          "suite": "Signed-in employee directory and compact work history",
+          "observation": "The configured employee had one explicitly linked purchase and a verified posting-actor label.",
+          "route": "/more/staff"
+        },
+        {
+          "file": "actual/2965-34706-work-history-empty-auth.png",
+          "sha256": "02f8a9142873b0a0fa7e944cbddf4e77e276509c6ef4dbfe101fba6e835de15c",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in employee directory and compact work history",
+          "observation": "The new employee workspace correctly returned empty linked history.",
+          "route": "/more/staff"
+        }
+      ],
+      "checkpointReview": "The owner opened Ananya’s own history by ID. The new workspace returned an empty history. The three assigned records shown on the approved board are absent.",
+      "visualReview": "The populated directory matches the original reference, event detail and chevron layout. The live actor and date remain visible, and the number of employee assignments depends on the workspace.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in employee directory and compact work history",
+      "functionalReview": "The fixture showed the populated record link and posting actor; the signed-in employee suite verified the scoped empty state.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34706-auth.png",
           "source": "Authenticated local Supabase",
@@ -11851,13 +11921,7 @@
           "observation": "S15B · Employee work history · Ananya Rao",
           "sha256": "9dd920250a692eeb31abbb32af8c946af9922b810ef93e9a466b13013e2f98b8"
         }
-      ],
-      "checkpointReview": "The owner opened Ananya’s own history by ID. The new workspace returned an empty history. The three assigned records shown on the approved board are absent.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Employee directory, scope and immutable employee identity",
-      "functionalReview": "The owner opened Ananya’s own history by ID. The new workspace returned an empty history. The three assigned records shown on the approved board are absent."
+      ]
     },
     {
       "module": "More",
@@ -11938,6 +12002,22 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34745",
       "actual": [
         {
+          "file": "actual/2965-34745-people-auth.png",
+          "sha256": "7ae2f7bf82e8b040c9d3c3966bb538679121c5bc5778f893b954b9d3bd706010",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in employee directory and compact work history",
+          "observation": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code.",
+          "route": "/more/staff"
+        }
+      ],
+      "checkpointReview": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code.",
+      "visualReview": "The saved employee facts and surface match. The shared view includes the work-history entry below App login.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in employee directory and compact work history",
+      "functionalReview": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code.",
+      "checkpointEvidence": [
+        {
           "file": "actual/2965-34745-auth.png",
           "source": "Authenticated local Supabase",
           "suite": "v3-employees",
@@ -11953,24 +12033,34 @@
           "observation": "S16C · New employee · saved details",
           "sha256": "8c7257f7a13ce1df235a2165b5a1294a6b485e7c9cb4644d481235704967ef8e"
         }
-      ],
-      "checkpointReview": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Employee directory, scope and immutable employee identity",
-      "functionalReview": "Saving Arjun created one operational employee in the selected branch. App login remained independent. The local service generated its own employee code."
+      ]
     },
     {
       "module": "More",
       "family": "Employee Master · directory, role and details",
       "node": "2965:34757",
       "state": "03 · S16D · Edited employee · updated contact",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-34757.png",
       "referenceSha256": "702794fed9fcfca9fb6a5b069ff0a941ce029cf07fa06f746f5333189c0bb7a9",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-34757",
       "actual": [
+        {
+          "file": "actual/2965-34757-people-auth.png",
+          "sha256": "531f621f827605ee5fdce6f6b853b6fcf60559f6080cfd0168ea84f617e4a3da",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in employee directory and compact work history",
+          "observation": "The saved employee detail showed the same ID with the updated phone. PostgreSQL verified the new value. Generated text and row spacing differ slightly.",
+          "route": "/more/staff"
+        }
+      ],
+      "checkpointReview": "The saved employee detail showed the same ID with the updated phone. PostgreSQL verified the new value. Generated text and row spacing differ slightly.",
+      "visualReview": "The edited original identity and masked updated number appear in the approved fact order above its history link.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in employee directory and compact work history",
+      "functionalReview": "The saved employee detail showed the same ID with the updated phone. PostgreSQL verified the new value. Generated text and row spacing differ slightly.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-34757-auth.png",
           "source": "Authenticated local Supabase",
@@ -11987,13 +12077,7 @@
           "observation": "S16D · Edited employee · updated contact",
           "sha256": "613e99a207e7439bd27e3a07bb7604ef25270c1d3fb6ebd92219419479c13bde"
         }
-      ],
-      "checkpointReview": "The saved employee detail showed the same ID with the updated phone. PostgreSQL verified the new value. Generated text and row spacing differ slightly.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Employee directory, scope and immutable employee identity",
-      "functionalReview": "The saved employee detail showed the same ID with the updated phone. PostgreSQL verified the new value. Generated text and row spacing differ slightly."
+      ]
     },
     {
       "module": "More",
@@ -12074,6 +12158,22 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35519",
       "actual": [
         {
+          "file": "actual/2965-35519-people-auth.png",
+          "sha256": "a1a5d41da3dc3048ca9f45b6cd526b86047385182b8406e0ce33e4e88a2d844f",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in employee directory and compact work history",
+          "observation": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
+          "route": "/more/staff"
+        }
+      ],
+      "checkpointReview": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
+      "visualReview": "The owner view includes Edit, App login and work history, and groups role and branch together in Work profile. This reference separates Role and Location.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in employee directory and compact work history",
+      "functionalReview": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
+      "checkpointEvidence": [
+        {
           "file": "actual/2965-35519-auth.png",
           "source": "Authenticated local Supabase",
           "suite": "v3-employees",
@@ -12081,13 +12181,7 @@
           "observation": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
           "sha256": "97ef8392fcf5ef050c20fcac5ab42c0b20696ac4cc6053aaed495e1ff1141fcd"
         }
-      ],
-      "checkpointReview": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Employee directory, scope and immutable employee identity",
-      "functionalReview": "Sunita’s own EMP-021 record and sales-associate role were opened. Location and role appear together under Work profile. An Edit action and explicit login state remain available to the owner."
+      ]
     },
     {
       "module": "More",
@@ -12100,6 +12194,22 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-35530",
       "actual": [
         {
+          "file": "actual/2965-35530-people-auth.png",
+          "sha256": "98e2edef4ff754a8ef3678dc9fde955e1391e1991ec146d848a0e7654053b10f",
+          "source": "Authenticated local Supabase",
+          "suite": "Signed-in employee directory and compact work history",
+          "observation": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
+          "route": "/more/staff"
+        }
+      ],
+      "checkpointReview": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
+      "visualReview": "The owner view groups role and branch and includes operational actions beyond the shorter role-only reference.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "Signed-in employee directory and compact work history",
+      "functionalReview": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
+      "checkpointEvidence": [
+        {
           "file": "actual/2965-35530-auth.png",
           "source": "Authenticated local Supabase",
           "suite": "v3-employees",
@@ -12107,13 +12217,7 @@
           "observation": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
           "sha256": "4e26978fe6a997e189efeaf9234f1d884c98bcd535f04ed476175e6d677c542a"
         }
-      ],
-      "checkpointReview": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "Employee directory, scope and immutable employee identity",
-      "functionalReview": "The owner opened EMP-030 with the correct production-coordinator role and active state. The available editing, branch and work-history controls differ from the representative detail."
+      ]
     },
     {
       "module": "More",
@@ -16148,6 +16252,22 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38886",
       "actual": [
         {
+          "file": "actual/2965-38886-rules-auth.png",
+          "sha256": "9f57b0ea28b067d7a9ca9967bfec2b3865ea25c898a5b2274f400c944ed2bc28",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Opened the saved v1 policy with three collapsed sections. Expanded each group and verified the CK18-NV-M and CL-01 examples.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The header, samples, v1 labels, disclosure order, dividers and policy note match the reference within the application viewport.",
+      "visualReview": "Both naming groups and code lookup are collapsed in the approved order.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Opened the saved v1 policy with three collapsed sections. Expanded each group and verified the CK18-NV-M and CL-01 examples.",
+      "checkpointEvidence": [
+        {
           "file": "actual/2965-38886-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "more-redesign",
@@ -16163,24 +16283,34 @@
           "observation": "Opened the saved v1 policy with three collapsed sections. Expanded each group and verified the CK18-NV-M and CL-01 examples.",
           "sha256": "9f57b0ea28b067d7a9ca9967bfec2b3865ea25c898a5b2274f400c944ed2bc28"
         }
-      ],
-      "checkpointReview": "The header, samples, v1 labels, disclosure order, dividers and policy note match the reference within the application viewport.",
-      "visualReview": "The header, samples, v1 labels, disclosure order, dividers and policy note match the reference within the application viewport.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Opened the saved v1 policy with three collapsed sections. Expanded each group and verified the CK18-NV-M and CL-01 examples."
+      ]
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38896",
       "state": "07 · S28B · Codes & names · Finished goods expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38896.png",
       "referenceSha256": "3a21348a7b451740863a843a4280feb9c9156bd17bd9a6f9c8c92d77c0a87640",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38896",
       "actual": [
+        {
+          "file": "actual/2965-38896-rules-auth.png",
+          "sha256": "dc9ba45e5765f3f44f87c7aa9615501b5123bb99568633c2baad3457b72f9420",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Opened Finished goods and verified its three blocks, saved hyphen format, new-code example and Edit rule control.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The display omits the spaces around the hyphen in the separator label. The edit action sits slightly lower.",
+      "visualReview": "Finished goods exposes code blocks, the approved hyphen label, sample and compact Edit rule action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Opened Finished goods and verified its three blocks, saved hyphen format, new-code example and Edit rule control.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38896-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16197,24 +16327,34 @@
           "observation": "Opened Finished goods and verified its three blocks, saved hyphen format, new-code example and Edit rule control.",
           "sha256": "23b1d71b9aa1c1bb209e3f4ac644cfeec9bd058cda511a3885ca8112c097b0ea"
         }
-      ],
-      "checkpointReview": "The display omits the spaces around the hyphen in the separator label. The edit action sits slightly lower.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Opened Finished goods and verified its three blocks, saved hyphen format, new-code example and Edit rule control."
+      ]
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38912",
       "state": "07 · S28C · Codes & names · Purchased materials expanded",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38912.png",
       "referenceSha256": "1112ada8db0e2b0fd400bf84bb3750244d1d9c6665fe9ef86e2894d0d484f729",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38912",
       "actual": [
+        {
+          "file": "actual/2965-38912-rules-auth.png",
+          "sha256": "ddc0dd69db9a25ac5ff9fb689737684454d631fd778e048dd19acbb3cb4ec387",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Opened Purchased materials separately. The single Design code block, None separator, CL-01 sample and Edit rule are present.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The facts align with Figma. The edit action and following disclosure start one to two pixels lower.",
+      "visualReview": "Purchased materials displays its three aligned fact rows, hint and Edit rule action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Opened Purchased materials separately. The single Design code block, None separator, CL-01 sample and Edit rule are present.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38912-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16231,24 +16371,34 @@
           "observation": "Opened Purchased materials separately. The single Design code block, None separator, CL-01 sample and Edit rule are present.",
           "sha256": "ddc0dd69db9a25ac5ff9fb689737684454d631fd778e048dd19acbb3cb4ec387"
         }
-      ],
-      "checkpointReview": "The facts align with Figma. The edit action and following disclosure start one to two pixels lower.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Opened Purchased materials separately. The single Design code block, None separator, CL-01 sample and Edit rule are present."
+      ]
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38928",
       "state": "07 · S28D · Codes & names · Finished goods editing inline",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38928.png",
       "referenceSha256": "85ce147786edbb3c402d3e63b74f7f68a5150acfd00a35e8ba24ab0d4af4244a",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38928",
       "actual": [
+        {
+          "file": "actual/2965-38928-rules-auth.png",
+          "sha256": "d04ce0195c8e1c2e1ed3730fd7a0bb8b0c44201368100f7b66fddf2615d7acb6",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Started a new finished-goods format and verified all three editable blocks, the separator and future example before any change.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The inactive sections are dimmed and an additional Advanced configuration disclosure is available for supported fields and separators.",
+      "visualReview": "The three part fields, separator, preview and disabled review action match. Advanced configuration is accessible from the part control.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Started a new finished-goods format and verified all three editable blocks, the separator and future example before any change.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38928-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16265,24 +16415,34 @@
           "observation": "Started a new finished-goods format and verified all three editable blocks, the separator and future example before any change.",
           "sha256": "a25b80a4a5e55f8949474d626e9d2b617a458687cf55458157eda560efe7a92b"
         }
-      ],
-      "checkpointReview": "The inactive sections are dimmed and an additional Advanced configuration disclosure is available for supported fields and separators.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Started a new finished-goods format and verified all three editable blocks, the separator and future example before any change."
+      ]
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:38948",
       "state": "07 · S28E · Codes & names · Choose separator inline",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-38948.png",
       "referenceSha256": "a3027312cbaf2e6ef4af677f54014192514421daef12f60b7e0dae6b4a62fa95",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38948",
       "actual": [
+        {
+          "file": "actual/2965-38948-rules-auth.png",
+          "sha256": "e38ab53f90eeb6d6a948cd973985e1bf2737e7f3c07535efabf38e8b318d9d69",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Opened the separator options while editing the original hyphen rule. The radio state, hyphen and slash choices were visible.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The separator punctuation and the space after the dropdown differ. The other sections remain visibly disabled during editing.",
+      "visualReview": "The hyphen and slash choices expand inline with the current selection and the remaining sections below.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Opened the separator options while editing the original hyphen rule. The radio state, hyphen and slash choices were visible.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38948-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16299,13 +16459,7 @@
           "observation": "Opened the separator options while editing the original hyphen rule. The radio state, hyphen and slash choices were visible.",
           "sha256": "b03f8dbd1462e0040abbac3b4d6b61bfa0b066a600f0b26bcb0d9ce5fcd32bb1"
         }
-      ],
-      "checkpointReview": "The separator punctuation and the space after the dropdown differ. The other sections remain visibly disabled during editing.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Opened the separator options while editing the original hyphen rule. The radio state, hyphen and slash choices were visible."
+      ]
     },
     {
       "module": "More",
@@ -16317,6 +16471,22 @@
       "referenceSha256": "1fc26d396875f9ce455e2b946fcd2afae33c3cd048a4f4ca9bd5999474ab172c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38971",
       "actual": [
+        {
+          "file": "actual/2965-38971-rules-auth.png",
+          "sha256": "7cd1e27937c661c85af220284d9a96d4fb9fab41e640a8b21c0531b4f72ee9da",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Reviewed the future slash format before saving. The current rule and earlier code were preserved.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The existing-code comparison is explicitly an illustrative format example. The native board uses an existing item code as its label.",
+      "visualReview": "The proposed new version, earlier example and save action match the review layout.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Reviewed the future slash format before saving. The current rule and earlier code were preserved.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38971-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16333,13 +16503,7 @@
           "observation": "Reviewed the future slash format before saving. The current rule and earlier code were preserved.",
           "sha256": "2eaf76698c9761af9dccb85f462de0fd5fc8d5fc6350fe50da8003fdccce609a"
         }
-      ],
-      "checkpointReview": "The existing-code comparison is explicitly an illustrative format example. The native board uses an existing item code as its label.",
-      "visualReview": "Business editing stays inline. Legal disclosure, tax status, selected godown and naming-rule previews are visible in their respective variants.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Reviewed the future slash format before saving. The current rule and earlier code were preserved."
+      ]
     },
     {
       "module": "More",
@@ -16351,6 +16515,22 @@
       "referenceSha256": "85037d58fcfb28f33b5bb692140d045cc5d4004745dd55bd2004e558d54e9be3",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-38990",
       "actual": [
+        {
+          "file": "actual/2965-38990-rules-auth.png",
+          "sha256": "91e966c397e39e0659b3349096f61c3d7b9b7f7092ad91b36a9b741592890194",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Reopened the saved v2 slash rule and verified the earlier v1 example, while the unchanged material group retained v1.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The previous format is labelled as an example and the edit action sits lower than the reference.",
+      "visualReview": "The saved rule and its version are visible above the other naming sections.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Reopened the saved v2 slash rule and verified the earlier v1 example, while the unchanged material group retained v1.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-38990-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16367,13 +16547,7 @@
           "observation": "Reopened the saved v2 slash rule and verified the earlier v1 example, while the unchanged material group retained v1.",
           "sha256": "8a8d6d905ea50a04b9f1024d40c05857bc29235f74f18b646def159887e09870"
         }
-      ],
-      "checkpointReview": "The previous format is labelled as an example and the edit action sits lower than the reference.",
-      "visualReview": "Business editing stays inline. Legal disclosure, tax status, selected godown and naming-rule previews are visible in their respective variants.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Reopened the saved v2 slash rule and verified the earlier v1 example, while the unchanged material group retained v1."
+      ]
     },
     {
       "module": "More",
@@ -16385,6 +16559,22 @@
       "referenceSha256": "af7ea0054ef1ee9cae819e9c112fe9a5dd56a126d12e5253679c69cccbfd4e5f",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39007",
       "actual": [
+        {
+          "file": "actual/2965-39007-rules-auth.png",
+          "sha256": "b220d8d73be6e0a53bfa3162a32406f1e006bee21d0616d84f65b0ec9633b06d",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Opened Find by code, inspected the empty input and hint, searched an original code and verified Clear returns to the empty lookup.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The input is two pixels taller, and its placeholder and Clear control sit farther right than in the native reference.",
+      "visualReview": "The empty code lookup has the approved search and clear affordances.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Opened Find by code, inspected the empty input and hint, searched an original code and verified Clear returns to the empty lookup.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-39007-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16401,24 +16591,34 @@
           "observation": "Opened Find by code, inspected the empty input and hint, searched an original code and verified Clear returns to the empty lookup.",
           "sha256": "b220d8d73be6e0a53bfa3162a32406f1e006bee21d0616d84f65b0ec9633b06d"
         }
-      ],
-      "checkpointReview": "The input is two pixels taller, and its placeholder and Clear control sit farther right than in the native reference.",
-      "visualReview": "Business editing stays inline. Legal disclosure, tax status, selected godown and naming-rule previews are visible in their respective variants.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Opened Find by code, inspected the empty input and hint, searched an original code and verified Clear returns to the empty lookup."
+      ]
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:39020",
       "state": "07 · S28I · Codes & names · Alias matches CK18",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-39020.png",
       "referenceSha256": "c7e26f33e0f0c1b41764198bdff99e905bb8c4648060948b265623ddf0dba401",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39020",
       "actual": [
+        {
+          "file": "actual/2965-39020-rules-auth.png",
+          "sha256": "b1580136fbd7a1e37994f010f97b0c0c07c44886110cd17ff039c30c779948ec",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Looked up CK18. The owner could distinguish the current design match and two retained variant aliases.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The app has three genuine candidates for this code. The native example has two. Source labels and the additional record increase the height.",
+      "visualReview": "Each actual candidate uses the shared two-line directory row, with code and source on its detail line. All ambiguous matches remain selectable.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Looked up CK18. The owner could distinguish the current design match and two retained variant aliases.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-39020-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16435,24 +16635,34 @@
           "observation": "Looked up CK18. The owner could distinguish the current design match and two retained variant aliases.",
           "sha256": "e2f206272ea8096b7832a03846c3fc990bff2e368d3f93c2ade0112df0845a69"
         }
-      ],
-      "checkpointReview": "The app has three genuine candidates for this code. The native example has two. Source labels and the additional record increase the height.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Looked up CK18. The owner could distinguish the current design match and two retained variant aliases."
+      ]
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:39035",
       "state": "07 · S28J · Codes & names · Purchased materials editing inline",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-39035.png",
       "referenceSha256": "905ce26d9bb33b27a5ed24db6dcd168654f4e765915749adc3662f9fb867746c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39035",
       "actual": [
+        {
+          "file": "actual/2965-39035-rules-auth.png",
+          "sha256": "8fa1075de896abe0af200c8284b670968d4ae06975ca57cbfda27abf2b53b4d8",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Opened the separate material editor and verified its material-specific preview without saving or affecting finished goods.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "Supported advanced options and the disabled appearance of the other sections differ from the native editor.",
+      "visualReview": "The material editor shows one part, a separator, preview and disabled review action. Extra supported settings are available through the part field.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Opened the separate material editor and verified its material-specific preview without saving or affecting finished goods.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-39035-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16469,24 +16679,34 @@
           "observation": "Opened the separate material editor and verified its material-specific preview without saving or affecting finished goods.",
           "sha256": "8f1ea1b00d3dbab62dd6c5e458102df999b2d551542fa5e960822b89c7d6c1b5"
         }
-      ],
-      "checkpointReview": "Supported advanced options and the disabled appearance of the other sections differ from the native editor.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Opened the separate material editor and verified its material-specific preview without saving or affecting finished goods."
+      ]
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:39053",
       "state": "07 · S28K · Codes & names · Finished goods slash draft",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-39053.png",
       "referenceSha256": "98c05749db51160dd9b824bb1813b97d954a4737622dbba5f76b719a1a2eb532",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39053",
       "actual": [
+        {
+          "file": "actual/2965-39053-rules-auth.png",
+          "sha256": "09b65e7c400484090ad79da128fc50ca46b683eaf82bc7b91a81beb48fcb8662",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Selected slash in the new finished-goods version. Verified the CK19/NV/L preview and that Review became enabled.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The draft changes the preview as designed. The advanced control and inactive sections use additional space and different contrast.",
+      "visualReview": "The slash draft updates the preview and enables Review new version without replacing the active rule.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Selected slash in the new finished-goods version. Verified the CK19/NV/L preview and that Review became enabled.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-39053-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16503,13 +16723,7 @@
           "observation": "Selected slash in the new finished-goods version. Verified the CK19/NV/L preview and that Review became enabled.",
           "sha256": "bc96f8392d5d5eabf0dd7e9d7b1bc367ad72a2e4bf39ab814fae8472992deff0"
         }
-      ],
-      "checkpointReview": "The draft changes the preview as designed. The advanced control and inactive sections use additional space and different contrast.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Selected slash in the new finished-goods version. Verified the CK19/NV/L preview and that Review became enabled."
+      ]
     },
     {
       "module": "More",
@@ -16521,6 +16735,22 @@
       "referenceSha256": "90af5c1ddf7a107dab81ff95dddbac08dbf6ea544ff93ff29402be5b4eeb495b",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39073",
       "actual": [
+        {
+          "file": "actual/2965-39073-rules-auth.png",
+          "sha256": "6de4aa2d068d4496b77fd6267718c8b4fdb95612b80c1b3f94f889eb89dcc517",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Reloaded the committed policy, collapsed the groups and verified CK19/NV/L at v2, CL-01 at v1 and the original lookup section.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The collapsed sections, version numbers, code samples, dividers, explanatory text and disclosure positions match the reference.",
+      "visualReview": "The collapsed overview retains the newly saved version and unchanged materials group.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Reloaded the committed policy, collapsed the groups and verified CK19/NV/L at v2, CL-01 at v1 and the original lookup section.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-39073-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16537,24 +16767,34 @@
           "observation": "Reloaded the committed policy, collapsed the groups and verified CK19/NV/L at v2, CL-01 at v1 and the original lookup section.",
           "sha256": "6de4aa2d068d4496b77fd6267718c8b4fdb95612b80c1b3f94f889eb89dcc517"
         }
-      ],
-      "checkpointReview": "The collapsed sections, version numbers, code samples, dividers, explanatory text and disclosure positions match the reference.",
-      "visualReview": "The collapsed sections, version numbers, code samples, dividers, explanatory text and disclosure positions match the reference.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Reloaded the committed policy, collapsed the groups and verified CK19/NV/L at v2, CL-01 at v1 and the original lookup section."
+      ]
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:39083",
       "state": "07 · S28M · Codes & names · Editing active version 2",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-39083.png",
       "referenceSha256": "5c7f5a8a52cf928fedf26503b9e29bdbedc09aa7e52907c444c9f5e41a803a26",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39083",
       "actual": [
+        {
+          "file": "actual/2965-39083-rules-auth.png",
+          "sha256": "61e448c4f1a8d2bdce9dbcea4497d6a56708378c633159c4d3a0b18012905a94",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Reopened the saved slash format for its next revision. Verified the new example and that cancellation retained the saved version.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "Additional supported options are available and inactive groups are dimmed while editing.",
+      "visualReview": "The active version and next preview appear in the correct places with the disabled review action.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Reopened the saved slash format for its next revision. Verified the new example and that cancellation retained the saved version.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-39083-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16571,24 +16811,34 @@
           "observation": "Reopened the saved slash format for its next revision. Verified the new example and that cancellation retained the saved version.",
           "sha256": "0fba92f8387c83452fb4d594032478463af9940a946b323ebda7ef338bd75431"
         }
-      ],
-      "checkpointReview": "Additional supported options are available and inactive groups are dimmed while editing.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Reopened the saved slash format for its next revision. Verified the new example and that cancellation retained the saved version."
+      ]
     },
     {
       "module": "More",
       "family": "Settings · edit-in-place business details and naming rules",
       "node": "2965:39103",
       "state": "07 · S28N · Codes & names · Slash selected separator options",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2965-39103.png",
       "referenceSha256": "d406c5b035c7d42607c3530b4c0110a13f0958fa38ace6111a3da92b833a8e58",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2965-39103",
       "actual": [
+        {
+          "file": "actual/2965-39103-rules-auth.png",
+          "sha256": "6f10b05036fadfb61c6677a0fb08475a36594e98f7a686db2cb2d788324011ee",
+          "source": "Authenticated local Supabase",
+          "suite": "More Settings naming fields, versions and retained code search",
+          "observation": "Opened the separator chooser for the edited slash draft. Confirmed the selected option and previous format before committing.",
+          "route": "/more/naming-logic"
+        }
+      ],
+      "checkpointReview": "The selected slash is visible. Spacing below the chooser, separator punctuation and disabled adjacent sections differ from Figma.",
+      "visualReview": "The inline choices show the filled slash selection and retain the proposed code preview below.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNASSESSED",
+      "test": "More Settings naming fields, versions and retained code search",
+      "functionalReview": "Opened the separator chooser for the edited slash draft. Confirmed the selected option and previous format before committing.",
+      "checkpointEvidence": [
         {
           "file": "actual/2965-39103-fixture.png",
           "source": "Rendered app with fixture HTTP",
@@ -16605,13 +16855,7 @@
           "observation": "Opened the separator chooser for the edited slash draft. Confirmed the selected option and previous format before committing.",
           "sha256": "3710a094dce8edd523b3318b20ca38a9236e30a51fd2ee917bff337139a155fa"
         }
-      ],
-      "checkpointReview": "The selected slash is visible. Spacing below the chooser, separator punctuation and disabled adjacent sections differ from Figma.",
-      "visualReview": "Family reviewed. This variant remains open.",
-      "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNASSESSED",
-      "test": "integration/v3-code-settings",
-      "functionalReview": "Opened the separator chooser for the edited slash draft. Confirmed the selected option and previous format before committing."
+      ]
     },
     {
       "module": "Bridge",
@@ -18457,17 +18701,21 @@
       "module": "Production",
       "family": "Module homes",
       "implementation": [
-        "components/threadflo/production/ProductionWorkspace.tsx"
+        "components/threadflo/production/ProductionWorkspace.tsx",
+        "components/threadflo/production/ProductionOrders.tsx",
+        "components/threadflo/production/TransferWorkspace.tsx",
+        "components/threadflo/production/JobListCard.tsx"
       ],
       "representatives": [
         "2940:22547",
         "2940:22624",
         "2940:22698"
       ],
-      "review": "Tab headers, search and the operational action dock are visible.",
-      "remaining": "Some captured tabs still show loading content. Confirm populated rows and the scan affordance in a settled capture.",
+      "review": "All three module tabs now have settled authenticated renders. Active job and plan rows, the partial transfer count and the linked record actions were checked against actual scoped records.",
+      "remaining": "",
       "tests": [
-        "production-consolidated"
+        "production-consolidated",
+        "Settled Production homes and original work records"
       ]
     },
     {
@@ -18744,14 +18992,15 @@
         "components/threadflo/EmployeeWorkHistory.tsx"
       ],
       "representatives": [
-        "2965:34681",
-        "2965:34757",
-        "2965:35540"
+        "2965:34693",
+        "2965:34706",
+        "2965:35519"
       ],
-      "review": "Search, directory rows, edit fields and the create action follow the same layout across employee identities.",
-      "remaining": "Employee details use a tinted body and extra access sections. The history capture needs the populated variant.",
+      "review": "Employee details now use the white surface and shared operational record row for work history. The directory, forms, saved contact and populated history were reviewed against the original frames.",
+      "remaining": "The saved-new and two shorter read-only reference variants differ from the owner detail in field grouping or action visibility.",
       "tests": [
-        "Employee directory, scope and immutable employee identity"
+        "Employee directory, scope and immutable employee identity",
+        "Signed-in employee directory and compact work history"
       ]
     },
     {
@@ -18859,13 +19108,15 @@
       ],
       "representatives": [
         "2965:38559",
-        "2965:38817",
-        "2965:39103"
+        "2965:38896",
+        "2965:38948",
+        "2965:39020"
       ],
-      "review": "Business editing stays inline. Legal disclosure, tax status, selected godown and naming-rule previews are visible in their respective variants.",
-      "remaining": "The purchased-material code editor and alias matches still differ in field and metadata grouping.",
+      "review": "The 22 business settings variants retain their accepted evidence. All 14 naming states use the same inline sections, field hierarchy and selected separator controls. The final signed-in run verifies advanced configuration and retained aliases.",
+      "remaining": "",
       "tests": [
-        "Authenticated Settings and Business details"
+        "Authenticated Settings and Business details",
+        "More Settings naming fields, versions and retained code search"
       ]
     },
     {

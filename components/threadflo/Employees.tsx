@@ -291,13 +291,11 @@ export function Employees() {
               <strong>Not linked</strong>
             </div>
 
-            <button className="more-menu-row" onClick={() => setHistory(true)}>
-              <span>
-                <strong>Work history</strong>
-                <small>Transactions and assigned work</small>
-              </span>
-              <span aria-hidden="true">›</span>
-            </button>
+            <DirectoryRecord
+              name="Work history"
+              detail="Linked work records and assignments"
+              onClick={() => setHistory(true)}
+            />
           </div>
         </ProductionFlow>
       ) : null}

@@ -1030,8 +1030,6 @@
 
 .tf-app.tf-approved .more-code-editor-title { font-size: 13px; font-weight: 500; line-height: 20px; }
 .more-code-review { display: flex; flex-direction: column; gap: 14px; }
-.more-code-advanced { margin-top: 2px; font-size: 11px; color: var(--tf-muted); }
-.more-code-advanced > fieldset { margin-top: 12px; }
 .tf-app.tf-approved .more-form :is(input, select) { min-height: 48px; }
 .tf-app.tf-approved .more-purchase-records .pe-record { border: 0; border-bottom: 1px solid var(--tf-border); border-radius: 0; box-shadow: none; background: white; }
 .tf-app.tf-approved .more-purchase-records .pe-records { border: 0; border-radius: 0; background: white; gap: 0; }
@@ -1313,7 +1311,9 @@
 .more-employee-detail .more-fact > span { color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
 .more-employee-detail .more-fact > strong { text-align: right; font: 400 13px/20px var(--tf-font); }
 
-.tf-app .more-employee-record { background: var(--tf-card); }
+.tf-app.tf-approved dialog.more-employee-record,
+.tf-app.tf-approved .more-employee-record > .more-employee-detail,
+.tf-app.tf-approved .more-employee-history > .more-body { background: var(--tf-card); }
 
 .tf-app .more-body:has(> .more-variant-list) > .more-fact,
 .tf-app .more-body:has(> .more-variant-list) > .more-tax-classification > .more-fact {
@@ -1552,13 +1552,15 @@
 .tf-app .more-code-settings .more-disclosure-content { padding: 12px 0 0; gap: 9px; }
 .tf-app .more-code-settings .more-disclosure-content:has(.more-form), .tf-app .more-code-settings .more-form,
 .tf-app .more-code-settings .more-code-review { gap: 11px; }
-.tf-app .more-code-settings .more-code-editor-title { font: 500 13px/20px var(--tf-font); }
+.tf-app.tf-approved .more-code-settings .more-code-editor-title { font: 600 12px/16px var(--tf-font); }
+.tf-app .more-code-settings :is(.more-caption, .more-code-match-count) { font: 400 12px/16px var(--tf-font); }
 .tf-app .more-code-settings .more-code-blocks {
-  display: flex; flex-direction: column; gap: 4px; justify-content: center; padding-top: 4px;
+  display: flex; flex-direction: column; gap: 4px; justify-content: center; min-height: 57px;
 }
 .tf-app .more-code-settings .more-code-blocks > span { color: var(--tf-muted); font: 400 12px/17px var(--tf-font); }
 .tf-app .more-code-settings .more-code-blocks > strong { font: 400 14px/20px var(--tf-font); }
 .tf-app .more-code-settings .more-code-review .more-fact { min-height: 45px; }
+.tf-app .more-code-settings .more-disclosure-toggle:disabled { opacity: 1; }
 .more-code-search { position: relative; }
 .tf-app .more-code-settings .more-code-search .tf-search { height: 54px; padding: 0 46px 0 14px; }
 .tf-app .more-code-settings .more-code-search input { font: 400 14px/20px var(--tf-font); }

@@ -164,6 +164,15 @@ async function main() {
       });
       captures.push({ node, file, route: page.url().slice(base.length) });
     }
+    if (scenario === "two") {
+      await page.goto(base + "/production?section=orders");
+      const orders = page.getByRole("region", { name: "Active Production Orders" });
+      for (const ref of refs) {
+        const row = orders.getByRole("button").filter({ hasText: ref.name });
+        await expect(row).toContainText("Planned");
+      }
+      await capture("2940:22624", button(page, "New Production Order"));
+    }
     await page.goto(base + "/production");
     await button(page, "New Job Issue").click();
     const task = page.getByRole("dialog", { name: "Job Issue", exact: true });
@@ -276,6 +285,13 @@ async function main() {
     assert.equal(jobs.rows[0].workspace.status, "active");
     assert.equal(jobs.rows[0].workspace.orderGroups.length, planCount);
     await button(recorded, "Back to Jobs").click();
+    if (scenario === "two") {
+      const row = page.locator(".production-job-row").filter({ hasText: jobs.rows[0].workspace.reference });
+      await expect(row).toContainText("Ramesh");
+      await expect(button(row, "Receive")).toBeEnabled();
+      await page.getByRole("button", { name: "Scan job slip" }).locator("img").evaluate(image => image.decode());
+      await capture("2940:22547", row);
+    }
     if (planCount === 2) {
       await page.goto(base + "/production?" + new URLSearchParams({section:"orders", entity:branch, order:refs[0].plan}));
       const active = page.getByRole("dialog", { name:"Production Order", exact:true });

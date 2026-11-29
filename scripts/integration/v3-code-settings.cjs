@@ -99,6 +99,13 @@ async function verifyCodeSettings({
     await capture("38912", button("Edit rule"));
     await button("Edit rule").click();
     await capture("39035", combo("Part 1"));
+    await combo("Part 1").selectOption("advanced");
+    const options = page.getByRole("dialog", { name: "Advanced configuration" });
+    await options.getByRole("button", { name: "Add naming part" }).click();
+    await options.getByLabel("Custom separator").fill("~");
+    await options.getByRole("button", { name: "Done" }).click();
+    await expect(combo("Part 2")).toBeVisible();
+    await expect(combo("Separator")).toContainText("~");
     await button("Cancel").click();
     await find.click();
     const search = page.getByRole("textbox", {
@@ -108,9 +115,9 @@ async function verifyCodeSettings({
     await search.fill("CK18");
     // A real current design code and two retained variant aliases are ambiguous.
     // Each candidate must remain selectable; no candidate may be silently chosen.
-    const candidates = page.locator(".more-record-row");
+    const candidates = page.locator(".more-code-settings .tf-directory-row");
     await expect(candidates).toHaveCount(3);
-    await expect(page.getByText("Retained alias", { exact: true })).toHaveCount(
+    await expect(candidates.filter({ hasText: "Retained alias" })).toHaveCount(
       2,
     );
     await capture("39020", candidates.first());
@@ -122,11 +129,11 @@ async function verifyCodeSettings({
     await capture("38928", button("Review new version"));
     await expect(button("Review new version")).toBeDisabled();
     await combo("Separator").click();
-    await capture("38948", option("Slash (/)"));
-    await option("Slash (/)").click();
+    await capture("38948", option("Slash ( / )"));
+    await option("Slash ( / )").click();
     await capture("39053", button("Review new version"));
     await combo("Separator").click();
-    await capture("39103", option("Slash (/)"));
+    await capture("39103", option("Slash ( / )"));
     await page.keyboard.press("Escape");
     await button("Review new version").click();
     await capture("38971", button("Save new version"));

@@ -1842,5 +1842,29 @@
     "result": "PASS",
     "scope": "Sequential local application and type checks",
     "detail": "test:production:contracts, test:production:completion-reads, test:ops-security, test:more, test:design-fidelity, test:sales:v2 and whole-worktree TypeScript no-emit passed."
+  },
+  {
+    "suite": "Settled Production homes and original work records",
+    "result": "PASS",
+    "scope": "Signed-in local Supabase, original job, plans and transfer",
+    "detail": "The two-plan job issue, original allocations and slip suite passed. It opened both stored plans and the active issued job. The 21-state transfer suite captured an active partially received transfer, checked the received count, and reopened the same transfer to report its outstanding serial."
+  },
+  {
+    "suite": "Signed-in employee directory and compact work history",
+    "result": "PASS",
+    "scope": "Local Supabase employee records, complementary fixture history",
+    "detail": "The 12-state employee suite verified the original branch, employee, masked updated contact, persistence and independent app access. The full More regression checked a populated original-record link carrying event and posting-actor information; the fresh employee workspace was empty."
+  },
+  {
+    "suite": "More Settings naming fields, versions and retained code search",
+    "result": "PASS",
+    "scope": "Isolated Supabase, real naming rules and original item records",
+    "detail": "Fourteen authenticated states covered the primary separator options, custom separator, additional naming part, cancel, version save and lost-response retry without changing existing SKUs or barcodes. Search retained all selectable current and alias matches. A full More browser regression exercised the fixture paths."
+  },
+  {
+    "suite": "Production homes and More Settings cross-module regression",
+    "result": "PASS",
+    "scope": "Sequential local runs",
+    "detail": "The full More browser suite produced 162 screenshots, including a populated employee history and two independently selectable alias hits. The separate workflow-corrections browser, More domain and workflow-corrections domain suites passed. The workflow browser confirmed that Done reopens the same transfer for the second receipt."
   }
 ]

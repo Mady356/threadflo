@@ -13,7 +13,7 @@ import {
   type GroupCodeRule,
 } from "@/lib/threadflo/item-naming";
 import { MoreDisclosure, MoreSelect, MoreSurface } from "./MoreSurface";
-import { Button, SearchInput } from "./ui";
+import { Button, DirectoryRecord, SearchInput, Sheet } from "./ui";
 const Passport = dynamic(() => import("@/components/passport/SharedPassport"), {
   loading: () => <p role="status">Loading item…</p>,
 });
@@ -37,8 +37,8 @@ function separatorName(value: string) {
   );
 }
 const separatorChoices = [
-  { value: "-", label: "Hyphen (-)" },
-  { value: "/", label: "Slash (/)" },
+  { value: "-", label: "Hyphen ( - )" },
+  { value: "/", label: "Slash ( / )" },
   { value: " ", label: "Space" },
   { value: "", label: "None" },
 ];
@@ -92,6 +92,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
       separator: "-",
     }),
     [review, setReview] = useState(false),
+    [advanced, setAdvanced] = useState(false),
     [pending, setPending] = useState<Save | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
@@ -423,16 +424,19 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
                               <select
                                 aria-label={`Part ${index + 1}`}
                                 value={field}
-                                onChange={(event) =>
+                                onChange={(event) => {
+                                  const selected = event.target.value;
+                                  if (selected === "advanced") {
+                                    setAdvanced(true);
+                                    return;
+                                  }
                                   setDraft({
                                     ...draft,
                                     fields: draft.fields.map((old, i) =>
-                                      i === index
-                                        ? (event.target.value as NamingField)
-                                        : old,
+                                      i === index ? selected as NamingField : old,
                                     ),
-                                  })
-                                }
+                                  });
+                                }}
                               >
                                 {Object.entries(names).map(([key, label]) => (
                                   <option
@@ -447,6 +451,7 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
                                     {label}
                                   </option>
                                 ))}
+                                <option value="advanced">Advanced configuration…</option>
                               </select>
                             </label>
                           ))}
@@ -590,28 +595,23 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
           ) : null}
           {lookupBusy ? <p role="status">Finding exact matches…</p> : null}
           {results.length > 1 ? (
-            <p>
+            <p className="more-code-match-count">
               {results.length}
               {next !== null ? "+" : ""} matches · confirm the exact colour and
               size
             </p>
           ) : null}
-          {results.map((row) => (
-            <button
-              className="more-record-row"
-              key={row.id}
-              onClick={() => setProduct(row.id)}
-            >
-              <span>
-                <strong>{row.title}</strong>
-                <small>
-                  {[row.code, row.colour, row.size].filter(Boolean).join(" · ")}
-                </small>
-                <small>{row.alias ? "Retained alias" : "Current code"}</small>
-              </span>
-              <span aria-hidden="true">›</span>
-            </button>
-          ))}
+          {results.map((row) => {
+            const variant = [row.colour, row.size].filter(Boolean).join(" / ");
+            return (
+              <DirectoryRecord
+                key={row.id}
+                name={variant && !row.title.endsWith(variant) ? row.title + " · " + variant : row.title}
+                detail={row.code + " · " + (row.alias ? "Retained alias" : "Current code")}
+                onClick={() => setProduct(row.id)}
+              />
+            );
+          })}
           {code.trim() && !lookupBusy && !lookupError && !results.length ? (
             <p>No exact matches.</p>
           ) : null}
@@ -634,9 +634,8 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
           onClose={() => setProduct("")}
         />
       ) : null}
-      {editing && !review ? (
-        <details className="more-code-advanced">
-          <summary>Advanced configuration</summary>
+      {editing && !review && advanced ? (
+        <Sheet title="Advanced configuration" onClose={() => setAdvanced(false)}>
           <fieldset className="more-form" disabled={busy || Boolean(pending)}>
             {draft.fields.map((_, index) => (
               <Button
@@ -704,7 +703,8 @@ function ScopedCodeRules({ entity, scope }: { entity: string; scope: string }) {
               />
             </label>
           </fieldset>
-        </details>
+          <Button onClick={() => setAdvanced(false)}>Done</Button>
+        </Sheet>
       ) : null}
     </MoreSurface>
   );

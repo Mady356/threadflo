@@ -427,7 +427,7 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     ).toBeVisible();
     await page.getByRole("button", { name: "Edit rule", exact: true }).click();
     await page.getByRole("combobox", { name: "Separator", exact: true }).click();
-    await page.getByRole("listbox", { name: "Separator", exact: true }).getByRole("option", { name: "Slash (/)", exact: true }).click();
+    await page.getByRole("listbox", { name: "Separator", exact: true }).getByRole("option", { name: "Slash ( / )", exact: true }).click();
     await page
       .getByRole("button", { name: "Review new version", exact: true })
       .click();
@@ -532,7 +532,7 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await expect.poll(()=>transfer?.status).toBe("in_transit");
     await screenshot("transfer-in-transit");
     for (const [action,status] of [["Record partial receipt","in_transit"],["Confirm remaining arrival","arrived"]]) {
-      await page.getByRole("button", {name:action==="Record partial receipt" ? "Done" : "Back to transfers",exact:true}).click();
+      await page.getByRole("dialog", { name: "Transfer record", exact: true }).getByRole("button", { name: "Done", exact: true }).click();
       await page.locator(".production-transfer-list-card").click();
       await page.getByRole("button",{name:/Receive (transfer|remaining piece)/}).click();
       const arrival = page.getByRole("dialog").last();

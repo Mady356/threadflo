@@ -98,6 +98,17 @@ function quantities(
     .join(" · ");
 }
 
+function transferListQuantity(document: Transfer) {
+  if (!document.lines.some(line => line.received > 0) || document.status === "arrived")
+    return quantities(document);
+  const unit = document.lines[0].unit;
+  if (!document.lines.every(line => line.unit === unit))
+    return quantities(document, "received") + " received of " + quantities(document);
+  const received = document.lines.reduce((total, line) => total + line.received, 0);
+  const total = document.lines.reduce((sum, line) => sum + line.quantity, 0);
+  return n(received) + " of " + n(total) + (unit === "pcs" ? "" : " " + unit) + " received";
+}
+
 /** Canonical operational transfer lifecycle P33–54/P59–60. All physical writes
  * use the existing atomic command and one actor/entity-scoped retained intent. */
 export function TransferWorkspace({
@@ -885,7 +896,7 @@ export function TransferWorkspace({
                             ? "Partial arrival"
                             : "In transit"
                   }`}
-                  detail={`${place(row.from)} → ${place(row.to)} · ${quantities(row)}`}
+                  detail={`${place(row.from)} → ${place(row.to)} · ${transferListQuantity(row)}`}
                 />
                 <Image
                   src="/approved/icons/people-chevron.svg"
