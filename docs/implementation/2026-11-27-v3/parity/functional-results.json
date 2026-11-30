@@ -2279,5 +2279,11 @@
     "scope": "Built desktop renderer, isolated simulated adapters and desktop policy suite",
     "detail": "The explicit skip is available before a historical scan in this setup session. Verified the company, mappings, skip outcome, guarded sync and subsequent navigation. All seven desktop browser suites and the desktop unit suite passed.",
     "latestVerification": "bridge-desktop/tests/renderer-fixtures.cjs"
+  },
+  {
+    "suite": "Corrected Customer account frame against the original authenticated ledger",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase, original customer, compiled browser application",
+    "detail": "The signed-in owner reopened the ₹1,050 refund payable, followed the original ₹2,600 invoice and ₹1,050 return, and opened the full history. The browser recorded zero business writes. Checked the direct route, section inset and title weights against the corrected shared components."
   }
 ]

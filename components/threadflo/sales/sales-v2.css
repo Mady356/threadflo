@@ -3335,22 +3335,12 @@
 
 .tf-app .more-account-task > .tf-task-header { height: 81px; min-height: 81px; gap: 10px; padding: 16px 16px 14px; border: 1px solid var(--tf-border); }
 .tf-app .more-account-task > .production-task-content { align-content: start; }
-.tf-app .checkout-native-task .tf-directory-row, .tf-app .checkout-native-task .tf-review-value {
-  flex-shrink: 0; padding: 8px 0 9px; border: 0; border-radius: 0;
-  background: linear-gradient(var(--tf-border),var(--tf-border)) left bottom 4px / 100% 1px no-repeat;
-}
-.tf-app .checkout-native-task .tf-directory-identity strong { font: 500 14px/normal var(--tf-font); }
-.tf-app .checkout-native-task .tf-directory-identity small { font: 400 12px/normal var(--tf-font); }
-.tf-app .checkout-native-task .tf-directory-value { margin-inline-start: auto; font: 500 13px/normal var(--tf-font); }
-.tf-app .checkout-native-task .tf-review-value, .tf-app .checkout-native-task button.tf-review-value > .tf-directory-value { font: 400 13px/20px var(--tf-font); }
-.tf-app .checkout-native-task > .production-task-content > h2 { min-height: 28px; margin: 0; padding: 0; font: 600 15px/normal var(--tf-font); }
 
 .tf-app .checkout-native-task .checkout-tax-review { border: 0; }
 .tf-app .checkout-native-task .checkout-tax-review summary {
   padding: 8px 0 9px;
   background: linear-gradient(var(--tf-border),var(--tf-border)) left bottom 4px / 100% 1px no-repeat;
 }
-.tf-app .checkout-native-task > .tf-task-header { border: 1px solid var(--tf-border); }
 .tf-app .checkout-native-task :is(.checkout-note,.production-caption) { margin: 0; font: 400 12px/normal var(--tf-font); }
 
 .tf-app .so-mixed-source .so-body { display: flex; flex-direction: column; gap: 8px; padding: 12px 20px 24px; }

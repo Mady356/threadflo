@@ -165,6 +165,13 @@ exports.verify = async function (args) {
   const sourceReturn = beforeRefund.getByRole("link", {name:/Sales return/});
   assert.equal(new URL(await sourceReturn.getAttribute("href"), base).pathname, "/sales/return-documents/" + cart.id + "/" + result[0].event_id);
   await expect(beforeRefund.getByRole("link", {name:"All", exact:true})).toHaveAttribute("href", /view=history/);
+  // This account also opens directly from More, before any Sales stylesheet loads.
+  const heading = beforeRefund.getByRole("heading", { name: "Balances", exact: true });
+  const header = await beforeRefund.locator(".tf-task-header").boundingBox();
+  const bounds = await heading.boundingBox();
+  assert.equal(bounds.y - (header.y + header.height), 12);
+  await expect(heading).toHaveCSS("font-weight", "600");
+  await expect(sourceInvoice.locator("strong")).toHaveCSS("font-weight", "500");
   await capture("2965:34571");
   if (args.customerHistory) {
     await page.goto(base + "/more/customers/" + customer);

@@ -5637,7 +5637,12 @@
     "y": 4966,
     "board": "2965:33118",
     "boardSha256": "eb65c4588de9a306e28e9f0172596914c8b3a390c80b8cb2808c083e9332e512",
-    "reference": "reference/2965-34571.png"
+    "reference": "reference/2965-34571.png",
+    "referenceCapture": {
+      "source": "Direct export of the corrected Figma node",
+      "date": "2026-11-29",
+      "sha256": "6f0ef7e9e31d5007ac179282a5f3304dc6010cf3b43bc76200eb8dcd46a7f8a9"
+    }
   },
   {
     "module": "More",
