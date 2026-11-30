@@ -55,4 +55,4 @@ Enforcement commit: `015225cb45c121ec91aea0a8f5d221ed9ce1336b`. That note is his
 
 `npx tsc --noEmit` — no errors. The previous four `ingest.ts` errors are gone.
 
-Live providers, hosted migrations, and merchant data were not used. The collector image is built from the commit that contains this revision; its result is recorded with that run.
+Live providers, hosted migrations, and merchant data were not used. The collector image `threadflo-research-local:dc38f0315134` was built from this commit with `--network=none`. Its session command scheduled one synthetic run and completed it against the local Connect database at schema 20. That database was removed afterwards.

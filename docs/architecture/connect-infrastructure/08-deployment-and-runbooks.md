@@ -14,7 +14,9 @@ The database service was started from this compose file on 30 Nov 2026. It liste
 
 `fixtureOnly` migration refuses this database because `inet_server_addr()` inside the container is not loopback. The migrations themselves had already committed. The marker was applied with the SQL file's statement.
 
-The collector service was not started. Compose interpolation needs `CONNECT_WORKER_DATABASE_URL`, `CONNECT_WORKER_KEYS`, and `CONNECT_WORKER_PUBLIC_KEY`, and the collector image (`RESEARCH_LOCAL_IMAGE`) is not built. Placeholder values were supplied only so the database service could be parsed. No collector container ran. Scheduled collection was demonstrated by `scripts/research/research-worker.mts --once` against a throwaway Connect cluster in `npm run test:research:connect-enforcement`.
+The collector service was not started in that rehearsal. Compose interpolation needs `CONNECT_WORKER_DATABASE_URL`, `CONNECT_WORKER_KEYS`, and `CONNECT_WORKER_PUBLIC_KEY`.
+
+The closure commit built `threadflo-research-local:dc38f0315134` from `dc38f031513421345200b52728ea5d06c36c8089` with `docker build --network=none`. The same compose file then started Postgres on `127.0.0.1:56433`, applied schema 20, and set `integration_environment=connect`. The collector container ran the image's session command against that database. It logged a sealing key id, registered synthetic fixtures with no network fallback, scheduled one run, and completed it. The database then held one completed import run and 130 observations. The container published no port. `RESEARCH_LIVE_MODE` stayed `disabled`, and the worker reported that explicit fixture mode blocks provider egress. The container, volume, and local passwords were removed. The fixture lock used `/tmp` because the image root is read-only.
 
 ## Backup and restore
 
