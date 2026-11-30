@@ -67,7 +67,7 @@ export function MetaAdsSettings() {
     <Screen title="Meta Ads" back="/more/integrations" detail>
       {params.get("connected") ? <Alert title="Meta connected">Choose the ad account Threadflo should read.</Alert> : null}
       {error ? <Alert title="Meta Ads" tone="urgent">{error}</Alert> : null}
-      {!state ? <p role="status">Checking Meta Ads…</p>
+      {!state ? (error ? null : <p role="status">Checking Meta Ads…</p>)
         : !state.configured ? <Empty title="Meta Ads is not set up">This server has no Meta app configured yet.</Empty>
         : !state.connection ? (
           <div className="tf-stack">
