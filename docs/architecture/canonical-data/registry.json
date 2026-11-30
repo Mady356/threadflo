@@ -1,0 +1,34 @@
+{
+  "contractVersion": "1.0.0",
+  "baseline": "97dbef19b78060b70f8da083f1afc51437d716eb",
+  "authorityDefault": "unknown",
+  "identityKey": ["businessId", "provider", "providerAccountId", "scope", "datasetKey", "objectType", "parentKey", "externalId"],
+  "identityExcludes": ["connectionId", "sku"],
+  "layers": [
+    "original_records",
+    "normalized_records",
+    "external_identities",
+    "observed_entities",
+    "relationships",
+    "authority",
+    "operational_adoption",
+    "intelligence",
+    "proposed_actions"
+  ],
+  "normalizedKinds": [
+    "commerce_order", "commerce_line", "catalogue_product", "catalogue_variant", "inventory_snapshot",
+    "payment", "refund", "settlement", "settlement_allocation", "shipment", "tracking_event",
+    "return_record", "accounting_voucher", "expense", "ad_daily", "party", "purchase_document"
+  ],
+  "quantityKinds": [
+    "physical", "recorded", "accounting", "available_to_sell", "reserved", "committed",
+    "in_transit", "incoming", "damaged", "quality_control", "safety_stock"
+  ],
+  "storage": {
+    "originals": "research.source_records in Connect",
+    "normalized": "research.normalized_records in Connect",
+    "understanding": "canon schema in the operational database",
+    "operations": "existing public operational tables"
+  },
+  "notApplied": true
+}

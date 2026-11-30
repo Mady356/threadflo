@@ -1,0 +1,21 @@
+{
+  "contractVersion": "1.0.0",
+  "owners": {
+    "agent1_connect": ["provider manifests", "credentials", "connections", "collection", "original evidence", "consent enforcement", "delivery transport"],
+    "agent2_canonical": ["normalization semantics", "external identity", "observed entities", "relationships", "authority", "projection destination", "intelligence semantics", "product and inventory contracts"],
+    "later_normalizers": ["pure normalizer functions per provider object, golden fixtures"],
+    "later_inventory": ["product_variants and tracking mode migration after founder approval"],
+    "later_intelligence": ["report kinds on top of these contracts"],
+    "later_vision": ["protocol data and image coverage, no training in this contract"],
+    "founder": ["schema application", "authority policies for a real business", "stock and financial adoption"]
+  },
+  "mustNot": [
+    "write sales_visits from Shopify orders",
+    "write inventory_units from accounting stock",
+    "merge products on SKU",
+    "treat a connection id as an account id",
+    "select an ambiguous authority policy",
+    "verify a probabilistic link",
+    "apply lib/canonical/draft-schema to hosted Postgres"
+  ]
+}
