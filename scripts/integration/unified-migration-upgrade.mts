@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { blankJob, payable } from "../../lib/production/workspace";
 import { basename, join } from "node:path";
 import pg from "pg";
 import { PLATFORM, migrationFiles, migrationText, startCluster } from "../security-pg17-harness";
@@ -33,11 +35,23 @@ async function operationalUpgrade() {
     ) insert into accounting_transactions(business_group_id,company_entity_id,transaction_type,related_entity_type,related_entity_id,transaction_date,debit_account,credit_account,amount)
       select worker.business_group_id,e.id,'payment','worker',worker.id,date '2026-11-23','Worker payable','Cash',125
       from worker join company_entities e using (business_group_id) limit 1`);
+    const { rows: [witness] } = await db.query(`select e.id as entity, e.business_group_id as tenant, w.id as worker
+      from external_parties w join company_entities e using (business_group_id) where w.name='Upgrade fixture worker'`);
+    const job = blankJob(randomUUID(), witness.entity, new Date().toISOString());
+    job.worker = witness.worker;
+    job.status = "completed";
+    job.rate = { status: "agreed", basis: "fixed", due: "approval", rate: 500, approved: 500, version: 1 };
+    job.paid = 125;
+    await db.query("insert into production_jobs(id,business_group_id,company_entity_id,stage,assigned_party_id,status,workspace) values($1,$2,$3,'karigar',$4,'completed',$5)",
+      [job.id, witness.tenant, witness.entity, witness.worker, job]);
+    const outstanding = async () => payable((await db.query("select workspace from production_jobs where id=$1", [job.id])).rows[0].workspace);
+    assert.equal(await outstanding(), 375);
     const before = await publicRows(db);
     for (const name of ["inventory_units", "customers", "sale_entries", "sales_receipts", "accounting_transactions"]) assert.ok(before[name].count, name);
     await assert.rejects(migrate(researchPool), /dedicated research database/);
     const additions = files.filter(f => !installed.has(f.name));
     for (const file of additions) await db.query(await migrationText(file));
+    assert.equal(await outstanding(), 375);
     const cols = Object.fromEntries(Object.entries(before).map(([table, row]) => [table, row.columns]));
     const after = await publicRows(db, cols);
     for (const [table, row] of Object.entries(before)) assert.deepEqual(after[table], row, table);

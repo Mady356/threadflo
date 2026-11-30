@@ -1,5 +1,7 @@
 # Isolated local real-provider environment
 
+**Unified candidate status.** The procedure below is the historical proposal from PR #52. This branch exposes only `npm run research:local -- build <commit>` and `npm run research:local -- verify <commit> <provider> [shop]`. Both collector networks are internal, live mode is disabled, and account-specific trial activation remains on hold.
+
 Configured on this Mac on 29 November 2026. It is entirely separate from the synthetic `research:dev` launcher: it has its own Docker project, database volume, logins, keys and port, it carries no fixture-identity marker, and its web build uses its own dist directory.
 
 | Component | Where | Identity / secrets |

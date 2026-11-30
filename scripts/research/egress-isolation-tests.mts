@@ -133,6 +133,8 @@ try {
     ["mount", (c) => { c.Mounts = [{ Source: "/Users" }]; }], ["port", (c) => { c.HostConfig.PortBindings = { "80/tcp": [] }; }],
     ["provider", (c) => { c.Config.Env[3] = "RESEARCH_LIVE_PROVIDERS=zoho.books.in,meta.ads"; }], ["proxy optional", (c) => { c.Config.Env[2] = "RESEARCH_EGRESS_PROXY_REQUIRED=0"; }],
     ["root", (c) => { c.Config.User = "root"; }], ["host pid", (c) => { c.HostConfig.PidMode = "host"; }], ["dev mode", (c) => { c.Config.Env[0] = "NODE_ENV=development"; }],
+    ["live mode", (c) => c.Config.Env.push("RESEARCH_LIVE_MODE=authorized")],
+    ["live authorization", (c) => c.Config.Env.push("RESEARCH_LIVE_AUTHORIZATION_REF=unexpected")],
     ["extra secret", (c) => c.Config.Env.push("SUPABASE_SERVICE_ROLE_KEY=x")],
   ];
   for (const [name, mutate] of drift) {

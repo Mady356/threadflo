@@ -5,15 +5,10 @@ import { writeFile } from "node:fs/promises";
 import { blankJob, type Stock } from "../lib/production/workspace";
 import type { ProductionOrder } from "../lib/production/orders";
 
-import {base,output} from "./fixtures/production-amendment-env.cjs";
+import {base,output,assertAmendmentDatabase} from "./fixtures/production-amendment-env.cjs";
 const configured = process.env.THREADFLO_PRODUCTION_TEST_DATABASE_URL || "",
   url = new URL(configured);
-assert.equal(url.hostname, "127.0.0.1");
-assert.equal(url.port, "55498");
-assert.match(
-  url.pathname,
-  /^\/threadflo_production_isolated_amendments_20261125[a-z]$/,
-);
+assertAmendmentDatabase(url);
 const token = process.env.THREADFLO_PRODUCTION_TEST_TOKEN;
 assert(token);
 const id = (n: number) =>

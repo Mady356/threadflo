@@ -1,11 +1,11 @@
 # Isolated local real-provider research environment. Separate from the synthetic launcher (.research-dev):
-# different project, database, volume, logins and keys. Start only through scripts/research/research-local.sh.
+# Different project, database, volume, logins and keys. Live trial operation is on hold.
 name: threadflo-research-local
 networks:
   # No route off-host: the collector can reach only the research DB and the egress proxy.
   collector-internal:
     internal: true
-  # The proxy's only outbound path; it forwards just the reviewed hosts for one provider.
+  # This candidate also isolates the proxy network from external destinations.
   egress:
     internal: true
   # Host-loopback access to the research DB for the Explorer, broker, owner and retention jobs.
@@ -44,7 +44,7 @@ services:
       RESEARCH_EGRESS_PROXY: http://egress-proxy:3128
       RESEARCH_EGRESS_PROXY_REQUIRED: "1"
       RESEARCH_LIVE_MODE: disabled
-      RESEARCH_LIVE_AUTHORIZATION_REF: ${RESEARCH_LIVE_AUTHORIZATION_REF:-}
+      RESEARCH_LIVE_AUTHORIZATION_REF: ""
       RESEARCH_LIVE_PROVIDERS: ${RESEARCH_EGRESS_PROVIDER:?one approved provider}
       RESEARCH_WORKER_DATABASE_URL: ${RESEARCH_WORKER_DATABASE_URL:?release worker login}
       RESEARCH_CREDENTIAL_PRIVATE_KEYS: ${RESEARCH_CREDENTIAL_PRIVATE_KEYS:?worker keys from Keychain}

@@ -1,3 +1,5 @@
+import { fixtureConsent } from "./fixture-config";
+import { ZOHO_DATA_CENTRES } from "../../lib/research/adapters/zoho";
 /** Dispatcher and restart invariants; no PostgreSQL or real provider transport is used. */
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -72,3 +74,18 @@ try {
   });
   console.log(`Fixture registration: ${passed}/${passed} PASS; real provider requests = 0`);
 } finally { rmSync(dir, { recursive: true, force: true }); }
+
+const callback = "http://127.0.0.1:3190/api/internal/research/oauth/callback";
+for (const [dc, hosts] of Object.entries(ZOHO_DATA_CENTRES)) {
+  const relative = fixtureConsent("zoho.books." + dc, "fixture-state", callback);
+  assert.ok(relative);
+  const params = new URL(relative, callback).searchParams;
+  assert.equal(params.get("accounts-server"), "https://" + hosts.accounts);
+  assert.equal(params.get("location"), dc === "com" ? "us" : dc);
+  assert.equal(params.get("state"), "fixture-state");
+}
+for (const invalid of ["invalid", callback + "/other", callback + "?other=1", callback + "#fragment",
+  callback.replace("http:", "https:"), callback.replace("127.0.0.1", "example.invalid")]) {
+  assert.equal(fixtureConsent("zoho.books.in", "fixture-state", invalid), null);
+}
+console.log("PASS regional Zoho fixture callbacks use the exact loopback route and regional account host");

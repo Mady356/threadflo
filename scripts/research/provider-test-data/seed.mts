@@ -1,12 +1,4 @@
-import tsx scripts/research/provider-test-data/seed.mts plan [outDir]
- *   SEED_APPROVAL_REF=... SHOPIFY_SEED_ADMIN_TOKEN=... node --import tsx .../seed.mts apply shopify <shop>.myshopify.com
- *   SEED_APPROVAL_REF=... ZOHO_SEED_ACCESS_TOKEN=...   node --import tsx .../seed.mts apply zoho <dc> <organization_id>
- *   SEED_APPROVAL_REF=... RAZORPAY_TEST_KEY_ID=... RAZORPAY_TEST_KEY_SECRET=... node --import tsx .../seed.mts apply razorpay orders|refunds
- *   SEED_APPROVAL_REF=... META_SEED_ACCESS_TOKEN=... node --import tsx .../seed.mts apply meta act_<sandbox id>
- *
- * Seeding tokens are write-capable, test-only credentials read from the environment (never argv, never logged), on
- * the named disposable account only. Each apply verifies the target before writing and suppresses every notification.
- */
+/** Generates fictional test plans and exercises provider operations through injected fixture transports. */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { ACCOUNTING_SKU_OVERRIDES, BUSINESS, CAMPAIGNS, CUSTOMERS, LOCATIONS, ORDERS, PRODUCTS, SUPPLIERS, expectedResults, orderTotals, variantFor } from "./business";

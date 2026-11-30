@@ -66,7 +66,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next({request:{headers:requestHeaders}});
   }
   // Privacy, terms and data deletion must be readable without signing in (Meta and other providers link to them).
-  if (pathname.startsWith("/legal/")) {
+  if (["/legal/privacy", "/legal/terms", "/legal/data-deletion"].includes(pathname)) {
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-threadflo-surface", "marketing");
     return NextResponse.next({ request: { headers: requestHeaders } });

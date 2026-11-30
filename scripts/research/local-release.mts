@@ -112,6 +112,8 @@ export function checkContainer(c: Inspect, role: "collector" | "egress-proxy", e
   const script = role === "collector" ? "/app/research-collector.mjs" : "/app/research-egress-proxy.mjs";
   if (c.Config.Cmd?.[0] !== "node" || c.Config.Cmd?.[1] !== script) problems.push(`command must run ${script}`);
   if (role === "collector") {
+    if (env.RESEARCH_LIVE_MODE && env.RESEARCH_LIVE_MODE !== "disabled") problems.push("live research must remain disabled");
+    if (env.RESEARCH_LIVE_AUTHORIZATION_REF) problems.push("live authorization must remain unset");
     if (env.RESEARCH_EGRESS_PROXY !== "http://egress-proxy:3128" || env.RESEARCH_EGRESS_PROXY_REQUIRED !== "1") problems.push("collector must require the egress proxy");
     if (env.RESEARCH_LIVE_PROVIDERS !== expected.provider) problems.push("collector live provider differs from the approved provider");
   } else {
@@ -131,6 +133,11 @@ export function verify(commit: string, provider: string, shop?: string) {
   try {
     const rebuilt = buildBundles(full, out);
     for (const [file, hash] of Object.entries(rebuilt.bundles)) if (record.bundles[file] !== hash) problems.push(`${file} is not reproducible from ${full}`);
+    for (const network of ["collector-internal", "egress"]) {
+      const id = `${PROJECT}_${network}`;
+      const internal = run("docker", ["network", "inspect", "--format", "{{.Internal}}", id]);
+      if (internal !== "true") problems.push(`${id} must be an internal Docker network`);
+    }
     for (const role of ["collector", "egress-proxy"] as const) {
       const name = run("docker", ["ps", "-q", "--filter", `label=com.docker.compose.project=${PROJECT}`, "--filter", `label=com.docker.compose.service=${role}`]);
       if (!name || name.includes("\n")) { problems.push(`exactly one running ${role} container is required`); continue; }
