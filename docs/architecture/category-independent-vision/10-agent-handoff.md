@@ -2,14 +2,14 @@
 
 ## Agent 3 — product variants, tracking modes, category attributes
 
-Aligned with Agent 3's registry `lib/products/attribute-schemas.ts` at product-ops `83db0337` (not yet pushed), received by session message. Protocols are keyed on `products.attribute_schema_id`. The test suite pins a snapshot of `apparel.saree.v1` and `headwear.cap.v1` and checks that every promotion target exists at the right level with a compatible type; replace the snapshot with an import once that branch is published.
+Aligned with Agent 3's registry `lib/products/attribute-schemas.ts` at product-ops `8855e7e2` (not yet pushed), received by session message. Protocols are keyed on `products.attribute_schema_id`. The test suite pins a snapshot of `apparel.saree.v1` and `headwear.cap.v1` and checks that every promotion target exists at the right level with a compatible type; replace the snapshot with an import once that branch is published.
 
 What vision needs from you:
 
 | Vision attribute | Agent 3 target | Mapping |
 |---|---|---|
 | `cap.panel_count` | product `panels` (number) | `"5"`–`"8"` → 5–8; `other` not promotable |
-| `cap.closure` | product `closure` (enum snapback, strapback, velcro, fitted, elastic) | snapback → snapback; strapback_fabric / strapback_leather → strapback; hook_and_loop → velcro; buckle, fitted_elastic, none not promotable |
+| `cap.closure` | product `closure` (enum snapback, strapback, velcro, buckle, fitted, elastic, none) | snapback → snapback; strapback_fabric / strapback_leather → strapback; hook_and_loop → velcro; buckle → buckle; none → none; fitted_elastic not promotable (merchant states fitted vs elastic) |
 | `cap.material` | product `material` | metadata only, never from images |
 | `cap.size` | variant `size` | metadata only |
 | `cap.silhouette` | none | vision-only until a `style` field exists |
@@ -17,7 +17,7 @@ What vision needs from you:
 | `brand` | product `brand` | vision never fills it (brand identity excluded) |
 | saree `motif.family`, `pattern.family` | none in `apparel.saree.v1` | promoted into the Product Passport by Phase 6B, unchanged |
 
-Open asks to Agent 3: add `buckle` and `none` to `closure`, or confirm they stay unmapped; add a product `style` enum if silhouette should be promotable; confirm `fitted` vs `elastic` should stay merchant-stated.
+Agreed with Agent 3: `buckle` and `none` added to `closure`; no `style` field for now (founder's taxonomy choice, candidate if Palitu needs style filtering), so silhouette stays vision-only; fitted vs elastic is merchant-stated.
 
 Vision will not add a component CHECK, a category table or variant logic.
 

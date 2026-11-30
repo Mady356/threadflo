@@ -32,11 +32,11 @@ check("built-in protocols are internally consistent", () => {
   assert.deepEqual(protocols.forSchema("headwear.cap"), []);
 });
 
-// Snapshot of Agent 3's lib/products/attribute-schemas.ts at product-ops 83db0337 (not yet on this branch).
+// Snapshot of Agent 3's lib/products/attribute-schemas.ts at product-ops 8855e7e2 (not yet on this branch).
 // shortcut: restated, not imported; replace with an import once feature/product-operations-generalization is published.
 const AGENT3_SCHEMAS: Record<string, { product: Record<string, { type: string; values?: readonly string[] }>; variant: Record<string, { type: string }> }> = {
   "apparel.saree.v1": { product: { fabric: { type: "text" }, work: { type: "text" }, occasion: { type: "text" }, length: { type: "number" } }, variant: { colour: { type: "text" } } },
-  "headwear.cap.v1": { product: { material: { type: "text" }, brand: { type: "text" }, closure: { type: "enum", values: ["snapback", "strapback", "velcro", "fitted", "elastic"] }, panels: { type: "number" } }, variant: { size: { type: "text" }, colour: { type: "text" } } },
+  "headwear.cap.v1": { product: { material: { type: "text" }, brand: { type: "text" }, closure: { type: "enum", values: ["snapback", "strapback", "velcro", "buckle", "fitted", "elastic", "none"] }, panels: { type: "number" } }, variant: { size: { type: "text" }, colour: { type: "text" } } },
 };
 
 check("protocols key on Agent 3 schema ids and map only into fields that exist there", () => {
