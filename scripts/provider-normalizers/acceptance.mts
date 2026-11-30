@@ -252,7 +252,7 @@ await check("out-of-order: an older source version arriving later is stored but 
   stage.o2Version = 2;
 });
 
-await check("contradictory stock: two quantities at one location and one instant are a conflict with no current value", async () => {
+await check("contradictory stock: two quantities at one location and one instant stay a stock conflict; the report has no sellable quantity and the same record is ordered by lineage version", async () => {
   stage.stockContradiction = true;
   await collectShopify(["inventory"], [S.SHOP_A]);
   await worker.drain(50);
