@@ -1692,3 +1692,8 @@ a.more-variant-photo { display: block; }
 .tf-app.tf-approved .more-worker-account .more-record-row { min-height: 68px; align-items: center; padding-block: 8px; }
 .tf-app .more-worker-account .more-fact > * { color: var(--tf-ink); font: 400 13px/20px var(--tf-font); }
 .tf-app .more-worker-account .more-footer { padding: 12px 20px; border: 0; }
+
+
+.worker-payment-receipt .production-task-content { background: var(--tf-background); }
+.worker-payment-paper { padding: 16px; background: var(--tf-card); border: 1px solid var(--tf-border); border-radius: 16px; }
+.worker-payment-paper > small { font: var(--tf-type-support); }

@@ -5,13 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import type { ExternalParty } from "@/lib/os-types";
-import { charges, jobReceiptReference, type Job } from "@/lib/production/workspace";
+import { amount, approvedCharges, charges, payable, jobReceiptReference, type Job } from "@/lib/production/workspace";
 import { purchaseQuantityText, type PurchaseRecordSummary } from "@/lib/threadflo/purchase-worklist";
 import { contactGstStatus } from "@/lib/threadflo/contact-gst";
 import { formatAccountingDate } from "@/lib/format";
 import { gstStates } from "@/lib/tax/states";
 import { safeMoreReturn } from "@/lib/threadflo/more-stock";
 import { MoreSurface } from "./MoreSurface";
+import { WorkerPayment, WorkerPaymentReceipt, validReceipt, type PostedPayment } from "./production/WorkerPayment";
 import { ContactEditor } from "./ContactEditor";
 import {
   ActionLink,
@@ -304,6 +305,10 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     [accountLoading, setAccountLoading] = useState(false),
     [offset, setOffset] = useState(0),
     [workers, setWorkers] = useState<WorkerData | null>(null),
+    [paying, setPaying] = useState<Job | null>(null),
+    [choosePayable, setChoosePayable] = useState(false),
+    [paymentReceipt, setPaymentReceipt] = useState<PostedPayment | null>(null),
+    [showReceipt, setShowReceipt] = useState(false),
     [workerOffset, setWorkerOffset] = useState(0),
     [workerError, setWorkerError] = useState(""),
     [workerLoading, setWorkerLoading] = useState(false),
@@ -390,14 +395,21 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     const controller = new AbortController();
     setWorkerLoading(true);
     setWorkerError("");
-    void fetch(
-      `/api/production/home?${new URLSearchParams({ entity, view: "workers", worker: id, filter: pane === "details" ? "Completed" : "All", cursor: String(pane === "details" ? 0 : workerOffset) })}`,
-      { cache: "no-store", signal: controller.signal },
-    )
-      .then(async (response) => {
-        const body = await response.json();
-        if (!response.ok)
-          throw Error(body.error || "Worker records unavailable.");
+    async function readJobs(filter: string) {
+      const query = new URLSearchParams({ entity, view:"workers", worker:id, filter, cursor:String(pane === "details" ? 0 : workerOffset) });
+      const response = await fetch("/api/production/home?" + query, {cache:"no-store",signal:controller.signal});
+      const body = await response.json();
+      if (!response.ok) throw Error(body.error || "Worker records unavailable.");
+      return body as WorkerData;
+    }
+    // The worker API returns active work and completed work in separate pages.
+    // Both can contain approved but unpaid charges.
+    void Promise.all(pane === "charges" ? [readJobs("Active"),readJobs("Completed")] : [readJobs("Completed")])
+      .then(([body, completed]) => {
+        if (completed) {
+          body.jobs = [...new Map([...body.jobs,...completed.jobs].map(job=>[job.id,job])).values()];
+          body.nextCursor = body.nextCursor ?? completed.nextCursor;
+        }
         if (pane === "details" && body.directoryAvailable && Number.isSafeInteger(body.total))
           body.completedTotal = body.total;
         if (!controller.signal.aborted)
@@ -494,6 +506,18 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
   );
   const firstPurchase = account?.entries.find(entry => entry.kind === "purchase");
   const onlyInvoice = account?.summary.invoices === 1 && account.next === null ? firstPurchase : undefined;
+  const posted = params.get("posted");
+  useEffect(() => {
+    if (!posted || !entity || pane !== "charges" || !/^[0-9a-f-]{36}$/i.test(posted)) return;
+    const abort = new AbortController();
+    void fetch("/api/production/workspace?" + new URLSearchParams({entity, operation:posted}), {signal:abort.signal,cache:"no-store"})
+      .then(async response => {
+        if (!response.ok) return;
+        const body = await response.json(), saved = body.result;
+        if (!abort.signal.aborted && body.status === "committed" && saved?.job && validReceipt(saved,{id:saved.job.id,worker:id,entity},posted)) setPaymentReceipt(saved);
+      }).catch(() => { /* The job history also retains the original payment. */ });
+    return () => abort.abort();
+  },[posted,entity,id,pane]);
   const worker = Boolean(party && !supplier && !customer);
   const workshop = party?.metadata?.workerType === "Workshop";
   const noWork = historyLoaded &&
@@ -531,17 +555,47 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
               : customer
                 ? "Customer details"
                 : noWork && !createdWorker ? "Worker details" : "Job worker details";
+  const payableJobs = workers?.jobs.filter(j => j.worker === id && j.entity === entity && j.status !== "draft" && (payable(j) ?? 0) > 0) || [];
+  const allAccountJobs = workers?.jobs.filter(j => j.status !== "draft" && j.worker === id && j.entity === entity) || [];
+  const completeAmounts = workers?.account && workers.nextCursor === null && !workers.account.unknown &&
+    allAccountJobs.every(j => approvedCharges(j) !== null) &&
+    amount(allAccountJobs.reduce((sum,j) => sum + (charges(j) ?? 0),0)) === workers.account.recognised &&
+    amount(allAccountJobs.reduce((sum,j) => sum + j.paid,0)) === workers.account.paid;
+  const canRecord = ["owner","admin"].includes(auth.user?.role || "");
+  const settled = Boolean(workers?.account && workers.account.paid > 0 && workers.account.due === 0);
+  if (pane === "charges" && party && auth.user && paying) return <WorkerPayment job={paying} user={auth.user.id} name={party.name}
+    code={recordedCode(party)} business={auth.user.businessName || ""}
+    pendingApproval={completeAmounts ? amount(allAccountJobs.reduce((sum,j)=>sum+(j.rate.due === "approval" ? Math.max(0,(charges(j) ?? 0)-j.rate.approved) : 0),0)) : null} close={()=>{setPaying(null);setAttempt(n=>n+1);}}
+    rememberOperation={operation=>{
+      const url = new URL(window.location.href);
+      url.searchParams.set("view","charges");
+      url.searchParams.set("posted",operation);
+      window.history.replaceState(window.history.state,"",url.pathname+url.search);
+    }}
+    recorded={receipt=>{
+      setPaying(null);setChoosePayable(false);setPaymentReceipt(receipt);setWorkerOffset(0);setAttempt(n=>n+1);
+    }}/>;
+  if (pane === "charges" && party && auth.user && showReceipt && paymentReceipt) return <WorkerPaymentReceipt receipt={paymentReceipt}
+    name={party.name} code={recordedCode(party)} business={auth.user.businessName || ""} done={()=>setShowReceipt(false)}/>;
+  if (pane === "charges" && party && choosePayable) return <MoreSurface title="Choose approved work" context={party.name} onBack={()=>setChoosePayable(false)}>
+    {payableJobs.map(j=><DirectoryRecord key={j.id} name={j.reference} detail={j.process} value={money(payable(j)!)} onClick={()=>setPaying(j)}/>)}
+    {workers?.nextCursor && <Button disabled={workerLoading} onClick={()=>setWorkerOffset(Number(workers.nextCursor))}>Load more jobs</Button>}
+    {workerError && <p role="alert">{workerError} <Button onClick={()=>setAttempt(n=>n+1)}>Retry</Button></p>}
+    {!payableJobs.length && !workerLoading && <p>No approved amount due on the listed jobs.</p>}
+  </MoreSurface>;
   return (
     <MoreSurface
       title={title}
       context={pane === "charges" && party ? [party.name, recordedCode(party)].filter(Boolean).join(" · ") : undefined}
       className={pane === "charges" ? "more-worker-account" : pane === "work" ? "more-worker-history" : undefined}
-      footer={pane === "charges" && workers?.account && !paneError && !paneLoading ?
-        <ActionLink variant="primary" href={`/production?worker=${id}`}>Record payment</ActionLink> : undefined}
+      footer={pane === "charges" && workers?.account && !paneError && !paneLoading && !settled && canRecord ?
+        payableJobs.length || workers.nextCursor ? <Button variant="primary" onClick={() => {
+          if (payableJobs.length === 1 && !workers.nextCursor) setPaying(payableJobs[0]); else setChoosePayable(true);
+        }}>Record payment</Button> : <ActionLink variant="primary" href={`/production?worker=${id}`}>Record payment</ActionLink> : undefined}
       back={back}
       onBack={pane !== "details" ? () => selectPane("details") : undefined}
       node={
-        pane === "tax"
+        pane === "charges" ? settled ? "2967:38779" : "2967:38602" : pane === "tax"
           ? contactGstStatus(party?.metadata) === "Registered" ? "2965:35031" : "2658:6879"
           : pane === "work"
             ? "2645:6413"
@@ -763,8 +817,10 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                   {pane === "charges" && workers?.account && !paneError ? (
                     <>
                       <div className="more-worker-balance"><h2>Approved balance</h2><strong>{money(workers.account.due)}</strong></div>
-                      {fact("Recognised charges", money(workers.account.recognised))}
-                      {fact("Payments recorded", money(workers.account.paid))}
+                      {completeAmounts
+                        ? fact("Approved charges", money(amount(allAccountJobs.reduce((sum,j) => sum + (approvedCharges(j) ?? 0),0))))
+                        : fact("Recognised charges", money(workers.account.recognised))}
+                      {fact("Payments recorded", (workers.account.paid > 0 ? "−" : "") + money(workers.account.paid))}
                       {workers.jobs.filter(job => job.status !== "draft" && job.rate.due === "approval").map(job => {
                         const recognised = charges(job);
                         const pending = recognised === null ? 0 : recognised - job.rate.approved;
@@ -779,6 +835,8 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                         </p>
                       ) : null}
                       <h2 className="more-section-label">Activity</h2>
+                      {paymentReceipt && <DirectoryRecord name="Recorded payment" detail={paymentReceipt.event.payload.method + " · against approved work"}
+                        value={money(Number(paymentReceipt.event.payload.amount))} onClick={()=>setShowReceipt(true)}/>}
                       <DirectoryRecord name="Work history" detail="Original issues and receipts"
                         onClick={() => selectPane("work")} />
                     </>
@@ -815,8 +873,8 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     !historyRows.length ? (
                     <p>No issues or receipts linked to this worker.</p>
                   ) : null}
-                  {pane === "charges" && !paneError
-                    ? workers?.jobs
+                  {pane === "charges" && !paneError && Boolean(workers?.jobs.length) ? <details className="more-customer-extra"><summary>Original jobs</summary>
+                    {workers?.jobs
                         .filter((job) => job.status !== "draft")
                         .map((job) => (
                           <Link
@@ -834,8 +892,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                             </span>
                             <span aria-hidden="true">›</span>
                           </Link>
-                        ))
-                    : null}
+                        ))}</details> : null}
                   {pane === "charges" && workers?.nextCursor ? (
                     <Button
                       disabled={paneLoading}

@@ -351,6 +351,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
   return {
     data: dataScope === cache ? data : null,
     recovered,
+    pendingCommand: pending.current?.command,
     error,
     busy,
     detailLoading,

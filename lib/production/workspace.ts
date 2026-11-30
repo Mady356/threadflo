@@ -239,16 +239,18 @@ export function charges(job: Job) {
         : 0,
   );
 }
-export function payable(job: Job) {
+export function approvedCharges(job: Job) {
   const recognised = charges(job);
   if (recognised === null) return null;
-  const due =
-    job.rate.due === "approval"
+  return job.rate.due === "approval"
       ? Math.min(recognised, job.rate.approved)
       : job.rate.due === "completion" && job.status !== "completed"
         ? 0
         : recognised;
-  return amount(Math.max(0, due - job.paid));
+}
+export function payable(job: Job) {
+  const due = approvedCharges(job);
+  return due === null ? null : amount(Math.max(0, due - job.paid));
 }
 export function blankJob(id: string, entity: string, now: string): Job {
   return {
