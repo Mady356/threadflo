@@ -2,7 +2,7 @@
 
 ## Agent 3 — product variants, tracking modes, category attributes
 
-Aligned with Agent 3's registry `lib/products/attribute-schemas.ts` at product-ops `8855e7e2` (not yet pushed), received by session message. Protocols are keyed on `products.attribute_schema_id`. The test suite pins a snapshot of `apparel.saree.v1` and `headwear.cap.v1` and checks that every promotion target exists at the right level with a compatible type; replace the snapshot with an import once that branch is published.
+Aligned with Agent 3's registry `lib/products/attribute-schemas.ts` at product-ops `8855e7e2` (not yet pushed), received by session message. Protocols are keyed on `products.attribute_schema_id`. The test suite pins a snapshot of `apparel.saree.v1` and `headwear.cap.v1` and checks that every promotion target exists at the right level with a compatible type; Agent 3's branch is draft PR #58; by the user's decision #57 is not stacked on it, so the snapshot stays until #58 merges, then becomes an import.
 
 What vision needs from you:
 
