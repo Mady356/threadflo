@@ -16,7 +16,8 @@ const nextConfig = {
   // Preserve the requested origin (including loopback IPs) through redirects.
   skipMiddlewareUrlNormalize: true,
   outputFileTracingRoot: path.join(process.cwd()),
-  serverExternalPackages: ['pdf-lib'],
+  // pdfjs-dist must load as a Node module: bundled, its import throws and invoice page sharing returns 503.
+  serverExternalPackages: ['pdf-lib', 'pdfjs-dist'],
   images: {
     remotePatterns: [
       ...(publicStorageHost ? [{protocol:"https", hostname:publicStorageHost, pathname:"/storage/v1/object/public/**"}] : []),
