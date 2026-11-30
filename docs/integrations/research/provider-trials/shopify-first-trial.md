@@ -31,3 +31,26 @@
 - **Enrollment (19:17 UTC):** `oauth_connect` succeeded. Connection `cd93ba36…` = `gid://shopify/Shop/110839693598`, host `threadflo-test-textiles.myshopify.com`, granted exactly `read_products, read_orders, read_locations, read_inventory`. Two egress connections, both to the shop host. Bound by the owner.
 - **`shop` collected (19:19 UTC):** 1 record, matching the dev store (USD, America/New_York, taxes not included). Collected three times (repeated clicks): the second and third runs created **0 new versions**, so deduplication holds on the real Shopify API. 8 egress connections in total, all to the shop host, none refused.
 - The collector and proxy were stopped until `orders` can run. The adapter refuses windows ending in the future, so the 2026-11-29 window runs after 00:00 UTC on 30 November, within the 24-hour approval.
+
+## First actual trial — results (30 November 2026, 00:17–00:20 UTC)
+
+**Outcome: passed, with one adapter finding.** Release `3990e2a2` re-verified with zero problems at 00:03 UTC (`local-verify:sha256:f6333520…`).
+
+| Check | Result |
+| --- | --- |
+| `orders` range 2026-11-29..2026-11-30 | Run `16bb51f5…`: 2 pages, **6 records**, 6 new versions. TTT-1001…1006 match `expected-results.json`: current totals 2396.00, 3248.10, 998.00 (2297.00 less 1299.00 refund), 0.00 (cancelled, refunded), 5545.00, 449.00 USD; 5 fulfilments; TTT-1005 has one parcel without tracking; TTT-1006 line has no SKU; TTT-1004 stored as `cancelled`. |
+| Status | `partially_completed`, 4 `provider_truncated` gaps (finding 1). No nested connection reported `hasNextPage: true`. |
+| Egress | 8 connections, all to the shop host, all during the orders run. None after any refusal. |
+| Out-of-window range (2026-11-28..29) | Refused before any provider call ("collection window or operation is outside the trial approval") |
+| Out-of-scope dataset (`locations`) | Refused before any provider call ("dataset or credential epoch is outside the trial approval") |
+| Provider approval revoked (00:19:39) | Next `shop` collection refused ("no current account-specific approval") with no egress |
+| Emergency stop | Collector and proxy stopped; 0 active approvals. Evidence retained (7 versions: 1 shop, 6 orders). |
+| Operator error | A session started with idle timeout 900 s crashed at start-up (limit 300 s); no effect on data. |
+
+### Findings
+
+1. **`customer { id }` makes every orders page a partial GraphQL response.** Each order's `customer` is null although the seeder attached customers, so Shopify returned a field-level error (most likely access denied without `read_customers`, which this trial deliberately excludes). The adapter then marks every order `partial` and the run `partially_completed`, and stops paging nested connections on partial roots. Here no nested page was missing, but on real stores line items beyond the first page would be silently skipped. Fix: drop `customer { id }` when `read_customers` is not granted (or treat a known access-denied path as a declared omission), and record the GraphQL error codes and paths in run issues — they are not persisted today, so the cause above is inferred.
+
+### Owner clean-up
+
+- Uninstall **TTT Seeder (test)** and **Threadflo Research (test)** from the dev store.
