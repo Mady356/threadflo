@@ -212,6 +212,7 @@
     "test:research:provenance": "node --import tsx scripts/research/observation-provenance-tests.mts",
     "test:research:provider-trials": "node --import tsx scripts/research/provider-trial-authority-tests.mts",
     "research:local": "node --import tsx scripts/research/local-release.mts",
+    "research:local-env": "node --import tsx scripts/research/research-local.mts",
     "test:research:egress": "node --import tsx scripts/research/egress-isolation-tests.mts",
     "research:seed": "node --import tsx scripts/research/provider-test-data/seed.mts",
     "test:research:worker": "node --import tsx scripts/research/integrated-worker-tests.mts"

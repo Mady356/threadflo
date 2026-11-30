@@ -1,6 +1,6 @@
 # Local release verification — proposed limited exception
 
-**Unified candidate status.** The procedure below is the historical proposal from PR #52. This branch exposes only `npm run research:local -- build <commit>` and `npm run research:local -- verify <commit> <provider> [shop]`. Both collector networks are internal, live mode is disabled, and account-specific trial activation remains on hold.
+**Unified candidate status.** The procedure below is the historical proposal from PR #52. This branch exposes `npm run research:local -- build <commit>` and `npm run research:local -- verify <commit> <provider> [shop]`. The environment commands below (`init`, `release`, `session`, `web`, `stop`, `emergency-stop`, `backup`, `status`) run as `npm run research:local-env -- <command>`. That launcher never passes a live mode, authorization reference or provider client secret, and refuses a production identity project. Both collector networks are internal, live mode is disabled, and account-specific trial activation remains on hold.
 
 **Status: proposed, needs owner approval.** Until approved, no `research.trial_deployments` row may be recorded for the local environment, so the database keeps refusing every live trial policy.
 

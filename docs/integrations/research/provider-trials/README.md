@@ -1,12 +1,13 @@
 # Six-provider actual test environments
 
-The unified candidate supports offline test-data planning, synthetic collection and release verification. The operator launcher, keychain credential helper and account-specific authorization packages remain on [the reviewed trial source](https://github.com/Mady356/threadflo/tree/ce7db1e4/docs/integrations/research/provider-trials). The historical provider setup instructions below require separate release authorization. The candidate rejects live seeding, merchant Meta access and the Meta business-check waiver. Its supplied proxy has no permitted external destinations.
+The unified candidate supports offline test-data planning, synthetic collection and release verification. The operator launcher is included as `npm run research:local-env` with live mode, provider client secrets and production identity removed. The keychain seeding-token helper, pilot applications and account-specific trial records remain on [the reviewed trial source](https://github.com/Mady356/threadflo/tree/ce7db1e4/docs/integrations/research/provider-trials). The historical provider setup instructions below require separate release authorization. The candidate rejects live seeding, merchant Meta access and the Meta business-check waiver. Its supplied proxy has no permitted external destinations.
 
 29 November 2026 · Branch `claude/research-provider-test-env` from PR #50 head `a2af4ca920fd90fa954e32d4d53d79cc9759419b`. Local preparation only. No provider was contacted, no account was created, nothing hosted was migrated and the Tally Azure VM was not touched. Fixture and local PostgreSQL results are **not** provider acceptance.
 
 | Document | Contents |
 | --- | --- |
 | [Owner checklist](owner-checklist.md) | Every unavoidable owner action, in one pass |
+| [First trial findings](first-trial-findings.md) | Sanitized outcomes and adapter findings from the Zoho, Shopify and Meta trials |
 | [Provider setup](provider-setup.md) | Per-provider A/B/C/D task split, setup steps, seeding commands |
 | [Access requests](access-requests.md) | Drafted messages for Delhivery, Razorpay and Shiprocket |
 | [Local trial environment](local-trial-environment.md) | Whether a protected local environment meets the gates, and what it costs |
