@@ -1,0 +1,184 @@
+{
+  "schema": "threadflo.category-eval-manifest.v1",
+  "id": "cap-v0-synthetic-scenarios-001",
+  "category": "headwear.cap",
+  "protocolId": "cap-v0",
+  "protocolVersion": "0.1.0",
+  "evidenceClass": "synthetic_fixture",
+  "items": [
+    {
+      "id": "s01-front-only-listing",
+      "productRef": "fx:cap:navy-6panel",
+      "scenario": "Typical ecommerce listing: one front photograph.",
+      "images": [{ "view": "front", "sha256": "fx-s01-front", "viewVerified": true, "usable": true, "authorizationId": null }],
+      "metadata": [],
+      "labels": [
+        { "key": "cap.silhouette", "value": "baseball", "labelledBy": ["fixture"] },
+        { "key": "cap.closure", "value": "strapback_fabric", "labelledBy": ["fixture"] },
+        { "key": "cap.visor.shape", "value": "curved", "labelledBy": ["fixture"] },
+        { "key": "cap.decoration.presence", "value": true, "labelledBy": ["fixture"] },
+        { "key": "cap.logo.presence", "value": true, "labelledBy": ["fixture"] },
+        { "key": "cap.crown.structure", "value": "structured", "labelledBy": ["fixture"] }
+      ],
+      "segmentation": [{ "region": "whole", "truth": { "x": 0.1, "y": 0.15, "width": 0.8, "height": 0.7 }, "predicted": { "x": 0.12, "y": 0.16, "width": 0.78, "height": 0.68 } }],
+      "expectedMatch": "fx:cap:navy-6panel-red"
+    },
+    {
+      "id": "s02-front-side",
+      "productRef": "fx:cap:olive-dad",
+      "scenario": "Front and side photographs.",
+      "images": [
+        { "view": "front", "sha256": "fx-s02-front", "viewVerified": true, "usable": true, "authorizationId": null },
+        { "view": "side", "sha256": "fx-s02-side", "viewVerified": true, "usable": true, "authorizationId": null }
+      ],
+      "metadata": [],
+      "labels": [
+        { "key": "cap.silhouette", "value": "dad_cap", "labelledBy": ["fixture"] },
+        { "key": "cap.crown.profile", "value": "low", "labelledBy": ["fixture"] },
+        { "key": "cap.crown.structure", "value": "unstructured", "labelledBy": ["fixture"] },
+        { "key": "cap.visor.shape", "value": "curved", "labelledBy": ["fixture"] },
+        { "key": "cap.closure", "value": "buckle", "labelledBy": ["fixture"] },
+        { "key": "cap.mesh_back", "value": false, "labelledBy": ["fixture"] },
+        { "key": "cap.decoration.presence", "value": false, "labelledBy": ["fixture"] }
+      ],
+      "segmentation": [{ "region": "whole", "truth": { "x": 0.1, "y": 0.2, "width": 0.8, "height": 0.6 }, "predicted": { "x": 0.05, "y": 0.25, "width": 0.7, "height": 0.6 } }],
+      "expectedMatch": null
+    },
+    {
+      "id": "s03-full-set",
+      "productRef": "fx:cap:black-snapback",
+      "scenario": "Front, side, rear, top and decoration detail.",
+      "images": [
+        { "view": "front", "sha256": "fx-s03-front", "viewVerified": true, "usable": true, "authorizationId": null },
+        { "view": "side", "sha256": "fx-s03-side", "viewVerified": true, "usable": true, "authorizationId": null },
+        { "view": "rear", "sha256": "fx-s03-rear", "viewVerified": true, "usable": true, "authorizationId": null },
+        { "view": "top", "sha256": "fx-s03-top", "viewVerified": true, "usable": true, "authorizationId": null },
+        { "view": "detail", "sha256": "fx-s03-detail", "viewVerified": true, "usable": true, "authorizationId": null }
+      ],
+      "metadata": [],
+      "labels": [
+        { "key": "cap.silhouette", "value": "snapback", "labelledBy": ["fixture"] },
+        { "key": "cap.crown.profile", "value": "high", "labelledBy": ["fixture"] },
+        { "key": "cap.crown.structure", "value": "structured", "labelledBy": ["fixture"] },
+        { "key": "cap.panel_count", "value": "6", "labelledBy": ["fixture"] },
+        { "key": "cap.visor.shape", "value": "flat", "labelledBy": ["fixture"] },
+        { "key": "cap.closure", "value": "snapback", "labelledBy": ["fixture"] },
+        { "key": "cap.decoration.presence", "value": true, "labelledBy": ["fixture"] },
+        { "key": "cap.decoration.placement", "value": "front", "labelledBy": ["fixture"] },
+        { "key": "cap.decoration.technique", "value": "puff_embroidery", "labelledBy": ["fixture"] },
+        { "key": "cap.logo.presence", "value": true, "labelledBy": ["fixture"] },
+        { "key": "cap.mesh_back", "value": false, "labelledBy": ["fixture"] }
+      ],
+      "segmentation": [
+        { "region": "whole", "truth": { "x": 0.1, "y": 0.1, "width": 0.8, "height": 0.8 }, "predicted": { "x": 0.1, "y": 0.1, "width": 0.8, "height": 0.78 } },
+        { "region": "decoration", "truth": { "x": 0.35, "y": 0.3, "width": 0.3, "height": 0.2 }, "predicted": null }
+      ],
+      "expectedMatch": null
+    },
+    {
+      "id": "s04-rear-only",
+      "productRef": "fx:cap:grey-strapback",
+      "scenario": "Only a rear photograph; the required front view is missing.",
+      "images": [{ "view": "rear", "sha256": "fx-s04-rear", "viewVerified": true, "usable": true, "authorizationId": null }],
+      "metadata": [],
+      "labels": [{ "key": "cap.closure", "value": "strapback_leather", "labelledBy": ["fixture"] }],
+      "segmentation": [],
+      "expectedMatch": null
+    },
+    {
+      "id": "s05-blurred-front-good-side",
+      "productRef": "fx:cap:tan-5panel",
+      "scenario": "Front photograph fails quality; side is usable.",
+      "images": [
+        { "view": "front", "sha256": "fx-s05-front", "viewVerified": true, "usable": false, "authorizationId": null },
+        { "view": "side", "sha256": "fx-s05-side", "viewVerified": true, "usable": true, "authorizationId": null }
+      ],
+      "metadata": [],
+      "labels": [
+        { "key": "cap.silhouette", "value": "five_panel", "labelledBy": ["fixture"] },
+        { "key": "cap.visor.shape", "value": "flat", "labelledBy": ["fixture"] }
+      ],
+      "segmentation": [],
+      "expectedMatch": null
+    },
+    {
+      "id": "s06-trucker-mesh",
+      "productRef": "fx:cap:white-trucker",
+      "scenario": "Trucker with mesh back, side and rear photographs; front classified by a model only.",
+      "images": [
+        { "view": "front", "sha256": "fx-s06-front", "viewVerified": false, "usable": true, "authorizationId": null },
+        { "view": "side", "sha256": "fx-s06-side", "viewVerified": true, "usable": true, "authorizationId": null },
+        { "view": "rear", "sha256": "fx-s06-rear", "viewVerified": true, "usable": true, "authorizationId": null }
+      ],
+      "metadata": [],
+      "labels": [
+        { "key": "cap.silhouette", "value": "trucker", "labelledBy": ["fixture"] },
+        { "key": "cap.mesh_back", "value": true, "labelledBy": ["fixture"] },
+        { "key": "cap.closure", "value": "snapback", "labelledBy": ["fixture"] },
+        { "key": "cap.visor.shape", "value": "curved", "labelledBy": ["fixture"] }
+      ],
+      "segmentation": [{ "region": "whole", "truth": { "x": 0.2, "y": 0.2, "width": 0.6, "height": 0.6 }, "predicted": { "x": 0.5, "y": 0.5, "width": 0.4, "height": 0.4 } }],
+      "expectedMatch": null
+    },
+    {
+      "id": "s07-metadata-supplies-material",
+      "productRef": "fx:cap:wool-fitted",
+      "scenario": "Front only, but merchant and supplier metadata state material, closure and size.",
+      "images": [{ "view": "front", "sha256": "fx-s07-front", "viewVerified": true, "usable": true, "authorizationId": null }],
+      "metadata": [
+        { "key": "cap.material", "source": "supplier_metadata", "value": "wool" },
+        { "key": "cap.closure", "source": "merchant_metadata", "value": "fitted_elastic" },
+        { "key": "cap.size", "source": "merchant_metadata", "value": "fitted_numeric" }
+      ],
+      "labels": [
+        { "key": "cap.silhouette", "value": "fitted", "labelledBy": ["fixture"] },
+        { "key": "cap.material", "value": "wool", "labelledBy": ["fixture"] }
+      ],
+      "segmentation": [],
+      "expectedMatch": null
+    },
+    {
+      "id": "s08-reused-photograph",
+      "productRef": "fx:cap:navy-6panel-red",
+      "scenario": "Colourway variant listed with a different front photograph of the same design.",
+      "images": [{ "view": "front", "sha256": "fx-s08-front", "viewVerified": true, "usable": true, "authorizationId": null }],
+      "metadata": [],
+      "labels": [
+        { "key": "cap.silhouette", "value": "baseball", "labelledBy": ["fixture"] },
+        { "key": "cap.decoration.presence", "value": true, "labelledBy": ["fixture"] }
+      ],
+      "segmentation": [],
+      "expectedMatch": "fx:cap:navy-6panel"
+    },
+    {
+      "id": "s09-bucket-hat",
+      "productRef": "fx:cap:bucket",
+      "scenario": "Out-of-shape item in the same catalogue: a bucket hat, no visor.",
+      "images": [
+        { "view": "front", "sha256": "fx-s09-front", "viewVerified": true, "usable": true, "authorizationId": null },
+        { "view": "side", "sha256": "fx-s09-side", "viewVerified": true, "usable": true, "authorizationId": null }
+      ],
+      "metadata": [],
+      "labels": [
+        { "key": "cap.silhouette", "value": "bucket", "labelledBy": ["fixture"] },
+        { "key": "cap.visor.shape", "value": "none", "labelledBy": ["fixture"] }
+      ],
+      "segmentation": [],
+      "expectedMatch": null
+    },
+    {
+      "id": "s10-unclassified-views",
+      "productRef": "fx:cap:camo",
+      "scenario": "Three photographs whose views no one has labelled yet.",
+      "images": [],
+      "metadata": [],
+      "labels": [{ "key": "cap.silhouette", "value": "baseball", "labelledBy": ["fixture"] }],
+      "segmentation": [],
+      "expectedMatch": null
+    }
+  ],
+  "similarityPairs": [
+    { "left": "fx:cap:navy-6panel", "right": "fx:cap:navy-6panel-red", "judgement": "similar", "judgedBy": ["fixture"] },
+    { "left": "fx:cap:navy-6panel", "right": "fx:cap:bucket", "judgement": "different", "judgedBy": ["fixture"] }
+  ]
+}
