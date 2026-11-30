@@ -1,6 +1,6 @@
 # 09 — Test results
 
-Worktree: `/private/tmp/threadflo-connect-infrastructure` on `feature/connect-infrastructure`, parent `97dbef19`. The commit SHA is the head that contains this file; the pull request records it.
+Worktree: `/private/tmp/threadflo-connect-infrastructure` on `feature/connect-infrastructure`, parent `97dbef19`. Foundation suite and Connect checks ran before `40927725076483de7279da420e771e43f4bfa037`. This note is the only change after that commit.
 
 ## Passed
 
