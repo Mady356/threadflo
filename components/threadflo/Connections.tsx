@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { MoreSurface } from "./MoreSurface";
 import { ConnectionRows, useMoreConnections } from "./MoreConnections";
-import { Button } from "./ui";
+import { Button, Row } from "./ui";
 export function Connections() {
   const connections = useMoreConnections();
   return (
@@ -21,6 +21,7 @@ export function Connections() {
           <p>No connections configured.</p>
         )}
       </div>
+      <Row title="Meta Ads" meta="Read-only campaigns and daily ad spend" href="/more/integrations/meta-ads" />
       <Link className="more-connection-manage" href="/more/settings/bridge">
         Manage Threadflo Bridge
       </Link>

@@ -6,9 +6,9 @@ Drafts for the owner to submit in Threadflo's name. Nothing has been submitted. 
 
 | # | Item | Status |
 | --- | --- | --- |
-| P1 | Public **privacy policy** URL that covers provider data (what is read, why, retention, deletion, contact) | **Missing**: no privacy page exists in this repository |
-| P2 | Public **terms of service** URL | **Missing** |
-| P3 | **Data deletion** instructions URL (Meta requires it for every live app) | **Missing** |
+| P1 | Public **privacy policy** URL that covers provider data (what is read, why, retention, deletion, contact) | **Built with placeholders**: `/legal/privacy` (includes a Meta Ads section and DPDP Act grievance officer) |
+| P2 | Public **terms of service** URL | **Built with placeholders**: `/legal/terms` |
+| P3 | **Data deletion** instructions URL (Meta requires it for every live app) | **Built with placeholders**: `/legal/data-deletion` |
 | P4 | Threadflo's legal identity: registered name, address, incorporation or GST certificate, a phone and an email on the Threadflo domain | Owner holds these. This is Threadflo's own identity, not test data. |
 | P5 | A **hosted** pilot environment with an HTTPS callback, e.g. `https://<pilot host>/api/internal/research/oauth/callback`. Providers will not accept `research.localhost` for production apps, and reviewers must be able to sign in and click through. | **Decision needed**: which host serves pilot connections |
 | P6 | A reviewer login on that environment (a researcher account restricted to a demo tenant) | Create after P5 |
@@ -49,7 +49,7 @@ The dashboard may also list "Ads Management Standard Access" with a call-volume 
 ### 1.5 Reviewer instructions
 
 > 1. Open `<P5 host>` and sign in with the reviewer account `<P6 login>` (password provided in the review form's credentials field).
-> 2. Go to Integrations → Meta Ads → Connect.
+> 2. Go to More → Connections → Meta Ads and click Connect with Facebook.
 > 3. Complete Facebook Login for Business and select an ad account you administer.
 > 4. Threadflo shows the connected ad account with its currency and time zone. Open Campaigns to see the campaign list, and Performance to see daily spend and impressions for the last 7 days.
 > 5. Click Disconnect to revoke access. Threadflo deletes the token.
@@ -66,7 +66,9 @@ The dashboard may also list "Ads Management Standard Access" with a call-volume 
 6. Disconnect, and show the account removed.
 7. Optional: Facebook Settings → Business Integrations showing the app, then remove it.
 
-The current Explorer has no Insights view or merchant-facing Connect/Disconnect for Meta. A pilot-ready screen is needed before recording (P5).
+**Built (not yet live-tested):** More → Connections → **Meta Ads** (`/more/integrations/meta-ads`): Connect with Facebook (Login for Business, `config_id`), choose an ad account, account details, daily spend/impressions/clicks for the last 7 days, campaigns, Disconnect (revokes the grant with `DELETE /me/permissions` and deletes the stored token). Tests: `node --import tsx scripts/meta-ads-integration-tests.mts`.
+
+Server settings for the pilot host: `META_APP_ID`, `META_APP_SECRET`, `META_LOGIN_CONFIG_ID`, `META_REDIRECT_URI` (`https://<P5 host>/api/integrations/meta-ads/callback`), `META_TOKEN_ENCRYPTION_KEY` (32-byte base64). Migration `20261130020000_meta_ads_connections.sql` (not applied anywhere). Every legal placeholder lives in `app/legal/legal.tsx` (`LEGAL`).
 
 ## 2. Razorpay — Technology Partner (OAuth, `read_only`)
 

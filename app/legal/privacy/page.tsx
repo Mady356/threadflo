@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import { LEGAL, LegalPage } from "../legal";
+
+export const metadata: Metadata = { title: "Privacy policy · Threadflo" };
+
+export default function Page() {
+  return (
+    <LegalPage title="Privacy policy">
+      <p>
+        This policy explains what personal and business data Threadflo collects, why, how long we keep it and the choices you
+        have. It applies to the Threadflo app and website. Threadflo is operated by {LEGAL.operator} (&ldquo;we&rdquo;).
+      </p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><strong>Account details</strong>: your name, email address, phone number, business name and the role you hold in your business.</li>
+        <li><strong>Business records you enter</strong>: products, photos, stock, orders, customers, suppliers, invoices and payments.</li>
+        <li><strong>Data from services you connect</strong>, only after you choose to connect them: Meta Ads, Shopify, Zoho Books, Razorpay, Shiprocket, Delhivery and Tally (through Threadflo Bridge on your computer).</li>
+        <li><strong>Technical data</strong>: device and browser type, IP address, and logs of errors and sign-ins, used to keep the service secure and working.</li>
+      </ul>
+
+      <h2>Meta Ads data</h2>
+      <p>If you connect Meta Ads, you sign in with Facebook Login for Business and choose which ad accounts to share. Threadflo:</p>
+      <ul>
+        <li>asks Meta only for <strong>read-only</strong> access (the <code>ads_read</code> permission);</li>
+        <li>reads ad account details (name, ID, currency, time zone, status), campaigns (name, objective, status, budget) and daily performance (spend, impressions, clicks);</li>
+        <li>stores only your access token (encrypted) and the selected ad account&rsquo;s ID, name, currency and time zone. Campaign and performance figures are fetched from Meta when you view them;</li>
+        <li>never creates, changes, pauses or deletes ads, budgets or audiences, and never reads data about individual people who saw your ads;</li>
+        <li>does not sell this data, share it with other businesses or use it to advertise.</li>
+      </ul>
+      <p>
+        When you disconnect, we revoke Threadflo&rsquo;s access in Meta and delete the stored token and account details immediately.
+        See <a href="/legal/data-deletion">Data deletion</a>.
+      </p>
+
+      <h2>How we use data</h2>
+      <ul>
+        <li>to provide Threadflo: show your records, reconcile orders, payments, shipments and accounts, and show reports;</li>
+        <li>to keep accounts secure, prevent misuse and fix problems;</li>
+        <li>to contact you about your account, support requests and important changes.</li>
+      </ul>
+      <p>We process personal data with your consent, which you give when you sign up or connect a service, and you can withdraw it at any time.</p>
+
+      <h2>Who we share data with</h2>
+      <p>We do not sell personal data. We share it only with:</p>
+      <ul>
+        <li>service providers who run Threadflo for us under contract, such as cloud hosting and database providers (data is stored in Singapore);</li>
+        <li>the services you connect, when you ask Threadflo to read from them;</li>
+        <li>authorities, when the law requires it.</li>
+      </ul>
+
+      <h2>How long we keep data</h2>
+      <p>
+        We keep your data while your account is active. When you delete your account or a connection, we delete the related data
+        within 30 days, except records we must keep by law (for example, tax records), which we keep only for the period the law requires.
+      </p>
+
+      <h2>Security</h2>
+      <p>Data is encrypted in transit. Access tokens for connected services are encrypted at rest and are never shown in the app.</p>
+
+      <h2>Your rights</h2>
+      <p>
+        Under India&rsquo;s Digital Personal Data Protection Act, 2023 you can ask to access, correct or erase your personal data,
+        withdraw consent, nominate someone to exercise these rights, and raise a grievance. Write to {LEGAL.email}.
+      </p>
+
+      <h2>Grievance officer</h2>
+      <p>{LEGAL.grievanceOfficer}, <a href={`mailto:${LEGAL.grievanceEmail}`}>{LEGAL.grievanceEmail}</a>, {LEGAL.address}. We respond within 30 days.</p>
+
+      <h2>Children</h2>
+      <p>Threadflo is for businesses and is not meant for anyone under 18.</p>
+
+      <h2>Changes</h2>
+      <p>We will post changes here and tell you in the app or by email before material changes take effect.</p>
+    </LegalPage>
+  );
+}
