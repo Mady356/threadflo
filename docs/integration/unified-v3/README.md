@@ -46,7 +46,7 @@ All four ran on a **fresh PostgreSQL 17 cluster**. The schema was built from all
 | `/api/item-naming` 503 (28 in the final run) | **Fixture configuration: optional service absent.** These routes need the Supabase service client. The native PostgreSQL fixture has none, so `requireOperationalActor` returns `503 Operational backend is not configured.` | The harness no longer intercepts these routes. It fails on any 503 unless it is a GET to exactly these two routes with exactly that body. Under that condition the flow completes with correct names and money and zero page errors, which shows the intended degradation. The configured path is covered by the Supabase-backed naming suites (`business-naming-tests`, `test:more`, the authenticated More suite). |
 | `/api/capture/profiles` 503 (3) | Same as above | Same as above |
 | `/api/sales/visits?id=…` 404 (4 in the final run, 2 per first lookup) | **Intended application protocol.** `useSalesVisit` reconciles a client-created draft with the server on mount. A 404 means "not saved yet" and is handled. | Accepted only when that exact draft is later saved, confirmed and handed over for the original customer in the actual database. Every other 4xx/5xx fails the run. The final run had **0 unexpected responses**. |
-| `/api/sales/visits/[id]/invoice/pages` 503 (found in A) | **Genuine defect** | Fixed in `038e93fa`. The route uses the pre-minified PDF.js entry, the approach the client preview already used, and preloads the PDF.js worker through `globalThis.pdfjsWorker`. Externalizing the package (`bbeb31ec`) was rejected because it broke the production build. Verified: the route returns 200 in A on the dev server, a two-page render works in plain Node, and the production build passes. Production-server runtime of the route was not exercised. |
+| `/api/sales/visits/[id]/invoice/pages` 503 (found in A) | **Genuine defect** | Fixed in `038e93fa`. The route uses the pre-minified PDF.js entry, the approach the client preview already used, and preloads the PDF.js worker through `globalThis.pdfjsWorker`. Externalizing the package (`bbeb31ec`) was rejected because it broke the production build. Verified on the dev server (A), in plain Node (two pages), and on a **production server** (`next build` + `next start`, real local Supabase sign-in, `scripts/integration/v3-invoice-pages-route.cjs`): a signed-in user received a correct one-page PNG of an invoice issued through the authenticated checkout, and a signed-out read was refused. The same check on the unfixed `d8eefd4c` returned the 503, so the defect affected production builds too. |
 | No confirm request after **Finalize invoice** (found in D, 1 of 6 runs) | **Genuine defect** | If Finalize was pressed while an autosave was on the wire, `useSalesVisit.command` treated that save as a retained operation. It re-sent the save (same event ID, captured in the failing run) and returned success, so Sales showed the issued view although no invoice was confirmed. Nothing incorrect was posted. Fixed in `98f365fe`: a command waits for an in-flight autosave, and reports success only for the operation it sent. Spec A now holds that autosave and presses Finalize while it is in flight; it fails on `924fca97` (unfixed) and passes on `98f365fe`. |
 | Intermediate connection-limit 503s (`Could not verify location access`) | **Test-cluster limit.** Each compiled dev-server route can open its own Sales pool of up to 6 connections, which exceeded the fixture's earlier 40-connection cap | Final harness uses `max_connections=100`. No "too many clients" errors occurred in the final run. |
 
@@ -91,11 +91,12 @@ All on `98f365fee353d6b6270b079133a3b0453fbc053c`, sequential, with exit status,
 | Research acceptance (nested in the combined matrix) | **28/28 suites**, 7 providers through the ordinary Explorer and the separate worker |
 | TypeScript / lint | Pass / 0 errors, 181 warnings (unchanged) |
 | Production build (`next build`, clean archive) | Pass |
+| Production server (`next start`, local Supabase): authenticated checkout, then invoice pages route on `e45ee884` (test-only commit after `98f365fe`) | Pass: 1 PNG page, signed-out read refused. Fails with 503 on the unfixed candidate. |
 | Rust (Bridge agent) | 28 passed |
 | V3 registry | 595 states, 34 families, 706 renders verified |
 | D HTTP responses (final passing run) | 0 unexpected. Only the classified enrichment 503s and pre-save draft lookups occurred, with 0 page errors |
 
-**Not rerun on the final source:** the authenticated real-Supabase group (10), supplement (6), and the remaining native browser commands from the earlier run. Their application code is unchanged since `50c00ab5`. The two runtime changes, invoice page rendering and Finalize during autosave, are both exercised by A.
+**Not rerun on the final source:** the authenticated real-Supabase group (10), supplement (6), and the remaining native browser commands from the earlier run. Their application code is unchanged since `50c00ab5`. The two runtime changes, invoice page rendering and Finalize during autosave, are both exercised by A; invoice page rendering is also verified on a production server.
 
 ### Security and migration verification
 
@@ -126,7 +127,6 @@ Still **BLOCKED**. On `d8eefd4c` (05:48 UTC, 30 Nov) GitHub refused to start eve
 ### Remaining blockers
 
 - **External:** GitHub billing for hosted CI.
-- **Not exercised:** production-server runtime of the invoice pages route (verified in the dev server, plain Node and the production build only).
 - **Physical:** signed Windows installer on Windows, installed Bridge restart and pairing, physical label printers.
 - **Provider:** Meta live reads are unverified and the business-field risk is open. The Shopify `@include` query is unvalidated against the live schema. Zoho owner clean-up of the exposed test client secret is still due. Razorpay and Delhivery access is pending. All live access stays disabled.
 

@@ -1762,5 +1762,68 @@
     ]
   },
   "earlierPassAt038e93fa": "superseded by this record; 038e93fa full run 35/36 (the D miss is the autosave defect)",
-  "notRerunOnFinalSource": "Authenticated real-Supabase group (10 commands), supplement (6) and the remaining native browser commands of the earlier run. Their application code is unchanged since 50c00ab5; both runtime changes (invoice page rendering, Finalize during autosave) are exercised by A."
+  "notRerunOnFinalSource": "Authenticated real-Supabase group (10 commands), supplement (6) and the remaining native browser commands of the earlier run. Their application code is unchanged since 50c00ab5; both runtime changes (invoice page rendering, Finalize during autosave) are exercised by A, and invoice page rendering also on a production server.",
+  "productionServerInvoicePages": {
+    "environment": "next build + next start (NODE_ENV=production) on 127.0.0.1:3224 against an isolated local Supabase stack (GoTrue sign-in, PostgREST, 207 migrations, project threadflo-unified-rc-50c00ab5); harness /private/tmp/threadflo-v3-finish/prod.py",
+    "steps": [
+      "production-build",
+      "authenticated-checkout (scripts/integration/v3-invoice-payment-reviews.cjs --checkout-only)",
+      "invoice-pages-route (scripts/integration/v3-invoice-pages-route.cjs)"
+    ],
+    "fixed": {
+      "commit": "e45ee884",
+      "results": [
+        {
+          "name": "production-build",
+          "command": "node node_modules/next/dist/bin/next build",
+          "exit": 0,
+          "seconds": 63.3,
+          "sha256": "a5a21cadb12609a55e3a188ca400884c10aa9128a51d35e23acc93b845c03408"
+        },
+        {
+          "name": "authenticated-checkout",
+          "command": "node /private/tmp/threadflo-v3-finish/prod-e45ee884/source/scripts/integration/.prod-v3-invoice-payment-reviews.cjs /private/tmp/threadflo-v3-finish/prod-e45ee884/private-status.json /private/tmp/threadflo-v3-finish/prod-e45ee884/checkout",
+          "exit": 0,
+          "seconds": 12.6,
+          "sha256": "a5773f1a326b9e69929f9b0e6a38bc4d1b750611a7d0ce74d8a12bc1f0bf436d"
+        },
+        {
+          "name": "invoice-pages-route",
+          "command": "node scripts/integration/v3-invoice-pages-route.cjs /private/tmp/threadflo-v3-finish/prod-e45ee884/private-status.json /private/tmp/threadflo-v3-finish/prod-e45ee884/pages",
+          "exit": 0,
+          "seconds": 1.1,
+          "sha256": "b6ed2b346d76fd7197572668220b553ba3a1f97876795ed526abef3c68d70a20"
+        }
+      ],
+      "output": "PASS: 1 PNG page (TF-2627-0000004_page-01.png); signed-out read refused",
+      "pageImageSha256": "fca2c7c04b0692bf80a5abadc419733989c80d0066510bfceeb9e6b9af9536eb"
+    },
+    "unfixed": {
+      "commit": "d8eefd4c plus only the check script (local throwaway 3f0c8cec, not pushed)",
+      "results": [
+        {
+          "name": "production-build",
+          "command": "node node_modules/next/dist/bin/next build",
+          "exit": 0,
+          "seconds": 63.5,
+          "sha256": "1d2f08adc77320ae77f8b7813b1114d25c7f774c43c31e346d38a1f53e3f71d4"
+        },
+        {
+          "name": "authenticated-checkout",
+          "command": "node /private/tmp/threadflo-v3-finish/prod-3f0c8cec/source/scripts/integration/.prod-v3-invoice-payment-reviews.cjs /private/tmp/threadflo-v3-finish/prod-3f0c8cec/private-status.json /private/tmp/threadflo-v3-finish/prod-3f0c8cec/checkout",
+          "exit": 0,
+          "seconds": 12.4,
+          "sha256": "a5773f1a326b9e69929f9b0e6a38bc4d1b750611a7d0ce74d8a12bc1f0bf436d"
+        },
+        {
+          "name": "invoice-pages-route",
+          "command": "node scripts/integration/v3-invoice-pages-route.cjs /private/tmp/threadflo-v3-finish/prod-3f0c8cec/private-status.json /private/tmp/threadflo-v3-finish/prod-3f0c8cec/pages",
+          "exit": 1,
+          "seconds": 0.8,
+          "sha256": "1d2261f1cb7908808273953a5a09ae9dc91d45e9d542869e8f7cb9ae8cac849e"
+        }
+      ],
+      "output": "503 Could not prepare the invoice pages \u2014 the defect affected production builds too"
+    }
+  }
 }
