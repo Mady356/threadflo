@@ -38,6 +38,23 @@ export async function applyFullChain(db, { root = ".", log = () => {} } = {}) {
   for (const file of files) {
     let sql = await readFile(`${root}/supabase/migrations/${file}`, "utf8");
     if (file.startsWith("016_")) sql = sql.replace(/create extension if not exists vector with schema extensions;/, "");
+    // Roles are cluster-wide. Sibling fixture databases on the same local cluster
+    // can already have the three transport roles from this exact migration.
+    // Real upgrade tests apply the original SQL on a dedicated cluster.
+    if (file === "20261127200000_bridge_tally_research_reads.sql") {
+      const roles = ["bridge_research_owner", "bridge_research_runtime", "bridge_research_cleanup"];
+      const { rows } = await db.query(
+        `select rolname, not (rolsuper or rolinherit or rolcreaterole or rolcreatedb
+          or rolcanlogin or rolreplication or rolbypassrls)
+          and not exists (select from pg_auth_members m join pg_roles grantee on grantee.oid = m.member
+            where m.member = r.oid or (m.roleid = r.oid and not grantee.rolsuper)) as restricted
+          from pg_roles r where rolname = any($1::text[])`, [roles],
+      );
+      for (const { rolname, restricted } of rows) {
+        if (!restricted) throw Error(`Unsafe existing fixture role: ${rolname}`);
+        sql = sql.replace(`create role ${rolname} nologin noinherit;`, "");
+      }
+    }
     try {
       await db.query(sql);
       log(`Applied ${file}`);
