@@ -1,6 +1,6 @@
 # Unified V3 release candidate
 
-The candidate is under founder review in [draft PR #53](https://github.com/Mady356/threadflo/pull/53). The completion pass below supersedes the earlier verdicts. The final tested source is [038e93fa](https://github.com/Mady356/threadflo/commit/038e93fa). The PR body names the evidence-only tip that follows it. The earlier record at `50c00ab5` and `d8eefd4c` is kept below unchanged as historical evidence.
+The candidate is under founder review in [draft PR #53](https://github.com/Mady356/threadflo/pull/53). The completion pass below supersedes the earlier verdicts. The final tested source is [98f365fe](https://github.com/Mady356/threadflo/commit/98f365fe). The PR body names the evidence-only tip that follows it. The earlier record at `50c00ab5` and `d8eefd4c` is kept below unchanged as historical evidence.
 
 ## Completion pass (30 November 2026)
 
@@ -14,10 +14,12 @@ The candidate is under founder review in [draft PR #53](https://github.com/Mady3
 | Invoice page sharing defect fix (first attempt, externalized PDF.js; broke the production build) | `bbeb31ec` |
 | Production cold-start allowance in one spec | `56807d9e` |
 | Second attempt: pre-minified PDF.js, external setting reverted (build passed, but the dev server still failed to locate the PDF.js worker) | `ab2413fe` |
-| **Final tested source**: PDF.js worker preloaded for server-side invoice page images | `038e93fa` |
+| PDF.js worker preloaded for server-side invoice page images | `038e93fa` |
+| Deterministic reproduction of Finalize during an in-flight autosave (fails on the unfixed code) | `924fca97` |
+| **Final tested source**: Finalize no longer reports a replayed autosave as the issued invoice | `98f365fe` |
 | Main / approved V3 baselines (unchanged) | `12b1b97d` / `fac462aa` |
 
-Application runtime code differs from the earlier tested `50c00ab5` only in `lib/server/share/sales-invoice.ts` (how PDF.js and its worker are loaded). The other changes are tests, documentation, one npm script and the sanitized launcher.
+Application runtime code differs from the earlier tested `50c00ab5` only in `lib/server/share/sales-invoice.ts` (how PDF.js and its worker are loaded) and `components/threadflo/sales/useSalesVisit.ts` (command handling while an autosave is in flight). The other changes are tests, documentation, one npm script and the sanitized launcher.
 
 ### Recovered unpublished work
 
@@ -45,6 +47,7 @@ All four ran on a **fresh PostgreSQL 17 cluster**. The schema was built from all
 | `/api/capture/profiles` 503 (3) | Same as above | Same as above |
 | `/api/sales/visits?id=…` 404 (4 in the final run, 2 per first lookup) | **Intended application protocol.** `useSalesVisit` reconciles a client-created draft with the server on mount. A 404 means "not saved yet" and is handled. | Accepted only when that exact draft is later saved, confirmed and handed over for the original customer in the actual database. Every other 4xx/5xx fails the run. The final run had **0 unexpected responses**. |
 | `/api/sales/visits/[id]/invoice/pages` 503 (found in A) | **Genuine defect** | Fixed in `038e93fa`. The route uses the pre-minified PDF.js entry, the approach the client preview already used, and preloads the PDF.js worker through `globalThis.pdfjsWorker`. Externalizing the package (`bbeb31ec`) was rejected because it broke the production build. Verified: the route returns 200 in A on the dev server, a two-page render works in plain Node, and the production build passes. Production-server runtime of the route was not exercised. |
+| No confirm request after **Finalize invoice** (found in D, 1 of 6 runs) | **Genuine defect** | If Finalize was pressed while an autosave was on the wire, `useSalesVisit.command` treated that save as a retained operation. It re-sent the save (same event ID, captured in the failing run) and returned success, so Sales showed the issued view although no invoice was confirmed. Nothing incorrect was posted. Fixed in `98f365fe`: a command waits for an in-flight autosave, and reports success only for the operation it sent. Spec A now holds that autosave and presses Finalize while it is in flight; it fails on `924fca97` (unfixed) and passes on `98f365fe`. |
 | Intermediate connection-limit 503s (`Could not verify location access`) | **Test-cluster limit.** Each compiled dev-server route can open its own Sales pool of up to 6 connections, which exceeded the fixture's earlier 40-connection cap | Final harness uses `max_connections=100`. No "too many clients" errors occurred in the final run. |
 
 ### PR dispositions
@@ -77,13 +80,13 @@ Sanitized summary: [first-trial-findings.md](../../integrations/research/provide
   - **Recommendation:** after founder merge of this candidate, open a separate PR from `recovery/unified-v3-wip-20261129`. Keep the enrollment gate default-off. Keep the renumbered migrations, and rebase the two function redefinitions onto the V3 bodies. Rerun its 145 PostgreSQL assertions, its three browser flows and this matrix. Do not adopt historical stock or balances until the founder sets source-of-truth policy, which is the planned configurable-authority work. The branch is preserved.
 - **Vision prototype `3c108b35`** (`codex/vision-phase1-foundation-20261119`). This single file, `lib/vision/capture-foundation.ts`, is **superseded**. `lib/vision/capture-session.ts` defines every one of its contracts (views, workflow, coverage, processing and review states, submission decision, missing views, next correction, task eligibility) and extends them. Nothing references the prototype. Not merged.
 
-### Final local results on `038e93fa`
+### Final local results on `98f365fe`
 
-All on `038e93fa1ff6d375aef74536cffbbf3edb0a9d9b`, sequential, with exit status, duration and log hash per command in [completion/final-results.json](completion/final-results.json).
+All on `98f365fee353d6b6270b079133a3b0453fbc053c`, sequential, with exit status, duration and log hash per command in [completion/final-results.json](completion/final-results.json).
 
 | Group | Result |
 | --- | --- |
-| Fresh-cluster regression set: 207-migration schema, A, B, C with all 22 Sales HTTP suites, D seed/HTTP/browser/replay, plus their seeding suites (36 commands) | **35/36 in the full run.** The miss was the D browser stage: after **Finalize invoice** the checkout returned to the catalogue with the cart intact and sent no confirm request. D then passed on **2 of 2** clean reruns, and on the same harness at `8d2a611f`, `56807d9e` and `ab2413fe`. The cause is not identified and is listed as open below. |
+| Fresh-cluster regression set: 207-migration schema, A, B, C with all 22 Sales HTTP suites, D seed/HTTP/browser/replay, plus their seeding suites (36 commands) | **36/36** in the full run, plus **4/4** additional D runs. Before the second fix, D had failed intermittently (1 of 6 runs at `038e93fa`); the cause is the defect above. |
 | Combined matrix (84 commands): research acceptance, TypeScript, lint, fresh and populated migration upgrade, V3 registry, six Bridge suites, label pages, Zoho DB and 69 domain suites | **84/84** |
 | Research acceptance (nested in the combined matrix) | **28/28 suites**, 7 providers through the ordinary Explorer and the separate worker |
 | TypeScript / lint | Pass / 0 errors, 181 warnings (unchanged) |
@@ -92,7 +95,7 @@ All on `038e93fa1ff6d375aef74536cffbbf3edb0a9d9b`, sequential, with exit status,
 | V3 registry | 595 states, 34 families, 706 renders verified |
 | D HTTP responses (final passing run) | 0 unexpected. Only the classified enrichment 503s and pre-save draft lookups occurred, with 0 page errors |
 
-**Not rerun on the final source:** the authenticated real-Supabase group (10), supplement (6), and the remaining native browser commands from the earlier run. Their application code is unchanged since `50c00ab5`. The one runtime change, invoice page rendering, is exercised by A.
+**Not rerun on the final source:** the authenticated real-Supabase group (10), supplement (6), and the remaining native browser commands from the earlier run. Their application code is unchanged since `50c00ab5`. The two runtime changes, invoice page rendering and Finalize during autosave, are both exercised by A.
 
 ### Security and migration verification
 
@@ -111,7 +114,7 @@ Still **BLOCKED**. On `d8eefd4c` (05:48 UTC, 30 Nov) GitHub refused to start eve
 | Area | Verdict |
 | --- | --- |
 | Repository consolidation complete | **YES**. Every PR and held file has a disposition. The source-faithful branch is deliberately deferred and preserved with a recommendation. |
-| Operational application regression acceptance | **YES** (local), with one open item. The four original failures are resolved, the affected workflows rerun, and one genuine defect (invoice page sharing) was fixed. Open: one intermittent D failure (Finalize did not confirm, in 1 of 6 runs). The authenticated Supabase-backed suites were not rerun because that code is unchanged since `50c00ab5`. |
+| Operational application regression acceptance | **YES** (local). The four original failures are resolved and the affected workflows rerun. Two genuine defects were found and fixed: invoice page sharing, and Finalize during an autosave. The authenticated Supabase-backed suites were not rerun because that code is unchanged since `50c00ab5`. |
 | V3 design preservation | **YES**. 595 states, 34 families, registry verifier passing. |
 | Bridge local acceptance | **YES**. Installed Windows and physical printer checks remain external. |
 | Research platform local acceptance | **YES**. 28/28 suites. |
@@ -123,7 +126,7 @@ Still **BLOCKED**. On `d8eefd4c` (05:48 UTC, 30 Nov) GitHub refused to start eve
 ### Remaining blockers
 
 - **External:** GitHub billing for hosted CI.
-- **Engineering follow-up:** in 1 of 6 two-order browser runs, Finalize invoice closed the checkout without sending a confirm request. No data was affected (nothing was posted). This needs a focused investigation of the checkout and invoice dialog state before release. Production-server runtime of the invoice pages route is also still to be exercised.
+- **Not exercised:** production-server runtime of the invoice pages route (verified in the dev server, plain Node and the production build only).
 - **Physical:** signed Windows installer on Windows, installed Bridge restart and pairing, physical label printers.
 - **Provider:** Meta live reads are unverified and the business-field risk is open. The Shopify `@include` query is unvalidated against the live schema. Zoho owner clean-up of the exposed test client secret is still due. Razorpay and Delhivery access is pending. All live access stays disabled.
 

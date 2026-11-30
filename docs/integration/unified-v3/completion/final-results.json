@@ -1,5 +1,5 @@
 {
-  "testedSource": "038e93fa1ff6d375aef74536cffbbf3edb0a9d9b",
+  "testedSource": "98f365fee353d6b6270b079133a3b0453fbc053c",
   "harness": "Fresh PostgreSQL 17 cluster per run (max_connections=100); schema from all 207 migrations of the tested commit; git archive of the tested commit; sequential. Harness scripts are outside Git (/private/tmp/threadflo-v3-finish/final.py, combined.py). Only port and evidence-path literals are redirected.",
   "originalFailures": {
     "A": "connected-sales-browser",
@@ -11,73 +11,73 @@
     {
       "name": "fresh-operational-schema",
       "exit": 0,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "sha256": "0433336f4dccb228bcd4fa364bc44f78a7d49892f4f639c00c79b62b829ca12d"
     },
     {
       "name": "test:sales:catalogue",
       "exit": 0,
-      "seconds": 0.9,
+      "seconds": 1.0,
       "sha256": "8e2da7d72363aedf81f6eb1646a3dafde33df7709e4d1f24a637607ff1072597"
     },
     {
       "name": "test:sales:connected",
       "exit": 0,
-      "seconds": 1.0,
-      "sha256": "b831b8136c8cef3223b45d774db4511da702e2dc4ff1a5136a18b3418b836f25"
+      "seconds": 1.2,
+      "sha256": "38fa4ccac1d696733d70c9c58c6db0c06b16716ff7a3ed238733a2eb57f07006"
     },
     {
       "name": "connected-sales-browser",
       "exit": 0,
-      "seconds": 31.3,
-      "sha256": "01f32d6c99c5f635bbb9718f74aa22d7f7c1e5aacd35427be478bc4f96c95bd8"
+      "seconds": 32.7,
+      "sha256": "f2a3c941394257a671a9356093b4750db3ddd7ae681113cd6bd9418a6be3c5ed"
     },
     {
       "name": "test:production",
       "exit": 0,
       "seconds": 1.0,
-      "sha256": "7eb9309c46190a1501b32b15a6c256f7fe30e862717bac48702f765989597359"
+      "sha256": "4f234752868008b87859976a4c7e69dc6d16fed34da4a585617135dcf91efc45"
     },
     {
       "name": "test:production:workers",
       "exit": 0,
       "seconds": 0.7,
-      "sha256": "10fbf8a7cca2bb45a752bc69505bdb52772b2dca93732facb497f4a680ac7776"
+      "sha256": "f7d16abfcaef6b34394e6aeeab0c2c0a37679710db22c66cbc9eb3da8cdd8ead"
     },
     {
       "name": "seed-worker-browser",
       "exit": 0,
-      "seconds": 0.5,
+      "seconds": 0.4,
       "sha256": "3426ca3fc34ee147162a6f27c27174d31d2a60fca05a414358568363de4d8ff1"
     },
     {
       "name": "production-worker-fixture",
       "exit": 0,
-      "seconds": 46.7,
-      "sha256": "838c737af5c179b58bfc0027aabc94cdb7130bdc3653c02f1ee887db946f6f4f"
+      "seconds": 46.2,
+      "sha256": "e8eb5dfa7fa020d7e9983982774805f97c61d8aa28dce4b341cbdc3111a9f5cb"
     },
     {
       "name": "financial-fixture",
       "exit": 0,
-      "seconds": 0.7,
+      "seconds": 0.5,
       "sha256": "a7a6541bc682b677afcd8ac6e15ffbb07abba212c1abbfaa282ec86c9dd903bf"
     },
     {
       "name": "sales-http-api",
       "exit": 0,
-      "seconds": 3.5,
-      "sha256": "3fe57f23847fdcc88df6b317596fe8e44baca99082f27dc92cb5fa11f7623b0d"
+      "seconds": 3.1,
+      "sha256": "a09140356b421c7ec9ee384ca29e5bafa7634d23829fda4e5f6c8c14a97fe08d"
     },
     {
       "name": "sales-http-optional-refund-reference",
       "exit": 0,
-      "seconds": 5.7,
+      "seconds": 5.2,
       "sha256": "7ffc8533540b8952228a689b648ed6ff4a0d48a82b3b48aa9bc6ba5e499283aa"
     },
     {
       "name": "sales-http-return-balance-first",
       "exit": 0,
-      "seconds": 1.8,
+      "seconds": 1.7,
       "sha256": "e5715288d04f3ea97e06b0998512698b8b5abfadceb435da59c350536e1e76fa"
     },
     {
@@ -95,14 +95,14 @@
     {
       "name": "sales-http-advance-aftercare",
       "exit": 0,
-      "seconds": 1.4,
+      "seconds": 1.3,
       "sha256": "94035d70b83ae826fab8ba91fa158cdd4142263526612c88b0e1cf165123e391"
     },
     {
       "name": "sales-http-advance-management",
       "exit": 0,
       "seconds": 1.5,
-      "sha256": "1b685a9fa36f06a52ba54109745789c7c9476366187ff830a2b65f5d73a234d5"
+      "sha256": "ad1710f030905f84f03fb4ce7cfc216614a0253fbbbeaf3445e6876baccbec01"
     },
     {
       "name": "sales-http-attachment",
@@ -113,7 +113,7 @@
     {
       "name": "sales-http-cancellation",
       "exit": 0,
-      "seconds": 1.5,
+      "seconds": 2.0,
       "sha256": "5a17e189b9fcc1f3af48eadd90224fad3b1c3fdffee22627af745f0f4de859bf"
     },
     {
@@ -125,7 +125,7 @@
     {
       "name": "sales-http-custody-worker-document",
       "exit": 0,
-      "seconds": 1.9,
+      "seconds": 2.1,
       "sha256": "65b380c2949e3d83364957e8fe8d31d79389c00de7d0a9f6119a2ebb64f34b81"
     },
     {
@@ -137,13 +137,13 @@
     {
       "name": "sales-http-kept-correction",
       "exit": 0,
-      "seconds": 0.9,
+      "seconds": 1.0,
       "sha256": "4ee3b75e3a9a812ea2ebb5b2effd6e9525dcf3e78c5697a14ac82d860df08ba5"
     },
     {
       "name": "sales-http-mixed-order-stock",
       "exit": 0,
-      "seconds": 1.6,
+      "seconds": 1.7,
       "sha256": "36dd8cde48690b6e3b1bb7e5004a4368233f07ff570ecb239d7b053713964818"
     },
     {
@@ -173,14 +173,14 @@
     {
       "name": "sales-http-service-worklist",
       "exit": 0,
-      "seconds": 0.5,
+      "seconds": 0.7,
       "sha256": "5d9867e9020abf7f70386f4eed3603e69e9201444c37872d7b276e7e72b08997"
     },
     {
       "name": "sales-http-source-lot",
       "exit": 0,
-      "seconds": 1.1,
-      "sha256": "235253aeadc43b24fd6531ec8ad41a4e269e38282b2c71e6c099faf1fc44eefd"
+      "seconds": 0.9,
+      "sha256": "2e7375bff81172cb3dbe773fa7956636254763e3c201f75ea901b76f897be34b"
     },
     {
       "name": "sales-http-source-match",
@@ -191,13 +191,13 @@
     {
       "name": "sales-http-worklist",
       "exit": 0,
-      "seconds": 4.6,
+      "seconds": 4.5,
       "sha256": "344a445e787e6ff61dfbbb21d11679c47ddd630da4d60cec81389f28391eaace"
     },
     {
       "name": "sales-http-worklist-reservation",
       "exit": 0,
-      "seconds": 0.4,
+      "seconds": 0.5,
       "sha256": "ee449186b2ba5112eee1174ae262ec169a239e1772c27987767c2736990f9427"
     },
     {
@@ -209,91 +209,110 @@
     {
       "name": "sales-production-bridge-http",
       "exit": 0,
-      "seconds": 3.5,
+      "seconds": 3.6,
       "sha256": "4d26c21bbea57635348372e1e6a569c95955f0f81e3b97d54d1480ece76911bc"
     },
     {
       "name": "sales-production-bridge-browser",
-      "exit": 1,
-      "seconds": 38.7,
-      "sha256": "d0025c0cf81feb288f3b303a493642fa8dfc91c086dd3b8efef0967c19666edb"
+      "exit": 0,
+      "seconds": 33.1,
+      "sha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
     },
     {
       "name": "sales-production-bridge-replay",
       "exit": 0,
-      "seconds": 0.9,
+      "seconds": 0.7,
       "sha256": "a67d0d9e1828da6a41c55c027961968ea51c381e360556546db5d48aa18265e1"
     }
   ],
-  "connectedOrderReruns": {
-    "run1": "sales-production-bridge-browser FAIL (exit 1, log sha256 d0025c0cf81feb288f3b303a493642fa8dfc91c086dd3b8efef0967c19666edb): after Finalize invoice the checkout returned to the catalogue with the cart intact and no confirm request was sent; intermittent, cause not identified",
-    "run2": {
-      "browser": "PASS",
+  "additionalConnectedOrderRuns": [
+    {
+      "run": 1,
+      "browserExit": 0,
       "logSha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
     },
-    "run3": {
-      "browser": "PASS",
+    {
+      "run": 2,
+      "browserExit": 0,
       "logSha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
     },
-    "latestRows": [
-      {
-        "name": "sales-production-bridge-seed",
-        "exit": 0,
-        "seconds": 0.2,
-        "sha256": "36bce812f4b33fa4b6bb7f039f202accf7f7ca21836f9375c89fc8bd72ed2c0e"
-      },
-      {
-        "name": "sales-production-bridge-http",
-        "exit": 0,
-        "seconds": 3.8,
-        "sha256": "4d26c21bbea57635348372e1e6a569c95955f0f81e3b97d54d1480ece76911bc"
-      },
-      {
-        "name": "sales-production-bridge-browser",
-        "exit": 0,
-        "seconds": 30.6,
-        "sha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
-      },
-      {
-        "name": "sales-production-bridge-replay",
-        "exit": 0,
-        "seconds": 0.7,
-        "sha256": "a67d0d9e1828da6a41c55c027961968ea51c381e360556546db5d48aa18265e1"
-      }
-    ],
-    "earlierPassesSameHarness": [
-      "8d2a611f",
-      "56807d9e",
-      "ab2413fe"
-    ]
+    {
+      "run": 3,
+      "browserExit": 0,
+      "logSha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
+    },
+    {
+      "run": 4,
+      "browserExit": 0,
+      "logSha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
+    }
+  ],
+  "latestConnectedOrderRows": [
+    {
+      "name": "sales-production-bridge-seed",
+      "exit": 0,
+      "seconds": 0.2,
+      "sha256": "36bce812f4b33fa4b6bb7f039f202accf7f7ca21836f9375c89fc8bd72ed2c0e"
+    },
+    {
+      "name": "sales-production-bridge-http",
+      "exit": 0,
+      "seconds": 3.3,
+      "sha256": "4d26c21bbea57635348372e1e6a569c95955f0f81e3b97d54d1480ece76911bc"
+    },
+    {
+      "name": "sales-production-bridge-browser",
+      "exit": 0,
+      "seconds": 30.9,
+      "sha256": "4c22d3b37164d2db4d1b9bd3efcadb2198cecd4e4a6e3cc41bbce7e81eb11d91"
+    },
+    {
+      "name": "sales-production-bridge-replay",
+      "exit": 0,
+      "seconds": 0.7,
+      "sha256": "a67d0d9e1828da6a41c55c027961968ea51c381e360556546db5d48aa18265e1"
+    }
+  ],
+  "finalizeDuringAutosave": {
+    "defect": "Finalize invoice during an in-flight autosave replayed the save (same eventId) and reported success without a confirmation",
+    "failingObservation": "038e93fa full run: D browser exit 1; two POSTs both action=save, eventId 63a39f79-ba22-472d-b61b-fd53cff9f092",
+    "reproductionWithoutFix": {
+      "commit": "924fca97",
+      "connectedSalesBrowserExit": 1,
+      "logSha256": "dd9f18068c296c593606dd85914d6772a4bed6dd10cbbf7c0910864cefb13fff"
+    },
+    "withFix": {
+      "commit": "98f365fe",
+      "connectedSalesBrowserExit": 0
+    }
   },
   "combined": [
     {
       "name": "research",
       "command": "node scripts/ci/research-acceptance.mjs",
       "exit": 0,
-      "seconds": 222.5,
-      "sha256": "fd5caf0c1bf914e94a3be77b9527504bcdbdbf9c7e526dad9f7bb5a7ded4257e"
+      "seconds": 225.8,
+      "sha256": "eaae4c196b8aa3131cd0c57b8a8a3cd0c78f0b47cd0e04463b3b29078772ae86"
     },
     {
       "name": "typescript",
       "command": "node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false",
       "exit": 0,
-      "seconds": 22.4,
+      "seconds": 22.9,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "name": "lint",
       "command": "npm run lint",
       "exit": 0,
-      "seconds": 10.9,
-      "sha256": "542a8057fcbe96b268f404439c54d697cf333bc8e1c640d20d579f9af867eea0"
+      "seconds": 11.3,
+      "sha256": "70cf28d17a34a596e5e541e8ca3b0484c95f047ba083eba663ed54498798bb83"
     },
     {
       "name": "upgrades",
       "command": "node --import tsx scripts/integration/unified-migration-upgrade.mts",
       "exit": 0,
-      "seconds": 4.7,
+      "seconds": 4.8,
       "sha256": "60e95769264a44e6d91eea9c12f2cefeeab3bd136c5e6a6684b36f863f572548"
     },
     {
@@ -307,14 +326,14 @@
       "name": "bridge",
       "command": "npm run test:bridge",
       "exit": 0,
-      "seconds": 4.2,
+      "seconds": 4.6,
       "sha256": "2bec86f4694cd7850b6ab8d96b463849aae2ccd1162e7f216bf72db088654f96"
     },
     {
       "name": "refund",
       "command": "npm run test:sales-refunds",
       "exit": 0,
-      "seconds": 1.0,
+      "seconds": 1.1,
       "sha256": "8ddf448f6a5e5ea440cd47935b9a80f37a27ae1fce9582f0425b2180ab50f5ab"
     },
     {
@@ -329,27 +348,27 @@
       "command": "npm --prefix bridge-desktop test",
       "exit": 0,
       "seconds": 0.2,
-      "sha256": "583dfa52d00ae8a2ac8f3fcd855e84dee8e3f173ead20c5782039029a2f9d43a"
+      "sha256": "4c09007cfcfb64b4acf003a79a7fe7913dcd9829053c0405694d5e45a58e580b"
     },
     {
       "name": "desktop-renderer",
       "command": "npm --prefix bridge-desktop run test:ui",
       "exit": 0,
       "seconds": 69.5,
-      "sha256": "7d0f9ac0ac81cbb20b0917b028cd6ed0a824d20af8a5136cfcb95441792e8329"
+      "sha256": "c0109a004db7810b86744fbdcf3d98642b0a2248beb146412283f325a7ee34d3"
     },
     {
       "name": "rust",
       "command": "cargo test --locked --offline -j 1 --manifest-path bridge-agent/src-tauri/Cargo.toml -- --test-threads=1",
       "exit": 0,
       "seconds": 7.2,
-      "sha256": "9e3b62ed5dfa53222a53d32cf112625f9447d7c11ca695a242ad6f9aafd8e396"
+      "sha256": "93fe6f70f639602253198a747f5b571461ad9f78f15f32e57889747f9eabbc07"
     },
     {
       "name": "zoho-db",
       "command": "node --import tsx /private/tmp/threadflo-parity-final/zoho-db-current.cjs",
       "exit": 0,
-      "seconds": 1.8,
+      "seconds": 1.9,
       "sha256": "0d6bfdd7c5fee174bc492f60f45d49cdcc0e52e45a3d224cd01ea56428eeed1c"
     },
     {
@@ -364,7 +383,7 @@
       "command": "npm run test:accounting",
       "exit": 0,
       "seconds": 0.2,
-      "sha256": "27d588026231e5f4d97910e93cb33e8f506b72e496da42d5328254dc058d2b65"
+      "sha256": "b6a6c6ee57f2ae6d02857a6f67c8684a351cf4268cb9222c4221ceeee04ee81f"
     },
     {
       "name": "test:branding",
@@ -385,7 +404,7 @@
       "command": "npm run test:communications",
       "exit": 0,
       "seconds": 1.9,
-      "sha256": "717d1fb0a177995caed29a757c9138a24d556f5422f6fd645449dc03affb66d2"
+      "sha256": "d802f53500ec145164ab8e70ad755e2afd9518f3bfd97df9ea831bc2e557c7be"
     },
     {
       "name": "test:demo-seed-meta",
@@ -398,7 +417,7 @@
       "name": "test:design-fidelity",
       "command": "npm run test:design-fidelity",
       "exit": 0,
-      "seconds": 2.4,
+      "seconds": 2.3,
       "sha256": "4252b8d1b1d79814a2c66b2b9aa486a0b741baac7684821fcd38fabf3142f9db"
     },
     {
@@ -419,15 +438,15 @@
       "name": "test:integration:migrations",
       "command": "npm run test:integration:migrations",
       "exit": 0,
-      "seconds": 3.2,
+      "seconds": 3.0,
       "sha256": "e4081df9094b6ce3d03f758345adfc31dd5ff7487d96dc6f1e46b6f78e2c66b3"
     },
     {
       "name": "test:integration:operational",
       "command": "npm run test:integration:operational",
       "exit": 0,
-      "seconds": 4.0,
-      "sha256": "0bec3499f4341dfaeb6dc29bfe59f5abde0126c778cf7686edc0c2643010e8bc"
+      "seconds": 3.8,
+      "sha256": "9afe5ecc19a7a69f783cc6e6f0775022947ca5a1beeade68b0d22bfdd25175f2"
     },
     {
       "name": "test:intelligence",
@@ -497,34 +516,34 @@
       "command": "npm run test:ops-security",
       "exit": 0,
       "seconds": 0.2,
-      "sha256": "108c8a844eaa6303cc7c2427c1b199fbaf55ac879db9c0b2c730d91d9f825f4e"
+      "sha256": "0b20f4b5d906a30e794a33ffec5bac1f42ceea39fb7c26cfa18c98687274a908"
     },
     {
       "name": "test:owner",
       "command": "npm run test:owner",
       "exit": 0,
-      "seconds": 0.2,
+      "seconds": 0.1,
       "sha256": "81ec84754225ee92290b2648c4dfbbecd3dbabc85fc777a443c4af01e32cb029"
     },
     {
       "name": "test:performance-fixes",
       "command": "npm run test:performance-fixes",
       "exit": 0,
-      "seconds": 3.3,
+      "seconds": 2.2,
       "sha256": "14d13b6056dcd52c4f09f84372266684da78956f547d6081665fa17f064b6c5b"
     },
     {
       "name": "test:production:completion-reads",
       "command": "npm run test:production:completion-reads",
       "exit": 0,
-      "seconds": 3.4,
+      "seconds": 2.8,
       "sha256": "5847e18fed2923530e5cc9a68313226ce0bf7f2540544d9176aebb4b46e68f37"
     },
     {
       "name": "test:production:contracts",
       "command": "npm run test:production:contracts",
       "exit": 0,
-      "seconds": 2.8,
+      "seconds": 2.3,
       "sha256": "054a530c35dd1d889b2612ef3542b793f4d26daae68ed413e2c5f4c29d8146b4"
     },
     {
@@ -538,14 +557,14 @@
       "name": "test:retail",
       "command": "npm run test:retail",
       "exit": 0,
-      "seconds": 3.6,
+      "seconds": 3.2,
       "sha256": "928242f711d191a0b9e8be33056482f34e7c8e1a0a60093cc041c5ebdca19b99"
     },
     {
       "name": "test:reviewed-gst",
       "command": "npm run test:reviewed-gst",
       "exit": 0,
-      "seconds": 2.6,
+      "seconds": 2.5,
       "sha256": "d89731585123fca28dc8d9db2214f2d673bf3430b7fa665617394fac802eeff5"
     },
     {
@@ -566,7 +585,7 @@
       "name": "test:sales:v2",
       "command": "npm run test:sales:v2",
       "exit": 0,
-      "seconds": 46.1,
+      "seconds": 45.6,
       "sha256": "20d091cf4da416b04b5a80fa7662eb8a25071c9fc7f3a4b78c9fa07d59283e96"
     },
     {
@@ -587,7 +606,7 @@
       "name": "test:sales:v2:collections",
       "command": "npm run test:sales:v2:collections",
       "exit": 0,
-      "seconds": 3.1,
+      "seconds": 2.7,
       "sha256": "011f3772edd240ba9d86009d77254c52177055b4ee753ffc0493eb6389ee302b"
     },
     {
@@ -601,14 +620,14 @@
       "name": "test:sales:v2:initial-advance",
       "command": "npm run test:sales:v2:initial-advance",
       "exit": 0,
-      "seconds": 0.9,
+      "seconds": 1.0,
       "sha256": "e3151e8693c85513b271c0366546b81a2ae05a705aab90571741129dd232aa85"
     },
     {
       "name": "test:sales:v2:invoice-display",
       "command": "npm run test:sales:v2:invoice-display",
       "exit": 0,
-      "seconds": 1.1,
+      "seconds": 1.0,
       "sha256": "bd034bbcbeca0ef96519c6e3618d507075449a08e4dfaa65b7fb0d3a367e0699"
     },
     {
@@ -636,7 +655,7 @@
       "name": "test:sales:v2:production-navigation",
       "command": "npm run test:sales:v2:production-navigation",
       "exit": 0,
-      "seconds": 0.3,
+      "seconds": 0.2,
       "sha256": "f307bc5205d45aab53c0015dc0552df60171111b8ed555f21574d8797d2465aa"
     },
     {
@@ -671,7 +690,7 @@
       "name": "test:sharing-v2",
       "command": "npm run test:sharing-v2",
       "exit": 0,
-      "seconds": 2.9,
+      "seconds": 2.4,
       "sha256": "46b4730959aecc42cb55512c67747afe6548c02b2eb2fcbac82d02780720c3f1"
     },
     {
@@ -713,7 +732,7 @@
       "name": "test:vision-phase2",
       "command": "npm run test:vision-phase2",
       "exit": 0,
-      "seconds": 1.0,
+      "seconds": 1.1,
       "sha256": "9955a3af4da4330c44bd153a7ec4c8c0bbe7ef21d3fa04b581ce23c34bd79a28"
     },
     {
@@ -748,14 +767,14 @@
       "name": "test:vision-phase5",
       "command": "npm run test:vision-phase5",
       "exit": 0,
-      "seconds": 0.8,
+      "seconds": 0.9,
       "sha256": "504fd0b61ec673a96c09a3e8e059fbdc999bc334c0197aa5383cc9924ae73e37"
     },
     {
       "name": "test:vision-phase5b",
       "command": "npm run test:vision-phase5b",
       "exit": 0,
-      "seconds": 1.3,
+      "seconds": 1.4,
       "sha256": "e0fc826e8d8a0196b7d8e06b09724978936f039e36edff7a61b8bf5027a0f930"
     },
     {
@@ -770,7 +789,7 @@
       "command": "npm run test:vision-phase6b",
       "exit": 0,
       "seconds": 2.1,
-      "sha256": "2ef2088624d4a32f1c8a041235a788450e09f011500b388bbd482efbf3e15ea1"
+      "sha256": "0db8106ae487071f360df2995800d3e02e470eef88992ea83220e165a93bf43b"
     },
     {
       "name": "test:vision-phase7-worker-db",
@@ -783,7 +802,7 @@
       "name": "test:vision-phase7:dataset",
       "command": "npm run test:vision-phase7:dataset",
       "exit": 0,
-      "seconds": 0.3,
+      "seconds": 0.2,
       "sha256": "652d584e5ab4a70e04b0f938fd02da861ec513a43a276fbf83a97832ec8146ab"
     },
     {
@@ -797,22 +816,22 @@
       "name": "test:vision-phase7:review-db",
       "command": "npm run test:vision-phase7:review-db",
       "exit": 0,
-      "seconds": 1.9,
+      "seconds": 1.8,
       "sha256": "cb4582ed479b9ab53c3bb0cfa8386cfa528ed1e94a004ae525813ae8d35b61e0"
     },
     {
       "name": "test:vision-phase7:scale",
       "command": "npm run test:vision-phase7:scale",
       "exit": 0,
-      "seconds": 7.4,
-      "sha256": "b323015c79eaabd859756f190522cac0b1268b5bd56455092a17317a9900e96e"
+      "seconds": 7.2,
+      "sha256": "3486ab8e0a24269fe0abcda35b8ff6471583a2b6aeecd71f2fed0f6e3ac55fbd"
     },
     {
       "name": "test:vision-real-schema",
       "command": "npm run test:vision-real-schema",
       "exit": 0,
-      "seconds": 4.3,
-      "sha256": "0641633796c90c52ea68844b1e2faa6ed322a9cde7f9ed69980ed502429d02fd"
+      "seconds": 3.9,
+      "sha256": "643bcd92854291e85ff3565e51c352b6827d3639abb8105cabddaef317f279da"
     },
     {
       "name": "test:workflow-corrections",
@@ -846,7 +865,7 @@
       "name": "test:final-redesign",
       "command": "npm run test:final-redesign",
       "exit": 0,
-      "seconds": 1.9,
+      "seconds": 2.1,
       "sha256": "34fbad03e823b72bcf8d94d0e89be0b5241f4fe8462a6cb13f815dfef5a4b387"
     },
     {
@@ -854,21 +873,21 @@
       "command": "npm run test:latency",
       "exit": 0,
       "seconds": 0.3,
-      "sha256": "3dada9f3e5882c7c8ac736682a8cd9c0b67d8e77bea9b446093e13c0f6549bfe"
+      "sha256": "5f91dffb5e61ebb1c9b05b62af692cd5652dca55d9764259df8ac2a43a709da6"
     }
   ],
   "research": {
     "synthetic": true,
     "liveVerified": 0,
     "checks": false,
-    "ranAt": "2026-11-30T07:45:20.999Z",
+    "ranAt": "2026-11-30T08:12:00.614Z",
     "results": [
       {
         "id": "registry-coverage",
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 195,
+        "durationMs": 224,
         "log": "registry-coverage.log"
       },
       {
@@ -876,7 +895,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 9617,
+        "durationMs": 9583,
         "log": "tally-zoho.log"
       },
       {
@@ -884,7 +903,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 1402,
+        "durationMs": 1393,
         "log": "tally-consistency.log"
       },
       {
@@ -892,7 +911,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 1527,
+        "durationMs": 1579,
         "log": "accounting-evidence-pins.log"
       },
       {
@@ -900,7 +919,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 2590,
+        "durationMs": 2447,
         "log": "meta-ads.log"
       },
       {
@@ -908,7 +927,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 2306,
+        "durationMs": 2301,
         "log": "shopify-razorpay.log"
       },
       {
@@ -916,7 +935,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 183,
+        "durationMs": 187,
         "log": "shiprocket.log"
       },
       {
@@ -924,7 +943,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 218,
+        "durationMs": 197,
         "log": "delhivery.log"
       },
       {
@@ -932,7 +951,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 219,
+        "durationMs": 203,
         "log": "logistics-reports.log"
       },
       {
@@ -940,7 +959,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 200,
+        "durationMs": 187,
         "log": "logistics-source-faults.log"
       },
       {
@@ -948,7 +967,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 1123,
+        "durationMs": 1112,
         "log": "logistics-cohort-races.log"
       },
       {
@@ -956,7 +975,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 2354,
+        "durationMs": 2449,
         "log": "logistics-worker-integration.log"
       },
       {
@@ -964,7 +983,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 166,
+        "durationMs": 168,
         "log": "logistics-experiments.log"
       },
       {
@@ -972,7 +991,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 1087,
+        "durationMs": 1132,
         "log": "final-security-boundaries.log"
       },
       {
@@ -980,7 +999,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 21956,
+        "durationMs": 22078,
         "log": "on-demand-collector.log"
       },
       {
@@ -988,7 +1007,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 2222,
+        "durationMs": 2153,
         "log": "first-trial-authority.log"
       },
       {
@@ -996,7 +1015,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 1156,
+        "durationMs": 1189,
         "log": "provider-trial-authority.log"
       },
       {
@@ -1004,7 +1023,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 328,
+        "durationMs": 323,
         "log": "merchant-meta-hold.log"
       },
       {
@@ -1012,7 +1031,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 204,
+        "durationMs": 208,
         "log": "provider-test-data.log"
       },
       {
@@ -1020,7 +1039,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 15737,
+        "durationMs": 16044,
         "log": "egress-isolation.log"
       },
       {
@@ -1028,7 +1047,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 1900,
+        "durationMs": 1990,
         "log": "tally-bridge-transport.log"
       },
       {
@@ -1036,7 +1055,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 10298,
+        "durationMs": 10314,
         "log": "foundation-security.log"
       },
       {
@@ -1044,7 +1063,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 973,
+        "durationMs": 986,
         "log": "connector-registration.log"
       },
       {
@@ -1052,7 +1071,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 397,
+        "durationMs": 370,
         "log": "fixture-registration.log"
       },
       {
@@ -1060,7 +1079,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 1475,
+        "durationMs": 1390,
         "log": "collection-hardening.log"
       },
       {
@@ -1068,7 +1087,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 1253,
+        "durationMs": 1271,
         "log": "oauth-security.log"
       },
       {
@@ -1076,7 +1095,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 1117,
+        "durationMs": 1167,
         "log": "observation-provenance.log"
       },
       {
@@ -1084,7 +1103,7 @@
         "status": "PASS",
         "exitCode": 0,
         "signal": null,
-        "durationMs": 140283,
+        "durationMs": 143060,
         "log": "explorer-standard-worker.log"
       }
     ]
@@ -1092,7 +1111,7 @@
   "productionBuild": {
     "command": "next build (NEXT_DIST_DIR=.next-final-build, clean git archive)",
     "exit": 0,
-    "logSha256": "2583f4c9b748e7aef018558895953f4095c6234222c9403a89edd373150e9e77"
+    "logSha256": "bc6c8f2768417b17031e2a66ad2feb6e2881575f3278ac5fe2ac60d4f219cd52"
   },
   "connectedOrderHttp": {
     "failedResponses": [
@@ -1116,17 +1135,17 @@
       },
       {
         "method": "GET",
-        "path": "/api/sales/visits?id=039ddd08-4388-45b3-bc2d-0e4976800ab9",
+        "path": "/api/sales/visits?id=211576da-a3fe-4d3a-8c2b-d3ce5451b7db",
         "status": 404,
         "optionalService": null,
-        "pendingDraft": "039ddd08-4388-45b3-bc2d-0e4976800ab9"
+        "pendingDraft": "211576da-a3fe-4d3a-8c2b-d3ce5451b7db"
       },
       {
         "method": "GET",
-        "path": "/api/sales/visits?id=039ddd08-4388-45b3-bc2d-0e4976800ab9",
+        "path": "/api/sales/visits?id=211576da-a3fe-4d3a-8c2b-d3ce5451b7db",
         "status": 404,
         "optionalService": null,
-        "pendingDraft": "039ddd08-4388-45b3-bc2d-0e4976800ab9"
+        "pendingDraft": "211576da-a3fe-4d3a-8c2b-d3ce5451b7db"
       },
       {
         "method": "GET",
@@ -1265,17 +1284,17 @@
       },
       {
         "method": "GET",
-        "path": "/api/sales/visits?id=74230c28-d8fd-48e0-9d2b-e57acc0942b6",
+        "path": "/api/sales/visits?id=9f4abaa0-3834-4890-9330-11aeab4fa6fa",
         "status": 404,
         "optionalService": null,
-        "pendingDraft": "74230c28-d8fd-48e0-9d2b-e57acc0942b6"
+        "pendingDraft": "9f4abaa0-3834-4890-9330-11aeab4fa6fa"
       },
       {
         "method": "GET",
-        "path": "/api/sales/visits?id=74230c28-d8fd-48e0-9d2b-e57acc0942b6",
+        "path": "/api/sales/visits?id=9f4abaa0-3834-4890-9330-11aeab4fa6fa",
         "status": 404,
         "optionalService": null,
-        "pendingDraft": "74230c28-d8fd-48e0-9d2b-e57acc0942b6"
+        "pendingDraft": "9f4abaa0-3834-4890-9330-11aeab4fa6fa"
       },
       {
         "method": "GET",
@@ -1407,31 +1426,31 @@
     "expectedDraftLookups": [
       {
         "method": "GET",
-        "path": "/api/sales/visits?id=039ddd08-4388-45b3-bc2d-0e4976800ab9",
+        "path": "/api/sales/visits?id=211576da-a3fe-4d3a-8c2b-d3ce5451b7db",
         "status": 404,
         "optionalService": null,
-        "pendingDraft": "039ddd08-4388-45b3-bc2d-0e4976800ab9"
+        "pendingDraft": "211576da-a3fe-4d3a-8c2b-d3ce5451b7db"
       },
       {
         "method": "GET",
-        "path": "/api/sales/visits?id=039ddd08-4388-45b3-bc2d-0e4976800ab9",
+        "path": "/api/sales/visits?id=211576da-a3fe-4d3a-8c2b-d3ce5451b7db",
         "status": 404,
         "optionalService": null,
-        "pendingDraft": "039ddd08-4388-45b3-bc2d-0e4976800ab9"
+        "pendingDraft": "211576da-a3fe-4d3a-8c2b-d3ce5451b7db"
       },
       {
         "method": "GET",
-        "path": "/api/sales/visits?id=74230c28-d8fd-48e0-9d2b-e57acc0942b6",
+        "path": "/api/sales/visits?id=9f4abaa0-3834-4890-9330-11aeab4fa6fa",
         "status": 404,
         "optionalService": null,
-        "pendingDraft": "74230c28-d8fd-48e0-9d2b-e57acc0942b6"
+        "pendingDraft": "9f4abaa0-3834-4890-9330-11aeab4fa6fa"
       },
       {
         "method": "GET",
-        "path": "/api/sales/visits?id=74230c28-d8fd-48e0-9d2b-e57acc0942b6",
+        "path": "/api/sales/visits?id=9f4abaa0-3834-4890-9330-11aeab4fa6fa",
         "status": 404,
         "optionalService": null,
-        "pendingDraft": "74230c28-d8fd-48e0-9d2b-e57acc0942b6"
+        "pendingDraft": "9f4abaa0-3834-4890-9330-11aeab4fa6fa"
       }
     ],
     "optionalServiceUnavailable": [
@@ -1727,14 +1746,14 @@
     },
     "invoices": [
       {
-        "id": "039ddd08-4388-45b3-bc2d-0e4976800ab9",
+        "id": "211576da-a3fe-4d3a-8c2b-d3ce5451b7db",
         "customer": "20000000-0000-4000-8000-000000000010",
         "total": 2100,
         "paid": 2100,
         "reference": "TF/2627/0000001"
       },
       {
-        "id": "74230c28-d8fd-48e0-9d2b-e57acc0942b6",
+        "id": "9f4abaa0-3834-4890-9330-11aeab4fa6fa",
         "customer": "20000000-0000-4000-8000-000000000011",
         "total": 3150,
         "paid": 3150,
@@ -1742,5 +1761,6 @@
       }
     ]
   },
-  "notRerunOnFinalSource": "Authenticated real-Supabase group (10 commands), supplement (6) and the remaining native browser commands of the earlier run. Their application code is unchanged since 50c00ab5; the one runtime change (invoice page rendering) is exercised by A."
+  "earlierPassAt038e93fa": "superseded by this record; 038e93fa full run 35/36 (the D miss is the autosave defect)",
+  "notRerunOnFinalSource": "Authenticated real-Supabase group (10 commands), supplement (6) and the remaining native browser commands of the earlier run. Their application code is unchanged since 50c00ab5; both runtime changes (invoice page rendering, Finalize during autosave) are exercised by A."
 }
