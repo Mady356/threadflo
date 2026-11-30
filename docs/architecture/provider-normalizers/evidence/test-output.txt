@@ -1,0 +1,118 @@
+# Base 0b7a31ac plus this PR's changes. Run 2026-11-30T20:50Z. Synthetic only.
+
+$ node --import tsx scripts/provider-normalizers/normalizer-tests.mts
+PASS zero, provider null, missing and masked stay distinct
+PASS Shopify money parses to exact minor units; excess scale and unknown currency are issues, not guesses
+PASS truncated nested line pages are marked incomplete, never filled
+PASS a payload whose id disagrees with Connect's native id is refused for review
+PASS Shopify quantity names map to Agent 2's kinds; unknown names are reported
+PASS Razorpay: failed payments keep null fees as provider_null; refunds are separate; settlements are not bank receipts
+PASS Razorpay Shopify-order notes are references with unestablished semantics, never identity
+PASS Shiprocket stages keep booking, dispatch, attempt, delivery, RTO, return and cancellation apart
+PASS normalization is deterministic: the same source version hashes the same
+PASS regression: the existing synthetic Shiprocket fixture normalizes without errors and drops its PII
+PASS every registered normalizer is versioned and the module imports no operational write path
+11 normalizer checks passed. Synthetic inputs only.
+exit=0
+
+$ node --import tsx scripts/provider-normalizers/acceptance.mts
+PASS 1 original fixture records are collected through the real adapters and preserved immutably
+PASS 2 evidence is emitted as Connect 1.2 envelopes, labelled synthetic and never verified provider evidence
+PASS 2b a merchant destination refuses synthetic evidence and acknowledges nothing
+PASS 3 payloads are read through evidence_source, once per delivery, and hash-checked against the envelope
+PASS 4 records normalize into Agent 2's NormalizedRecord kinds with provenance
+PASS 5 identities are scoped by provider account: the same native id in two accounts is two subjects
+PASS 6 observations project once; every delivery is acknowledged only after its write
+PASS 7 a repeated collection of unchanged data refreshes freshness without new business records
+PASS 7b Connect re-delivery of already applied observations is idempotent on the canonical receipt
+PASS 8a Shopify sales by variant, best sellers and velocity match the golden figures
+PASS 8b inventory, days of cover, slow movers and missing inventory match the golden figures
+PASS 8c order-to-payment, unmatched payments and refund checks match the golden figures
+PASS 8d gateway settlement discrepancies match the golden figures; bank receipt stays unproven
+PASS 8e delivery, courier RTO, unresolved shipments, COD exposure and shipping cost match the golden figures
+PASS 8f relationships: deterministic same-account keys verify; cross-provider claims stay candidates until a person decides
+PASS out-of-order: an older source version arriving later is stored but does not become current
+PASS contradictory stock: two quantities at one location and one instant are a conflict with no current value
+PASS normalizer upgrade: a new version writes its own pointer and the old version stays readable
+PASS security: the destination holds normalized facts, not provider payloads
+PASS 9a batch cancellation leaves work pending; source cancellation and deletion propagate; deletion tombstones and touches no operational table
+PASS 9b consent revocation quarantines the account, suppresses queued evidence and removes it from reports
+PASS 9c consent-specific privacy purge removes that account's projected subjects only
+PASS 9d tenant-wide purge removes every projected subject and refuses later evidence for the business
+23 acceptance checks passed. Synthetic evidence only; no merchant accuracy is claimed.
+exit=0
+
+$ node --import tsx scripts/canonical/architecture-verification.ts
+PASS money rejects floats and keeps explicit zero distinct from missing
+PASS zero providers still project native identity and refuse empty shopify metrics
+PASS shopify only uses available-to-sell and ignores accounting stock
+PASS tally only cannot invent available stock from accounting stock
+PASS excel rows are dataset scoped so reused row numbers stay apart
+PASS palki serialized units keep piece guarantees and block mode change while stock exists
+PASS palitu quantity stock can link a shopify variant without creating units
+PASS identity collisions fail closed across provider, account, dataset, parent, reconnect and sku
+PASS reused identifiers require a decision and proposed account migration does not merge
+PASS partial shipments and multiple payments cannot allocate past the source
+PASS refunds and chargebacks reduce captured money once and failed attempts do not
+PASS daily summary vouchers are not added on top of the orders they summarize
+PASS unlike inventory quantities are not a contradiction and a same-kind clash has no winner
+PASS authority stays unknown, rejects ties, and does not replace a disconnected source
+PASS historical authority changes use effective time and stale data blocks writes
+PASS ambiguous matches stay unverified and same_as is not transitive
+PASS projection replay, late data, absence, consent and deletion do not touch operations
+PASS golden commerce calculations keep tax, fees, freight and ads in their own places
+PASS normalization refuses collapsed provider meanings
+PASS legacy identity stores keep their own jobs and party keys stay inside the tenant
+PASS draft schema encodes the corrected identity key and is not an applied migration
+PASS account-scoped identities stay one object across datasets and connections
+PASS parent identity requires a separate parent key and does not parse a qualified native id
+PASS missing scope is not treated as account scope and null dataset keys do not fork an identity
+PASS identifier reuse and file revisions keep one identity and advance the version
+PASS same-time inventory disagreement conflicts and different locations do not
+PASS revocation blocks an older queued observation and a lost acknowledgement does not apply twice
+PASS incomplete Connect envelopes and synthetic evidence are not projected
+PASS canonical contracts do not import operational write paths
+29 checks passed. Synthetic fixtures only; no merchant accuracy is claimed.
+exit=0
+
+$ node --import tsx scripts/research/shiprocket-tests.ts
+PASS SR01 runAdapterContract validates every dataset and declared capability
+PASS SR02 separate merchants and provider-observed company identity
+PASS SR03 book, cancel, NDR, recharge, documents and host/query escape refused before transport
+PASS SR04 transient login and explicit renewal retain token only
+PASS SR05 bounded pagination preserves unsafe IDs and monetary source digits
+PASS SR06 429 maps Retry-After and permits retry at unchanged page
+PASS SR07 tracking preserves duplicate and out-of-order scans and unavailable response
+PASS SR08 split parcels, customer return, RTO and replacement remain distinct evidence
+PASS SR09 statement is singleton balance, discrepancy keeps applied/charged freight separate
+PASS SR10 PII and channel/payment secrets masked with shared policy
+PASS SR11 history limits and malformed dataset/ID inputs fail safely
+PASS SR12 documented page cap reports truncation instead of completeness
+PASS SR13 exposed tracking shipment and AWB identities must match the requested parcel
+PASS SR14 detail identity mismatch is rejected in validation and all detail reads
+PASS SR15 genuine opaque bearer credentials and native numeric company identity use documented host
+PASS SR16 separate synthetic adapter contract and transient login stay on fixture host
+PASS SR17 documented logout is auth only and preserves endpoint restrictions
+PASS SR18 dataset unavailable, access denied and expired authorization remain distinct
+PASS SR19 full accessible scans never claim complete genuine merchant history
+PASS SR20 multiple store channels are locally sliced without inventing remote pagination
+PASS SR21 transient login verifies native company identity rather than API-user id
+exit=0
+
+$ node --import tsx scripts/research/delhivery-tests.ts
+  "passed": 17
+exit=0
+
+$ node --import tsx scripts/research/logistics-report-tests.ts
+  "passed": 22
+exit=0
+
+$ node --import tsx scripts/research/commerce-tests.ts
+PASS CommerceFixtures restart, source edit, generation validation and durable Razorpay revocation
+PASS opt-in commerce scenario retains explicit, ambiguous and missing references
+PASS adapter contract shopify.research 23
+PASS adapter contract razorpay.research 15
+PASS endpoint, authorization, pagination, range, partial and fault checks
+PASS unified Razorpay partial refund creates one payment revision across repeated collection
+PASS worker lifecycle, imports, versions, masking and original upload (disposable cluster)
+exit=0
