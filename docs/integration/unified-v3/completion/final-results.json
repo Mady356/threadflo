@@ -1762,7 +1762,7 @@
     ]
   },
   "earlierPassAt038e93fa": "superseded by this record; 038e93fa full run 35/36 (the D miss is the autosave defect)",
-  "notRerunOnFinalSource": "Authenticated real-Supabase group (10 commands), supplement (6) and the remaining native browser commands of the earlier run. Their application code is unchanged since 50c00ab5; both runtime changes (invoice page rendering, Finalize during autosave) are exercised by A, and invoice page rendering also on a production server.",
+  "notRerunOnFinalSource": "The remaining native-fixture browser commands of the earlier run's browser group that are not part of the fresh-cluster set (for example sales-refunds, customer-accounts, workflow-corrections, purchase-consolidated and final-redesign browser suites). Their application code is unchanged since 50c00ab5 apart from the two fixed runtime paths.",
   "productionServerInvoicePages": {
     "environment": "next build + next start (NODE_ENV=production) on 127.0.0.1:3224 against an isolated local Supabase stack (GoTrue sign-in, PostgREST, 207 migrations, project threadflo-unified-rc-50c00ab5); harness /private/tmp/threadflo-v3-finish/prod.py",
     "steps": [
@@ -1825,5 +1825,109 @@
       ],
       "output": "503 Could not prepare the invoice pages \u2014 the defect affected production builds too"
     }
+  },
+  "authenticatedSupabase": {
+    "revision": "b1ed2827091230aaaf13f6eb321fa2e782582554 (application code identical to 98f365fe)",
+    "environment": "Fresh local Supabase project threadflo-unified-rc-b1ed2827 (CLI 3.3.0; GoTrue, PostgREST, storage; all 207 migrations), production build served by next start on 127.0.0.1:3224; harness auth.py then auth-extra.py from /private/tmp/threadflo-v3-finish",
+    "auth": [
+      {
+        "name": "migration-roles",
+        "exit": 0,
+        "seconds": 0.1,
+        "sha256": "19f316a265ea01718c403c78e771b07b523cd8ee87798ee28226333bd72590df"
+      },
+      {
+        "name": "provision",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "5b627e2465b8d7083165acc18a98be71220f5b1513afac66a689788af396605b"
+      },
+      {
+        "name": "rls",
+        "exit": 0,
+        "seconds": 0.2,
+        "sha256": "7803937fcf36eec313040668428cc410970c373d8b5f3500b394c53af7a0030d"
+      },
+      {
+        "name": "more-fixture",
+        "exit": 0,
+        "seconds": 0.2,
+        "sha256": "751e28301f276fc73ae8f18a958ee51c0518fa96787be981af5d728c621b9f69"
+      },
+      {
+        "name": "production-build",
+        "exit": 0,
+        "seconds": 65.7,
+        "sha256": "cadf5aeafc78ae0a7d55313e6bc68ec02d0d457f487ecd3f329d6bb42aa33a79"
+      },
+      {
+        "name": "worker-advance",
+        "exit": 0,
+        "seconds": 6.3,
+        "sha256": "1eadf08b58227afb8ef29570279b3709daeb229c7600afbc963ded5b3f2a5598"
+      },
+      {
+        "name": "worker-prior",
+        "exit": 0,
+        "seconds": 3.2,
+        "sha256": "212096498acc7c8d0a539bca1719a088694d18e355d2aad775e27711ce026e73"
+      },
+      {
+        "name": "owner-zoho",
+        "exit": 0,
+        "seconds": 4.5,
+        "sha256": "d2cd43290410fe28c7c9ff7d546af9713fe0e3d815acef1cf189d60e15dc7381"
+      },
+      {
+        "name": "more",
+        "exit": 0,
+        "seconds": 96.8,
+        "sha256": "4cb902c1f6e3cb712caf70e31f822b49832ad75e51f936fff023e9b08ff4a787"
+      },
+      {
+        "name": "signed-in-ui",
+        "exit": 0,
+        "seconds": 35.1,
+        "sha256": "0cb666f61290582375b9a545eda24301e431f88f7474b3655a9c5895a8431e45"
+      }
+    ],
+    "supplement": [
+      {
+        "name": "authenticated-sales-scanner",
+        "exit": 0,
+        "seconds": 6.3,
+        "sha256": "179e87f12fc01a0dec29148f76a66f26d0cf85491dd6688ead84c0f7f2e5d288"
+      },
+      {
+        "name": "authenticated-checkout",
+        "exit": 0,
+        "seconds": 11.3,
+        "sha256": "a5773f1a326b9e69929f9b0e6a38bc4d1b750611a7d0ce74d8a12bc1f0bf436d"
+      },
+      {
+        "name": "authenticated-return-ledger",
+        "exit": 0,
+        "seconds": 7.0,
+        "sha256": "585d4969a9d3e2c12e4aa2764701dd37109ae83903f897ebbc49b6cefa9a5a5c"
+      },
+      {
+        "name": "authenticated-purchase-pieces",
+        "exit": 0,
+        "seconds": 5.9,
+        "sha256": "1131949977fa5d31f732609ab6f465c9cc9f47cece58234ff8fc3778f660d431"
+      },
+      {
+        "name": "authenticated-job-issue",
+        "exit": 0,
+        "seconds": 10.3,
+        "sha256": "d8f1235eb7509a311bd069ade776461f3750fde64758ad5396de167c5aed78e7"
+      },
+      {
+        "name": "authenticated-stock-transfer",
+        "exit": 0,
+        "seconds": 11.3,
+        "sha256": "05b85594c3326e5fe44bca3576af51ac331f7350ecc290079ed44e4b976fdae1"
+      }
+    ]
   }
 }

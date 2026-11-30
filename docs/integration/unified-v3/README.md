@@ -96,7 +96,9 @@ All on `98f365fee353d6b6270b079133a3b0453fbc053c`, sequential, with exit status,
 | V3 registry | 595 states, 34 families, 706 renders verified |
 | D HTTP responses (final passing run) | 0 unexpected. Only the classified enrichment 503s and pre-save draft lookups occurred, with 0 page errors |
 
-**Not rerun on the final source:** the authenticated real-Supabase group (10), supplement (6), and the remaining native browser commands from the earlier run. Their application code is unchanged since `50c00ab5`. The two runtime changes, invoice page rendering and Finalize during autosave, are both exercised by A; invoice page rendering is also verified on a production server.
+**Authenticated Supabase suites on the final source:** on `b1ed2827` (application code identical to `98f365fe`), a fresh local Supabase project installed all 207 migrations and served a production build with real GoTrue sign-in. The main authenticated group passed **10/10**: migration roles, provisioning, RLS and tenant isolation, production build, two worker payment flows, owner Zoho review, the More suite and two-role signed-in UI. The supplementary workflows passed **6/6**: scanner, checkout, return ledger, exact-piece Purchase return, two-order job issue and stock transfer.
+
+**Not rerun on the final source:** the remaining native-fixture browser suites from the earlier browser group that sit outside the fresh-cluster set (for example sales-refunds, customer-accounts, workflow-corrections, purchase-consolidated and final-redesign browser suites). Their application code is unchanged since `50c00ab5` apart from the two fixed runtime paths.
 
 ### Security and migration verification
 
@@ -115,7 +117,7 @@ Still **BLOCKED**. On `d8eefd4c` (05:48 UTC, 30 Nov) GitHub refused to start eve
 | Area | Verdict |
 | --- | --- |
 | Repository consolidation complete | **YES**. Every PR and held file has a disposition. The source-faithful branch is deliberately deferred and preserved with a recommendation. |
-| Operational application regression acceptance | **YES** (local). The four original failures are resolved and the affected workflows rerun. Two genuine defects were found and fixed: invoice page sharing, and Finalize during an autosave. The authenticated Supabase-backed suites were not rerun because that code is unchanged since `50c00ab5`. |
+| Operational application regression acceptance | **YES** (local). The four original failures are resolved and the affected workflows rerun. Two genuine defects were found and fixed: invoice page sharing, and Finalize during an autosave. The authenticated Supabase suites were rerun on the final source: 10/10 plus 6/6. |
 | V3 design preservation | **YES**. 595 states, 34 families, registry verifier passing. |
 | Bridge local acceptance | **YES**. Installed Windows and physical printer checks remain external. |
 | Research platform local acceptance | **YES**. 28/28 suites. |
