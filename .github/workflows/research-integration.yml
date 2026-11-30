@@ -20,7 +20,7 @@ on:
       - 'next.config.*'
       - '.github/workflows/research-integration.yml'
   push:
-    # Feature branches use pull_request, including stacked bases; avoid duplicate push + PR runs.
+    # Feature branches are verified by pull_request; avoid duplicate push + PR runs.
     branches: [main]
     paths:
       - 'lib/research/**'
@@ -74,8 +74,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Install Chromium for the worker-backed Explorer workflow
-        run: npx playwright install --with-deps chromium
       - name: Install disposable PostgreSQL 17 binaries
         shell: bash
         run: |
@@ -90,6 +88,8 @@ jobs:
           fi
           echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
           /usr/lib/postgresql/17/bin/initdb --version
+      - name: Install one Chromium for the ordinary Explorer acceptance
+        run: npx playwright install --with-deps chromium
       - name: Shared security, registered providers, worker workflows and regressions
         run: node scripts/ci/research-acceptance.mjs --checks
       - name: Synthetic acceptance summary

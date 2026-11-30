@@ -4,12 +4,15 @@ import { AccessDenied, AuthorizationRequired, MutationBlocked } from "./contract
 import { withActor, type Db } from "./db";
 import { getAdapter } from "./registry";
 
+import type { TallyInvocationIntent } from "./hosts/tally-bridge-authority";
+
 export interface LocalConnectorResolverInput {
   id: string;
   tenantId: string;
   provider: string;
   actor: string;
   credentials: Credentials;
+  intent?: TallyInvocationIntent;
 }
 export type LocalConnectorResolver = (input: LocalConnectorResolverInput) => LocalConnectorClient | undefined | Promise<LocalConnectorClient | undefined>;
 type ConnectorFactory = (input: LocalConnectorResolverInput & { operationalBusinessId: string }) => LocalConnectorClient | Promise<LocalConnectorClient>;

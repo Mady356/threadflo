@@ -1,0 +1,648 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-11-27T22:06:02.572589+00:00",
+  "gitBranch": "codex/research-integrated-candidate",
+  "gitHead": "592ca970c6662390a0ecd6b589727242fcc4c888",
+  "gitHeadBeforeFinalCommit": "592ca970c6662390a0ecd6b589727242fcc4c888",
+  "workingTreeSnapshot": true,
+  "coveredFilesMatchGitHead": true,
+  "sourceChangesAgainstGitHead": [],
+  "note": "Frozen source/configuration snapshot: all listed files match source merge commit 592ca970c6662390a0ecd6b589727242fcc4c888. The subsequent evidence publication commit changes documentation/artifacts only. Local suite outcomes span successive revisions and focused reruns; this manifest does not assert one all-green invocation or candidate remote CI success.",
+  "files": [
+    {
+      "path": ".github/workflows/research-integration.yml",
+      "sha256": "0ea7ae8f9eefc46d8857bb831ecfe68a7ce3afdd8d6c3f455b0fcf8aa07441d7",
+      "bytes": 4662
+    },
+    {
+      "path": "app/api/internal/research/documents/[id]/route.ts",
+      "sha256": "098d5e6638a65cf7692f891ec4692a5a81b34e9751b9d3da391c85d6449f0b57",
+      "bytes": 1267
+    },
+    {
+      "path": "app/api/internal/research/logistics-reports/route.ts",
+      "sha256": "d26adff481a91a70881b87277474a0dd8edb1101dec7329e8018f15a1f9bc565",
+      "bytes": 3228
+    },
+    {
+      "path": "app/api/internal/research/oauth/callback/route.ts",
+      "sha256": "7b949c6cb09c6f4528c00d6edab6c0bd4b8342df5439067b43406e02e2d722e1",
+      "bytes": 1385
+    },
+    {
+      "path": "app/api/internal/research/route.ts",
+      "sha256": "6cfe654bb6cbb68c53c04a23956c0d14235030d3e729a0a341bc238115c77ae9",
+      "bytes": 10588
+    },
+    {
+      "path": "app/internal/research/page.tsx",
+      "sha256": "f925e758fd361d2bb68a26a0fdb07e0243f0b3fe0dfe6078b1e96c4584c2abeb",
+      "bytes": 415
+    },
+    {
+      "path": "components/research/LogisticsReports.tsx",
+      "sha256": "ac982671aeff5898a7aa54b81f1fd7a057f259c99d0dc75f0348a7e66d5ea00c",
+      "bytes": 11323
+    },
+    {
+      "path": "components/research/ResearchExplorer.tsx",
+      "sha256": "e9b14965ce704b8cc61d35df4db8a059f5435af5c9778339e41c9b08add8ff96",
+      "bytes": 55833
+    },
+    {
+      "path": "lib/bridge/erp/connector.ts",
+      "sha256": "5739a90fcc64b0d79fe105e10ea4fbc1a43f79fb83586f79c24b4a7e8d2fad6b",
+      "bytes": 10031
+    },
+    {
+      "path": "lib/bridge/erp/tally-research-task.ts",
+      "sha256": "ed74a7ee2acc5690a38737719cf59cb7ca3b61cf0d554c13b402cede28f7dd0a",
+      "bytes": 4030
+    },
+    {
+      "path": "lib/bridge/erp/tally-shop.ts",
+      "sha256": "35099738beeefaf0eaaf21476fcae94067f968263bd89314ce56c9c0a84de51c",
+      "bytes": 10696
+    },
+    {
+      "path": "lib/bridge/erp/xml.ts",
+      "sha256": "e601aae8656fdae916b4b64e179e26fcfa7500533505fa4dd4d19df4d6c97b8b",
+      "bytes": 2967
+    },
+    {
+      "path": "lib/bridge/types.ts",
+      "sha256": "70b5b811267616a49c2d9812e43eaa259b33814024d108ae20537c4fe047d3c7",
+      "bytes": 15113
+    },
+    {
+      "path": "lib/research/access.ts",
+      "sha256": "4765dcaecf6aac31153459678f1b7240983ab68708ac0a262cfa46ba38c1d912",
+      "bytes": 2026
+    },
+    {
+      "path": "lib/research/adapters/delhivery.ts",
+      "sha256": "0994afe8f0baf55c92731650484053ec372bfa0560199c0dba660a1cc241b759",
+      "bytes": 20139
+    },
+    {
+      "path": "lib/research/adapters/examples/razorpay-partner.ts",
+      "sha256": "56a8fdc296fcc3f1865f455961b6c133415b5a773fbe3ad72ef749e191bbe63e",
+      "bytes": 4634
+    },
+    {
+      "path": "lib/research/adapters/examples/shopify-graphql.ts",
+      "sha256": "3b682f911f7d79c1f172f7cadea4ffe72b6e7e8d29c1857dfde51ee4681f54b4",
+      "bytes": 5605
+    },
+    {
+      "path": "lib/research/adapters/examples/tally-bridge.ts",
+      "sha256": "b6f3f678547ac16df8a56d5c861f7ade803c07058b62ece635f5d8dc1386b574",
+      "bytes": 5686
+    },
+    {
+      "path": "lib/research/adapters/file-upload.ts",
+      "sha256": "0b62536e40b584a4e16cd8133db16fff8c08a2128de7b19283c33253a71aaa71",
+      "bytes": 1228
+    },
+    {
+      "path": "lib/research/adapters/index.ts",
+      "sha256": "3647deb67cf79f2f1e95e5b14cbc832f777edd109dc3a40eb2687cbdf78eb4af",
+      "bytes": 1201
+    },
+    {
+      "path": "lib/research/adapters/logistics-report-fields.ts",
+      "sha256": "0af7beed7d8708459424f718af3bfbddca890c9bc78505d72bd81800eaa2b684",
+      "bytes": 8705
+    },
+    {
+      "path": "lib/research/adapters/logistics-reports.ts",
+      "sha256": "f2e9bc19f0a04aa217262f94202c1036c212b23a8f752d5d18b6a8f4ebf9a79f",
+      "bytes": 25787
+    },
+    {
+      "path": "lib/research/adapters/meta-ads.ts",
+      "sha256": "806968d08f4f844108aca9d3aac381b526c48c4652e5686de049e97edb0cfb30",
+      "bytes": 42862
+    },
+    {
+      "path": "lib/research/adapters/razorpay-oauth.ts",
+      "sha256": "d5e09f59018f5c20927ac2974b5231f85296de1cce4cb673e25f05f3417a7c9a",
+      "bytes": 5892
+    },
+    {
+      "path": "lib/research/adapters/razorpay.ts",
+      "sha256": "992c9ad4bb0a97ed33d5b7982c1fa4d1e83c425b72f98cbfdb83f3f0c3cb1216",
+      "bytes": 19649
+    },
+    {
+      "path": "lib/research/adapters/shiprocket.ts",
+      "sha256": "dcb0d15ce0c31d9be2e2887eb7f1f5d740e9df54c1f2eb8c592da1196c693eec",
+      "bytes": 25851
+    },
+    {
+      "path": "lib/research/adapters/shopify-oauth.ts",
+      "sha256": "6b72e7cec0fcc05c001b2843bab5ac1bd80504465b11d618eee857b6056adff6",
+      "bytes": 4445
+    },
+    {
+      "path": "lib/research/adapters/shopify.ts",
+      "sha256": "65ba1c28104a27e1c64d58409d6d00d36b54584e2fd9a9d7e135e4ccf65a4864",
+      "bytes": 30716
+    },
+    {
+      "path": "lib/research/adapters/synthetic-ledger.ts",
+      "sha256": "5a6991dcd6f679f9928a622b5f848ff5b6e09192ab42ed4102e184c11510c008",
+      "bytes": 5463
+    },
+    {
+      "path": "lib/research/adapters/synthetic-storefront.ts",
+      "sha256": "0407404fd6f79a0a064afe52af22a933eec3cf0410af6942ca751e67940b43d2",
+      "bytes": 9450
+    },
+    {
+      "path": "lib/research/adapters/tally.ts",
+      "sha256": "666a6326dc9b76a2f23fabb0d2f3f66743e7624b1a2cee27fdf5cc24eaa872c1",
+      "bytes": 16605
+    },
+    {
+      "path": "lib/research/adapters/zoho.ts",
+      "sha256": "84ccb30e420c28649c23396dd4589e73d6a5c0841803e073c492378d944d79b6",
+      "bytes": 26400
+    },
+    {
+      "path": "lib/research/audit.ts",
+      "sha256": "01c8af4386634538fa5187602e8c2babb31d81826a60e1ff8fd63ae51799e3d3",
+      "bytes": 464
+    },
+    {
+      "path": "lib/research/compare.ts",
+      "sha256": "fe9ade715d03ef9f75549e3b5b72f43ce6661450d5b1b5cecdf4fdd73a933347",
+      "bytes": 15350
+    },
+    {
+      "path": "lib/research/connections.ts",
+      "sha256": "15713218dafd7feb8a24d3495d984abea98b770c18c27427a12243377a3709bc",
+      "bytes": 14260
+    },
+    {
+      "path": "lib/research/contract-kit.ts",
+      "sha256": "dbc5212bfd6a96aa2b67dae98b9ce86d035a425fd138902ee16472ea62ac3151",
+      "bytes": 5266
+    },
+    {
+      "path": "lib/research/contract.ts",
+      "sha256": "d2138ec22dbfced27608c25efc01c7ccb1745243516a2087e1d6f53b2e3c4242",
+      "bytes": 16069
+    },
+    {
+      "path": "lib/research/db.ts",
+      "sha256": "92dc13478952766ba8377e0ae6ad2f713c7a959ec24ba9cf04ff079fb7a31d7a",
+      "bytes": 8084
+    },
+    {
+      "path": "lib/research/engine.ts",
+      "sha256": "cf51253aa4f736685528cddfd37a7a94bbcac5ec442ff2609500d29a54e86c92",
+      "bytes": 35927
+    },
+    {
+      "path": "lib/research/experiments/tally-zoho.ts",
+      "sha256": "4e42f966fe43bf6636b382dedc658fa3d83d71e1d87ede61f275ddd64043cf2c",
+      "bytes": 27371
+    },
+    {
+      "path": "lib/research/files/ingest.ts",
+      "sha256": "c736d7d7355a76a15f05272699519baaa3a256b3e184332face88e806c53ec37",
+      "bytes": 9691
+    },
+    {
+      "path": "lib/research/files/tabular.ts",
+      "sha256": "5fdb9cf4b40ae26537ede842c2f6241c4f94e5b2b8164c88564bb8237dd1e6ad",
+      "bytes": 9800
+    },
+    {
+      "path": "lib/research/files/zip.ts",
+      "sha256": "52b75be33fbe5aaf62fde4b4d497e6da53ff1413217eb97625583399d2ce173a",
+      "bytes": 3102
+    },
+    {
+      "path": "lib/research/gate.ts",
+      "sha256": "4dfbf26dd477f87802724247dd9695827de48302590922f654b21d95678ead3f",
+      "bytes": 4413
+    },
+    {
+      "path": "lib/research/graphql.ts",
+      "sha256": "fab9d92ea0c0235b96bae4163042400b0ec674a83e4bb3d7615d559957f12932",
+      "bytes": 2097
+    },
+    {
+      "path": "lib/research/hosts/tally-bridge-client.ts",
+      "sha256": "188826968c497ed0b2330982393e0d38a77154dfd4172fb62bf016dacd926284",
+      "bytes": 6197
+    },
+    {
+      "path": "lib/research/http.ts",
+      "sha256": "4b6756e71581a9c521490c799b6ffe0037e7079599c8a89dd6a4d34255696e72",
+      "bytes": 9748
+    },
+    {
+      "path": "lib/research/json.ts",
+      "sha256": "ddd6e8129beccfe1cfa287f900c767e4e16f86fa7aa9a56ad5ce42d6ede29fca",
+      "bytes": 5096
+    },
+    {
+      "path": "lib/research/local-connectors.ts",
+      "sha256": "860f3124ab199af68bee446015d272604022470e11b01907153beab29b577be1",
+      "bytes": 3317
+    },
+    {
+      "path": "lib/research/logistics-report-attestation.ts",
+      "sha256": "c8b11cbc853ed487b39a27f1040466a6de55ad98caef50d6a64e1823656a5536",
+      "bytes": 4837
+    },
+    {
+      "path": "lib/research/logistics-report-ingestion.ts",
+      "sha256": "b299935f7cbff8da8e0b8399a53444b42d185bb75182679d85289bbbc61e989a",
+      "bytes": 10130
+    },
+    {
+      "path": "lib/research/migrations/001_research_foundation.sql",
+      "sha256": "d9568ab3e741bda256e5e5264210372028feb066778f7de9449e4a48a2e5276a",
+      "bytes": 24411
+    },
+    {
+      "path": "lib/research/migrations/002_hosts_pending_versions.sql",
+      "sha256": "a04b0bf38848bb67312c19f6f0db2ed29debce132161a175c5d7e8013c508eeb",
+      "bytes": 1135
+    },
+    {
+      "path": "lib/research/migrations/003_credential_isolation.sql",
+      "sha256": "7733673415a1b3dc3ee3a63a982cee87e9553cb16280b5c2354844a037114d47",
+      "bytes": 18301
+    },
+    {
+      "path": "lib/research/migrations/005_oauth_account_selection.sql",
+      "sha256": "a858fa0526b4578c346278aaec7efce3c5fed2f63ad82f1ac0f20aafe0b01ea5",
+      "bytes": 6260
+    },
+    {
+      "path": "lib/research/migrations/006_observation_provenance.sql",
+      "sha256": "37e2d19dd13efc0144a26486ac23bc1632d630730ed81764a4ebfd9ca17f06c5",
+      "bytes": 1486
+    },
+    {
+      "path": "lib/research/oauth-callback.ts",
+      "sha256": "98e1074cfa19db7e4dcd41301232c78df5de226f355a253bcbe532300f947d14",
+      "bytes": 2239
+    },
+    {
+      "path": "lib/research/operations.ts",
+      "sha256": "7cc6c1d97221841c3bd0651b7b0e04c5f8eb0815b036d0a306c02dba720d7997",
+      "bytes": 34255
+    },
+    {
+      "path": "lib/research/profile.ts",
+      "sha256": "cdc81af0f1670dd24b1f795a8576dfc2736dbe1545487db38d9a8e79efa607b2",
+      "bytes": 15345
+    },
+    {
+      "path": "lib/research/records.ts",
+      "sha256": "fd8a6f705ccb09f708cfa57d354d510f24e55c2117e70a70c7ac114eada90c5d",
+      "bytes": 12425
+    },
+    {
+      "path": "lib/research/registry.ts",
+      "sha256": "512eaec264a460e488c1f1f28e1609f2f7661a97e355dc46e891350eeeb26091",
+      "bytes": 924
+    },
+    {
+      "path": "lib/research/sealing.ts",
+      "sha256": "aea8ee7f10a0bda67df036504c9a3d030383cd3cc88cc4cc2f57367724a6a473",
+      "bytes": 7195
+    },
+    {
+      "path": "lib/research/sensitive.ts",
+      "sha256": "91755978dd7f3fd267aea4c017d655575e66f84299ed52c29f4c4985b624d712",
+      "bytes": 5347
+    },
+    {
+      "path": "lib/research/service.ts",
+      "sha256": "f9191210751d1d9c23828beace7c9539b0a7c588f7dfd31d5ae5dd0c5db6a090",
+      "bytes": 18382
+    },
+    {
+      "path": "lib/research/shiprocket-enrollment.ts",
+      "sha256": "7a8c4092c5898faf8ce8d5862693f284df95a593d23f870c69202d2fca97bdc2",
+      "bytes": 1879
+    },
+    {
+      "path": "lib/research/simulators/development.ts",
+      "sha256": "49f288d96deaf01410ed759cb951050e48ca3b04673a53de2a07f2ab2bcc9bcd",
+      "bytes": 9224
+    },
+    {
+      "path": "lib/research/simulators/examples.ts",
+      "sha256": "e97cacba77fcc8a7673d1f1440b1247de4c472c5fb56198fe212375ab0a858b2",
+      "bytes": 8157
+    },
+    {
+      "path": "lib/research/simulators/foundation.ts",
+      "sha256": "ca5953ac5c11fe80686ca0709171a5bb15bfe843c9ef3d453ab069670188abea",
+      "bytes": 4180
+    },
+    {
+      "path": "lib/research/simulators/index.ts",
+      "sha256": "33ca19c31bf8d243d0834124d816a103ad302bdcd2bd2394faed8af5d5b68c7f",
+      "bytes": 15487
+    },
+    {
+      "path": "lib/research/simulators/logistics.ts",
+      "sha256": "359f6b7826345ecb1df88762801d1272a2b4fe26971f0ae2ec9ba7ad33a2ec49",
+      "bytes": 1840
+    },
+    {
+      "path": "lib/research/simulators/registration.ts",
+      "sha256": "ad480a611b98dc46d42fe4625dfc0f4770473cd8c44cfa0e8aed46c1f5df4e42",
+      "bytes": 1560
+    },
+    {
+      "path": "lib/research/simulators/tally.ts",
+      "sha256": "13dee4323e62d4d1f563dd466b01fc1b91db4acd3ba707aa77a27047cc53118b",
+      "bytes": 26223
+    },
+    {
+      "path": "lib/research/simulators/worker-lock.ts",
+      "sha256": "e0e3fe6d242c78314f915f1927f24c931069246d0f3009361df513298e654f5b",
+      "bytes": 1921
+    },
+    {
+      "path": "lib/research/simulators/zoho.ts",
+      "sha256": "9fa05cb9e2c046add139b272cf214878060cee8f9966e1974b69ad12b4f6a3ca",
+      "bytes": 20586
+    },
+    {
+      "path": "lib/research/testing.ts",
+      "sha256": "86b33c633a93ea91418e7aca3b9b5d5b2629bbe5752abfccccc06eb00989d515",
+      "bytes": 3438
+    },
+    {
+      "path": "next.config.mjs",
+      "sha256": "cd2cdc795788ced48ee303f95d87adc9a8f91c89a3292249098e9125355ca7ff",
+      "bytes": 1368
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "466fea191726940fd65665d40db3e0e2a0259e4a3179bd4f51c98b344c7f4cc4",
+      "bytes": 279876
+    },
+    {
+      "path": "package.json",
+      "sha256": "b26d8033593b8c2116b012ccec7839f9b8153c965961fc1cbbe3d133b3300228",
+      "bytes": 30023
+    },
+    {
+      "path": "scripts/ci/audit-workflow-selection.mjs",
+      "sha256": "7ec30d63227675d2474552cca75d3e5c7988a4b9ce4ec2320e196318accc309d",
+      "bytes": 5333
+    },
+    {
+      "path": "scripts/ci/bridge-installer-inputs.mjs",
+      "sha256": "51d0a6779d1a9c889f4ed0baf9d38d259f8ef4217d259dbc0ed0c2ac74ee1677",
+      "bytes": 10965
+    },
+    {
+      "path": "scripts/ci/bridge-installer-inputs.test.mjs",
+      "sha256": "a85ce3167ecde868483238e79ca7dc9511dd9580fcd7018e79c8af21afa7ebb8",
+      "bytes": 10175
+    },
+    {
+      "path": "scripts/ci/research-acceptance.mjs",
+      "sha256": "2acd1414ed51db03f6a14d5cfccc76ebe0fea7bf4c29ea62fff8822ddcb045de",
+      "bytes": 5423
+    },
+    {
+      "path": "scripts/ci/research-registry.mts",
+      "sha256": "d62c2b351acecd6576f6aa97eb985c9e006ddb580d77460fe9905d00ef040c9d",
+      "bytes": 2335
+    },
+    {
+      "path": "scripts/research/collection-hardening-tests.mts",
+      "sha256": "b8de2b4e682e7ae3bff89324b1f178fe08b62dd567fe410ccf3931f0df828747",
+      "bytes": 25728
+    },
+    {
+      "path": "scripts/research/commerce-experiments.ts",
+      "sha256": "08f7ac3dcf713f2228e79e79375bd1793bfce1968d88901e2a16c808f52531ad",
+      "bytes": 12102
+    },
+    {
+      "path": "scripts/research/commerce-fixture-config.ts",
+      "sha256": "6375975ae7346dcb0a182eaf2ad3e191b805394ff1ba4b5dffa66c5070470fdf",
+      "bytes": 1697
+    },
+    {
+      "path": "scripts/research/commerce-fixture-data.ts",
+      "sha256": "df7be13af14fdf3348c8f239a63547d74962b33fadfcf50be7b00d11498bac17",
+      "bytes": 19444
+    },
+    {
+      "path": "scripts/research/commerce-fixtures.ts",
+      "sha256": "b7ddf4f3f2b68afa2746ca6907286e1919d394d5cdf865cc08313d5944e32474",
+      "bytes": 12296
+    },
+    {
+      "path": "scripts/research/commerce-tests.ts",
+      "sha256": "1b19f9b5a8ddb4a4f77224005706921d85949931caff384ba3244d07190d4956",
+      "bytes": 31016
+    },
+    {
+      "path": "scripts/research/connector-registration-tests.mts",
+      "sha256": "aca0bbca786e9bb060f31194533fe71965d8467d3be933afb92f04e3edabdb77",
+      "bytes": 3925
+    },
+    {
+      "path": "scripts/research/cross-provider-scenario.ts",
+      "sha256": "9b10cdd5536cb2363ab7c1ab69ff54c3ef7ad32b8caaf32b5e430d55f5e326ab",
+      "bytes": 18753
+    },
+    {
+      "path": "scripts/research/delhivery-fixtures.ts",
+      "sha256": "4807e890ab5c337269873a4ed2e1aa07f413eddeb0627f8320256d79efda3522",
+      "bytes": 8483
+    },
+    {
+      "path": "scripts/research/delhivery-tests.ts",
+      "sha256": "3f184429a516fb076047d07b57aec749bdd1a417fa29bff93ef2326245ab768c",
+      "bytes": 18921
+    },
+    {
+      "path": "scripts/research/fixture-config.ts",
+      "sha256": "44d5f079a5674d91c3a04cdfbe565a3079fc9fcc5ba37cd4d6a86ceb500a30fb",
+      "bytes": 1335
+    },
+    {
+      "path": "scripts/research/fixture-registration-tests.mts",
+      "sha256": "ba20266a591febcd5c3748a80ab2e92bf80947d1f292896bd8c425f1309dc6fc",
+      "bytes": 6893
+    },
+    {
+      "path": "scripts/research/fixtures/logistics/index.ts",
+      "sha256": "2547ce723802b84b00e91425faade0f45869875a50f4a1eecf79869ad75cfbb7",
+      "bytes": 16163
+    },
+    {
+      "path": "scripts/research/fixtures.ts",
+      "sha256": "82dae621fde5687e0f4eadd1fea75459395cede7bea089f4e31797fa467453bb",
+      "bytes": 4682
+    },
+    {
+      "path": "scripts/research/integrated-worker-tests.mts",
+      "sha256": "3099043436b6ee897f3a5207d451028cfced5a45ad6bcf4b3a2048ad61844498",
+      "bytes": 26428
+    },
+    {
+      "path": "scripts/research/logistics-browser.cjs",
+      "sha256": "bb2849df778650439fe7b41a8a5ff0d456b0e3e89a6c108295d053fe97935782",
+      "bytes": 13915
+    },
+    {
+      "path": "scripts/research/logistics-cohort-race-tests.mts",
+      "sha256": "ac88032525e4264ecd0b02e4c2a56474e696e7bc0ea57d42053916ff645999c1",
+      "bytes": 12166
+    },
+    {
+      "path": "scripts/research/logistics-dev.mts",
+      "sha256": "f70452064d4bf326bc13ce15a3ce73bd4c778f2c0a92af6cde7b7fa81d1af0ba",
+      "bytes": 3989
+    },
+    {
+      "path": "scripts/research/logistics-experiments.ts",
+      "sha256": "ade3671ccc71e6d0b47a0c6d2b094bd8770790026fdee5e764fcb7cc69e095ba",
+      "bytes": 30664
+    },
+    {
+      "path": "scripts/research/logistics-fixture-fault-tests.ts",
+      "sha256": "9635ccf0dd1aba87799b0945abc6c4d303c41084ee0ff7c82d20f8698cc1d849",
+      "bytes": 5250
+    },
+    {
+      "path": "scripts/research/logistics-integration.mts",
+      "sha256": "37191b1a41c90e048b43e1803088eee91a2c1330ed1778bc445091e006795a2e",
+      "bytes": 24201
+    },
+    {
+      "path": "scripts/research/logistics-report-fixtures.ts",
+      "sha256": "0356f4f1bb3c04ba4126eaea6dd8c4b090167aaccdcba4b20ab35383fab3c38d",
+      "bytes": 4283
+    },
+    {
+      "path": "scripts/research/logistics-report-tests.ts",
+      "sha256": "762ce8f5515627c81bd7f763fbec22ad4fcb4d1b02b942fe58d5b7843e74e81c",
+      "bytes": 22708
+    },
+    {
+      "path": "scripts/research/meta-ads/analyses.ts",
+      "sha256": "a3c5783d2dc5cfd7a0418981710af5506fcbcdd7d6ed9a68c7adec3cb4672a84",
+      "bytes": 2599
+    },
+    {
+      "path": "scripts/research/meta-ads/browser.cjs",
+      "sha256": "fa052e500bc0301b1c8b6bdbdc738424896a06b2a8d8daea0db01b3c38819c62",
+      "bytes": 6693
+    },
+    {
+      "path": "scripts/research/meta-ads/dev.mts",
+      "sha256": "86d07fd7771e7743dba89564a8ecd7328454ce40924d37ef625066a1ed8dafcb",
+      "bytes": 329
+    },
+    {
+      "path": "scripts/research/meta-ads/fixtures.ts",
+      "sha256": "85018f1cece2ff821e7a2312cff869f46971eb35884d7129f6e15920b2cd64c2",
+      "bytes": 1144
+    },
+    {
+      "path": "scripts/research/meta-ads/simulator.ts",
+      "sha256": "438fb4b4e0e611b1ca9b81d52b1774b35fe953604a870408b0e681f16f10cba1",
+      "bytes": 30050
+    },
+    {
+      "path": "scripts/research/meta-ads/tests.mts",
+      "sha256": "45930dbc3c3e4094027a3792302c95cd395241c34362a54f4f27a9eead6b7849",
+      "bytes": 46920
+    },
+    {
+      "path": "scripts/research/oauth-security-tests.mts",
+      "sha256": "ea16d7eb62a4cbace06452277c956c165aa0b035ca11d761644411021a59858e",
+      "bytes": 18860
+    },
+    {
+      "path": "scripts/research/observation-provenance-tests.mts",
+      "sha256": "af77af9cd36da9d5769ccdfdb5c42a16d2b68cf4cc777111185b2a6b9537b1a6",
+      "bytes": 10864
+    },
+    {
+      "path": "scripts/research/research-admin.mts",
+      "sha256": "a6568a3d3f7feb21b297ef59f418beba78ab2b900117353d1d888e8140bbcd0c",
+      "bytes": 5844
+    },
+    {
+      "path": "scripts/research/research-bench.mts",
+      "sha256": "c13df6c46a495ee8a1500b158da1242768b4406689a1c058645529d64a0d7b77",
+      "bytes": 7258
+    },
+    {
+      "path": "scripts/research/research-dev.mts",
+      "sha256": "9b346306c5031014e3b94b9f3fb4eda69bab53d10c193b9972162d593ac12332",
+      "bytes": 6671
+    },
+    {
+      "path": "scripts/research/research-tests.mts",
+      "sha256": "28f9ca8920b9ac50d0a3cc432c54d1fb6a1166206a2f591d4994f81c9b9bee69",
+      "bytes": 117609
+    },
+    {
+      "path": "scripts/research/research-worker.mts",
+      "sha256": "c9432250a28b1d364f636fb8fac89a0d0573233ceca5adc2f77c81df635d267c",
+      "bytes": 5317
+    },
+    {
+      "path": "scripts/research/shiprocket-enroll.mts",
+      "sha256": "5633a7dda6cc32fba5252e26f7fec9722971e71725bc2e8a1abc021504ac18a6",
+      "bytes": 2153
+    },
+    {
+      "path": "scripts/research/shiprocket-fixtures.ts",
+      "sha256": "afcc2734fda9970fa9bb2d1a76ec585507c62684bad335be53051f5324831d88",
+      "bytes": 11027
+    },
+    {
+      "path": "scripts/research/shiprocket-tests.ts",
+      "sha256": "e58eb917af1d8f02886c1aeb21fed6d7cc1373e83e9da01ea6950ae8e42a07a5",
+      "bytes": 20847
+    },
+    {
+      "path": "scripts/research/shopify-schema-check.cjs",
+      "sha256": "7493285b4703cacc9edf80c6960b25cd08a7e7663af4a3cdfd0b84fd9f4a0e27",
+      "bytes": 1424
+    },
+    {
+      "path": "scripts/research/tally-zoho-seed-dev.mts",
+      "sha256": "75f7434575b44d824b4414bd67c77ec5178fe5916dac30d148fc44101cc87a93",
+      "bytes": 5629
+    },
+    {
+      "path": "scripts/research/tally-zoho-tests.mts",
+      "sha256": "7ab3dc58d5cb5d631f8dc143f1638225dce7b17c47690801ef69f0985edca21e",
+      "bytes": 42104
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "334cb07f5404286e7b661d73f27244fcc121bac7762ac6a155bb711551389f28",
+      "bytes": 818
+    },
+    {
+      "path": "vercel.json",
+      "sha256": "892da574f0d12303dd3a71d11f616918f7629160f75a102e8b084d4acfffafab",
+      "bytes": 710
+    }
+  ]
+}

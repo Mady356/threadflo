@@ -4,9 +4,10 @@ import { AccessDenied, ResearchError, type Credentials } from "./contract";
 import { validateConnectionHost } from "./http";
 import { getAdapter } from "./registry";
 import { sha256 } from "./json";
-import { assertProviderPermitted } from "./gate";
+import { assertProviderPermitted, liveStatus } from "./gate";
 import { oauthBinding, operationBinding, seal } from "./sealing";
 import { parseOAuthCallback } from "./oauth-callback";
+import { assertReportCredentialsPrepared, assertNoPendingReportConnection, assertReportConnectionSnapshot, isReportCohortProvider, lockReportAccount } from "./logistics-report-attestation";
 
 /**
  * Web-tier connection lifecycle. The web process can seal (public key) and queue; it never opens a credential,
@@ -38,6 +39,11 @@ export async function requestConnect(db: Db, actor: string, input: { tenantId: s
   const adapter = getAdapter(input.provider);
   if (adapter.manifest.auth.method === "oauth2") throw new ResearchError("this provider connects through OAuth", "invalid", 422);
   assertProviderPermitted(adapter.manifest);
+  if ((input.provider === "shiprocket" || input.provider === "synthetic.shiprocket") &&
+    Object.keys(input.credentials ?? {}).some(key => !["access_token", "company_id", "write_access_exception_reference"].includes(key)))
+    throw new ResearchError("Shiprocket login values must stay in the transient worker enrollment process; the queue accepts token-only credentials", "invalid_credentials", 422);
+  const reportPartition = isReportCohortProvider(input.provider)
+    ? assertReportCredentialsPrepared(input.credentials, { actor, tenantId: input.tenantId, provider: input.provider }) : undefined;
   const host = validateConnectionHost(adapter.manifest, input.host);
   const id = randomUUID();
   // Seal immediately; the plaintext object is not stored, logged or returned.
@@ -46,7 +52,12 @@ export async function requestConnect(db: Db, actor: string, input: { tenantId: s
     operationBinding({ id, tenant_id: input.tenantId, provider: adapter.manifest.id, requested_by: actor }));
   return withActor(db, actor, async (tx) => {
     await assertScope(tx, input.tenantId, "manage");
-    return insertOp(tx, actor, { id, tenantId: input.tenantId, connectionId: null, provider: adapter.manifest.id, kind: "connect", params: { host }, sealedInput });
+    if (reportPartition) {
+      await lockReportAccount(tx, input.tenantId, input.provider, reportPartition.accountId);
+      await assertReportConnectionSnapshot(tx, input.tenantId, input.provider, reportPartition);
+      await assertNoPendingReportConnection(tx, input.tenantId, input.provider, reportPartition.accountId);
+    }
+    return insertOp(tx, actor, { id, tenantId: input.tenantId, connectionId: null, provider: adapter.manifest.id, kind: "connect", params: { host, ...(reportPartition ? { report_partition: reportPartition } : {}) }, sealedInput });
   });
 }
 
@@ -57,6 +68,8 @@ export async function beginOAuth(db: Db, actor: string, input: { tenantId: strin
   if (!adapter.oauth) throw new ResearchError("provider does not support OAuth", "unsupported", 422);
   assertProviderPermitted(adapter.manifest);
   const host = validateConnectionHost(adapter.manifest, input.host);
+  const trialStage = liveStatus().live && adapter.manifest.id.startsWith("zoho.books.")
+    ? input.connectionId ? "collection" : "identity" : undefined;
   const state = b64url(randomBytes(24)), verifier = b64url(randomBytes(32));
   const stateHash = sha256(state);
   // The PKCE verifier is sealed to the worker, which performs the code exchange. The web tier cannot read it back.
@@ -73,7 +86,7 @@ export async function beginOAuth(db: Db, actor: string, input: { tenantId: strin
     await tx.query(`insert into research.oauth_states(state_hash, tenant_id, provider, researcher_id, verifier_ciphertext, expires_at) values ($1,$2,$3,$4,$5, now() + interval '10 minutes')`,
       [stateHash, input.tenantId, adapter.manifest.id, actor, sealedVerifier]);
   });
-  return { url: adapter.oauth.authorizationUrl({ state, redirectUri: input.redirectUri, codeChallenge: b64url(createHash("sha256").update(verifier).digest()), host }), state };
+  return { url: adapter.oauth.authorizationUrl({ state, redirectUri: input.redirectUri, codeChallenge: b64url(createHash("sha256").update(verifier).digest()), host, trialStage }), state };
 }
 
 /**

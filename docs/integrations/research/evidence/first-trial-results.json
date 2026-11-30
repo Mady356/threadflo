@@ -1,0 +1,242 @@
+{
+  "synthetic": true,
+  "liveVerified": 0,
+  "checks": true,
+  "ranAt": "2026-11-28T05:13:56.739Z",
+  "results": [
+    {
+      "id": "registry-coverage",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 434
+    },
+    {
+      "id": "tally-zoho",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 16690
+    },
+    {
+      "id": "tally-consistency",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2245
+    },
+    {
+      "id": "accounting-evidence-pins",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2626
+    },
+    {
+      "id": "meta-ads",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 4464
+    },
+    {
+      "id": "shopify-razorpay",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 4149
+    },
+    {
+      "id": "shiprocket",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 327
+    },
+    {
+      "id": "delhivery",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 347
+    },
+    {
+      "id": "logistics-reports",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 367
+    },
+    {
+      "id": "logistics-source-faults",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 336
+    },
+    {
+      "id": "logistics-cohort-races",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1780
+    },
+    {
+      "id": "logistics-worker-integration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 4130
+    },
+    {
+      "id": "logistics-experiments",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 298
+    },
+    {
+      "id": "final-security-boundaries",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1697
+    },
+    {
+      "id": "first-trial-authority",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 3479
+    },
+    {
+      "id": "tally-bridge-transport",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2919
+    },
+    {
+      "id": "foundation-security",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 19347
+    },
+    {
+      "id": "connector-registration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 1505
+    },
+    {
+      "id": "fixture-registration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 726
+    },
+    {
+      "id": "collection-hardening",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2504
+    },
+    {
+      "id": "oauth-security",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2362
+    },
+    {
+      "id": "observation-provenance",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 2304
+    },
+    {
+      "id": "explorer-standard-worker",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 164168
+    },
+    {
+      "id": "typescript",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 43527
+    },
+    {
+      "id": "lint",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 21109
+    },
+    {
+      "id": "operational-accounting",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 484
+    },
+    {
+      "id": "operational-zoho",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 700
+    },
+    {
+      "id": "operational-bridge",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 6823
+    },
+    {
+      "id": "operational-integration",
+      "status": "PASS",
+      "exitCode": 0,
+      "signal": null,
+      "durationMs": 6712
+    }
+  ],
+  "implementationCommit": "1fda54840e9c95e55616bc717b47d3fc1a26392f",
+  "foundationCommit": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+  "explorer": {
+    "syntheticProviderFamilies": 7,
+    "zohoRegionalAdaptersCovered": 8,
+    "pageExceptions": 0,
+    "externalBrowserRequests": 0,
+    "detachedOperational503s": {
+      "/api/workspace/bootstrap": 10,
+      "/api/item-naming": 8
+    }
+  },
+  "compatibility": {
+    "localTree": "d2a457c444a1a39acdbc32eef35c86a83c1c0b2c",
+    "operationalMigrationsCandidate": 192,
+    "operationalMigrationsPrivateStack": 193,
+    "candidateMacNativeTests": 23,
+    "privateStackMacNativeTests": 28,
+    "privateStackDesktopUnits": 5,
+    "privateStackBridgeCases": 65,
+    "privateStackRenderer": "PASS",
+    "privateStackRefundBrowser": "PASS",
+    "disposableTransportRollback": "PASS"
+  },
+  "hosted": {
+    "researchCI": "BLOCKED",
+    "windowsBuild": "BLOCKED",
+    "verifiedRunnerSteps": 0,
+    "researchRun": "https://github.com/Mady356/threadflo/actions/runs/46110662081",
+    "windowsRun": "https://github.com/Mady356/threadflo/actions/runs/46110706914"
+  }
+}

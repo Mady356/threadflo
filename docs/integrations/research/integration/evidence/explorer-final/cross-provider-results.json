@@ -1,0 +1,2310 @@
+{
+  "synthetic": true,
+  "status": "PASS",
+  "collectedAt": "2026-11-27T21:45:27.660Z",
+  "apiBase": "http://localhost:64062/api/internal/research",
+  "tenant": {
+    "id": "28180fa3-d85b-4499-94b9-bb099448422c",
+    "label": "Synthetic Merchant One"
+  },
+  "providerConnectionsPreseededByHelper": false,
+  "sourceRecordsSeededByHelper": false,
+  "operationalWritesPerformed": false,
+  "datasets": {
+    "shopOrders": {
+      "id": "6e7794c6-c4b3-412c-84ce-298fc5720d7d",
+      "provider": "shopify.research",
+      "account": "gid://shopify/Shop/110",
+      "dataset": "orders",
+      "lastCompleteRunId": "8d366fed-a396-438a-a79b-275738afb092",
+      "records": 5
+    },
+    "shopVariants": {
+      "id": "cd2eb9a0-f2c8-4149-9f71-ebc69fe36b40",
+      "provider": "shopify.research",
+      "account": "gid://shopify/Shop/110",
+      "dataset": "variants",
+      "lastCompleteRunId": "88b23037-1c16-4a2c-8d7f-ce456bbbd429",
+      "records": 3
+    },
+    "razorPayments": {
+      "id": "047014a6-14d1-4fe5-a077-e8ff64f81fb1",
+      "provider": "razorpay.research",
+      "account": "acc_cotton_house",
+      "dataset": "payments",
+      "lastCompleteRunId": "4fffe488-e12b-466d-8543-b54869c788ae",
+      "records": 11
+    },
+    "razorOrders": {
+      "id": "988f45c8-bd6b-4341-bc24-018e2d3a01ff",
+      "provider": "razorpay.research",
+      "account": "acc_cotton_house",
+      "dataset": "orders",
+      "lastCompleteRunId": "7b098d3d-5e56-4785-8e6d-a6e21d81788b",
+      "records": 6
+    },
+    "tallyItems": {
+      "id": "344e44f5-e6dd-4549-80f7-21d696ba7e3c",
+      "provider": "tally.bridge",
+      "account": "syn-tally-co-0001",
+      "dataset": "items",
+      "lastCompleteRunId": "4c377386-9a40-4ca3-b8ca-509dab2493bb",
+      "records": 7
+    },
+    "tallyVouchers": {
+      "id": "bedfd8e5-b143-4351-a520-3110f9a7e7fa",
+      "provider": "tally.bridge",
+      "account": "syn-tally-co-0001",
+      "dataset": "vouchers",
+      "lastCompleteRunId": "b16ff22e-687f-4d8c-a40a-1c2664d13dc1",
+      "records": 23
+    },
+    "zohoItems": {
+      "id": "7544e2f0-1f73-4436-9eac-8128802b3efb",
+      "provider": "zoho.books.in",
+      "account": "46000000000000010",
+      "dataset": "items",
+      "lastCompleteRunId": "26911a0f-3ddb-4727-a8c2-f61c5a11370a",
+      "records": 5
+    },
+    "zohoInvoices": {
+      "id": "ef9a3720-8656-4191-8004-2b6a6d5dfa46",
+      "provider": "zoho.books.in",
+      "account": "46000000000000010",
+      "dataset": "invoices",
+      "lastCompleteRunId": "554a5c78-43ab-4fec-8f91-679148404755",
+      "records": 5
+    },
+    "shipShipments": {
+      "id": "108beb6a-b5c9-4939-976c-49153d59704c",
+      "provider": "synthetic.shiprocket",
+      "account": "SYN-SR-A",
+      "dataset": "shipments",
+      "lastCompleteRunId": "e320b4ff-5a0c-4bb5-adc3-aa2cd10e051b",
+      "records": 6
+    },
+    "carrierTracking": {
+      "id": "128435a8-e6bb-4efa-a396-b43c86e7a8a7",
+      "provider": "synthetic.delhivery",
+      "account": "SYN-DELHIVERY-A",
+      "dataset": "known_awb_tracking",
+      "lastCompleteRunId": "53d77a47-2e75-44b0-8a9d-be042ccbd2c1",
+      "records": 3
+    }
+  },
+  "comparisons": [
+    {
+      "id": "CP01",
+      "title": "One Shopify order has multiple aggregator shipments",
+      "comparisonId": "75033704-f46e-4b8e-aee3-3abf4e399173",
+      "config": {
+        "left": {
+          "datasetId": "6e7794c6-c4b3-412c-84ce-298fc5720d7d",
+          "keyPath": "id"
+        },
+        "right": {
+          "datasetId": "108beb6a-b5c9-4939-976c-49153d59704c",
+          "keyPath": "channel_order_id"
+        },
+        "normalize": [],
+        "basis": "last_complete_run"
+      },
+      "counts": {
+        "left_only": 3,
+        "one_to_one": 0,
+        "right_only": 0,
+        "many_to_one": 0,
+        "one_to_many": 1,
+        "many_to_many": 0,
+        "left_missing_key": 0,
+        "right_missing_key": 3
+      },
+      "duplicates": {
+        "left": 0,
+        "right": 1
+      },
+      "leftMarker": {
+        "basis": "last_complete_run",
+        "total": 5,
+        "account": "gid://shopify/Shop/110",
+        "provider": "shopify.research",
+        "dataset_key": "orders",
+        "last_version_at": "2026-11-27T21:44:23.273Z",
+        "last_complete_run_id": "8d366fed-a396-438a-a79b-275738afb092"
+      },
+      "rightMarker": {
+        "basis": "last_complete_run",
+        "total": 6,
+        "account": "SYN-SR-A",
+        "provider": "synthetic.shiprocket",
+        "dataset_key": "shipments",
+        "last_version_at": "2026-11-27T21:44:32.308Z",
+        "last_complete_run_id": "e320b4ff-5a0c-4bb5-adc3-aa2cd10e051b"
+      },
+      "rows": [
+        {
+          "category": "left_only",
+          "matchKey": "gid://shopify/Order/90071992547409931337",
+          "leftRecordIds": [
+            "391a87fd-2519-496f-837c-80679aaa522b"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "3f651234-be63-4cbe-bff2-4441755fac9d"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "gid://shopify/Order/102",
+          "leftRecordIds": [
+            "3acb0c9c-abcc-4b4d-af93-379fbed44f52"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "f1ae5de9-e7d1-4e61-94c0-8643beda4744"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "gid://shopify/Order/103",
+          "leftRecordIds": [
+            "5f283a9c-a12d-4853-a853-bf2e7417e529"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "a2dce288-d3ac-437c-b4c3-c30749784f59"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_many",
+          "matchKey": "gid://shopify/Order/7001",
+          "leftRecordIds": [
+            "7a933059-3dc1-4946-8c65-c4364362dcb4"
+          ],
+          "rightRecordIds": [
+            "4432cb5d-ddc6-4214-8e6a-7f6090873d53",
+            "d8ee4930-d71f-46f1-b2db-ea3e8037d4cb"
+          ],
+          "leftVersionIds": [
+            "b55bf5f8-0919-4654-ae1e-7cd081a96d66"
+          ],
+          "rightVersionIds": [
+            "4c774d71-0837-444f-9c36-54c61d71521c",
+            "5a311bb4-3e2b-48bc-8766-96bd3c9526fd"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "12012d18-61e4-49be-9a24-90cc1553b300"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "b0b9c7e2-8b24-4654-8d61-d0b8c3bcde45"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "aa8b5332-843f-4e7a-9176-bd2c3b96b09b"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "fef7869b-be4f-4752-b755-b5032484ac0b"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "cd3109a6-6434-4748-87d5-671f8ac73b9c"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "d0ac9029-2a10-4f53-a929-11dc63a222a1"
+          ],
+          "discrepancies": null
+        }
+      ],
+      "note": "A merchant order reference can identify several shipments. It does not collapse split, return or replacement shipments into a sale."
+    },
+    {
+      "id": "CP02",
+      "title": "Duplicate payment-order hints remain ambiguous",
+      "comparisonId": "fa6455cd-1b25-428b-8ca4-7ccf92f59ca4",
+      "config": {
+        "left": {
+          "datasetId": "6e7794c6-c4b3-412c-84ce-298fc5720d7d",
+          "keyPath": "id"
+        },
+        "right": {
+          "datasetId": "988f45c8-bd6b-4341-bc24-018e2d3a01ff",
+          "keyPath": "notes.shopify_order_id"
+        },
+        "normalize": [],
+        "basis": "last_complete_run"
+      },
+      "counts": {
+        "left_only": 3,
+        "one_to_one": 0,
+        "right_only": 0,
+        "many_to_one": 0,
+        "one_to_many": 1,
+        "many_to_many": 0,
+        "left_missing_key": 0,
+        "right_missing_key": 4
+      },
+      "duplicates": {
+        "left": 0,
+        "right": 1
+      },
+      "leftMarker": {
+        "basis": "last_complete_run",
+        "total": 5,
+        "account": "gid://shopify/Shop/110",
+        "provider": "shopify.research",
+        "dataset_key": "orders",
+        "last_version_at": "2026-11-27T21:44:23.273Z",
+        "last_complete_run_id": "8d366fed-a396-438a-a79b-275738afb092"
+      },
+      "rightMarker": {
+        "basis": "last_complete_run",
+        "total": 6,
+        "account": "acc_cotton_house",
+        "provider": "razorpay.research",
+        "dataset_key": "orders",
+        "last_version_at": "2026-11-27T21:45:13.718Z",
+        "last_complete_run_id": "7b098d3d-5e56-4785-8e6d-a6e21d81788b"
+      },
+      "rows": [
+        {
+          "category": "left_only",
+          "matchKey": "gid://shopify/Order/90071992547409931337",
+          "leftRecordIds": [
+            "391a87fd-2519-496f-837c-80679aaa522b"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "3f651234-be63-4cbe-bff2-4441755fac9d"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "gid://shopify/Order/102",
+          "leftRecordIds": [
+            "3acb0c9c-abcc-4b4d-af93-379fbed44f52"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "f1ae5de9-e7d1-4e61-94c0-8643beda4744"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "gid://shopify/Order/103",
+          "leftRecordIds": [
+            "5f283a9c-a12d-4853-a853-bf2e7417e529"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "a2dce288-d3ac-437c-b4c3-c30749784f59"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_many",
+          "matchKey": "gid://shopify/Order/7001",
+          "leftRecordIds": [
+            "7a933059-3dc1-4946-8c65-c4364362dcb4"
+          ],
+          "rightRecordIds": [
+            "64200e0a-60e8-48d9-9821-f205d28349ad",
+            "d1cd94a2-deb4-4ee5-b56a-e1d20f1d4852"
+          ],
+          "leftVersionIds": [
+            "b55bf5f8-0919-4654-ae1e-7cd081a96d66"
+          ],
+          "rightVersionIds": [
+            "dc05b789-86f3-4e03-b0e6-13de9f9046c0",
+            "a07152a4-ef0f-4433-b1b1-39945d385c8f"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "1cf72d29-f96d-454e-91f8-e792d27e2f09"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "27468b52-8d5c-495d-ba92-36abfbae33ce"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "1deb075d-d96f-4abc-809f-7e83d3bb7a40"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "749c5880-4eed-4c36-bde2-b8912208aa27"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "2edef980-0f13-4209-954f-4e76892f3936"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "0d73ab6a-70eb-4560-be31-a5cb0be66abe"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "ad8e4660-40c5-4e38-b03f-2adae6cb36c7"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "9e359dff-ac30-4537-8225-031bf4a3ee5a"
+          ],
+          "discrepancies": null
+        }
+      ],
+      "note": "Two native Razorpay order IDs carry the same Shopify GID hint; one is unpaid. This reference alone cannot establish a second sale or payment."
+    },
+    {
+      "id": "CP03",
+      "title": "Native transaction payment IDs locate payment evidence",
+      "comparisonId": "17857518-54a8-457a-9764-d52a2bb6624a",
+      "config": {
+        "left": {
+          "datasetId": "6e7794c6-c4b3-412c-84ce-298fc5720d7d",
+          "keyPath": "transactions[].paymentId"
+        },
+        "right": {
+          "datasetId": "047014a6-14d1-4fe5-a077-e8ff64f81fb1",
+          "keyPath": "id"
+        },
+        "normalize": [],
+        "basis": "last_complete_run"
+      },
+      "counts": {
+        "left_only": 0,
+        "one_to_one": 3,
+        "right_only": 8,
+        "many_to_one": 0,
+        "one_to_many": 0,
+        "many_to_many": 0,
+        "left_missing_key": 2,
+        "right_missing_key": 0
+      },
+      "duplicates": {
+        "left": 0,
+        "right": 0
+      },
+      "leftMarker": {
+        "basis": "last_complete_run",
+        "total": 5,
+        "account": "gid://shopify/Shop/110",
+        "provider": "shopify.research",
+        "dataset_key": "orders",
+        "last_version_at": "2026-11-27T21:44:23.273Z",
+        "last_complete_run_id": "8d366fed-a396-438a-a79b-275738afb092"
+      },
+      "rightMarker": {
+        "basis": "last_complete_run",
+        "total": 11,
+        "account": "acc_cotton_house",
+        "provider": "razorpay.research",
+        "dataset_key": "payments",
+        "last_version_at": "2026-11-27T21:44:31.123Z",
+        "last_complete_run_id": "4fffe488-e12b-466d-8543-b54869c788ae"
+      },
+      "rows": [
+        {
+          "category": "one_to_one",
+          "matchKey": "pay_first",
+          "leftRecordIds": [
+            "391a87fd-2519-496f-837c-80679aaa522b"
+          ],
+          "rightRecordIds": [
+            "0fae90d4-8b54-461a-9647-37f898901ea9"
+          ],
+          "leftVersionIds": [
+            "3f651234-be63-4cbe-bff2-4441755fac9d"
+          ],
+          "rightVersionIds": [
+            "f5b8e3bf-5199-4c1f-b4ae-21d92ab64a45"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_one",
+          "matchKey": "pay_second",
+          "leftRecordIds": [
+            "391a87fd-2519-496f-837c-80679aaa522b"
+          ],
+          "rightRecordIds": [
+            "1c7fffb1-e80b-45dd-b4c4-0b49ac65afe1"
+          ],
+          "leftVersionIds": [
+            "3f651234-be63-4cbe-bff2-4441755fac9d"
+          ],
+          "rightVersionIds": [
+            "1033494b-2718-4117-8f77-956a90242f39"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_one",
+          "matchKey": "pay_SYNab12cd34ef56",
+          "leftRecordIds": [
+            "7a933059-3dc1-4946-8c65-c4364362dcb4"
+          ],
+          "rightRecordIds": [
+            "82bc67b0-b1e2-4cc9-b4d8-24b9c97dd0d9"
+          ],
+          "leftVersionIds": [
+            "b55bf5f8-0919-4654-ae1e-7cd081a96d66"
+          ],
+          "rightVersionIds": [
+            "1c43e048-8d8f-49e4-821d-7d1902a53d08"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "pay_yen",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "1b39e4bc-89b9-4924-8c5e-27b48376b1f5"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "8fa73081-66f0-4c6d-b719-89f671169902"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "pay_SYNstandalone01",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "6aa83467-3d6b-4981-8e3c-dd668ae1deb5"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "9ee36805-b227-438e-ba54-67f3b40afb4b"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "pay_dinar",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "88e19384-5985-4dc9-86b8-904f011870c7"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "4575a694-9bc7-4679-be26-5df4f5cc011a"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "pay_direct",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "b5952fa8-e17e-4453-81c2-8db67356598a"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "08b8517e-ca51-4a7e-b69a-ac8fc64d64d8"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "pay_amb_b",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "b6b62253-9544-49f4-9236-4663f12bc13d"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "896ff39d-71f6-4489-9079-802496306366"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "pay_fail_a",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "c3e7916e-1e54-45a1-b845-6f8542abae65"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "91921200-b504-4cdf-adae-509204905822"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "pay_amb_a",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "f56d7461-37e7-4768-8e4f-04375f3c2cc6"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "707ea556-e7dc-40ef-9906-e6b36bc683ff"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "pay_fail_b",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "fb670169-9d00-418a-b9c2-35ee5edc817b"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "27e9ab96-ec6e-41a5-a916-3419239fc868"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "3acb0c9c-abcc-4b4d-af93-379fbed44f52"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "f1ae5de9-e7d1-4e61-94c0-8643beda4744"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "5f283a9c-a12d-4853-a853-bf2e7417e529"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "a2dce288-d3ac-437c-b4c3-c30749784f59"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        }
+      ],
+      "note": "A native payment identifier supplies stronger candidate evidence than equal amount. Authorization/capture rows and refunds still require their own interpretation."
+    },
+    {
+      "id": "CP04",
+      "title": "Captured standalone payments have no provider order reference",
+      "comparisonId": "65ddb06e-c29e-4608-9679-a38d3566cec9",
+      "config": {
+        "left": {
+          "datasetId": "047014a6-14d1-4fe5-a077-e8ff64f81fb1",
+          "keyPath": "order_id"
+        },
+        "right": {
+          "datasetId": "988f45c8-bd6b-4341-bc24-018e2d3a01ff",
+          "keyPath": "id"
+        },
+        "normalize": [],
+        "basis": "last_complete_run"
+      },
+      "counts": {
+        "left_only": 0,
+        "one_to_one": 3,
+        "right_only": 2,
+        "many_to_one": 1,
+        "one_to_many": 0,
+        "many_to_many": 0,
+        "left_missing_key": 4,
+        "right_missing_key": 0
+      },
+      "duplicates": {
+        "left": 1,
+        "right": 0
+      },
+      "leftMarker": {
+        "basis": "last_complete_run",
+        "total": 11,
+        "account": "acc_cotton_house",
+        "provider": "razorpay.research",
+        "dataset_key": "payments",
+        "last_version_at": "2026-11-27T21:44:31.123Z",
+        "last_complete_run_id": "4fffe488-e12b-466d-8543-b54869c788ae"
+      },
+      "rightMarker": {
+        "basis": "last_complete_run",
+        "total": 6,
+        "account": "acc_cotton_house",
+        "provider": "razorpay.research",
+        "dataset_key": "orders",
+        "last_version_at": "2026-11-27T21:45:13.718Z",
+        "last_complete_run_id": "7b098d3d-5e56-4785-8e6d-a6e21d81788b"
+      },
+      "rows": [
+        {
+          "category": "many_to_one",
+          "matchKey": "order_primary",
+          "leftRecordIds": [
+            "0fae90d4-8b54-461a-9647-37f898901ea9",
+            "1c7fffb1-e80b-45dd-b4c4-0b49ac65afe1",
+            "c3e7916e-1e54-45a1-b845-6f8542abae65",
+            "fb670169-9d00-418a-b9c2-35ee5edc817b"
+          ],
+          "rightRecordIds": [
+            "ad8e4660-40c5-4e38-b03f-2adae6cb36c7"
+          ],
+          "leftVersionIds": [
+            "f5b8e3bf-5199-4c1f-b4ae-21d92ab64a45",
+            "1033494b-2718-4117-8f77-956a90242f39",
+            "91921200-b504-4cdf-adae-509204905822",
+            "27e9ab96-ec6e-41a5-a916-3419239fc868"
+          ],
+          "rightVersionIds": [
+            "9e359dff-ac30-4537-8225-031bf4a3ee5a"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_one",
+          "matchKey": "order_SYNab12cd34ef56",
+          "leftRecordIds": [
+            "82bc67b0-b1e2-4cc9-b4d8-24b9c97dd0d9"
+          ],
+          "rightRecordIds": [
+            "d1cd94a2-deb4-4ee5-b56a-e1d20f1d4852"
+          ],
+          "leftVersionIds": [
+            "1c43e048-8d8f-49e4-821d-7d1902a53d08"
+          ],
+          "rightVersionIds": [
+            "a07152a4-ef0f-4433-b1b1-39945d385c8f"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_one",
+          "matchKey": "order_amb_b",
+          "leftRecordIds": [
+            "b6b62253-9544-49f4-9236-4663f12bc13d"
+          ],
+          "rightRecordIds": [
+            "2edef980-0f13-4209-954f-4e76892f3936"
+          ],
+          "leftVersionIds": [
+            "896ff39d-71f6-4489-9079-802496306366"
+          ],
+          "rightVersionIds": [
+            "0d73ab6a-70eb-4560-be31-a5cb0be66abe"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_one",
+          "matchKey": "order_amb_a",
+          "leftRecordIds": [
+            "f56d7461-37e7-4768-8e4f-04375f3c2cc6"
+          ],
+          "rightRecordIds": [
+            "1cf72d29-f96d-454e-91f8-e792d27e2f09"
+          ],
+          "leftVersionIds": [
+            "707ea556-e7dc-40ef-9906-e6b36bc683ff"
+          ],
+          "rightVersionIds": [
+            "27468b52-8d5c-495d-ba92-36abfbae33ce"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "90071992547409931337",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "1deb075d-d96f-4abc-809f-7e83d3bb7a40"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "749c5880-4eed-4c36-bde2-b8912208aa27"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "order_SYNduplicate01",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "64200e0a-60e8-48d9-9821-f205d28349ad"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "dc05b789-86f3-4e03-b0e6-13de9f9046c0"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "1b39e4bc-89b9-4924-8c5e-27b48376b1f5"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "8fa73081-66f0-4c6d-b719-89f671169902"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "6aa83467-3d6b-4981-8e3c-dd668ae1deb5"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "9ee36805-b227-438e-ba54-67f3b40afb4b"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "88e19384-5985-4dc9-86b8-904f011870c7"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "4575a694-9bc7-4679-be26-5df4f5cc011a"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "b5952fa8-e17e-4453-81c2-8db67356598a"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "08b8517e-ca51-4a7e-b69a-ac8fc64d64d8"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        }
+      ],
+      "note": "A captured payment without order_id stays missing-key evidence. Equal amounts do not authorize assigning it to the Shopify order."
+    },
+    {
+      "id": "CP05",
+      "title": "Duplicate accounting SKUs do not identify one stock item",
+      "comparisonId": "109cc16b-228d-44ef-88cc-4cc781fbc001",
+      "config": {
+        "left": {
+          "datasetId": "7544e2f0-1f73-4436-9eac-8128802b3efb",
+          "keyPath": "sku"
+        },
+        "right": {
+          "datasetId": "7544e2f0-1f73-4436-9eac-8128802b3efb",
+          "keyPath": "sku"
+        },
+        "normalize": [],
+        "basis": "last_complete_run"
+      },
+      "counts": {
+        "left_only": 0,
+        "one_to_one": 2,
+        "right_only": 0,
+        "many_to_one": 0,
+        "one_to_many": 0,
+        "many_to_many": 1,
+        "left_missing_key": 1,
+        "right_missing_key": 1
+      },
+      "duplicates": {
+        "left": 1,
+        "right": 1
+      },
+      "leftMarker": {
+        "basis": "last_complete_run",
+        "total": 5,
+        "account": "46000000000000010",
+        "provider": "zoho.books.in",
+        "dataset_key": "items",
+        "last_version_at": "2026-11-27T21:44:24.945Z",
+        "last_complete_run_id": "26911a0f-3ddb-4727-a8c2-f61c5a11370a"
+      },
+      "rightMarker": {
+        "basis": "last_complete_run",
+        "total": 5,
+        "account": "46000000000000010",
+        "provider": "zoho.books.in",
+        "dataset_key": "items",
+        "last_version_at": "2026-11-27T21:44:24.945Z",
+        "last_complete_run_id": "26911a0f-3ddb-4727-a8c2-f61c5a11370a"
+      },
+      "rows": [
+        {
+          "category": "one_to_one",
+          "matchKey": "SAR-RED-01",
+          "leftRecordIds": [
+            "047c87d4-e4ef-4f3f-93ad-bd1d0ce2ae9c"
+          ],
+          "rightRecordIds": [
+            "047c87d4-e4ef-4f3f-93ad-bd1d0ce2ae9c"
+          ],
+          "leftVersionIds": [
+            "314b3ace-681f-4555-8a98-e4bdd58f7d0e"
+          ],
+          "rightVersionIds": [
+            "314b3ace-681f-4555-8a98-e4bdd58f7d0e"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_one",
+          "matchKey": "SAR-GRN-02",
+          "leftRecordIds": [
+            "884e8dd5-f052-49d8-8204-aa8628a5debf"
+          ],
+          "rightRecordIds": [
+            "884e8dd5-f052-49d8-8204-aa8628a5debf"
+          ],
+          "leftVersionIds": [
+            "909d0035-9f23-41e0-8ff0-ad7d409d9361"
+          ],
+          "rightVersionIds": [
+            "909d0035-9f23-41e0-8ff0-ad7d409d9361"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "many_to_many",
+          "matchKey": "DUP-IND-04",
+          "leftRecordIds": [
+            "9a9e2c36-5f34-46ae-ad8c-483feed5599f",
+            "9fff0bec-27d2-440e-b1c8-ed09788c0ef1"
+          ],
+          "rightRecordIds": [
+            "9a9e2c36-5f34-46ae-ad8c-483feed5599f",
+            "9fff0bec-27d2-440e-b1c8-ed09788c0ef1"
+          ],
+          "leftVersionIds": [
+            "3d576c4e-12f8-40fb-a90e-bfea9cd4d3a8",
+            "00c0f8c3-895c-4bd8-82c7-6b049bfa2b9b"
+          ],
+          "rightVersionIds": [
+            "3d576c4e-12f8-40fb-a90e-bfea9cd4d3a8",
+            "00c0f8c3-895c-4bd8-82c7-6b049bfa2b9b"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "2d6b7e4c-33cc-4ed3-a4c4-6edecc34dc94"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "6f73b8cf-dece-4720-aa83-a806c08e82a7"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "2d6b7e4c-33cc-4ed3-a4c4-6edecc34dc94"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "6f73b8cf-dece-4720-aa83-a806c08e82a7"
+          ],
+          "discrepancies": null
+        }
+      ],
+      "note": "Self-comparison exposes duplicate SKU cohorts and missing SKU values without changing any stock item."
+    },
+    {
+      "id": "CP06",
+      "title": "Native accounting article references cross systems",
+      "comparisonId": "7e34b37b-e824-42f0-b7f7-26bca22eae9d",
+      "config": {
+        "left": {
+          "datasetId": "344e44f5-e6dd-4549-80f7-21d696ba7e3c",
+          "keyPath": "PARTNO"
+        },
+        "right": {
+          "datasetId": "7544e2f0-1f73-4436-9eac-8128802b3efb",
+          "keyPath": "custom_fields[].value"
+        },
+        "normalize": [
+          "trim",
+          "lowercase"
+        ],
+        "basis": "last_complete_run"
+      },
+      "counts": {
+        "left_only": 5,
+        "one_to_one": 0,
+        "right_only": 0,
+        "many_to_one": 0,
+        "one_to_many": 0,
+        "many_to_many": 0,
+        "left_missing_key": 2,
+        "right_missing_key": 5
+      },
+      "duplicates": {
+        "left": 0,
+        "right": 0
+      },
+      "leftMarker": {
+        "basis": "last_complete_run",
+        "total": 7,
+        "account": "syn-tally-co-0001",
+        "provider": "tally.bridge",
+        "dataset_key": "items",
+        "last_version_at": "2026-11-27T21:44:28.611Z",
+        "last_complete_run_id": "4c377386-9a40-4ca3-b8ca-509dab2493bb"
+      },
+      "rightMarker": {
+        "basis": "last_complete_run",
+        "total": 5,
+        "account": "46000000000000010",
+        "provider": "zoho.books.in",
+        "dataset_key": "items",
+        "last_version_at": "2026-11-27T21:44:24.945Z",
+        "last_complete_run_id": "26911a0f-3ddb-4727-a8c2-f61c5a11370a"
+      },
+      "rows": [
+        {
+          "category": "left_only",
+          "matchKey": "ac-1002",
+          "leftRecordIds": [
+            "6220ea2f-aa28-4247-a7eb-27cb3c004884"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "d1037686-dd4d-49c4-84c5-046cf885b186"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "ac-1004",
+          "leftRecordIds": [
+            "69975daa-0d89-405a-859e-0321e76bf0c8"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "700cd14f-d09c-424d-a7ae-2766bd611a06"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "ac-1001",
+          "leftRecordIds": [
+            "b51beab9-b662-4bc7-8053-3651e6f798c0"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "b093c22f-82b7-46b4-b3f6-83ecec190ad6"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "ac-1007",
+          "leftRecordIds": [
+            "c1333a7c-6d4d-493d-9dc2-5fd09fb5e9c7"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "d96b0a7d-fed3-4904-a056-dca6f57d1a9b"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "ac-1005",
+          "leftRecordIds": [
+            "ce6f7d6c-7bfd-4454-a1e1-145f7c477ed3"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "3d976f4f-bd4d-415a-af4a-0b36583b8444"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "b347aeea-9f3a-49f3-85ba-82e579467ac4"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "b6e942d9-2456-4f1f-955c-994cc7254879"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "e360227e-46ad-4b47-a5a5-841cbbedcd55"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "2e6c118b-803d-442b-a6ab-359c27f798b1"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "047c87d4-e4ef-4f3f-93ad-bd1d0ce2ae9c"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "314b3ace-681f-4555-8a98-e4bdd58f7d0e"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "2d6b7e4c-33cc-4ed3-a4c4-6edecc34dc94"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "6f73b8cf-dece-4720-aa83-a806c08e82a7"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "884e8dd5-f052-49d8-8204-aa8628a5debf"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "909d0035-9f23-41e0-8ff0-ad7d409d9361"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "9a9e2c36-5f34-46ae-ad8c-483feed5599f"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "3d576c4e-12f8-40fb-a90e-bfea9cd4d3a8"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "9fff0bec-27d2-440e-b1c8-ed09788c0ef1"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "00c0f8c3-895c-4bd8-82c7-6b049bfa2b9b"
+          ],
+          "discrepancies": null
+        }
+      ],
+      "note": "Shared article references are candidates; different names/SKUs and missing references remain visible. Tally GUIDs and Zoho item IDs stay separate. Measured full-scan list summaries omit Zoho custom_fields, so no article relationship can be established from this evidence tier. Detail collection is a separate required investigation."
+    },
+    {
+      "id": "CP07",
+      "title": "Accounting voucher references versus payment-order receipts",
+      "comparisonId": "5fdcb3c5-77b9-41b3-a6e2-52502897d47f",
+      "config": {
+        "left": {
+          "datasetId": "bedfd8e5-b143-4351-a520-3110f9a7e7fa",
+          "keyPath": "REFERENCE"
+        },
+        "right": {
+          "datasetId": "988f45c8-bd6b-4341-bc24-018e2d3a01ff",
+          "keyPath": "receipt"
+        },
+        "normalize": [
+          "trim",
+          "lowercase"
+        ],
+        "basis": "last_complete_run"
+      },
+      "counts": {
+        "left_only": 6,
+        "one_to_one": 1,
+        "right_only": 3,
+        "many_to_one": 0,
+        "one_to_many": 0,
+        "many_to_many": 0,
+        "left_missing_key": 15,
+        "right_missing_key": 1
+      },
+      "duplicates": {
+        "left": 0,
+        "right": 1
+      },
+      "leftMarker": {
+        "basis": "last_complete_run",
+        "total": 23,
+        "account": "syn-tally-co-0001",
+        "provider": "tally.bridge",
+        "dataset_key": "vouchers",
+        "last_version_at": "2026-11-27T21:45:16.786Z",
+        "last_complete_run_id": "b16ff22e-687f-4d8c-a40a-1c2664d13dc1"
+      },
+      "rightMarker": {
+        "basis": "last_complete_run",
+        "total": 6,
+        "account": "acc_cotton_house",
+        "provider": "razorpay.research",
+        "dataset_key": "orders",
+        "last_version_at": "2026-11-27T21:45:13.718Z",
+        "last_complete_run_id": "7b098d3d-5e56-4785-8e6d-a6e21d81788b"
+      },
+      "rows": [
+        {
+          "category": "left_only",
+          "matchKey": "sw2-77",
+          "leftRecordIds": [
+            "37c5f531-53e9-4a59-811c-4940637f5cfd"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "f0d07650-8814-45fa-a2ac-e1313ca71625"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_one",
+          "matchKey": "shopify #1001",
+          "leftRecordIds": [
+            "52cdba45-6406-433a-aa12-2de8cfb21ff5"
+          ],
+          "rightRecordIds": [
+            "d1cd94a2-deb4-4ee5-b56a-e1d20f1d4852"
+          ],
+          "leftVersionIds": [
+            "214f5b6a-4004-46e0-9090-520c12ba09a6"
+          ],
+          "rightVersionIds": [
+            "a07152a4-ef0f-4433-b1b1-39945d385c8f"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "shopify #1002",
+          "leftRecordIds": [
+            "54bb349e-c2ac-4270-90bf-8d10b58237b9"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "2a84e592-5e9e-4a79-93ad-89a0897b591a"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "shopify #1004 return",
+          "leftRecordIds": [
+            "6c8446e3-1743-4ce5-aa86-6c5a20ea4925"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "900159c4-e72f-458d-8918-631a18eb593b"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "sw1/inv/0091",
+          "leftRecordIds": [
+            "b3d1fd7a-edac-47ef-9894-7b415f79be6f"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "3346a257-8e89-48bd-91e2-70fea44ef428"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "shopify #1004",
+          "leftRecordIds": [
+            "d3b4570d-77f1-4993-82e2-fa8e0007dfd2"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "d62c296b-5166-4dd3-8b33-d6dca8ce9dbe"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "sw1/inv/0088 (late entry)",
+          "leftRecordIds": [
+            "dc8c07c8-c2ea-4f5a-ba63-40d462ae1a36"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "a8d88a95-1d64-4a00-bf84-96d5ed02cac3"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "#syn-amb",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "1cf72d29-f96d-454e-91f8-e792d27e2f09",
+            "2edef980-0f13-4209-954f-4e76892f3936"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "27468b52-8d5c-495d-ba92-36abfbae33ce",
+            "0d73ab6a-70eb-4560-be31-a5cb0be66abe"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "shopify #1001 retry",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "64200e0a-60e8-48d9-9821-f205d28349ad"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "dc05b789-86f3-4e03-b0e6-13de9f9046c0"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "#syn-101",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "ad8e4660-40c5-4e38-b03f-2adae6cb36c7"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "9e359dff-ac30-4537-8225-031bf4a3ee5a"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "0dbe455c-edec-4c7a-bd8b-58ce5e91a266"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "374e4d81-c0f2-4f0c-8fff-9e44938d9c43"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "15a87903-1696-4e1c-a08f-883e78cd06bf"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "c2608239-eed7-41da-815d-46d9e279e923"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "2e230be6-c0e3-4922-8644-7e85ee5a9d0d"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "f5803305-6077-47e4-a90c-b6a7d3994813"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "311c2969-1da6-4da2-b9fd-cfc441b86162"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "f0ce589c-0e64-4500-8b72-da6f4e27366f"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "41611367-096c-4b28-ac14-4d0f168baf6f"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "13ffb8fa-416d-4a2d-a30d-a4386e692feb"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "6aa265f5-ee2c-4031-a1e0-b1fda668068b"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "4ffc802f-1f74-40f2-87b6-6e1b69f777c9"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "6c2551ee-cbee-4884-9a87-90a1dfe07b74"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "49028307-956f-41d4-a22f-af19433b8a0c"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "8594fa2a-e2a3-4e85-a3bf-a23e8cda17c3"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "7653e38b-d317-4fd2-8f97-d082e2d837dd"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "8b4bf451-d6de-445c-9875-38da49463c83"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "c8811089-78c1-43f0-97a8-a0a1967adbf7"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "9087d243-3b1c-4a0f-b1b7-608b41cbcf4a"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "69c9c11e-b3d6-422a-a42c-b65e337fb5f4"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "91a7e766-489d-4a49-bfa1-05a9c258cf80"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "131ecfde-ca66-4839-b434-10fc684fec0b"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "9214b6d6-1ca3-4587-b932-2e9edcd4aae2"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "a2dcf123-98ec-46cc-9be4-a44f14b89201"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "a2321485-70a7-4bca-ae0c-eba8b678496e"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "d429beb6-25eb-44fd-9532-2bf2cbd82a43"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "e0c04d4e-99e7-4ace-8841-3bb5aec00ac9"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "7c1521f6-ed37-4e66-961c-3e90456fcb4b"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "f7208c45-b404-402e-9adb-c932150abc13"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "8e877361-9417-4942-bebb-55660bf0065d"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "1deb075d-d96f-4abc-809f-7e83d3bb7a40"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "749c5880-4eed-4c36-bde2-b8912208aa27"
+          ],
+          "discrepancies": null
+        }
+      ],
+      "note": "Voucher text and payment-order receipt text are literal references, not an adopted settlement or bank receipt."
+    },
+    {
+      "id": "CP08",
+      "title": "Accounting invoice references versus payment-order receipts",
+      "comparisonId": "42f54e57-f13e-42fa-b23b-9a89febb236a",
+      "config": {
+        "left": {
+          "datasetId": "ef9a3720-8656-4191-8004-2b6a6d5dfa46",
+          "keyPath": "reference_number"
+        },
+        "right": {
+          "datasetId": "988f45c8-bd6b-4341-bc24-018e2d3a01ff",
+          "keyPath": "receipt"
+        },
+        "normalize": [
+          "trim",
+          "lowercase"
+        ],
+        "basis": "last_complete_run"
+      },
+      "counts": {
+        "left_only": 3,
+        "one_to_one": 0,
+        "right_only": 4,
+        "many_to_one": 0,
+        "one_to_many": 0,
+        "many_to_many": 0,
+        "left_missing_key": 1,
+        "right_missing_key": 1
+      },
+      "duplicates": {
+        "left": 0,
+        "right": 1
+      },
+      "leftMarker": {
+        "basis": "last_complete_run",
+        "total": 5,
+        "account": "46000000000000010",
+        "provider": "zoho.books.in",
+        "dataset_key": "invoices",
+        "last_version_at": "2026-11-27T21:45:18.835Z",
+        "last_complete_run_id": "554a5c78-43ab-4fec-8f91-679148404755"
+      },
+      "rightMarker": {
+        "basis": "last_complete_run",
+        "total": 6,
+        "account": "acc_cotton_house",
+        "provider": "razorpay.research",
+        "dataset_key": "orders",
+        "last_version_at": "2026-11-27T21:45:13.718Z",
+        "last_complete_run_id": "7b098d3d-5e56-4785-8e6d-a6e21d81788b"
+      },
+      "rows": [
+        {
+          "category": "left_only",
+          "matchKey": "shopify #2002",
+          "leftRecordIds": [
+            "8e0f7d98-57c9-4b11-afc8-3c11f32f6e15"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "e2d728a5-596b-4c3d-95f7-494a4bc8b95c"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "shopify #2001",
+          "leftRecordIds": [
+            "e1e9867d-e184-4fdf-b4c5-4b33255b298e"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "bb032a74-019c-4cb6-8b3a-00aa68940e55"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "amazon-405-syn",
+          "leftRecordIds": [
+            "e7275f3d-e78a-4369-9408-10ca00113646"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "ee213d0b-8557-45e0-a52f-aff292e2680f"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "#syn-amb",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "1cf72d29-f96d-454e-91f8-e792d27e2f09",
+            "2edef980-0f13-4209-954f-4e76892f3936"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "27468b52-8d5c-495d-ba92-36abfbae33ce",
+            "0d73ab6a-70eb-4560-be31-a5cb0be66abe"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "shopify #1001 retry",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "64200e0a-60e8-48d9-9821-f205d28349ad"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "dc05b789-86f3-4e03-b0e6-13de9f9046c0"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "#syn-101",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "ad8e4660-40c5-4e38-b03f-2adae6cb36c7"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "9e359dff-ac30-4537-8225-031bf4a3ee5a"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "shopify #1001",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "d1cd94a2-deb4-4ee5-b56a-e1d20f1d4852"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "a07152a4-ef0f-4433-b1b1-39945d385c8f"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "fa932eb7-191d-492f-9a40-cf24ed9e5a12"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "626ee125-2416-41fa-aab5-e7533afae88d"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "1deb075d-d96f-4abc-809f-7e83d3bb7a40"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "749c5880-4eed-4c36-bde2-b8912208aa27"
+          ],
+          "discrepancies": null
+        }
+      ],
+      "note": "Exact reference agreement or absence is measured; missing or differently formatted references are not fabricated."
+    },
+    {
+      "id": "CP09",
+      "title": "Aggregator and carrier overlap through native AWB evidence",
+      "comparisonId": "38d91696-db58-479a-b1b6-b94e370e7e33",
+      "config": {
+        "left": {
+          "datasetId": "108beb6a-b5c9-4939-976c-49153d59704c",
+          "keyPath": "awb"
+        },
+        "right": {
+          "datasetId": "128435a8-e6bb-4efa-a396-b43c86e7a8a7",
+          "keyPath": "Shipment.AWB"
+        },
+        "normalize": [],
+        "basis": "last_complete_run"
+      },
+      "counts": {
+        "left_only": 4,
+        "one_to_one": 1,
+        "right_only": 2,
+        "many_to_one": 0,
+        "one_to_many": 0,
+        "many_to_many": 0,
+        "left_missing_key": 0,
+        "right_missing_key": 0
+      },
+      "duplicates": {
+        "left": 0,
+        "right": 0
+      },
+      "leftMarker": {
+        "basis": "last_complete_run",
+        "total": 6,
+        "account": "SYN-SR-A",
+        "provider": "synthetic.shiprocket",
+        "dataset_key": "shipments",
+        "last_version_at": "2026-11-27T21:44:32.308Z",
+        "last_complete_run_id": "e320b4ff-5a0c-4bb5-adc3-aa2cd10e051b"
+      },
+      "rightMarker": {
+        "basis": "last_complete_run",
+        "total": 3,
+        "account": "SYN-DELHIVERY-A",
+        "provider": "synthetic.delhivery",
+        "dataset_key": "known_awb_tracking",
+        "last_version_at": "2026-11-27T21:44:33.493Z",
+        "last_complete_run_id": "53d77a47-2e75-44b0-8a9d-be042ccbd2c1"
+      },
+      "rows": [
+        {
+          "category": "left_only",
+          "matchKey": "SYN-AWB-003",
+          "leftRecordIds": [
+            "12012d18-61e4-49be-9a24-90cc1553b300"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "b0b9c7e2-8b24-4654-8d61-d0b8c3bcde45"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_one",
+          "matchKey": "1234567890123",
+          "leftRecordIds": [
+            "4432cb5d-ddc6-4214-8e6a-7f6090873d53"
+          ],
+          "rightRecordIds": [
+            "0a6d92af-6104-4be0-8156-1be737bdc981"
+          ],
+          "leftVersionIds": [
+            "4c774d71-0837-444f-9c36-54c61d71521c"
+          ],
+          "rightVersionIds": [
+            "e49fda1d-5939-4fe7-a637-1e5d95eb958e"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "SYN-AWB-X01",
+          "leftRecordIds": [
+            "aa8b5332-843f-4e7a-9176-bd2c3b96b09b"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "fef7869b-be4f-4752-b755-b5032484ac0b"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "SYN-AWB-R01",
+          "leftRecordIds": [
+            "cd3109a6-6434-4748-87d5-671f8ac73b9c"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "d0ac9029-2a10-4f53-a929-11dc63a222a1"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "left_only",
+          "matchKey": "SYN-AWB-002",
+          "leftRecordIds": [
+            "d8ee4930-d71f-46f1-b2db-ea3e8037d4cb"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "5a311bb4-3e2b-48bc-8766-96bd3c9526fd"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "1234567890124",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "1a77ec06-61ec-4f00-8711-b10664710377"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "f2c4e209-13fc-487e-ab91-0b7e2bc1a66f"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "1234567890125",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "48c34aa0-6461-4eb4-9a90-eb5547aaa9ed"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "e2fb9ed6-5351-4532-92b4-6a6da17f929d"
+          ],
+          "discrepancies": null
+        }
+      ],
+      "note": "The same waybill is overlapping evidence of a shipment, not two expenses. Aggregator/carrier statuses, timestamps and order references retain their original meanings."
+    },
+    {
+      "id": "CP10",
+      "title": "Online and accounting SKU coverage remains partial",
+      "comparisonId": "23c8557a-5b69-4e52-83e8-b722b3da52f6",
+      "config": {
+        "left": {
+          "datasetId": "cd2eb9a0-f2c8-4149-9f71-ebc69fe36b40",
+          "keyPath": "sku"
+        },
+        "right": {
+          "datasetId": "7544e2f0-1f73-4436-9eac-8128802b3efb",
+          "keyPath": "sku"
+        },
+        "normalize": [
+          "trim",
+          "lowercase"
+        ],
+        "basis": "last_complete_run"
+      },
+      "counts": {
+        "left_only": 1,
+        "one_to_one": 1,
+        "right_only": 2,
+        "many_to_one": 0,
+        "one_to_many": 0,
+        "many_to_many": 0,
+        "left_missing_key": 1,
+        "right_missing_key": 1
+      },
+      "duplicates": {
+        "left": 0,
+        "right": 1
+      },
+      "leftMarker": {
+        "basis": "last_complete_run",
+        "total": 3,
+        "account": "gid://shopify/Shop/110",
+        "provider": "shopify.research",
+        "dataset_key": "variants",
+        "last_version_at": "2026-11-27T21:45:12.701Z",
+        "last_complete_run_id": "88b23037-1c16-4a2c-8d7f-ce456bbbd429"
+      },
+      "rightMarker": {
+        "basis": "last_complete_run",
+        "total": 5,
+        "account": "46000000000000010",
+        "provider": "zoho.books.in",
+        "dataset_key": "items",
+        "last_version_at": "2026-11-27T21:44:24.945Z",
+        "last_complete_run_id": "26911a0f-3ddb-4727-a8c2-f61c5a11370a"
+      },
+      "rows": [
+        {
+          "category": "left_only",
+          "matchKey": "kurta-01",
+          "leftRecordIds": [
+            "0a3efb25-2a5c-48a2-9626-ab1aaaefeb78"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "23c378fd-2f0b-462e-8041-fd5fd79b152d"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "one_to_one",
+          "matchKey": "sar-red-01",
+          "leftRecordIds": [
+            "40984e55-7557-461c-8ed1-7216d39a3f1b"
+          ],
+          "rightRecordIds": [
+            "047c87d4-e4ef-4f3f-93ad-bd1d0ce2ae9c"
+          ],
+          "leftVersionIds": [
+            "07f6c1ad-37d5-4ab0-a356-90a5a4a6ab05"
+          ],
+          "rightVersionIds": [
+            "314b3ace-681f-4555-8a98-e4bdd58f7d0e"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "sar-grn-02",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "884e8dd5-f052-49d8-8204-aa8628a5debf"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "909d0035-9f23-41e0-8ff0-ad7d409d9361"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "right_only",
+          "matchKey": "dup-ind-04",
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "9a9e2c36-5f34-46ae-ad8c-483feed5599f",
+            "9fff0bec-27d2-440e-b1c8-ed09788c0ef1"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "3d576c4e-12f8-40fb-a90e-bfea9cd4d3a8",
+            "00c0f8c3-895c-4bd8-82c7-6b049bfa2b9b"
+          ],
+          "discrepancies": null
+        },
+        {
+          "category": "left_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [
+            "a6793bf1-0e57-4cc1-86d1-80f219051179"
+          ],
+          "rightRecordIds": [],
+          "leftVersionIds": [
+            "94f9cb1c-265d-4199-99ca-87b3237883f6"
+          ],
+          "rightVersionIds": [],
+          "discrepancies": null
+        },
+        {
+          "category": "right_missing_key",
+          "matchKey": null,
+          "leftRecordIds": [],
+          "rightRecordIds": [
+            "2d6b7e4c-33cc-4ed3-a4c4-6edecc34dc94"
+          ],
+          "leftVersionIds": [],
+          "rightVersionIds": [
+            "6f73b8cf-dece-4720-aa83-a806c08e82a7"
+          ],
+          "discrepancies": null
+        }
+      ],
+      "note": "A shared synthetic SKU does not imply complete product coverage. Unmatched, duplicate and missing SKUs remain evidence for review."
+    }
+  ],
+  "nativeExamples": {
+    "shopify": {
+      "observed": true,
+      "provider": "shopify.research",
+      "account": "gid://shopify/Shop/110",
+      "datasetId": "6e7794c6-c4b3-412c-84ce-298fc5720d7d",
+      "lastCompleteRunId": "8d366fed-a396-438a-a79b-275738afb092",
+      "recordId": "7a933059-3dc1-4946-8c65-c4364362dcb4",
+      "externalId": "gid://shopify/Order/7001",
+      "versionId": "b55bf5f8-0919-4654-ae1e-7cd081a96d66",
+      "values": {
+        "id": "gid://shopify/Order/7001",
+        "name": "#1001",
+        "createdAt": "2026-11-26T00:00:00.000Z",
+        "financialStatus": "PAID",
+        "amount": {
+          "shopMoney": {
+            "amount": "4800.00",
+            "currencyCode": "INR"
+          },
+          "presentmentMoney": {
+            "amount": "4800.00",
+            "currencyCode": "INR"
+          }
+        },
+        "transactions": [
+          {
+            "id": "gid://shopify/OrderTransaction/7001",
+            "kind": "SALE",
+            "status": "SUCCESS",
+            "gateway": "razorpay",
+            "amountSet": {
+              "shopMoney": {
+                "amount": "4800.00",
+                "currencyCode": "INR"
+              },
+              "presentmentMoney": {
+                "amount": "4800.00",
+                "currencyCode": "INR"
+              }
+            },
+            "paymentId": "pay_SYNab12cd34ef56",
+            "processedAt": "2026-11-26T00:00:00.000Z"
+          }
+        ],
+        "tracking": [
+          {
+            "id": "gid://shopify/Fulfillment/7001",
+            "status": "SUCCESS",
+            "deliveredAt": "2026-11-26T06:00:00.000Z",
+            "trackingInfo": [
+              {
+                "number": "‹masked text · 13 chars›",
+                "company": "‹masked text · 9 chars›"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "razorpay": {
+      "observed": true,
+      "provider": "razorpay.research",
+      "account": "acc_cotton_house",
+      "datasetId": "047014a6-14d1-4fe5-a077-e8ff64f81fb1",
+      "lastCompleteRunId": "4fffe488-e12b-466d-8543-b54869c788ae",
+      "recordId": "82bc67b0-b1e2-4cc9-b4d8-24b9c97dd0d9",
+      "externalId": "pay_SYNab12cd34ef56",
+      "versionId": "1c43e048-8d8f-49e4-821d-7d1902a53d08",
+      "values": {
+        "id": "pay_SYNab12cd34ef56",
+        "orderId": "order_SYNab12cd34ef56",
+        "amountMinor": 480000,
+        "currency": "INR",
+        "status": "captured"
+      }
+    },
+    "sameAmountStandalone": {
+      "observed": true,
+      "provider": "razorpay.research",
+      "account": "acc_cotton_house",
+      "datasetId": "047014a6-14d1-4fe5-a077-e8ff64f81fb1",
+      "lastCompleteRunId": "4fffe488-e12b-466d-8543-b54869c788ae",
+      "recordId": "6aa83467-3d6b-4981-8e3c-dd668ae1deb5",
+      "externalId": "pay_SYNstandalone01",
+      "versionId": "9ee36805-b227-438e-ba54-67f3b40afb4b",
+      "values": {
+        "id": "pay_SYNstandalone01",
+        "orderId": null,
+        "amountMinor": 480000,
+        "status": "captured"
+      }
+    },
+    "tally": {
+      "observed": true,
+      "provider": "tally.bridge",
+      "account": "syn-tally-co-0001",
+      "datasetId": "bedfd8e5-b143-4351-a520-3110f9a7e7fa",
+      "lastCompleteRunId": "b16ff22e-687f-4d8c-a40a-1c2664d13dc1",
+      "recordId": "52cdba45-6406-433a-aa12-2de8cfb21ff5",
+      "externalId": "syn-vch-os-1001",
+      "versionId": "214f5b6a-4004-46e0-9090-520c12ba09a6",
+      "values": {
+        "guid": "syn-vch-os-1001",
+        "date": "20250515",
+        "reference": "SHOPIFY #1001",
+        "narration": "Shopify order #1001; Razorpay pay_SYNab12cd34ef56"
+      }
+    },
+    "zoho": {
+      "observed": true,
+      "provider": "zoho.books.in",
+      "account": "46000000000000010",
+      "datasetId": "ef9a3720-8656-4191-8004-2b6a6d5dfa46",
+      "lastCompleteRunId": "554a5c78-43ab-4fec-8f91-679148404755",
+      "recordId": "e1e9867d-e184-4fdf-b4c5-4b33255b298e",
+      "externalId": "4600000000005001",
+      "versionId": "bb032a74-019c-4cb6-8b3a-00aa68940e55",
+      "values": {
+        "invoiceId": "4600000000005001",
+        "date": "2025-05-12",
+        "reference": "SHOPIFY #2001",
+        "total": {
+          "$rawNumber": "5040.00"
+        }
+      }
+    },
+    "shiprocket": {
+      "observed": true,
+      "provider": "synthetic.shiprocket",
+      "account": "SYN-SR-A",
+      "datasetId": "108beb6a-b5c9-4939-976c-49153d59704c",
+      "lastCompleteRunId": "e320b4ff-5a0c-4bb5-adc3-aa2cd10e051b",
+      "recordId": "4432cb5d-ddc6-4214-8e6a-7f6090873d53",
+      "externalId": "9007199254740993",
+      "versionId": "4c774d71-0837-444f-9c36-54c61d71521c",
+      "values": {
+        "orderId": "1001",
+        "channelOrderId": "gid://shopify/Order/7001",
+        "awb": "‹masked text · 13 chars›",
+        "paymentMethod": "COD",
+        "status": "DELIVERED",
+        "deliveredDate": "2026-11-20 18:00:00"
+      }
+    },
+    "delhivery": {
+      "observed": true,
+      "provider": "synthetic.delhivery",
+      "account": "SYN-DELHIVERY-A",
+      "datasetId": "128435a8-e6bb-4efa-a396-b43c86e7a8a7",
+      "lastCompleteRunId": "53d77a47-2e75-44b0-8a9d-be042ccbd2c1",
+      "recordId": "0a6d92af-6104-4be0-8156-1be737bdc981",
+      "externalId": "1234567890123",
+      "versionId": "e49fda1d-5939-4fe7-a637-1e5d95eb958e",
+      "values": {
+        "awb": "‹masked text · 13 chars›",
+        "reference": "SHOPIFY-SYN-1001",
+        "orderType": "COD",
+        "codAmount": "1200.00",
+        "status": {
+          "Status": "Delivered",
+          "StatusType": "DL",
+          "Instructions": "‹masked text · 24 chars›",
+          "StatusDateTime": "2026-11-21T17:00:00+05:30",
+          "StatusLocation": "‹masked text · 22 chars›"
+        },
+        "deliveredDate": "2026-11-21T17:00:00+05:30"
+      }
+    }
+  },
+  "shipmentCandidates": [
+    {
+      "observed": true,
+      "provider": "synthetic.shiprocket",
+      "account": "SYN-SR-A",
+      "datasetId": "108beb6a-b5c9-4939-976c-49153d59704c",
+      "lastCompleteRunId": "e320b4ff-5a0c-4bb5-adc3-aa2cd10e051b",
+      "recordId": "d8ee4930-d71f-46f1-b2db-ea3e8037d4cb",
+      "externalId": "2002",
+      "versionId": "5a311bb4-3e2b-48bc-8766-96bd3c9526fd",
+      "values": {
+        "orderId": "1001",
+        "channelOrderId": "gid://shopify/Order/7001",
+        "awb": "SYN-AWB-002",
+        "paymentMethod": "Prepaid",
+        "status": "IN TRANSIT"
+      }
+    },
+    {
+      "observed": true,
+      "provider": "synthetic.shiprocket",
+      "account": "SYN-SR-A",
+      "datasetId": "108beb6a-b5c9-4939-976c-49153d59704c",
+      "lastCompleteRunId": "e320b4ff-5a0c-4bb5-adc3-aa2cd10e051b",
+      "recordId": "4432cb5d-ddc6-4214-8e6a-7f6090873d53",
+      "externalId": "9007199254740993",
+      "versionId": "4c774d71-0837-444f-9c36-54c61d71521c",
+      "values": {
+        "orderId": "1001",
+        "channelOrderId": "gid://shopify/Order/7001",
+        "awb": "‹masked text · 13 chars›",
+        "paymentMethod": "COD",
+        "status": "DELIVERED"
+      }
+    }
+  ],
+  "nativePaymentLabels": [
+    "Prepaid",
+    "COD"
+  ],
+  "representativeSelection": "Native fixture external IDs select examples only; all split-shipment candidates remain retained without source-authority adoption.",
+  "meta": {
+    "connected": true,
+    "datasets": [
+      {
+        "id": "6253ad84-6767-4c41-be75-9072f7ed284a",
+        "dataset": "adimages",
+        "provider": "meta.ads",
+        "records": 16,
+        "lastCompleteRunId": "3f537938-a204-4a43-ab09-ebf7ab8c04cd",
+        "sample": {
+          "observed": true,
+          "provider": "meta.ads",
+          "account": "act_90071992547409931",
+          "datasetId": "6253ad84-6767-4c41-be75-9072f7ed284a",
+          "lastCompleteRunId": "3f537938-a204-4a43-ab09-ebf7ab8c04cd",
+          "recordId": "2ef3222e-d5ad-41a9-8544-ed684421f887",
+          "externalId": "34e127e5b79efd5b39b794b808e4a270",
+          "versionId": "e4232f0d-a16b-4f41-af2d-9ea009f66acc",
+          "values": {}
+        }
+      },
+      {
+        "id": "fcf16675-b022-47ee-870f-fb8dc4cafa0e",
+        "dataset": "campaigns",
+        "provider": "meta.ads",
+        "records": 4,
+        "lastCompleteRunId": "a4451480-0eca-4a19-a043-8a8a45403074",
+        "sample": {
+          "observed": true,
+          "provider": "meta.ads",
+          "account": "act_90071992547409931",
+          "datasetId": "fcf16675-b022-47ee-870f-fb8dc4cafa0e",
+          "lastCompleteRunId": "a4451480-0eca-4a19-a043-8a8a45403074",
+          "recordId": "61d0512b-c8bd-47a8-827c-43bc09e1c7bc",
+          "externalId": "900719925474099310100",
+          "versionId": "32bf7328-fb9c-4fc9-8379-4e1f7206c3d9",
+          "values": {}
+        }
+      }
+    ],
+    "note": "Campaign/ad aggregate evidence supplies channel context. It does not prove an order, customer, payment or receipt; no automatic attribution was attempted."
+  },
+  "conclusions": [
+    "One-to-many shipment and duplicate payment-order hints remain explicit candidate evidence.",
+    "A same-amount standalone payment remains unassigned when the native order reference is absent.",
+    "Duplicate and missing accounting SKUs remain unresolved; article references do not replace native identities.",
+    "Shopify paid status and aggregator/carrier COD labels are retained as source disagreement, without imposing one source's authority.",
+    "Aggregator/carrier overlap does not create another expense, remittance or bank receipt.",
+    "No record merge, operational stock/finance write, opening inventory adoption or source-authority decision was performed."
+  ],
+  "markdown": "# Cross-provider synthetic research results\n\nMeasured 2026-11-27T21:45:27.660Z. Status: **PASS**. All source data is synthetic.\n\nResearch tenant: `28180fa3-d85b-4499-94b9-bb099448422c` (Synthetic Merchant One). The helper used the authenticated Explorer API over worker-collected datasets and created comparison evidence only.\n\n| Check | Measured result | Interpretation |\n|---|---|---|\n| CP01 — One Shopify order has multiple aggregator shipments | left_only: 3; one_to_many: 1; right_missing_key: 3 | A merchant order reference can identify several shipments. It does not collapse split, return or replacement shipments into a sale. |\n| CP02 — Duplicate payment-order hints remain ambiguous | left_only: 3; one_to_many: 1; right_missing_key: 4 | Two native Razorpay order IDs carry the same Shopify GID hint; one is unpaid. This reference alone cannot establish a second sale or payment. |\n| CP03 — Native transaction payment IDs locate payment evidence | one_to_one: 3; right_only: 8; left_missing_key: 2 | A native payment identifier supplies stronger candidate evidence than equal amount. Authorization/capture rows and refunds still require their own interpretation. |\n| CP04 — Captured standalone payments have no provider order reference | one_to_one: 3; right_only: 2; many_to_one: 1; left_missing_key: 4 | A captured payment without order_id stays missing-key evidence. Equal amounts do not authorize assigning it to the Shopify order. |\n| CP05 — Duplicate accounting SKUs do not identify one stock item | one_to_one: 2; many_to_many: 1; left_missing_key: 1; right_missing_key: 1 | Self-comparison exposes duplicate SKU cohorts and missing SKU values without changing any stock item. |\n| CP06 — Native accounting article references cross systems | left_only: 5; left_missing_key: 2; right_missing_key: 5 | Shared article references are candidates; different names/SKUs and missing references remain visible. Tally GUIDs and Zoho item IDs stay separate. Measured full-scan list summaries omit Zoho custom_fields, so no article relationship can be established from this evidence tier. Detail collection is a separate required investigation. |\n| CP07 — Accounting voucher references versus payment-order receipts | left_only: 6; one_to_one: 1; right_only: 3; left_missing_key: 15; right_missing_key: 1 | Voucher text and payment-order receipt text are literal references, not an adopted settlement or bank receipt. |\n| CP08 — Accounting invoice references versus payment-order receipts | left_only: 3; right_only: 4; left_missing_key: 1; right_missing_key: 1 | Exact reference agreement or absence is measured; missing or differently formatted references are not fabricated. |\n| CP09 — Aggregator and carrier overlap through native AWB evidence | left_only: 4; one_to_one: 1; right_only: 2 | The same waybill is overlapping evidence of a shipment, not two expenses. Aggregator/carrier statuses, timestamps and order references retain their original meanings. |\n| CP10 — Online and accounting SKU coverage remains partial | left_only: 1; one_to_one: 1; right_only: 2; left_missing_key: 1; right_missing_key: 1 | A shared synthetic SKU does not imply complete product coverage. Unmatched, duplicate and missing SKUs remain evidence for review. |\n\nExact evidence pins:\n\n- **CP01** comparison `75033704-f46e-4b8e-aee3-3abf4e399173`: datasets `6e7794c6-c4b3-412c-84ce-298fc5720d7d` / `108beb6a-b5c9-4939-976c-49153d59704c`; complete runs `8d366fed-a396-438a-a79b-275738afb092` / `e320b4ff-5a0c-4bb5-adc3-aa2cd10e051b`. Each result row retains exact native record and immutable content-version IDs in the JSON evidence.\n- **CP02** comparison `fa6455cd-1b25-428b-8ca4-7ccf92f59ca4`: datasets `6e7794c6-c4b3-412c-84ce-298fc5720d7d` / `988f45c8-bd6b-4341-bc24-018e2d3a01ff`; complete runs `8d366fed-a396-438a-a79b-275738afb092` / `7b098d3d-5e56-4785-8e6d-a6e21d81788b`. Each result row retains exact native record and immutable content-version IDs in the JSON evidence.\n- **CP03** comparison `17857518-54a8-457a-9764-d52a2bb6624a`: datasets `6e7794c6-c4b3-412c-84ce-298fc5720d7d` / `047014a6-14d1-4fe5-a077-e8ff64f81fb1`; complete runs `8d366fed-a396-438a-a79b-275738afb092` / `4fffe488-e12b-466d-8543-b54869c788ae`. Each result row retains exact native record and immutable content-version IDs in the JSON evidence.\n- **CP04** comparison `65ddb06e-c29e-4608-9679-a38d3566cec9`: datasets `047014a6-14d1-4fe5-a077-e8ff64f81fb1` / `988f45c8-bd6b-4341-bc24-018e2d3a01ff`; complete runs `4fffe488-e12b-466d-8543-b54869c788ae` / `7b098d3d-5e56-4785-8e6d-a6e21d81788b`. Each result row retains exact native record and immutable content-version IDs in the JSON evidence.\n- **CP05** comparison `109cc16b-228d-44ef-88cc-4cc781fbc001`: datasets `7544e2f0-1f73-4436-9eac-8128802b3efb` / `7544e2f0-1f73-4436-9eac-8128802b3efb`; complete runs `26911a0f-3ddb-4727-a8c2-f61c5a11370a` / `26911a0f-3ddb-4727-a8c2-f61c5a11370a`. Each result row retains exact native record and immutable content-version IDs in the JSON evidence.\n- **CP06** comparison `7e34b37b-e824-42f0-b7f7-26bca22eae9d`: datasets `344e44f5-e6dd-4549-80f7-21d696ba7e3c` / `7544e2f0-1f73-4436-9eac-8128802b3efb`; complete runs `4c377386-9a40-4ca3-b8ca-509dab2493bb` / `26911a0f-3ddb-4727-a8c2-f61c5a11370a`. Each result row retains exact native record and immutable content-version IDs in the JSON evidence.\n- **CP07** comparison `5fdcb3c5-77b9-41b3-a6e2-52502897d47f`: datasets `bedfd8e5-b143-4351-a520-3110f9a7e7fa` / `988f45c8-bd6b-4341-bc24-018e2d3a01ff`; complete runs `b16ff22e-687f-4d8c-a40a-1c2664d13dc1` / `7b098d3d-5e56-4785-8e6d-a6e21d81788b`. Each result row retains exact native record and immutable content-version IDs in the JSON evidence.\n- **CP08** comparison `42f54e57-f13e-42fa-b23b-9a89febb236a`: datasets `ef9a3720-8656-4191-8004-2b6a6d5dfa46` / `988f45c8-bd6b-4341-bc24-018e2d3a01ff`; complete runs `554a5c78-43ab-4fec-8f91-679148404755` / `7b098d3d-5e56-4785-8e6d-a6e21d81788b`. Each result row retains exact native record and immutable content-version IDs in the JSON evidence.\n- **CP09** comparison `38d91696-db58-479a-b1b6-b94e370e7e33`: datasets `108beb6a-b5c9-4939-976c-49153d59704c` / `128435a8-e6bb-4efa-a396-b43c86e7a8a7`; complete runs `e320b4ff-5a0c-4bb5-adc3-aa2cd10e051b` / `53d77a47-2e75-44b0-8a9d-be042ccbd2c1`. Each result row retains exact native record and immutable content-version IDs in the JSON evidence.\n- **CP10** comparison `23c8557a-5b69-4e52-83e8-b722b3da52f6`: datasets `cd2eb9a0-f2c8-4149-9f71-ebc69fe36b40` / `7544e2f0-1f73-4436-9eac-8128802b3efb`; complete runs `88b23037-1c16-4a2c-8d7f-ce456bbbd429` / `26911a0f-3ddb-4727-a8c2-f61c5a11370a`. Each result row retains exact native record and immutable content-version IDs in the JSON evidence.\n\nNative reference examples:\n\n- **shopify**: record `7a933059-3dc1-4946-8c65-c4364362dcb4`, version `b55bf5f8-0919-4654-ae1e-7cd081a96d66`, native reference values `{\"id\":\"gid://shopify/Order/7001\",\"name\":\"#1001\",\"createdAt\":\"2026-11-26T00:00:00.000Z\",\"financialStatus\":\"PAID\",\"amount\":{\"shopMoney\":{\"amount\":\"4800.00\",\"currencyCode\":\"INR\"},\"presentmentMoney\":{\"amount\":\"4800.00\",\"currencyCode\":\"INR\"}},\"transactions\":[{\"id\":\"gid://shopify/OrderTransaction/7001\",\"kind\":\"SALE\",\"status\":\"SUCCESS\",\"gateway\":\"razorpay\",\"amountSet\":{\"shopMoney\":{\"amount\":\"4800.00\",\"currencyCode\":\"INR\"},\"presentmentMoney\":{\"amount\":\"4800.00\",\"currencyCode\":\"INR\"}},\"paymentId\":\"pay_SYNab12cd34ef56\",\"processedAt\":\"2026-11-26T00:00:00.000Z\"}],\"tracking\":[{\"id\":\"gid://shopify/Fulfillment/7001\",\"status\":\"SUCCESS\",\"deliveredAt\":\"2026-11-26T06:00:00.000Z\",\"trackingInfo\":[{\"number\":\"‹masked text · 13 chars›\",\"company\":\"‹masked text · 9 chars›\"}]}]}`.\n- **razorpay**: record `82bc67b0-b1e2-4cc9-b4d8-24b9c97dd0d9`, version `1c43e048-8d8f-49e4-821d-7d1902a53d08`, native reference values `{\"id\":\"pay_SYNab12cd34ef56\",\"orderId\":\"order_SYNab12cd34ef56\",\"amountMinor\":480000,\"currency\":\"INR\",\"status\":\"captured\"}`.\n- **sameAmountStandalone**: record `6aa83467-3d6b-4981-8e3c-dd668ae1deb5`, version `9ee36805-b227-438e-ba54-67f3b40afb4b`, native reference values `{\"id\":\"pay_SYNstandalone01\",\"orderId\":null,\"amountMinor\":480000,\"status\":\"captured\"}`.\n- **tally**: record `52cdba45-6406-433a-aa12-2de8cfb21ff5`, version `214f5b6a-4004-46e0-9090-520c12ba09a6`, native reference values `{\"guid\":\"syn-vch-os-1001\",\"date\":\"20250515\",\"reference\":\"SHOPIFY #1001\",\"narration\":\"Shopify order #1001; Razorpay pay_SYNab12cd34ef56\"}`.\n- **zoho**: record `e1e9867d-e184-4fdf-b4c5-4b33255b298e`, version `bb032a74-019c-4cb6-8b3a-00aa68940e55`, native reference values `{\"invoiceId\":\"4600000000005001\",\"date\":\"2025-05-12\",\"reference\":\"SHOPIFY #2001\",\"total\":{\"$rawNumber\":\"5040.00\"}}`.\n- **shiprocket**: record `4432cb5d-ddc6-4214-8e6a-7f6090873d53`, version `4c774d71-0837-444f-9c36-54c61d71521c`, native reference values `{\"orderId\":\"1001\",\"channelOrderId\":\"gid://shopify/Order/7001\",\"awb\":\"‹masked text · 13 chars›\",\"paymentMethod\":\"COD\",\"status\":\"DELIVERED\",\"deliveredDate\":\"2026-11-20 18:00:00\"}`.\n- **delhivery**: record `0a6d92af-6104-4be0-8156-1be737bdc981`, version `e49fda1d-5939-4fe7-a637-1e5d95eb958e`, native reference values `{\"awb\":\"‹masked text · 13 chars›\",\"reference\":\"SHOPIFY-SYN-1001\",\"orderType\":\"COD\",\"codAmount\":\"1200.00\",\"status\":{\"Status\":\"Delivered\",\"StatusType\":\"DL\",\"Instructions\":\"‹masked text · 24 chars›\",\"StatusDateTime\":\"2026-11-21T17:00:00+05:30\",\"StatusLocation\":\"‹masked text · 22 chars›\"},\"deliveredDate\":\"2026-11-21T17:00:00+05:30\"}`.\n\nSplit-shipment candidate evidence (all matching native references retained):\n\n- Native shipment `2002`: record `d8ee4930-d71f-46f1-b2db-ea3e8037d4cb`, version `5a311bb4-3e2b-48bc-8766-96bd3c9526fd`, native values `{\"orderId\":\"1001\",\"channelOrderId\":\"gid://shopify/Order/7001\",\"awb\":\"SYN-AWB-002\",\"paymentMethod\":\"Prepaid\",\"status\":\"IN TRANSIT\"}`.\n- Native shipment `9007199254740993`: record `4432cb5d-ddc6-4214-8e6a-7f6090873d53`, version `4c774d71-0837-444f-9c36-54c61d71521c`, native values `{\"orderId\":\"1001\",\"channelOrderId\":\"gid://shopify/Order/7001\",\"awb\":\"‹masked text · 13 chars›\",\"paymentMethod\":\"COD\",\"status\":\"DELIVERED\"}`.\n\nNative fixture external IDs select examples only; all split-shipment candidates remain retained without source-authority adoption.\n- **Meta adimages**: dataset `6253ad84-6767-4c41-be75-9072f7ed284a`, complete run `3f537938-a204-4a43-ab09-ebf7ab8c04cd`, 16 records; sample record `2ef3222e-d5ad-41a9-8544-ed684421f887`, version `e4232f0d-a16b-4f41-af2d-9ea009f66acc`.\n- **Meta campaigns**: dataset `fcf16675-b022-47ee-870f-fb8dc4cafa0e`, complete run `a4451480-0eca-4a19-a043-8a8a45403074`, 4 records; sample record `61d0512b-c8bd-47a8-827c-43bc09e1c7bc`, version `32bf7328-fb9c-4fc9-8379-4e1f7206c3d9`.\n\n- One-to-many shipment and duplicate payment-order hints remain explicit candidate evidence.\n- A same-amount standalone payment remains unassigned when the native order reference is absent.\n- Duplicate and missing accounting SKUs remain unresolved; article references do not replace native identities.\n- Shopify paid status and aggregator/carrier COD labels are retained as source disagreement, without imposing one source's authority.\n- Aggregator/carrier overlap does not create another expense, remittance or bank receipt.\n- No record merge, operational stock/finance write, opening inventory adoption or source-authority decision was performed.\n\nCampaign/ad aggregate evidence supplies channel context. It does not prove an order, customer, payment or receipt; no automatic attribution was attempted.\n\nThese are fixture observations, with no merchant-live or provider-sandbox verification. Native export compatibility, complete retained history, real entitlement boundaries and live access remain separately gated.\n"
+}

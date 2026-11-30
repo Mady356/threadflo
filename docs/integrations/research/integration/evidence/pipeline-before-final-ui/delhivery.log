@@ -1,0 +1,24 @@
+{
+  "adapter": "delhivery",
+  "evidence": "synthetic",
+  "checks": [
+    "runAdapterContract for genuine endpoint parser and separate synthetic variant",
+    "multiple accounts keep identical AWBs distinct by connection/client",
+    "pagination resumes supplied cohort without claiming provider historical total",
+    "cohort changes and reordering cannot resume an earlier checkpoint",
+    "factory expected client cannot override conflicting credential client",
+    "tracking preserves native duplicate and out-of-order events",
+    "split parcels, RTO and post-delivery reverse relationships stay separate",
+    "enumeration, incremental and unknown AWB lookups are refused",
+    "exact endpoint/method/query and official-host restrictions block operational actions",
+    "synthetic token restriction, token renewal and optional native Client semantics",
+    "rate limit/provider failures preserve retry position and never report completeness",
+    "native large numeric AWB remains exact",
+    "personal fields are masked and no finance/document facts are fabricated",
+    "ordinary arbitrary AWBs and incomplete authorization cannot form a tracking cohort",
+    "report provenance and partition invariants fail closed before provider access",
+    "wrong merchant token and report order reference conflicts are rejected without invented Client",
+    "shared live-provider and egress gates keep genuine requests disabled"
+  ],
+  "passed": 17
+}

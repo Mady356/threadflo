@@ -1,0 +1,299 @@
+{
+  "foundation": {
+    "testedSha": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+    "scope": "fixture-only, disposable PostgreSQL and separate worker",
+    "passCount": 15,
+    "command": "PATH=/opt/homebrew/opt/postgresql@17/bin:$PATH npm run test:research:ci",
+    "ranAt": "2026-11-28T04:01:48.471Z",
+    "suites": [
+      {
+        "id": "registry-coverage",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "922222ec4e84d0beff1fa78fc6b09b6f77c6e8f21ff14ce354bf528bbb5538e9"
+      },
+      {
+        "id": "final-security-boundaries",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "cd3a562ca8b25e30b1ff557e5c2f6a03fd2274384bcbd86d3b763c9072c292f2"
+      },
+      {
+        "id": "foundation-security",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "82cbd545b8e158d1fbc7d2bb0fdc316a6e0a8248436ec9196ec438bf67cb4345"
+      },
+      {
+        "id": "connector-registration",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "9df15d5b5cf64d627e23c74fd0184fe7e8568f5ab650308e4d0b344900e12139"
+      },
+      {
+        "id": "fixture-registration",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "2377c292a767846a8b97eaf70b5abdb2ee0d846d0a2d8fbfd44e3e9430258065"
+      },
+      {
+        "id": "collection-hardening",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "64612d68a976ff2eb1f6f43f5e095f47bc39bc1f9e92bdec6614a603d7e7fdfb"
+      },
+      {
+        "id": "oauth-security",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "a7fbd1c8fdfa762a8a686176b313ca4ee5b072d658fb6893351f432b57b5f7b4"
+      },
+      {
+        "id": "observation-provenance",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "2a897ab57112f2687849e974948eaa0b3b51343fe5bc7f68a82638b7d09e3b20"
+      },
+      {
+        "id": "explorer-standard-worker",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "f4bff6f1235b49f54a26b6beacd543847c2ffc8a70b07b170231a7bd5f94b3d6"
+      },
+      {
+        "id": "typescript",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "id": "lint",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "49e4e8c2bf51e54264485319a615683bcb95247f6c50321a8ec2d51b7043d98e"
+      },
+      {
+        "id": "operational-accounting",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "e40ea26d5c4a7daf73fd23d43472ecfd466b9d79d14fb0af6a585d2071968947"
+      },
+      {
+        "id": "operational-zoho",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "237810bdf38a41fc99d98a50835f75003b5457c4e0113b9e02751148ed8248b3"
+      },
+      {
+        "id": "operational-bridge",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "330f5f6a601678b5f5db4cb9ed1a91619fb576470fdcae7d49c1b78ae3d5ed1f"
+      },
+      {
+        "id": "operational-integration",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "a7360d9ef9707d3ebff5db36fe0e2f6b59c0d75701db0686c01265631c697e37"
+      }
+    ],
+    "explorer": {
+      "providers": [
+        "synthetic.storefront",
+        "synthetic.ledger"
+      ],
+      "viewports": [
+        "1600x1100",
+        "390x844"
+      ],
+      "pageErrors": 0,
+      "externalRequests": 0
+    },
+    "hosted": {
+      "status": "BLOCKED",
+      "reason": "GitHub billing or spending limit prevented runner startup",
+      "url": "https://github.com/Mady356/threadflo/actions/runs/46105587384"
+    }
+  },
+  "candidate": {
+    "testedSha": "dee08bd0ae1e83ffe2cf400e8de8ee481c0f0772",
+    "scope": "fixture-only, disposable PostgreSQL and separate worker",
+    "passCount": 25,
+    "command": "PATH=/opt/homebrew/opt/postgresql@17/bin:$PATH npm run test:research:ci",
+    "ranAt": "2026-11-28T04:06:03.962Z",
+    "suites": [
+      {
+        "id": "registry-coverage",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "969eaeacb7142360e572ecb14919504acf573a0a84b9bbd3fb7fae5a10957e98"
+      },
+      {
+        "id": "tally-zoho",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "fb51e7def7f52b386e4d2c7108a4381cfab560c8995d030d3c02c5a9134fbffc"
+      },
+      {
+        "id": "meta-ads",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "0ba9f5ae074eea97b05fb2d31c74faa7ce775ec8129a4cfad9a73f27c736fc95"
+      },
+      {
+        "id": "shopify-razorpay",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "e858c384bc65facca26d25c9faec55b2af4c0144b57a2d09eba872f6459e31ec"
+      },
+      {
+        "id": "shiprocket",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "c5a08f42ffbaa56d458ae2c665122ec20e01038a84e594a97f4a5ccb4bca349e"
+      },
+      {
+        "id": "delhivery",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "7687676193854e2a772be8ee8ce8ca758975bba89368c64577e489ef83244e8e"
+      },
+      {
+        "id": "logistics-reports",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "9baeed9fccea832c22958ccf730e5c3a11a57d83f7be93c816db8bfaf9ba3752"
+      },
+      {
+        "id": "logistics-source-faults",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "1750c9f9c6d93b15b403fb1577eeaca0d782c6f92898cca5c2f0fc19f2b8e723"
+      },
+      {
+        "id": "logistics-cohort-races",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "36a6df4cec5e87b5238b695fa7a04ed6e0f955849cde2973a4bebc80f0af230e"
+      },
+      {
+        "id": "logistics-worker-integration",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "9e550af5a23d30e398f3dffbc7dc6b9eed6271a4c231b31aaa29edc0d20cfb89"
+      },
+      {
+        "id": "logistics-experiments",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "bfb23c63c7872db2b9f04d56362810a95e8baaedfdae3898ef64cc984a032e30"
+      },
+      {
+        "id": "final-security-boundaries",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "cd3a562ca8b25e30b1ff557e5c2f6a03fd2274384bcbd86d3b763c9072c292f2"
+      },
+      {
+        "id": "foundation-security",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "82cbd545b8e158d1fbc7d2bb0fdc316a6e0a8248436ec9196ec438bf67cb4345"
+      },
+      {
+        "id": "connector-registration",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "9df15d5b5cf64d627e23c74fd0184fe7e8568f5ab650308e4d0b344900e12139"
+      },
+      {
+        "id": "fixture-registration",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "d0e9a45d394e746c04e6a7334f471d6045ecd69042365c2c297b13544661690a"
+      },
+      {
+        "id": "collection-hardening",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "64612d68a976ff2eb1f6f43f5e095f47bc39bc1f9e92bdec6614a603d7e7fdfb"
+      },
+      {
+        "id": "oauth-security",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "819a8230b4d4f9691037753ebd5eb886280b775404aa982b8a2fd59cd6262df4"
+      },
+      {
+        "id": "observation-provenance",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "2a897ab57112f2687849e974948eaa0b3b51343fe5bc7f68a82638b7d09e3b20"
+      },
+      {
+        "id": "explorer-standard-worker",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "db1ad27202642860980f20735d5e9c077951f4e6f8860d12f878348a3e2d61b0"
+      },
+      {
+        "id": "typescript",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "id": "lint",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "92f0c69638bf657c0e03e10ee447e82a5d3731d4d22a427cbba7f37d4e2c518b"
+      },
+      {
+        "id": "operational-accounting",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "560fb3ae03ece90a2c377c04b6c45219d760da374f149905df6a8a167464bbca"
+      },
+      {
+        "id": "operational-zoho",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "237810bdf38a41fc99d98a50835f75003b5457c4e0113b9e02751148ed8248b3"
+      },
+      {
+        "id": "operational-bridge",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "330f5f6a601678b5f5db4cb9ed1a91619fb576470fdcae7d49c1b78ae3d5ed1f"
+      },
+      {
+        "id": "operational-integration",
+        "status": "PASS",
+        "exitCode": 0,
+        "logSha256": "96f15aeb87a155b0ffb6c8ac312248c7f536eb45eec271bcb3df25c2c3a87528"
+      }
+    ],
+    "explorer": {
+      "providers": [
+        "tally.bridge",
+        "zoho.books.in",
+        "shopify.research",
+        "razorpay.research",
+        "synthetic.shiprocket",
+        "synthetic.delhivery",
+        "meta.ads"
+      ],
+      "viewports": [
+        "1600x1100",
+        "390x844"
+      ],
+      "pageErrors": 0,
+      "externalRequests": 0
+    },
+    "hosted": {
+      "status": "BLOCKED",
+      "reason": "GitHub billing or spending limit prevented runner startup",
+      "url": "https://github.com/Mady356/threadflo/actions/runs/46105671440"
+    }
+  }
+}

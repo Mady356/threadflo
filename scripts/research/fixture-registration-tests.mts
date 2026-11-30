@@ -1,39 +1,74 @@
-/** Original fixtures and reusable registration boundary; no provider network or PostgreSQL required. */
+/** Dispatcher and restart invariants; no PostgreSQL or real provider transport is used. */
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-const { FixtureTransportRegistry } = await import("../../lib/research/simulators/registration");
-const { acquireFixtureWorkerLock } = await import("../../lib/research/simulators/worker-lock");
-const { createFoundationFixtures } = await import("../../lib/research/simulators/foundation");
-const { localSimulatorMode, liveStatus } = await import("../../lib/research/gate");
-const { createGuardedHttp, pinnedHttpsTransport } = await import("../../lib/research/http");
-const { syntheticStorefront } = await import("../../lib/research/adapters/synthetic-storefront");
-const directory = mkdtempSync(join(tmpdir(), "threadflo-foundation-fixtures-"));
+import { tmpdir } from "node:os";
+import "../../lib/research/adapters/index";
+import { acquireFixtureWorkerLock } from "../../lib/research/simulators/worker-lock";
+import { FixtureTransportRegistry } from "../../lib/research/simulators/registration";
+import { createDevelopmentFixtures } from "../../lib/research/simulators/development";
+import { localSimulatorMode, liveStatus } from "../../lib/research/gate";
+import { createGuardedHttp, pinnedHttpsTransport } from "../../lib/research/http";
+import { syntheticStorefront } from "../../lib/research/adapters/synthetic-storefront";
+import { shopify } from "../../lib/research/adapters/shopify";
+import { razorpay, RAZORPAY_API, RAZORPAY_AUTH } from "../../lib/research/adapters/razorpay";
+import { commerceFixtureAppSecrets, commerceFixtureAppIds, commerceFixtureCode, fixtureShopHost } from "./commerce-fixture-config";
+const dir = mkdtempSync(join(tmpdir(), "threadflo-fixture-registration-"));
 const limits = { maxBytes: 1024 * 1024, timeoutMs: 1000 };
-Object.assign(process.env, { NODE_ENV: "development", RESEARCH_SIMULATORS: "1", RESEARCH_WORKER_DATABASE_URL: "postgresql://research_collector@localhost/fixture", RESEARCH_FIXTURE_STATE_FILE: join(directory, "state.json") });
+Object.assign(process.env, commerceFixtureAppSecrets, commerceFixtureAppIds, { NODE_ENV: "development", RESEARCH_SIMULATORS: "1", RESEARCH_WORKER_DATABASE_URL: "postgresql://research_collector@127.0.0.1/fixture_test", RESEARCH_FIXTURE_STATE_FILE: join(dir, "state.json") });
+let passed = 0;
+const check = async (name: string, fn: () => unknown | Promise<unknown>) => { await fn(); passed++; console.log(`PASS ${name}`); };
 try {
-  const registry = new FixtureTransportRegistry().register({ provider: "synthetic.only", hosts: ["one.fixture.test"], transport: async () => ({ status: 200, headers: {}, bytes: Buffer.from("{}") }) });
-  assert.throws(() => registry.register({ provider: "duplicate", hosts: ["one.fixture.test"], transport: registry.transport }));
-  for (const url of ["https://unknown.test", "https://one.fixture.test.evil.test", "http://one.fixture.test", "https://user:pass@one.fixture.test", "https://one.fixture.test:444"])
-    await assert.rejects(registry.transport({ method: "GET", url }, limits), { code: "mutation_blocked" });
-  console.log("PASS exact fixture registrations fail closed without network fallback");
-  const release = acquireFixtureWorkerLock(join(directory, "state.json"));
-  assert.throws(() => acquireFixtureWorkerLock(join(directory, "state.json")), /already owns/); release();
-  acquireFixtureWorkerLock(join(directory, "state.json"))();
-  console.log("PASS one worker owns persisted fixture state");
-  for (const overrides of [{ NODE_ENV: "production" }, { VERCEL_ENV: "preview" }, { VERCEL_GIT_PULL_REQUEST_ID: "1" }, { RESEARCH_WORKER_DATABASE_URL: "postgresql://collector@remote.test/research" }])
-    assert.equal(localSimulatorMode({ ...process.env, ...overrides }), false);
-  assert.equal(liveStatus({ ...process.env, RESEARCH_LIVE_MODE: "authorized", RESEARCH_LIVE_AUTHORIZATION_REF: "cannot-open" }).live, false);
-  await assert.rejects(pinnedHttpsTransport({ method: "GET", url: "https://real-provider.test/test" }, limits), { code: "fixture_only" });
-  console.log("PASS production/preview/remote fixtures refused and live egress remains closed");
-  const first = createFoundationFixtures(), http = createGuardedHttp(syntheticStorefront.manifest, first.transport);
-  const token = await syntheticStorefront.oauth!.exchangeCode({ code: "synthetic-auth-code", redirectUri: "http://localhost/callback", codeVerifier: "fixture", http, host: null });
-  const restarted = createFoundationFixtures();
-  const ctx = { connection: { id: "pending", tenantId: "fixture", externalAccountId: "pending", host: null }, credentials: token.credentials, http: createGuardedHttp(syntheticStorefront.manifest, restarted.transport) };
-  assert.ok((await syntheticStorefront.validate(ctx)).externalAccountId);
-  await syntheticStorefront.revoke!(ctx);
-  await assert.rejects(syntheticStorefront.validate({ ...ctx, http: createGuardedHttp(syntheticStorefront.manifest, createFoundationFixtures().transport) }));
-  console.log("PASS original OAuth tokens and revocation survive worker restart");
-  console.log("Fixture registration: 4/4 PASS; live provider requests=0");
-} finally { rmSync(directory, { recursive: true, force: true }); }
+  await check("Exact-host registration fails closed on duplicate, arbitrary, insecure and unknown routes", async () => {
+    const dispatcher = new FixtureTransportRegistry().register({ provider: "one", hosts: ["one.synthetic.test"], transport: async () => ({ status: 200, headers: {}, bytes: Buffer.from("{}") }) });
+    assert.throws(() => dispatcher.register({ provider: "two", hosts: ["one.synthetic.test"], transport: dispatcher.transport }));
+    assert.throws(() => dispatcher.register({ provider: "two", hosts: ["*.test"], transport: dispatcher.transport }));
+    for (const url of ["https://one.synthetic.test.evil.test", "https://unknown.test", "http://one.synthetic.test", "https://one.synthetic.test:444", "https://user:pass@one.synthetic.test"])
+      await assert.rejects(dispatcher.transport({ method: "GET", url }, limits), { code: "mutation_blocked" });
+  });
+  await check("A persistent synthetic source has one worker owner", () => {
+    const release = acquireFixtureWorkerLock(join(dir, "one-worker.json"));
+    assert.throws(() => acquireFixtureWorkerLock(join(dir, "one-worker.json")), /already owns/);
+    release();
+    acquireFixtureWorkerLock(join(dir, "one-worker.json"))();
+  });
+  await check("Production, preview and remote database cannot enable local fixtures", () => {
+    for (const overrides of [{ NODE_ENV: "production" }, { VERCEL_ENV: "preview" }, { VERCEL_GIT_PULL_REQUEST_ID: "1" }, { RESEARCH_WORKER_DATABASE_URL: "postgresql://research_collector@db.example.test/research" }]) {
+      assert.equal(localSimulatorMode({ ...process.env, ...overrides }), false);
+    }
+    assert.equal(liveStatus({ ...process.env, RESEARCH_LIVE_MODE: "authorized", RESEARCH_LIVE_AUTHORIZATION_REF: "cannot-open" }).live, false);
+  });
+  await check("Original synthetic OAuth credentials and revocation survive fixture-worker restart", async () => {
+    const first = createDevelopmentFixtures();
+    const http = createGuardedHttp(syntheticStorefront.manifest, first.transport);
+    const tokens = await syntheticStorefront.oauth!.exchangeCode({ code: "synthetic-auth-code", codeVerifier: "synthetic-verifier", redirectUri: "http://127.0.0.1/callback", http, host: null });
+    const restarted = createDevelopmentFixtures();
+    const context = { connection: { id: "pending", tenantId: "fixture", externalAccountId: "pending", host: null }, credentials: tokens.credentials, http: createGuardedHttp(syntheticStorefront.manifest, restarted.transport) };
+    const identity = await syntheticStorefront.validate(context);
+    assert.ok(identity.externalAccountId);
+    await syntheticStorefront.revoke!(context);
+    await assert.rejects(syntheticStorefront.validate({ ...context, http: createGuardedHttp(syntheticStorefront.manifest, createDevelopmentFixtures().transport) }));
+    const snapshot = readFileSync(process.env.RESEARCH_FIXTURE_STATE_FILE!, "utf8");
+    assert.ok(snapshot.includes("synthetic"));
+  });
+  await check("Commerce rotated credentials and provider revocation survive restart", async () => {
+    const first = createDevelopmentFixtures();
+    const response = await first.transport({ method: "POST", url: `https://${RAZORPAY_AUTH}/token`, body: JSON.stringify({ ...{ client_id: commerceFixtureAppIds.RESEARCH_RAZORPAY_CLIENT_ID, client_secret: commerceFixtureAppSecrets.RESEARCH_RAZORPAY_CLIENT_SECRET }, grant_type: "authorization_code", code: commerceFixtureCode, mode: "test", redirect_uri: "http://127.0.0.1/callback" }) }, limits);
+    const token = JSON.parse(Buffer.from(response.bytes).toString());
+    assert.equal(response.status, 200);
+    const restarted = createDevelopmentFixtures();
+    const context = { connection: { id: "pending", tenantId: "fixture", externalAccountId: "pending", host: null }, credentials: { access_token: token.access_token, refresh_token: token.refresh_token, account_id: token.razorpay_account_id, issuer_merchant: "fixture_merchant", granted_scope: "read_only" }, http: createGuardedHttp(razorpay.manifest, restarted.transport) };
+    await razorpay.validate(context);
+    await razorpay.revoke!(context);
+    const afterRevoke = createDevelopmentFixtures();
+    await assert.rejects(razorpay.validate({ ...context, http: createGuardedHttp(razorpay.manifest, afterRevoke.transport) }));
+  });
+  await check("Fixture guard keeps real transport closed even with a live authorization environment", async () => {
+    await assert.rejects(pinnedHttpsTransport({ method: "GET", url: `https://${RAZORPAY_API}/v1/payments` }, limits), { code: "fixture_only" });
+    const fixture = createDevelopmentFixtures();
+    const http = createGuardedHttp(shopify.manifest, fixture.transport, { connectionHost: fixtureShopHost });
+    await assert.rejects(http({ method: "POST", url: `https://${fixtureShopHost}/admin/api/2026-10/graphql.json`, body: JSON.stringify({ query: "mutation Evil { shop { name } }" }) }), { code: "mutation_blocked" });
+    await assert.rejects(fixture.transport({ method: "GET", url: "https://arbitrary.real-provider.example/test" }, limits), { code: "mutation_blocked" });
+  });
+  console.log(`Fixture registration: ${passed}/${passed} PASS; real provider requests = 0`);
+} finally { rmSync(dir, { recursive: true, force: true }); }

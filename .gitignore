@@ -77,5 +77,6 @@ public/design-review-assets/pdf.min.mjs
 # Local research explorer cluster and key (synthetic only)
 /.research-dev/
 
-# Disposable synthetic CI results (opt-in export only).
+# Disposable research CI diagnostics
 /.research-ci/
+/.next-research/

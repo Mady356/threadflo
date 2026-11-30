@@ -1,4 +1,4 @@
-import { ResearchError, type AdapterManifest } from "./contract";
+import { ResearchError, type AdapterManifest, type HttpRequest } from "./contract";
 
 /**
  * Fixture-only gate. Until live research is separately authorized, nothing in research may reach a real provider:
@@ -68,9 +68,88 @@ export async function assertLiveRecorded(
   if (!policy?.reference || policy.reference !== reference) throw refused("the live authorization reference is not recorded in the research store");
   if (policy.fixture && !(testTransport && process.env.NODE_ENV !== "production" && !process.env.VERCEL_ENV)) throw refused("fixture stores may only use test transports");
   if (!policy.consent) throw refused("tenant approval or merchant consent has expired, been revoked, or is missing");
+  if (policy.fixture) return null;
+  const { rows: [trial] } = await tx.query("select * from research.trial_worker_policy($1,$2,$3,$4)", [tenantId, manifest.id, reference, manifest.adapterVersion]);
+  if (!trial) throw refused("no current account-specific approval for the authenticated deployment");
+  return trial as TrialPolicy;
+}
+
+/** The approval service owns these values. Browser input never supplies them. */
+export interface TrialPolicy {
+  account_id: string;
+  origin: string;
+  auth_origin: string | null;
+  datasets: string[];
+  start_date: string | null;
+  end_date: string | null;
+  enrollment_open: boolean;
+  connection_id: string | null;
+}
+
+export function assertTrialAccount(policy: TrialPolicy | null | undefined, account: string, connection?: string) {
+  if (policy && (account !== policy.account_id || (policy.connection_id && connection !== policy.connection_id)))
+    throw refused("the external account or connection is outside the trial approval");
+}
+
+const isoDate = (value: unknown): value is string => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+};
+
+export function assertTrialCollection(policy: TrialPolicy | null | undefined, provider: string,
+  connection: { id: string; external_account_id: string; credential_epoch: number },
+  run: { mode: string; params: { since?: unknown; until?: unknown }; intent_credential_epoch: number },
+  dataset: string) {
+  if (!policy) return;
+  assertTrialAccount(policy, connection.external_account_id, connection.id);
+  if (run.intent_credential_epoch !== connection.credential_epoch || !policy.datasets.includes(dataset))
+    throw refused("the dataset or credential epoch is outside the trial approval");
+  if (provider === "tally.bridge" && run.mode === "full") return;
+  // The first OAuth trial uses only an invoice list with an explicit bounded provider date filter.
+  const { since, until } = run.params ?? {};
+  if (!provider.startsWith("zoho.books.") || !policy.connection_id || dataset !== "invoices" || run.mode !== "range" ||
+    !isoDate(since) || !isoDate(until) || !policy.start_date || !policy.end_date ||
+    since > until || since < policy.start_date || until > policy.end_date)
+    throw refused("the collection window or operation is outside the trial approval");
+}
+
+export function assertTrialOperation(policy: TrialPolicy | null | undefined, kind: string,
+  connection?: { id: string; external_account_id: string }) {
+  if (!policy) return;
+  if (kind === "oauth_connect" && policy.enrollment_open) return;
+  if (connection && (kind === "health" || kind === "refresh")) {
+    assertTrialAccount(policy, connection.external_account_id, connection.id);
+    return;
+  }
+  throw refused("the connection operation is outside the trial approval");
+}
+
+type TrialPhase = "enrollment" | "identity" | "invoices";
+
+/** The adapter's HTTP allowlist and this trial-specific allowlist both apply before transport. */
+export function assertTrialRequest(policy: TrialPolicy | null | undefined, phase: TrialPhase, request: HttpRequest,
+  window?: { since: string; until: string }) {
+  if (!policy) return;
+  const url = new URL(request.url);
+  const token = request.method === "POST" && url.origin === policy.auth_origin && url.pathname === "/oauth/v2/token" && !url.search;
+  const identity = request.method === "GET" && url.origin === policy.origin && url.pathname === "/books/v3/organizations" && !url.search;
+  if (phase === "enrollment") {
+    if (!policy.enrollment_open) throw refused("the OAuth enrollment window has closed");
+    const grant = token && new URLSearchParams(request.body).get("grant_type");
+    if (identity || grant === "authorization_code") return;
+  } else {
+    const grant = token && new URLSearchParams(request.body).get("grant_type");
+    if (identity || grant === "refresh_token") return;
+    if (phase === "invoices" && window && request.method === "GET" && url.origin === policy.origin &&
+      url.pathname === "/books/v3/invoices" && url.searchParams.get("organization_id") === policy.account_id &&
+      url.searchParams.get("date_start") === window.since && url.searchParams.get("date_end") === window.until) return;
+  }
+  throw refused("the provider origin, account or endpoint is outside the trial approval");
 }
 
 export function assertEgressPermitted(env: NodeJS.ProcessEnv = process.env) {
+  if (env.NODE_ENV !== "production") throw refused("real transport requires an isolated production runtime");
   const s = liveStatus(env);
   if (!s.live) throw refused(s.reason);
 }

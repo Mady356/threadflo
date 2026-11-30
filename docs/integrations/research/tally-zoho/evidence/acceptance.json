@@ -1,0 +1,134 @@
+{
+  "ran_at": "2026-11-27T21:38:53.637Z",
+  "synthetic": true,
+  "results": [
+    {
+      "id": "TZ01",
+      "title": "Contract kit: Tally (local connector) and every Zoho data-centre adapter",
+      "status": "PASS",
+      "evidence": [
+        "tally: 17 checks; all 8 Zoho data-centre adapters pass 192 full contract checks"
+      ]
+    },
+    {
+      "id": "TZ02",
+      "title": "Tally connect and full collection preserves native nested allocations, identifiers and decimals",
+      "status": "PASS",
+      "evidence": [
+        "13 datasets completed; 23 vouchers with nested inventory, batch, accounting, bill and cost-centre allocations; typed scalars and \"16160.00\" exact; cancelled voucher = source state cancelled; 14 batch/godown rows"
+      ]
+    },
+    {
+      "id": "TZ03",
+      "title": "Business, device and company identity fencing; multiple Tally accounts stay separate",
+      "status": "PASS",
+      "evidence": [
+        "cross-business ERP connection, wrong device, wrong company GUID refused before any device call; device with another company open → authorization_required; second company separate; Bob cannot read Alice's records"
+      ]
+    },
+    {
+      "id": "TZ04",
+      "title": "Asynchronous Bridge reads: pending, crash/resume, idempotent tasks",
+      "status": "PASS",
+      "evidence": [
+        "6 worker releases while tasks ran; lost pending cursor re-attached to the same job; 6 distinct Bridge jobs for the scan, none duplicated"
+      ]
+    },
+    {
+      "id": "TZ05",
+      "title": "Accounting write tasks and request injection are refused before any device",
+      "status": "PASS",
+      "evidence": [
+        "7 write/injection attempts refused at the host client; rogue adapter run failed; all 173 plans that ever reached Bridge were read-only get_shop_data Export collections pinned to a company GUID"
+      ]
+    },
+    {
+      "id": "TZ06",
+      "title": "Oversized, malformed and line-error replies; device offline",
+      "status": "PASS",
+      "evidence": [
+        "oversized windows halved until they fit (all vouchers read); malformed XML, LINEERROR and unsplittable oversize fail the run without advancing evidence; offline device retried, then completed"
+      ]
+    },
+    {
+      "id": "TZ07",
+      "title": "Source changes during a scan are detected; edits, deletions and backdating are evidence",
+      "status": "PASS",
+      "evidence": [
+        "edit between windows → partially_completed (fingerprint changed), evidence set unchanged; edit stored as version 2; deleted voucher stays present (absent from last complete scan)"
+      ]
+    },
+    {
+      "id": "TZ08",
+      "title": "Zoho connect: data-centre and organization isolation; write-capable grants refused",
+      "status": "PASS",
+      "evidence": [
+        "authorize URL scopes: 13 READ scopes",
+        "authorize URL scopes: 13 READ scopes",
+        "authorize URL scopes: 13 READ scopes",
+        "authorize URL scopes: 13 READ scopes",
+        "authorize URL scopes: 13 READ scopes",
+        "authorize URL scopes: 13 READ scopes",
+        "authorize URL scopes: 13 READ scopes",
+        "cross-DC code and api_domain refused; multi-org grant requires explicit authenticated account choice; CREATE/DELETE/full-access grants refused and nothing stored; India client cannot reach .com, undeclared query names, POST or email endpoints; lost organization access flagged by health check"
+      ]
+    },
+    {
+      "id": "TZ09",
+      "title": "Zoho collection: pagination, rate limits, retries, expired credentials, ranges",
+      "status": "PASS",
+      "evidence": [
+        "all 20 Zoho datasets collected with page_context pagination; per-minute 429 retried; daily limit → interrupted; expired token refreshed; revoked → authorization_required; missing page_context → failed; date range returned the 3 invoices in range; incremental refused (not documented)"
+      ]
+    },
+    {
+      "id": "TZ10",
+      "title": "Zoho partial vs detail records, edits and voids",
+      "status": "PASS",
+      "evidence": [
+        "list = summary, GET by id = detail (tiers summary→detail); edited invoice → new summary version, detail kept current; void invoice = cancelled source state"
+      ]
+    },
+    {
+      "id": "TZ11",
+      "title": "Original and provider-generated documents keep exact bytes and checksums",
+      "status": "PASS",
+      "evidence": [
+        "supplier bill attachment (JPEG, original evidence) and invoice PDF (provider-generated) stored byte-identical with sha256; download identical; missing attachment → none; corrupted bytes rejected by provider checksum"
+      ]
+    },
+    {
+      "id": "TZ12",
+      "title": "Sensitive fields masked in views, comparisons and exports",
+      "status": "PASS",
+      "evidence": [
+        "Carol (no sensitive scope) sees no phone, email, address, GSTIN or bank details in Tally ledgers/company or Zoho contacts/invoices; GSTIN-keyed comparison masked; exports clean"
+      ]
+    },
+    {
+      "id": "TZ13",
+      "title": "Research experiments E01–E10 (synthetic fixtures)",
+      "status": "PASS",
+      "evidence": [
+        "Tally: E01=discrepancy_found, E02=evidence_supported, E03=evidence_supported, E04=evidence_supported, E05=evidence_supported, E06=evidence_supported, E07=evidence_supported, E08=evidence_supported, E09=evidence_supported, E10=evidence_supported",
+        "Zoho: E01=insufficient_evidence, E02=evidence_supported, E03=insufficient_evidence, E04=evidence_supported, E05=discrepancy_found, E06=evidence_supported, E07=insufficient_evidence, E08=evidence_supported, E09=evidence_supported, E10=insufficient_evidence"
+      ]
+    },
+    {
+      "id": "TZ14",
+      "title": "No operational writes; host client reuses only pure Bridge code",
+      "status": "PASS",
+      "evidence": [
+        "research DB holds only research schema; host client imports only the pure Export builder/parser and types; adapters import nothing operational; no posting path referenced"
+      ]
+    },
+    {
+      "id": "TZ15",
+      "title": "Tally cursors cannot relay another tenant or relabel Bridge work",
+      "status": "PASS",
+      "evidence": [
+        "The cursor is checked against both the host business and the exact Bridge-owned task before any result can be read."
+      ]
+    }
+  ]
+}

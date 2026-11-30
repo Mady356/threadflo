@@ -1261,9 +1261,12 @@ try {
     assert.equal((await one("select count(*)::int n from research.source_records where connection_id = $1", [ledgerConn])).n, 0);
     assert.ok((await one("select count(*)::int n from research.source_records where tenant_id = $1", [T1])).n > 0, "other connections untouched");
     assert.equal((await one("select count(*)::int n from research.audit_events where action = 'purge_connection'")).n, 1);
-    const T3 = (await one(`insert into research.tenants(label, consent_reference, consent_recorded_at, retention_until) values ('Synthetic Expired', 'SYNTHETIC-3', now(), current_date - 1) returning id`)).id;
+    const T3 = (await one(`insert into research.tenants(label, consent_reference, consent_recorded_at, retention_until) values ('Synthetic Expiring', 'SYNTHETIC-3', now(), current_date) returning id`)).id;
     await grant(ALICE, T3, ["read", "import"]);
-    await ingestFile(db, ALICE, { tenantId: T3, filename: "old.json", bytes: Buffer.from("[1,2,3]") });
+    const oldFile = { tenantId: T3, filename: "old.json", bytes: Buffer.from("[1,2,3]") };
+    await ingestFile(db, ALICE, oldFile);
+    await owner("update research.tenants set retention_until=current_date-1 where id=$1", [T3]);
+    await assert.rejects(ingestFile(db, ALICE, oldFile), AccessDenied);
     const n = (await withActor(workerDb, ALICE, (tx) => tx.query("select research.apply_retention() as n"), "research_worker")).rows[0].n;
     assert.equal(n, 1);
     assert.equal((await one("select count(*)::int n from research.source_records where tenant_id = $1", [T3])).n, 0);
@@ -1324,7 +1327,8 @@ try {
       .flatMap((f) => [...readFileSync(join(process.cwd(), "lib/research", String(f)), "utf8").matchAll(/from\s+["']([^"']+)["']/g)].map((m) => `${f}:${m[1]}`))
       .filter((i) => i.includes("@/") && !i.endsWith("@/lib/integrations/accounting/crypto") && !/^access\.ts:@\/lib\/(server\/auth|supabase\/config)$/.test(i)
         // INT-RESEARCH-04 (pending foundation-owner approval): the Tally host client and its simulator reuse the pure Bridge Export builder/parser and types only.
-        && !/^(hosts\/tally-bridge-client|simulators\/tally)\.ts:@\/lib\/bridge\/(erp\/tally-shop|erp\/connector|types)$/.test(i));
+        && !/^hosts\/tally-bridge-http\.ts:@\/lib\/bridge\/erp\/(xml|tally-research-task)$/.test(i)
+        && !/^(hosts\/tally-bridge-client|simulators\/tally)\.ts:@\/lib\/bridge\/(erp\/tally-shop|erp\/tally-research-task|erp\/connector|types)$/.test(i));
     assert.deepEqual(imports, [], "research code imports nothing operational except the AES-GCM helper and the sign-in boundary");
     const env = { ...process.env };
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://zfxfdnwidxkwbznmnwoy.supabase.co";

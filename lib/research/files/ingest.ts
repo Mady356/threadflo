@@ -38,7 +38,7 @@ async function uploadsConnection(tx: Tx, actor: string, tenantId: string) {
     [tenantId, RESEARCH_CONTRACT_VERSION, actor])).rows[0];
 }
 
-export async function ingestFile(db: Db, actor: string, input: { tenantId: string; filename: string; bytes: Buffer; declaredMediaType?: string }) {
+export async function ingestFile(db: Db, actor: string, input: { tenantId: string; filename: string; bytes: Buffer; declaredMediaType?: string; documentOnly?: boolean }) {
   if (input.bytes.length > MAX_UPLOAD_BYTES) throw new ResearchError(`file exceeds ${MAX_UPLOAD_BYTES} bytes`, "too_large", 413);
   if (!input.bytes.length) throw new ResearchError("empty file", "invalid", 422);
   const filename = input.filename.replace(/[^\w.\- ()]/g, "_").slice(0, 200) || "upload";
@@ -52,7 +52,8 @@ export async function ingestFile(db: Db, actor: string, input: { tenantId: strin
   let status: "tabular_parsed" | "json_parsed" | "not_extracted" | "rejected" = "not_extracted";
   const notes: string[] = [];
   try {
-    if (kind === "csv") { sheets = [parseCsv(input.bytes.toString("utf8"), "csv")]; status = "tabular_parsed"; }
+    if (input.documentOnly) notes.push("Original retained byte-for-byte; provider-specific interpretation supplies separately masked research evidence.");
+    else if (kind === "csv") { sheets = [parseCsv(input.bytes.toString("utf8"), "csv")]; status = "tabular_parsed"; }
     else if (kind === "xlsx") { const x = parseXlsx(input.bytes); sheets = x.sheets; workbookWarnings = x.warnings; status = "tabular_parsed"; }
     else if (kind === "json") {
       const value = parseLossless(input.bytes.toString("utf8").replace(/^﻿/, ""));

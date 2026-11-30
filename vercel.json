@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "git": {
     "deploymentEnabled": {
       "main": false,
@@ -8,8 +10,15 @@
       "codex/post-phase7-release-readiness": false,
       "codex/production-stock-security-remediation": false,
       "codex/ci-cost-storage-optimization": false,
+      "codex/research-shiprocket-delhivery": false,
+      "codex/research-shopify-razorpay": false,
+      "codex/research-integrated-candidate": false,
+      "codex/integration-research-foundation": false,
       "codex/research-foundation-hardening": false,
-      "codex/integration-research-foundation": false
+      "codex/research-tally-zoho": false,
+      "codex/research-meta-ads": false,
+      "codex/tally-bridge-transport-review": false,
+      "integration/threadflo-unified-v3": false
     }
   }
 }

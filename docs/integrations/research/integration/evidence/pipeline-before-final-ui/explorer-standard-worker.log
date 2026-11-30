@@ -1,0 +1,36 @@
+Explorer logging in after hydration
+PASS Explorer ordinary local login
+PASS Explorer authorization tally.bridge
+PASS Explorer authorization zoho.books.in
+PASS Explorer authorization shopify.research
+PASS Explorer authorization razorpay.research
+PASS Explorer authorization synthetic.shiprocket
+PASS Explorer authorization meta.ads
+PASS Explorer collect/native/profile/unchanged tally.bridge
+PASS Explorer collect/native/profile/unchanged zoho.books.in
+PASS Explorer collect/native/profile/unchanged shopify.research
+PASS Explorer collect/native/profile/unchanged razorpay.research
+PASS Explorer collect/native/profile/unchanged synthetic.shiprocket
+PASS Explorer collect/native/profile/unchanged synthetic.delhivery
+PASS Explorer collect/native/profile/unchanged meta.ads
+PASS Explorer checkpoint interrupt/resume tally.bridge
+PASS Explorer checkpoint interrupt/resume zoho.books.in
+PASS Explorer checkpoint interrupt/resume shopify.research
+PASS Explorer checkpoint interrupt/resume razorpay.research
+PASS Explorer checkpoint interrupt/resume synthetic.shiprocket
+PASS Explorer checkpoint interrupt/resume synthetic.delhivery
+PASS Explorer checkpoint interrupt/resume meta.ads
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 45000ms exceeded.
+Call log:
+[2m  - waiting for getByText('4600000000009001', { exact: true })[22m
+
+    at <anonymous> (/private/tmp/threadflo-research-integrated-candidate/scripts/research/integrated-worker-tests.mts:249:52) {
+  log: [ "  - waiting for getByText('4600000000009001', { exact: true })" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.22.0

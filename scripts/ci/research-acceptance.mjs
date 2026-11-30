@@ -10,11 +10,11 @@ import { join, resolve } from 'node:path';
 const checks = process.argv.includes('--checks');
 const env = { ...process.env, NODE_ENV: 'development' };
 for (const key of Object.keys(env)) {
-  if (/^(?:RESEARCH_(?:DATABASE_URL|WEB_DATABASE_URL|WORKER_DATABASE_URL|IDENTITY_.*|REFRESH_.*|CREDENTIAL_.*|LIVE_.*|FIXTURE_TESTING|SIMULATORS|DEV_.*|EXPLORER_ENABLED)|DATABASE_URL|SUPABASE_DB_URL|SUPABASE_SERVICE_ROLE_KEY|NEXT_PUBLIC_SUPABASE_.*|ZOHO_RESEARCH_CLIENT_.*)$/.test(key)) delete env[key];
+  if (/^(?:RESEARCH_(?:DATABASE_URL|WEB_DATABASE_URL|WORKER_DATABASE_URL|IDENTITY_.*|REFRESH_.*|RETENTION_DATABASE_URL|CREDENTIAL_.*|LIVE_.*|TALLY_BRIDGE_ORIGIN|BRIDGE_VERIFIER_DATABASE_URL|FIXTURE_TESTING|SIMULATORS|DEV_.*|EXPLORER_ENABLED)|BRIDGE_TALLY_RESEARCH_.*|DATABASE_URL|SUPABASE_DB_URL|SUPABASE_SERVICE_ROLE_KEY|NEXT_PUBLIC_SUPABASE_.*|ZOHO_RESEARCH_CLIENT_.*)$/.test(key)) delete env[key];
 }
 // The tests install their own synthetic app secrets and identity. Do not let a
 // developer's real app secret leak into a fixture worker or its diagnostics.
-for (const key of Object.keys(env)) if (/^(?:RESEARCH_.*CLIENT_(?:ID|SECRET)|ZOHO_CLIENT_(?:ID|SECRET))$/.test(key)) delete env[key];
+for (const key of Object.keys(env)) if (/^(?:RESEARCH_[A-Z0-9_]*CLIENT_(?:ID|SECRET)(?:_[A-Z0-9_]+)?|ZOHO_CLIENT_(?:ID|SECRET)(?:_[A-Z0-9_]+)?)$/.test(key)) delete env[key];
 env.RESEARCH_LIVE_MODE = 'disabled';
 const output = resolve(process.env.RESEARCH_ACCEPTANCE_OUTPUT_DIR || '.research-ci');
 mkdirSync(output, { recursive: true });
@@ -24,6 +24,9 @@ const node = (script, args = []) => [process.execPath, ['--import', 'tsx', scrip
 const suites = [
   ['registry-coverage', ...node('scripts/ci/research-registry.mts', ['--json'])],
   ['final-security-boundaries', ...node('scripts/research/final-security-tests.mts')],
+  ['on-demand-collector', ...node('scripts/research/on-demand-worker-tests.mts')],
+  ['first-trial-authority', ...node('scripts/research/first-trial-authority-tests.mts')],
+  ['tally-bridge-transport', ...node('scripts/research/tally-bridge-transport-tests.mts')],
   ['foundation-security', ...node('scripts/research/research-tests.mts')],
   ['connector-registration', ...node('scripts/research/connector-registration-tests.mts')],
   ['fixture-registration', ...node('scripts/research/fixture-registration-tests.mts')],
@@ -42,7 +45,11 @@ if (checks) suites.push(
 );
 const results = [];
 const providerSuites = {
-  'tally-zoho': [['tally-zoho', ...node('scripts/research/tally-zoho-tests.mts')]],
+  'tally-zoho': [
+    ['tally-zoho', ...node('scripts/research/tally-zoho-tests.mts')],
+    ['tally-consistency', ...node('scripts/research/tally-consistency-tests.mts')],
+    ['accounting-evidence-pins', ...node('scripts/research/tally-zoho-experiment-tests.mts')],
+  ],
   meta: [['meta-ads', ...node('scripts/research/meta-ads/tests.mts')]],
   commerce: [['shopify-razorpay', ...node('scripts/research/commerce-tests.ts')]],
   shiprocket: [['shiprocket', ...node('scripts/research/shiprocket-tests.ts')]],

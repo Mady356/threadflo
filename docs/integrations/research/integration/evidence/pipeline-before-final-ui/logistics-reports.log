@@ -1,0 +1,120 @@
+{
+  "classification": "synthetic_verified",
+  "nativeFormatCompatibility": "unverified_explicit_mapping",
+  "liveMerchantEvidence": false,
+  "providerCalls": 0,
+  "operationalWrites": 0,
+  "results": [
+    {
+      "id": "R01",
+      "name": "Seven mapped report kinds for both providers preserve source and unverified compatibility",
+      "status": "PASS"
+    },
+    {
+      "id": "R02",
+      "name": "Malformed/truncated CSV is refused for interpretation while original remains available",
+      "status": "PASS"
+    },
+    {
+      "id": "R03",
+      "name": "Exact column bindings reject missing/ambiguous/reclassified columns",
+      "status": "PASS"
+    },
+    {
+      "id": "R04",
+      "name": "Estimated freight, source charges and document totals stay distinct facts",
+      "status": "PASS"
+    },
+    {
+      "id": "R05",
+      "name": "Multiple adjustments share an AWB without collapse; exact duplicates and conflicts remain visible",
+      "status": "PASS"
+    },
+    {
+      "id": "R06",
+      "name": "Wallet funding is not expense; multiple weight deductions remain separate",
+      "status": "PASS"
+    },
+    {
+      "id": "R07",
+      "name": "Partial remittances retain batch, bank reference, status, deductions and missing settlement date",
+      "status": "PASS"
+    },
+    {
+      "id": "R08",
+      "name": "Missing assessed weights/documents remain absent and measurements require explicit units",
+      "status": "PASS"
+    },
+    {
+      "id": "R09",
+      "name": "Preview masks PII and bank references while restricted original rows are preserved",
+      "status": "PASS"
+    },
+    {
+      "id": "R10",
+      "name": "Lossless JSON bridge preserves large IDs/raw decimals and refuses dropped fields",
+      "status": "PASS"
+    },
+    {
+      "id": "R11",
+      "name": "Shared XLSX parsing retains exact original/checksum and refuses formula-derived money",
+      "status": "PASS"
+    },
+    {
+      "id": "R12",
+      "name": "Cohort requires matching shared report consent/document/account/client evidence",
+      "status": "PASS"
+    },
+    {
+      "id": "R13",
+      "name": "Authorized report cohort retains row provenance, split parcels and reported directions",
+      "status": "PASS"
+    },
+    {
+      "id": "R14",
+      "name": "Bounded partitions retain the full report denominator without expanding AWB authorization",
+      "status": "PASS"
+    },
+    {
+      "id": "R15",
+      "name": "Foreign-client rows and invalid AWBs are not authorized cohort members",
+      "status": "PASS"
+    },
+    {
+      "id": "R16",
+      "name": "Explicit report period, generation time, timezone, currency and checksum are required",
+      "status": "PASS"
+    },
+    {
+      "id": "R17",
+      "name": "Monetary/date conventions are never guessed or silently repaired",
+      "status": "PASS"
+    },
+    {
+      "id": "R18",
+      "name": "Invoices, credits and outstanding liabilities retain signs and document references without posting",
+      "status": "PASS"
+    },
+    {
+      "id": "R19",
+      "name": "Empty report is incomplete evidence and supplies no arbitrary historical cohort",
+      "status": "PASS"
+    },
+    {
+      "id": "R20",
+      "name": "Duplicate positional rows are malformed instead of silently overwritten",
+      "status": "PASS"
+    },
+    {
+      "id": "R21",
+      "name": "Persisted file-upload envelopes mask unknown source PII and UTR without adapter paths",
+      "status": "PASS"
+    },
+    {
+      "id": "R22",
+      "name": "Source header/raw sensitivity prevents numeric normalization from publishing PII",
+      "status": "PASS"
+    }
+  ],
+  "passed": 22
+}

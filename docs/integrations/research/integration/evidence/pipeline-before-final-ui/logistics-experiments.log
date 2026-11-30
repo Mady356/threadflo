@@ -1,0 +1,84 @@
+{
+  "scope": "INT-RESEARCH-06",
+  "classification": "synthetic_verified",
+  "passed": 15,
+  "results": [
+    {
+      "id": "E01",
+      "status": "PASS",
+      "experiment": "Native shipment/AWB/account identity"
+    },
+    {
+      "id": "E02",
+      "status": "PASS",
+      "experiment": "Shopify and other channel order linkage"
+    },
+    {
+      "id": "E03",
+      "status": "PASS",
+      "experiment": "Shiprocket-to-Delhivery overlap"
+    },
+    {
+      "id": "E04",
+      "status": "PASS",
+      "experiment": "Available shipment lifecycle reconstruction"
+    },
+    {
+      "id": "E05",
+      "status": "PASS",
+      "experiment": "Split shipments and multiple parcels"
+    },
+    {
+      "id": "E06",
+      "status": "PASS",
+      "experiment": "Delivery performance by service and region"
+    },
+    {
+      "id": "E07",
+      "status": "PASS",
+      "experiment": "NDR reasons and reattempt outcomes"
+    },
+    {
+      "id": "E08",
+      "status": "PASS",
+      "experiment": "RTO versus customer-return reconstruction"
+    },
+    {
+      "id": "E09",
+      "status": "PASS",
+      "experiment": "Reverse and replacement relationships"
+    },
+    {
+      "id": "E10",
+      "status": "PASS",
+      "experiment": "Estimated versus actual freight"
+    },
+    {
+      "id": "E11",
+      "status": "PASS",
+      "experiment": "Weight discrepancies and dispute outcomes"
+    },
+    {
+      "id": "E12",
+      "status": "PASS",
+      "experiment": "COD collection/remittance reconciliation"
+    },
+    {
+      "id": "E13",
+      "status": "PASS",
+      "experiment": "Wallet recharge/deduction/refund reconciliation"
+    },
+    {
+      "id": "E14",
+      "status": "PASS",
+      "experiment": "Invoice and billing-document coverage"
+    },
+    {
+      "id": "E15",
+      "status": "PASS",
+      "experiment": "Historical access and change detection"
+    }
+  ],
+  "liveMerchantEvidence": false,
+  "operationalWrites": 0
+}

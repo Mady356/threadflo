@@ -1,0 +1,1057 @@
+{
+  "ran_at": "2026-11-27T21:38:53.637Z",
+  "synthetic": true,
+  "note": "Fixture results only; no live merchant experiment has been run.",
+  "tally": [
+    {
+      "id": "E01",
+      "title": "Expected stock reconstruction vs native closing",
+      "provider": "tally",
+      "status": "discrepancy_found",
+      "reasons": [
+        "1 item(s) differ: native closing includes movements not present as book vouchers (e.g. unrecorded physical adjustments)",
+        "Reconstruction is research evidence only; it is not adopted as physical stock."
+      ],
+      "evidence": {
+        "items": [
+          {
+            "item": "Banarasi Silk Saree Green",
+            "unit": "pcs",
+            "opening": 8,
+            "movements": 5,
+            "reconstructed": 13,
+            "nativeClosing": 13,
+            "status": "match",
+            "difference": 0
+          },
+          {
+            "item": "Banarasi Silk Saree Red",
+            "unit": "pcs",
+            "opening": 10,
+            "movements": 4,
+            "reconstructed": 14,
+            "nativeClosing": 14,
+            "status": "match",
+            "difference": 0
+          },
+          {
+            "item": "Cotton Dupatta Indigo",
+            "unit": "pcs",
+            "opening": 30,
+            "movements": 15,
+            "reconstructed": 45,
+            "nativeClosing": 44,
+            "status": "mismatch",
+            "difference": -1
+          },
+          {
+            "item": "Cotton Dupatta Indigo (old code)",
+            "unit": "pcs",
+            "opening": 0,
+            "movements": 0,
+            "reconstructed": 0,
+            "nativeClosing": 0,
+            "status": "match",
+            "difference": 0
+          },
+          {
+            "item": "Kanjeevaram Saree Cream",
+            "unit": "pcs",
+            "opening": 4,
+            "movements": 0,
+            "reconstructed": 4,
+            "nativeClosing": 4,
+            "status": "match",
+            "difference": 0
+          },
+          {
+            "item": "Patola Saree (job work output)",
+            "unit": "pcs",
+            "opening": 0,
+            "movements": 2,
+            "reconstructed": 2,
+            "nativeClosing": 2,
+            "status": "match",
+            "difference": 0
+          },
+          {
+            "item": "Raw Silk Fabric",
+            "unit": "mtr",
+            "opening": 40,
+            "movements": 20,
+            "reconstructed": 60,
+            "nativeClosing": 60,
+            "status": "match",
+            "difference": 0
+          }
+        ],
+        "godownMovements": [
+          {
+            "item": "Kanjeevaram Saree Cream",
+            "godown": "Damaged Goods",
+            "movement": 1
+          },
+          {
+            "item": "Patola Saree (job work output)",
+            "godown": "Main Location",
+            "movement": 2
+          },
+          {
+            "item": "Raw Silk Fabric",
+            "godown": "Karigar - Synthetic Weaver A",
+            "movement": 2
+          },
+          {
+            "item": "Raw Silk Fabric",
+            "godown": "Main Location",
+            "movement": 18
+          },
+          {
+            "item": "Banarasi Silk Saree Red",
+            "godown": "Main Location",
+            "movement": 1
+          },
+          {
+            "item": "Cotton Dupatta Indigo",
+            "godown": "Main Location",
+            "movement": 15
+          },
+          {
+            "item": "Kanjeevaram Saree Cream",
+            "godown": "Main Location",
+            "movement": -1
+          },
+          {
+            "item": "Banarasi Silk Saree Green",
+            "godown": "Main Location",
+            "movement": 5
+          },
+          {
+            "item": "Banarasi Silk Saree Red",
+            "godown": "Shop Floor",
+            "movement": 3
+          }
+        ],
+        "excludedVouchers": 2
+      }
+    },
+    {
+      "id": "E02",
+      "title": "SKU / barcode / article code / native ID completeness",
+      "provider": "tally",
+      "status": "evidence_supported",
+      "reasons": [
+        "Aliases and part numbers are merchant conventions, not guaranteed identifiers; duplicates are reported, not resolved."
+      ],
+      "evidence": {
+        "table": [
+          {
+            "field": "GUID",
+            "populated": 7,
+            "of": 7,
+            "distinct": 7,
+            "duplicates": [],
+            "native": "native identity"
+          },
+          {
+            "field": "alias",
+            "populated": 6,
+            "of": 7,
+            "distinct": 5,
+            "duplicates": [
+              "SYN-CD-004"
+            ],
+            "native": "merchant-entered"
+          },
+          {
+            "field": "PARTNO",
+            "populated": 5,
+            "of": 7,
+            "distinct": 5,
+            "duplicates": [],
+            "native": "merchant-entered"
+          },
+          {
+            "field": "barcode",
+            "populated": 0,
+            "of": 7,
+            "distinct": 0,
+            "duplicates": [],
+            "native": "no native barcode field in the fetched methods"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E03",
+      "title": "Remaining-stock purchase provenance vs valuation",
+      "provider": "tally",
+      "status": "evidence_supported",
+      "reasons": [
+        "Lot identity exists only where batches are maintained; CLOSINGVALUE is a valuation estimate and is reported separately."
+      ],
+      "evidence": {
+        "lots": [
+          {
+            "item": "Banarasi Silk Saree Green",
+            "godown": "Main Location",
+            "batch": "SW1/INV/0091",
+            "qty": 4,
+            "provenance": "source lot: purchase PUR-001 SW1/INV/0091 20250410"
+          },
+          {
+            "item": "Banarasi Silk Saree Green",
+            "godown": "Main Location",
+            "batch": "SW1/INV/0088",
+            "qty": 2,
+            "provenance": "source lot: purchase PUR-003 SW1/INV/0088 (late entry) 20250405"
+          },
+          {
+            "item": "Banarasi Silk Saree Green",
+            "godown": "Main Location",
+            "batch": "Primary Batch",
+            "qty": 7,
+            "provenance": "opening/unattributed batch"
+          },
+          {
+            "item": "Banarasi Silk Saree Red",
+            "godown": "Shop Floor",
+            "batch": "Primary Batch",
+            "qty": 3,
+            "provenance": "opening/unattributed batch"
+          },
+          {
+            "item": "Banarasi Silk Saree Red",
+            "godown": "Main Location",
+            "batch": "SW1/INV/0091",
+            "qty": 6,
+            "provenance": "source lot: purchase PUR-001 SW1/INV/0091 20250410"
+          },
+          {
+            "item": "Banarasi Silk Saree Red",
+            "godown": "Main Location",
+            "batch": "Primary Batch",
+            "qty": 5,
+            "provenance": "opening/unattributed batch"
+          },
+          {
+            "item": "Cotton Dupatta Indigo",
+            "godown": "Main Location",
+            "batch": "SW2-77",
+            "qty": 20,
+            "provenance": "source lot: purchase PUR-002 SW2-77 20250502"
+          },
+          {
+            "item": "Cotton Dupatta Indigo",
+            "godown": "Main Location",
+            "batch": "Primary Batch",
+            "qty": 25,
+            "provenance": "opening/unattributed batch"
+          },
+          {
+            "item": "Kanjeevaram Saree Cream",
+            "godown": "Main Location",
+            "batch": "Primary Batch",
+            "qty": 3,
+            "provenance": "opening/unattributed batch"
+          },
+          {
+            "item": "Kanjeevaram Saree Cream",
+            "godown": "Damaged Goods",
+            "batch": "Primary Batch",
+            "qty": 1,
+            "provenance": "opening/unattributed batch"
+          },
+          {
+            "item": "Patola Saree (job work output)",
+            "godown": "Main Location",
+            "batch": "JW-ORD-01",
+            "qty": 2,
+            "provenance": "batch without a matching purchase in collected vouchers"
+          },
+          {
+            "item": "Raw Silk Fabric",
+            "godown": "Main Location",
+            "batch": "SW2-77",
+            "qty": 18,
+            "provenance": "source lot: purchase PUR-002 SW2-77 20250502"
+          },
+          {
+            "item": "Raw Silk Fabric",
+            "godown": "Karigar - Synthetic Weaver A",
+            "batch": "SW2-77",
+            "qty": 2,
+            "provenance": "source lot: purchase PUR-002 SW2-77 20250502"
+          },
+          {
+            "item": "Raw Silk Fabric",
+            "godown": "Main Location",
+            "batch": "Primary Batch",
+            "qty": 40,
+            "provenance": "opening/unattributed batch"
+          }
+        ],
+        "lotIdentified": 6,
+        "unattributed": 8,
+        "valuation": [
+          {
+            "item": "Banarasi Silk Saree Green",
+            "closingValue": "-20150.00",
+            "closingRate": "1550.00/pcs",
+            "basis": "Tally valuation method output (accounting estimate, not a lot cost)"
+          },
+          {
+            "item": "Banarasi Silk Saree Red",
+            "closingValue": "-21000.00",
+            "closingRate": "1500.00/pcs",
+            "basis": "Tally valuation method output (accounting estimate, not a lot cost)"
+          },
+          {
+            "item": "Cotton Dupatta Indigo",
+            "closingValue": "-13500.00",
+            "closingRate": "300.00/pcs",
+            "basis": "Tally valuation method output (accounting estimate, not a lot cost)"
+          },
+          {
+            "item": "Cotton Dupatta Indigo (old code)",
+            "closingValue": "0.00",
+            "closingRate": "290.00/pcs",
+            "basis": "Tally valuation method output (accounting estimate, not a lot cost)"
+          },
+          {
+            "item": "Kanjeevaram Saree Cream",
+            "closingValue": "-16800.00",
+            "closingRate": "4200.00/pcs",
+            "basis": "Tally valuation method output (accounting estimate, not a lot cost)"
+          },
+          {
+            "item": "Patola Saree (job work output)",
+            "closingValue": "-3000.00",
+            "closingRate": "1500.00/pcs",
+            "basis": "Tally valuation method output (accounting estimate, not a lot cost)"
+          },
+          {
+            "item": "Raw Silk Fabric",
+            "closingValue": "-54000.00",
+            "closingRate": "900.00/mtr",
+            "basis": "Tally valuation method output (accounting estimate, not a lot cost)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E04",
+      "title": "Stable customer references",
+      "provider": "tally",
+      "status": "evidence_supported",
+      "reasons": [
+        "GUID is stable across renames; names, GSTIN and phone are attributes, not identity. Values are not shown."
+      ],
+      "evidence": {
+        "customers": 6,
+        "withGstin": 3,
+        "withPhone": 6,
+        "renamedSinceFirstSeen": 0
+      }
+    },
+    {
+      "id": "E05",
+      "title": "Invoices, allocations, credit notes, outstanding",
+      "provider": "tally",
+      "status": "evidence_supported",
+      "reasons": [
+        "Invoice recognition (sales bill), collection (receipt Agst Ref), gateway deduction (fee ledger) and bank settlement (journal to bank) are separate vouchers."
+      ],
+      "evidence": {
+        "bills": [
+          {
+            "party": "Synthetic Customer 4",
+            "bill": "OS-1004",
+            "fromVouchers": -336,
+            "native": -336,
+            "status": "match"
+          },
+          {
+            "party": "Synthetic Customer 1",
+            "bill": "OS-1001",
+            "fromVouchers": 0,
+            "native": 0,
+            "status": "match"
+          },
+          {
+            "party": "Synthetic Customer 2",
+            "bill": "OS-1002",
+            "fromVouchers": -1020,
+            "native": -1020,
+            "status": "match"
+          },
+          {
+            "party": "Synthetic Customer 3",
+            "bill": "S-0003",
+            "fromVouchers": -2604,
+            "native": -2604,
+            "status": "match"
+          }
+        ],
+        "gatewaySettlements": [
+          {
+            "voucher": "JV-SETTLE",
+            "entries": [
+              {
+                "ledger": "Razorpay Clearing",
+                "amount": "6540.00"
+              },
+              {
+                "ledger": "Razorpay Gateway Charges",
+                "amount": "-130.80"
+              },
+              {
+                "ledger": "HDFC Bank (synthetic)",
+                "amount": "-6409.20"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "E06",
+      "title": "Expense classification and allocation granularity",
+      "provider": "tally",
+      "status": "evidence_supported",
+      "reasons": [
+        "No product- or order-level allocation exists in Tally expense entries unless the merchant uses cost centres that way; wages are reported only as aggregated ledgers."
+      ],
+      "evidence": {
+        "entries": [
+          {
+            "ledger": "Courier Charges - Delhivery",
+            "amount": "-950.00",
+            "granularity": "business only",
+            "voucher": "JV-COURIER"
+          },
+          {
+            "ledger": "Job Work Charges",
+            "amount": "-2400.00",
+            "granularity": "business only",
+            "voucher": "JV-JOBWORK"
+          },
+          {
+            "ledger": "Advertising - Meta Ads",
+            "amount": "-5000.00",
+            "granularity": "cost centre (Online Store)",
+            "voucher": "JV-META"
+          },
+          {
+            "ledger": "Packaging Material",
+            "amount": "-1800.00",
+            "granularity": "cost centre (Online Store)",
+            "voucher": "JV-PACK"
+          },
+          {
+            "ledger": "Shop Rent",
+            "amount": "-35000.00",
+            "granularity": "cost centre (Retail Shop)",
+            "voucher": "JV-RENT"
+          },
+          {
+            "ledger": "Salaries (aggregated)",
+            "amount": "-60000.00",
+            "granularity": "business only",
+            "voucher": "JV-SALARY"
+          },
+          {
+            "ledger": "Razorpay Gateway Charges",
+            "amount": "-130.80",
+            "granularity": "business only",
+            "voucher": "JV-SETTLE"
+          },
+          {
+            "ledger": "Freight Inward",
+            "amount": "-400.00",
+            "granularity": "business only",
+            "voucher": "PUR-001"
+          },
+          {
+            "ledger": "Trade Discount",
+            "amount": "200.00",
+            "granularity": "business only",
+            "voucher": "PUR-001"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E07",
+      "title": "Job-work relationships",
+      "provider": "tally",
+      "status": "evidence_supported",
+      "reasons": [
+        "Relationships come from Material Out/In vouchers and their order numbers; an expense ledger alone never links a garment to a karigar."
+      ],
+      "evidence": {
+        "orders": [
+          {
+            "order": "JW-ORD-01",
+            "jobWorker": "Synthetic Weaver Supplier 3",
+            "issued": [
+              {
+                "item": "Raw Silk Fabric",
+                "qty": "12 mtr",
+                "from": "Main Location"
+              }
+            ],
+            "received": [
+              {
+                "item": "Patola Saree (job work output)",
+                "qty": "2 pcs"
+              }
+            ],
+            "charges": [
+              {
+                "voucher": "JV-JOBWORK",
+                "basis": "order number in narration (text match, not a native link)"
+              }
+            ]
+          }
+        ],
+        "unlinkedJobWorkExpenses": 0
+      }
+    },
+    {
+      "id": "E08",
+      "title": "Shopify, Razorpay and logistics references",
+      "provider": "tally",
+      "status": "evidence_supported",
+      "reasons": [
+        "Found by text patterns in free-text reference/narration fields: candidates for later matching, not links.",
+        "Coverage depends on merchant data-entry habits."
+      ],
+      "evidence": {
+        "scanned": 23,
+        "counts": {
+          "shopify": 4,
+          "razorpay_payment": 2,
+          "razorpay_settlement": 1,
+          "delhivery": 2,
+          "shiprocket": 1,
+          "awb": 3,
+          "marketplace_other": 0
+        },
+        "records": {
+          "shopify": [
+            "syn-vch-cn-001",
+            "syn-vch-os-1001",
+            "syn-vch-os-1002",
+            "syn-vch-os-1004"
+          ],
+          "razorpay_payment": [
+            "syn-vch-os-1001",
+            "syn-vch-os-1002"
+          ],
+          "razorpay_settlement": [
+            "syn-vch-jv-settle"
+          ],
+          "delhivery": [
+            "syn-vch-jv-courier",
+            "syn-vch-os-1002"
+          ],
+          "shiprocket": [
+            "syn-vch-os-1004"
+          ],
+          "awb": [
+            "syn-vch-jv-courier",
+            "syn-vch-os-1002",
+            "syn-vch-os-1004"
+          ],
+          "marketplace_other": []
+        }
+      }
+    },
+    {
+      "id": "E09",
+      "title": "Edits, cancellations, backdating, stable identities",
+      "provider": "tally",
+      "status": "evidence_supported",
+      "reasons": [
+        "Edits are visible as new versions (AlterID); intermediate edits between scans are not observable.",
+        "Deleted vouchers disappear without trace in Tally collections: deletion is not observable.",
+        "Event time (voucher DATE) is distinct from entry order (MasterID) and from retrieval time."
+      ],
+      "evidence": {
+        "editedSinceFirstSeen": [
+          "syn-vch-rct-002"
+        ],
+        "cancelled": [
+          "syn-vch-s-0005"
+        ],
+        "optional": [
+          "syn-vch-s-0006"
+        ],
+        "backdated": [
+          "syn-vch-pur-003 dated 20250405, entered after 20250701"
+        ]
+      }
+    },
+    {
+      "id": "E10",
+      "title": "Reconcile extracted vouchers with native ledger balances",
+      "provider": "tally",
+      "status": "evidence_supported",
+      "reasons": [
+        "Native report exports (Trial Balance, Stock Summary) are not read: their report IDs are unverified; ledger CLOSINGBALANCE is Tally's own computed balance and is used instead."
+      ],
+      "evidence": {
+        "unbalancedVouchers": [],
+        "ledgers": [
+          {
+            "ledger": "Capital Account (synthetic)",
+            "reconstructed": 250000,
+            "native": 250000,
+            "status": "match"
+          },
+          {
+            "ledger": "Cash",
+            "reconstructed": 0,
+            "native": 0,
+            "status": "match"
+          },
+          {
+            "ledger": "Courier Charges - Delhivery",
+            "reconstructed": -950,
+            "native": -950,
+            "status": "match"
+          },
+          {
+            "ledger": "Synthetic Customer 1",
+            "reconstructed": 0,
+            "native": 0,
+            "status": "match"
+          },
+          {
+            "ledger": "Synthetic Customer 2",
+            "reconstructed": -1020,
+            "native": -1020,
+            "status": "match"
+          },
+          {
+            "ledger": "Synthetic Customer 3",
+            "reconstructed": -2604,
+            "native": -2604,
+            "status": "match"
+          },
+          {
+            "ledger": "Synthetic Customer 4",
+            "reconstructed": -336,
+            "native": -336,
+            "status": "match"
+          },
+          {
+            "ledger": "Synthetic Customer 5",
+            "reconstructed": 0,
+            "native": 0,
+            "status": "match"
+          },
+          {
+            "ledger": "Synthetic Customer 6",
+            "reconstructed": 0,
+            "native": 0,
+            "status": "match"
+          },
+          {
+            "ledger": "Trade Discount",
+            "reconstructed": 200,
+            "native": 200,
+            "status": "match"
+          },
+          {
+            "ledger": "Freight Inward",
+            "reconstructed": -400,
+            "native": -400,
+            "status": "match"
+          },
+          {
+            "ledger": "HDFC Bank (synthetic)",
+            "reconstructed": -143659.2,
+            "native": -143659.2,
+            "status": "match"
+          },
+          {
+            "ledger": "Input IGST",
+            "reconstructed": -2565,
+            "native": -2565,
+            "status": "match"
+          },
+          {
+            "ledger": "Output IGST",
+            "reconstructed": 500,
+            "native": 500,
+            "status": "match"
+          },
+          {
+            "ledger": "Job Work Charges",
+            "reconstructed": -2400,
+            "native": -2400,
+            "status": "match"
+          },
+          {
+            "ledger": "Advertising - Meta Ads",
+            "reconstructed": -5000,
+            "native": -5000,
+            "status": "match"
+          },
+          {
+            "ledger": "Packaging Material",
+            "reconstructed": -1800,
+            "native": -1800,
+            "status": "match"
+          },
+          {
+            "ledger": "Purchase GST 5%",
+            "reconstructed": -51300,
+            "native": -51300,
+            "status": "match"
+          },
+          {
+            "ledger": "Shop Rent",
+            "reconstructed": -35000,
+            "native": -35000,
+            "status": "match"
+          },
+          {
+            "ledger": "Razorpay Clearing",
+            "reconstructed": 0,
+            "native": 0,
+            "status": "match"
+          },
+          {
+            "ledger": "Razorpay Gateway Charges",
+            "reconstructed": -130.8,
+            "native": -130.8,
+            "status": "match"
+          },
+          {
+            "ledger": "Salaries (aggregated)",
+            "reconstructed": -60000,
+            "native": -60000,
+            "status": "match"
+          },
+          {
+            "ledger": "Sales GST 5%",
+            "reconstructed": 10000,
+            "native": 10000,
+            "status": "match"
+          },
+          {
+            "ledger": "Synthetic Weaver Supplier 1",
+            "reconstructed": 9415,
+            "native": 9415,
+            "status": "match"
+          },
+          {
+            "ledger": "Synthetic Weaver Supplier 2",
+            "reconstructed": 34650,
+            "native": 34650,
+            "status": "match"
+          },
+          {
+            "ledger": "Synthetic Weaver Supplier 3",
+            "reconstructed": 2400,
+            "native": 2400,
+            "status": "match"
+          }
+        ],
+        "sumOfClosing": 0
+      }
+    }
+  ],
+  "zoho": [
+    {
+      "id": "E01",
+      "title": "Expected stock reconstruction",
+      "provider": "zoho",
+      "status": "insufficient_evidence",
+      "reasons": [
+        "Zoho Books exposes per-location stock on hand but no confirmed opening-stock, inventory-adjustment or transfer endpoints; those belong to Zoho Inventory.",
+        "Reconstruction from bills/invoices alone would omit adjustments and transfers and is therefore not attempted."
+      ],
+      "evidence": {
+        "itemsWithLocationStock": 4,
+        "items": 5
+      }
+    },
+    {
+      "id": "E02",
+      "title": "SKU / barcode / article code / native ID completeness",
+      "provider": "zoho",
+      "status": "evidence_supported",
+      "reasons": [
+        "SKU uniqueness is advised, not enforced, by Zoho; duplicates are reported, not resolved."
+      ],
+      "evidence": {
+        "table": [
+          {
+            "field": "item_id",
+            "populated": 5,
+            "of": 5,
+            "distinct": 5,
+            "duplicates": []
+          },
+          {
+            "field": "sku",
+            "populated": 4,
+            "of": 5,
+            "distinct": 3,
+            "duplicates": [
+              "DUP-IND-04"
+            ]
+          },
+          {
+            "field": "article_code",
+            "populated": 3,
+            "of": 5,
+            "distinct": 3,
+            "duplicates": []
+          },
+          {
+            "field": "barcode",
+            "populated": 0,
+            "of": 5,
+            "distinct": 0,
+            "duplicates": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "E03",
+      "title": "Remaining-stock purchase provenance",
+      "provider": "zoho",
+      "status": "insufficient_evidence",
+      "reasons": [
+        "Books bills record purchase quantities and costs but no lot/batch identity for remaining stock; batch tracking is a Zoho Inventory feature."
+      ],
+      "evidence": {
+        "bills": 2
+      }
+    },
+    {
+      "id": "E04",
+      "title": "Stable customer references",
+      "provider": "zoho",
+      "status": "evidence_supported",
+      "reasons": [
+        "contact_id is the stable reference; names, email, phone and GSTIN are attributes. Values are not shown."
+      ],
+      "evidence": {
+        "customers": 4,
+        "withEmail": 4,
+        "withPhone": 4,
+        "withGstin": 2
+      }
+    },
+    {
+      "id": "E05",
+      "title": "Invoices, allocations, credit notes, outstanding",
+      "provider": "zoho",
+      "status": "discrepancy_found",
+      "reasons": [
+        "Recognition (invoice), collection (customer payment allocation), gateway deduction (bank_charges) and settlement (bank transaction/journal) are separate records."
+      ],
+      "evidence": {
+        "invoices": [
+          {
+            "invoice": "INV-00001",
+            "expectedBalance": 0,
+            "nativeBalance": 0,
+            "status": "match"
+          },
+          {
+            "invoice": "INV-00002",
+            "expectedBalance": 1520,
+            "nativeBalance": 1520,
+            "status": "match"
+          },
+          {
+            "invoice": "INV-00003",
+            "expectedBalance": 0,
+            "nativeBalance": 0,
+            "status": "match"
+          },
+          {
+            "invoice": "INV-00005",
+            "expectedBalance": 420,
+            "nativeBalance": 0,
+            "status": "mismatch"
+          }
+        ],
+        "payments": [
+          {
+            "payment": "PMT-1",
+            "mode": "Razorpay",
+            "amount": "5040.00",
+            "gatewayFee": "100.80"
+          },
+          {
+            "payment": "PMT-2",
+            "mode": "Razorpay",
+            "amount": "1000.00",
+            "gatewayFee": "20.00"
+          },
+          {
+            "payment": "PMT-3",
+            "mode": "Bank Transfer",
+            "amount": "5292.00",
+            "gatewayFee": "0.00"
+          }
+        ],
+        "settlements": 2
+      }
+    },
+    {
+      "id": "E06",
+      "title": "Expense classification and allocation granularity",
+      "provider": "zoho",
+      "status": "evidence_supported",
+      "reasons": [
+        "Granularity comes from location (branch), customer link and reporting tags; product/order-level allocation is not native."
+      ],
+      "evidence": {
+        "expenses": [
+          {
+            "account": "Rent Expense",
+            "amount": "35000.00",
+            "granularity": "location"
+          },
+          {
+            "account": "Courier Charges",
+            "amount": "950.00",
+            "granularity": "location, customer"
+          },
+          {
+            "account": "Advertising",
+            "amount": "5000.00",
+            "granularity": "location, reporting tag"
+          },
+          {
+            "account": "Job Work Charges",
+            "amount": "2400.00",
+            "granularity": "location"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E07",
+      "title": "Job-work relationships",
+      "provider": "zoho",
+      "status": "insufficient_evidence",
+      "reasons": [
+        "Zoho Books has no job-work order, material issue or receipt objects; a 'job work' expense account is not attributed to any garment or karigar."
+      ],
+      "evidence": {
+        "jobWorkExpenses": 1
+      }
+    },
+    {
+      "id": "E08",
+      "title": "Shopify, Razorpay and logistics references",
+      "provider": "zoho",
+      "status": "evidence_supported",
+      "reasons": [
+        "Found by text patterns in free-text reference/narration fields: candidates for later matching, not links.",
+        "Coverage depends on merchant data-entry habits."
+      ],
+      "evidence": {
+        "scanned": 14,
+        "counts": {
+          "shopify": 3,
+          "razorpay_payment": 4,
+          "razorpay_settlement": 1,
+          "delhivery": 1,
+          "shiprocket": 1,
+          "awb": 2,
+          "marketplace_other": 1
+        },
+        "records": {
+          "shopify": [
+            "4600000000005001",
+            "4600000000005002",
+            "4600000000004001"
+          ],
+          "razorpay_payment": [
+            "4600000000005001",
+            "4600000000005002",
+            "4600000000007001",
+            "4600000000007002"
+          ],
+          "razorpay_settlement": [
+            "4600000000012001"
+          ],
+          "delhivery": [
+            "460000000001102"
+          ],
+          "shiprocket": [
+            "4600000000005002"
+          ],
+          "awb": [
+            "4600000000005002",
+            "460000000001102"
+          ],
+          "marketplace_other": [
+            "4600000000005005"
+          ]
+        }
+      }
+    },
+    {
+      "id": "E09",
+      "title": "Edits, cancellations, stable identities",
+      "provider": "zoho",
+      "status": "evidence_supported",
+      "reasons": [
+        "last_modified_time (source event time) is kept separately from first_observed_at (retrieval time).",
+        "Voided invoices remain with status 'void'; deleted records disappear and are not observable through list APIs."
+      ],
+      "evidence": {
+        "editedSinceFirstSeen": [
+          "4600000000005001",
+          "4600000000005002",
+          "4600000000005003",
+          "4600000000005004",
+          "4600000000005005"
+        ],
+        "voided": [
+          "4600000000005004"
+        ],
+        "sourceVsRetrieval": [
+          {
+            "id": "4600000000005001",
+            "lastModified": "2025-05-13T00:00:00+0530",
+            "firstObserved": "2026-11-27T21:38:52.560Z"
+          },
+          {
+            "id": "4600000000005002",
+            "lastModified": "2025-05-17T00:00:00+0530",
+            "firstObserved": "2026-11-27T21:38:52.560Z"
+          },
+          {
+            "id": "4600000000005003",
+            "lastModified": "2025-05-22T00:00:00+0530",
+            "firstObserved": "2026-11-27T21:38:52.563Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E10",
+      "title": "Reconcile with native financial reports",
+      "provider": "zoho",
+      "status": "insufficient_evidence",
+      "reasons": [
+        "No Zoho Books reports API (P&L, balance sheet, trial balance, aging) could be confirmed; merchant-exported report files (CSV/XLSX upload) are the supported route."
+      ],
+      "evidence": {}
+    }
+  ]
+}

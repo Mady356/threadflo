@@ -159,6 +159,10 @@ impl Cloud {
         self.call("/api/bridge/agent/poll", &json!({ "waitSeconds": wait_seconds, "maxJobs": 5 })).await
     }
 
+    pub async fn tally_research<B: Serialize, T: DeserializeOwned>(&self, body: &B) -> Result<T, CloudError> {
+        self.call("/api/bridge/agent/research-tally", body).await
+    }
+
     /// Returns `stop = true` when Threadflo says to stop printing this job (cancelled, or superseded).
     pub async fn report_print(
         &self,

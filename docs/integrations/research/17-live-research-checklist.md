@@ -17,7 +17,7 @@
 
 ### A. Environment approval (security owner)
 - [ ] Research database provisioned per the table; network policy reviewed.
-- [ ] Research migrations 001–003, 005 and 006 applied by the owner from the operator host (not from CI or a laptop session shared with other work).
+- [ ] Available research migrations 001–003, 005 and 006 applied by the owner from the operator host (not from CI or a laptop session shared with other work).
 - [ ] `check-isolation` passes; output attached.
 - [ ] Worker host hardened; egress allow-list lists only the providers in scope.
 - [ ] Key pair generated on the worker host; offline backup location and custodians recorded; rotation date set.

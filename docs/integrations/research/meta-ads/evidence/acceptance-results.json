@@ -1,0 +1,335 @@
+{
+  "ran_at": "2026-11-27T21:27:56.482Z",
+  "synthetic": true,
+  "live_api_calls": 0,
+  "API_version": "v27.0",
+  "node": "v22.22.0",
+  "database": "throwaway PostgreSQL cluster",
+  "passed": 27,
+  "failed": 0,
+  "results": [
+    {
+      "id": "M01",
+      "title": "Shared adapter contract and declared datasets",
+      "status": "PASS",
+      "evidence": {
+        "checks": 28,
+        "failures": [],
+        "datasets": 23
+      }
+    },
+    {
+      "id": "M02",
+      "title": "Business identity, multiple accounts and unauthorized access",
+      "status": "PASS",
+      "evidence": {
+        "accounts": 3,
+        "portfolios": 2,
+        "unauthorized_access_refused": true
+      }
+    },
+    {
+      "id": "M03",
+      "title": "Excessive, write-capable and missing permissions refused",
+      "status": "PASS",
+      "evidence": {
+        "write_or_unnecessary_scopes_refused": true,
+        "minimum_permission": "ads_read"
+      }
+    },
+    {
+      "id": "M04",
+      "title": "Campaign, budget, audience, event and async mutations blocked before transport",
+      "status": "PASS",
+      "evidence": {
+        "mutations_reached_transport": 0,
+        "async_job_creation": "blocked; shared-contract review needed"
+      }
+    },
+    {
+      "id": "M05",
+      "title": "Endpoint, host and query allowlists",
+      "status": "PASS",
+      "evidence": {
+        "undeclared_paths_queries_or_hosts_refused": 6
+      }
+    },
+    {
+      "id": "M06",
+      "title": "Expiry, revocation, rate limits and transient errors",
+      "status": "PASS",
+      "evidence": {
+        "reauthorization_required_on_expiry": true,
+        "bounded_rate_limit_retry": true,
+        "large_sync_report_fails_explicitly": true
+      }
+    },
+    {
+      "id": "M07",
+      "title": "Pagination, hierarchy, deletion and IDs above 2^53",
+      "status": "PASS",
+      "evidence": {
+        "campaigns": 4,
+        "adsets": 8,
+        "ads": 16,
+        "explicit_deletion_only": true
+      }
+    },
+    {
+      "id": "M08",
+      "title": "Dates, historical bounds, page sizes and cursor isolation",
+      "status": "PASS",
+      "evidence": {
+        "invalid_windows_refused": 7,
+        "cursor_account_dataset_and_window_bound": true
+      }
+    },
+    {
+      "id": "M09",
+      "title": "Malformed and foreign report pages rejected",
+      "status": "PASS",
+      "evidence": {
+        "foreign_or_malformed_pages_refused": 5
+      }
+    },
+    {
+      "id": "M10",
+      "title": "Missing metrics, estimates and conversion funnel action definitions",
+      "status": "PASS",
+      "evidence": {
+        "rows": 24,
+        "purchase_rows": 12,
+        "missing_purchase_rows": 12,
+        "estimate_flags_preserved": true
+      }
+    },
+    {
+      "id": "M11",
+      "title": "Aggregate audience breakdowns and suppression remain aggregate",
+      "status": "PASS",
+      "evidence": {
+        "cells": 270,
+        "individual_inference": false,
+        "suppressed_cells_not_reconstructed": true
+      }
+    },
+    {
+      "id": "M12",
+      "title": "Placement, platform, device and hourly metric availability",
+      "status": "PASS",
+      "evidence": {
+        "placement_rows": 168,
+        "platforms": [
+          "facebook",
+          "instagram",
+          "audience_network"
+        ],
+        "hourly_rows": 465,
+        "hourly_reach_frequency": "unavailable, not zero",
+        "device_rows": 72
+      }
+    },
+    {
+      "id": "M13",
+      "title": "Attribution configurations have separate complete report identities",
+      "status": "PASS",
+      "evidence": {
+        "identity_dimensions": [
+          "account",
+          "level/object",
+          "source interval",
+          "request interval",
+          "breakdowns",
+          "attribution",
+          "API/fields/time configuration",
+          "currency/timezone"
+        ],
+        "separate_observations": true
+      }
+    },
+    {
+      "id": "M14",
+      "title": "Non-additive reach, frequency, ratios and overlapping actions",
+      "status": "PASS",
+      "evidence": {
+        "spend_reconciles": true,
+        "account_reach": 26324,
+        "sum_ad_reach": 68441,
+        "unique_people_not_computed_from_sums": true
+      }
+    },
+    {
+      "id": "M15",
+      "title": "Creative copy, carousel and dynamic product candidate ambiguity",
+      "status": "PASS",
+      "evidence": {
+        "definitions": 16,
+        "candidate_links": 21,
+        "ambiguous_handles": 6,
+        "per_product_spend_allocation": false
+      }
+    },
+    {
+      "id": "M16",
+      "title": "Spend/billing duplicate risk and UTM references remain evidence",
+      "status": "PASS",
+      "evidence": {
+        "overlap": {
+          "overlapping": true,
+          "same_currency": true,
+          "duplicate_cost_risk": true,
+          "spend_evidence": 1250,
+          "billed_evidence": 1475,
+          "tax": 225,
+          "credit": null,
+          "independent_addition_permitted": false,
+          "reconciliation_required": true
+        },
+        "utm_candidates": 9,
+        "expenses_written": 0
+      }
+    },
+    {
+      "id": "M17",
+      "title": "Aggregate messaging metrics and discovery-only organic scope",
+      "status": "PASS",
+      "evidence": {
+        "messaging_rows": 6,
+        "private_message_reads": 0,
+        "organic_adapters": 0
+      }
+    },
+    {
+      "id": "M26",
+      "title": "Later permission pages cannot hide excessive scope; selected projections stay honest",
+      "status": "PASS",
+      "evidence": {
+        "later_write_scope_refused": true,
+        "configuration_projection": "summary",
+        "report_projection": "detail",
+        "old_hourly_refused": true,
+        "old_breakdown_reach_unavailable": true
+      }
+    },
+    {
+      "id": "M18",
+      "title": "Shared engine isolates multiple businesses and ad accounts with RLS",
+      "status": "PASS",
+      "evidence": {
+        "business_tenants": 2,
+        "separate_account_connections": 3,
+        "cross_tenant_read_and_import_refused": true,
+        "rejected_scope_connection_not_stored": true
+      }
+    },
+    {
+      "id": "M19",
+      "title": "Shared metric version history retains revisions and retrieval observations",
+      "status": "PASS",
+      "evidence": {
+        "original_records": 24,
+        "unchanged_versions_created": 0,
+        "revised_versions_created": 24,
+        "preserved_versions": 2,
+        "old_purchase": 1,
+        "revised_purchase": 3,
+        "source_interval_and_retrieval_distinct": true
+      }
+    },
+    {
+      "id": "M20",
+      "title": "Attribution configurations coexist in shared storage",
+      "status": "PASS",
+      "evidence": {
+        "disjoint_report_identities": true,
+        "separate_definition_datasets": 2,
+        "stored_rows": 48
+      }
+    },
+    {
+      "id": "M21",
+      "title": "Shared profiles preserve missing action data and mask sensitive targeting",
+      "status": "PASS",
+      "evidence": {
+        "profiled_records": 24,
+        "paths": 66,
+        "custom_audience_configuration_masked_by_default": true
+      }
+    },
+    {
+      "id": "M22",
+      "title": "Creative documents preserve exact bytes, checksums and CDN boundary",
+      "status": "PASS",
+      "evidence": {
+        "bytes": 132,
+        "sha256": "8a0fec96046dbb3aa5e2726913c39d1ccc3262a25d56d922b2f8af33fba88aac",
+        "exact_download": true,
+        "duplicate_storage": false,
+        "cross_tenant_download_refused": true,
+        "unsupported_cdn_refused": true,
+        "provider_hash_not_assumed_to_be_md5": true
+      }
+    },
+    {
+      "id": "M23",
+      "title": "Shared comparisons keep synthetic campaign references separate from verified sales",
+      "status": "PASS",
+      "evidence": {
+        "comparison_id": "a3506f87-82b6-4c7d-a45f-3f3021d7b574",
+        "counts": {
+          "one_to_one": 0,
+          "one_to_many": 0,
+          "many_to_one": 2,
+          "many_to_many": 0,
+          "left_only": 2,
+          "right_only": 1,
+          "left_missing_key": 0,
+          "right_missing_key": 0
+        },
+        "no_attribution_reconciliation_claimed": true
+      }
+    },
+    {
+      "id": "M27",
+      "title": "Untrusted provider errors and permission names never reach stored errors or logs",
+      "status": "PASS",
+      "evidence": {
+        "adversarial_error_envelopes": 5,
+        "direct_and_worker_paths_checked": true,
+        "hostile_document_urls_and_transport_errors_checked": 4,
+        "unknown_and_malicious_permissions_refused": true,
+        "raw_provider_messages_persisted": false,
+        "private_values_in_console_audit_or_status": false,
+        "source_records_versions_observations_created": 0,
+        "failed_run_ids": [
+          "afbf1e18-656c-44c3-9a1d-3d04a55eb1d8",
+          "0c7771a8-880f-4984-84a5-8356c797960e",
+          "6f30c4f5-47b7-4929-92de-3e22e298d62b",
+          "568809b9-02dd-4ca3-b818-ffec1d2916c4",
+          "458d36e9-afef-4d3b-bb60-71987ca235aa"
+        ]
+      }
+    },
+    {
+      "id": "M24",
+      "title": "Rate-limit retries and expired token handling run through shared engine",
+      "status": "PASS",
+      "evidence": {
+        "rate_limit_retries": 2,
+        "expired_run": "authorization_required",
+        "expired_connection": "authorization_required"
+      }
+    },
+    {
+      "id": "M25",
+      "title": "No provider or operational business-data writes; disconnect stops future runs",
+      "status": "PASS",
+      "evidence": {
+        "provider_mutations": 0,
+        "operational_tables": 0,
+        "disconnect_credentials_destroyed": true,
+        "provider_side_revocation": "manual; no write endpoint declared"
+      }
+    }
+  ]
+}

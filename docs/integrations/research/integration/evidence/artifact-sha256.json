@@ -1,0 +1,215 @@
+{
+  "algorithm": "sha256",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "e90ad65362192972e6da0e969b01ac7cfd890450253c0f5fdf9f5aba5b3f20b3",
+      "bytes": 2110
+    },
+    {
+      "path": "acceptance-aggregate.json",
+      "sha256": "28ca8e782e63444dbe2477c90da692701f316a8ba6f0a7e744598606688ed08e",
+      "bytes": 6506
+    },
+    {
+      "path": "explorer-final/cross-provider-results.json",
+      "sha256": "03226bebdee5e5b50d78f174b569dfcbed1844e4f2fa0ee514b804ec2b39dc7f",
+      "bytes": 83654
+    },
+    {
+      "path": "explorer-final/cross-provider-results.md",
+      "sha256": "ba356ab337dba5abe8b2e0cc0e87e1e0b2f8254952925e18f78c0693b61e056d",
+      "bytes": 11790
+    },
+    {
+      "path": "explorer-final/results.json",
+      "sha256": "2d6a2eb46163b073aa2987f518cfc56e1f8dcc97fa72713727fba7383ec164ba",
+      "bytes": 136592
+    },
+    {
+      "path": "explorer-summary.json",
+      "sha256": "7922c242b99515b806d8d9ac7dd47249743505cfd7deec35b8730b3a6a40cd2d",
+      "bytes": 4825
+    },
+    {
+      "path": "focused/credential-isolation-regional-secrets.log",
+      "sha256": "82cbd545b8e158d1fbc7d2bb0fdc316a6e0a8248436ec9196ec438bf67cb4345",
+      "bytes": 3243
+    },
+    {
+      "path": "focused/postmerge-collection-hardening.log",
+      "sha256": "64612d68a976ff2eb1f6f43f5e095f47bc39bc1f9e92bdec6614a603d7e7fdfb",
+      "bytes": 1264
+    },
+    {
+      "path": "focused/postmerge-connector-security.log",
+      "sha256": "9df15d5b5cf64d627e23c74fd0184fe7e8568f5ab650308e4d0b344900e12139",
+      "bytes": 139
+    },
+    {
+      "path": "focused/postmerge-fixture-boundary.log",
+      "sha256": "d0e9a45d394e746c04e6a7334f471d6045ecd69042365c2c297b13544661690a",
+      "bytes": 536
+    },
+    {
+      "path": "focused/postmerge-oauth-security.log",
+      "sha256": "2b3c91bd370d5bb6e96d26c6057ca2acae8809058820146b86ea55d20a35c363",
+      "bytes": 1580
+    },
+    {
+      "path": "focused/provider-receipts.log",
+      "sha256": "fb51e7def7f52b386e4d2c7108a4381cfab560c8995d030d3c02c5a9134fbffc",
+      "bytes": 1230
+    },
+    {
+      "path": "pipeline-before-final-ui/collection-hardening.log",
+      "sha256": "768754435e735c8f7330ef2fe8ee2a5f75fe9f5f42162a49b1544dd150f5ddd0",
+      "bytes": 1134
+    },
+    {
+      "path": "pipeline-before-final-ui/connector-registration.log",
+      "sha256": "9df15d5b5cf64d627e23c74fd0184fe7e8568f5ab650308e4d0b344900e12139",
+      "bytes": 139
+    },
+    {
+      "path": "pipeline-before-final-ui/delhivery.log",
+      "sha256": "7687676193854e2a772be8ee8ce8ca758975bba89368c64577e489ef83244e8e",
+      "bytes": 1447
+    },
+    {
+      "path": "pipeline-before-final-ui/explorer-standard-worker.log",
+      "sha256": "0df1fdf13142347e9888e57f709cd2b0e9061f22ab571dcef9983f9caa62837d",
+      "bytes": 1622
+    },
+    {
+      "path": "pipeline-before-final-ui/fixture-registration.log",
+      "sha256": "013435647e1c385df5ef3fed522b791d28a4c420e9a47794df1150fc625e7e58",
+      "bytes": 521
+    },
+    {
+      "path": "pipeline-before-final-ui/foundation-security.log",
+      "sha256": "82cbd545b8e158d1fbc7d2bb0fdc316a6e0a8248436ec9196ec438bf67cb4345",
+      "bytes": 3243
+    },
+    {
+      "path": "pipeline-before-final-ui/lint.log",
+      "sha256": "92f0c69638bf657c0e03e10ee447e82a5d3731d4d22a427cbba7f37d4e2c518b",
+      "bytes": 60250
+    },
+    {
+      "path": "pipeline-before-final-ui/logistics-cohort-races.log",
+      "sha256": "36a6df4cec5e87b5238b695fa7a04ed6e0f955849cde2973a4bebc80f0af230e",
+      "bytes": 1683
+    },
+    {
+      "path": "pipeline-before-final-ui/logistics-experiments.log",
+      "sha256": "bfb23c63c7872db2b9f04d56362810a95e8baaedfdae3898ef64cc984a032e30",
+      "bytes": 1927
+    },
+    {
+      "path": "pipeline-before-final-ui/logistics-reports.log",
+      "sha256": "9baeed9fccea832c22958ccf730e5c3a11a57d83f7be93c816db8bfaf9ba3752",
+      "bytes": 3631
+    },
+    {
+      "path": "pipeline-before-final-ui/logistics-source-faults.log",
+      "sha256": "1750c9f9c6d93b15b403fb1577eeaca0d782c6f92898cca5c2f0fc19f2b8e723",
+      "bytes": 495
+    },
+    {
+      "path": "pipeline-before-final-ui/logistics-worker-integration.log",
+      "sha256": "9e550af5a23d30e398f3dffbc7dc6b9eed6271a4c231b31aaa29edc0d20cfb89",
+      "bytes": 1477
+    },
+    {
+      "path": "pipeline-before-final-ui/meta-ads.log",
+      "sha256": "0ba9f5ae074eea97b05fb2d31c74faa7ce775ec8129a4cfad9a73f27c736fc95",
+      "bytes": 2068
+    },
+    {
+      "path": "pipeline-before-final-ui/oauth-security.log",
+      "sha256": "65b1f8dc4f53d9e8ce3ea247e9188ca5a6ec454bc65f6d6aa67b19d16a35e621",
+      "bytes": 1580
+    },
+    {
+      "path": "pipeline-before-final-ui/observation-provenance.log",
+      "sha256": "2a897ab57112f2687849e974948eaa0b3b51343fe5bc7f68a82638b7d09e3b20",
+      "bytes": 549
+    },
+    {
+      "path": "pipeline-before-final-ui/operational-accounting.log",
+      "sha256": "a928024f2daa423216e62ec0bd2784f62a0f83d15ce735f8c58405406b7aac3c",
+      "bytes": 1100
+    },
+    {
+      "path": "pipeline-before-final-ui/operational-bridge.log",
+      "sha256": "330f5f6a601678b5f5db4cb9ed1a91619fb576470fdcae7d49c1b78ae3d5ed1f",
+      "bytes": 5724
+    },
+    {
+      "path": "pipeline-before-final-ui/operational-integration.log",
+      "sha256": "72fb613515b9b4b1d9e1d6d4f861bf7450986b743f37f016fe894e9d2ff26730",
+      "bytes": 2743
+    },
+    {
+      "path": "pipeline-before-final-ui/operational-zoho.log",
+      "sha256": "237810bdf38a41fc99d98a50835f75003b5457c4e0113b9e02751148ed8248b3",
+      "bytes": 667
+    },
+    {
+      "path": "pipeline-before-final-ui/registry-coverage.log",
+      "sha256": "969eaeacb7142360e572ecb14919504acf573a0a84b9bbd3fb7fae5a10957e98",
+      "bytes": 956
+    },
+    {
+      "path": "pipeline-before-final-ui/results.json",
+      "sha256": "84bdf44d09bdbbb781b261c80c8e46f54d187bf6cd12d18e66976c6092400cbf",
+      "bytes": 4352
+    },
+    {
+      "path": "pipeline-before-final-ui/shiprocket.log",
+      "sha256": "c5a08f42ffbaa56d458ae2c665122ec20e01038a84e594a97f4a5ccb4bca349e",
+      "bytes": 1697
+    },
+    {
+      "path": "pipeline-before-final-ui/shopify-razorpay.log",
+      "sha256": "e858c384bc65facca26d25c9faec55b2af4c0144b57a2d09eba872f6459e31ec",
+      "bytes": 3066
+    },
+    {
+      "path": "pipeline-before-final-ui/tally-zoho.log",
+      "sha256": "fb51e7def7f52b386e4d2c7108a4381cfab560c8995d030d3c02c5a9134fbffc",
+      "bytes": 1230
+    },
+    {
+      "path": "pipeline-before-final-ui/typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "screenshots/cross-provider-comparison.png",
+      "sha256": "106827a79f64fb96382c8c02496b148749c60337f87ec65a2a6ff599cdce9d04",
+      "bytes": 154988
+    },
+    {
+      "path": "screenshots/meta-native-record.png",
+      "sha256": "26ff0e5851d3d9772594a2f73cde718a40842673d0760fd33c708600617105c5",
+      "bytes": 200405
+    },
+    {
+      "path": "screenshots/mobile-disconnected-accounts.png",
+      "sha256": "a9d8468fe0b5cdd6a1924739042b67b8344c367601893aa0a59b325d30cf1535",
+      "bytes": 65235
+    },
+    {
+      "path": "screenshots/original-documents.png",
+      "sha256": "9029ccef59432fe521e61d5d3f39e6fe6b62adb9db1aeecaacba4be4c0318add",
+      "bytes": 177437
+    },
+    {
+      "path": "source-snapshot.json",
+      "sha256": "e869eb13cf0466c9a5ad412d56c0877e5a804cf7225d8333a9792b9fe69d094d",
+      "bytes": 22405
+    }
+  ]
+}

@@ -8,7 +8,7 @@ Adapters may implement `oauth.listAccounts(ctx)`. It must return identities obta
 
 `requestOAuthAccountSelection` queues an `oauth_select` operation for a recorded choice. The worker checks the operation lease, current manage grant, requester, tenant, provider, expiry and one-use selection. It obtains a fresh authenticated account list and validates the selected account again before creating a connection. Consuming the selection, destroying its pending envelope and establishing the scoped connection occur in one transaction. A second selection cannot move that connection to another account.
 
-The resulting connection's external account id is permanent. In the separate provider candidate, Zoho's per-data-centre registrations already pin exact accounts and API hosts; a new enumerated-host mechanism was unnecessary. The Zoho provider implementation carries the selected organization id on data requests; its adapter is outside this foundation-only branch. Reauthorization receives an existing connection id, and the sealed OAuth state records its expected account, host and credential epoch. The worker checks these before exchanging a code and again when storing the authorization. An account switch or concurrent disconnect/reconnect requires a fresh authorization flow.
+The resulting connection's external account id is permanent. Zoho's existing per-data-centre registrations already pin exact accounts and API hosts; a new enumerated-host mechanism was unnecessary. Every Zoho data request carries the selected organization id. Reauthorization receives an existing connection id, and the sealed OAuth state records its expected account, host and credential epoch. The worker checks these before exchanging a code and again when storing the authorization. An account switch or concurrent disconnect/reconnect requires a fresh authorization flow.
 
 Pending choices expire after ten minutes. The worker erases expired envelopes and completed OAuth verifiers. Expired selections emit `oauth_grant_abandoned` without tokens or payloads. Key rotation also reseals unexpired pending selections.
 
@@ -49,7 +49,6 @@ Required mitigation before broader live researcher access: approve and integrate
 - Original bytes may contain personal or financial information. Original download currently requires read access plus the export scope and writes an audit event; it does not additionally require the sensitive scope. Export therefore grants access to raw originals even when sensitive record views are denied. Masked JSON/CSV report exports do not redact original bytes. Before broad live access, review and enforce a document-specific/sensitive policy in database privileges and authorization, as well as the application. The unresolved compromised-web actor exposure also applies.
 
 Live research remains unauthorized. Passing synthetic tests does not grant environment approval, provider sandbox approval, merchant consent or production deployment approval.
-
 
 ## Evidence origin under a compromised web login
 

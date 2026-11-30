@@ -1,5 +1,5 @@
 import { lookup } from "node:dns";
-import { request as httpsRequest } from "node:https";
+import { request as httpsRequest, type RequestOptions } from "node:https";
 import { isIP } from "node:net";
 import type { AdapterManifest, EndpointRule, HttpClient, HttpRequest, HttpResponse } from "./contract";
 import { InvalidProviderResponse, MutationBlocked, ResearchError } from "./contract";
@@ -34,8 +34,7 @@ export const pinnedHttpsTransport: Transport = (req, limits) =>
     // Fixture-only gate: no real egress until live research is separately authorized.
     try { assertEgressPermitted(); } catch (e) { return reject(e); }
     const url = new URL(req.url);
-    const r = httpsRequest(
-      {
+    const requestOptions: RequestOptions & { autoSelectFamily: false } = {
         method: req.method,
         host: url.hostname,
         path: `${url.pathname}${url.search}`,
@@ -48,8 +47,8 @@ export const pinnedHttpsTransport: Transport = (req, limits) =>
             if (isPrivateAddress(String(address))) return callback(new Error("provider host resolved to a private address"), address, family);
             callback(null, address, family);
           }),
-      } as import("node:https").RequestOptions & { autoSelectFamily: false },
-      (res) => {
+      };
+    const r = httpsRequest(requestOptions, (res) => {
         const declared = Number(res.headers["content-length"] ?? NaN);
         if (declared > limits.maxBytes) { res.destroy(); return reject(new InvalidProviderResponse("provider response exceeds the size limit")); }
         const chunks: Buffer[] = [];

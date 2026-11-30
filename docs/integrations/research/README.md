@@ -76,5 +76,8 @@ Principal code:
 
 Existing code reused: Node's built-in `crypto` (X25519, HKDF, AES-GCM); the revision-2 AES helper import is gone. The design also follows the Bridge shop import's lease, checkpoint, two-pass-verify and "partial never replaces baseline" approach, and the PostgreSQL 17 throwaway-cluster harness (`scripts/security-pg17-harness.ts`). Bridge, Tally and Zoho code is unchanged. The Zoho connector's write scopes are not reused.
 
+## Integrated candidate
 
-Foundation hardening continues at [19 Foundation hardening delivery](19-foundation-hardening.md), with [18 Shared contract changes](18-shared-contract-changes.md) and [22 OAuth and security review](22-oauth-security-hardening.md). These shared changes do not import provider branches. The separate integration candidate owns unified provider fixtures and their acceptance.
+The shared-only baseline is documented in [18 Shared contract changes](18-shared-contract-changes.md), [19 Foundation hardening delivery](19-foundation-hardening.md) and [22 OAuth and security review](22-oauth-security-hardening.md). Those foundation changes do not import provider branches.
+
+See [compatibility and ownership](integration/compatibility-and-ownership.md), [shared contract and migration notes](integration/shared-contract-changes.md), [unified local environment](integration/development-environment.md), [OAuth/security hardening](22-oauth-security-hardening.md), [cross-provider synthetic evidence](integration/cross-provider-synthetic-results.md), and the [proposed Brain update](integration/proposed-brain-update.md). These describe fixture preparation and review gates, not live research authorization.
