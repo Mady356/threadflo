@@ -52,7 +52,8 @@ export function compareQuantityObservations(rows: QuantityObservation[]): Array<
   variantRef: string;
   locationRef: string;
   kind: QuantityKind;
-  status: "agreement" | "conflict";
+  status: "agreement" | "ordered" | "conflict";
+  currentQuantity: string | null;
   quantities: string[];
 }> {
   const groups = new Map<string, QuantityObservation[]>();
@@ -61,13 +62,18 @@ export function compareQuantityObservations(rows: QuantityObservation[]): Array<
     groups.set(key, [...(groups.get(key) ?? []), row]);
   }
   return [...groups.values()].map((group) => {
-    const amounts = new Set(group.map((row) => row.quantity.amount.toString()));
+    const timed = group.filter((row) => row.observedAt);
+    const winnerTime = timed.map((row) => row.observedAt).sort().at(-1) ?? null;
+    const currentRows = winnerTime ? group.filter((row) => row.observedAt === winnerTime) : group;
+    const currentAmounts = new Set(currentRows.map((row) => row.quantity.amount.toString()));
+    const status = currentAmounts.size > 1 ? "conflict" : winnerTime && group.some((row) => row.observedAt !== winnerTime) ? "ordered" : "agreement";
     return {
       variantRef: group[0].variantRef,
       locationRef: group[0].locationRef,
       kind: group[0].kind,
-      status: amounts.size === 1 ? "agreement" : "conflict",
-      quantities: [...amounts],
+      status,
+      currentQuantity: currentAmounts.size === 1 ? [...currentAmounts][0] : null,
+      quantities: [...currentAmounts],
     };
   });
 }

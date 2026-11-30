@@ -10,7 +10,7 @@ Command, from this branch:
 node --import tsx scripts/canonical/architecture-verification.ts
 ```
 
-Result: 21 checks passed.
+Result: 29 checks passed. The first 21 are the published architecture checkpoint. The last eight lock the Connect 1.1 consumer and the inventory time rule.
 
 | Check | Scenario it covers |
 | --- | --- |
@@ -26,7 +26,7 @@ Result: 21 checks passed.
 | Partial shipments and multiple payments | Quantity 2 + 3 against 6 succeeds; 2 more fails. Money 70000 + 48000 against 118000 succeeds; 1 more fails; a duplicate key fails |
 | Refunds and chargebacks | Failed capture ignored. Refund and chargeback each once. Net 103000. Duplicate id refused |
 | Daily summary vouchers | Unlinked summary plus orders is `insufficient_evidence`. Linked summary counts the orders once. Amount-and-time `same_as` refused |
-| Unlike inventory quantities | Physical 98 and 97 conflict. Available 95 and accounting 100 are other kinds and have no winner to pick |
+| Unlike inventory quantities | Physical 98 at T0 and 97 at T1 is `ordered`, current 97. Available 95 and accounting 100 stay other kinds |
 | Authority | No policy is `unknown`. Disconnected Shopify is not replaced by a broader Tally policy. Display-only stays out of resolution. An approved fallback is a distinct status. Equal specificity is `ambiguous` |
 | Historical authority and stale data | February and March select different policies. Stale data blocks the write. A missing authoritative value blocks the write |
 | Ambiguous matches | Probabilistic cannot be verified. `same_as` is not transitive. One external id verified to two canonical ids is a conflict. Cross-tenant links are refused |
@@ -35,6 +35,14 @@ Result: 21 checks passed.
 | Normalization | A Tally order kind, an assumed bank receipt, a booked delivery, an inventory snapshot without a kind, an ad row without attribution, and a missing payment amount are refused |
 | Legacy stores and party keys | Seven mechanisms keep their classifications. Two tenants do not share a party key |
 | Draft schema file | The corrected partial unique index is present. The audit’s connection-id unique key is absent |
+| Account scope across datasets | The same Shopify gid seen through `orders` and `orders_export`, on two connection ids, is one identity material. Putting a dataset into an account-scoped key is refused |
+| Fully qualified parent identity | A Tally id stored as `ledger:bill` is refused until `parentKey` and the child id arrive separately. Two ledgers with child `bill_9` stay apart |
+| Missing scope and nullable uniqueness | `identityScope: null` is not account scope. A missing `objectType` is a gap. Two account-scoped keys with a null dataset are the same material. The draft unique index coalesces null dataset and parent keys |
+| File revisions and identifier reuse | Two content hashes of spreadsheet row `1` in dataset `file:opening-stock` keep one identity and advance the current version. A different file dataset does not share that row |
+| Conflicting observations | Same location, same instant, amounts 98 and 97 is a conflict with no current quantity. Store 10 and warehouse 12 at the same instant are two groups |
+| Revocation, acknowledgement loss, out-of-order delivery | A revocation with no account id quarantines that provider. An older queued observation is then refused. The same observation id returns the same receipt and does not add a version. A new observation of the same version and hash is `freshness_only`. An earlier `sourceUpdatedAt` stays out of order even when the envelope says `outOfOrder: false` |
+| Incomplete and synthetic envelopes | The published observation shape, with `objectType`, `payloadHash`, `sourceUpdatedAt` and `synthetic` removed, is refused. `synthetic: true` is not projected. An explicit null `sourceUpdatedAt` is not replaced with `observedAt`. `cancelled` and `deleted` stay distinct. A deletion that only carries connection, dataset and native id is refused |
+| Consumer import boundary | No file under `lib/canonical` imports Supabase, the sales workspace, the inventory writers, or the server write path |
 
 ## Throwaway Postgres
 
@@ -61,7 +69,7 @@ The sum cap on allocations was verified in the TypeScript contract, not by a dat
 | Multiple payments | Allocation past 118000 is refused |
 | Refunds and chargebacks | Net 103000, not a double subtraction |
 | Daily summary accounting | 236000 counted once, and only after the coverage list names both orders |
-| Conflicting inventory | One conflict group: physical. The other kinds stay separate |
+| Conflicting inventory | A later effective time replaces an earlier physical count. The same instant with two amounts has no winner. A different location is a different group |
 | Missing authoritative source | `missing_authoritative_data`, write blocked |
 | Disconnected authoritative source | `disconnected`. The less specific Tally policy is not selected |
 | Stale data | `stale`, write blocked |

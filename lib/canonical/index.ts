@@ -17,3 +17,6 @@ export { applyObservation, emptyProjection, planDeletion, planProjectionRecovery
 export { partyKey, FIELD_CLASSES } from "./privacy";
 export { LEGACY_IDENTITY_MECHANISMS } from "./legacy";
 export { validateNormalizedRecord } from "./normalize";
+export {
+  connectGaps, evidenceGrade, identityFromEnvelope, acceptConnectEvent, emptyDelivery, upstreamAckDecision,
+} from "./connect-delivery";

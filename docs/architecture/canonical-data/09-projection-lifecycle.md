@@ -4,7 +4,7 @@ Destination semantics for the worker Agent 1 delivers evidence to. Transport, le
 
 ## Delivery this layer requires
 
-Agent 1 has not published a newer checkpoint. Until it does, a delivery is one source version plus this envelope. Field names can be reconciled when Agent 1’s contract arrives. The meanings cannot:
+Agent 1 published Connect contract 1.1 at `eb0663c3`. Its envelope uses `observedAt` for collection time and `nativeId` for the external id. Those names map onto `collectedAt` and `externalId` here. The meanings below stay. Where the published envelope omits a required field, `lib/canonical/connect-delivery.ts` refuses the event. The field-by-field gap is [17-connect-compatibility.md](17-connect-compatibility.md).
 
 | Field | Required meaning |
 | --- | --- |

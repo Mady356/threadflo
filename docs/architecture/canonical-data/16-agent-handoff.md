@@ -2,13 +2,13 @@
 
 Contract `1.0.0` at `lib/canonical`. Registry: [registry.json](registry.json). Ownership: [ownership-map.json](ownership-map.json). Draft DDL, not installed: `lib/canonical/draft-schema/001_canon_draft.sql`.
 
-`feature/connect-infrastructure` had no commits beyond `97dbef19` when this was written. Shared provider endpoint contracts were not redefined. When Agent 1 publishes a delivery envelope, reconcile field names to [09-projection-lifecycle.md](09-projection-lifecycle.md). The meanings in that table stay.
+Agent 1’s published checkpoint is pull request 55, commit `eb0663c3b177214468c52eafec6a961d48fbfb15`. Shared provider endpoint contracts were not redefined. The destination meanings in [09-projection-lifecycle.md](09-projection-lifecycle.md) stay. The exact envelope changes still required from Agent 1 are in [17-connect-compatibility.md](17-connect-compatibility.md).
 
 ## Who owns what
 
 | Agent | Owns | Starts from |
 | --- | --- | --- |
-| Agent 1, Connect | Manifests, credentials, connections, collection, original evidence, consent, transport | Research contract v1. Do not project into `sales_visits` or `inventory_units` |
+| Agent 1, Connect | Manifests, credentials, connections, collection, original evidence, consent, transport | Connect contract 1.1, plus the envelope additions in [17-connect-compatibility.md](17-connect-compatibility.md). Do not project into `sales_visits` or `inventory_units` |
 | This contract | Normalization semantics, identity, observed entities, links, authority, destination idempotency, intelligence meaning, product and inventory contracts | `lib/canonical` |
 | Normalizer agent | One pure function per `(provider, kind)`, golden vectors, `normalizerVersion` | `NormalizedRecord` and `validateNormalizedRecord`. First kinds: `shopify` order and inventory snapshot, `razorpay` payment, refund and settlement, `shiprocket` shipment, `delhivery` tracking, `meta` ad daily, `tally` voucher, `file` row |
 | Product and inventory agent | `product_variants`, `tracking_mode`, receipt-path change, after a body snapshot | [05-product-inventory-contract.md](05-product-inventory-contract.md). Do not infer batch from a legacy lot. Do not serialize a quantity receipt |
@@ -30,6 +30,7 @@ Contract `1.0.0` at `lib/canonical`. Registry: [registry.json](registry.json). O
 | Party key | `privacy.ts` |
 | Legacy store classification | `legacy.ts` |
 | Normalized record validation | `normalize.ts` |
+| Connect 1.1 consumer | `connect-delivery.ts` |
 
 A breaking change increments `CANONICAL_CONTRACT_VERSION` in `lib/canonical/registry.ts` and `docs/architecture/canonical-data/registry.json` together. The verification script checks that those versions match.
 
@@ -60,4 +61,4 @@ A breaking change increments `CANONICAL_CONTRACT_VERSION` in `lib/canonical/regi
 node --import tsx scripts/canonical/architecture-verification.ts
 ```
 
-21 checks. Synthetic. Re-run them when a normalizer or a projection worker claims to implement this contract.
+29 checks. Synthetic. Re-run them when a normalizer or a projection worker claims to implement this contract.

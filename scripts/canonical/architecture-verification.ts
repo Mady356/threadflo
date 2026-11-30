@@ -3,7 +3,7 @@
  * These fixtures do not describe a real merchant.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { present, requireValue } from "../../lib/canonical/presence";
 import { money, parseDecimalToMinor, parseIntegerMinor } from "../../lib/canonical/money";
 import { IdentityRegistry, completeIdentityKey, duplicateSkuGroups, identityKeyMaterial } from "../../lib/canonical/identity";
@@ -20,6 +20,7 @@ import { LEGACY_IDENTITY_MECHANISMS } from "../../lib/canonical/legacy";
 import { validateNormalizedRecord, type NormalizedRecord } from "../../lib/canonical/normalize";
 import { registry } from "../../lib/canonical/registry";
 import { quantity } from "../../lib/canonical/money";
+import { acceptConnectEvent, connectGaps, emptyDelivery, identityFromEnvelope, upstreamAckDecision, type ConnectEnvelope } from "../../lib/canonical/connect-delivery";
 
 const golden = JSON.parse(readFileSync(new URL("../../lib/canonical/fixtures/golden-commerce.json", import.meta.url), "utf8"));
 let passed = 0;
@@ -265,10 +266,12 @@ check("unlike inventory quantities are not a contradiction and a same-kind clash
     { businessId: business, variantRef: "cap", locationRef: "wh", kind: "accounting" as const, quantity: quantity(100n, 0, "pcs"), source: "tally", observedAt: "2026-11-30T00:00:00Z" },
   ];
   const compared = compareQuantityObservations(rows);
-  assert.equal(compared.find((row) => row.kind === "physical")?.status, "conflict");
+  const physical = compared.find((row) => row.kind === "physical");
+  assert.equal(physical?.status, "ordered");
+  assert.equal(physical?.currentQuantity, "97");
   assert.equal(compared.find((row) => row.kind === "available_to_sell")?.status, "agreement");
   assert.equal(compared.find((row) => row.kind === "accounting")?.status, "agreement");
-  assert.equal(compared.filter((row) => row.status === "conflict").length, 1);
+  assert.equal(compared.filter((row) => row.status === "conflict").length, 0);
 });
 
 check("authority stays unknown, rejects ties, and does not replace a disconnected source", () => {
@@ -512,6 +515,187 @@ check("draft schema encodes the corrected identity key and is not an applied mig
   assert.equal(registryJson.contractVersion, registry.contractVersion);
   assert.equal(registryJson.authorityDefault, "unknown");
   assert.deepEqual(registryJson.identityExcludes, ["connectionId", "sku"]);
+});
+
+const delivered = (overrides: Partial<ConnectEnvelope> = {}): ConnectEnvelope => ({
+  contractVersion: "1.1",
+  schemaVersion: "1.1",
+  event: "observation",
+  tenantId: "11111111-1111-1111-1111-111111111111",
+  businessId: business,
+  connectionId: "conn_a",
+  provider: "shopify",
+  providerAccountId: "shop_a",
+  datasetKey: "orders",
+  nativeId: "gid://shopify/Order/1",
+  identityScope: "account",
+  objectType: "order",
+  parentKey: null,
+  versionId: "00000000-0000-0000-0000-0000000000aa",
+  sourceVersion: "v1",
+  observationId: "obs_1",
+  runId: "run_1",
+  observedAt: "2026-11-04T00:00:00Z",
+  sourceCreatedAt: "2026-11-01T00:00:00Z",
+  sourceUpdatedAt: "2026-11-03T00:00:00Z",
+  payloadHash: "hash_a",
+  completeness: "detail",
+  sourceState: "present",
+  outOfOrder: false,
+  evidenceClass: "provider",
+  verifiedProvider: true,
+  synthetic: false,
+  ...overrides,
+});
+
+check("account-scoped identities stay one object across datasets and connections", () => {
+  const orders = identityFromEnvelope(delivered());
+  const exportDataset = identityFromEnvelope(delivered({ datasetKey: "orders_export", connectionId: "conn_b", observationId: "obs_2" }));
+  assert.equal(orders.ok && exportDataset.ok, true);
+  if (orders.ok && exportDataset.ok) {
+    assert.equal(orders.material, exportDataset.material);
+    assert.equal(orders.datasetSighting, "orders");
+    assert.equal(exportDataset.datasetSighting, "orders_export");
+    assert.notEqual(orders.connectionId, exportDataset.connectionId);
+  }
+  const withDatasetInKey = completeIdentityKey({
+    businessId: business, provider: "shopify", providerAccountId: "shop_a", connectionId: null,
+    datasetKey: "orders", objectType: "order", scope: "account", parentKey: null, externalId: "gid://shopify/Order/1",
+  });
+  assert.equal(withDatasetInKey.ok, false);
+});
+
+check("parent identity requires a separate parent key and does not parse a qualified native id", () => {
+  const qualifiedOnly = identityFromEnvelope(delivered({
+    provider: "tally", providerAccountId: "company_a", identityScope: "parent", datasetKey: null,
+    objectType: "bill", nativeId: "ledger_1:bill_9", parentKey: null,
+  }));
+  assert.equal(qualifiedOnly.ok, false);
+  if (!qualifiedOnly.ok) assert.equal(qualifiedOnly.reason, "parent_key");
+  const stillQualified = identityFromEnvelope(delivered({
+    provider: "tally", providerAccountId: "company_a", identityScope: "parent", datasetKey: null,
+    objectType: "bill", nativeId: "ledger_1:bill_9", parentKey: "ledger_1",
+  }));
+  assert.equal(stillQualified.ok, false);
+  if (!stillQualified.ok) assert.equal(stillQualified.reason, "qualified_native_id");
+  const split = identityFromEnvelope(delivered({
+    provider: "tally", providerAccountId: "company_a", identityScope: "parent", datasetKey: null,
+    objectType: "bill", nativeId: "bill_9", parentKey: "ledger_1",
+  }));
+  const otherParent = identityFromEnvelope(delivered({
+    provider: "tally", providerAccountId: "company_a", identityScope: "parent", datasetKey: null,
+    objectType: "bill", nativeId: "bill_9", parentKey: "ledger_2",
+  }));
+  assert.equal(split.ok && otherParent.ok, true);
+  if (split.ok && otherParent.ok) assert.notEqual(split.material, otherParent.material);
+});
+
+check("missing scope is not treated as account scope and null dataset keys do not fork an identity", () => {
+  const missingScope = connectGaps(delivered({ identityScope: null }));
+  assert.ok(missingScope.includes("identity_scope"));
+  assert.equal(identityFromEnvelope(delivered({ identityScope: null })).ok, false);
+  const omitted = { ...delivered() };
+  delete (omitted as { objectType?: string }).objectType;
+  assert.ok(connectGaps(omitted).includes("object_type"));
+  const left = identityFromEnvelope(delivered());
+  const right = identityFromEnvelope(delivered({ datasetKey: null }));
+  assert.equal(left.ok && right.ok && left.material === right.material, true);
+  const sql = readFileSync(new URL("../../lib/canonical/draft-schema/001_canon_draft.sql", import.meta.url), "utf8");
+  assert.match(sql, /coalesce\(dataset_key, ''\)/);
+  assert.match(sql, /coalesce\(parent_key, ''\)/);
+});
+
+check("identifier reuse and file revisions keep one identity and advance the version", () => {
+  let state = emptyDelivery(business);
+  const first = acceptConnectEvent(state, delivered({ provider: "file.upload", evidenceClass: "uploaded", verifiedProvider: false, identityScope: "dataset", datasetKey: "file:opening-stock", objectType: "spreadsheet_row", nativeId: "1", sourceUpdatedAt: "2026-11-01T00:00:00Z", payloadHash: "rev_a", versionId: "00000000-0000-0000-0000-0000000000b1" }));
+  state = first.state;
+  const revised = acceptConnectEvent(state, delivered({ provider: "file.upload", evidenceClass: "uploaded", verifiedProvider: false, identityScope: "dataset", datasetKey: "file:opening-stock", objectType: "spreadsheet_row", nativeId: "1", sourceUpdatedAt: "2026-11-05T00:00:00Z", payloadHash: "rev_b", versionId: "00000000-0000-0000-0000-0000000000b2", observationId: "obs_file_2" }));
+  assert.equal(first.identityMaterial, revised.identityMaterial);
+  assert.equal(revised.effect, "version_stored");
+  assert.equal(revised.state.projection.currentByNormalizer["connect.normalize@1"].sourceVersionId, "00000000-0000-0000-0000-0000000000b2");
+  const otherFile = identityFromEnvelope(delivered({ provider: "file.upload", evidenceClass: "uploaded", verifiedProvider: false, identityScope: "dataset", datasetKey: "file:other", objectType: "spreadsheet_row", nativeId: "1" }));
+  assert.equal(otherFile.ok && otherFile.material !== first.identityMaterial, true);
+});
+
+check("same-time inventory disagreement conflicts and different locations do not", () => {
+  const sameTime = compareQuantityObservations([
+    { businessId: business, variantRef: "cap", locationRef: "wh", kind: "physical", quantity: quantity(98n, 0, "pcs"), source: "count-a", observedAt: "2026-11-30T00:00:00Z" },
+    { businessId: business, variantRef: "cap", locationRef: "wh", kind: "physical", quantity: quantity(97n, 0, "pcs"), source: "count-b", observedAt: "2026-11-30T00:00:00Z" },
+  ]);
+  assert.equal(sameTime[0].status, "conflict");
+  assert.equal(sameTime[0].currentQuantity, null);
+  const places = compareQuantityObservations([
+    { businessId: business, variantRef: "cap", locationRef: "store", kind: "physical", quantity: quantity(10n, 0, "pcs"), source: "count", observedAt: "2026-11-30T00:00:00Z" },
+    { businessId: business, variantRef: "cap", locationRef: "warehouse", kind: "physical", quantity: quantity(12n, 0, "pcs"), source: "count", observedAt: "2026-11-30T00:00:00Z" },
+  ]);
+  assert.equal(places.length, 2);
+  assert.equal(places.every((row) => row.status === "agreement"), true);
+});
+
+check("revocation blocks an older queued observation and a lost acknowledgement does not apply twice", () => {
+  let state = emptyDelivery(business);
+  const revocation = acceptConnectEvent(state, delivered({ event: "revocation", providerAccountId: null, observationId: undefined }));
+  assert.equal(revocation.effect, "provider_quarantine");
+  state = revocation.state;
+  const queued = acceptConnectEvent(state, delivered({ observedAt: "2026-11-01T00:00:00Z", sourceUpdatedAt: "2026-10-01T00:00:00Z" }));
+  assert.equal(queued.effect, "revocation_already_applied");
+  assert.equal(queued.state.projection.versions.length, 0);
+  const otherProvider = acceptConnectEvent(state, delivered({ provider: "razorpay", providerAccountId: "rzp_a", objectType: "payment", nativeId: "pay_1" }));
+  assert.equal(otherProvider.applied, true);
+  let fresh = emptyDelivery(business);
+  const first = acceptConnectEvent(fresh, delivered());
+  fresh = first.state;
+  const lostAck = acceptConnectEvent(fresh, delivered());
+  assert.equal(lostAck.effect, "already_applied");
+  assert.equal(lostAck.ackReceipt, first.ackReceipt);
+  assert.equal(lostAck.state.projection.versions.length, 1);
+  assert.equal(upstreamAckDecision({ deliveredAt: null, receipt: null }, first.ackReceipt as string), "ack");
+  assert.equal(upstreamAckDecision({ deliveredAt: "2026-11-04T00:00:00Z", receipt: first.ackReceipt }, first.ackReceipt as string), "replay");
+  const again = acceptConnectEvent(fresh, delivered({ observationId: "obs_repeat", observedAt: "2026-11-05T00:00:00Z" }));
+  assert.equal(again.effect, "freshness_only");
+  assert.equal(again.state.projection.versions.length, 1);
+  assert.equal(again.state.projection.currentByNormalizer["connect.normalize@1"].freshnessAt, "2026-11-05T00:00:00Z");
+  const staleFlag = acceptConnectEvent(emptyDelivery(business), delivered({ sourceUpdatedAt: "2026-11-06T00:00:00Z", versionId: "00000000-0000-0000-0000-0000000000c1", payloadHash: "hash_new", observationId: "obs_new", outOfOrder: false }));
+  const older = acceptConnectEvent(staleFlag.state, delivered({ sourceUpdatedAt: "2026-11-01T00:00:00Z", versionId: "00000000-0000-0000-0000-0000000000c0", payloadHash: "hash_old", observationId: "obs_old", outOfOrder: false }));
+  assert.equal(older.state.projection.currentByNormalizer["connect.normalize@1"].sourceVersionId, "00000000-0000-0000-0000-0000000000c1");
+  assert.equal(older.state.projection.versions.find((version) => version.sourceVersionId === "00000000-0000-0000-0000-0000000000c0")?.outOfOrder, true);
+});
+
+check("incomplete Connect envelopes and synthetic evidence are not projected", () => {
+  const asPublished = delivered();
+  delete (asPublished as { objectType?: string }).objectType;
+  delete (asPublished as { sourceUpdatedAt?: string | null }).sourceUpdatedAt;
+  delete (asPublished as { synthetic?: boolean }).synthetic;
+  delete (asPublished as { payloadHash?: string }).payloadHash;
+  const gaps = connectGaps(asPublished);
+  assert.ok(gaps.includes("object_type"));
+  assert.ok(gaps.includes("source_updated_at_absent"));
+  assert.ok(gaps.includes("synthetic_unspecified"));
+  assert.ok(gaps.includes("payload_hash"));
+  assert.equal(acceptConnectEvent(emptyDelivery(business), asPublished).effect, "incomplete_envelope");
+  const synthetic = acceptConnectEvent(emptyDelivery(business), delivered({ synthetic: true }));
+  assert.equal(synthetic.effect, "synthetic_not_merchant_evidence");
+  assert.equal(synthetic.state.projection.versions.length, 0);
+  const explicitNull = acceptConnectEvent(emptyDelivery(business), delivered({ sourceUpdatedAt: null }));
+  assert.equal(explicitNull.applied, true);
+  assert.equal(explicitNull.state.projection.versions[0].sourceUpdatedAt, null);
+  assert.notEqual(explicitNull.state.projection.versions[0].sourceUpdatedAt, explicitNull.state.projection.versions[0].collectedAt);
+  const cancelled = acceptConnectEvent(emptyDelivery(business), delivered({ event: "deletion", sourceState: "cancelled", observationId: "obs_cancel" }));
+  const deleted = acceptConnectEvent(cancelled.state, delivered({ event: "deletion", sourceState: "deleted", observationId: "obs_delete", versionId: "00000000-0000-0000-0000-0000000000d2", payloadHash: "hash_del", sourceUpdatedAt: "2026-11-06T00:00:00Z" }));
+  assert.equal(cancelled.state.projection.versions[0].sourceState, "cancelled");
+  assert.equal(deleted.state.projection.versions.find((version) => version.sourceState === "deleted")?.sourceState, "deleted");
+  const thinDeletion = acceptConnectEvent(emptyDelivery(business), { contractVersion: "1.1", schemaVersion: "1.1", event: "deletion", tenantId: "11111111-1111-1111-1111-111111111111", connectionId: "conn_a", datasetKey: "orders", nativeId: "gid://shopify/Order/1", sourceState: "deleted" });
+  assert.equal(thinDeletion.effect, "incomplete_envelope");
+});
+
+check("canonical contracts do not import operational write paths", () => {
+  const root = new URL("../../lib/canonical/", import.meta.url);
+  const files = readdirSync(root).filter((name) => name.endsWith(".ts"));
+  assert.ok(files.includes("connect-delivery.ts"));
+  for (const name of files) {
+    const source = readFileSync(new URL(name, root), "utf8");
+    assert.equal(/from ["'][^"']*(supabase|sales-workspace|inventory\/|server\/)/.test(source), false, name);
+  }
 });
 
 console.log(`\n${passed} checks passed. Synthetic fixtures only; no merchant accuracy is claimed.`);
