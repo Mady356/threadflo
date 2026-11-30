@@ -13,7 +13,7 @@ import { canonicalJson, parseLossless, payloadHash } from "../../lib/research/js
 import { NORMALIZERS } from "../../lib/provider-normalizers/index";
 import { ConnectSimulator } from "../../lib/provider-normalizers/fixtures/connect-sim";
 import * as S from "../../lib/provider-normalizers/fixtures/scenario";
-import { projectionSubjectKey } from "../../lib/canonical/projection";
+import { canonicalInstant, projectionSubjectKey } from "../../lib/canonical/projection";
 import { MemoryDestination, ProjectionWorker, currentRecords, emptyDestination, type EvidenceSourceRow } from "../../lib/provider-normalizers/projection-worker";
 import { reconcile } from "../../lib/provider-normalizers/reconciliation";
 import { inventoryHealth, orderPaymentReconciliation, salesByVariant, settlementDiscrepancies, shippingReports } from "../../lib/provider-normalizers/reports";
@@ -246,7 +246,7 @@ await check("out-of-order: an older source version arriving later is stored but 
   await worker.drain(50);
   const o2 = Object.values(destination.state.subjects).find((s) => s.key.providerAccountId === S.SHOP_A.id && s.key.objectType === "order" && s.key.externalId === S.ORDER.O2)!;
   assert.equal(o2.projection.versions.length, 2);
-  assert.equal(o2.projection.versions.find((v) => v.sourceUpdatedAt === "2026-11-05T06:00:00Z")!.outOfOrder, true);
+  assert.equal(o2.projection.versions.find((v) => v.sourceUpdatedAt === canonicalInstant("2026-11-05T06:00:00Z"))!.outOfOrder, true);
   const current = currentRecords(destination.state).find((c) => c.subject === o2 || c.subject.identityId === o2.identityId)!;
   assert.equal(current.record.money.current_total.state === "value" && current.record.money.current_total.value.minor, BigInt(70000));
   stage.o2Version = 2;
@@ -258,7 +258,11 @@ await check("contradictory stock: two quantities at one location and one instant
   await worker.drain(50);
   const r = reconcile(destination.state, S.SYNTHETIC_HUMAN_DECISIONS);
   assert.deepEqual(r.stockConflicts.map((c) => [c.location, c.kind, c.quantities]), [["gid://shopify/Location/1", "available_to_sell", ["10", "9"]]]);
-  assert.equal(r.ambiguousCurrent.length, 1);
+  // Contract 1.1.0 orders equal source times by lineage version on the same record, so the pointer is not ambiguous. Both quantities remain a stock conflict.
+  assert.deepEqual(r.ambiguousCurrent, []);
+  const contradicted = Object.values(destination.state.subjects).filter((s) => s.key.parentKey === "gid://shopify/InventoryLevel/50111" && s.key.externalId === "available");
+  assert.equal(contradicted.length, 1);
+  assert.equal(Object.values(contradicted[0].projection.currentBySubject)[0]?.selection, "lineage_version");
   const v1 = inventoryHealth(destination.state, r, window, refreshedAt).rows.find((x) => x.variantRef === S.VARIANT.V1)!;
   assert.deepEqual([v1.availableToSell, v1.coverStatus, v1.flags], [null, "insufficient_evidence", ["stock_conflict"]]);
 });

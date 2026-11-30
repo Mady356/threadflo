@@ -85,9 +85,9 @@ async function researchUpgrade() {
     await migrate(pool);
     assert.deepEqual((await applied()).rows, first.rows);
     assert.deepEqual((await pool.query("select * from research.tenants where id=$1", [insert.rows[0].id])).rows, insert.rows);
-    assert.equal((await pool.query("select value from research.store_meta where key='schema_version'")).rows[0].value, "17");
+    assert.equal((await pool.query("select value from research.store_meta where key='schema_version'")).rows[0].value, "20");
     assert.equal((await pool.query("select count(*) from research.trial_provider_approvals")).rows[0].count, "0");
-    console.log("PASS populated research upgrade from 014 through 017, migration replay, retained tenant and zero trial approvals.");
+    console.log("PASS populated research upgrade from 014 through 020, migration replay, retained tenant and zero trial approvals.");
   } finally { await pool.end(); await cluster.stop(); }
 }
 await operationalUpgrade();
