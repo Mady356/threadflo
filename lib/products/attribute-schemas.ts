@@ -12,7 +12,7 @@ export const ATTRIBUTE_SCHEMAS: Record<string, AttributeSchema> = {
   "apparel.garment.v1": { id: "apparel.garment.v1", label: "Garment", product: { fabric: text, fit: text }, variant: { size: text, colour: text } },
   "headwear.cap.v1": {
     id: "headwear.cap.v1", label: "Cap",
-    product: { material: text, brand: text, closure: { type: "enum", values: ["snapback", "strapback", "velcro", "fitted", "elastic"] }, panels: { type: "number" } },
+    product: { material: text, brand: text, closure: { type: "enum", values: ["snapback", "strapback", "velcro", "buckle", "fitted", "elastic", "none"] }, panels: { type: "number" } },
     variant: { size: text, colour: text },
   },
   "general.item.v1": { id: "general.item.v1", label: "General item", product: { material: text, brand: text }, variant: {} },

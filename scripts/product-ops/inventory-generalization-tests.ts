@@ -209,6 +209,21 @@ async function generalization() {
     await refuses(receive(" fh-88213 ", [{ id: "l2", pid: garment, qty: 1, rate: 1, unit: "pcs", name: "Same invoice, photographed" }]), "duplicate_supplier_invoice", "duplicate");
     assert.equal((await units(db, garment)).length, 0);
     pass("same supplier invoice captured again (case/spacing differ) is refused as duplicate_supplier_invoice; no stock created");
+
+    // Later receipt of the remaining quantity (purchase_receive_remaining) keeps quantity mode and the variant.
+    const later = await product(db, ctx, "Synthetic later cap");
+    const navyM = await variant(db, ctx, later, "quantity", { size: "M" });
+    const first = await receive("FH-90001", [{ id: "l3", pid: later, variantId: navyM, qty: 500, receivedQty: 120, rate: 145, unit: "pcs", name: "Cap M", code: "CAP-NVY-M",
+      receiptPartitions: JSON.stringify([{ id: "p1", colour: "", size: "M", location: ctx.l1, quantity: 120 }]) }]);
+    await db.query(`insert into user_profiles(user_id,business_id,full_name,role) values($1,$2,'Synthetic owner','owner')`, [ctx.actor, business]);
+    await db.query(`update purchase_invoice_receipts set stage='posted', document=jsonb_set(document,'{h,purchase_receiving_version}','"1"') where purchase_id=$1`, [first.purchaseId]);
+    await db.query(`update purchase_entries set status='confirmed' where id=$1`, [first.purchaseId]);
+    const grown = [{ id: "p1", colour: "", size: "M", location: ctx.l1, quantity: 500 }];
+    await db.query(`select purchase_receive_remaining($1,$2,$3,$4,$5,0,$6)`, [business, ctx.g, ctx.actor, first.purchaseId, randomUUID(), JSON.stringify([{ id: "l3", receivedQty: 500, partitions: grown }])]);
+    rows = await units(db, later);
+    assert.deepEqual(rows.map(r => [r.variant_id, Number(r.quantity)]).sort(), [[navyM, 120], [navyM, 380]].sort());
+    assert.ok(rows.every(r => r.metadata.physicalIdentityVersion === undefined));
+    pass("later receipt of the remaining 380 of 500 caps adds one quantity row of 380 on the same variant (no pieces)");
   } finally { await c.stop(); }
 }
 

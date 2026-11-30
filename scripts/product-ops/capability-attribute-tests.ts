@@ -37,7 +37,7 @@ async function main() {
 
   // The SQL guards mirror the canonical contract (Agent 2) rather than redefine it.
   assert.equal(trackingModeForLegacyKind("legacy_lot"), "quantity");
-  assert.equal(transitionTrackingMode("quantity", "serialized", 5n).ok, false);
+  assert.equal(transitionTrackingMode("quantity", "serialized", BigInt(5)).ok, false);
   console.log("PASS canonical tracking contract consumed unchanged");
 }
 void main().catch(e => { console.error(e); process.exitCode = 1; });
