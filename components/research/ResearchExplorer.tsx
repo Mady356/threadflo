@@ -13,6 +13,10 @@ async function get(params: Record<string, string | number | undefined>, signal?:
   if (!r.ok) throw Object.assign(new Error(body.error || `HTTP ${r.status}`), { status: r.status, code: body.code });
   return body;
 }
+/** A first-trial Zoho connection after identity enrollment holds only the settings grant; its second consent adds the approved dataset. */
+export const identityOnlyTrial = (c: { provider: string; status: string; granted_permissions: string[] }) =>
+  c.status === "active" && c.provider.startsWith("zoho.books.") && c.granted_permissions.length === 1 && c.granted_permissions[0] === "ZohoBooks.settings.READ";
+
 async function post(body: Any) {
   const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const out = await r.json().catch(() => ({}));
@@ -187,7 +191,7 @@ function Connections({ ov, providers, tenant, can, act, devFaults }: Any) {
             <td>{c.granted_permissions.join(", ") || "—"}{missing.length ? <div className="rx-warn-text">missing: {missing.join(", ")}</div> : null}{extra.length ? <div className="rx-warn-text">broader than needed: {extra.join(", ")}</div> : null}</td>
             <td>{fmt(c.last_validated_at)}</td><td>{fmt(c.last_success_at)}</td>
             <td className="rx-actions">{c.provider !== "file.upload" && c.status === "active" && can("import") ? <button onClick={() => act(() => post({ op: "health", connection: c.id }).then((h) => { if (h.operation) return h; alert(`${h.ok ? "Healthy" : "Unhealthy"}: ${h.detail}`); }))}>Health</button> : null}
-              {c.status === "authorization_required" && m?.auth.method === "oauth2" && can("manage") ? <button onClick={() => { setProvider(c.provider); act(() => post({ op: "oauth_begin", tenant, provider: c.provider, connection: c.id, host: c.account_host || undefined })).then((r: Any) => r && setConsent(r)); }}>Reauthorize</button> : null}
+              {(c.status === "authorization_required" || identityOnlyTrial(c)) && m?.auth.method === "oauth2" && can("manage") ? <button onClick={() => { setProvider(c.provider); act(() => post({ op: "oauth_begin", tenant, provider: c.provider, connection: c.id, host: c.account_host || undefined })).then((r: Any) => r && setConsent(r)); }}>{c.status === "authorization_required" ? "Reauthorize" : "Complete collection authorization"}</button> : null}
               {c.provider !== "file.upload" && c.status !== "disconnected" && can("manage") ? <button className="rx-danger" onClick={() => confirm("Disconnect, revoke where supported, and destroy stored credentials?") && act(() => post({ op: "disconnect", connection: c.id }), "Disconnected.")}>Disconnect</button> : null}
               <button onClick={() => setOpen(open === c.id ? "" : c.id)}>{open === c.id ? "Hide" : "Capabilities"}</button></td></tr>
           {open === c.id && m ? <tr><td colSpan={8}><Capabilities m={m} conn={c} ov={ov} can={can} act={act} /></td></tr> : null}

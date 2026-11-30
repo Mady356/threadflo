@@ -202,7 +202,7 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
     // Withdrawing consent still clears local access. No subsequent request goes to the provider in a real trial.
     if (op.kind === "revoke" && !injectedTransport) throw new AuthorizationRequired("Use the provider console to revoke this grant");
     const policy = await assertCurrent();
-    assertTrialRequest(policy, op.kind === "oauth_connect" ? "enrollment" : "identity", args[0]);
+    assertTrialRequest(policy, op.kind === "oauth_connect" || op.kind === "connect" ? "enrollment" : "identity", args[0]);
     return rawTransport(...args);
   };
   const localFor = async (credentials: Credentials) => {
@@ -237,6 +237,14 @@ async function execute(opts: OpWorkerOptions, op: any): Promise<unknown> {
         throw e;
       }
       return W(async (tx) => {
+        // A live token trial stores only the owner-approved account, while its enrollment window is open.
+        const policy = await loadPolicy(tx);
+        assertTrialOperation(policy, op.kind);
+        assertTrialAccount(policy, identity.externalAccountId);
+        if (policy?.broad_exception && creds.write_access_exception_reference !== policy.broad_exception)
+          throw new AccessDenied("The credential exception reference differs from the trial approval");
+        if (creds.business_check_exception || policy?.business_exception)
+          throw new AccessDenied("Meta business-portfolio verification is required");
         if (reportPartition) {
           if (identity.externalAccountId !== reportPartition.accountId) throw new AccessDenied("Provider identity differs from the prepared report account");
           await lockReportAccount(tx, op.tenant_id, op.provider, reportPartition.accountId);

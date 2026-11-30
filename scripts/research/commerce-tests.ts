@@ -222,6 +222,23 @@ async function main() {
     assert.equal((partial.records[0].payload as any).lineItems.nodes.length, 10);
     assert.equal(partial.records[0].provenance?.partialResponse, true);
     fixture.partial = false;
+    assert.match(String(partial.truncatedReason), /^Shopify GraphQL errors: ACCESS_DENIED at \?$/);
+    // Live finding (TTT dev store, 2026-11-30): without read_customers, customer { id } made every order page partial.
+    assert.equal(fixture.requests.filter((r) => r.operation === "Shopify_orders").at(-1)?.withCustomer, true);
+    fixture.noCustomers = true;
+    const withheld = await shopify.fetchPage(shopContext, req);
+    assert.equal(fixture.requests.filter((r) => r.operation === "Shopify_orders").at(-1)?.withCustomer, false);
+    assert.equal(withheld.truncated, undefined);
+    assert.equal((withheld.records[0].payload as any).customer, undefined);
+    assert.equal(withheld.records[0].provenance?.customerWithheld, true);
+    assert.equal(withheld.records[0].provenance?.partialResponse, false);
+    assert.equal(withheld.records[0].completeness, "partial"); // orders stay list-partial by design
+    fixture.noCustomers = false;
+    fixture.customerDenied = true; // scopes say granted but Shopify still denies: the issue names code and path, never the message
+    const denied = await shopify.fetchPage(shopContext, req);
+    assert.equal(denied.truncated, true);
+    assert.equal(denied.truncatedReason, "Shopify GraphQL errors: ACCESS_DENIED at orders.nodes.[].customer");
+    fixture.customerDenied = false;
     fixture.repeatNested = true;
     const repeated = await shopify.fetchPage(shopContext, req);
     assert.equal(repeated.truncated, true);

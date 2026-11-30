@@ -1,0 +1,227 @@
+{
+  "date": "2026-11-29",
+  "commit": "0589257d0e27c75e03bef52dc10add85b46f1ccd",
+  "scope": "local acceptance only; no provider contacted",
+  "summary": "33/33 suites",
+  "localEnvironmentRehearsal": {
+    "release": "ebe5c81a7fd51eca95b1ada2d0bd2bafaeaee43b",
+    "buildDigest": "sha256:bd83f90438437ffb843d1f81d41b5fa56e80d13d27afbd0e05953e1e123196db",
+    "verifyProblems": 0,
+    "wrongProviderVerifyProblems": 2,
+    "backupBytes": 249662
+  },
+  "ci": [
+    {
+      "id": "registry-coverage",
+      "status": "PASS",
+      "durationMs": 194
+    },
+    {
+      "id": "tally-zoho",
+      "status": "PASS",
+      "durationMs": 10345
+    },
+    {
+      "id": "tally-consistency",
+      "status": "PASS",
+      "durationMs": 1562
+    },
+    {
+      "id": "accounting-evidence-pins",
+      "status": "PASS",
+      "durationMs": 1720
+    },
+    {
+      "id": "meta-ads",
+      "status": "PASS",
+      "durationMs": 2432
+    },
+    {
+      "id": "shopify-razorpay",
+      "status": "PASS",
+      "durationMs": 2215
+    },
+    {
+      "id": "shiprocket",
+      "status": "PASS",
+      "durationMs": 153
+    },
+    {
+      "id": "delhivery",
+      "status": "PASS",
+      "durationMs": 155
+    },
+    {
+      "id": "logistics-reports",
+      "status": "PASS",
+      "durationMs": 166
+    },
+    {
+      "id": "logistics-source-faults",
+      "status": "PASS",
+      "durationMs": 153
+    },
+    {
+      "id": "logistics-cohort-races",
+      "status": "PASS",
+      "durationMs": 1046
+    },
+    {
+      "id": "logistics-worker-integration",
+      "status": "PASS",
+      "durationMs": 2364
+    },
+    {
+      "id": "logistics-experiments",
+      "status": "PASS",
+      "durationMs": 138
+    },
+    {
+      "id": "final-security-boundaries",
+      "status": "PASS",
+      "durationMs": 1104
+    },
+    {
+      "id": "on-demand-collector",
+      "status": "PASS",
+      "durationMs": 22143
+    },
+    {
+      "id": "first-trial-authority",
+      "status": "PASS",
+      "durationMs": 2666
+    },
+    {
+      "id": "provider-trial-authority",
+      "status": "PASS",
+      "durationMs": 1008
+    },
+    {
+      "id": "provider-test-data",
+      "status": "PASS",
+      "durationMs": 156
+    },
+    {
+      "id": "egress-isolation",
+      "status": "PASS",
+      "durationMs": 15466
+    },
+    {
+      "id": "tally-bridge-transport",
+      "status": "PASS",
+      "durationMs": 1796
+    },
+    {
+      "id": "foundation-security",
+      "status": "PASS",
+      "durationMs": 10352
+    },
+    {
+      "id": "connector-registration",
+      "status": "PASS",
+      "durationMs": 955
+    },
+    {
+      "id": "fixture-registration",
+      "status": "PASS",
+      "durationMs": 325
+    },
+    {
+      "id": "collection-hardening",
+      "status": "PASS",
+      "durationMs": 1399
+    },
+    {
+      "id": "oauth-security",
+      "status": "PASS",
+      "durationMs": 1228
+    },
+    {
+      "id": "observation-provenance",
+      "status": "PASS",
+      "durationMs": 1076
+    },
+    {
+      "id": "explorer-standard-worker",
+      "status": "PASS",
+      "durationMs": 165138
+    },
+    {
+      "id": "typescript",
+      "status": "PASS",
+      "durationMs": 22080
+    },
+    {
+      "id": "lint",
+      "status": "PASS",
+      "durationMs": 12321
+    },
+    {
+      "id": "operational-accounting",
+      "status": "PASS",
+      "durationMs": 286
+    },
+    {
+      "id": "operational-zoho",
+      "status": "PASS",
+      "durationMs": 355
+    },
+    {
+      "id": "operational-bridge",
+      "status": "PASS",
+      "durationMs": 6093
+    },
+    {
+      "id": "operational-integration",
+      "status": "PASS",
+      "durationMs": 4003
+    }
+  ],
+  "zohoUsFirstTrial": {
+    "date": "2026-11-29",
+    "provider": "zoho.books.com",
+    "organization": "949157003",
+    "release": "fd880f1eb1e8b93c4ac4eee5b40003d7ba581cb8",
+    "buildDigest": "sha256:b0effab9813c87f642f313a787f587bb636ec6393d01fbd18efb323f8d80e63b",
+    "stage1Granted": [
+      "ZohoBooks.settings.READ"
+    ],
+    "stage2Granted": [
+      "ZohoBooks.settings.READ",
+      "ZohoBooks.invoices.READ"
+    ],
+    "collection": {
+      "window": "2026-11-29",
+      "pages": 1,
+      "records": 4,
+      "matchesManifest": true,
+      "totalsUSD": {
+        "TTT-1001": "2396.00",
+        "TTT-1002": "3248.10",
+        "TTT-1003": "2297.00",
+        "TTT-1005": "5545.00"
+      }
+    },
+    "egressAllowedConnections": 8,
+    "egressHosts": [
+      "accounts.zoho.com",
+      "www.zohoapis.com"
+    ],
+    "refusedBeforeEgress": [
+      "contacts dataset",
+      "window 2026-11-28..29",
+      "after approval revocation"
+    ],
+    "findings": [
+      "invoice_url volatile -> duplicate versions on unchanged invoices",
+      "invoice_url (zohosecurepay payment link) stored unmasked",
+      "no Explorer control for stage-2 reauthorization"
+    ],
+    "shutdown": {
+      "approvalsActive": 0,
+      "deploymentsActive": 0,
+      "liveReference": false,
+      "releaseLoginsDisabled": true
+    }
+  }
+}

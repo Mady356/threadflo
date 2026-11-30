@@ -209,8 +209,8 @@ try {
   assert.throws(() => assertTrialRequest(policy, "enrollment", { method: "GET", url: invoices }), /outside the trial approval/);
   assert.throws(() => assertTrialRequest(policy, "identity", { method: "GET", url: invoices }), /outside the trial approval/);
   const window = { since: "2025-04-01", until: "2025-06-30" };
-  assert.throws(() => assertTrialRequest(policy, "invoices", { method: "GET", url: invoices.replace(apiOrigin, "https://www.zohoapis.com") }, window), /outside the trial approval/);
-  assert.throws(() => assertTrialRequest(policy, "invoices", { method: "GET", url: invoices.replace(orgId, wrongOrg) }, window), /outside the trial approval/);
+  assert.throws(() => assertTrialRequest(policy, "collection", { method: "GET", url: invoices.replace(apiOrigin, "https://www.zohoapis.com") }, window), /outside the trial approval/);
+  assert.throws(() => assertTrialRequest(policy, "collection", { method: "GET", url: invoices.replace(orgId, wrongOrg) }, window), /outside the trial approval/);
   console.log("PASS I05 database approval requires the exact attested environment and build, account, origin, endpoint and window");
 
   await assert.rejects(pinnedHttpsTransport({ method: "GET", url: "https://never-resolve.invalid" }, { timeoutMs: 1, maxBytes: 1 }),

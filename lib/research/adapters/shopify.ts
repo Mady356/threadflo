@@ -1,3 +1,4 @@
+import { SHOPIFY_TRIAL_SCOPES } from "../trial-rules";
 import {
   AuthorizationRequired, InvalidProviderResponse, RateLimited, RESEARCH_CONTRACT_VERSION, ResearchError,
   TransientProviderError, type AdapterContext, type DatasetDescriptor, type ResearchAdapter,
@@ -16,6 +17,8 @@ const MAX_CHILD_PAGES = 20;
 const MAX_CHILD_REQUESTS_PER_PAGE = 24;
 const money = "{ shopMoney { amount currencyCode } presentmentMoney { amount currencyCode } }";
 const pageInfo = "pageInfo { hasNextPage endCursor }";
+// Shopify denies Order/DraftOrder/AbandonedCheckout.customer without read_customers; request it only when granted.
+const customerId = "customer @include(if: $withCustomer) { id }";
 const quantities = 'quantities(names: ["on_hand", "available", "committed", "reserved", "incoming", "damaged", "safety_stock", "quality_control"]) { name quantity }';
 const lineFields = `id name title variantTitle vendor sku quantity currentQuantity variant { id } product { id }
   lineItemGroup { id } originalUnitPriceSet ${money} originalTotalSet ${money} discountedTotalSet ${money}
@@ -101,7 +104,7 @@ const datasets = {
     children: { lineItems: "id inventoryItem { id } totalQuantity" } },
   orders: { root: "orders", type: "Order", objectType: "order", scope: ["read_orders"], ordersHistory: true, partial: true, window: { sort: "UPDATED_AT" }, maxPageSize: 4,
     fields: `id name createdAt updatedAt processedAt cancelledAt cancelReason edited displayFinancialStatus displayFulfillmentStatus
-      currencyCode presentmentCurrencyCode sourceName customer { id } paymentGatewayNames
+      currencyCode presentmentCurrencyCode sourceName ${customerId} paymentGatewayNames
       totalPriceSet ${money} currentTotalPriceSet ${money} totalTaxSet ${money} totalShippingPriceSet ${money}
       totalDiscountsSet ${money} transactions(first: 25) { ${transaction} }
       refunds { id createdAt totalRefundedSet ${money} }
@@ -121,12 +124,12 @@ const datasets = {
       firstVisit { occurredAt source sourceType landingPage referrerUrl utmParameters { source medium campaign content term } }
       lastVisit { occurredAt source sourceType landingPage referrerUrl utmParameters { source medium campaign content term } } }` },
   drafts: { root: "draftOrders", type: "DraftOrder", objectType: "draft_order", scope: ["read_draft_orders"],
-    fields: `id name status createdAt updatedAt completedAt order { id } customer { id } totalPriceSet ${money}`,
+    fields: `id name status createdAt updatedAt completedAt order { id } ${customerId} totalPriceSet ${money}`,
     children: { lineItems: "id title sku quantity variant { id }" } },
   customers: { root: "customers", type: "Customer", objectType: "customer", scope: ["read_customers"],
     fields: "id createdAt updatedAt numberOfOrders amountSpent { amount currencyCode } tags" },
   abandoned_checkouts: { root: "abandonedCheckouts", type: "AbandonedCheckout", objectType: "abandoned_checkout", scope: ["read_orders"],
-    fields: "id name createdAt updatedAt completedAt customer { id }",
+    fields: `id name createdAt updatedAt completedAt ${customerId}`,
     children: { lineItems: "id title sku quantity variant { id }" } },
   fulfillment_orders: { root: "fulfillmentOrders", type: "FulfillmentOrder", objectType: "fulfillment_order",
     scope: ["read_merchant_managed_fulfillment_orders"], fields: "id status requestStatus orderId assignedLocation { location { id } }",
@@ -156,7 +159,8 @@ for (const [key, def] of Object.entries<Selection>(datasets)) {
   }
   const filter = def.window ? ", query: $filter" + (def.window.sort ? ", sortKey: " + def.window.sort : "") : "";
   const required = def.root === "metaobjects" ? ", type: $type" : filter;
-  const extra = def.root === "metaobjects" ? ", $type: String!" : def.window ? ", $filter: String" : "";
+  const extra = (def.root === "metaobjects" ? ", $type: String!" : def.window ? ", $filter: String" : "")
+    + (recordSelection(def).includes("$withCustomer") ? ", $withCustomer: Boolean!" : "");
   queries[op] = `query ${op}($first: Int!, $after: String${extra}) {
     ${def.root}(first: $first, after: $after${required}) { ${pageInfo} nodes { ${recordSelection(def)} } }
   }`;
@@ -223,12 +227,17 @@ async function graphql(ctx: AdapterContext, op: string, variables?: JsonObject) 
   if (codes.includes("THROTTLED")) throw new RateLimited(1000);
   if (codes.includes("INTERNAL_SERVER_ERROR")) throw new TransientProviderError("Shopify GraphQL internal error");
   const accessDenied = codes.includes("ACCESS_DENIED");
+  // Codes and index-free paths only: Shopify error messages may echo data.
+  const errorSummary = [...new Set(errors.map((e, i) => {
+    const path = object(e).path;
+    return `${typeof codes[i] === "string" ? codes[i] : "UNCODED"} at ${Array.isArray(path) ? path.map((p) => typeof p === "number" ? "[]" : String(p)).join(".") : "?"}`;
+  }))].join("; ").slice(0, 1000);
   if (accessDenied && !isPlainObject(body.data)) {
     if (op === "ShopIdentity") throw new AuthorizationRequired();
     throw new ResearchError("Shopify denied the requested dataset", "dataset_access_denied", 403);
   }
   if (!isPlainObject(body.data)) throw new InvalidProviderResponse("Shopify GraphQL returned no usable data");
-  return { data: object(body.data), partial: errors.length > 0, accessDenied };
+  return { data: object(body.data), partial: errors.length > 0, accessDenied, errorSummary };
 }
 
 async function identity(ctx: AdapterContext) {
@@ -383,13 +392,15 @@ export const shopify: ResearchAdapter = {
     const variables: JsonObject = { first, after };
     if (def.window) variables.filter = start === null ? null :
       `updated_at:>='${new Date(start).toISOString()}' updated_at:<'${new Date(end).toISOString()}'`;
+    const customerWithheld = SHOPIFY_QUERIES[op].includes("$withCustomer") && !account.grantedPermissions.includes("read_customers");
+    if (SHOPIFY_QUERIES[op].includes("$withCustomer")) variables.withCustomer = !customerWithheld;
     if (def.root === "metaobjects") {
       const type = process.env.RESEARCH_SHOPIFY_METAOBJECT_TYPE;
       if (!type || !/^(?:\$app:)?[a-z0-9][a-z0-9_-]{0,62}$/.test(type))
         throw new ResearchError("An approved Shopify metaobject type is required", "dataset_not_configured", 422);
       variables.type = type;
     }
-    const { data, partial, accessDenied } = await graphql(ctx, op, def.singleton ? undefined : variables);
+    const { data, partial, accessDenied, errorSummary } = await graphql(ctx, op, def.singleton ? undefined : variables);
     if (partial && data[def.root] == null) {
       if (accessDenied) throw new ResearchError("Shopify denied the requested dataset", "dataset_access_denied", 403);
       throw new InvalidProviderResponse("Shopify GraphQL did not return the requested root");
@@ -416,14 +427,14 @@ export const shopify: ResearchAdapter = {
         sourceCreatedAt: typeof node.createdAt === "string" ? node.createdAt : undefined,
         sourceUpdatedAt: typeof node.updatedAt === "string" ? node.updatedAt : undefined,
         state: node.cancelledAt ? "cancelled" as const : "present" as const,
-        provenance: { operation: op, partialResponse: incomplete, nestedConnectionsAssembled: Boolean(def.children),
+        provenance: { operation: op, partialResponse: incomplete, ...(customerWithheld ? { customerWithheld: true } : {}), nestedConnectionsAssembled: Boolean(def.children),
           historyRestricted: Boolean(def.ordersHistory && !account.grantedPermissions.includes("read_all_orders")) },
       });
     }
     const syncToken = def.window ? new Date(end).toISOString() : undefined;
     const nextCursor = def.window && root.next ? { after: root.next, end: syncToken! } : root.next;
     return { records, nextCursor, apiVersion: SHOPIFY_VERSION,
-      ...(truncated ? { truncated: true } : {}),
+      ...(truncated ? { truncated: true, ...(errorSummary ? { truncatedReason: `Shopify GraphQL errors: ${errorSummary}` } : {}) } : {}),
       ...(root.next === null && req.mode !== "range" && syncToken ? { syncToken } : {}),
     };
   },
@@ -438,8 +449,10 @@ export const shopify: ResearchAdapter = {
   },
   oauth: {
     callbackKind: "shopify",
-    authorizationUrl({ host, state, redirectUri }) {
-      const params = new URLSearchParams({ client_id: shopifyClientId(), scope: [...SCOPE_LIST, ...(process.env.RESEARCH_SHOPIFY_ALL_ORDERS === "1" ? ["read_all_orders"] : [])].join(","), state, redirect_uri: redirectUri });
+    authorizationUrl({ host, state, redirectUri, trialStage }) {
+      // A live trial requests only the reviewed first-trial scopes; customer and all-orders access need separate review.
+      const scope = trialStage ? SHOPIFY_TRIAL_SCOPES : [...SCOPE_LIST, ...(process.env.RESEARCH_SHOPIFY_ALL_ORDERS === "1" ? ["read_all_orders"] : [])];
+      const params = new URLSearchParams({ client_id: shopifyClientId(), scope: scope.join(","), state, redirect_uri: redirectUri });
       return `https://${shopHost(host)}/admin/oauth/authorize?${params}`;
     },
     async exchangeCode({ host, code, callback, http }) {

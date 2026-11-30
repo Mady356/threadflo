@@ -153,6 +153,8 @@ export async function asOwner<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T>
 }
 
 export async function migrate(db: Db, { fixtureOnly = false }: { fixtureOnly?: boolean } = {}) {
+  const { rows: [target] } = await db.query("select to_regclass('public.businesses') is not null or to_regclass('auth.users') is not null as operational");
+  if (target.operational) throw new Error("Research migrations require a dedicated research database");
   const dir = join(process.cwd(), "lib/research/migrations");
   await db.query("create table if not exists public.research_migrations(name text primary key, applied_at timestamptz default now())");
   const done = new Set((await db.query("select name from public.research_migrations")).rows.map((r) => r.name));

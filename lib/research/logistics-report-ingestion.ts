@@ -130,18 +130,19 @@ export async function ingestLogisticsInterpretation(db: Db, actor: string, spec:
 
 /** Re-derive account-bound cohort from the stored original, then use standard worker connect. */
 export async function connectLogisticsReport(db: Db, actor: string, input: {
-  spec: LogisticsReportSpec; partitionIndex: number; apiToken: string; writeAccessExceptionReference: string; synthetic: boolean;
+  spec: LogisticsReportSpec; partitionIndex: number; apiToken: string; writeAccessExceptionReference: string; synthetic: boolean; staging?: boolean;
 }) {
   const { report } = await interpretationFor(db, actor, input.spec);
   const partitions = reportPartitions(report, input.spec.authorizationReference);
   const partition = partitions.find(p => p.partition.index === input.partitionIndex);
   if (!partition) throw new ResearchError("Select a valid report partition", "invalid_report", 422);
+  // The staging variant is a separate reviewed adapter with a fixed staging origin.
+  const provider = input.synthetic ? "synthetic.delhivery" : input.staging ? "delhivery.staging" : "delhivery";
   // An in-flight run must finish with its exact cohort; reconnecting cannot change it.
   await withActor(db, actor, async tx => {
-    const live = (await tx.query("select r.id from research.import_runs r join research.connections c on c.id=r.connection_id where c.tenant_id=$1 and c.provider=$2 and c.external_account_id=$3 and r.status in ('queued','running') limit 1", [input.spec.tenantId, input.synthetic ? "synthetic.delhivery" : "delhivery", input.spec.accountId])).rows[0];
+    const live = (await tx.query("select r.id from research.import_runs r join research.connections c on c.id=r.connection_id where c.tenant_id=$1 and c.provider=$2 and c.external_account_id=$3 and r.status in ('queued','running') limit 1", [input.spec.tenantId, provider, input.spec.accountId])).rows[0];
     if (live) throw new ResearchError("Finish or cancel the current cohort collection before selecting another partition", "cohort_run_active", 409);
   });
-  const provider = input.synthetic ? "synthetic.delhivery" : "delhivery";
   const existing = await withActor(db, actor, async tx => (await tx.query("select id,credential_epoch from research.connections where tenant_id=$1 and provider=$2 and external_account_id=$3", [input.spec.tenantId, provider, input.spec.accountId])).rows[0] ?? null);
   return requestConnect(db, actor, {
     tenantId: input.spec.tenantId, provider,

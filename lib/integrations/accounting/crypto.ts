@@ -4,7 +4,7 @@ const ALGO = "aes-256-gcm";
 const IV_LEN = 12;
 const TAG_LEN = 16;
 
-function keyFromEnv(raw: string | undefined): Buffer | null {
+export function keyFromEnv(raw: string | undefined): Buffer | null {
   if (!raw || !raw.trim()) return null;
   // Accept 32-byte base64 or derive from any passphrase via SHA-256.
   try {

@@ -1,0 +1,14 @@
+Explorer logging in after an observed hydration interaction
+PASS Explorer ordinary local login
+PASS Explorer authorization synthetic.storefront
+PASS Explorer authorization synthetic.ledger
+PASS Explorer authorization tally.bridge
+PASS Explorer authorization zoho.books.in
+PASS Explorer collect/native/profile/unchanged synthetic.storefront
+PASS Explorer collect/native/profile/unchanged synthetic.ledger
+PASS Explorer collect/native/profile/unchanged tally.bridge
+PASS Explorer collect/native/profile/unchanged zoho.books.in
+PASS Explorer checkpoint recovery tally.bridge
+PASS Explorer checkpoint recovery zoho.books.in
+PASS ordinary Explorer: original providers and registered accounting fixtures, separate worker, native records, profiles, unchanged/edited imports, checkpoint recovery, originals, comparison, disconnect
+Explorer evidence: /private/tmp/threadflo-tally-zoho-final-pipeline/explorer/results.json

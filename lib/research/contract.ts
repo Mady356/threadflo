@@ -187,6 +187,8 @@ export interface PageResult {
   expectedTotal?: number;
   hasMore?: boolean;
   truncated?: boolean;
+  /** Why the page is truncated (bounded, no record data); becomes the run issue detail. */
+  truncatedReason?: string;
   /** The source changed during this scan. The run is incomplete and cannot replace complete evidence. */
   sourceChanged?: { reason: string };
   apiVersion?: string;

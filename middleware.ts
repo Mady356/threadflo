@@ -65,6 +65,12 @@ export async function middleware(request: NextRequest) {
     requestHeaders.set('x-threadflo-surface', 'design-review');
     return NextResponse.next({request:{headers:requestHeaders}});
   }
+  // Privacy, terms and data deletion must be readable without signing in (Meta and other providers link to them).
+  if (pathname.startsWith("/legal/")) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-threadflo-surface", "marketing");
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
   const marketingHost = isMarketingHost(request.headers.get("host"));
   const marketingPreview = pathname === "/marketing-preview";
 

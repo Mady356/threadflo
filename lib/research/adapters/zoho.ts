@@ -205,8 +205,14 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
   };
   const toRecord = (d: Ds, raw: Record<string, any>, completeness: SourceRecordInput["completeness"]): SourceRecordInput => {
     const status = String(raw.status ?? "").toLowerCase();
+    // Zoho's top-level *_url fields (e.g. invoice_url on zohosecurepay.com) are signed customer portal/payment links:
+    // a fresh link on every request (which defeats version deduplication) and a capability URL to the customer's
+    // document. Only their names are kept, as provenance. Observed in the first actual trial (29 Nov 2026).
+    const links = Object.keys(raw).filter((key) => /_url$/.test(key) && typeof raw[key] === "string");
+    const payload = links.length ? Object.fromEntries(Object.entries(raw).filter(([key]) => !links.includes(key))) : raw;
     return {
-      objectType: objectTypeOf(d.key), externalId: idText(raw[d.id]), payload: raw as JsonValue, completeness,
+      objectType: objectTypeOf(d.key), externalId: idText(raw[d.id]), payload: payload as JsonValue, completeness,
+      ...(links.length ? { provenance: { omitted_signed_links: links.sort() } } : {}),
       state: status === "void" || status === "cancelled" ? "cancelled" : "present",
       sourceCreatedAt: typeof raw.created_time === "string" ? raw.created_time : undefined,
       sourceUpdatedAt: typeof raw.last_modified_time === "string" ? raw.last_modified_time : undefined,
@@ -218,7 +224,7 @@ function zohoAdapter(dc: ZohoDc): ResearchAdapter & { oauth: ZohoOAuth } {
     manifest: {
       id: `zoho.books.${dc}`,
       displayName: `Zoho Books (${name} data centre)`,
-      adapterVersion: "0.1.0",
+      adapterVersion: "0.1.1",
       contractVersion: RESEARCH_CONTRACT_VERSION,
       synthetic: false,
       kind: "api",
