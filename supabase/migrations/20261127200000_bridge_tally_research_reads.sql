@@ -4,6 +4,13 @@ begin;
 create role bridge_research_owner nologin noinherit;
 create role bridge_research_runtime nologin noinherit;
 create role bridge_research_cleanup nologin noinherit;
+-- Supabase migrations use a CREATEROLE administrator without superuser.
+-- Temporarily assume the new NOLOGIN owner to create its schema and objects.
+do $$ begin
+  if not (select rolsuper from pg_roles where rolname = current_user) then
+    grant bridge_research_owner to current_user with inherit true, set true;
+  end if;
+end $$;
 create schema bridge_research authorization bridge_research_owner;
 revoke all on schema bridge_research from public, anon, authenticated, service_role;
 grant usage on schema bridge_research to bridge_research_runtime, bridge_research_cleanup;
@@ -223,4 +230,9 @@ $$;
 alter function bridge_research.prune() owner to bridge_research_owner;
 revoke all on function bridge_research.prune() from public, anon, authenticated, service_role, bridge_research_runtime;
 grant execute on function bridge_research.prune() to bridge_research_cleanup;
+do $$ begin
+  if not (select rolsuper from pg_roles where rolname = current_user) then
+    revoke bridge_research_owner from current_user granted by current_user;
+  end if;
+end $$;
 commit;
