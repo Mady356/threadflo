@@ -376,11 +376,7 @@ let browser;
     await openCart();
     await proceed.click();
     await checkout
-      .locator(".sales-v2-section-title")
-      .filter({
-        has: page.getByRole("heading", { name: "Customer", exact: true }),
-      })
-      .getByRole("button", { name: "Change" })
+      .getByRole("button", { name: "Change customer · Meera fixture", exact: true })
       .click();
     await page
       .getByLabel("Search by name or phone", { exact: true })

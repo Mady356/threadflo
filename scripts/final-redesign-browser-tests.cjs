@@ -621,7 +621,10 @@ const {
       await page.getByRole("button", { name: "Sales Orders", exact: true }).click();
       await page.getByRole("link", { name: /SO-2048/ }).waitFor();
       await shot("orders");
-      await page.getByRole("button", { name: "New sale", exact: true }).click();
+      await page.getByRole("button", { name: "Filter Sales Orders", exact: true }).click();
+      const orderOptions = page.getByRole("dialog", { name: "Filter Sales Orders", exact: true });
+      await orderOptions.getByText("Sales views and actions", { exact: true }).click();
+      await orderOptions.getByRole("button", { name: "New sale", exact: true }).click();
       const newSaleGuard = page.getByRole("dialog", {name:"Start a new sale?"});
       await expect(newSaleGuard).toContainText("1 piece");
       await newSaleGuard.getByRole("button", {name:"Save draft & start new sale"}).click();

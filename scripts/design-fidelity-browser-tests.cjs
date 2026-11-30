@@ -557,7 +557,12 @@ store.media = [
     await expect(sheet).toBeVisible();
     const box = await sheet.boundingBox();
     assert(Math.abs(box.y + box.height - 844) < 1);
-    assert.equal(box.height, 484);
+    // Canonical retained filter panel 2956:27137 is 350 × 356; allow its
+    // three-pixel bottom inset at this viewport. Check the controls as well.
+    assert.equal(box.width, 350);
+    assert(Math.abs(box.height - 356) <= 3, "Retained Filters panel height");
+    await expect(sheet.locator(".tf-filter-summary")).toHaveCount(7);
+    await expect(sheet.getByRole("button", { name: "Show items", exact: true })).toBeInViewport();
     await shot("filters");
     await page.getByRole("button", { name: "Category All categories" }).click();
     await page.keyboard.press("Tab");
@@ -567,8 +572,11 @@ store.media = [
         .evaluate((el) => el.contains(document.activeElement)),
       "Facet transition retains modal focus",
     );
-    await page.getByRole("button", { name: "Kurtas", exact: true }).click();
-    await page.getByRole("button", { name: "Done", exact: true }).click();
+    const kurtas = page.getByRole("button", { name: "Kurtas", exact: true });
+    await kurtas.click();
+    await expect(kurtas).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Back to filters", exact: true }).click();
+    await expect(sheet.getByRole("button", { name: "Category Kurtas" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(
       page.getByRole("button", { name: "Filter sales inventory" }),
