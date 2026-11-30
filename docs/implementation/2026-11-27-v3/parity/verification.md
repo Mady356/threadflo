@@ -12,8 +12,16 @@ All 595 approved states across 34 families pass visual review. The worker paymen
 | Bridge homes and connections | An authenticated owner granted and revoked a specific device and store in the provider fixture. The desktop selected the second authorized organization. The real SQL rejected changed scope or stale authorization. [Organization selection](actual/2973-98655-device-workflow.png) |
 | Zoho Books | Normal desktop navigation reached discovery, unresolved and clear results, all mapping groups, provider read failure, sync activation, activity and an original-job retry. PostgreSQL and the service handler verified device scoping and explicit confirmation. [Discovery](actual/2973-99479-device-workflow.png) · [Exception review](actual/2973-99298-device-workflow.png) · [Retry gate](actual/2973-99431-device-workflow.png) |
 
-The capability checkpoint has 594 functionally verified states. The remaining state is Purchase camera-permission denial. Its explicit retry and upload assertions are in the consolidated browser run. Production readiness has 527 unassessed and 68 externally unverified states. Physical cameras, printing, sharing, installed Windows behavior and live TallyPrime or Zoho delivery require external evidence. [Per-state evidence and dependencies](state-registry.json)
+All 595 states have functional verification. The last open Purchase state showed permission denial twice, invoked the camera again on Retry, opened and cancelled the upload chooser, then opened Purchase details through Enter manually. Eight additional signed-in owner captures exercise the Zoho settings flow with simulated provider responses. Production readiness has 527 unassessed and 68 externally unverified states. Physical cameras, printing, sharing, installed Windows behavior and live TallyPrime or Zoho delivery require external evidence. [Per-state evidence and dependencies](state-registry.json)
 
+
+## Final regression results
+
+All 92 recorded checks passed sequentially. They include 69 domain suites, 8 browser suites and 15 focused checks covering the application build, authenticated workflows, Bridge, PostgreSQL, security and registry integrity. The migration check applied all 205 migrations and preserved the populated baseline. Native macOS tests passed 19 of 19. The full More run produced 162 captures at six viewport widths. [Commands, results, durations, log hashes and retests](capability-regressions.json)
+
+The registry validates 706 current rendered evidence links against committed image hashes. It includes 428 states with authenticated local Supabase captures and 8 additional states with signed-in owner captures using simulated Zoho responses. The family index identifies shared implementations and test coverage for equivalent states. [Comparisons by family](README.md)
+
+The stock checks exercised the protected schema, legitimate stock and financial operations, tenant isolation, rollback and idempotent replay. The earlier checkpoint retains the historical pre-remediation test. The garment-model worker and real-garment empirical evaluation were outside this run's coverage. [Earlier checkpoint](remaining-state-regressions.json)
 
 ## Remaining-state review on 29 November 2026
 

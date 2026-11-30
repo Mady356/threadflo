@@ -1304,6 +1304,29 @@ let browser;
   await page.screenshot({
     path: out + "/same-record-received-complete-390.png",
   });
+  // Permission denial has its own recovery choices before any page is saved.
+  const deniedCameraDraft = randomUUID();
+  await page.addInitScript((draft) => {
+    if (new URL(location.href).searchParams.get("draft") !== draft) return;
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      value: async () => {
+        window.cameraDenials = (window.cameraDenials || 0) + 1;
+        throw new DOMException("Camera permission denied", "NotAllowedError");
+      },
+    });
+  }, deniedCameraDraft);
+  await page.goto(base + "/purchase/purchase-entry?source=photo&draft=" + deniedCameraDraft);
+  await expect(page.getByRole("heading", { name: "Camera unavailable" })).toBeVisible();
+  const denials = await page.evaluate(() => window.cameraDenials);
+  await page.getByRole("button", { name: "Try camera again" }).click();
+  await expect.poll(() => page.evaluate(() => window.cameraDenials)).toBeGreaterThan(denials);
+  await page.getByRole("button", { name: "Upload invoice", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Choose invoice file" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Camera unavailable" })).toBeVisible();
+  await page.screenshot({ path: out + "/camera-permission-denied-390.png" });
+  await page.getByRole("button", { name: "Enter manually", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Purchase details", exact: true })).toBeVisible();
   // Camera capture is retained locally first. The reserve failure is fictional.
   const cameraId = randomUUID();
   await page.goto(

@@ -2378,5 +2378,12 @@
     "scope": "Authenticated owner with provider HTTP fixtures",
     "detail": "Signed in normally, granted and revoked a specific device and store, selected the exact Zoho organization, reviewed account/party/item IDs and handled retry and disconnect.",
     "logSha256": "d2cd43290410fe28c7c9ff7d546af9713fe0e3d815acef1cf189d60e15dc7381"
+  },
+  {
+    "suite": "Purchase camera permission recovery",
+    "result": "PASS",
+    "scope": "Operational route with HTTP fixture and explicit browser permission denial",
+    "detail": "The browser refused camera access on the initial request and on retry. Upload opened the invoice chooser. After cancelling it, Enter manually opened Purchase details.",
+    "logSha256": "0a071207d44d74966f26da61ded72a47b07d321719e86ecd6ac212b43fbc7877"
   }
 ]

@@ -1,0 +1,714 @@
+{
+  "featureSource": "16f4d710829d8d81d52e48bc599de27c103ca1e9",
+  "branch": "feature/v3-design-system",
+  "verifiedAtUTC": "2026-11-30T03:18:31+00:00",
+  "execution": "Sequential regression checks in the feature worktree and isolated source snapshots. The signed-in server and each fixture server were run individually. Local Supabase supplied authentication and tenant data. Separate disposable PostgreSQL 17 clusters exercised the branch migration chain and transactional behavior.",
+  "coverage": {
+    "families": 34,
+    "states": 595,
+    "statesWithRender": 595,
+    "currentRenderedEvidenceLinks": 706,
+    "verdicts": {
+      "status": {
+        "PASS": 595
+      },
+      "functionalStatus": {
+        "VERIFIED": 595
+      },
+      "productionReadiness": {
+        "UNASSESSED": 527,
+        "UNVERIFIED": 68
+      }
+    },
+    "authLocalSupabaseStates": 428,
+    "authenticatedOwnerProviderFixtureStates": 8,
+    "modules": {
+      "Purchase": {
+        "families": 7,
+        "states": 113
+      },
+      "Production": {
+        "families": 6,
+        "states": 71
+      },
+      "Sales": {
+        "families": 6,
+        "states": 156
+      },
+      "More": {
+        "families": 10,
+        "states": 203
+      },
+      "Bridge": {
+        "families": 5,
+        "states": 52
+      }
+    },
+    "passingChecks": 92,
+    "domainSuites": 69,
+    "fixtureBrowserSuites": 8,
+    "focusedBuildSecurityAndEvidenceChecks": 15
+  },
+  "evidence": "README.md indexes all families. state-registry.json maps the 595 Figma nodes to actual captures, hashes, route or fixture, functional evidence and remaining release dependencies. Equivalent states share implementation and test evidence. Functional results include retained earlier checks. The checks listed below were executed for this capability closeout.",
+  "currentSchemaSecurity": "Canonical migration chain, authenticated tenant RLS, stock privileges, service write compatibility, atomic rollback, replay and defaults were checked on the protected branch schema. The historical pre-remediation reproduction is recorded in remaining-state-regressions.json. It was not repeated in this run.",
+  "focused": [
+    {
+      "suite": "approved-source-build",
+      "command": "npm run build",
+      "result": "PASS",
+      "seconds": 102.9,
+      "logSha256": "372c54430bc9338d2b13eed3ecb7d7b44751399ed66931ca4f9a03aa55e04879"
+    },
+    {
+      "suite": "owner-grant-acceptance",
+      "command": "node scripts/integration/v3-zoho-owner-states.cjs <local-auth-config> <output-dir>",
+      "result": "PASS",
+      "seconds": 5.0,
+      "logSha256": "d2cd43290410fe28c7c9ff7d546af9713fe0e3d815acef1cf189d60e15dc7381"
+    },
+    {
+      "suite": "more-acceptance",
+      "command": "node scripts/more-redesign-browser-tests.cjs",
+      "result": "PASS",
+      "seconds": 99.9,
+      "logSha256": "4cb902c1f6e3cb712caf70e31f822b49832ad75e51f936fff023e9b08ff4a787"
+    },
+    {
+      "suite": "rust-acceptance",
+      "command": "cargo test --locked --offline -j 1 --manifest-path bridge-agent/src-tauri/Cargo.toml -- --test-threads=1",
+      "result": "PASS",
+      "seconds": 15.3,
+      "logSha256": "c857bc548319120df27221afbbaed2f83537452e8c60cc44f9504f504a5aa579"
+    },
+    {
+      "suite": "worker-advance-acceptance",
+      "command": "node scripts/integration/v3-worker-payment.cjs <local-auth-config> <output-dir>",
+      "result": "PASS",
+      "seconds": 8.1,
+      "logSha256": "1eadf08b58227afb8ef29570279b3709daeb229c7600afbc963ded5b3f2a5598"
+    },
+    {
+      "suite": "worker-ordinary-acceptance",
+      "command": "node scripts/integration/v3-worker-payment.cjs <local-auth-config> <output-dir> --prior-payment",
+      "result": "PASS",
+      "seconds": 3.6,
+      "logSha256": "212096498acc7c8d0a539bca1719a088694d18e355d2aad775e27711ce026e73"
+    },
+    {
+      "suite": "bridge-contracts",
+      "command": "npm run test:bridge",
+      "result": "PASS",
+      "seconds": 7.6,
+      "logSha256": "6dfb555ac6317ff93408e00496fa60e39617bed94f1ff61cb86e04930bd35052"
+    },
+    {
+      "suite": "bridge-ipc",
+      "command": "npm --prefix bridge-desktop test",
+      "result": "PASS",
+      "seconds": 0.3,
+      "logSha256": "f608f150dd1fd2add7010e0a139aa4b9ac6af5ea4ac49778aa0a8622a883e7c5"
+    },
+    {
+      "suite": "bridge-renderers",
+      "command": "npm --prefix bridge-desktop run test:ui",
+      "result": "PASS",
+      "seconds": 73.2,
+      "logSha256": "2877f969ef4bf9b7a5e0cc9e585e269a4738bf828630e4a3b4770b81cc4b5907"
+    },
+    {
+      "suite": "original-label-pages",
+      "command": "node --import tsx scripts/bridge-desktop-print-tests.ts",
+      "result": "PASS",
+      "seconds": 0.4,
+      "logSha256": "0b467995c476aa7a15f4fc499d52a38ad73e28fba4bf559835def618ad0b6fc7"
+    },
+    {
+      "suite": "device-db",
+      "command": "npm run test:bridge:device-db",
+      "result": "PASS",
+      "seconds": 5.2,
+      "logSha256": "975aa8cdc1003fd10212c6eeb6f901840b66abd3bd235d12d3e954aabe9bc75a"
+    },
+    {
+      "suite": "authenticated-rls",
+      "command": "node scripts/integration/real-auth-acceptance.cjs .threadflo-local/v3-auth/status.json rls",
+      "result": "PASS",
+      "seconds": 0.6,
+      "logSha256": "eae4052d08654b3db9e53818a6ccada3d127b48f716ad546eaf2a15e2281f578"
+    },
+    {
+      "suite": "zoho-transactional",
+      "command": "npm run test:zoho:db (isolated, fully migrated PostgreSQL 17)",
+      "result": "PASS",
+      "seconds": 3.2,
+      "logSha256": "0d6bfdd7c5fee174bc492f60f45d49cdcc0e52e45a3d224cd01ea56428eeed1c"
+    },
+    {
+      "suite": "stock-current",
+      "command": "Current-schema subset of scripts/production-stock-security-tests.ts (scoped reads, legitimate service commands, transaction rollback, idempotency and default privileges on fully migrated PostgreSQL 17)",
+      "result": "PASS",
+      "seconds": 3.6,
+      "logSha256": "2e80bf5b74ddda3d10b7db592444b38f59daf32aee6f62d72566e0b8aed749c5"
+    },
+    {
+      "suite": "registry-evidence-integrity",
+      "command": "node scripts/verify-v3-parity.mjs",
+      "result": "PASS",
+      "seconds": 0.3,
+      "logSha256": "511a5bae1e42eda8e42a7513c83eec877b20e98846a839e9c6fb5907bc1c653c"
+    }
+  ],
+  "repository": [
+    {
+      "suite": "test:accounting",
+      "command": "npm run test:accounting",
+      "result": "PASS",
+      "seconds": 0.4,
+      "logSha256": "e93a117b1e25058cfc7a424d577f5b76bcaf893f8c0221523c672cf4b5ad1d72"
+    },
+    {
+      "suite": "test:branding",
+      "command": "npm run test:branding",
+      "result": "PASS",
+      "seconds": 0.6,
+      "logSha256": "df056a8f96dc2f82494a3894ca7f6c2ddfd51f4583087e28a90ea74ec91fa9f2"
+    },
+    {
+      "suite": "test:capture-v2",
+      "command": "npm run test:capture-v2",
+      "result": "PASS",
+      "seconds": 2.9,
+      "logSha256": "9bfc124712a4369496aa6b317282aa4ff50c058f29bf0e58a0c7dca5dac36240"
+    },
+    {
+      "suite": "test:communications",
+      "command": "npm run test:communications",
+      "result": "PASS",
+      "seconds": 3.4,
+      "logSha256": "287ee6ef96f9f8113e1c2facf6181885aa9e36b80a53922491abcb3eb7e15bad"
+    },
+    {
+      "suite": "test:demo-seed-meta",
+      "command": "npm run test:demo-seed-meta",
+      "result": "PASS",
+      "seconds": 0.3,
+      "logSha256": "178a687733ae54a38d07f705382d9b883ad2f0dd84ab8e90f5810183e0435eff"
+    },
+    {
+      "suite": "test:design-fidelity",
+      "command": "npm run test:design-fidelity",
+      "result": "PASS",
+      "seconds": 4.1,
+      "logSha256": "b131b22870567d8ce493e4e6907919ef4235a68a06ca9aa0d6dbc336c1b9a686"
+    },
+    {
+      "suite": "test:design-review",
+      "command": "npm run test:design-review",
+      "result": "PASS",
+      "seconds": 0.5,
+      "logSha256": "aa562e66447043575097b6d5fe545c2e5ada9eac4fd79cc00ad80cfdaa5b0008"
+    },
+    {
+      "suite": "test:gst-compliance",
+      "command": "npm run test:gst-compliance",
+      "result": "PASS",
+      "seconds": 0.4,
+      "logSha256": "f5dbff2b94ba92fdd862fb92ab5989774f1a7abe19647c7cad0717904b53ee02"
+    },
+    {
+      "suite": "test:integration:migrations",
+      "command": "npm run test:integration:migrations",
+      "result": "PASS",
+      "seconds": 5.6,
+      "logSha256": "e9456a9af4318e9f7427e289f43c1d4e288581daf723660d4b89a1a8c7d1d626"
+    },
+    {
+      "suite": "test:integration:operational",
+      "command": "npm run test:integration:operational",
+      "result": "PASS",
+      "seconds": 6.9,
+      "logSha256": "36e095e7428995900152cf04979304e50e969f5eb61f8e8bdc8ec083e297121f"
+    },
+    {
+      "suite": "test:intelligence",
+      "command": "npm run test:intelligence",
+      "result": "PASS",
+      "seconds": 0.6,
+      "logSha256": "115650a688cd654cb97ead88e3d010772c411839d739582580e8a2e1bc835e7a"
+    },
+    {
+      "suite": "test:intelligence:v4",
+      "command": "npm run test:intelligence:v4",
+      "result": "PASS",
+      "seconds": 1.3,
+      "logSha256": "50f2e4dcd84df1a0f4213368c74050764668f94c5f8dad54795f50a5dd18bd45"
+    },
+    {
+      "suite": "test:inventory",
+      "command": "npm run test:inventory",
+      "result": "PASS",
+      "seconds": 0.2,
+      "logSha256": "c29394b3644e2dc6a7728a6fa2ed6219675944187eb6ce9cd778869307cbecc8"
+    },
+    {
+      "suite": "test:jev-design-match",
+      "command": "npm run test:jev-design-match",
+      "result": "PASS",
+      "seconds": 1.6,
+      "logSha256": "75d14b6602b577f8bb2d964ea4644d3e8f985605ea7bc4f849f10d95decfa976"
+    },
+    {
+      "suite": "test:living-map",
+      "command": "npm run test:living-map",
+      "result": "PASS",
+      "seconds": 0.6,
+      "logSha256": "e585d37fd624b26451f0ff5564e90077633c2ff05bdda7bf600c33f728e216fa"
+    },
+    {
+      "suite": "test:living-map-db",
+      "command": "npm run test:living-map-db",
+      "result": "PASS",
+      "seconds": 1.3,
+      "logSha256": "94e6f8a49cb8bf725bbc1780a16e0e89d2ea2b53ae5e9d7aac06e86b79adccf3"
+    },
+    {
+      "suite": "test:more",
+      "command": "npm run test:more",
+      "result": "PASS",
+      "seconds": 1.4,
+      "logSha256": "975a552f49cede32d19332f8cdff28978d0233913c5ed2c78d45cf3b07f8a1f3"
+    },
+    {
+      "suite": "test:observability",
+      "command": "npm run test:observability",
+      "result": "PASS",
+      "seconds": 0.5,
+      "logSha256": "a0616a9e4a4125ee4ebbb3cab6417172822a36260a7a28622b7af9c65858a83c"
+    },
+    {
+      "suite": "test:observability-db",
+      "command": "npm run test:observability-db",
+      "result": "PASS",
+      "seconds": 1.3,
+      "logSha256": "e2dd85f5e05f31e5a887d84089fe5dad975d271680d5e9bd8f1280d53689e3e5"
+    },
+    {
+      "suite": "test:ops-security",
+      "command": "npm run test:ops-security",
+      "result": "PASS",
+      "seconds": 0.3,
+      "logSha256": "5f37771538d99e7f1ccdf7e0a18fcd40f52219f1ce32d451d8e73e94cbed5248"
+    },
+    {
+      "suite": "test:owner",
+      "command": "npm run test:owner",
+      "result": "PASS",
+      "seconds": 0.3,
+      "logSha256": "0fccfc57c9d180d25f4be3d78591b4c191d8becd869511812304b05706121d29"
+    },
+    {
+      "suite": "test:performance-fixes",
+      "command": "npm run test:performance-fixes",
+      "result": "PASS",
+      "seconds": 3.8,
+      "logSha256": "14d13b6056dcd52c4f09f84372266684da78956f547d6081665fa17f064b6c5b"
+    },
+    {
+      "suite": "test:production:completion-reads",
+      "command": "npm run test:production:completion-reads",
+      "result": "PASS",
+      "seconds": 5.2,
+      "logSha256": "5847e18fed2923530e5cc9a68313226ce0bf7f2540544d9176aebb4b46e68f37"
+    },
+    {
+      "suite": "test:production:contracts",
+      "command": "npm run test:production:contracts",
+      "result": "PASS",
+      "seconds": 4.1,
+      "logSha256": "054a530c35dd1d889b2612ef3542b793f4d26daae68ed413e2c5f4c29d8146b4"
+    },
+    {
+      "suite": "test:purchase-source",
+      "command": "npm run test:purchase-source",
+      "result": "PASS",
+      "seconds": 0.5,
+      "logSha256": "e61abc4721521c15906a19e2810bae73d255f694d0de3594f4602720453b53a6"
+    },
+    {
+      "suite": "test:retail",
+      "command": "npm run test:retail",
+      "result": "PASS",
+      "seconds": 5.7,
+      "logSha256": "928242f711d191a0b9e8be33056482f34e7c8e1a0a60093cc041c5ebdca19b99"
+    },
+    {
+      "suite": "test:reviewed-gst",
+      "command": "npm run test:reviewed-gst",
+      "result": "PASS",
+      "seconds": 4.2,
+      "logSha256": "d89731585123fca28dc8d9db2214f2d673bf3430b7fa665617394fac802eeff5"
+    },
+    {
+      "suite": "test:sales-refunds",
+      "command": "npm run test:sales-refunds",
+      "result": "PASS",
+      "seconds": 1.6,
+      "logSha256": "8ddf448f6a5e5ea440cd47935b9a80f37a27ae1fce9582f0425b2180ab50f5ab"
+    },
+    {
+      "suite": "test:sales:legacy",
+      "command": "npm run test:sales:legacy",
+      "result": "PASS",
+      "seconds": 1.3,
+      "logSha256": "0a617fa813f2f8f6df5a258271bbf46ec2a4f6540471f6ea972acdeef99b11d0"
+    },
+    {
+      "suite": "test:sales:v2",
+      "command": "npm run test:sales:v2",
+      "result": "PASS",
+      "seconds": 77.7,
+      "logSha256": "20d091cf4da416b04b5a80fa7662eb8a25071c9fc7f3a4b78c9fa07d59283e96"
+    },
+    {
+      "suite": "test:sales:v2:attachments",
+      "command": "npm run test:sales:v2:attachments",
+      "result": "PASS",
+      "seconds": 1.8,
+      "logSha256": "1590f8241a4fa3d6768d4b23461cf97da06a29a48469b1d5c2cbf71fa0d3111a"
+    },
+    {
+      "suite": "test:sales:v2:cancellation",
+      "command": "npm run test:sales:v2:cancellation",
+      "result": "PASS",
+      "seconds": 1.7,
+      "logSha256": "550c73ee85b3af95e8a80f1c39f4917d39362e77c035bcc8a1fed35ceae426c1"
+    },
+    {
+      "suite": "test:sales:v2:collections",
+      "command": "npm run test:sales:v2:collections",
+      "result": "PASS",
+      "seconds": 5.1,
+      "logSha256": "011f3772edd240ba9d86009d77254c52177055b4ee753ffc0493eb6389ee302b"
+    },
+    {
+      "suite": "test:sales:v2:demand-planning",
+      "command": "npm run test:sales:v2:demand-planning",
+      "result": "PASS",
+      "seconds": 3.0,
+      "logSha256": "b767a24c621c9e684d794d0d318c62b015e9a1a744480415baceb291f2d29358"
+    },
+    {
+      "suite": "test:sales:v2:initial-advance",
+      "command": "npm run test:sales:v2:initial-advance",
+      "result": "PASS",
+      "seconds": 1.6,
+      "logSha256": "e3151e8693c85513b271c0366546b81a2ae05a705aab90571741129dd232aa85"
+    },
+    {
+      "suite": "test:sales:v2:invoice-display",
+      "command": "npm run test:sales:v2:invoice-display",
+      "result": "PASS",
+      "seconds": 1.8,
+      "logSha256": "bd034bbcbeca0ef96519c6e3618d507075449a08e4dfaa65b7fb0d3a367e0699"
+    },
+    {
+      "suite": "test:sales:v2:kept-corrections",
+      "command": "npm run test:sales:v2:kept-corrections",
+      "result": "PASS",
+      "seconds": 1.7,
+      "logSha256": "11c435bd8f17b3d4928d6ea525e6aedf36e388c6b973368def4f0bf8ff0c5166"
+    },
+    {
+      "suite": "test:sales:v2:order-overview",
+      "command": "npm run test:sales:v2:order-overview",
+      "result": "PASS",
+      "seconds": 1.6,
+      "logSha256": "cf9f35374f34e8fea81cf2c5ab4fa253e19a3abbda77097067a49f4b6fdf9c15"
+    },
+    {
+      "suite": "test:sales:v2:production-edits",
+      "command": "npm run test:sales:v2:production-edits",
+      "result": "PASS",
+      "seconds": 1.7,
+      "logSha256": "603aff9ec17b955450edc3a7cf14a57a9771e49ead85a167b344bafdfb275bc0"
+    },
+    {
+      "suite": "test:sales:v2:production-navigation",
+      "command": "npm run test:sales:v2:production-navigation",
+      "result": "PASS",
+      "seconds": 0.4,
+      "logSha256": "f307bc5205d45aab53c0015dc0552df60171111b8ed555f21574d8797d2465aa"
+    },
+    {
+      "suite": "test:sales:v2:receipt-prices",
+      "command": "npm run test:sales:v2:receipt-prices",
+      "result": "PASS",
+      "seconds": 1.6,
+      "logSha256": "28713ee7d4e67b0053dd3985d6e26f5812db2dc7d6075f31b4d8d91650d78314"
+    },
+    {
+      "suite": "test:sales:v2:worklist",
+      "command": "npm run test:sales:v2:worklist",
+      "result": "PASS",
+      "seconds": 5.0,
+      "logSha256": "3a7938046e5876a715d421f722919685270b33ce1892c133950ac5965b482a9b"
+    },
+    {
+      "suite": "test:screen-performance",
+      "command": "npm run test:screen-performance",
+      "result": "PASS",
+      "seconds": 0.4,
+      "logSha256": "4228f749345021915f14c64568aea31d920f1db94cf72072fec19bc5f5b88fe6"
+    },
+    {
+      "suite": "test:share",
+      "command": "npm run test:share",
+      "result": "PASS",
+      "seconds": 4.7,
+      "logSha256": "42ebfbce78c7af58be5c1465845d5a251fbaf9f5e8d5f29162ba9e2b32780405"
+    },
+    {
+      "suite": "test:sharing-v2",
+      "command": "npm run test:sharing-v2",
+      "result": "PASS",
+      "seconds": 5.3,
+      "logSha256": "46b4730959aecc42cb55512c67747afe6548c02b2eb2fcbac82d02780720c3f1"
+    },
+    {
+      "suite": "test:smart-capture",
+      "command": "npm run test:smart-capture",
+      "result": "PASS",
+      "seconds": 1.8,
+      "logSha256": "5d37b291e3b9f47e59d48e67e39867a8397cc46f0fe31b890818f212487fc040"
+    },
+    {
+      "suite": "test:smart-capture-migrations",
+      "command": "npm run test:smart-capture-migrations",
+      "result": "PASS",
+      "seconds": 1.0,
+      "logSha256": "62fc11c461a34fb78c2560f113e127bb8842a3f2b5a7a840306c6f7e2e86a152"
+    },
+    {
+      "suite": "test:vision-capture-session",
+      "command": "npm run test:vision-capture-session",
+      "result": "PASS",
+      "seconds": 2.1,
+      "logSha256": "eeb72be739f3a139b44d4fde156434f16fd33f025c28c83d33036a61fa7e187b"
+    },
+    {
+      "suite": "test:vision-flags",
+      "command": "npm run test:vision-flags",
+      "result": "PASS",
+      "seconds": 1.0,
+      "logSha256": "f8a4cb67386a7faa8ecb1dcf23eba9ddcde94bcc5f0ab693dcc49922e7bad7ff"
+    },
+    {
+      "suite": "test:vision-foundation",
+      "command": "npm run test:vision-foundation",
+      "result": "PASS",
+      "seconds": 2.7,
+      "logSha256": "4cdaca4c6443ecf64715ef06b0904d8276460edc273091e4e6933cb4c26a6d72"
+    },
+    {
+      "suite": "test:vision-phase2",
+      "command": "npm run test:vision-phase2",
+      "result": "PASS",
+      "seconds": 1.8,
+      "logSha256": "9955a3af4da4330c44bd153a7ec4c8c0bbe7ef21d3fa04b581ce23c34bd79a28"
+    },
+    {
+      "suite": "test:vision-phase3",
+      "command": "npm run test:vision-phase3",
+      "result": "PASS",
+      "seconds": 1.4,
+      "logSha256": "bf4413b3c7272138672db3bd9bfbcc28ef892b8d12763645b489beb69749a2cc"
+    },
+    {
+      "suite": "test:vision-phase3b",
+      "command": "npm run test:vision-phase3b",
+      "result": "PASS",
+      "seconds": 2.8,
+      "logSha256": "6957c57a9b3659eacab14fe5fc0ba0bdfd34d50365f85b55e894a75128837547"
+    },
+    {
+      "suite": "test:vision-phase4",
+      "command": "npm run test:vision-phase4",
+      "result": "PASS",
+      "seconds": 1.6,
+      "logSha256": "75b4b6e9078d2cf99a4d72ed10190fe4ecee0e2fb7806eb88f5e7a47467d45a1"
+    },
+    {
+      "suite": "test:vision-phase4:concurrency",
+      "command": "npm run test:vision-phase4:concurrency",
+      "result": "PASS",
+      "seconds": 2.2,
+      "logSha256": "af5760a4742fd149394068aeaf98aa544862d884a7ac63525f8c2d25efc7692d"
+    },
+    {
+      "suite": "test:vision-phase5",
+      "command": "npm run test:vision-phase5",
+      "result": "PASS",
+      "seconds": 1.4,
+      "logSha256": "504fd0b61ec673a96c09a3e8e059fbdc999bc334c0197aa5383cc9924ae73e37"
+    },
+    {
+      "suite": "test:vision-phase5b",
+      "command": "npm run test:vision-phase5b",
+      "result": "PASS",
+      "seconds": 2.3,
+      "logSha256": "e0fc826e8d8a0196b7d8e06b09724978936f039e36edff7a61b8bf5027a0f930"
+    },
+    {
+      "suite": "test:vision-phase6",
+      "command": "npm run test:vision-phase6",
+      "result": "PASS",
+      "seconds": 1.9,
+      "logSha256": "92835bf59472896a373b777e25935edb68752a75c3ecc82f04f09edf1790c801"
+    },
+    {
+      "suite": "test:vision-phase6b",
+      "command": "npm run test:vision-phase6b",
+      "result": "PASS",
+      "seconds": 3.3,
+      "logSha256": "1daeca4882802e7b64e64fda804f290f76c9d7d0d51350bc3d20349b725f4f24"
+    },
+    {
+      "suite": "test:vision-phase7-worker-db",
+      "command": "npm run test:vision-phase7-worker-db",
+      "result": "PASS",
+      "seconds": 3.1,
+      "logSha256": "cef702ce6d11a44ec54fd0df5b4a828760704a8733b0c3f0e6cd1b220d3fb540"
+    },
+    {
+      "suite": "test:vision-phase7:dataset",
+      "command": "npm run test:vision-phase7:dataset",
+      "result": "PASS",
+      "seconds": 0.4,
+      "logSha256": "652d584e5ab4a70e04b0f938fd02da861ec513a43a276fbf83a97832ec8146ab"
+    },
+    {
+      "suite": "test:vision-phase7:flags",
+      "command": "npm run test:vision-phase7:flags",
+      "result": "PASS",
+      "seconds": 0.9,
+      "logSha256": "2fa8e7c2d46605332823b01feb1c1e93d03c1f66e9fcc415f04a9d2ed5c4c1f9"
+    },
+    {
+      "suite": "test:vision-phase7:review-db",
+      "command": "npm run test:vision-phase7:review-db",
+      "result": "PASS",
+      "seconds": 2.8,
+      "logSha256": "3c9cf5c444110fc64f2bd76fab164f9dec623d8d5afe2d6db117bc8ad5c59dea"
+    },
+    {
+      "suite": "test:vision-phase7:scale",
+      "command": "npm run test:vision-phase7:scale",
+      "result": "PASS",
+      "seconds": 13.3,
+      "logSha256": "fec3e7c1211e4c627ec6d222f6e60ec0c2d727970804b0f30c8d1fca54dea5ad"
+    },
+    {
+      "suite": "test:vision-real-schema",
+      "command": "npm run test:vision-real-schema",
+      "result": "PASS",
+      "seconds": 7.0,
+      "logSha256": "813b220a796a7bb728fa8f98d95afbd2a82d88f7377a219ca753a685a9c96927"
+    },
+    {
+      "suite": "test:workflow-corrections",
+      "command": "npm run test:workflow-corrections",
+      "result": "PASS",
+      "seconds": 3.6,
+      "logSha256": "260ff8467ba3e8f070ce6c2ec4fc6da254e5fd67658d43fa6d317d5c97ec08c0"
+    },
+    {
+      "suite": "test:workspace",
+      "command": "npm run test:workspace",
+      "result": "PASS",
+      "seconds": 0.3,
+      "logSha256": "3b02a2a0bc40e7b7763ff2e78828b8352d70cce009e8ce6c269fb0b17eaa0965"
+    },
+    {
+      "suite": "test:workspace-navigation",
+      "command": "npm run test:workspace-navigation",
+      "result": "PASS",
+      "seconds": 0.7,
+      "logSha256": "eb23555f2b7ffc5b7a8d64a0c90e1b1eda30dd4c758af5346196d6e27d9d7944"
+    },
+    {
+      "suite": "test:zoho",
+      "command": "npm run test:zoho",
+      "result": "PASS",
+      "seconds": 0.6,
+      "logSha256": "237810bdf38a41fc99d98a50835f75003b5457c4e0113b9e02751148ed8248b3"
+    }
+  ],
+  "fixtureBrowser": [
+    {
+      "suite": "amendment-replay",
+      "command": "npm run test:production:amendments:sequential",
+      "result": "PASS",
+      "seconds": 4.3,
+      "logSha256": "8ce55d27c955975354def95d2bfb4bcac4b6690454a9c94b5982567d1f997b6e"
+    },
+    {
+      "suite": "final-layouts",
+      "command": "node scripts/final-redesign-browser-tests.cjs",
+      "result": "PASS",
+      "seconds": 39.8,
+      "logSha256": "9ffebc003f2abdc1ad843ce4e520ee7822e95c4d34ef1c0c8f8a2ba91a711293"
+    },
+    {
+      "suite": "visual-regression",
+      "command": "node scripts/design-fidelity-browser-tests.cjs",
+      "result": "PASS",
+      "seconds": 38.4,
+      "logSha256": "55fc57e294d6ef103c5c6e683a40117e24dd718f0d8dedea8beb8f2efb1b61eb"
+    },
+    {
+      "suite": "retail-sell",
+      "command": "node scripts/retail-browser-tests.cjs",
+      "result": "PASS",
+      "seconds": 16.5,
+      "logSha256": "f80ce138669cc78b4f555dd2c9b34e68ab24bfc18efb4cfc03dd46b790cbde72"
+    },
+    {
+      "suite": "retail-purchase",
+      "command": "node scripts/retail-purchase-browser-tests.cjs",
+      "result": "PASS",
+      "seconds": 17.7,
+      "logSha256": "0a2fb559f601f42f7f0e6913e8ecd593c6ee54fcefc3d0d39abb0b6fed9dfd70"
+    },
+    {
+      "suite": "retail-master",
+      "command": "node scripts/retail-master-browser-tests.cjs",
+      "result": "PASS",
+      "seconds": 6.3,
+      "logSha256": "d2670c0fd49ff2a507f0307c05efe26fa2e73c5c83dcd02f4c46c0c4755999e8"
+    },
+    {
+      "suite": "zoho-e2e",
+      "command": "npm run test:zoho:e2e",
+      "result": "PASS",
+      "seconds": 12.1,
+      "logSha256": "378d121afc58c75f0fbec0c784ef1a5060201bf1225d9850e4d35ac4677a9e06"
+    },
+    {
+      "suite": "purchase-workflow",
+      "command": "node scripts/purchase-consolidated-browser-tests.cjs",
+      "result": "PASS",
+      "seconds": 77.2,
+      "logSha256": "0a071207d44d74966f26da61ded72a47b07d321719e86ecd6ac212b43fbc7877"
+    }
+  ],
+  "retests": [
+    "The worker flow was rerun with the amount field located by its accessible name. Both advance allocation and ordinary prior-payment recovery passed.",
+    "The signed-in Zoho fixture covered the device grant subroute. The settings regression selected the exact organization label after the device instructions introduced a second occurrence. The retest passed all three Playwright cases.",
+    "The camera-denial case explicitly reopened the camera, exercised upload cancellation and navigated to the manual Purchase details form."
+  ],
+  "limitations": [
+    "Installed Windows behavior, physical printer output, physical camera capture and OS receipt delivery require device evidence.",
+    "Zoho and Tally provider calls used isolated transport fixtures. Live organization discovery, consent, Tally reads and external accounting writes remain release checks.",
+    "The garment-model worker subcheck did not execute in the isolated Python environment. Real-garment empirical evaluation remains outstanding for its separate controlled pilot."
+  ]
+}

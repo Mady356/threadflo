@@ -87,7 +87,7 @@ const actual = s => s.actual.map(a => link(evidenceLabel(a), a.file)).join(" · 
 const index = [
   "# Threadflo V3 acceptance by screen family", "",
   "The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.", "",
-  "[Verification report](verification.md) · [Current regression results](remaining-state-regressions.json) · [Earlier consolidated run](final-regressions.json) · [Recorded test results](functional-results.json) · [Machine-readable registry](state-registry.json) · [Figma inventory](figma-inventory.json)", "",
+  "[Verification report](verification.md) · [Current regression results](capability-regressions.json) · [29 November checkpoint](remaining-state-regressions.json) · [Earlier consolidated run](final-regressions.json) · [Recorded test results](functional-results.json) · [Machine-readable registry](state-registry.json) · [Figma inventory](figma-inventory.json)", "",
   "**Visual parity.** PASS records a reviewed match in layout, typography, controls and the displayed variant. PARTIAL leaves a visual question or discrepancy open. FAIL identifies a demonstrated wrong surface or significant mismatch. BLOCKED identifies a missing comparison. Sample identities, record counts, real product imagery and the native status bar are excluded from visual scoring.", "",
   "**Functional verification.** VERIFIED names the tested behavior and its passing suite. PARTIAL has family-level or fixture coverage with individual behavior still open. BLOCKED lacks verification for the flow. Simulated adapters can verify desktop interactions.", "",
   "**Production readiness.** UNASSESSED means release acceptance is outstanding. UNVERIFIED names an external dependency. BLOCKED names a known missing capability. Visual acceptance carries no release approval.", "",
@@ -122,7 +122,7 @@ for (const [i, f] of families.entries()) {
   }
   details.push("");
 }
-index.splice(2, 0, "**" + acceptedFamilies + " of 34 families have a visual PASS for every variant.** Across 595 states: " + tally(states, "status", visual) + ".", "");
+index.splice(2, 0, "**" + acceptedFamilies + " of " + families.length + " families have a visual PASS for every variant.** The " + states.length + " states record " + tally(states, "functionalStatus", functionality) + " for functionality. Production readiness records " + tally(states, "productionReadiness", readiness) + ".", "");
 const markdown = index.concat("", details).join("\n");
 if (process.argv.includes("--write-index")) await writeFile(path.join(root, "README.md"), markdown);
 else assert.equal(await readFile(path.join(root, "README.md"), "utf8"), markdown);

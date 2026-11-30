@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import {
+  desktopLabelPage,
   desktopPrintPage,
   desktopPrintReview,
 } from "../lib/bridge/desktop-print";
@@ -114,6 +115,38 @@ async function main() {
   await assert.rejects(
     desktopPrintPage(device, "history", "malformed"),
     /cursor/i,
+  );
+  const paged = await add({
+    printer_id: other,
+    status: "completed",
+    quantity: 42,
+    payload: [
+      {
+        copies: 41,
+        fields: { barcode: "unchanged", item_name: "Jacket", size: "M" },
+      },
+      { copies: 1, fields: { barcode: "last-original", item_name: "Skirt" } },
+    ],
+  });
+  const originalPage = { id: paged.id, token: paged.updated_at, offset: "0" };
+  const first = await desktopLabelPage(ctx, otherDevice, originalPage);
+  assert.equal(first.labels.length, 40);
+  assert.equal(first.next, 40);
+  const last = await desktopLabelPage(ctx, otherDevice, {
+    ...originalPage,
+    offset: "40",
+  });
+  assert.deepEqual(last, {
+    total: 42,
+    next: null,
+    labels: [
+      { index: 40, barcode: "unchanged", detail: "Jacket · M" },
+      { index: 41, barcode: "last-original", detail: "Skirt" },
+    ],
+  });
+  await assert.rejects(desktopLabelPage(ctx, device, originalPage));
+  await assert.rejects(
+    desktopLabelPage(ctx, otherDevice, { ...originalPage, offset: "42" }),
   );
   const token = pending.jobs[0].reviewToken;
   await assert.rejects(

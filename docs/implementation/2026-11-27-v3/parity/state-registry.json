@@ -582,6 +582,21 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2873-90597",
       "actual": [
         {
+          "file": "actual/2873-90597-permission-recovery.png",
+          "source": "Rendered app with fixture HTTP and simulated camera permission denial",
+          "suite": "Purchase camera permission recovery",
+          "route": "/purchase/purchase-entry?source=photo",
+          "observation": "The browser refused camera access on the initial request and on retry. Upload opened the invoice chooser. After cancelling it, Enter manually opened Purchase details.",
+          "sha256": "a31d7762e002b5836572784eedafb691595897abed97b6de602d6a1f1fa81baf"
+        }
+      ],
+      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
+      "visualReview": "Compared the unavailable-camera heading and Back control, permission guidance, full-width retry, and the two bottom actions against the approved frame. The browser capture excludes the native status bar.",
+      "functionalStatus": "VERIFIED",
+      "productionReadiness": "UNVERIFIED",
+      "dependency": "Physical camera and capture permissions",
+      "checkpointEvidence": [
+        {
           "file": "actual/2873-90597-fixture.png",
           "source": "Rendered app with fixture HTTP",
           "suite": "purchase",
@@ -590,11 +605,12 @@
           "sha256": "a31d7762e002b5836572784eedafb691595897abed97b6de602d6a1f1fa81baf"
         }
       ],
-      "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "Capture preview, page tray, recovery message and manual or upload alternatives follow the reference.",
-      "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Physical camera and capture permissions"
+      "functionalReview": "The browser refused camera access on the initial request and on retry. Upload opened the invoice chooser. After cancelling it, Enter manually opened Purchase details.",
+      "test": "Purchase camera permission recovery",
+      "functionalEvidence": {
+        "script": "scripts/purchase-consolidated-browser-tests.cjs",
+        "corroboratingSuite": "purchase-capture-recovery"
+      }
     },
     {
       "module": "Purchase",
@@ -21679,6 +21695,14 @@
           "route": "bridge-desktop/dist/index.html",
           "observation": "Selected the second allowed organization by ID, then confirmed the bound destination.",
           "sha256": "2ec563cd44543e6cc809b0cf9e1fb59d7da0dbd440f6cfe0d1f60afd81ad05c3"
+        },
+        {
+          "file": "actual/2973-98655-device-owner-auth.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Capability verification · owner-grant-acceptance",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "The owner granted the selected device and store access to two eligible organizations, revoked that grant, then explicitly selected the exact organization in browser settings.",
+          "sha256": "e00dea96a842bfa912f04d57eaabc74aeda2df1ca5085ce93753062c18936328"
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
@@ -22846,6 +22870,14 @@
           "route": "bridge-desktop/dist/index.html",
           "observation": "Searched income accounts and explicitly selected a provider account ID.",
           "sha256": "0865457e938ca41c8d2c64d35cf2c23207b8aabcd477e7f279e941a1f33eadf2"
+        },
+        {
+          "file": "actual/2973-99327-device-owner-auth.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Capability verification · owner-grant-acceptance",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Searched the provider account list and confirmed the selected sales account ID.",
+          "sha256": "70f62446aef28736c9b48c8fab61baa15dc6e5edfa827f893ed30472612e72c8"
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
@@ -22903,6 +22935,14 @@
           "route": "bridge-desktop/dist/index.html",
           "observation": "Reviewed the account mappings and required explicit activation before enabling synchronization.",
           "sha256": "e86a71e8da6b64fd3180ffb853b0cd01221dc5bbd872b2cf31bcf1863a8a8daa"
+        },
+        {
+          "file": "actual/2973-99351-device-owner-auth.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Capability verification · owner-grant-acceptance",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Confirmed the store and the reviewed configuration before enabling sync.",
+          "sha256": "e38c9b25df5b1be5af59defdc977c63c07aa11bf13c70fd22b1cef63e4f2dd7b"
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
@@ -23004,6 +23044,14 @@
           "route": "bridge-desktop/dist/index.html",
           "observation": "Opened the original issue from the activity list and kept its transaction identity.",
           "sha256": "ea2b324b98ca9936fdad812f66335a967e383baf60446f450497a38972bdb279"
+        },
+        {
+          "file": "actual/2973-99407-device-owner-auth.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Capability verification · owner-grant-acceptance",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Opened the recorded activity and followed the selected original transaction.",
+          "sha256": "7bf065929ca68e1f81dd5411f01bdb4f482ea734f8e52b1210d216a4e95d5b8a"
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
@@ -23053,6 +23101,14 @@
           "route": "bridge-desktop/dist/index.html",
           "observation": "Mapping review gated Retry. Recheck for an uncertain result sent the original job ID.",
           "sha256": "8f1e6a1a822733e31ffbe856d59233de2cd60df54743e633fd24a56e819502de"
+        },
+        {
+          "file": "actual/2973-99431-device-owner-auth.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Capability verification · owner-grant-acceptance",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Rechecked the original uncertain job without creating another document.",
+          "sha256": "a73ef12c7ce8083e60ded751f9ba3d051d6e3b5d4d6a29d1a89c6e115a5500b6"
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
@@ -23126,6 +23182,14 @@
           "route": "bridge-desktop/tests/zoho-screen-harness.tsx",
           "observation": "Rendered the shared ZohoScreen with an offline model. The installed desktop uses an authorized browser handoff.",
           "sha256": "ab857be67b2d5b555c6b9127d13b0c9ad6d27bfacda0fa3f689e2571e12cc272"
+        },
+        {
+          "file": "actual/2973-99457-device-owner-auth.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Capability verification · owner-grant-acceptance",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Cancel kept the connection. A rejected disconnect preserved the connection before explicit successful confirmation.",
+          "sha256": "af5a24f75d428d3db359a750784ead4707a97a0cba8c06f0f7c4d31f60c83c22"
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
@@ -23309,6 +23373,14 @@
           "route": "bridge-desktop/dist/index.html",
           "observation": "Searched the vendor list and mapped the exact selected local and remote supplier IDs.",
           "sha256": "8955624db31993ea21b7a4b2006bb727f5a1f7856e6339c3dd86ebd593285b71"
+        },
+        {
+          "file": "actual/2973-99553-device-owner-auth.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Capability verification · owner-grant-acceptance",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Selected the local supplier and the exact remote vendor ID.",
+          "sha256": "f6b74529d916ed17b9de42d014bb6b671f274a76aa4c2aa0379fa6876bd10889"
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
@@ -23415,6 +23487,14 @@
           "route": "bridge-desktop/dist/index.html",
           "observation": "Inspected the exact local and remote item IDs in a paged review and preserved them on approval.",
           "sha256": "b6e16922b7a16d2bca9f530db76c91c13c5349a201e478057070b940b0927a40"
+        },
+        {
+          "file": "actual/2973-99603-device-owner-auth.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Capability verification · owner-grant-acceptance",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Reviewed the exact local variant and remote item before confirming their link.",
+          "sha256": "4faa53ff1f88b6b430d16da3729cf3c490778da5fb66deaffac1e8bbb9a61f6d"
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
@@ -23705,7 +23785,8 @@
       "remaining": "",
       "tests": [
         "purchase-capture-recovery",
-        "Authenticated purchase camera, local save and reading recovery"
+        "Authenticated purchase camera, local save and reading recovery",
+        "Purchase camera permission recovery"
       ]
     },
     {
