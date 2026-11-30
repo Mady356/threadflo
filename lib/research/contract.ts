@@ -9,6 +9,22 @@
 import type { JsonValue } from "./json";
 
 export const RESEARCH_CONTRACT_VERSION = "1";
+/** Additive Connect contracts. Research adapters stay on version 1. */
+/** Revised after the 1.1 checkpoint. Research adapters stay on version 1. See docs/architecture/connect-infrastructure/01-contracts.md. */
+export const CONNECT_CONTRACT_VERSION = "1.2";
+
+export const BUSINESS_CAPABILITIES = [
+  "commerce.orders", "commerce.catalog", "commerce.variants", "inventory.levels", "commerce.customers",
+  "procurement.orders", "accounting.books", "payments.transactions", "payments.refunds", "payments.settlements",
+  "fulfillment.orders", "logistics.tracking", "marketing.activity", "documents.files", "production.jobs",
+] as const;
+export type BusinessCapability = (typeof BUSINESS_CAPABILITIES)[number];
+
+/** Technical support only. A declaration is not business source authority. */
+export interface DeclaredDatasetCapability {
+  capability: BusinessCapability;
+  support: "declared";
+}
 
 export type AuthMethod = "oauth2" | "api_key" | "token" | "basic" | "local_device" | "file_upload" | "none";
 export type Completeness = "partial" | "summary" | "detail" | "document";
@@ -33,6 +49,8 @@ export interface DatasetDescriptor {
   /** What a full run can guarantee. Providers without snapshots must say "none". */
   consistency: "snapshot" | "per_page" | "none";
   documents?: boolean;
+  /** Optional technical capabilities. Omitted means "not declared", never "authoritative" or "unsupported". */
+  businessCapabilities?: DeclaredDatasetCapability[];
 }
 
 /**
@@ -267,6 +285,9 @@ export function validateDataset(d: DatasetDescriptor): string[] {
   if (!(d.pagination?.maxPageSize >= 1 && d.pagination.maxPageSize <= 1000)) p.push(`${d.key}: maxPageSize must be 1..1000`);
   if (!d.identity?.field || !d.history || !d.incremental || !d.deletion || !d.consistency || !d.listCompleteness) p.push(`${d.key}: identity, history, incremental, deletion, consistency and listCompleteness are required`);
   if (d.history?.rangeSupported !== undefined && typeof d.history.rangeSupported !== "boolean") p.push(`${d.key}: history.rangeSupported must be boolean when declared`);
+  for (const cap of d.businessCapabilities ?? []) {
+    if (!BUSINESS_CAPABILITIES.includes(cap?.capability) || cap.support !== "declared") p.push(`${d.key}: businessCapabilities entries must be declared technical capabilities`);
+  }
   return p;
 }
 

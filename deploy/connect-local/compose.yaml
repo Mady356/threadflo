@@ -1,0 +1,58 @@
+# Isolated local Connect environment. Same images as research, separate project, database, port and key scope.
+# Live provider access stays disabled. Synthetic providers are admitted only with CONNECT_SYNTHETIC=1.
+name: threadflo-connect-local
+networks:
+  collector-internal:
+    internal: true
+  egress:
+    internal: true
+  db-host: {}
+volumes:
+  connect-db: {}
+services:
+  db:
+    image: postgres@sha256:2203e6282d9e7de7c24d7da234e2a744fb325df366a3fd8ed940e8abbee39527
+    environment:
+      POSTGRES_DB: connect
+      POSTGRES_USER: connect_owner
+      POSTGRES_PASSWORD: ${CONNECT_LOCAL_OWNER_PASSWORD:?owner password from the local secret store}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes: [connect-db:/var/lib/postgresql/data]
+    networks: [collector-internal, db-host]
+    ports: ["127.0.0.1:${CONNECT_LOCAL_DB_PORT:-56433}:5432"]
+    restart: "no"
+  egress-proxy:
+    image: ${RESEARCH_LOCAL_IMAGE:?release image built from deploy/research-local}
+    command: ["node", "/app/research-egress-proxy.mjs"]
+    environment:
+      RESEARCH_EGRESS_PROVIDER: ""
+      RESEARCH_EGRESS_SHOP: ""
+    networks: [collector-internal, egress]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    profiles: [session]
+  collector:
+    image: ${RESEARCH_LOCAL_IMAGE:?release image built from deploy/research-local}
+    command: ["node", "/app/research-collector.mjs", "--session", "--max-seconds=${CONNECT_SESSION_MAX_SECONDS:-900}", "--idle-seconds=${CONNECT_SESSION_IDLE_SECONDS:-15}"]
+    depends_on: [db]
+    environment:
+      NODE_ENV: development
+      THREADFLO_INTEGRATION_ENVIRONMENT: connect
+      THREADFLO_KEY_SCOPE: connect
+      CONNECT_SYNTHETIC: "1"
+      RESEARCH_SIMULATORS: "1"
+      RESEARCH_ENABLE_SYNTHETIC: "1"
+      RESEARCH_LIVE_MODE: disabled
+      RESEARCH_LIVE_AUTHORIZATION_REF: ""
+      RESEARCH_LIVE_PROVIDERS: ""
+      RESEARCH_EGRESS_PROXY_REQUIRED: "1"
+      RESEARCH_WORKER_DATABASE_URL: ${CONNECT_WORKER_DATABASE_URL:?connect worker login}
+      RESEARCH_CREDENTIAL_PRIVATE_KEYS: ${CONNECT_WORKER_KEYS:?connect worker keys}
+      RESEARCH_CREDENTIAL_PUBLIC_KEY: ${CONNECT_WORKER_PUBLIC_KEY:?connect public key}
+    networks: [collector-internal]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    profiles: [session]

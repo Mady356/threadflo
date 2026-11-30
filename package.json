@@ -216,7 +216,11 @@
     "research:local-env": "node --import tsx scripts/research/research-local.mts",
     "test:research:egress": "node --import tsx scripts/research/egress-isolation-tests.mts",
     "research:seed": "node --import tsx scripts/research/provider-test-data/seed.mts",
-    "test:research:worker": "node --import tsx scripts/research/integrated-worker-tests.mts"
+    "test:research:worker": "node --import tsx scripts/research/integrated-worker-tests.mts",
+    "test:research:connect": "node --import tsx scripts/research/connect-foundation-tests.mts",
+    "test:research:connect-enforcement": "node --import tsx scripts/research/connect-enforcement-tests.mts",
+    "test:ocr:auth": "node --import tsx scripts/ocr-auth-regression.mts",
+    "research:route-inventory": "node --import tsx scripts/route-auth-inventory.mts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

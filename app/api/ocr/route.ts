@@ -1,7 +1,7 @@
 import {instrumentRoute} from '@/lib/server/performance';
-import { requireAuth, authErrorResponse } from "@/lib/server/auth";
+import { authErrorResponse } from "@/lib/server/auth";
+import { isActor, operationalActor } from "@/lib/server/operational/route-guard";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { NextResponse } from "next/server";
 import { invalidOCRResult, runCachedOCR, sourceFromFormData, sourceFromJsonBody, type OCRKind } from "@/lib/server/ocr-service";
 
@@ -24,8 +24,10 @@ async function handlePOST(request: Request) {
   }
 
   try {
-    const user = isSupabaseConfigured() ? await requireAuth() : null;
-    const scope = user?.businessId ? `${user.businessId}:${user.id}` : null;
+    const actor = await operationalActor();
+    if (!isActor(actor)) return actor;
+    const user = actor;
+    const scope = user.businessId ? `${user.businessId}:${user.userId}` : null;
     let kind: OCRKind = "invoice";
 
     if (contentType.includes("multipart/form-data")) {
@@ -44,7 +46,7 @@ async function handlePOST(request: Request) {
 
       kind = resolveKind(request, form.get("kind"));
       const source = await sourceFromFormData(form, kind);
-      const result = await runCachedOCR(kind, {...source, businessGroupId:user?.businessId||null, actorUserId:user?.id||null}, scope);
+      const result = await runCachedOCR(kind, {...source, businessGroupId:user.businessId, actorUserId:user.userId}, scope);
       // light telemetry
       try {
         if (user?.businessId) {
@@ -66,7 +68,7 @@ async function handlePOST(request: Request) {
     const body = await request.json() as Partial<import("@/lib/server/ocr-service").OCRSource> & { kind?: OCRKind };
     kind = resolveKind(request, null, body.kind);
     const source = await sourceFromJsonBody(body, kind);
-    const result = await runCachedOCR(kind, {...source, businessGroupId:user?.businessId||null, actorUserId:user?.id||null}, scope);
+    const result = await runCachedOCR(kind, {...source, businessGroupId:user.businessId, actorUserId:user.userId}, scope);
     try {
       if (user?.businessId) {
         const month = new Date().toISOString().slice(0,7);

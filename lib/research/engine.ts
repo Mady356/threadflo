@@ -1,4 +1,5 @@
 import { asOwner, withActor, type Db, type Tx } from "./db";
+import { assertCollectionConsent } from "./consent";
 import { assertLiveRecorded, assertProviderPermitted, assertTrialCollection, assertTrialRequest } from "./gate";
 import { connectionBinding, open, seal, workerKeys, workerPublicKey } from "./sealing";
 import {
@@ -63,6 +64,7 @@ export async function enqueueRun(db: Db, actor: string, input: { connectionId: s
     if (input.mode === "single" && (!adapter.fetchRecord || !input.externalId)) throw new ResearchError("single-record retrieval needs fetchRecord and an externalId", "unsupported", 422);
     if (input.mode === "range" && desc.history.rangeSupported === false) throw new ResearchError(`${input.dataset} does not support date-range collection`, "unsupported", 422);
     if (input.mode === "range" && !input.since) throw new ResearchError("range collection needs a start", "invalid", 422);
+    await assertCollectionConsent(tx, conn.tenant_id, conn.id, input.dataset, input.since, input.until);
     const live = (await tx.query("select * from research.import_runs where dataset_id = $1 and status = any($2)", [ds.id, LIVE])).rows[0];
     if (live) return { run: live, existing: true };
     const params = { since: input.mode === "incremental" ? input.since ?? ds.sync_token ?? undefined : input.since, until: input.until, externalId: input.externalId,
@@ -247,6 +249,7 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
     const { live, trial } = await W(async (tx) => {
       const trial = await assertLiveRecorded(tx, m, conn.tenant_id, !!opts.transport && opts.transport !== pinnedHttpsTransport);
       assertTrialCollection(trial, conn.provider, conn, run, ds.dataset_key);
+      await assertCollectionConsent(tx, conn.tenant_id, conn.id, ds.dataset_key, run.params?.since, run.params?.until);
       const live = (await tx.query(
       `select r.cancel_requested, c.status, c.credential_epoch from research.import_runs r join research.connections c on c.id = r.connection_id
         where r.id = $1 and r.lease_token = $2 and r.status = 'running' and r.lease_expires_at > now()`, [runId, token])).rows[0];
@@ -355,7 +358,7 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
     }
     for (;;) {
       if (opts.signal?.aborted) throw new Stopped();
-      const page = await call(() => adapter.fetchPage(ctx(), { dataset: ds.dataset_key, mode: run.mode, cursor, since: params.since, until: params.until, pageSize, positionKey: `${runId}:${seq}` }));
+      const page = await call(() => adapter.fetchPage(ctx(), { dataset: ds.dataset_key, mode: run.mode, cursor, since: run.mode === "incremental" && params.sync_token ? params.sync_token : params.since, until: params.until, pageSize, positionKey: `${runId}:${seq}` }));
       if (page?.pending) return await parkPending(opts, actor, run, token, page, m.maxPendingMs ?? 30 * 60_000);
       const pageIssues = validatePage(page, desc.pagination.kind, pageNo, pageSize);
       const nextHash = page.nextCursor === null ? "END" : sha256(canonicalJson(page.nextCursor));
@@ -388,6 +391,10 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
       }
       await finishOwner(opts.db, runId, token, "authorization_required", e.message, { code: "authorization_required" });
       return "authorization_required";
+    }
+    if ((e instanceof ResearchError && e.code === "consent_revoked") || /consent_revoked/.test(e instanceof Error ? e.message : "")) {
+      await finishOwner(opts.db, runId, token, "cancelled", e instanceof Error ? e.message : "consent_revoked", { code: "consent_revoked" });
+      return "cancelled";
     }
     if (e instanceof CheckpointInterrupted) {
       await finishOwner(opts.db, runId, token, "interrupted", e.message, { code: e.code });
@@ -453,6 +460,8 @@ async function commitPage(opts: WorkerOptions, actor: string, runId: string, tok
         returning r.cancel_requested`, [runId, token, opts.leaseSeconds ?? 60, conn.credential_epoch])).rows[0];
     if (!fence) throw new LostLease();
     if (fence.cancel_requested) throw new LostLease();
+    const run = (await tx.query("select params from research.import_runs where id = $1", [runId])).rows[0];
+    await assertCollectionConsent(tx, conn.tenant_id, conn.id, ds.dataset_key, run?.params?.since, run?.params?.until);
     const res = await persistRecords(tx, { tenantId: conn.tenant_id, connectionId: conn.id, datasetId: ds.id, runId, apiVersion: page.apiVersion }, records);
     if (res.changedDuringRun.length) issues.push({ code: "source_changed_during_run", detail: `${res.changedDuringRun.length} records changed while collecting`, sample: res.changedDuringRun.slice(0, 5), gap: true });
     if (res.outOfOrder) issues.push({ code: "out_of_order_observations", detail: `${res.outOfOrder} observations older than held evidence` });

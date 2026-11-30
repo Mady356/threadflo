@@ -1,4 +1,5 @@
 import { ResearchError, type AdapterManifest, type HttpRequest } from "./contract";
+import { allowsSyntheticDatabaseHost, integrationEnvironment } from "./environment";
 import { trialRule, type TrialPhase } from "./trial-rules";
 
 /**
@@ -31,7 +32,7 @@ const refused = (reason: string) => new ResearchError(`Real provider access is d
 export function localSimulatorMode(env: NodeJS.ProcessEnv = process.env) {
   if (env.RESEARCH_SIMULATORS !== "1" || env.NODE_ENV === "production" || env.VERCEL_ENV || env.VERCEL_GIT_PULL_REQUEST_ID) return false;
   const database = env.RESEARCH_WORKER_DATABASE_URL ?? (env.RESEARCH_DEV_IDENTITY === "1" ? env.RESEARCH_WEB_DATABASE_URL : undefined);
-  try { return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(database ?? "").hostname); }
+  try { return allowsSyntheticDatabaseHost(new URL(database ?? "").hostname, env); }
   catch { return false; }
 }
 
@@ -40,6 +41,7 @@ export const fixtureTesting = (env: NodeJS.ProcessEnv = process.env) =>
     !env.VERCEL_ENV && !env.VERCEL_GIT_PULL_REQUEST_ID && liveStatus(env).live === false);
 
 export function assertProviderPermitted(manifest: Pick<AdapterManifest, "id" | "synthetic">, env: NodeJS.ProcessEnv = process.env) {
+  if (integrationEnvironment(env) === "connect" && manifest.synthetic !== true) throw refused("Connect live provider access is disabled");
   if (manifest.synthetic === true) {
     if (liveStatus(env).live) throw refused("synthetic providers cannot use live access");
     if (env.NODE_ENV === "production" || env.VERCEL_ENV || env.VERCEL_GIT_PULL_REQUEST_ID) throw refused("synthetic provider access is local development only");
