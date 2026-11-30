@@ -73,3 +73,9 @@ public/design-review-assets/pdf.min.mjs
 
 /.playwright-browsers
 /.next-phase7-acceptance/
+
+# Local research explorer cluster and key (synthetic only)
+/.research-dev/
+
+# Disposable synthetic CI results (opt-in export only).
+/.research-ci/

@@ -7,7 +7,9 @@
       "codex/purchase-consolidated-figma": false,
       "codex/post-phase7-release-readiness": false,
       "codex/production-stock-security-remediation": false,
-      "codex/ci-cost-storage-optimization": false
+      "codex/ci-cost-storage-optimization": false,
+      "codex/research-foundation-hardening": false,
+      "codex/integration-research-foundation": false
     }
   }
 }

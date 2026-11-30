@@ -1,0 +1,114 @@
+name: Research integration acceptance
+
+on:
+  # No base-branch filter: stacked provider PRs into the foundation/candidate
+  # receive this same disposable verification as PRs into main.
+  pull_request:
+    paths:
+      - 'lib/research/**'
+      - 'app/api/internal/research/**'
+      - 'app/internal/research/**'
+      - 'components/research/**'
+      - 'scripts/research/**'
+      - 'scripts/ci/research-*'
+      - 'scripts/security-pg17-harness.ts'
+      - 'lib/bridge/**'
+      - 'lib/integrations/accounting/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - '.eslintrc*'
+      - 'next.config.*'
+      - '.github/workflows/research-integration.yml'
+  push:
+    # Feature branches use pull_request, including stacked bases; avoid duplicate push + PR runs.
+    branches: [main]
+    paths:
+      - 'lib/research/**'
+      - 'app/api/internal/research/**'
+      - 'app/internal/research/**'
+      - 'components/research/**'
+      - 'scripts/research/**'
+      - 'scripts/ci/research-*'
+      - 'scripts/security-pg17-harness.ts'
+      - 'lib/bridge/**'
+      - 'lib/integrations/accounting/**'
+      - 'package*.json'
+      - 'tsconfig.json'
+      - '.eslintrc*'
+      - 'next.config.*'
+      - '.github/workflows/research-integration.yml'
+  workflow_dispatch:
+    inputs:
+      upload_diagnostics:
+        description: Upload synthetic suite logs for three days
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  research-acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ''
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ''
+      SUPABASE_SERVICE_ROLE_KEY: ''
+      NEXT_PUBLIC_OPERATIONAL_BACKEND: ''
+      RESEARCH_LIVE_MODE: disabled
+      RESEARCH_ACCEPTANCE_OUTPUT_DIR: /tmp/threadflo-research-ci
+      SATVASEEKR_APP_ENV: development
+      NEXT_PUBLIC_SATVASEEKR_APP_ENV: development
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Frozen-contract assertions intentionally read reviewed Git objects.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Install Chromium for the worker-backed Explorer workflow
+        run: npx playwright install --with-deps chromium
+      - name: Install disposable PostgreSQL 17 binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -x /usr/lib/postgresql/17/bin/initdb ]]; then
+            sudo install -d /usr/share/postgresql-common/pgdg
+            sudo curl --fail --silent --show-error https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+            gpg --show-keys --with-colons /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc | grep -q '^fpr:::::::::B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8:$'
+            echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends postgresql-17
+          fi
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          /usr/lib/postgresql/17/bin/initdb --version
+      - name: Shared security, registered providers, worker workflows and regressions
+        run: node scripts/ci/research-acceptance.mjs --checks
+      - name: Synthetic acceptance summary
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f /tmp/threadflo-research-ci/results.json ]]; then
+            node --input-type=module <<'JS' >> "$GITHUB_STEP_SUMMARY"
+          import { readFileSync } from 'node:fs';
+          const report = JSON.parse(readFileSync('/tmp/threadflo-research-ci/results.json', 'utf8'));
+          console.log('Synthetic fixtures only; live verification = 0.\n');
+          console.log('| Suite | Outcome |\n| --- | --- |');
+          for (const result of report.results) console.log(`| ${result.id} | ${result.status} |`);
+          JS
+          fi
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.upload_diagnostics }}
+        with:
+          name: synthetic-research-acceptance
+          path: /tmp/threadflo-research-ci
+          if-no-files-found: ignore
+          retention-days: 3
