@@ -1,32 +1,32 @@
-# V3 verification on 29 November 2026
+# V3 parity verification
 
-## Family acceptance checkpoint
+## Remaining-state review on 29 November 2026
 
-29 of 34 screen families pass visual review across all their approved variants. The other 5 families have at least one open visual state. The family index links each family to its accepted variants, open discrepancies and supporting evidence. [Family index](README.md)
+All 595 approved states have rendered evidence. Of 34 screen families, 29 pass every visual variant. All 340 Purchase, Production and Sales states retain their visual PASS. Of the 22 outstanding More and Bridge states, two now pass in the normal desktop navigation. The other 20 have specific differences from the approved frames. [Family index and per-state comparisons](README.md)
 
-| Acceptance dimension | Result |
+| Acceptance dimension | Current verdicts |
 | --- | --- |
-| Visual parity | 573 PASS, 18 PARTIAL, 0 FAIL, 4 BLOCKED |
-| Functional verification | 435 VERIFIED, 156 PARTIAL, 4 BLOCKED |
-| Production readiness | 524 UNASSESSED, 65 UNVERIFIED, 6 BLOCKED |
+| Visual parity | 575 PASS, 20 PARTIAL, 0 FAIL, 0 BLOCKED |
+| Functional verification | 437 VERIFIED, 158 PARTIAL, 0 FAIL, 0 BLOCKED |
+| Production readiness | 523 UNASSESSED, 59 UNVERIFIED, 13 BLOCKED |
 
-Of 595 states, 591 have rendered evidence. 424 have a current authenticated capture. Including preserved earlier screenshots, 435 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
+428 states have evidence labeled authenticated local Supabase. Eight additional Bridge states have signed-in owner-browser evidence with simulated Zoho HTTP responses. Each registry entry identifies the evidence source, route, test and image hash. Offline design components are labeled separately from desktop navigation. [Registry](state-registry.json)
 
-### Final local regression results
+| Screen family | States reviewed | What the comparison established |
+| --- | --- | --- |
+| Job Worker Master | 5 PARTIAL | The approved-charge account, form, review, original receipt and settled account now render using actual local records. The test paid ₹700 once, kept ₹900 pending, and recovered the original receipt after losing the server acknowledgement. The approved frames also itemize an applied advance. The worker ledger supports prior payments but has no separate advance allocation. [Payment review](actual/2967-38697-approved-job-auth.png) · [Original receipt](actual/2967-38740-approved-job-auth.png) |
+| Bridge homes and connections | 1 PARTIAL | The signed-in organization picker required an explicit choice and sent the selected ID. The approved picker is inside the desktop shell. The paired desktop hands selection to the owner browser. [Figma](reference/2973-98655.png) · [Owner picker](actual/2973-98655-owner-workflow.png) |
+| Printers and queue | 1 PARTIAL | Reprint confirmation displays the original batch and the unacknowledged remainder with their actual counts. The adapter has no per-label selection command. [Figma](reference/2973-98888.png) · [Reprint confirmation](actual/2973-98888-desktop-workflow.png) |
+| TallyPrime | 2 PARTIAL | Snapshot scope and review show the historical records included, source counts and an in-view approval action. Reconciliation and older scans remain accessible. The source supports a snapshot date and dataset totals. The approved date range, separate sales/purchase voucher counts and skipped-duplicate count remain open. [Scope](actual/2973-99062-desktop-workflow.png) · [Review](actual/2973-99089-desktop-workflow.png) |
+| Zoho Books | 2 PASS, 11 PARTIAL | The active status and disconnect confirmation match in the normal paired desktop UI. Six other views have signed-in owner evidence for account mapping, activation, activity, issue review and supplier/item links. Five discovery variants have offline component evidence only. The paired status response contains no job list, candidates or suggested mapping set. [Active status](actual/2973-99379-desktop-workflow.png) · [Confirmation](actual/2973-99457-desktop-workflow.png) · [Owner issue review](actual/2973-99431-owner-workflow.png) |
 
-All 90 checks in the consolidated report passed. They include 72 repository regression commands, seven web browser suites, two Bridge desktop commands, eight targeted checks and the optimized build. The stock and migration checks ran against local PostgreSQL. The checkout recovery suite covered 28 scenarios, and the More suite captured 162 screens. The corrected Customer account check reopened the saved invoice, return and full history with zero business writes. The report identifies each command, its scope and its log digest. [Consolidated results](final-regressions.json) · [Earlier and family-specific results](functional-results.json)
+**Backend and adapter capabilities.** The remaining gaps concern worker-advance allocation, individual-label replay, Tally range and voucher summaries, and Zoho native management and discovery. The owner can already review exact identities and submit authorized changes in the browser. Discovery progress, failure and an all-matched verdict require an actual discovery result.
 
-All 340 Purchase, Production and Sales states pass visual review. Five More and Bridge families account for the remaining 22 visual states.
+**Hardware and provider verification.** Physical printer output, device receipt sharing, installed Windows behavior and live Tally/Zoho delivery need independent release verification. The worker payment ran against local PostgreSQL. The desktop adapters and Zoho HTTP responses were simulated. No release verdict was promoted on those grounds.
 
-| Family | Open visual states | Remaining discrepancy |
-| --- | ---: | --- |
-| Job Worker Master | 1 PARTIAL, 4 BLOCKED | The account shows approved charges and recorded payments. Applying a separate worker advance and showing its effect on payment and receipt screens requires allocation support. |
-| Bridge homes and connections | 1 PARTIAL | The desktop opens settings in the authorized browser. The approved organization picker has only a component capture. |
-| Printers and queue | 1 PARTIAL | Users can replay a whole job or its unacknowledged remainder. The approved review allows selection of individual original labels. |
-| TallyPrime | 2 PARTIAL | Import accepts a snapshot date. The reference has a date range and a review grouped by document type with duplicate counts. |
-| Zoho Books | 13 PARTIAL | Desktop status and browser handoff work. Thirteen management, discovery and review screens have offline component evidence only. |
+## Earlier consolidated checkpoint
 
-Physical printing, device sharing, installed Windows behavior and live ERP delivery still need release verification. The local suites used simulated adapters for those boundaries. [Bridge review](../../../bridge/PHASE_1_2_REVIEW.md)
+All 90 checks in the earlier consolidated run passed. Its report records the tested source, including the stock and migration checks, 28 checkout recovery scenarios and the full More browser suite. [Historical consolidated results](final-regressions.json) · [Family test ledger](functional-results.json)
 
 ### Family verification history
 
@@ -83,7 +83,7 @@ Physical printing, device sharing, installed Windows behavior and live ERP deliv
 - More home now shows the connected provider status on the same row as its name. The final focused suite checked both home states, provider details, the zero/three/four-connection variants, permissions and retry. The full More browser suite previously passed with 162 captures at six widths. [Expanded design](reference/2965-33292.png) · [Expanded TallyPrime row](actual/2965-33292-home-fixture.png)
 - All eight Purchase camera states pass visual review. A signed-in virtual-camera run verified a failed save, retry, reload, reading details, private source retention and manual continuation. Physical camera and torch behavior remain unverified. The previously verified Purchase invoice share dialog passed with real local PDFs. Delivery to a physical share destination remains open. [Camera design](reference/2873-90452.png) · [Reading state](actual/2873-90452-camera-auth.png) · [File handoff](actual/2873-92213-saved-auth.png)
 - The customer account links the original sale and return under the payable balance. The browser verified the ₹1,050 payable against the source documents and opened the full ledger. [Authenticated account](actual/2965-34571-corrected-auth.png)
-- Four worker-payment states still lack a render and require support for worker-advance allocation. Bridge provider delivery, physical printing and device sharing retain their separate release dependencies. [Functional test ledger](functional-results.json)
+- At the earlier checkpoint, four worker-payment states lacked a render. Five approved-payment captures are now linked above. Separate advance allocation remains open. Bridge provider delivery, physical printing and device sharing retain their separate release dependencies. [Functional test ledger](functional-results.json)
 
 The feature checkout used its own dependencies, browser binaries and local databases. A previous More run stopped when the Next development compiler restarted at its heap threshold. Prebuilt authenticated runs completed successfully. The authenticated server and subsequent transfer server were stopped after their browser suites ended. The local databases and test evidence were preserved.
 

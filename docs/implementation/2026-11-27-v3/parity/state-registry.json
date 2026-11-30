@@ -11,12 +11,11 @@
     },
     "More": {
       "PASS": 198,
-      "PARTIAL": 1,
-      "BLOCKED": 4
+      "PARTIAL": 5
     },
     "Bridge": {
-      "PASS": 35,
-      "PARTIAL": 17
+      "PASS": 37,
+      "PARTIAL": 15
     }
   },
   "states": [
@@ -16086,6 +16085,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38602",
       "actual": [
         {
+          "file": "actual/2967-38602-approved-job-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Worker approved-payment recovery and receipt",
+          "route": "/more/parties/f40e2130-9233-4d47-86a4-4f8154c6e4c6?view=charges",
+          "observation": "Two completed jobs include one pending approval. The account correctly showed ₹700 due. The completed-work row linked to the original approved job.",
+          "sha256": "e8c531755630a2498330b8c9598831310edb53ee531724f6896dff015633c6ea"
+        },
+        {
           "file": "actual/2967-38602-worker-account-auth.png",
           "source": "Authenticated local Supabase",
           "suite": "Worker history and charges from original job records",
@@ -16103,9 +16110,9 @@
         }
       ],
       "checkpointReview": "A rendered state is linked. A visual and interaction review against this V3 frame is still open.",
-      "visualReview": "The contextual worker header, approved balance, amount rows, activity link and anchored payment action are present. The signed-in account uses recognised charges and recorded payments. A separately allocated worker advance is unavailable, so the approved advance row remains open.",
+      "visualReview": "The contextual header, approved balance, approved charges, pending row, completed-work link and payment footer follow the reference. The ₹500 deduction is a prior recorded payment. A separate advance-allocation row needs a saved allocation.",
       "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNASSESSED",
+      "productionReadiness": "BLOCKED",
       "checkpointEvidence": [
         {
           "file": "actual/2967-38602-fixture.png",
@@ -16114,74 +16121,167 @@
           "route": "/more/parties/77000000-0000-4000-8000-000000000061?return=%2Fmore%2Fkarigars&view=charges",
           "observation": "S18C · Ramesh · Charges & payments",
           "sha256": "83c3011c2ef3732a320b8ee050da8c903a1306d3c145cc0a8ded250b5cd8b615"
+        },
+        {
+          "file": "actual/2967-38602-approved-payment-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Worker approved-payment recovery and receipt",
+          "route": "/more/parties/28c08bad-2e1e-4167-812b-26f1320d2c85?view=charges",
+          "observation": "Two completed jobs include one pending approval. The account correctly showed ₹700 due.",
+          "sha256": "c29ac97b07d1d5ef80a80e82ba2c1366bd742ebfd5ff8cd610639c9ba45d914e"
         }
       ],
-      "functionalReview": "The contextual worker header, approved balance, amount rows, activity link and anchored payment action are present. The signed-in account uses recognised charges and recorded payments. A separately allocated worker advance is unavailable, so the approved advance row remains open.",
-      "test": "Worker history and charges from original job records"
+      "functionalReview": "Two completed jobs include one pending approval. The account correctly showed ₹700 due. Separate advance allocation remains unverified.",
+      "test": "Worker approved-payment recovery and receipt",
+      "dependency": "The current worker ledger supports approved job payments. Separate advance allocation and reconciliation are unavailable."
     },
     {
       "module": "More",
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2967:38652",
       "state": "03 · WP01 · Record Ramesh payment",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-38652.png",
       "referenceSha256": "8023e38282733a5453ee8586de4747ed6d7cda91d58e0a9e6f2458c73ce18205",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38652",
-      "actual": [],
+      "actual": [
+        {
+          "file": "actual/2967-38652-approved-job-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Worker approved-payment recovery and receipt",
+          "route": "/more/parties/f40e2130-9233-4d47-86a4-4f8154c6e4c6?view=charges",
+          "observation": "₹701 overpayment was disabled. The ₹700 UPI amount became reviewable.",
+          "sha256": "35bcf9ee2cc0260d4448bf0ca10c88ade7700eece531c60b75cbae01803ffe82"
+        }
+      ],
       "checkpointReview": "The payment command supports an authorized payment against one approved job. It has no source for a separately applied ₹500 worker advance. The approved ₹700 residual cannot be established for this frame.",
-      "visualReview": "No application capture for the approved worker-payment view.",
-      "functionalStatus": "BLOCKED",
+      "visualReview": "The worker header, amount, method, running balance, review and cancel actions render in the form. The deducted ₹500 is a prior payment. A separate allocation row requires an original applied advance.",
+      "functionalStatus": "PARTIAL",
       "productionReadiness": "BLOCKED",
-      "dependency": "Worker advance allocation and reconciliation"
+      "dependency": "The current worker ledger supports approved job payments. Separate advance allocation and reconciliation are unavailable.",
+      "test": "Worker approved-payment recovery and receipt",
+      "functionalReview": "₹701 overpayment was disabled. The ₹700 UPI amount became reviewable. Separate advance allocation remains unverified.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2967-38652-approved-payment-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Worker approved-payment recovery and receipt",
+          "route": "/more/parties/28c08bad-2e1e-4167-812b-26f1320d2c85?view=charges",
+          "observation": "₹701 overpayment was disabled. The ₹700 UPI amount became reviewable.",
+          "sha256": "7dd68c2b6d4fdfa6600cdba4f82b60f96bb150270241419359562e4dd570339a"
+        }
+      ]
     },
     {
       "module": "More",
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2967:38697",
       "state": "03 · Review worker payment",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-38697.png",
       "referenceSha256": "b04ffc5f523db187c855affe4bc5c85d54905b505f2bdaeffb77f74459ec044c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38697",
-      "actual": [],
+      "actual": [
+        {
+          "file": "actual/2967-38697-approved-job-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Worker approved-payment recovery and receipt",
+          "route": "/more/parties/f40e2130-9233-4d47-86a4-4f8154c6e4c6?view=charges",
+          "observation": "Confirm sent one payment. A lost response recovered the original committed operation.",
+          "sha256": "75017edd462341d97a658c695aeef21e4767fc40dc79d721c0f26cb21dd7cd3d"
+        }
+      ],
       "checkpointReview": "The native review reconciles ₹1,200 approved less a distinct ₹500 worker advance and ₹700 paid. The current job ledger stores approved charges and payments without an advance allocation.",
-      "visualReview": "No application capture for the approved worker-payment view.",
-      "functionalStatus": "BLOCKED",
+      "visualReview": "The review shows worker, amount, UPI, approved charges, deducted past payments, remaining due and anchored confirmation. The reference’s applied-advance amount has no source in this transaction.",
+      "functionalStatus": "PARTIAL",
       "productionReadiness": "BLOCKED",
-      "dependency": "Worker advance allocation and reconciliation"
+      "dependency": "The current worker ledger supports approved job payments. Separate advance allocation and reconciliation are unavailable.",
+      "test": "Worker approved-payment recovery and receipt",
+      "functionalReview": "Confirm sent one payment. A lost response recovered the original committed operation. Separate advance allocation remains unverified.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2967-38697-approved-payment-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Worker approved-payment recovery and receipt",
+          "route": "/more/parties/28c08bad-2e1e-4167-812b-26f1320d2c85?view=charges",
+          "observation": "Confirm sent one payment. A lost response recovered the original committed operation.",
+          "sha256": "75017edd462341d97a658c695aeef21e4767fc40dc79d721c0f26cb21dd7cd3d"
+        }
+      ]
     },
     {
       "module": "More",
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2967:38740",
       "state": "03 · WP02 · Ramesh payment receipt",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-38740.png",
       "referenceSha256": "6e21a0a569ba3b4a4a7ae7a22d47368c9a58d170319789eec2074cb595548c33",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38740",
-      "actual": [],
+      "actual": [
+        {
+          "file": "actual/2967-38740-approved-job-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Worker approved-payment recovery and receipt",
+          "route": "/more/parties/f40e2130-9233-4d47-86a4-4f8154c6e4c6?view=charges&posted=9ad5718c-6d48-4b16-840b-2c9d17fb34db",
+          "observation": "The original article and browser share payload carried the saved amount, method and job. Physical delivery remains untested.",
+          "sha256": "4d50c065f7051f4b6cb1052721434b7beb020c3286f78c1f8980947bec4c0f50"
+        }
+      ],
       "checkpointReview": "A per-job payment retains its amount, method and operation. The native worker receipt also requires the original applied advance and its ₹500 allocation to the approved charges.",
-      "visualReview": "No application capture for the approved worker-payment view.",
-      "functionalStatus": "BLOCKED",
+      "visualReview": "The receipt has a document surface, business, worker, code, approved charges, payment, balance and share/done footer. It itemizes previous payments, date and source job. A separately applied advance and a historical pending-approval total are absent from the saved payment evidence.",
+      "functionalStatus": "PARTIAL",
       "productionReadiness": "BLOCKED",
-      "dependency": "Worker advance allocation and reconciliation"
+      "dependency": "The current worker ledger supports approved job payments. Separate advance allocation and reconciliation are unavailable. Physical receipt sharing is unverified.",
+      "test": "Worker approved-payment recovery and receipt",
+      "functionalReview": "The original article and browser share payload carried the saved amount, method and job. Physical delivery remains untested. Separate advance allocation remains unverified.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2967-38740-approved-payment-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Worker approved-payment recovery and receipt",
+          "route": "/more/parties/28c08bad-2e1e-4167-812b-26f1320d2c85?view=charges&posted=97165c29-cfbc-4f0b-b34a-f34da383ba40",
+          "observation": "The original article and browser share payload carried the saved amount, method and job. Physical delivery remains untested.",
+          "sha256": "b9af42aae17c27abc6602c9783c9d8d56ea3f097540e268ec151d59c198ac3e1"
+        }
+      ]
     },
     {
       "module": "More",
       "family": "Job Worker Master · work types, work history and payments",
       "node": "2967:38779",
       "state": "03 · WP03 · Ramesh account after payment",
-      "status": "BLOCKED",
+      "status": "PARTIAL",
       "reference": "reference/2967-38779.png",
       "referenceSha256": "dae31cb31d5c0b335c97d9af073b999d8fa3ed0adabf620061e7937f2d4592d1",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2967-38779",
-      "actual": [],
+      "actual": [
+        {
+          "file": "actual/2967-38779-approved-job-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Worker approved-payment recovery and receipt",
+          "route": "/more/parties/f40e2130-9233-4d47-86a4-4f8154c6e4c6?view=charges&posted=9ad5718c-6d48-4b16-840b-2c9d17fb34db",
+          "observation": "After reload, the account reopened the source receipt and showed ₹0 due. Ledger rows stayed ₹500 cash and ₹700 UPI.",
+          "sha256": "9eb4d6092c1021df0af0e50694324fd91fcd5328958245e0d25e41be587accd6"
+        }
+      ],
       "checkpointReview": "The directory can report approved charges and recorded payments. The reference separately reports ₹500 applied advance, ₹700 paid, and ₹900 pending approval. The worker ledger has no distinct advance application.",
-      "visualReview": "No application capture for the approved worker-payment view.",
-      "functionalStatus": "BLOCKED",
+      "visualReview": "The settled account shows zero due and the recorded UPI payment opens its original receipt. Its ₹1,200 of recorded payments includes both original payments. The reference splits an allocated advance from payment.",
+      "functionalStatus": "PARTIAL",
       "productionReadiness": "BLOCKED",
-      "dependency": "Worker advance allocation and reconciliation"
+      "dependency": "The current worker ledger supports approved job payments. Separate advance allocation and reconciliation are unavailable.",
+      "test": "Worker approved-payment recovery and receipt",
+      "functionalReview": "After reload, the account reopened the source receipt and showed ₹0 due. Ledger rows stayed ₹500 cash and ₹700 UPI. Separate advance allocation remains unverified.",
+      "checkpointEvidence": [
+        {
+          "file": "actual/2967-38779-approved-payment-auth.png",
+          "source": "Authenticated local Supabase",
+          "suite": "Worker approved-payment recovery and receipt",
+          "route": "/more/parties/28c08bad-2e1e-4167-812b-26f1320d2c85?view=charges&posted=97165c29-cfbc-4f0b-b34a-f34da383ba40",
+          "observation": "After reload, the account reopened the source receipt and showed ₹0 due. Ledger rows stayed ₹500 cash and ₹700 UPI.",
+          "sha256": "65f7f67ee97362d713ea9ba8197a2b441fae39dd317a6fa1e9a8cf668d7aefb1"
+        }
+      ]
     },
     {
       "module": "More",
@@ -20873,6 +20973,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98655",
       "actual": [
         {
+          "file": "actual/2973-98655-owner-workflow.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Zoho owner review and exact identities",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Selected the second organization and verified its exact ID in the request.",
+          "sha256": "e00dea96a842bfa912f04d57eaabc74aeda2df1ca5085ce93753062c18936328"
+        },
+        {
           "file": "actual/2973-98655-family-desktop.png",
           "source": "Desktop component with simulated Zoho model",
           "suite": "Bridge desktop family regression",
@@ -20882,10 +20990,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The two organization rows, codes and Continue control match in the component capture. The desktop Connect action opens browser settings; a native organization picker is missing.",
+      "visualReview": "The owner browser lists returned organizations, currency and IDs with explicit selection and Continue. The paired desktop opens the owner settings route and has no native organization chooser.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "dependency": "The paired desktop provides status and an owner-browser handoff. Native owner management and live Zoho delivery remain unverified.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-98655-renderer.png",
@@ -20895,7 +21003,8 @@
           "sha256": "461e22f38ca75a4c635fa6bc0d3a04e251bd800f61bc370845fde4e4dd6f2f31"
         }
       ],
-      "functionalReview": "The historical image covers component rendering. An end-to-end provider action from this native state remains unverified."
+      "functionalReview": "Selected the second organization and verified its exact ID in the request.",
+      "test": "Zoho owner review and exact identities"
     },
     {
       "module": "Bridge",
@@ -21271,6 +21380,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-98888",
       "actual": [
         {
+          "file": "actual/2973-98888-desktop-workflow.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop import, label counts and active Zoho",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "Verified the 12-label batch and 10-label remainder, selection-dependent action count and original replay modes.",
+          "sha256": "163e7a9e680c88a118102c0588a10b9285cd24191818748b1b1ec6ce955d5472"
+        },
+        {
           "file": "actual/2973-98888-family-desktop.png",
           "source": "Desktop renderer with simulated adapters",
           "suite": "Bridge desktop family regression",
@@ -21280,7 +21397,7 @@
         }
       ],
       "checkpointReview": "Reprint supports an original batch or recorded remainder. The selected-piece backend is unavailable.",
-      "visualReview": "The reference has individual original barcode rows and a selected-label count. This renderer offers whole-job or remaining-batch selection. The current adapter cannot authorize individual labels.",
+      "visualReview": "The reprint action names the count. The two selectable rows represent the whole original job or its unacknowledged remainder. Individual piece rows and per-label selection require adapter support.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "BLOCKED",
       "dependency": "Native adapter supports batch or remaining-label reprint only. Selecting individual labels is unsupported.",
@@ -21292,7 +21409,9 @@
           "observation": "Original batch or recorded remainder. Individual selection deferred.",
           "sha256": "14b9b8a7b18a619d80b3fa4f79dd85cd8ff3169999b31c2f1625d25235e5e106"
         }
-      ]
+      ],
+      "test": "Bridge desktop import, label counts and active Zoho",
+      "functionalReview": "Verified the 12-label batch and 10-label remainder, selection-dependent action count and original replay modes."
     },
     {
       "module": "Bridge",
@@ -21537,6 +21656,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99062",
       "actual": [
         {
+          "file": "actual/2973-99062-desktop-workflow.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop import, label counts and active Zoho",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "Verified the existing snapshot scope, optional first-setup skip and subsequent review.",
+          "sha256": "51a495d43bd783d1233821cdbdc3abe96101b70225cb0cb54124e2cd8cb275d4"
+        },
+        {
           "file": "actual/2973-99062-family-desktop.png",
           "source": "Desktop renderer with simulated adapters",
           "suite": "Bridge desktop family regression",
@@ -21546,7 +21673,7 @@
         }
       ],
       "checkpointReview": "Historical import supports a snapshot date. The approved date-range input lacks backend support.",
-      "visualReview": "The live import supports a single snapshot date. The reference requires editable From and To dates and a review step. A bounded source read is unavailable.",
+      "visualReview": "The header, read-only scope rows and primary review action are present. One snapshot date replaces the reference’s two date controls.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "BLOCKED",
       "dependency": "Historical date-range import is unsupported. The available import scope is a snapshot date.",
@@ -21558,7 +21685,9 @@
           "observation": "Existing snapshot date rather than date range",
           "sha256": "ebeb04c1f12699cad9d968bbe37a4dceadfed5b102bf9d0944c8e5a356fc5ea5"
         }
-      ]
+      ],
+      "test": "Bridge desktop import, label counts and active Zoho",
+      "functionalReview": "Verified the existing snapshot scope, optional first-setup skip and subsequent review."
     },
     {
       "module": "Bridge",
@@ -21571,6 +21700,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99089",
       "actual": [
         {
+          "file": "actual/2973-99089-desktop-workflow.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop import, label counts and active Zoho",
+          "route": "DesktopWorkspace / TallyPrime / Historical records (local adapter harness)",
+          "observation": "Checked approval gating, original scan replay after a lost response and access to reconciliation, history and source records.",
+          "sha256": "baa7dfbfbeb4713da68d6f4dafa3d43f6331d1b10fdc906db101c668329a9427"
+        },
+        {
           "file": "actual/2973-99089-renderer.png",
           "source": "Desktop renderer with simulated adapters",
           "suite": "bridge-ui",
@@ -21579,12 +21716,12 @@
         }
       ],
       "checkpointReview": "The live historical review uses snapshot evidence and explicit approval. The approved date-range review lacks backend support.",
-      "visualReview": "The live snapshot review shows existing scan controls and reconciliation sections. The reference groups vouchers by document type with duplicate counts before confirming the import.",
+      "visualReview": "The review shows the saved snapshot, actual source counts, warning and visible import/cancel actions. Sales/purchase subtotals and skipped-duplicate counts are absent from the report. The explicit review checkbox remains.",
       "functionalStatus": "VERIFIED",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "External ERP connection",
-      "test": "Bridge desktop family regression",
-      "functionalReview": "Rendered the state during the desktop interaction fixture with a simulated adapter."
+      "productionReadiness": "BLOCKED",
+      "dependency": "The source report exposes dataset totals. A sales/purchase breakdown and a count of skipped duplicates are unavailable. Live Tally remains unverified.",
+      "test": "Bridge desktop import, label counts and active Zoho",
+      "functionalReview": "Checked approval gating, original scan replay after a lost response and access to reconciliation, history and source records."
     },
     {
       "module": "Bridge",
@@ -21906,10 +22043,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component shows the exception count, account and supplier rows, suggestions and Finish later. The installed desktop opens settings for exception review.",
+      "visualReview": "The offline exception list illustrates the account and supplier decisions. The product has manual mapping controls but no discovery result that can populate or count unresolved exceptions.",
       "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "productionReadiness": "BLOCKED",
+      "dependency": "Missing Zoho setup discovery, exception or suggestion results. Live provider access is a separate release dependency.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99298-renderer.png",
@@ -21931,6 +22068,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99327",
       "actual": [
         {
+          "file": "actual/2973-99327-owner-workflow.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Zoho owner review and exact identities",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Searched the accounts resource and saved the selected sales-account ID.",
+          "sha256": "10767d156a53588b7d10e869f8993b880e0d764afe7580ab0588e597aecb6011"
+        },
+        {
           "file": "actual/2973-99327-family-desktop.png",
           "source": "Desktop component with simulated Zoho model",
           "suite": "Bridge desktop family regression",
@@ -21940,10 +22085,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The account picker has a searchable list and a Use account action in the component capture. No account-choice view opens inside the installed desktop.",
+      "visualReview": "Sales account mapping now searches and pages actual returned accounts in owner settings. The signed-in web control is a selector. The approved desktop candidate rows and separate selection screen remain absent.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "dependency": "The paired desktop provides status and an owner-browser handoff. Native owner management and live Zoho delivery remain unverified.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99327-renderer.png",
@@ -21952,7 +22097,9 @@
           "observation": "fixture",
           "sha256": "5ffe63641483b86fafc1bf557971de005ffc6a54b94a1eff750283d1650d9227"
         }
-      ]
+      ],
+      "test": "Zoho owner review and exact identities",
+      "functionalReview": "Searched the accounts resource and saved the selected sales-account ID."
     },
     {
       "module": "Bridge",
@@ -21965,6 +22112,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99351",
       "actual": [
         {
+          "file": "actual/2973-99351-owner-workflow.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Zoho owner review and exact identities",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Enabling required an explicit branch and review, then a separate confirmation carrying both values.",
+          "sha256": "e38c9b25df5b1be5af59defdc977c63c07aa11bf13c70fd22b1cef63e4f2dd7b"
+        },
+        {
           "file": "actual/2973-99351-family-desktop.png",
           "source": "Desktop component with simulated Zoho model",
           "suite": "Bridge desktop family regression",
@@ -21974,10 +22129,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component renders the organization, setup and connection rows with Enable sync and Review mappings. The installed desktop sends synchronization setup to settings.",
+      "visualReview": "The owner has a separate sync review with organization, branch, new-transactions scope and Enable sync. The native setup-review rows and desktop confirmation are absent.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "dependency": "The paired desktop provides status and an owner-browser handoff. Native owner management and live Zoho delivery remain unverified.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99351-renderer.png",
@@ -21986,18 +22141,28 @@
           "observation": "fixture",
           "sha256": "5dee6b6b89b6277b0eac204cc1b2a1e67efe86b9e5c37f7fb82fc00b0bd58b50"
         }
-      ]
+      ],
+      "test": "Zoho owner review and exact identities",
+      "functionalReview": "Enabling required an explicit branch and review, then a separate confirmation carrying both values."
     },
     {
       "module": "Bridge",
       "family": "Zoho Books",
       "node": "2973:99379",
       "state": "APPROVED · Z07 · Zoho · sync active",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99379.png",
       "referenceSha256": "3ecf1db4bc94621fbcf0a3b0a2670ae5da7b37213a29f1f270a2594ceb389d76",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99379",
       "actual": [
+        {
+          "file": "actual/2973-99379-desktop-workflow.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop import, label counts and active Zoho",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "Verified the active-state condition, enabled owner handoffs and opening the disconnect confirmation.",
+          "sha256": "d734d6986deea564699c49eabf6fcc95634c9fe3876ded3b7eb334707ef32bfd"
+        },
         {
           "file": "actual/2973-99379-family-desktop.png",
           "source": "Desktop component with simulated Zoho model",
@@ -22008,10 +22173,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The captured active view includes synchronization activity and pause/disconnect actions. The installed desktop route shows its connected summary and a settings handoff.",
-      "functionalStatus": "PARTIAL",
+      "visualReview": "The normal active desktop screen matches the connection and sync hierarchy, four rows, Manage/View links and paired Pause/Disconnect actions. The status adapter supplies a current sync state and no last-success timestamp.",
+      "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "dependency": "Live Zoho synchronization, including last-success timing, and the installed Windows handoff remain unverified.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99379-renderer.png",
@@ -22020,7 +22185,9 @@
           "observation": "fixture",
           "sha256": "cb6c2ae92b8af2ffb2a047b02297cdc7f862f2c7f45808bfea92311b38820878"
         }
-      ]
+      ],
+      "test": "Bridge desktop import, label counts and active Zoho",
+      "functionalReview": "Verified the active-state condition, enabled owner handoffs and opening the disconnect confirmation."
     },
     {
       "module": "Bridge",
@@ -22033,6 +22200,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99407",
       "actual": [
         {
+          "file": "actual/2973-99407-owner-workflow.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Zoho owner review and exact identities",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Opened the activity list and selected the exact uncertain document.",
+          "sha256": "7bf065929ca68e1f81dd5411f01bdb4f482ea734f8e52b1210d216a4e95d5b8a"
+        },
+        {
           "file": "actual/2973-99407-renderer.png",
           "source": "Desktop renderer with simulated adapters",
           "suite": "bridge-ui",
@@ -22041,11 +22216,12 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component renders the document activity rows and their synchronization statuses. The installed desktop does not open this activity list.",
+      "visualReview": "The owner activity view lists the original document identity, time and sync status. The desktop View action opens settings. The paired status response contains no job list for a native activity screen.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
-      "functionalReview": "The historical image covers component rendering. An end-to-end provider action from this native state remains unverified."
+      "dependency": "The paired desktop provides status and an owner-browser handoff. Native owner management and live Zoho delivery remain unverified.",
+      "functionalReview": "Opened the activity list and selected the exact uncertain document.",
+      "test": "Zoho owner review and exact identities"
     },
     {
       "module": "Bridge",
@@ -22058,6 +22234,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99431",
       "actual": [
         {
+          "file": "actual/2973-99431-owner-workflow.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Zoho owner review and exact identities",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Rechecked the original job ID. No new document or duplicate accounting record was requested.",
+          "sha256": "a73ef12c7ce8083e60ded751f9ba3d051d6e3b5d4d6a29d1a89c6e115a5500b6"
+        },
+        {
           "file": "actual/2973-99431-family-desktop.png",
           "source": "Desktop component with simulated Zoho model",
           "suite": "Bridge desktop family regression",
@@ -22067,10 +22251,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component renders the affected document, issue status, destination and mapping-review action. An issue detail route is missing in the installed desktop.",
+      "visualReview": "The owner issue screen shows the document, status, reason, destination and actions. The reference has these rows in the desktop shell. The desktop adapter does not expose the original job identity for a native retry.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "dependency": "The paired desktop provides status and an owner-browser handoff. Native owner management and live Zoho delivery remain unverified.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99431-renderer.png",
@@ -22079,18 +22263,36 @@
           "observation": "fixture",
           "sha256": "2011b34d08d14a1040579d0bbff41878953c8d1c97ae92d4395641a0f81b4739"
         }
-      ]
+      ],
+      "test": "Zoho owner review and exact identities",
+      "functionalReview": "Rechecked the original job ID. No new document or duplicate accounting record was requested."
     },
     {
       "module": "Bridge",
       "family": "Zoho Books",
       "node": "2973:99457",
       "state": "APPROVED · Z10 · Disconnect · confirmation",
-      "status": "PARTIAL",
+      "status": "PASS",
       "reference": "reference/2973-99457.png",
       "referenceSha256": "159a4a87e51b73fd9bf43b490ef6e87dcc84414870549ff7e877495f92383a4c",
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99457",
       "actual": [
+        {
+          "file": "actual/2973-99457-desktop-workflow.png",
+          "source": "Desktop renderer with simulated adapters",
+          "suite": "Bridge desktop import, label counts and active Zoho",
+          "route": "bridge-desktop/dist/index.html",
+          "observation": "Verified native cancel and the allowlisted owner handoff. The signed-in browser test also checked cancel, a provider rejection and a subsequent explicit confirmation.",
+          "sha256": "f2baf5ad932571daf032b46ed64686b88c1f6bed7ace30ef5add8a0b5ecdba3c"
+        },
+        {
+          "file": "actual/2973-99457-owner-workflow.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Zoho owner review and exact identities",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Canceled without writing and kept the confirmation open on rejection. A subsequent explicit disconnect returned to the disconnected settings.",
+          "sha256": "af5a24f75d428d3db359a750784ead4707a97a0cba8c06f0f7c4d31f60c83c22"
+        },
         {
           "file": "actual/2973-99457-family-desktop.png",
           "source": "Desktop component with simulated Zoho model",
@@ -22101,10 +22303,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component capture shows the disconnect explanation and destructive and cancel controls. The installed desktop delegates disconnect to the authorized browser.",
-      "functionalStatus": "PARTIAL",
+      "visualReview": "The normal desktop screen matches the confirmation header, company, warning and destructive/Cancel row. It identifies the owner browser as the final confirmation destination.",
+      "functionalStatus": "VERIFIED",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "dependency": "Real owner OAuth, disconnect against a live Zoho organization and the installed Windows handoff remain unverified.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99457-renderer.png",
@@ -22114,7 +22316,8 @@
           "sha256": "efd5c1a2d55b699bfee750c04c72b8816ff5d1a1b9660dd6be4bfff3365fc9c7"
         }
       ],
-      "functionalReview": "The historical image covers component rendering. An end-to-end provider action from this native state remains unverified."
+      "functionalReview": "Verified native cancel and the allowlisted owner handoff. The signed-in browser test also checked cancel, a provider rejection and a subsequent explicit confirmation.",
+      "test": "Bridge desktop import, label counts and active Zoho"
     },
     {
       "module": "Bridge",
@@ -22136,10 +22339,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component shows discovery progress, its read-only explanation and Cancel. The installed desktop only exposes its browser handoff and connection-status refresh.",
+      "visualReview": "The offline progress screen illustrates a cancellable read. The product reads selected resource pages and does not run the multi-resource discovery operation shown here.",
       "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "productionReadiness": "BLOCKED",
+      "dependency": "Missing Zoho setup discovery, exception or suggestion results. Live provider access is a separate release dependency.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99479-renderer.png",
@@ -22170,10 +22373,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component shows the no-exceptions outcome, suggested mappings and Review and continue. This review state is missing from the installed desktop flow.",
+      "visualReview": "The offline no-exceptions result has the approved continuation controls. The product has no complete discovery result from which to establish that every required identity matched.",
       "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "productionReadiness": "BLOCKED",
+      "dependency": "Missing Zoho setup discovery, exception or suggestion results. Live provider access is a separate release dependency.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99499-renderer.png",
@@ -22204,10 +22407,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component renders the mapping groups, review links, approve and finish-later actions. The installed desktop opens settings to maintain mappings.",
+      "visualReview": "The offline review groups suggested accounts, taxes, people and items. Owner settings lists existing saved links and mappings. No proposed mapping set is available to review or approve.",
       "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "productionReadiness": "BLOCKED",
+      "dependency": "Missing Zoho setup discovery, exception or suggestion results. Live provider access is a separate release dependency.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99523-renderer.png",
@@ -22229,6 +22432,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99553",
       "actual": [
         {
+          "file": "actual/2973-99553-owner-workflow.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Zoho owner review and exact identities",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Selected the exact local supplier and remote contact IDs and verified the reviewed link request.",
+          "sha256": "3fb6f93d736aac63edc6d63a21c8fbda0774377d9e7058108f8816020c16df36"
+        },
+        {
           "file": "actual/2973-99553-family-desktop.png",
           "source": "Desktop component with simulated Zoho model",
           "suite": "Bridge desktop family regression",
@@ -22238,10 +22449,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component shows supplier search, candidate rows, selection and replacement actions. The installed desktop has no equivalent supplier picker.",
+      "visualReview": "Owner settings can search and link two exact supplier identities. The native suggested candidates, comparison rows and defer action require the missing discovery result.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "dependency": "The paired desktop provides status and an owner-browser handoff. Native owner management and live Zoho delivery remain unverified.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99553-renderer.png",
@@ -22250,7 +22461,9 @@
           "observation": "fixture",
           "sha256": "ec2aeb1580fbc1f5ce5c36edfffe41d1464311e767a06a86a3f4dc001cce7845"
         }
-      ]
+      ],
+      "test": "Zoho owner review and exact identities",
+      "functionalReview": "Selected the exact local supplier and remote contact IDs and verified the reviewed link request."
     },
     {
       "module": "Bridge",
@@ -22272,10 +22485,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component shows the discovery error with Try again and Finish later. The installed desktop has a generic connection-status check and settings handoff.",
+      "visualReview": "The offline discovery error has retry and defer actions. Owner settings can retry individual reads. A retryable discovery operation with its own failure state is unavailable.",
       "functionalStatus": "PARTIAL",
-      "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "productionReadiness": "BLOCKED",
+      "dependency": "Missing Zoho setup discovery, exception or suggestion results. Live provider access is a separate release dependency.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99581-renderer.png",
@@ -22297,6 +22510,14 @@
       "figma": "https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7/Threadflo?node-id=2973-99603",
       "actual": [
         {
+          "file": "actual/2973-99603-owner-workflow.png",
+          "source": "Authenticated local owner with simulated Zoho HTTP responses",
+          "suite": "Zoho owner review and exact identities",
+          "route": "/more/settings/bridge/zoho",
+          "observation": "Selected the exact local item and remote item IDs and verified the reviewed link request.",
+          "sha256": "a6321537cf817ee61ceb9291bf104dc09d96e219446ff64eb99e93c2c4550f5a"
+        },
+        {
           "file": "actual/2973-99603-family-desktop.png",
           "source": "Desktop component with simulated Zoho model",
           "suite": "Bridge desktop family regression",
@@ -22306,10 +22527,10 @@
         }
       ],
       "checkpointReview": "Desktop fixture render. Live native Zoho setup and provider acceptance remain unverified. See the PR 44 capability matrix.",
-      "visualReview": "The component shows item search, local and remote identities and per-item change controls. The installed desktop has no item-link review route.",
+      "visualReview": "Owner settings can search and link an exact local item and Zoho item. It does not present the approved native list of already-matched items with per-row Change actions.",
       "functionalStatus": "PARTIAL",
       "productionReadiness": "UNVERIFIED",
-      "dependency": "Desktop hands management off to the authorized browser flow. Live Zoho provider and native workflow unverified.",
+      "dependency": "The paired desktop provides status and an owner-browser handoff. Native owner management and live Zoho delivery remain unverified.",
       "checkpointEvidence": [
         {
           "file": "actual/2973-99603-renderer.png",
@@ -22318,7 +22539,9 @@
           "observation": "fixture",
           "sha256": "a815e510a0fab02ea9c7a1aef586f021a5370a7fcb31312456da2d187e3a8df4"
         }
-      ]
+      ],
+      "test": "Zoho owner review and exact identities",
+      "functionalReview": "Selected the exact local item and remote item IDs and verified the reviewed link request."
     },
     {
       "module": "Bridge",
@@ -23045,21 +23268,23 @@
       "family": "Job Worker Master · work types, work history and payments",
       "implementation": [
         "components/threadflo/Contacts.tsx",
-        "components/threadflo/PartyAccount.tsx"
+        "components/threadflo/PartyAccount.tsx",
+        "components/threadflo/production/WorkerPayment.tsx"
       ],
       "representatives": [
         "2965:34797",
         "2965:34933",
         "2967:38779"
       ],
-      "review": "The directory, worker profile and compact work history use original worker and job identities. The signed-in owner followed the original receipt from work history and returned there from Charges & payments. The account and its four dependent payment variants remain open.",
-      "remaining": "The approved account includes a separately allocated advance. The ledger exposes actual payments and payable charges. Four subsequent states require the worker-advance payment and receipt workflow.",
+      "review": "The worker account, form, payment review, original receipt and settled account were compared together using five authenticated captures. The approved-job flow recovered a committed payment and reopened the source receipt.",
+      "remaining": "Five variants show a separately allocated advance in Figma. The existing job ledger can show prior payments, approved charges and pending approval.",
       "tests": [
         "Signed-in worker details and supplier tax",
         "Authenticated existing worker editor, ongoing work and source identity",
         "Authenticated supplier and worker directory and duplicate handling",
         "Authenticated stock journey and worker history from a finished job",
-        "Worker history and charges from original job records"
+        "Worker history and charges from original job records",
+        "Worker approved-payment recovery and receipt"
       ]
     },
     {
@@ -23172,20 +23397,22 @@
       "family": "Bridge homes, connections and recovery",
       "implementation": [
         "components/bridge/desktop/DesktopWorkspace.tsx",
-        "components/bridge/desktop/PrintersWorkspace.tsx"
+        "components/bridge/desktop/PrintersWorkspace.tsx",
+        "components/bridge/ZohoBooksSettings.tsx"
       ],
       "representatives": [
         "2973:98493",
         "2973:98613",
         "2973:98722"
       ],
-      "review": "The installed renderer covers the ERP home, Tally recovery and Zoho connection, waiting, connected and unavailable states. The mobile directory uses its normal application route.",
-      "remaining": "Organization selection is owned by authenticated browser settings. Its design-only native model has no installed route.",
+      "review": "The installed renderer covers the ERP home, Tally recovery and Zoho connection, waiting, connected and unavailable states. The mobile directory uses its normal application route. The organization selection was also exercised through signed-in owner settings.",
+      "remaining": "B08 uses the authorized browser picker. The installed desktop exposes the owner handoff.",
       "tests": [
         "Bridge desktop interactions",
         "Bridge desktop family regression",
         "Bridge desktop connection recovery and browser authorization handoff",
-        "Mobile Connections directory and provider setup destinations"
+        "Mobile Connections directory and provider setup destinations",
+        "Zoho owner review and exact identities"
       ]
     },
     {
@@ -23199,12 +23426,13 @@
         "2973:98836",
         "2973:98936"
       ],
-      "review": "Device selection, purpose, print review and outcome share one printer workspace.",
-      "remaining": "The reprint confirmation still offers whole-job and remaining-batch selection. The individual-label selector requires durable per-label acknowledgement and replay support.",
+      "review": "Reviewed the desktop queue, printer states and job recovery. Reprint confirmation now names the exact original or remaining batch size.",
+      "remaining": "P07 shows two batch choices. The adapter cannot select individual piece labels.",
       "tests": [
         "Bridge desktop interactions",
         "Bridge desktop family regression",
-        "Bridge printer discovery, configuration, test and pending job review"
+        "Bridge printer discovery, configuration, test and pending job review",
+        "Bridge desktop import, label counts and active Zoho"
       ]
     },
     {
@@ -23213,38 +23441,43 @@
       "implementation": [
         "components/bridge/desktop/DesktopWorkspace.tsx",
         "components/bridge/desktop/TallySetup.tsx",
-        "components/bridge/desktop/TallyPaymentAccounts.tsx"
+        "components/bridge/desktop/TallyPaymentAccounts.tsx",
+        "components/bridge/ShopImport.tsx"
       ],
       "representatives": [
         "2973:98965",
         "2973:99117",
         "2973:99270"
       ],
-      "review": "Setup, discovery, ledger review and sync controls use the desktop task shell.",
-      "remaining": "Two history states remain open. The installed importer reads a snapshot as of one date. The approved range and per-document duplicate review require source and reconciliation capabilities.",
+      "review": "The desktop scope and review show a real read-only snapshot, actual source counts, original scan recovery and explicit approval. The reconciliation and source lookup remain accessible.",
+      "remaining": "T05 needs two date bounds. T06 needs voucher-type and skipped-duplicate counts.",
       "tests": [
         "Bridge desktop interactions",
         "Bridge desktop family regression",
         "Tally setup, exact payment accounts and guarded synchronization",
-        "Tally setup skip and final desktop regression"
+        "Tally setup skip and final desktop regression",
+        "Bridge desktop import, label counts and active Zoho"
       ]
     },
     {
       "module": "Bridge",
       "family": "Zoho Books",
       "implementation": [
-        "components/bridge/desktop/ZohoWorkspace.tsx"
+        "components/bridge/desktop/ZohoWorkspace.tsx",
+        "components/bridge/ZohoBooksSettings.tsx"
       ],
       "representatives": [
         "2973:99298",
         "2973:99457",
         "2973:99603"
       ],
-      "review": "Provider review, record match, disconnect and activity share desktop navigation and action roles.",
-      "remaining": "The advanced Zoho designs render in a test harness. The desktop delegates these operations to authenticated browser settings. Verify each supported real surface before acceptance. Live provider data and writes remain separate readiness checks.",
+      "review": "The active account and disconnect confirmation were compared in normal desktop navigation. Signed-in owner settings exercised organization choice, mappings, reviewed sync activation, activity and issue handling. The registry identifies which images use offline component fixtures.",
+      "remaining": "Eleven Zoho variants still require native owner views or discovery results. The desktop status adapter supplies connection and sync status only.",
       "tests": [
         "Bridge desktop interactions",
-        "Bridge desktop family regression"
+        "Bridge desktop family regression",
+        "Zoho owner review and exact identities",
+        "Bridge desktop import, label counts and active Zoho"
       ]
     },
     {

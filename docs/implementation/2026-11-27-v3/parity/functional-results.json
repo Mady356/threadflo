@@ -2305,5 +2305,23 @@
     "result": "PASS",
     "scope": "34 V3 families, local functional and security regressions, authenticated or fixture browser journeys and simulated desktop adapters",
     "detail": "All 90 recorded checks passed. Individual tests and scope are recorded in final-regressions.json."
+  },
+  {
+    "suite": "Worker approved-payment recovery and receipt",
+    "result": "PASS",
+    "scope": "Isolated authenticated Supabase and PostgreSQL, mobile Chromium",
+    "detail": "Five rendered states. Two completed jobs, a prior payment, an approval-pending charge, overpayment validation, lost acknowledgement after commit, original lookup and receipt reload. Asserted two exact ledger entries, one browser payment POST, zero stock movements and the browser share payload."
+  },
+  {
+    "suite": "Bridge desktop import, label counts and active Zoho",
+    "result": "PASS",
+    "scope": "Installed application renderer components, simulated paired device and ERP adapters",
+    "detail": "The desktop navigation opened the active Zoho account and disconnect confirmation, verified the owner destination and canceled without a write. Label replay counted original or remaining labels. Snapshot review preserved the report hash, required confirmation, original scan request ID and existing master link. Seven desktop browser suites passed."
+  },
+  {
+    "suite": "Zoho owner review and exact identities",
+    "result": "PASS",
+    "scope": "Real local owner session, simulated Zoho application HTTP responses and writes",
+    "detail": "Verified the selected organization ID, searched sales account and exact supplier/item IDs, explicit reviewed branch before enable, original job ID on recheck, cancellation and rejection followed by successful disconnect. No external OAuth, writes or provider delivery."
   }
 ]

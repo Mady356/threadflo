@@ -68,7 +68,15 @@ const tally = (rows, key, order) => order.map(value => {
   const count = rows.filter(row => row[key] === value).length;
   return count ? count + " " + value : "";
 }).filter(Boolean).join(", ");
-const actual = s => s.actual.map(a => link(a.source === "Authenticated local Supabase" ? "Authenticated" : a.source.startsWith("Desktop") ? "Desktop fixture" : a.source.startsWith("Connected PostgreSQL") ? "Connected database" : "HTTP fixture", a.file)).join(" · ");
+function evidenceLabel(evidence) {
+  if (evidence.source === "Authenticated local Supabase") return "Authenticated";
+  if (evidence.source === "Authenticated local owner with simulated Zoho HTTP responses") return "Signed-in owner · provider fixture";
+  if (evidence.source === "Desktop component with simulated Zoho model") return "Offline component";
+  if (evidence.source.startsWith("Desktop")) return "Desktop fixture";
+  if (evidence.source.startsWith("Connected PostgreSQL")) return "Connected database";
+  return "HTTP fixture";
+}
+const actual = s => s.actual.map(a => link(evidenceLabel(a), a.file)).join(" · ");
 const index = [
   "# Threadflo V3 acceptance by screen family", "",
   "The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.", "",
