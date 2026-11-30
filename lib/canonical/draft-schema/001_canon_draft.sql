@@ -267,7 +267,11 @@ create table canon.projection_versions (
   normalizer_version text not null,
   out_of_order boolean not null,
   purged_at timestamptz,
-  primary key (business_id, source_version_id, normalizer_id, normalizer_version, payload_hash),
+  consent_id uuid,
+  delivery_id text not null,
+  prior_source_states text[] not null default '{}',
+  normalized_body jsonb not null default '{}'::jsonb,
+  primary key (business_id, identity_id, source_version_id, normalizer_id, normalizer_version, payload_hash),
   foreign key (business_id, identity_id) references canon.external_identities (business_id, id)
 );
 
@@ -303,8 +307,8 @@ create table canon.privacy_tombstones (
   check (kind <> 'consent' or consent_id is not null)
 );
 
--- Durable boundary. The TypeScript quarantine is a prototype and is not this function.
--- Connect is acknowledged only after this transaction commits. A lost acknowledgement replays the stored receipt.
+-- Replaced by canon.project_delivery in lib/canonical/persistence/002_transactions.sql.
+-- This signature remains so an old caller fails closed instead of blocking a whole provider account.
 create function canon.commit_delivery(
   p_business uuid,
   p_delivery text,
@@ -324,29 +328,7 @@ create function canon.commit_delivery(
 ) returns text
 language plpgsql security definer set search_path = canon, pg_temp as $$
 begin
-  if p_receipt is null or length(p_receipt) < 8 then
-    raise exception 'projection_failed_has_no_receipt';
-  end if;
-  if exists (
-    select 1 from canon.privacy_tombstones
-     where business_id = p_business
-       and (kind = 'tenant' or source_version_id = p_source_version
-            or (kind = 'consent' and provider = p_provider and (provider_account_id is null or provider_account_id = p_account)))
-  ) then
-    raise exception 'purged_data_cannot_be_restored';
-  end if;
-  insert into canon.transport_inbox(business_id, delivery_id, receipt, status)
-  values (p_business, p_delivery, p_receipt, 'applied');
-  insert into canon.projection_versions(
-    business_id, identity_id, provider, provider_account_id, record_id, version_no, source_version_id,
-    payload_hash, source_updated_at, observed_at, source_state, normalizer_id, normalizer_version, out_of_order
-  ) values (
-    p_business, p_identity, p_provider, p_account, p_record, p_version_no, p_source_version,
-    p_payload_hash, p_source_updated, p_observed, p_source_state, p_normalizer, p_normalizer_version, false
-  );
-  insert into canon.projection_receipts(business_id, source_version_id, normalizer_id, normalizer_version, payload_hash, collected_at)
-  values (p_business, p_source_version, p_normalizer, p_normalizer_version, p_payload_hash, p_observed);
-  return p_receipt;
+  raise exception 'use canon.project_delivery';
 end $$;
 
 create view canon.current_subjects as
