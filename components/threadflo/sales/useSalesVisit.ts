@@ -278,13 +278,16 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     payload: Record<string, unknown> = {},
   ) {
     if (lock.current||denied.current||corruptPending.current) return false;
-    const recovering=Boolean(pending.current);
     lock.current = true;
     setBusy(true);
     setError("");
     setLastRejection(null);
     setLastAttemptRejected(false);
     reconciliationRead.current="unchecked";setReconciliation("unchecked");
+    // An autosave on the wire is not an operation to recover. Let it settle so
+    // this command is not replaced by a replay of that save.
+    if (autosaving.current) await queue.current.catch(() => undefined);
+    const recovering=Boolean(pending.current);
     try {
       if (!pending.current) {
         if (current.current.status === "active") await persist(current.current);
@@ -303,10 +306,11 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
           JSON.stringify(pending.current),
         );
       }
+      const sent = pending.current;
       const response = await fetch("/api/sales/visits", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(pending.current),
+        body: JSON.stringify(sent),
       });
       const body = await response.json();
       if (!response.ok) {
@@ -322,7 +326,8 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
         throw Error(body.error || "Operation failed");
       }
       accept(body);
-      return true;
+      // Recovering a different retained operation is not this command's success.
+      return sent?.action === action;
     } catch (e) {
       setError(
         (e instanceof Error ? e.message : "Could not save") +
