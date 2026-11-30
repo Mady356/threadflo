@@ -56,9 +56,21 @@ Approval sentence for the owner, if accepted: *"I approve META-SBX-2026-11-001: 
 
 Get Access Token again with **ads_read** only. Get Token revokes the earlier grant, so the seeding token stops working. The adapter refuses any token carrying `ads_management` or `business_management`.
 
-## Proposed first trial (draft, not approved)
+## Authorization package awaiting owner approval (prepared 2026-11-30)
 
-- Provider `meta.ads`, adapter 0.1.0, account `act_1549531426935220`, origin `https://graph.facebook.com`.
-- Datasets: `ad_account` and `campaigns` (full); `insights_account_daily` for the seeding day (inclusive).
-- Expected: 1 account (currency and time zone as recorded by the seeder), 2 PAUSED campaigns, **0** Insights rows, spend 0.
-- 30-minute enrollment, 24-hour expiry; egress only to `graph.facebook.com`.
+| Record | Exact values |
+| --- | --- |
+| Release | commit `74c8f860c42be0b454a21ca824a7d6e7414c89cb`, build digest `sha256:0700c23673791127ab354a7d0508c1e2895c0bf1c77ed64f7f9bf357f70bd9cf`, worker login `rw_74c8f860c42b`, reviewer verification `local-verify:sha256:5018e693bcde9bb34b5aa9bd9488c05e1d4add75aa0a9e80ef686e5f4257e5be` (zero problems; egress allowlist = `graph.facebook.com` only; verified with live disabled) |
+| Schema | research DB at schema 16 (migration 016 applied 2026-11-30) |
+| Deployment | environment `local-mac-ttt`, expires 24 hours after recording |
+| Tenant | `Threadflo Test Textiles (Meta sandbox)`, consent reference `owner-chat-2026-11-30-meta`, consent 7 days, retention until 2026-12-31 |
+| Researcher grant | owner, `read, manage, import` on this tenant, 7 days |
+| Provider approval | `meta.ads`, adapter 0.1.0, account `act_1549531426935220`, origin `https://graph.facebook.com`, datasets `ad_account` and `campaigns` (full) and `insights_account_daily` for 2026-11-29 (inclusive), `business_check_exception = 'meta-sandbox:act_1549531426935220'` (META-SBX-2026-11-001), enrollment open 30 minutes, expires 24 hours |
+| Live reference | `meta-sbx-2026-11-30`; collector session with `RESEARCH_LIVE_PROVIDERS=meta.ads`, egress to `graph.facebook.com` only; the Explorer restarted on this release with the same provider list |
+| Credential | owner-generated token with **ads_read only** (Customize → Tools → Get Access Token), entered only in the Explorer's connect form together with the waiver value; never in chat or a screenshot. A token carrying `ads_management`, `business_management` or page permissions is refused at validation. |
+| Provider calls admitted | `/me/permissions`, `GET act_1549531426935220` (account fields without `business`/`owner`), `GET act_…/campaigns`, `GET act_…/insights` (level account, daily, 2026-11-29). GET only; nothing else. |
+| Expected | 1 account (INR, Asia/Kolkata, amount_spent 0), 2 PAUSED campaigns (`120330000260610401`, `120330000260613501`), **0** Insights rows |
+| Negative checks after the run | Insights for 2026-11-28 refused; an unapproved dataset refused; revocation refuses the next run; emergency stop |
+| Not covered | Ads, creatives and Pages (none exist); spend and delivery (a sandbox never delivers); the business-portfolio match (waived) |
+
+Approval sentence for the owner, if accepted: *"I approve the Meta sandbox first trial package as written (release 74c8f860, act_1549531426935220, live reference meta-sbx-2026-11-30)."*
