@@ -652,11 +652,7 @@ export function DesktopWorkspace({
     case "history":
       content = activeId && (
         <>
-          <ScreenTitle
-            title="Historical records"
-            back={() => open(screen === "setupHistory" ? "setup" : "tally")}
-          />
-          <ShopImport adapter={adapter} id={activeId} onSkip={screen === "setupHistory" ? () => {
+          <ShopImport adapter={adapter} id={activeId} onBack={() => open(screen === "setupHistory" ? "setup" : "tally")} onSkip={screen === "setupHistory" ? () => {
             setSkippedHistoryFor(activeId);
             open("setup");
           } : undefined} />

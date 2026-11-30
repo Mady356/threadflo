@@ -118,6 +118,7 @@ button.bd-row:disabled { cursor: wait; }
 .bd-root .bd-actions > .bd-action.secondary { min-width: min(110px, 100%); }
 .bd-root .bd-actions > .bd-action.contextual { min-width: min(100px, 100%); }
 .bd-root .bd-actions > .bd-action.bd-wide { min-width: min(180px, 100%); }
+.bd-root .bd-action.secondary.bd-outlined { border-color: var(--bd-primary); }
 .bd-root .bd-history-action { min-width: 122px; }
 .bd-root .bd-back-action { min-width: 72px; }
 .bd-root .bd-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-start; margin: 0; }

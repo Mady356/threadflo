@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { BridgeAction, BridgeRow, ScreenTitle } from "./Chrome";
 import type { ZohoStatus } from "./adapter";
 
@@ -111,6 +111,8 @@ export function ZohoWorkspace({ back, status, refresh }: {
 }) {
   const [waiting, setWaiting] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [disconnectCompany, setDisconnectCompany] = useState("");
+  useEffect(() => setDisconnectCompany(""), [status?.company, status?.sync, status?.label]);
   const browserLink = (label: string, primary: boolean) => (
     <div className="bd-actions"><a href={zohoBrowserUrl} target="_blank" rel="noreferrer"
       className={`br-btn bd-action bd-wide ${primary ? "primary" : "secondary"}`}
@@ -154,6 +156,37 @@ export function ZohoWorkspace({ back, status, refresh }: {
         <span className="bd-row-copy"><strong>Account mapping</strong><small>Review before enabling sync</small></span>
         <span className="bd-row-status">Review <span aria-hidden="true">›</span></span>
       </a>
+    </div>;
+  }
+  if (status?.label === "Connected" && status.company && status.sync === "Active for configured store") {
+    if (disconnectCompany === status.company) {
+      return <div className="bd-screen">
+        <ScreenTitle title="Disconnect Zoho Books" back={() => setDisconnectCompany("")} />
+        <h2>Disconnect {status.company}?</h2>
+        <p className="bd-muted">New synchronization will stop. Existing accounting records remain in Zoho Books.</p>
+        <p className="bd-warning">Resolve pending sync jobs before disconnecting. Confirm in Threadflo settings.</p>
+        <div className="bd-actions">
+          <a href={zohoBrowserUrl} target="_blank" rel="noreferrer" className="br-btn bd-action bd-wide destructive">Disconnect</a>
+          <BridgeAction onClick={() => setDisconnectCompany("")}>Cancel</BridgeAction>
+        </div>
+      </div>;
+    }
+    const settingsRow = (title: string, detail: string, action: string) => (
+      <a className="bd-row bd-zoho-mapping" href={zohoBrowserUrl} target="_blank" rel="noreferrer">
+        <span className="bd-row-copy"><strong>{title}</strong><small>{detail}</small></span>
+        <span className="bd-row-status">{action} <span aria-hidden="true">›</span></span>
+      </a>
+    );
+    return <div className="bd-screen">
+      <ScreenTitle title="Zoho Books" back={back} />
+      <BridgeRow title="Connection" detail={status.company} status="Connected" />
+      <BridgeRow title="Accounting sync" detail="New transactions" status="Active" />
+      {settingsRow("Accounting setup", "Accounts, taxes and record links", "Manage")}
+      {settingsRow("Sync activity", "Recent accounting jobs in Threadflo", "View")}
+      <div className="bd-actions">
+        <a href={zohoBrowserUrl} target="_blank" rel="noreferrer" className="br-btn bd-action bd-wide secondary" title="Manage automatic posting in Threadflo settings">Pause sync</a>
+        <BridgeAction className="bd-wide bd-outlined" onClick={() => setDisconnectCompany(status.company!)}>Disconnect</BridgeAction>
+      </div>
     </div>;
   }
   const rows: Row[] = [{title:"Status",status: status?.label || "Check in Threadflo"}];

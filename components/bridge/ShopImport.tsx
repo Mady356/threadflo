@@ -1,5 +1,6 @@
 "use client";
 import "./bridge.css";
+import { BridgeAction, BridgeRow, ScreenTitle } from "./desktop/Chrome";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { accountingToday } from "../../lib/threadflo/accounting-date";
 import type { DesktopAdapter } from "./desktop/adapter";
@@ -139,9 +140,11 @@ export function ShopImport({
   id,
   adapter,
   onSkip,
+  onBack,
 }: {
   id: string;
   onSkip?: () => void;
+  onBack?: () => void;
   adapter?: DesktopAdapter;
 }) {
   const [state, setState] = useState<State | null>(null),
@@ -153,6 +156,7 @@ export function ShopImport({
     [after, setAfter] = useState(""),
     [row, setRow] = useState<Row | null>(null),
     [confirmed, setConfirmed] = useState(false),
+    [sourceDetails, setSourceDetails] = useState(false),
     [entity, setEntity] = useState(""),
     [search, setSearch] = useState(""),
     [choices, setChoices] = useState<{ id: string; name: string }[]>([]),
@@ -294,12 +298,191 @@ export function ShopImport({
         : row?.dataset === "godowns"
           ? "location"
           : report?.balances.find((b) => b.sourceId === row?.source_id)?.kind;
+  const scanControls = (
+    <div className="br-actions bd-actions">
+      <label>
+        Snapshot date{" "}
+        <input
+          aria-label="Shop snapshot date"
+          type="date"
+          value={asOf}
+          max={accountingToday()}
+          onChange={(e) => setAsOf(e.target.value)}
+          disabled={busy || state?.run?.status === "reading"}
+        />
+      </label>
+      <button
+        className="br-btn"
+        disabled={busy || state?.run?.status === "reading"}
+        onClick={() => void scan()}
+      >
+        Read existing shop
+      </button>
+      {onSkip && state && !state.run && !state.runs.length && !error && (
+        <button className="br-btn" disabled={busy} onClick={onSkip}>
+          Skip for now
+        </button>
+      )}
+      <button
+        className="br-btn"
+        disabled={busy}
+        onClick={() => void refresh().catch((e) => setError(e.message))}
+      >
+        Refresh shop data
+      </button>
+    </div>
+  );
+  const readyReview = Boolean(
+    onBack && state?.run?.status === "ready" && report,
+  );
+  const approvalControls = state?.run?.status === "ready" && report && (
+    <>
+      <label>
+        <input
+          aria-label="Reviewed shop snapshot"
+          type="checkbox"
+          checked={confirmed}
+          onChange={(event) => setConfirmed(event.target.checked)}
+        />{" "}
+        I reviewed the source counts, balances and stock.
+      </label>
+      <div className="bd-actions">
+        <BridgeAction
+          role="primary"
+          disabled={busy || !confirmed || report.blocking > 0}
+          onClick={() =>
+            void action("shopApprove", {
+              runId: state.run!.id,
+              reportHash: report.hash,
+              confirm: true,
+            })
+          }
+        >
+          {onBack ? "Import records" : "Import reviewed snapshot"}
+        </BridgeAction>
+        {onBack && (
+          <BridgeAction
+            className="bd-outlined"
+            disabled={busy}
+            onClick={onBack}
+          >
+            Cancel
+          </BridgeAction>
+        )}
+      </div>
+    </>
+  );
+  if (onBack && !state?.run) {
+    return (
+      <section className="bd-screen" aria-label="Existing shop import">
+        <ScreenTitle title="Import historical records" back={onBack} />
+        <p className="bd-muted">
+          Imported historical records are read-only in Threadflo.
+        </p>
+        <label className="bd-field">
+          Snapshot date
+          <input
+            aria-label="Shop snapshot date"
+            type="date"
+            max={accountingToday()}
+            value={asOf}
+            onChange={(event) => setAsOf(event.target.value)}
+            disabled={busy}
+          />
+        </label>
+        <BridgeRow
+          title="Sales and purchases"
+          detail="Historical vouchers"
+          status="Included"
+        />
+        <BridgeRow
+          title="Existing inventory"
+          detail="Does not create piece barcodes"
+          status="Not imported as stock"
+        />
+        {error && <p role="alert">{error}</p>}
+        <div className="bd-actions">
+          <BridgeAction
+            role="primary"
+            className="bd-wide"
+            disabled={busy || !state || !asOf || asOf > accountingToday()}
+            onClick={() => void scan()}
+          >
+            Review import
+          </BridgeAction>
+          {onSkip && state && !state.runs.length && !error && (
+            <BridgeAction className="bd-wide" onClick={onSkip} disabled={busy}>
+              Skip for now
+            </BridgeAction>
+          )}
+          <details open={error ? true : undefined}>
+            <summary>Snapshot options</summary>
+            <BridgeAction
+              disabled={busy}
+              onClick={() =>
+                void refresh()
+                  .then(() => setError(""))
+                  .catch((e) => setError(e.message))
+              }
+            >
+              Refresh shop data
+            </BridgeAction>
+          </details>
+        </div>
+      </section>
+    );
+  }
+  if (readyReview && onBack && state?.run && report && !sourceDetails)
+    return (
+      <section className="bd-screen" aria-label="Existing shop import">
+        <ScreenTitle title="Review import" back={onBack} />
+        <p className="bd-muted">Snapshot · {state.run.as_of}</p>
+        {Object.entries(report.counts).map(([dataset, count]) => (
+          <BridgeRow
+            key={dataset}
+            title={labels[dataset as ShopDataset] || dataset}
+            detail="Source records"
+            status={String(count)}
+          />
+        ))}
+        <p className="bd-muted">
+          Importing this snapshot creates no physical piece IDs or stock
+          movements.
+        </p>
+        {state.run.issue && <p role="alert">{state.run.issue}</p>}
+        {report.issues.map((issue, index) => (
+          <p key={index} role={issue.blocking ? "alert" : undefined}>
+            {issue.message}
+          </p>
+        ))}
+        {error && <p role="alert">{error}</p>}
+        {approvalControls}
+        <BridgeAction role="contextual" onClick={() => setSourceDetails(true)}>
+          Review balances and source records
+        </BridgeAction>
+        <details>
+          <summary>Scan another snapshot</summary>
+          {scanControls}
+        </details>
+      </section>
+    );
   return (
     <section
-      style={{ minWidth: 0, maxWidth: "100%", minHeight: 0, padding: 16 }}
+      style={{
+        minWidth: 0,
+        maxWidth: "100%",
+        minHeight: 0,
+        padding: onBack ? 0 : 16,
+      }}
       className="br-root br-form bd-review"
       aria-label="Existing shop import"
     >
+      {onBack && (
+        <ScreenTitle
+          title={readyReview ? "Snapshot details" : "Historical records"}
+          back={readyReview ? () => setSourceDetails(false) : onBack}
+        />
+      )}
       <h3>Existing shop data</h3>
       <p>
         Read Tally masters, history, balances and stock into a reviewed
@@ -307,36 +490,14 @@ export function ShopImport({
         Importing a snapshot does not repost stock or payments.
       </p>
       {error && <p role="alert">{error}</p>}
-      <div className="br-actions bd-actions">
-        <label>
-          Snapshot date{" "}
-          <input
-            aria-label="Shop snapshot date"
-            type="date"
-            value={asOf}
-            max={accountingToday()}
-            onChange={(e) => setAsOf(e.target.value)}
-            disabled={busy || state?.run?.status === "reading"}
-          />
-        </label>
-        <button
-          className="br-btn"
-          disabled={busy || state?.run?.status === "reading"}
-          onClick={() => void scan()}
-        >
-          Read existing shop
-        </button>
-        {onSkip && state && !state.run && !state.runs.length && !error && (
-          <button className="br-btn" disabled={busy} onClick={onSkip}>Skip for now</button>
-        )}
-        <button
-          className="br-btn"
-          disabled={busy}
-          onClick={() => void refresh().catch((e) => setError(e.message))}
-        >
-          Refresh shop data
-        </button>
-      </div>
+      {readyReview ? (
+        <details>
+          <summary>Scan another snapshot</summary>
+          {scanControls}
+        </details>
+      ) : (
+        scanControls
+      )}
       {state?.run && (
         <>
           <p role="status">
@@ -415,33 +576,7 @@ export function ShopImport({
                   {i.message}
                 </p>
               ))}
-              {state.run.status === "ready" && (
-                <>
-                  <label>
-                    <input
-                      aria-label="Reviewed shop snapshot"
-                      type="checkbox"
-                      checked={confirmed}
-                      onChange={(e) => setConfirmed(e.target.checked)}
-                    />{" "}
-                    I reviewed the source counts, balances and stock. Publish
-                    this snapshot for shop lookup.
-                  </label>
-                  <button
-                    className="br-btn primary"
-                    disabled={busy || !confirmed || report.blocking > 0}
-                    onClick={() =>
-                      void action("shopApprove", {
-                        runId: state.run!.id,
-                        reportHash: report.hash,
-                        confirm: true,
-                      })
-                    }
-                  >
-                    Import reviewed snapshot
-                  </button>
-                </>
-              )}
+              {approvalControls}
             </>
           )}
           <label>

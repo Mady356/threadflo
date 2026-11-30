@@ -683,6 +683,10 @@ export function PrintersWorkspace({
         !!job.progress &&
         job.progress.done > 0 &&
         job.progress.done < job.progress.total;
+      const labels = job.printKind === "labels";
+      const selectedCount = job.progress &&
+        (retry === "retryRemaining" ? job.progress.total - job.progress.done : job.progress.total);
+      const countLabel = (count: number) => `${count} ${count === 1 ? "label" : "labels"}`;
       screen =
         view.kind === "review" ? (
           <>
@@ -756,34 +760,31 @@ export function PrintersWorkspace({
               }
               back={() => open({ kind: "review", job, from: view.from })}
             />
-            <h2>{job.subtitle || job.title}</h2>
-            <p>
-              Inspect the physical output first. A previous batch may already
-              have printed.
-            </p>
+            <h2>{job.subtitle || job.title}{labels && job.progress ? ` · ${countLabel(job.progress.total)}` : ""}</h2>
+            <p>{labels ? "Only reprint labels that are missing or damaged. Check the physical output first." :
+              "Inspect the physical output first. A previous batch may already have printed."}</p>
             <BridgeRow
               title="Entire original job"
+              detail={labels && job.progress ? countLabel(job.progress.total) : undefined}
               status={retry === "retryAll" ? "Selected" : "Select"}
               onClick={() => setRetry("retryAll")}
             />
             {partial && (
               <BridgeRow
                 title="Unacknowledged part of original batch"
+                detail={labels && job.progress ? countLabel(job.progress.total - job.progress.done) : undefined}
                 status={retry === "retryRemaining" ? "Selected" : "Select"}
                 onClick={() => setRetry("retryRemaining")}
               />
             )}
-            <p className="bd-warning">
-              Reprints keep the original barcodes. Individual label selection is
-              unavailable.
-            </p>
+            {labels && <p className="bd-warning">Reprinted labels retain their original barcodes.</p>}
             <div className="bd-actions">
               <BridgeAction
                 role="primary"
                 disabled={!canRepeat || busy}
                 onClick={() => resolve(job, retry, from)}
               >
-                Authorise reprint
+                {labels && selectedCount ? `Reprint ${countLabel(selectedCount)}` : "Authorise reprint"}
               </BridgeAction>
               <BridgeAction
                 onClick={() => open({ kind: "review", job, from: view.from })}

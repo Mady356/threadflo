@@ -30,17 +30,26 @@ const { build } = require("esbuild"),
     });
     await fs.writeFile(
       path.join(temp, "index.html"),
-      '<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="app.css"></head><body><div id="root"></div><script src="app.js"></script></body></html>',
+      `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="${pathToFileURL(path.join(root,"bridge-desktop/dist/renderer.css")).href}"></head><body><div id="root"></div><script src="app.js"></script></body></html>`,
     );
-    const page = await browser.newPage(),
+    const page = await browser.newPage({viewport:{width:1040,height:680}}),
       errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(temp, "index.html")).href);
     await page.getByRole("button", { name: /^TallyPrime Fixture Textiles/ }).click();
     await page.getByRole("button", { name: /^Historical records/ }).click();
-    await page.getByRole("status").filter({ hasText: "ready" }).waitFor();
+    const approve = page.getByRole("button",{name:"Import records",exact:true});
+    await approve.waitFor();
+    assert.equal(await approve.isEnabled(),false);
+    assert((await approve.boundingBox()).y + (await approve.boundingBox()).height <= 680);
+    await page.getByRole("button",{name:"Review balances and source records"}).click();
+    await page.getByLabel("Saved shop scan").waitFor();
+    await page.getByRole("button",{name:"Back",exact:true}).click();
+    await page.evaluate(()=>document.fonts.ready);
     if (process.env.BRIDGE_SCREENSHOT_DIR)
       await page.screenshot({ path: path.join(process.env.BRIDGE_SCREENSHOT_DIR, "bridge-2915-10055.png") });
+    await page.getByRole("heading", {name:"Review import",exact:true}).waitFor();
+    await page.getByText("Scan another snapshot", {exact:true}).click();
     await page
       .getByRole("button", { name: "Read existing shop", exact: true })
       .click();
@@ -60,7 +69,7 @@ const { build } = require("esbuild"),
       .getByRole("checkbox", { name: "Reviewed shop snapshot" })
       .check();
     await page
-      .getByRole("button", { name: "Import reviewed snapshot" })
+      .getByRole("button", { name: "Import records" })
       .click();
     await page.getByRole("status").filter({ hasText: "approved" }).waitFor();
     await page

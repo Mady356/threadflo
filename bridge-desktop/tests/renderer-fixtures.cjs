@@ -304,6 +304,20 @@ const { pathToFileURL } = require("node:url");
     assert.equal(await mapping.getAttribute("href"),"https://app.threadflo.in/more/settings/bridge/zoho");
     await page.getByText("Fixture Textiles",{exact:true}).waitFor();
     await shot("2973-98678");
+    await page.evaluate(() => window.fixtureZoho("Connected","Fixture Textiles","Active for configured store"));
+    const pause = page.getByRole("link",{name:"Pause sync"});
+    await pause.waitFor({timeout:20000});
+    for (const action of [pause,page.getByRole("link",{name:/Accounting setup/}),page.getByRole("link",{name:/Sync activity/})]) {
+      assert.equal(await action.getAttribute("href"),"https://app.threadflo.in/more/settings/bridge/zoho");
+      assert.equal(await action.getAttribute("target"),"_blank");
+    }
+    await shot("2973-99379");
+    await page.getByRole("button",{name:"Disconnect",exact:true}).click();
+    await page.getByRole("heading",{name:"Disconnect Fixture Textiles?",exact:true}).waitFor();
+    await shot("2973-99457");
+    assert.equal(await page.getByRole("link",{name:"Disconnect",exact:true}).getAttribute("href"),"https://app.threadflo.in/more/settings/bridge/zoho");
+    await page.getByRole("button",{name:"Cancel",exact:true}).click();
+    await pause.waitFor();
 
 
     assert.equal(
@@ -395,8 +409,8 @@ const { pathToFileURL } = require("node:url");
     await page.getByText("Threadflo Test Textiles", {exact:true}).waitFor();
     await shot("2915-10101");
     await page.getByRole("button", { name: /^Historical records/ }).click();
-    await page.getByRole("heading", { name: "Historical records", exact: true }).waitFor();
-    await page.getByRole("button", { name: "Read existing shop", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Import historical records", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Review import", exact: true }).waitFor();
     await shot("2915-10011");
     await page.getByRole("button", { name: "Skip for now", exact: true }).click();
     await page.getByRole("heading", { name: "Review synchronization", exact: true }).waitFor();

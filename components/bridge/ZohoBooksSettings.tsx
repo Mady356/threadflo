@@ -1,6 +1,14 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Badge, Button, Field, Screen, money } from "@/components/threadflo/ui";
+import { MoreSurface } from "@/components/threadflo/MoreSurface";
+import {
+  Badge,
+  Button,
+  DirectoryRecord,
+  Field,
+  Screen,
+  money,
+} from "@/components/threadflo/ui";
 import { ZOHO_REGIONS } from "@/lib/integrations/accounting/providers/zoho-books/config";
 import "./zoho.css";
 type State = {
@@ -18,6 +26,7 @@ type State = {
     id: string;
     kind: string;
     record_id: string;
+    created_at?: string;
     status: string;
     error: string | null;
   }>;
@@ -425,6 +434,7 @@ function MappingEditor({
 }) {
   const [kind, setKind] = useState("account"),
     [key, setKey] = useState("sales"),
+    [query, setQuery] = useState(""),
     [rate, setRate] = useState("5"),
     [split, setSplit] = useState("intra"),
     [id, setId] = useState(""),
@@ -436,22 +446,31 @@ function MappingEditor({
     const abort = new AbortController();
     setId("");
     setError("");
-    void json(
-      `/api/bridge/zoho?resource=${kind === "account" ? "accounts" : split === "intra" ? "taxgroups" : "taxes"}&page=${page}`,
-      undefined,
-      abort.signal,
-    )
-      .then((body) => {
-        if (!abort.signal.aborted) {
-          setRows(body.rows);
-          setNext(body.nextPage);
-        }
-      })
-      .catch((e) => {
-        if (!abort.signal.aborted) setError(e.message);
-      });
-    return () => abort.abort();
-  }, [kind, split, page]);
+    setRows([]);
+    setNext(null);
+    const timer = setTimeout(
+      () =>
+        void json(
+          `/api/bridge/zoho?resource=${kind === "account" ? "accounts" : split === "intra" ? "taxgroups" : "taxes"}&page=${page}&q=${encodeURIComponent(kind === "account" ? query : "")}`,
+          undefined,
+          abort.signal,
+        )
+          .then((body) => {
+            if (!abort.signal.aborted) {
+              setRows(body.rows);
+              setNext(body.nextPage);
+            }
+          })
+          .catch((e) => {
+            if (!abort.signal.aborted) setError(e.message);
+          }),
+      200,
+    );
+    return () => {
+      clearTimeout(timer);
+      abort.abort();
+    };
+  }, [kind, split, page, query]);
   const mappingKey = kind === "tax" ? `gst_${Number(rate)}_${split}` : key;
   return (
     <section className="zb-section">
@@ -510,6 +529,18 @@ function MappingEditor({
             }}
           />
         </>
+      )}
+      {kind === "account" && (
+        <Field
+          label="Search Zoho accounts"
+          value={query}
+          onChange={(value) => {
+            setQuery(String(value));
+            setPage(1);
+            setId("");
+            setRows([]);
+          }}
+        />
       )}
       <Picker title="Zoho account or tax" value={id} set={setId} rows={rows} />
       {error ? <p role="alert">{error}</p> : null}
@@ -645,7 +676,18 @@ export function ZohoBooksSettings() {
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
     [region, setRegion] = useState("us"),
-    [orgs, setOrgs] = useState<Array<{ id: string; name: string }>>([]),
+    [panel, setPanel] = useState<
+      | "settings"
+      | "organizations"
+      | "disconnect"
+      | "activity"
+      | "issue"
+      | "syncReview"
+    >("settings"),
+    [issueId, setIssueId] = useState(""),
+    [orgs, setOrgs] = useState<
+      Array<{ id: string; name: string; currency_code?: string }>
+    >([]),
     [org, setOrg] = useState(""),
     [entity, setEntity] = useState(""),
     [reviewed, setReviewed] = useState(false);
@@ -673,7 +715,7 @@ export function ZohoBooksSettings() {
     return () => abort.abort();
   }, [refresh]);
   const act = useCallback(
-    async (body: unknown) => {
+    async (body: unknown, saved?: () => void) => {
       if (busy) return;
       setBusy(true);
       setError("");
@@ -683,6 +725,7 @@ export function ZohoBooksSettings() {
         await refresh();
         setReviewed(false);
         setMessage("Saved. Existing transactions were not reposted.");
+        saved?.();
       } catch (e) {
         setError((e as Error).message);
       } finally {
@@ -693,6 +736,242 @@ export function ZohoBooksSettings() {
   );
   const selected = Boolean(state?.connection?.organizationId),
     connected = state?.connection?.status === "connected";
+  const settings = () => {
+    if (!busy) {
+      setPanel("settings");
+      setError("");
+    }
+  };
+  const failure = error && <p role="alert">{error}</p>;
+  if (panel === "organizations" && connected)
+    return (
+      <MoreSurface
+        title="Select organization"
+        onBack={settings}
+        operationalHeader
+        footer={
+          <Button
+            variant="primary"
+            disabled={busy || !orgs.some((row) => row.id === org)}
+            onClick={async () => {
+              if (busy || !orgs.some((row) => row.id === org)) return;
+              setBusy(true);
+              setError("");
+              try {
+                await json("/api/integrations/zoho/select-organization", {
+                  organizationId: org,
+                });
+                await refresh();
+                setPanel("settings");
+              } catch (e) {
+                setError((e as Error).message);
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Continue
+          </Button>
+        }
+      >
+        <p>Choose the Zoho Books organization for this Threadflo workspace.</p>
+        {failure}
+        {orgs.length ? (
+          orgs.map((o) => (
+            <button
+              type="button"
+              key={o.id}
+              className="tf-directory-row"
+              aria-pressed={org === o.id}
+              disabled={busy}
+              onClick={() => setOrg(o.id)}
+            >
+              <span className="tf-directory-identity">
+                <strong>{o.name}</strong>
+                <small>
+                  {[o.currency_code, o.id].filter(Boolean).join(" · ")}
+                </small>
+              </span>
+              <span>{org === o.id ? "Selected" : "Select"}</span>
+            </button>
+          ))
+        ) : (
+          <p>No organizations were returned for this connection.</p>
+        )}
+      </MoreSurface>
+    );
+  if (panel === "syncReview" && selected && connected && state) {
+    const branch = state.branches.find((row) => row.id === entity);
+    return (
+      <MoreSurface
+        title="Review accounting sync"
+        onBack={settings}
+        operationalHeader
+        footer={
+          <>
+            <Button
+              variant="primary"
+              disabled={busy || !branch || !reviewed}
+              onClick={() =>
+                void act(
+                  { action: "configure", entity, enabled: true, reviewed },
+                  () => setPanel("settings"),
+                )
+              }
+            >
+              Enable sync
+            </Button>
+            <Button disabled={busy} onClick={settings}>
+              Back to settings
+            </Button>
+          </>
+        }
+      >
+        <div className="tf-review-value">
+          <span>Zoho organization</span>
+          <span>
+            {state.connection?.organizationName ||
+              state.connection?.organizationId}
+          </span>
+        </div>
+        <div className="tf-review-value">
+          <span>Threadflo branch</span>
+          <span>{branch?.name}</span>
+        </div>
+        <div className="tf-review-value">
+          <span>Accounting sync</span>
+          <span>New confirmed transactions</span>
+        </div>
+        <p>
+          Earlier transactions stay in their original records. Items requiring
+          review stay paused.
+        </p>
+        {failure}
+      </MoreSurface>
+    );
+  }
+  if (panel === "disconnect" && selected)
+    return (
+      <MoreSurface
+        title="Disconnect Zoho Books"
+        onBack={settings}
+        operationalHeader
+        footer={
+          <>
+            <Button
+              variant="danger"
+              disabled={busy}
+              onClick={() =>
+                void act({ action: "disconnect" }, () => setPanel("settings"))
+              }
+            >
+              Disconnect
+            </Button>
+            <Button disabled={busy} onClick={settings}>
+              Cancel
+            </Button>
+          </>
+        }
+      >
+        <h2>
+          Disconnect {state?.connection?.organizationName || "Zoho Books"}?
+        </h2>
+        <p>
+          New synchronization will stop. Existing accounting records remain in
+          Zoho Books.
+        </p>
+        <p>Resolve any pending sync jobs before disconnecting.</p>
+        {failure}
+      </MoreSurface>
+    );
+  if ((panel === "activity" || panel === "issue") && selected && state) {
+    const job = state.jobs.find((j) => j.id === issueId);
+    if (panel === "issue" && job)
+      return (
+        <MoreSurface
+          title="Review sync issue"
+          onBack={() => setPanel("activity")}
+          operationalHeader
+          footer={
+            <>
+              <Button
+                onClick={() => {
+                  setPanel("settings");
+                  requestAnimationFrame(() =>
+                    document
+                      .getElementById("zoho-account-mappings")
+                      ?.scrollIntoView(),
+                  );
+                }}
+              >
+                Review mapping
+              </Button>
+              {["uncertain", "blocked"].includes(job.status) && (
+                <Button
+                  disabled={busy}
+                  onClick={() =>
+                    void act({ action: "retry", jobId: job.id }, () =>
+                      setPanel("activity"),
+                    )
+                  }
+                >
+                  {job.status === "uncertain"
+                    ? "Check existing Zoho record"
+                    : "Recheck after review"}
+                </Button>
+              )}
+            </>
+          }
+        >
+          <h2>
+            {job.kind.replaceAll("_", " ")} · {job.record_id}
+          </h2>
+          <div className="tf-review-value">
+            <span>Status</span>
+            <span>{job.status}</span>
+          </div>
+          {job.error && <p>{job.error}</p>}
+          <div className="tf-review-value">
+            <span>Destination</span>
+            <span>{state.connection?.organizationName || "Zoho Books"}</span>
+          </div>
+          {failure}
+        </MoreSurface>
+      );
+    return (
+      <MoreSurface title="Sync activity" onBack={settings} operationalHeader>
+        {state.jobs.map((j) => {
+          const title = j.kind.replaceAll("_", " ") + " · " + j.record_id,
+            detail = j.created_at
+              ? new Date(j.created_at).toLocaleString()
+              : "";
+          return ["uncertain", "blocked"].includes(j.status) ? (
+            <DirectoryRecord
+              key={j.id}
+              name={title}
+              detail={detail}
+              value={j.status}
+              onClick={() => {
+                setIssueId(j.id);
+                setPanel("issue");
+              }}
+            />
+          ) : (
+            <div key={j.id} className="tf-directory-row">
+              <span className="tf-directory-identity">
+                <strong>{title}</strong>
+                <small>{detail}</small>
+              </span>
+              <span>{j.status}</span>
+            </div>
+          );
+        })}
+        {!state.jobs.length && <p>No captured transactions yet.</p>}
+        <p>Records with errors remain in the activity list until resolved.</p>
+        {failure}
+      </MoreSurface>
+    );
+  }
   return (
     <Screen title="Zoho Books" back="/more/settings/bridge" detail>
       <div className="zb-workspace">
@@ -767,44 +1046,25 @@ export function ZohoBooksSettings() {
                 <>
                   <Button
                     disabled={busy}
-                    onClick={() => {
+                    onClick={async () => {
+                      setBusy(true);
                       setError("");
-                      void json("/api/integrations/zoho/organizations")
-                        .then((b) => setOrgs(b.organizations || []))
-                        .catch((e) => setError(e.message));
+                      try {
+                        const result = await json(
+                          "/api/integrations/zoho/organizations",
+                        );
+                        setOrgs(result.organizations || []);
+                        setOrg(state.connection?.organizationId || "");
+                        setPanel("organizations");
+                      } catch (e) {
+                        setError((e as Error).message);
+                      } finally {
+                        setBusy(false);
+                      }
                     }}
                   >
                     Read organizations
                   </Button>
-                  {orgs.length ? (
-                    <>
-                      <Field
-                        label="Zoho organization"
-                        value={org}
-                        options={[
-                          { value: "", label: "Choose your books" },
-                          ...orgs.map((o) => ({ value: o.id, label: o.name })),
-                        ]}
-                        onChange={(v) => setOrg(String(v))}
-                      />
-                      <Button
-                        disabled={busy || !org}
-                        onClick={() => {
-                          setBusy(true);
-                          setError("");
-                          void json(
-                            "/api/integrations/zoho/select-organization",
-                            { organizationId: org },
-                          )
-                            .then(() => refresh())
-                            .catch((e) => setError(e.message))
-                            .finally(() => setBusy(false));
-                        }}
-                      >
-                        Use this organization
-                      </Button>
-                    </>
-                  ) : null}
                 </>
               ) : null}
               {selected ? (
@@ -818,12 +1078,8 @@ export function ZohoBooksSettings() {
                   <Button
                     disabled={busy}
                     onClick={() => {
-                      if (
-                        window.confirm(
-                          "Disconnect Zoho Books and pause automatic posting? Historical links are retained.",
-                        )
-                      )
-                        void act({ action: "disconnect" });
+                      setError("");
+                      setPanel("disconnect");
                     }}
                   >
                     Disconnect
@@ -841,7 +1097,9 @@ export function ZohoBooksSettings() {
               <>
                 <ShopReads />
                 <ReviewLink act={act} disabled={busy} />
-                <MappingEditor act={act} disabled={busy} />
+                <div id="zoho-account-mappings">
+                  <MappingEditor act={act} disabled={busy} />
+                </div>
                 <details className="zb-section">
                   <summary>Saved links and mappings</summary>
                   <p>
@@ -906,14 +1164,10 @@ export function ZohoBooksSettings() {
                   <Button
                     variant="primary"
                     disabled={busy || !entity || !reviewed}
-                    onClick={() =>
-                      void act({
-                        action: "configure",
-                        entity,
-                        enabled: true,
-                        reviewed,
-                      })
-                    }
+                    onClick={() => {
+                      setError("");
+                      setPanel("syncReview");
+                    }}
                   >
                     Enable automatic posting
                   </Button>
@@ -940,6 +1194,14 @@ export function ZohoBooksSettings() {
                 </section>
                 <section className="zb-section">
                   <h2>Recent accounting activity</h2>
+                  <Button
+                    onClick={() => {
+                      setError("");
+                      setPanel("activity");
+                    }}
+                  >
+                    View sync activity
+                  </Button>
                   <Button
                     disabled={busy}
                     onClick={() => {
