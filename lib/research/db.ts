@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseLossless } from "./json";
 import { AccessDenied, ResearchError } from "./contract";
+import { assertDatabaseBoundary, integrationEnvironment } from "./environment";
 import type { ResearchIdentityTicket } from "./identity";
 
 export type Db = pg.Pool;
@@ -25,6 +26,8 @@ const types = {
  */
 export function assertResearchUrl(url: string | undefined): string {
   if (!url) throw new ResearchError("RESEARCH_DATABASE_URL is not configured", "not_configured", 503);
+  try { assertDatabaseBoundary(url); }
+  catch (e) { throw new ResearchError((e as Error).message, "not_isolated", 503); }
   const host = new URL(url).hostname;
   const operational = [process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_DB_URL, process.env.DATABASE_URL]
     .filter(Boolean)
@@ -98,10 +101,14 @@ export async function assertLoginRole(db: Db, tier: "web" | "worker" | "retentio
 
 export async function verifyStore(db: Db) {
   const { rows } = await db.query(
-    `select (select value from research.store_meta where key = 'store') as store, to_regclass('public.businesses') is not null as operational,
+    `select (select value from research.store_meta where key = 'store') as store,
+            (select value from research.store_meta where key = 'integration_environment') as environment,
+            to_regclass('public.businesses') is not null as operational,
             (select rolsuper from pg_roles where rolname = current_user) as superuser`,
   ).catch(() => ({ rows: [] as any[] }));
   if (rows[0]?.store !== "threadflo_research") throw new ResearchError("database is not a Threadflo research store", "not_isolated", 503);
+  const storedEnvironment = rows[0].environment ?? "research";
+  if (storedEnvironment !== integrationEnvironment()) throw new ResearchError(`database environment is ${storedEnvironment}; this process is ${integrationEnvironment()}`, "not_isolated", 503);
   if (rows[0].operational) throw new ResearchError("research store shares a database with operational tables", "not_isolated", 503);
   if (rows[0].superuser && process.env.NODE_ENV === "production") throw new ResearchError("production research connections must not use a superuser", "not_isolated", 503);
 }

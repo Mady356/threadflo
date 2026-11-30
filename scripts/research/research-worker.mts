@@ -31,6 +31,7 @@ const concurrency = seconds("RESEARCH_WORKER_CONCURRENCY", process.env.RESEARCH_
 const { createResearchPool, verifyStore, assertLoginRole } = await import("../../lib/research/db");
 await import("../../lib/research/adapters/index");
 const { drain, CheckpointInterrupted } = await import("../../lib/research/engine");
+const { enqueueDueSchedules } = await import("../../lib/research/scheduler");
 const { drainOps } = await import("../../lib/research/operations");
 const { pinnedHttpsTransport } = await import("../../lib/research/http");
 const { workerKeys, keyIdOf, parsePublicKey } = await import("../../lib/research/sealing");
@@ -115,6 +116,8 @@ try {
   }, 3_000);
 
   while (!ac.signal.aborted) {
+    const scheduled = await enqueueDueSchedules(db);
+    if (scheduled) console.log(`[research-worker] scheduled ${scheduled} run(s)`);
     const ops = await drainOps({ db, workerId: `ops-${sessionId}`, transport, keys, localConnector, signal: ac.signal });
     for (const r of ops) console.log(`[research-worker] operation ${r.opId} (${r.kind}) → ${r.status}`);
     const runs = await drain({ db, workerId: `worker-${sessionId}`, transport, localConnector, onPage, concurrency, signal: ac.signal, releaseOnStop: true, leaseSeconds: 60, keys });
