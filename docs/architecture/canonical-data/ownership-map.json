@@ -1,5 +1,5 @@
 {
-  "contractVersion": "1.0.0",
+  "contractVersion": "1.1.0",
   "owners": {
     "agent1_connect": ["provider manifests", "credentials", "connections", "collection", "original evidence", "consent enforcement", "delivery transport"],
     "agent2_canonical": ["normalization semantics", "external identity", "observed entities", "relationships", "authority", "projection destination", "intelligence semantics", "product and inventory contracts"],

@@ -1,6 +1,6 @@
 # Layer architecture
 
-Contract `1.0.0`. Evidence, interpretation and adoption are different layers. An external observation does not become a Threadflo operational record.
+Contract `1.1.0`. Evidence, interpretation and adoption are different layers. An external observation does not become a Threadflo operational record.
 
 ## Boundaries
 
@@ -42,7 +42,7 @@ Unmapped fields stay reachable through `source_version_id`. Normalization must n
 | Purpose | State one provider object in a stable contract without changing what the provider meant. |
 | Ownership | This workstream owns the contract. A later normalizer agent owns each function. |
 | Storage | Connect, beside the source version. Draft shape: a `normalized_records` table in the Connect database. It is not created by this branch. |
-| Contract | `NormalizedRecord` in `lib/canonical/normalize.ts`. Version `1.0.0`. |
+| Contract | `NormalizedRecord` in `lib/canonical/normalize.ts`. Version `1.1.0`. |
 | Tenant | The Connect tenant, which is one Threadflo business for merchant deployments. |
 | Writers | A normalizer worker. It is a pure function of `(source_version, normalizer_id, normalizer_version)`. |
 | Mutability | A receipt is immutable. A new payload hash or normalizer version is a new receipt. |

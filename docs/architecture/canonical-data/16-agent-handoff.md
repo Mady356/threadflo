@@ -1,6 +1,6 @@
 # Agent handoff
 
-Contract `1.0.0` at `lib/canonical`. Registry: [registry.json](registry.json). Ownership: [ownership-map.json](ownership-map.json). Draft DDL, not installed: `lib/canonical/draft-schema/001_canon_draft.sql`.
+Contract `1.1.0` at `lib/canonical`. Connect envelope `1.2`. Registry: [registry.json](registry.json). Ownership: [ownership-map.json](ownership-map.json). Draft DDL, not installed: `lib/canonical/draft-schema/001_canon_draft.sql`. Downstream use: [18-downstream-contracts.md](18-downstream-contracts.md).
 
 Agent 1’s published checkpoint is pull request 55, commit `eb0663c3b177214468c52eafec6a961d48fbfb15`. Shared provider endpoint contracts were not redefined. The destination meanings in [09-projection-lifecycle.md](09-projection-lifecycle.md) stay. The exact envelope changes still required from Agent 1 are in [17-connect-compatibility.md](17-connect-compatibility.md).
 
@@ -26,11 +26,11 @@ Agent 1’s published checkpoint is pull request 55, commit `eb0663c3b177214468c
 | Authority resolution | `authority.ts` |
 | Links, allocations, non-transitive `same_as` | `links.ts` |
 | Quantity kinds and tracking transitions | `measures.ts` |
-| Projection receipts and deletion plan | `projection.ts` |
+| Projection receipts, per-identity current state, deletion plan | `projection.ts` |
 | Party key | `privacy.ts` |
 | Legacy store classification | `legacy.ts` |
 | Normalized record validation | `normalize.ts` |
-| Connect 1.1 consumer | `connect-delivery.ts` |
+| Connect 1.2 consumer | `connect-delivery.ts` |
 
 A breaking change increments `CANONICAL_CONTRACT_VERSION` in `lib/canonical/registry.ts` and `docs/architecture/canonical-data/registry.json` together. The verification script checks that those versions match.
 
@@ -61,4 +61,4 @@ A breaking change increments `CANONICAL_CONTRACT_VERSION` in `lib/canonical/regi
 node --import tsx scripts/canonical/architecture-verification.ts
 ```
 
-29 checks. Synthetic. Re-run them when a normalizer or a projection worker claims to implement this contract.
+32 checks. Synthetic, plus Connect 1.2 envelopes captured from a throwaway database. Re-run them when a normalizer or a projection worker claims to implement this contract.

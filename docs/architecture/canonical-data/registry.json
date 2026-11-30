@@ -1,6 +1,8 @@
 {
-  "contractVersion": "1.0.0",
+  "contractVersion": "1.1.0",
+  "connectEnvelope": "1.2",
   "baseline": "97dbef19b78060b70f8da083f1afc51437d716eb",
+  "connectCheckpoint": "647ff7a76d2c1b7452280c1b6f55e38a78966e9e",
   "authorityDefault": "unknown",
   "identityKey": ["businessId", "provider", "providerAccountId", "scope", "datasetKey", "objectType", "parentKey", "externalId"],
   "identityExcludes": ["connectionId", "sku"],

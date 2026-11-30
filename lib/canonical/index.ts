@@ -13,7 +13,7 @@ export {
   blendedMer, codRemittance, repeatPurchase,
 } from "./measures";
 export { proposeLink, identitiesEqual, externalSameAsConflicts, addAllocation, ruleRejection } from "./links";
-export { applyObservation, emptyProjection, planDeletion, planProjectionRecovery, selectCurrent } from "./projection";
+export { applyObservation, emptyProjection, planDeletion, planProjectionRecovery, projectionSubjectKey, selectCurrent } from "./projection";
 export { partyKey, FIELD_CLASSES } from "./privacy";
 export { LEGACY_IDENTITY_MECHANISMS } from "./legacy";
 export { validateNormalizedRecord } from "./normalize";

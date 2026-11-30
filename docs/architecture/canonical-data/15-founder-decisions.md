@@ -22,6 +22,8 @@ The live Brain was not readable in this session (HTTP 500 on 00 Start Here). The
 | CD-5 | Quantity kinds | Physical, recorded, accounting, available-to-sell and the other kinds stay different measurements. Shopify `on_hand` is `recorded` | Collapsing them would report a conflict that is not one | Yes |
 | CD-6 | `same_as` | Direct only. Not transitive | Transitive merge would equate a Shopify product with a Tally item because both were linked to one design | Yes |
 
+Contract `1.1.0` and Connect envelope `1.2` do not approve any of the following.
+
 ## Approval this architecture still needs from you
 
 - Install `canon` on a shared or hosted database.

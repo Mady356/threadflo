@@ -1,6 +1,6 @@
 # External identity
 
-Contract `1.0.0`. Implementation: `lib/canonical/identity.ts`. Draft uniqueness: `external_identities_current_key` in `lib/canonical/draft-schema/001_canon_draft.sql`.
+Contract `1.1.0`. Implementation: `lib/canonical/identity.ts`. Draft uniqueness: `external_identities_current_key` in `lib/canonical/draft-schema/001_canon_draft.sql`.
 
 ## Why the audit constraint is not enough
 

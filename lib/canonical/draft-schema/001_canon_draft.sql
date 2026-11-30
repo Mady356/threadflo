@@ -167,10 +167,33 @@ create table canon.link_allocations (
   status text not null check (status in ('active', 'reversed')),
   foreign key (business_id, link_id) references canon.entity_links (business_id, id)
 );
--- The active-sum cap is enforced by lib/canonical/links.ts and must be enforced
--- again inside the adoption transaction. Reversed rows do not occupy this index.
+-- Reversed rows do not occupy this index. The sum cap is enforced by the trigger below.
 create unique index link_allocations_active_key on canon.link_allocations (business_id, link_id, source_id, dimension)
   where status = 'active';
+
+create table canon.allocation_caps (
+  business_id uuid not null,
+  source_id uuid not null,
+  dimension text not null check (dimension in ('money', 'quantity')),
+  cap_minor bigint not null check (cap_minor > 0),
+  primary key (business_id, source_id, dimension)
+);
+
+create function canon.enforce_allocation_cap() returns trigger
+language plpgsql set search_path = canon, pg_temp as $$
+declare used bigint; cap bigint;
+begin
+  select cap_minor into cap from canon.allocation_caps
+   where business_id = new.business_id and source_id = new.source_id and dimension = new.dimension;
+  if cap is null then raise exception 'allocation_cap_required'; end if;
+  select coalesce(sum(amount_minor), 0) into used from canon.link_allocations
+   where business_id = new.business_id and source_id = new.source_id and dimension = new.dimension and status = 'active';
+  if used > cap then raise exception 'allocation_exceeds_source'; end if;
+  return new;
+end $$;
+
+create trigger link_allocations_cap after insert or update on canon.link_allocations
+  for each row execute function canon.enforce_allocation_cap();
 
 create table canon.authority_policies (
   id uuid primary key default gen_random_uuid(),
@@ -227,6 +250,110 @@ create table canon.projection_receipts (
   primary key (business_id, source_version_id, normalizer_id, normalizer_version, payload_hash)
 );
 
+-- One current pointer per identity and normalizer. version_no is comparable only with the same record_id.
+create table canon.projection_versions (
+  business_id uuid not null,
+  identity_id uuid not null,
+  provider text not null,
+  provider_account_id text not null,
+  record_id uuid not null,
+  version_no bigint,
+  source_version_id uuid not null,
+  payload_hash text not null,
+  source_updated_at timestamptz,
+  observed_at timestamptz not null,
+  source_state text not null check (source_state in ('present', 'deleted', 'cancelled')),
+  normalizer_id text not null,
+  normalizer_version text not null,
+  out_of_order boolean not null,
+  purged_at timestamptz,
+  primary key (business_id, source_version_id, normalizer_id, normalizer_version, payload_hash),
+  foreign key (business_id, identity_id) references canon.external_identities (business_id, id)
+);
+
+create table canon.projection_current (
+  business_id uuid not null,
+  identity_id uuid not null,
+  normalizer_id text not null,
+  normalizer_version text not null,
+  source_version_id uuid,
+  selection text not null check (selection in ('source_time', 'lineage_version', 'collection_order_only', 'ambiguous', 'none')),
+  freshness_at timestamptz,
+  primary key (business_id, identity_id, normalizer_id, normalizer_version),
+  foreign key (business_id, identity_id) references canon.external_identities (business_id, id)
+);
+
+create table canon.transport_inbox (
+  business_id uuid not null,
+  delivery_id text not null,
+  receipt text,
+  status text not null check (status in ('applied', 'rejected')),
+  check (status <> 'applied' or receipt is not null),
+  primary key (business_id, delivery_id)
+);
+
+create table canon.privacy_tombstones (
+  business_id uuid not null,
+  kind text not null check (kind in ('consent', 'tenant')),
+  consent_id uuid,
+  provider text,
+  provider_account_id text,
+  source_version_id uuid,
+  recorded_at timestamptz not null default now(),
+  check (kind <> 'consent' or consent_id is not null)
+);
+
+-- Durable boundary. The TypeScript quarantine is a prototype and is not this function.
+-- Connect is acknowledged only after this transaction commits. A lost acknowledgement replays the stored receipt.
+create function canon.commit_delivery(
+  p_business uuid,
+  p_delivery text,
+  p_receipt text,
+  p_identity uuid,
+  p_provider text,
+  p_account text,
+  p_record uuid,
+  p_version_no bigint,
+  p_source_version uuid,
+  p_payload_hash text,
+  p_source_updated timestamptz,
+  p_observed timestamptz,
+  p_source_state text,
+  p_normalizer text,
+  p_normalizer_version text
+) returns text
+language plpgsql security definer set search_path = canon, pg_temp as $$
+begin
+  if p_receipt is null or length(p_receipt) < 8 then
+    raise exception 'projection_failed_has_no_receipt';
+  end if;
+  if exists (
+    select 1 from canon.privacy_tombstones
+     where business_id = p_business
+       and (kind = 'tenant' or source_version_id = p_source_version
+            or (kind = 'consent' and provider = p_provider and (provider_account_id is null or provider_account_id = p_account)))
+  ) then
+    raise exception 'purged_data_cannot_be_restored';
+  end if;
+  insert into canon.transport_inbox(business_id, delivery_id, receipt, status)
+  values (p_business, p_delivery, p_receipt, 'applied');
+  insert into canon.projection_versions(
+    business_id, identity_id, provider, provider_account_id, record_id, version_no, source_version_id,
+    payload_hash, source_updated_at, observed_at, source_state, normalizer_id, normalizer_version, out_of_order
+  ) values (
+    p_business, p_identity, p_provider, p_account, p_record, p_version_no, p_source_version,
+    p_payload_hash, p_source_updated, p_observed, p_source_state, p_normalizer, p_normalizer_version, false
+  );
+  insert into canon.projection_receipts(business_id, source_version_id, normalizer_id, normalizer_version, payload_hash, collected_at)
+  values (p_business, p_source_version, p_normalizer, p_normalizer_version, p_payload_hash, p_observed);
+  return p_receipt;
+end $$;
+
+create view canon.current_subjects as
+select business_id, identity_id, normalizer_id, normalizer_version, source_version_id, selection, freshness_at
+from canon.projection_current
+where source_version_id is not null;
+
 create table canon.deletion_requests (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null,
@@ -268,10 +395,24 @@ alter table canon.link_allocations enable row level security;
 alter table canon.authority_policies enable row level security;
 alter table canon.adoption_proposals enable row level security;
 alter table canon.projection_receipts enable row level security;
+alter table canon.projection_versions enable row level security;
+alter table canon.projection_current enable row level security;
+alter table canon.transport_inbox enable row level security;
+alter table canon.privacy_tombstones enable row level security;
+alter table canon.allocation_caps enable row level security;
 alter table canon.deletion_requests enable row level security;
 alter table canon.intelligence_results enable row level security;
 
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'canon_projection') then create role canon_projection nologin; end if;
+  if not exists (select 1 from pg_roles where rolname = 'canon_report_reader') then create role canon_report_reader nologin; end if;
+end $$;
+
 revoke all on schema canon from public, anon, authenticated;
-revoke all on all tables in schema canon from public, anon, authenticated;
-grant usage on schema canon to service_role;
-grant select, insert, update, delete on all tables in schema canon to service_role;
+revoke all on all tables in schema canon from public, anon, authenticated, canon_projection, canon_report_reader;
+revoke all on all functions in schema canon from public;
+grant usage on schema canon to canon_projection, canon_report_reader;
+grant execute on function canon.commit_delivery(uuid, text, text, uuid, text, text, uuid, bigint, uuid, text, timestamptz, timestamptz, text, text, text) to canon_projection;
+grant select on canon.current_subjects, canon.observed_entities, canon.external_identities, canon.intelligence_results, canon.entity_links to canon_report_reader;

@@ -10,7 +10,7 @@ Command, from this branch:
 node --import tsx scripts/canonical/architecture-verification.ts
 ```
 
-Result: 29 checks passed. The first 21 are the published architecture checkpoint. The last eight lock the Connect 1.1 consumer and the inventory time rule.
+Result: 32 checks passed. Contract `1.1.0`, Connect envelope `1.2`. The in-memory quarantine and `planDeletion` report `persistence: prototype`. Durable deletion is `canon.commit_delivery` and `canon.privacy_tombstones` in the draft SQL, which is not installed.
 
 | Check | Scenario it covers |
 | --- | --- |
@@ -43,12 +43,13 @@ Result: 29 checks passed. The first 21 are the published architecture checkpoint
 | Revocation, acknowledgement loss, out-of-order delivery | A revocation with no account id quarantines that provider. An older queued observation is then refused. The same observation id returns the same receipt and does not add a version. A new observation of the same version and hash is `freshness_only`. An earlier `sourceUpdatedAt` stays out of order even when the envelope says `outOfOrder: false` |
 | Incomplete and synthetic envelopes | The published observation shape, with `objectType`, `payloadHash`, `sourceUpdatedAt` and `synthetic` removed, is refused. `synthetic: true` is not projected. An explicit null `sourceUpdatedAt` is not replaced with `observedAt`. `cancelled` and `deleted` stay distinct. A deletion that only carries connection, dataset and native id is refused |
 | Consumer import boundary | No file under `lib/canonical` imports Supabase, the sales workspace, the inventory writers, or the server write path |
+| One normalizer, many records | Order 1, order 2 and a Razorpay payment keep separate current pointers. A higher `versionNo` on an earlier source time does not win. The same source time on two record ids is ambiguous. A conflicting hash has no acknowledgement. A delivery replay for another business is `tenant_boundary` |
+| Consent purge and tenant purge | Revocation blocks the old consent. A new consent can project. A privacy purge refuses the purged version id and still accepts a later version. A tenant purge blocks that business only. `operationalMutations` stays empty |
+| Connect 1.2 trigger envelopes | Twelve envelopes from `research.evidence_outbox` at `647ff7a7`. Two Shopify orders stay apart. The synthetic ledger row is refused. The Tally id `ledger_1:bill_9` is refused. File revisions share one identity. Cancellation then deletion keeps both states. Reconnection after revocation projects. A consent purge does not clear the other provider. The other business’s tenant purge does not |
 
 ## Throwaway Postgres
 
-PostgreSQL 17.11 (Homebrew). A temporary cluster loaded `lib/canonical/draft-schema/001_canon_draft.sql`. The checks in [13-schema-and-migration-rfc.md](13-schema-and-migration-rfc.md) rejected duplicate current identities, weak rules, SKU-as-identity, verified probabilistic links, and a deletion that named `inventory_units`. The cluster was then removed.
-
-The sum cap on allocations was verified in the TypeScript contract, not by a database trigger. The draft says that cap has to be enforced again inside any future adoption transaction.
+PostgreSQL 17. A temporary cluster loaded `lib/canonical/draft-schema/001_canon_draft.sql`. Duplicate current identities, weak rules, SKU-as-identity, verified probabilistic links, and a deletion that named `inventory_units` were already rejected on the earlier load. This load also rejected a second active allocation that took the source from 60 to 110 against a cap of 100 (`allocation_exceeds_source`). `canon_report_reader` cannot select `transport_inbox`. `canon_projection` can execute `commit_delivery`. The cluster was then removed. No service-role grant remains.
 
 ## Scenarios from the assignment
 

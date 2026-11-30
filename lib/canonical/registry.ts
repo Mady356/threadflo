@@ -1,8 +1,10 @@
-export const CANONICAL_CONTRACT_VERSION = "1.0.0";
+export const CANONICAL_CONTRACT_VERSION = "1.1.0";
 
 export const registry = {
   contractVersion: CANONICAL_CONTRACT_VERSION,
+  connectEnvelope: "1.2",
   baseline: "97dbef19b78060b70f8da083f1afc51437d716eb",
+  connectCheckpoint: "647ff7a76d2c1b7452280c1b6f55e38a78966e9e",
   layers: [
     "original_records",
     "normalized_records",

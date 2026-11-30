@@ -1,6 +1,6 @@
 # Normalized record contracts
 
-Contract `1.0.0`, type `NormalizedRecord` in `lib/canonical/normalize.ts`. A normalizer restates one source version. It does not merge providers and it does not write an operational ledger.
+Contract `1.1.0`, type `NormalizedRecord` in `lib/canonical/normalize.ts`. A normalizer restates one source version. It does not merge providers and it does not write an operational ledger.
 
 ## Envelope
 
@@ -8,7 +8,7 @@ Every normalized record carries:
 
 | Field | Meaning |
 | --- | --- |
-| `contractVersion` | `1.0.0` |
+| `contractVersion` | `1.1.0` |
 | `kind` | One of the kinds below |
 | `businessId`, `provider`, `providerAccountId` | Tenant and account. Not connection id |
 | `datasetKey`, `objectType` | The dataset that produced the record |

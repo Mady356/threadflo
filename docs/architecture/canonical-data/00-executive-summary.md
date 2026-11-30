@@ -1,6 +1,6 @@
 # Canonical business data — executive summary
 
-Contract version `1.0.0`. Branch `feature/canonical-data-authority`, based on architecture checkpoint `97dbef19b78060b70f8da083f1afc51437d716eb`. Nothing in this branch is merged, deployed, or applied to the application migration chain.
+Contract version `1.1.0`. Connect envelope `1.2`. Branch `feature/canonical-data-authority`, based on architecture checkpoint `97dbef19b78060b70f8da083f1afc51437d716eb`. Nothing in this branch is merged, deployed, or applied to the application migration chain.
 
 The Threadflo Brain document [00 Start Here](https://docs.google.com/document/d/1YJcXg9jdMko023ch7i19knzE3bJD23Fq41-rgWt_Q7c/edit) returned HTTP 500 from this session. BRG-001–007 are taken from the repository restatement in `docs/sales-v2/source-authority.md`. No Brain document was edited. Agent 1 later published Connect contract 1.1 at `eb0663c3b177214468c52eafec6a961d48fbfb15` ([pull request 55](https://github.com/Mady356/threadflo/pull/55)). The joint reading is [17-connect-compatibility.md](17-connect-compatibility.md). Canonical identity was not loosened to fit the fields that envelope still omits.
 
@@ -40,7 +40,7 @@ The audit in `docs/architecture/post-consolidation/04-canonical-data-and-source-
 
 Synthetic checks only. No merchant accuracy is claimed.
 
-- `node --import tsx scripts/canonical/architecture-verification.ts` — 29 checks passed.
+- `node --import tsx scripts/canonical/architecture-verification.ts` — 32 checks passed. One check consumes Connect 1.2 envelopes emitted by Agent 1’s database trigger at `647ff7a7`.
 - Draft DDL in `lib/canonical/draft-schema/001_canon_draft.sql` loaded on a throwaway PostgreSQL 17.11 cluster. Duplicate current identities, amount-and-time match rules, SKU-as-identity rules, verified probabilistic links, and deletion plans that name `inventory_units` were all rejected. The cluster was destroyed. Hosted migrations were not touched.
 
 ## What can start, and what waits

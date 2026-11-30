@@ -23,6 +23,8 @@ Agent 1 published Connect contract 1.1 at `eb0663c3`. Its envelope uses `observe
 
 ## Idempotency
 
+Current state is one pointer per identity and normalizer version. Two Shopify orders that share `shopify.order@1` do not share a current row. `versionNo` breaks a tie only inside one `recordId`. Ordering uses the UTC instant of `sourceUpdatedAt`, then that lineage number, then `observedAt`. A version UUID and a delivery id are not clocks. An offset timestamp is converted to UTC before comparison.
+
 Receipt key: `businessId`, `sourceVersionId`, `normalizerId`, `normalizerVersion`, `payloadHash`.
 
 | Event | Effect |
