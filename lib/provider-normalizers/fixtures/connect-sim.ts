@@ -89,6 +89,7 @@ export class ConnectSimulator implements ConnectTransport {
       sourceCreatedAt: version.sourceCreatedAt, sourceUpdatedAt: version.sourceUpdatedAt, observedAt: observation?.observedAt ?? this.clock(),
       runId: observation?.runId ?? null, completeness: version.completeness, runCompleteness: null,
       sourceState: event === "deletion" ? sourceState! : version.state, outOfOrder: false, evidenceClass: "synthetic", verifiedProvider: false,
+      evidenceOrigin: "synthetic_adapter", purpose: "operational records",
       consentId: `consent_${record.provider}_${record.account}`, sensitiveRestricted: false, subprocessors: [], thirdPartyAi: false,
     });
     this.outbox.push({ envelope, deliveredAt: null, receipt: null, suppressed });
@@ -127,7 +128,8 @@ export class ConnectSimulator implements ConnectTransport {
       datasetKey: null, objectType: null, nativeId: null, identityScope: null, parentKey: null, recordId: null, versionId: null, versionNo: null,
       payloadHash: null, sourceVersion: null, synthetic: true, observationId: null, sourceCreatedAt: null, sourceUpdatedAt: null,
       observedAt: this.clock(), runId: null, completeness: null, runCompleteness: null, sourceState: null, outOfOrder: false,
-      evidenceClass: null, verifiedProvider: false, consentId: event === "tenant_purge" ? null : `consent_${provider}_${account}`,
+      evidenceClass: null, verifiedProvider: false, evidenceOrigin: null, purpose: null,
+      consentId: event === "tenant_purge" ? null : `consent_${provider}_${account}`,
       sensitiveRestricted: false, subprocessors: [], thirdPartyAi: false,
     });
     this.outbox.push({ envelope, deliveredAt: null, receipt: null, suppressed: false });

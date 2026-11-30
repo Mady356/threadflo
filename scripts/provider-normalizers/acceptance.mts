@@ -13,6 +13,7 @@ import { canonicalJson, parseLossless, payloadHash } from "../../lib/research/js
 import { NORMALIZERS } from "../../lib/provider-normalizers/index";
 import { ConnectSimulator } from "../../lib/provider-normalizers/fixtures/connect-sim";
 import * as S from "../../lib/provider-normalizers/fixtures/scenario";
+import { projectionSubjectKey } from "../../lib/canonical/projection";
 import { MemoryDestination, ProjectionWorker, currentRecords, emptyDestination, type EvidenceSourceRow } from "../../lib/provider-normalizers/projection-worker";
 import { reconcile } from "../../lib/provider-normalizers/reconciliation";
 import { inventoryHealth, orderPaymentReconciliation, salesByVariant, settlementDiscrepancies, shippingReports } from "../../lib/provider-normalizers/reports";
@@ -272,7 +273,10 @@ await check("normalizer upgrade: a new version writes its own pointer and the ol
   sim.redeliver((e) => e.objectType === "settlement");
   await rebuild.drain(50);
   const setl = Object.values(destination.state.subjects).find((s) => s.key.objectType === "settlement" && s.key.externalId === "setl_1")!;
-  assert.deepEqual(Object.keys(setl.projection.currentByNormalizer).sort(), ["razorpay.v1.settlement@1.0.0", "razorpay.v1.settlement@1.1.0"]);
+  assert.deepEqual(Object.keys(setl.projection.currentBySubject).sort(), [
+    projectionSubjectKey({ identityMaterial: setl.material, normalizerId: "razorpay.v1.settlement", normalizerVersion: "1.0.0" }),
+    projectionSubjectKey({ identityMaterial: setl.material, normalizerId: "razorpay.v1.settlement", normalizerVersion: "1.1.0" }),
+  ].sort());
   assert.equal(currentRecords(destination.state).find((c) => c.subject.identityId === setl.identityId)!.record.normalizerVersion, "1.1.0");
   assert.equal(currentRecords(destination.state, () => "1.0.0").find((c) => c.subject.identityId === setl.identityId)!.record.normalizerVersion, "1.0.0");
 });

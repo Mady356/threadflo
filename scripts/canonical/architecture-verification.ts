@@ -13,7 +13,7 @@ import {
   contributionMargin, daysOfCover, linkCatalogueEntry, mapSourceQuantity, netCaptured, repeatPurchase,
   rtoRate, taxExclusiveSales, trackingModeForLegacyKind, transitionTrackingMode,
 } from "../../lib/canonical/measures";
-import { addAllocation, externalSameAsConflicts, identitiesEqual, proposeLink, type MatchRule } from "../../lib/canonical/links";
+import { addAllocation, externalSameAsConflicts, identitiesEqual, proposeLink, type Allocation, type MatchRule } from "../../lib/canonical/links";
 import { applyObservation, emptyProjection, planDeletion, planProjectionRecovery, projectionSubjectKey } from "../../lib/canonical/projection";
 import { partyKey } from "../../lib/canonical/privacy";
 import { LEGACY_IDENTITY_MECHANISMS } from "../../lib/canonical/legacy";
@@ -193,7 +193,7 @@ check("partial shipments and multiple payments cannot allocate past the source",
   });
   assert.equal(fulfils.ok, true);
   if (!fulfils.ok) return;
-  const existing = [];
+  const existing: Allocation[] = [];
   const first = addAllocation({ link: fulfils.link, sourceBusinessId: business, sourceId: "order_1", cap: 6n, dimension: "quantity", amount: 2n, allocationKey: "a", existing });
   assert.equal(first.ok, true);
   if (!first.ok) return;
@@ -211,7 +211,7 @@ check("partial shipments and multiple payments cannot allocate past the source",
   });
   assert.equal(pays.ok, true);
   if (!pays.ok) return;
-  const moneyAllocations = [];
+  const moneyAllocations: Allocation[] = [];
   for (const [key, amount] of [["p1", 70000n], ["p2", 48000n]] as const) {
     const added = addAllocation({ link: pays.link, sourceBusinessId: business, sourceId: "order_1", cap: 118000n, dimension: "money", amount, allocationKey: key, existing: moneyAllocations });
     assert.equal(added.ok, true);

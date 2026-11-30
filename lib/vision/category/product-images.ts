@@ -1,8 +1,11 @@
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { prepareInvoiceImage } from "@/lib/intelligence/image-quality";
+import type { DocumentResult } from "@/lib/research/contract";
 import { MAX_FILE_BYTES } from "@/lib/vision/contracts";
 import { attributeApplicability, missingRequiredViews, type MetadataEvidence, type ViewEvidence, type VisualProtocol } from "./protocol";
+
+export type { DocumentResult };
 
 /**
  * Admission contract for product photographs that Connect (Agent 1) has already retrieved.
@@ -13,9 +16,6 @@ export const PRODUCT_IMAGE_SCHEMA = "threadflo.product-image.v1" as const;
 export const IMAGE_PURPOSE = "catalogue_image_intelligence" as const;
 const MEDIA = { "image/jpeg": "jpeg", "image/png": "png", "image/webp": "webp" } as const;
 const MIN_USABLE_SIDE = 600;
-
-/** Same shape as lib/research/contract.ts DocumentResult on feature/connect-infrastructure. */
-export type DocumentResult = { filename: string; mediaType: string; bytes: Uint8Array; checksum?: { algorithm: "sha256" | "md5"; value: string } };
 
 export type ProductImageSource = {
   businessId: string;

@@ -2,7 +2,7 @@
 
 ## Agent 3 — product variants, tracking modes, category attributes
 
-Aligned with Agent 3's registry `lib/products/attribute-schemas.ts` at product-ops `8855e7e2` (not yet pushed), received by session message. Protocols are keyed on `products.attribute_schema_id`. The test suite pins a snapshot of `apparel.saree.v1` and `headwear.cap.v1` and checks that every promotion target exists at the right level with a compatible type; Agent 3's branch is draft PR #58; by the user's decision #57 is not stacked on it, so the snapshot stays until #58 merges, then becomes an import.
+Aligned with Agent 3's registry `lib/products/attribute-schemas.ts`. Protocols are keyed on `products.attribute_schema_id`. On the pilot foundation the category suite imports that registry directly and checks that every promotion target exists at the right level with a compatible type. PR #57 kept a snapshot only while it stayed independent of PR #58.
 
 What vision needs from you:
 
@@ -23,7 +23,7 @@ Vision will not add a component CHECK, a category table or variant logic.
 
 ## Agent 1 — Connect transport and consent
 
-- Consumed: `DocumentResult` from `lib/research/contract.ts` (`feature/connect-infrastructure` `647ff7a7`). The type is restated in `product-images.ts`; replace with an import once both branches meet.
+- Consumed: `DocumentResult` from `lib/research/contract.ts` (Connect envelope 1.2). `product-images.ts` imports that type.
 - Needed: `fetchDocument` for Shopify `MediaImage`; `cdn.shopify.com` as a document egress rule; consent purpose `catalogue_image_intelligence` with `modelTraining: false`, `crossTenant: false`, retention; the egress host and consent id delivered alongside the bytes.
 - Vision repeats the purpose, host, type, size and checksum checks defensively. Connect remains the enforcement point.
 

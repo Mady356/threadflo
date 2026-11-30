@@ -13,6 +13,7 @@ import { CAP_V0, SAREE_V1, ProtocolRegistry, attributeApplicability, guardModelO
 import { admitProductImage, assignView, coverageReport, IMAGE_PURPOSE, type DocumentResult, type ImageIndex, type ProductImageSource } from "../../lib/vision/category/product-images";
 import { compareProducts, type EmbeddingSpace, type ProductVisual, type Threshold } from "../../lib/vision/category/similarity";
 import { evaluateCategory, realWorldReadiness, NOT_EVALUATED, type CategoryEvalManifest, type CategoryPrediction } from "../../lib/vision/category/evaluation";
+import { ATTRIBUTE_SCHEMAS } from "../../lib/products/attribute-schemas";
 
 const root = new URL("../../", import.meta.url);
 let passed = 0;
@@ -32,23 +33,18 @@ check("built-in protocols are internally consistent", () => {
   assert.deepEqual(protocols.forSchema("headwear.cap"), []);
 });
 
-// Snapshot of Agent 3's lib/products/attribute-schemas.ts at product-ops 8855e7e2 (not yet on this branch).
-// shortcut: restated, not imported, so #57 stays independent of #58 (user decision); switch to an import once #58 is merged.
-const AGENT3_SCHEMAS: Record<string, { product: Record<string, { type: string; values?: readonly string[] }>; variant: Record<string, { type: string }> }> = {
-  "apparel.saree.v1": { product: { fabric: { type: "text" }, work: { type: "text" }, occasion: { type: "text" }, length: { type: "number" } }, variant: { colour: { type: "text" } } },
-  "headwear.cap.v1": { product: { material: { type: "text" }, brand: { type: "text" }, closure: { type: "enum", values: ["snapback", "strapback", "velcro", "buckle", "fitted", "elastic", "none"] }, panels: { type: "number" } }, variant: { size: { type: "text" }, colour: { type: "text" } } },
-};
-
+// #58 is on this branch, so protocols are checked against the real attribute schemas
+// instead of the snapshot #57 carried while the branches were independent.
 check("protocols key on Agent 3 schema ids and map only into fields that exist there", () => {
   for (const p of protocols.list()) {
-    const schema = AGENT3_SCHEMAS[p.productAttributeSchemaId];
+    const schema = ATTRIBUTE_SCHEMAS[p.productAttributeSchemaId];
     assert.ok(schema, p.productAttributeSchemaId);
     for (const a of p.attributes.filter(x => x.productAttribute)) {
-      const field = schema[a.productAttribute!.level][a.productAttribute!.key] as { type: string; values?: readonly string[] } | undefined;
+      const field = schema[a.productAttribute!.level][a.productAttribute!.key];
       assert.ok(field, `${a.key} -> ${a.productAttribute!.level}.${a.productAttribute!.key}`);
       for (const target of Object.values(a.productAttribute!.valueMap ?? {})) {
         if (target === null) continue;
-        if (field.type === "enum") assert.ok(field.values!.includes(target as string), `${a.key} -> ${target}`);
+        if (field.type === "enum") assert.ok(field.values.includes(target as string), `${a.key} -> ${target}`);
         if (field.type === "number") assert.equal(typeof target, "number");
       }
     }

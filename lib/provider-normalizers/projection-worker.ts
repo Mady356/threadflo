@@ -275,8 +275,11 @@ export class ProjectionWorker {
           identityId: `idn_${++draft.sequence}`, material, key: record.identity!, kind: record.kind, sourceKey,
           projection: emptyProjection(draft.businessId), records: {}, sourceState: "present",
         };
+        if (!envelope.recordId) throw new Error("observation_record_missing");
         const applied = applyObservation(subject.projection, {
-          businessId: draft.businessId, sourceVersionId: record.sourceVersionId, payloadHash: recordHash(record),
+          businessId: draft.businessId, identityMaterial: material, provider, providerAccountId: source.providerAccountId,
+          recordId: envelope.recordId, versionNo: envelope.versionNo,
+          sourceVersionId: record.sourceVersionId, payloadHash: recordHash(record),
           sourceUpdatedAt: record.sourceUpdatedAt, collectedAt: record.collectedAt, sourceState: envelope.sourceState ?? "present",
           normalizerId: record.normalizerId, normalizerVersion: record.normalizerVersion, consent: "granted", inCollection: true,
         });
@@ -307,17 +310,32 @@ export class ProjectionWorker {
   }
 }
 
+function pointerParts(key: string): { normalizerId: string; normalizerVersion: string } | null {
+  let parsed: unknown;
+  try { parsed = JSON.parse(key); } catch { return null; }
+  if (!Array.isArray(parsed) || parsed.length !== 3) return null;
+  const [, normalizerId, normalizerVersion] = parsed;
+  if (typeof normalizerId !== "string" || typeof normalizerVersion !== "string") return null;
+  return { normalizerId, normalizerVersion };
+}
+
 /** Current record per subject, newest normalizer version first. Cancelled stays visible; deleted does not. */
 export function currentRecords(state: DestinationState, normalizerVersion?: (normalizerId: string) => string | null): Array<{ subject: Subject; record: NormalizedRecord; selection: string }> {
   const out: Array<{ subject: Subject; record: NormalizedRecord; selection: string }> = [];
   for (const subject of Object.values(state.subjects)) {
     if (subject.sourceState === "deleted") continue;
-    const pointers = Object.entries(subject.projection.currentByNormalizer)
-      .filter(([key]) => { const [id, version] = key.split("@"); const pinned = normalizerVersion?.(id); return pinned == null || pinned === version; })
-      .sort(([a], [b]) => b.localeCompare(a, undefined, { numeric: true }));
-    for (const [key, pointer] of pointers) {
+    const pointers = Object.entries(subject.projection.currentBySubject)
+      .flatMap(([key, pointer]) => {
+        const parts = pointerParts(key);
+        if (!parts) return [];
+        const pinned = normalizerVersion?.(parts.normalizerId);
+        if (pinned != null && pinned !== parts.normalizerVersion) return [];
+        return [{ key, pointer, parts }];
+      })
+      .sort((a, b) => b.parts.normalizerVersion.localeCompare(a.parts.normalizerVersion, undefined, { numeric: true }));
+    for (const { pointer, parts } of pointers) {
       if (!pointer.sourceVersionId) continue;
-      const record = subject.records[`${pointer.sourceVersionId}|${key}`];
+      const record = subject.records[`${pointer.sourceVersionId}|${parts.normalizerId}@${parts.normalizerVersion}`];
       if (record) { out.push({ subject, record, selection: pointer.selection }); break; }
     }
   }
@@ -330,5 +348,5 @@ export function allVersions(state: DestinationState): Array<{ subject: Subject; 
 }
 
 export function ambiguousSubjects(state: DestinationState): Subject[] {
-  return Object.values(state.subjects).filter((s) => Object.values(s.projection.currentByNormalizer).some((p) => p.selection === "ambiguous"));
+  return Object.values(state.subjects).filter((s) => Object.values(s.projection.currentBySubject).some((p) => p.selection === "ambiguous"));
 }
