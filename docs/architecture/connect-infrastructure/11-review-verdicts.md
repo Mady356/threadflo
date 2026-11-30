@@ -1,6 +1,6 @@
 # 11 — Review verdicts
 
-Reviewed checkpoint: `eb0663c3b177214468c52eafec6a961d48fbfb15`. These verdicts are for the uncommitted revision after that commit. The final tested commit SHA is written into `09-test-results.md` after the commit that contains this file. Live access stayed disabled. No hosted migration, merchant account, or paid host was used.
+Reviewed checkpoint: `eb0663c3b177214468c52eafec6a961d48fbfb15`. Enforcement commit: `015225cb45c121ec91aea0a8f5d221ed9ce1336b`. Live access stayed disabled. No hosted migration, merchant account, or paid host was used.
 
 | Finding | Verdict | Evidence |
 | --- | --- | --- |

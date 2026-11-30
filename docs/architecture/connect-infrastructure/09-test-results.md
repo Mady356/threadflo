@@ -41,6 +41,8 @@ The section above is the historical result for `40927725` and `eb0663c3`. It is 
 
 ## Revision after eb0663c3
 
+Enforcement commit: `015225cb45c121ec91aea0a8f5d221ed9ce1336b`.
+
 `NODE_ENV=development npm run test:research` — 45/45. The matrix run had failed A30 because a development process refused every hosted Supabase host before the operational-project check. That check now runs first. A30 passes with `NODE_ENV=development`.
 
 `npm run test:research:connect` — `connect-foundation: ok`.
