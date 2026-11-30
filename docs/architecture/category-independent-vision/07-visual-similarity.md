@@ -16,8 +16,8 @@ Module: `lib/vision/category/similarity.ts`.
 
 ## Boundaries
 
-- Different businesses → `tenant_boundary`. Different categories or protocols → `category_boundary`. Same product → `self`.
-- Vectors are compared only when the full space key matches: category, protocol, model id, model version, preprocessing, dimension, level, region. A DINOv2 upgrade does not compare with old vectors.
+- Different businesses → `tenant_boundary`. Different attribute schema ids (`products.attribute_schema_id`) or protocols → `category_boundary`. Same product → `self`.
+- Vectors are compared only when the full space key matches: attribute schema id, protocol, model id, model version, preprocessing, dimension, level, region. A DINOv2 upgrade does not compare with old vectors.
 - Thresholds are explicit objects (`id`, `version`, `kind`, `value`, `calibrated`, `evaluationManifestId`). Without a calibrated threshold, findings are `provisional_ranking`. With a threshold, findings below it are dropped.
 - Every comparison returns `mergesProducts: false` and `proposesLink: false`. `commercialIdentity` is true only when a verified link already exists.
 

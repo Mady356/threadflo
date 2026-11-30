@@ -27,7 +27,38 @@ check("built-in protocols are internally consistent", () => {
   for (const p of protocols.list()) assert.deepEqual(protocolProblems(p), [], p.protocolId);
   assert.equal(protocols.get("saree-v1")?.version, "1.0.0");
   assert.equal(protocols.get("cap-v0")?.status, "provisional");
-  assert.deepEqual(protocols.forCategory("headwear.cap").map(p => p.protocolId), ["cap-v0"]);
+  assert.deepEqual(protocols.forSchema("headwear.cap.v1").map(p => p.protocolId), ["cap-v0"]);
+  assert.deepEqual(protocols.forSchema("apparel.saree.v1").map(p => p.protocolId), ["saree-v1"]);
+  assert.deepEqual(protocols.forSchema("headwear.cap"), []);
+});
+
+// Snapshot of Agent 3's lib/products/attribute-schemas.ts at product-ops 83db0337 (not yet on this branch).
+// shortcut: restated, not imported; replace with an import once feature/product-operations-generalization is published.
+const AGENT3_SCHEMAS: Record<string, { product: Record<string, { type: string; values?: readonly string[] }>; variant: Record<string, { type: string }> }> = {
+  "apparel.saree.v1": { product: { fabric: { type: "text" }, work: { type: "text" }, occasion: { type: "text" }, length: { type: "number" } }, variant: { colour: { type: "text" } } },
+  "headwear.cap.v1": { product: { material: { type: "text" }, brand: { type: "text" }, closure: { type: "enum", values: ["snapback", "strapback", "velcro", "fitted", "elastic"] }, panels: { type: "number" } }, variant: { size: { type: "text" }, colour: { type: "text" } } },
+};
+
+check("protocols key on Agent 3 schema ids and map only into fields that exist there", () => {
+  for (const p of protocols.list()) {
+    const schema = AGENT3_SCHEMAS[p.productAttributeSchemaId];
+    assert.ok(schema, p.productAttributeSchemaId);
+    for (const a of p.attributes.filter(x => x.productAttribute)) {
+      const field = schema[a.productAttribute!.level][a.productAttribute!.key] as { type: string; values?: readonly string[] } | undefined;
+      assert.ok(field, `${a.key} -> ${a.productAttribute!.level}.${a.productAttribute!.key}`);
+      for (const target of Object.values(a.productAttribute!.valueMap ?? {})) {
+        if (target === null) continue;
+        if (field.type === "enum") assert.ok(field.values!.includes(target as string), `${a.key} -> ${target}`);
+        if (field.type === "number") assert.equal(typeof target, "number");
+      }
+    }
+  }
+  assert.ok(protocolProblems({ ...CAP_V0, productAttributeSchemaId: "headwear.cap" }).includes("productAttributeSchemaId_invalid"));
+  const closure = CAP_V0.attributes.find(a => a.key === "cap.closure")!;
+  const partial = { ...closure, productAttribute: { ...closure.productAttribute!, valueMap: { snapback: "snapback" } } };
+  assert.ok(protocolProblems({ ...CAP_V0, attributes: [partial] }).includes("attribute_cap.closure_unmapped_values"));
+  const outside = { ...closure, productAttribute: { ...closure.productAttribute!, valueMap: { ...closure.productAttribute!.valueMap, beret: null } } };
+  assert.ok(protocolProblems({ ...CAP_V0, attributes: [outside] }).includes("attribute_cap.closure_map_outside_vocabulary"));
 });
 
 check("registry refuses a duplicate version and keeps versions side by side", () => {
@@ -217,18 +248,18 @@ check("views: a classifier proposes, a person verifies, coverage reports gaps", 
 });
 
 // ---------- similarity ----------
-const space = (over: Partial<EmbeddingSpace> = {}): EmbeddingSpace => ({ category: "headwear.cap", protocolId: "cap-v0", modelId: CAP_V0.embedding.modelId, modelVersion: CAP_V0.embedding.modelVersion, preprocessing: CAP_V0.embedding.preprocessing, dimension: 384, level: "image", region: null, ...over });
+const space = (over: Partial<EmbeddingSpace> = {}): EmbeddingSpace => ({ attributeSchemaId: "headwear.cap.v1", protocolId: "cap-v0", modelId: CAP_V0.embedding.modelId, modelVersion: CAP_V0.embedding.modelVersion, preprocessing: CAP_V0.embedding.preprocessing, dimension: 384, level: "image", region: null, ...over });
 const vec = (seed: number, base?: number[], noise = 1) => {
   let x = seed;
   return Array.from({ length: 384 }, (_, i) => { x = (x * 1103515245 + 12345) & 0x7fffffff; return (base?.[i] ?? 0) + noise * ((x / 0x7fffffff) - 0.5); });
 };
 const navy = vec(11);
-const visual = (productRef: string, vector: number[], over: Partial<ProductVisual> = {}): ProductVisual => ({ businessId: "biz_fixture", productRef, category: "headwear.cap", protocolId: "cap-v0", imageSha256: [`img-${productRef}`], embeddings: [{ space: space(), vector, imageSha256: `img-${productRef}` }], palette: null, attributes: [], ...over });
+const visual = (productRef: string, vector: number[], over: Partial<ProductVisual> = {}): ProductVisual => ({ businessId: "biz_fixture", productRef, attributeSchemaId: "headwear.cap.v1", protocolId: "cap-v0", imageSha256: [`img-${productRef}`], embeddings: [{ space: space(), vector, imageSha256: `img-${productRef}` }], palette: null, attributes: [], ...over });
 
 check("similarity respects tenant and category boundaries", () => {
   const a = visual("p1", navy);
   assert.deepEqual(compareProducts(a, visual("p2", navy, { businessId: "biz_other" }), CAP_V0, []), { ok: false, reason: "tenant_boundary" });
-  assert.deepEqual(compareProducts(a, visual("p2", navy, { category: "apparel.saree", protocolId: "saree-v1" }), CAP_V0, []), { ok: false, reason: "category_boundary" });
+  assert.deepEqual(compareProducts(a, visual("p2", navy, { attributeSchemaId: "apparel.saree.v1", protocolId: "saree-v1" }), CAP_V0, []), { ok: false, reason: "category_boundary" });
   assert.deepEqual(compareProducts(a, visual("p2", navy), SAREE_V1, []), { ok: false, reason: "category_boundary" });
   assert.deepEqual(compareProducts(a, a, CAP_V0, []), { ok: false, reason: "self" });
 });

@@ -2,16 +2,22 @@
 
 ## Agent 3 — product variants, tracking modes, category attributes
 
-Published state at the time of writing: no commits beyond the canonical checkpoint (`feature/product-operations-generalization` at `2aae4e0d`). Vision therefore references, and does not define, product attributes.
+Aligned with Agent 3's registry `lib/products/attribute-schemas.ts` at product-ops `83db0337` (not yet pushed), received by session message. Protocols are keyed on `products.attribute_schema_id`. The test suite pins a snapshot of `apparel.saree.v1` and `headwear.cap.v1` and checks that every promotion target exists at the right level with a compatible type; replace the snapshot with an import once that branch is published.
 
 What vision needs from you:
 
-| Item | Vision's assumption | Please confirm or correct |
+| Vision attribute | Agent 3 target | Mapping |
 |---|---|---|
-| Category extension ids | `apparel.saree.v1`, `headwear.cap.v1` (from canonical 05) | Final ids |
-| Cap product attribute keys | `cap.style`, `cap.panels`, `cap.closure`, `material`, `size` are the targets of `productAttributeKey` in `cap-v0` | Names, and whether size is a variant option only |
-| Product vs variant level | Silhouette, structure, panels, closure, technique are product (design) attributes. Colour is a variant option; vision's photographic colour stays an observation | Agree? |
-| Promotion | A person promotes a guarded vision proposal into your attribute, as Phase 6B does for sarees | Where the promotion writes for non-clothing products |
+| `cap.panel_count` | product `panels` (number) | `"5"`–`"8"` → 5–8; `other` not promotable |
+| `cap.closure` | product `closure` (enum snapback, strapback, velcro, fitted, elastic) | snapback → snapback; strapback_fabric / strapback_leather → strapback; hook_and_loop → velcro; buckle, fitted_elastic, none not promotable |
+| `cap.material` | product `material` | metadata only, never from images |
+| `cap.size` | variant `size` | metadata only |
+| `cap.silhouette` | none | vision-only until a `style` field exists |
+| photographic colour | none | stays an observation; variant `colour` is the merchant's name |
+| `brand` | product `brand` | vision never fills it (brand identity excluded) |
+| saree `motif.family`, `pattern.family` | none in `apparel.saree.v1` | promoted into the Product Passport by Phase 6B, unchanged |
+
+Open asks to Agent 3: add `buckle` and `none` to `closure`, or confirm they stay unmapped; add a product `style` enum if silhouette should be promotable; confirm `fitted` vs `elastic` should stay merchant-stated.
 
 Vision will not add a component CHECK, a category table or variant logic.
 

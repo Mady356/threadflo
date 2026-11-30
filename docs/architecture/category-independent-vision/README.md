@@ -40,7 +40,7 @@ Threadflo's vision stack (SAM segmentation, DINOv2 embeddings, colour extraction
 ## Verification
 
 ```bash
-npm run test:vision:category       # 24 synthetic checks
+npm run test:vision:category       # 25 synthetic checks
 npm run test:vision:category:sql   # 10 checks on a throwaway local Postgres 17 cluster
 npm run test:canonical             # 29 canonical checks, unchanged
 ```

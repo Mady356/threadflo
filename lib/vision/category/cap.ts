@@ -11,7 +11,7 @@ import { PROTOCOL_SCHEMA, type AttributeDef, type VisualProtocol } from "./proto
 const SHAPE = ["front", "side"] as const;
 const ALL_EXTERIOR = ["front", "side", "rear", "top", "detail"] as const;
 
-const attr = (a: Omit<AttributeDef, "productAttributeKey"> & { productAttributeKey?: string | null }): AttributeDef => ({ productAttributeKey: null, ...a });
+const attr = (a: Omit<AttributeDef, "productAttribute"> & { productAttribute?: AttributeDef["productAttribute"] }): AttributeDef => ({ productAttribute: null, ...a });
 
 export const CAP_V0: VisualProtocol = {
   schema: PROTOCOL_SCHEMA,
@@ -43,12 +43,13 @@ export const CAP_V0: VisualProtocol = {
     decoration_similarity: ["detail", "front", "side", "rear"],
   },
   attributes: [
-    attr({ key: "cap.silhouette", values: ["baseball", "snapback", "trucker", "dad_cap", "fitted", "five_panel", "bucket", "beanie", "visor", "other"], sources: ["image", "merchant_metadata"], views: SHAPE, region: "whole", productAttributeKey: "cap.style", note: "Snapback vs fitted is a closure distinction; front-only images can confuse them." }),
+    attr({ key: "cap.silhouette", values: ["baseball", "snapback", "trucker", "dad_cap", "fitted", "five_panel", "bucket", "beanie", "visor", "other"], sources: ["image", "merchant_metadata"], views: SHAPE, region: "whole", note: "Snapback vs fitted is a closure distinction; front-only images can confuse them. headwear.cap.v1 has no style field yet, so this stays vision-only." }),
     attr({ key: "cap.crown.profile", values: ["high", "mid", "low"], sources: ["image", "supplier_metadata"], views: ["side"], region: "crown", note: "Needs a side view; a front shot foreshortens height." }),
     attr({ key: "cap.crown.structure", values: ["structured", "unstructured"], sources: ["image", "supplier_metadata"], views: ["side", "front"], region: "crown", note: "Buckram is inferred from shape only; supplier metadata wins." }),
-    attr({ key: "cap.panel_count", values: ["5", "6", "7", "8", "other"], sources: ["image", "supplier_metadata"], views: ["top", "rear"], region: "crown", productAttributeKey: "cap.panels", note: "Seams are often hidden; supplier metadata preferred." }),
+    attr({ key: "cap.panel_count", values: ["5", "6", "7", "8", "other"], sources: ["image", "supplier_metadata"], views: ["top", "rear"], region: "crown", productAttribute: { level: "product", key: "panels", valueMap: { "5": 5, "6": 6, "7": 7, "8": 8, other: null } }, note: "Seams are often hidden; supplier metadata preferred." }),
     attr({ key: "cap.visor.shape", values: ["curved", "flat", "pre_curved", "none"], sources: ["image"], views: ["side"], region: "visor", note: "Front shots cannot distinguish curve depth reliably." }),
-    attr({ key: "cap.closure", values: ["snapback", "strapback_fabric", "strapback_leather", "hook_and_loop", "buckle", "fitted_elastic", "none"], sources: ["image", "merchant_metadata", "supplier_metadata"], views: ["rear"], region: "closure", productAttributeKey: "cap.closure", note: "Visible only from the rear." }),
+    attr({ key: "cap.closure", values: ["snapback", "strapback_fabric", "strapback_leather", "hook_and_loop", "buckle", "fitted_elastic", "none"], sources: ["image", "merchant_metadata", "supplier_metadata"], views: ["rear"], region: "closure", // Agent 3 vocabulary: snapback, strapback, velcro, fitted, elastic. Vision cannot tell fitted from elastic from a rear photo; buckle and none have no target yet.
+      productAttribute: { level: "product", key: "closure", valueMap: { snapback: "snapback", strapback_fabric: "strapback", strapback_leather: "strapback", hook_and_loop: "velcro", buckle: null, fitted_elastic: null, none: null } }, note: "Visible only from the rear." }),
     attr({ key: "cap.colour.primary", values: "palette", sources: ["image"], views: ["front", "side", "rear"], region: "crown", note: "Photographic colour. Merchant colour names stay variant options." }),
     attr({ key: "cap.colour.secondary", values: "palette", sources: ["image"], views: ["front", "side", "rear"], region: "visor", note: "Two-tone caps only; absence is not a value." }),
     attr({ key: "cap.mesh_back", values: "presence", sources: ["image", "supplier_metadata"], views: ["side", "rear"], region: "crown", note: "The one material signal photographs show well." }),
@@ -56,8 +57,8 @@ export const CAP_V0: VisualProtocol = {
     attr({ key: "cap.decoration.placement", values: ["front", "left_side", "right_side", "rear", "visor", "multiple"], sources: ["image"], views: ALL_EXTERIOR, region: "decoration", note: "Only placements on photographed sides." }),
     attr({ key: "cap.decoration.technique", values: ["flat_embroidery", "puff_embroidery", "print", "patch_woven", "patch_leather", "rubber_pvc", "other"], sources: ["image", "supplier_metadata"], views: ["detail"], region: "decoration", note: "Needs a close-up; flat vs 3D puff is unreliable from a listing shot." }),
     attr({ key: "cap.logo.presence", values: "presence", sources: ["image"], views: ALL_EXTERIOR, region: "decoration", note: "Presence only. Brand identity is excluded." }),
-    attr({ key: "cap.material", values: ["cotton_twill", "polyester", "mesh", "wool", "corduroy", "denim", "nylon", "acrylic_knit", "other"], sources: ["supplier_metadata", "merchant_metadata", "physical_inspection"], views: [], region: null, productAttributeKey: "material", note: "Not from photographs. Mesh back is a separate visible attribute." }),
-    attr({ key: "cap.size", values: ["one_size_adjustable", "s_m", "m_l", "l_xl", "fitted_numeric", "other"], sources: ["merchant_metadata", "supplier_metadata"], views: [], region: null, productAttributeKey: "size", note: "Variant option owned by Agent 3." }),
+    attr({ key: "cap.material", values: ["cotton_twill", "polyester", "mesh", "wool", "corduroy", "denim", "nylon", "acrylic_knit", "other"], sources: ["supplier_metadata", "merchant_metadata", "physical_inspection"], views: [], region: null, productAttribute: { level: "product", key: "material" }, note: "Not from photographs. Mesh back is a separate visible attribute." }),
+    attr({ key: "cap.size", values: ["one_size_adjustable", "s_m", "m_l", "l_xl", "fitted_numeric", "other"], sources: ["merchant_metadata", "supplier_metadata"], views: [], region: null, productAttribute: { level: "variant", key: "size" }, note: "Variant option owned by Agent 3." }),
     attr({ key: "cap.fit", values: ["adjustable", "stretch_fit", "fitted"], sources: ["merchant_metadata", "supplier_metadata"], views: [], region: null, note: "Rear closure can suggest it; the merchant states it." }),
   ],
   excluded: [

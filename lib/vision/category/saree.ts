@@ -41,8 +41,10 @@ export const SAREE_V1: VisualProtocol = {
     sources: ["image"] as const,
     views: ["motif_detail", "body_detail", "border_detail", "pallu_detail"],
     region: null,
-    productAttributeKey: key,
-    note: "Promoted by a person from an effective motif link (Phase 6B). Never applied by a model.",
+    // Promoted into the Product Passport (clothing profile) by Phase 6B, not into products.attributes,
+    // so it has no Agent 3 schema field. apparel.saree.v1 (fabric, work, occasion, length, colour) is untouched.
+    productAttribute: null,
+    note: "Promoted by a person from an effective motif link into the Product Passport (Phase 6B). Never applied by a model.",
   })),
   excluded: [
     { key: "motif.layout", reason: "Arrangement varies by region and cut, not by the drawing (motif-promotion.ts)." },

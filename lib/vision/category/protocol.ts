@@ -16,8 +16,11 @@ export type AttributeDef = {
   /** Any one of these stored views can support image evidence. Empty means not observable from photographs. */
   views: readonly string[];
   region: string | null;
-  /** Agent 3's product attribute this may be proposed into, after human review. Null keeps it vision-only. */
-  productAttributeKey: string | null;
+  /**
+   * Agent 3's field in the protocol's attribute schema (product or variant level) that a person may promote this into.
+   * Null keeps it vision-only. For an image-observable vocabulary, valueMap must cover every value; null means not promotable.
+   */
+  productAttribute: { level: "product" | "variant"; key: string; valueMap?: Readonly<Record<string, string | number | null>> } | null;
   note: string;
 };
 export type EmbeddingStrategy = {
@@ -50,6 +53,8 @@ export type VisualProtocol = {
 };
 
 const ID = /^[a-z][a-z0-9_.-]{0,63}$/;
+/** Agent 3's products.attribute_schema_id format (lib/products/attribute-schemas.ts, proposed P01). */
+export const ATTRIBUTE_SCHEMA_ID = /^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+\.v[0-9]+$/;
 
 /** Returns every problem; an empty list means the protocol is internally consistent. */
 export function protocolProblems(p: VisualProtocol): string[] {
@@ -57,7 +62,8 @@ export function protocolProblems(p: VisualProtocol): string[] {
   const views = new Set(p.views.map(v => v.id));
   const regions = new Set(p.regions.map(r => r.id));
   if (p.schema !== PROTOCOL_SCHEMA) problems.push("schema");
-  for (const [field, value] of [["category", p.category], ["protocolId", p.protocolId], ["productAttributeSchemaId", p.productAttributeSchemaId]] as const) if (!ID.test(value)) problems.push(`${field}_invalid`);
+  for (const [field, value] of [["category", p.category], ["protocolId", p.protocolId]] as const) if (!ID.test(value)) problems.push(`${field}_invalid`);
+  if (!ATTRIBUTE_SCHEMA_ID.test(p.productAttributeSchemaId)) problems.push("productAttributeSchemaId_invalid");
   if (!/^\d+\.\d+\.\d+$/.test(p.version)) problems.push("version_invalid");
   if (views.size !== p.views.length) problems.push("duplicate_view");
   if (regions.size !== p.regions.length) problems.push("duplicate_region");
@@ -73,6 +79,9 @@ export function protocolProblems(p: VisualProtocol): string[] {
     if (a.sources.includes("image") !== a.views.length > 0) problems.push(`attribute_${a.key}_image_views_mismatch`);
     if (a.region && !regions.has(a.region)) problems.push(`attribute_${a.key}_unknown_region`);
     if (Array.isArray(a.values) && a.values.length === 0) problems.push(`attribute_${a.key}_empty_vocabulary`);
+    const target = a.productAttribute;
+    if (target && a.sources.includes("image") && Array.isArray(a.values) && !a.values.every(v => target.valueMap && v in target.valueMap)) problems.push(`attribute_${a.key}_unmapped_values`);
+    if (target?.valueMap && Object.keys(target.valueMap).some(v => !Array.isArray(a.values) || !a.values.includes(v))) problems.push(`attribute_${a.key}_map_outside_vocabulary`);
   }
   for (const e of p.excluded) if (keys.has(e.key)) problems.push(`excluded_attribute_defined_${e.key}`);
   if (p.embedding.comparableAcrossCategories !== false) problems.push("cross_category_embeddings");
@@ -96,8 +105,9 @@ export class ProtocolRegistry {
     const all = [...this.byKey.values()].filter(p => p.protocolId === protocolId);
     return all.sort((a, b) => compareVersion(b.version, a.version))[0] ?? null;
   }
-  forCategory(category: string) {
-    return [...this.byKey.values()].filter(p => p.category === category);
+  /** Protocols for a product's attribute_schema_id. This is the lookup key; `category` is a label. */
+  forSchema(attributeSchemaId: string) {
+    return [...this.byKey.values()].filter(p => p.productAttributeSchemaId === attributeSchemaId);
   }
   list() {
     return [...this.byKey.values()];

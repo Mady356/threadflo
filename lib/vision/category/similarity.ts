@@ -17,13 +17,14 @@ export type SimilarityKind =
   | "similar_region_attribute"; // same proposed or accepted value of one protocol attribute
 
 /** One comparable vector space. Two vectors are compared only when every field matches. */
-export type EmbeddingSpace = { category: string; protocolId: string; modelId: string; modelVersion: string; preprocessing: string; dimension: number; level: "image" | "region"; region: string | null };
+export type EmbeddingSpace = { attributeSchemaId: string; protocolId: string; modelId: string; modelVersion: string; preprocessing: string; dimension: number; level: "image" | "region"; region: string | null };
 export type Threshold = { id: string; version: string; kind: SimilarityKind; value: number; calibrated: boolean; evaluationManifestId: string | null };
 
 export type ProductVisual = {
   businessId: string;
   productRef: string; // canonical or external endpoint id
-  category: string;
+  /** Agent 3 schema id (products.attribute_schema_id); the comparison boundary. */
+  attributeSchemaId: string;
   protocolId: string;
   imageSha256: string[];
   embeddings: { space: EmbeddingSpace; vector: number[]; imageSha256: string }[];
@@ -46,7 +47,7 @@ export type Comparison =
   | { ok: true; findings: SimilarityFinding[]; commercialIdentity: boolean; mergesProducts: false; proposesLink: false };
 
 export function spaceKey(s: EmbeddingSpace) {
-  return [s.category, s.protocolId, s.modelId, s.modelVersion, s.preprocessing, s.dimension, s.level, s.region ?? "-"].join("|");
+  return [s.attributeSchemaId, s.protocolId, s.modelId, s.modelVersion, s.preprocessing, s.dimension, s.level, s.region ?? "-"].join("|");
 }
 
 /** Shape and decoration similarity use the protocol's task views; regions decide decoration. */
@@ -63,7 +64,7 @@ export const deltaE = (x: { L: number; a: number; b: number }, y: { L: number; a
 export function compareProducts(left: ProductVisual, right: ProductVisual, protocol: VisualProtocol, thresholds: Threshold[], links: EntityLink[] = []): Comparison {
   if (left.businessId !== right.businessId) return { ok: false, reason: "tenant_boundary" };
   if (left.productRef === right.productRef) return { ok: false, reason: "self" };
-  if (left.category !== right.category || left.category !== protocol.category || left.protocolId !== right.protocolId) return { ok: false, reason: "category_boundary" };
+  if (left.attributeSchemaId !== right.attributeSchemaId || left.attributeSchemaId !== protocol.productAttributeSchemaId || left.protocolId !== right.protocolId) return { ok: false, reason: "category_boundary" };
 
   const findings: SimilarityFinding[] = [];
   const threshold = (kind: SimilarityKind) => thresholds.find(t => t.kind === kind) ?? null;
@@ -81,7 +82,7 @@ export function compareProducts(left: ProductVisual, right: ProductVisual, proto
   if (shared.length) findings.push({ kind: "same_image_bytes", score: null, status: "established", thresholdId: null, space: null, basis: `${shared.length} identical photograph(s); not evidence of the same product` });
 
   for (const a of left.embeddings) {
-    if (a.space.category !== left.category || !protocol.embedding.levels.includes(a.space.level)) continue;
+    if (a.space.attributeSchemaId !== left.attributeSchemaId || !protocol.embedding.levels.includes(a.space.level)) continue;
     const key = spaceKey(a.space);
     const candidates = right.embeddings.filter(b => spaceKey(b.space) === key && usableVector(b.vector, b.space.dimension));
     if (!usableVector(a.vector, a.space.dimension) || candidates.length === 0) continue;

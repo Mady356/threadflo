@@ -6,14 +6,14 @@ Module: `lib/vision/category/protocol.ts`. Schema id: `threadflo.visual-protocol
 
 | Field | Meaning |
 |---|---|
-| `category` | Product category id, e.g. `apparel.saree`, `headwear.cap` |
+| `category` | Human label, e.g. `apparel.saree`. **Not** a lookup key |
 | `protocolId`, `version` | Stable id (stored on sessions) and semver. `(protocolId, version)` is unique and immutable |
 | `status` | `active` or `provisional` |
-| `productAttributeSchemaId` | Agent 3's category extension schema, e.g. `headwear.cap.v1` |
+| `productAttributeSchemaId` | **The key.** Agent 3's `products.attribute_schema_id`, e.g. `headwear.cap.v1`, validated with Agent 3's pattern `^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+\.v[0-9]+$`. `ProtocolRegistry.forSchema(id)` finds a product's protocols; similarity boundaries compare schema ids |
 | `views` | Capture views; each `required` or optional, with a purpose |
 | `regions` | Product regions and components, with kind (`whole`, `component`, `decoration`, `surface`) and the specialists that may run on them |
 | `tasks` | Analysis task → views allowed as evidence (same shape as saree `TASK_EVIDENCE`) |
-| `attributes` | Key, vocabulary (`[...]`, `palette` or `presence`), allowed evidence sources, applicable views, region, and optional `productAttributeKey` for promotion |
+| `attributes` | Key, vocabulary (`[...]`, `palette` or `presence`), allowed evidence sources, applicable views, region, and optional `productAttribute: { level: product \| variant, key, valueMap }` naming the Agent 3 field a person may promote into. Every image-observable vocabulary value must appear in `valueMap`; `null` marks it not promotable |
 | `excluded` | Attributes deliberately out of scope, with the reason |
 | `embedding` | Model, version, preprocessing, dimension, levels; `comparableAcrossCategories: false` |
 | `verification` | `attributesAcceptedAutomatically: false`, reviewer roles, independent review for evaluation |

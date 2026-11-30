@@ -44,6 +44,6 @@
 | Concern | Owner | This branch |
 |---|---|---|
 | Visual protocols, evidence applicability, view interpretation, visual attributes, embeddings, similarity, evaluation | Vision (this agent) | Implemented as pure modules plus a draft SQL |
-| Product variants, tracking modes, category attribute schemas (`headwear.cap.v1`) | Agent 3 | Referenced by id only (`productAttributeSchemaId`, `productAttributeKey`) |
+| Product variants, tracking modes, category attribute schemas (`headwear.cap.v1`) | Agent 3 | Protocols are keyed on Agent 3's `products.attribute_schema_id` (`productAttributeSchemaId`); promotion targets name a field and level in that schema (`productAttribute`) |
 | Provider transport, consent enforcement, egress allowlist, original evidence | Agent 1 | Consumed as `DocumentResult`; checks repeated defensively, never re-implemented |
 | Provider normalization, canonical product-image relationships | Agent 5 | Consumed as external identity strings passed through unchanged |

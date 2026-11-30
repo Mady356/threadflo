@@ -14,7 +14,7 @@ begin;
 create table if not exists public.vision_protocols (
  protocol_id text primary key check (protocol_id ~ '^[a-z][a-z0-9_.-]{0,63}$'),
  category text not null check (category ~ '^[a-z][a-z0-9_.-]{0,63}$'),
- product_attribute_schema_id text not null,
+ product_attribute_schema_id text not null check (product_attribute_schema_id ~ '^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+\.v[0-9]+$'),
  status text not null check (status in ('active','provisional','retired')),
  created_at timestamptz not null default now()
 );
