@@ -1,0 +1,187 @@
+{
+  "reference": "Approved authenticated V3 application renders",
+  "source": "50c00ab5aadd15f5c18895613e31e122d17fb6a3",
+  "results": [
+    {
+      "node": "2967:38602",
+      "suite": "worker-advance",
+      "baseline": "actual/2967-38602-worker-advance-auth.png",
+      "baselineSha256": "732de298eb0ae5555cafe6743af4298cb93d20f48f0f8c56aa40b95cdf50bcf2",
+      "candidateSha256": "732de298eb0ae5555cafe6743af4298cb93d20f48f0f8c56aa40b95cdf50bcf2",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 0,
+      "changedBounds": null
+    },
+    {
+      "node": "2967:38652",
+      "suite": "worker-advance",
+      "baseline": "actual/2967-38652-worker-advance-auth.png",
+      "baselineSha256": "c2d215d78f587bc610130a6bb4b6991d893b1c462c2f741dafced60c98499eef",
+      "candidateSha256": "86644a79e5b0f10389400329f002c8c42b7683a10e7ba852f738bfa9f4be1542",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 1,
+      "changedBounds": {
+        "xmin": 19,
+        "xmax": 19,
+        "ymin": 118,
+        "ymax": 118
+      }
+    },
+    {
+      "node": "2967:38697",
+      "suite": "worker-advance",
+      "baseline": "actual/2967-38697-worker-advance-auth.png",
+      "baselineSha256": "8db1458becbe411020036f20336db20262e10cba12fb8f5ed11b90b6e591fcca",
+      "candidateSha256": "87c065a5a762bf27e4f9625bee9ac751808aa2169c886c9d38c36acedc860415",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 1,
+      "changedBounds": {
+        "xmin": 19,
+        "xmax": 19,
+        "ymin": 118,
+        "ymax": 118
+      }
+    },
+    {
+      "node": "2967:38740",
+      "suite": "worker-advance",
+      "baseline": "actual/2967-38740-worker-advance-auth.png",
+      "baselineSha256": "61ffbdf027cebd9c76e8614f3945680bf1202bcd26b59d828b46f9cd054f99a7",
+      "candidateSha256": "61ffbdf027cebd9c76e8614f3945680bf1202bcd26b59d828b46f9cd054f99a7",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 0,
+      "changedBounds": null
+    },
+    {
+      "node": "2967:38779",
+      "suite": "worker-advance",
+      "baseline": "actual/2967-38779-worker-advance-auth.png",
+      "baselineSha256": "97ab89900afd883d6dd7289bf5fe0ed17b1546a3da7753fc927e761ae11c0706",
+      "candidateSha256": "3ae53d72f16b09ef1e7781fe481da39189122277a1941943d1bffe9d8aecacdc",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 12,
+      "changedBounds": {
+        "xmin": 20,
+        "xmax": 59,
+        "ymin": 56,
+        "ymax": 61
+      }
+    },
+    {
+      "node": "2973:98655",
+      "suite": "owner-zoho",
+      "baseline": "actual/2973-98655-device-owner-auth.png",
+      "baselineSha256": "e00dea96a842bfa912f04d57eaabc74aeda2df1ca5085ce93753062c18936328",
+      "candidateSha256": "e00dea96a842bfa912f04d57eaabc74aeda2df1ca5085ce93753062c18936328",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 0,
+      "changedBounds": null
+    },
+    {
+      "node": "2973:99327",
+      "suite": "owner-zoho",
+      "baseline": "actual/2973-99327-device-owner-auth.png",
+      "baselineSha256": "70f62446aef28736c9b48c8fab61baa15dc6e5edfa827f893ed30472612e72c8",
+      "candidateSha256": "70f62446aef28736c9b48c8fab61baa15dc6e5edfa827f893ed30472612e72c8",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 0,
+      "changedBounds": null
+    },
+    {
+      "node": "2973:99351",
+      "suite": "owner-zoho",
+      "baseline": "actual/2973-99351-device-owner-auth.png",
+      "baselineSha256": "e38c9b25df5b1be5af59defdc977c63c07aa11bf13c70fd22b1cef63e4f2dd7b",
+      "candidateSha256": "e38c9b25df5b1be5af59defdc977c63c07aa11bf13c70fd22b1cef63e4f2dd7b",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 0,
+      "changedBounds": null
+    },
+    {
+      "node": "2973:99407",
+      "suite": "owner-zoho",
+      "baseline": "actual/2973-99407-device-owner-auth.png",
+      "baselineSha256": "7bf065929ca68e1f81dd5411f01bdb4f482ea734f8e52b1210d216a4e95d5b8a",
+      "candidateSha256": "7bf065929ca68e1f81dd5411f01bdb4f482ea734f8e52b1210d216a4e95d5b8a",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 0,
+      "changedBounds": null
+    },
+    {
+      "node": "2973:99431",
+      "suite": "owner-zoho",
+      "baseline": "actual/2973-99431-device-owner-auth.png",
+      "baselineSha256": "a73ef12c7ce8083e60ded751f9ba3d051d6e3b5d4d6a29d1a89c6e115a5500b6",
+      "candidateSha256": "a73ef12c7ce8083e60ded751f9ba3d051d6e3b5d4d6a29d1a89c6e115a5500b6",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 0,
+      "changedBounds": null
+    },
+    {
+      "node": "2973:99457",
+      "suite": "owner-zoho",
+      "baseline": "actual/2973-99457-device-owner-auth.png",
+      "baselineSha256": "af5a24f75d428d3db359a750784ead4707a97a0cba8c06f0f7c4d31f60c83c22",
+      "candidateSha256": "af5a24f75d428d3db359a750784ead4707a97a0cba8c06f0f7c4d31f60c83c22",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 0,
+      "changedBounds": null
+    },
+    {
+      "node": "2973:99553",
+      "suite": "owner-zoho",
+      "baseline": "actual/2973-99553-device-owner-auth.png",
+      "baselineSha256": "f6b74529d916ed17b9de42d014bb6b671f274a76aa4c2aa0379fa6876bd10889",
+      "candidateSha256": "8a70abd9f30043ef61c981577430d23bcddc715aa4422eb1d15422b55d5f3995",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 1209,
+      "changedBounds": {
+        "xmin": 240,
+        "xmax": 373,
+        "ymin": 276,
+        "ymax": 288
+      }
+    },
+    {
+      "node": "2973:99603",
+      "suite": "owner-zoho",
+      "baseline": "actual/2973-99603-device-owner-auth.png",
+      "baselineSha256": "4faa53ff1f88b6b430d16da3729cf3c490778da5fb66deaffac1e8bbb9a61f6d",
+      "candidateSha256": "a7a676d07f207f7f65c99a5cb8c32aafa183cfa5a91e7c2d0322dc3a5ed5f7fd",
+      "width": 390,
+      "height": 844,
+      "totalPixels": 329160,
+      "pixelsChanged": 1048,
+      "changedBounds": {
+        "xmin": 253,
+        "xmax": 373,
+        "ymin": 276,
+        "ymax": 288
+      }
+    }
+  ]
+}

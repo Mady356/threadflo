@@ -1,0 +1,1782 @@
+{
+  "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3",
+  "scope": "Local sequential, actual Supabase and PostgreSQL plus scoped synthetic providers. Nested research suite checks are not added twice.",
+  "groups": {
+    "combined": [
+      {
+        "command": "node scripts/ci/research-acceptance.mjs",
+        "name": "research",
+        "exit": 0,
+        "seconds": 282.0,
+        "sha256": "79dc5e3f08d1734932af71bb210c8fc20e43ab7c90f68b61c97b6dac9959d901",
+        "status": "PASS"
+      },
+      {
+        "command": "node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false",
+        "name": "typescript",
+        "exit": 0,
+        "seconds": 40.5,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run lint",
+        "name": "lint",
+        "exit": 0,
+        "seconds": 19.1,
+        "sha256": "368418c03dee199890ed8c64aa9ca4e264f6eac01abcc2126e1a0af953ed32be",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/integration/unified-migration-upgrade.mts",
+        "name": "upgrades",
+        "exit": 0,
+        "seconds": 8.2,
+        "sha256": "60e95769264a44e6d91eea9c12f2cefeeab3bd136c5e6a6684b36f863f572548",
+        "status": "PASS"
+      },
+      {
+        "command": "node scripts/verify-v3-parity.mjs",
+        "name": "registry",
+        "exit": 0,
+        "seconds": 0.6,
+        "sha256": "511a5bae1e42eda8e42a7513c83eec877b20e98846a839e9c6fb5907bc1c653c",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:bridge",
+        "name": "bridge",
+        "exit": 0,
+        "seconds": 7.4,
+        "sha256": "2bec86f4694cd7850b6ab8d96b463849aae2ccd1162e7f216bf72db088654f96",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales-refunds",
+        "name": "refund",
+        "exit": 0,
+        "seconds": 1.7,
+        "sha256": "8ddf448f6a5e5ea440cd47935b9a80f37a27ae1fce9582f0425b2180ab50f5ab",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:bridge:device-db",
+        "name": "device-db",
+        "exit": 0,
+        "seconds": 5.4,
+        "sha256": "975aa8cdc1003fd10212c6eeb6f901840b66abd3bd235d12d3e954aabe9bc75a",
+        "status": "PASS"
+      },
+      {
+        "command": "npm --prefix bridge-desktop test",
+        "name": "desktop-ipc",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "f2820d20404048abbd880c2d0655e7b0ebf3ee1bcb91a7eba948df125e15e347",
+        "status": "PASS"
+      },
+      {
+        "command": "npm --prefix bridge-desktop run test:ui",
+        "name": "desktop-renderer",
+        "exit": 0,
+        "seconds": 72.4,
+        "sha256": "ced5f42ca1a0c064190225584aa6e2104b79955a549fd05e973c33dd9309358d",
+        "status": "PASS"
+      },
+      {
+        "command": "cargo test --locked --offline -j 1 --manifest-path bridge-agent/src-tauri/Cargo.toml -- --test-threads=1",
+        "name": "rust",
+        "exit": 0,
+        "seconds": 11.2,
+        "sha256": "572d7dca44d58431ee2b76c49b71a0132ce7bb789b4a18dd80d0d7660a407e01",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:zoho:db (new canonical local PostgreSQL 17 database)",
+        "name": "zoho-db",
+        "exit": 0,
+        "seconds": 3.2,
+        "sha256": "0d6bfdd7c5fee174bc492f60f45d49cdcc0e52e45a3d224cd01ea56428eeed1c",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/bridge-desktop-print-tests.ts",
+        "name": "label-pages",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "0b467995c476aa7a15f4fc499d52a38ad73e28fba4bf559835def618ad0b6fc7",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:accounting",
+        "name": "test:accounting",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "e293e87d5acdb48fed1adcfdeb0fefab788549b4055833b17e4c5729e9b1af40",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:branding",
+        "name": "test:branding",
+        "exit": 0,
+        "seconds": 0.5,
+        "sha256": "df056a8f96dc2f82494a3894ca7f6c2ddfd51f4583087e28a90ea74ec91fa9f2",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:capture-v2",
+        "name": "test:capture-v2",
+        "exit": 0,
+        "seconds": 2.9,
+        "sha256": "9bfc124712a4369496aa6b317282aa4ff50c058f29bf0e58a0c7dca5dac36240",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:communications",
+        "name": "test:communications",
+        "exit": 0,
+        "seconds": 3.3,
+        "sha256": "0238e45cc5aaac92d59b262addeefe1c536571d3d1db432af80c480c6a4c7846",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:demo-seed-meta",
+        "name": "test:demo-seed-meta",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "178a687733ae54a38d07f705382d9b883ad2f0dd84ab8e90f5810183e0435eff",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:design-fidelity",
+        "name": "test:design-fidelity",
+        "exit": 0,
+        "seconds": 4.0,
+        "sha256": "4252b8d1b1d79814a2c66b2b9aa486a0b741baac7684821fcd38fabf3142f9db",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:design-review",
+        "name": "test:design-review",
+        "exit": 0,
+        "seconds": 0.5,
+        "sha256": "aa562e66447043575097b6d5fe545c2e5ada9eac4fd79cc00ad80cfdaa5b0008",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:gst-compliance",
+        "name": "test:gst-compliance",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "f5dbff2b94ba92fdd862fb92ab5989774f1a7abe19647c7cad0717904b53ee02",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:integration:migrations",
+        "name": "test:integration:migrations",
+        "exit": 0,
+        "seconds": 5.4,
+        "sha256": "e4081df9094b6ce3d03f758345adfc31dd5ff7487d96dc6f1e46b6f78e2c66b3",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:integration:operational",
+        "name": "test:integration:operational",
+        "exit": 0,
+        "seconds": 6.7,
+        "sha256": "38ffeb59c6c05e04443da497a04655466e8f58ad2f9f1faa2ebc4ce7346b1f0f",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:intelligence",
+        "name": "test:intelligence",
+        "exit": 0,
+        "seconds": 0.6,
+        "sha256": "115650a688cd654cb97ead88e3d010772c411839d739582580e8a2e1bc835e7a",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:intelligence:v4",
+        "name": "test:intelligence:v4",
+        "exit": 0,
+        "seconds": 1.4,
+        "sha256": "50f2e4dcd84df1a0f4213368c74050764668f94c5f8dad54795f50a5dd18bd45",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:inventory",
+        "name": "test:inventory",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "4c51e110717db875bc0d5e30eb10fc39da0107f4a6efe004a8849b650d8651a1",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:jev-design-match",
+        "name": "test:jev-design-match",
+        "exit": 0,
+        "seconds": 1.6,
+        "sha256": "75d14b6602b577f8bb2d964ea4644d3e8f985605ea7bc4f849f10d95decfa976",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:living-map",
+        "name": "test:living-map",
+        "exit": 0,
+        "seconds": 0.6,
+        "sha256": "e585d37fd624b26451f0ff5564e90077633c2ff05bdda7bf600c33f728e216fa",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:living-map-db",
+        "name": "test:living-map-db",
+        "exit": 0,
+        "seconds": 1.3,
+        "sha256": "94e6f8a49cb8bf725bbc1780a16e0e89d2ea2b53ae5e9d7aac06e86b79adccf3",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:more",
+        "name": "test:more",
+        "exit": 0,
+        "seconds": 1.3,
+        "sha256": "975a552f49cede32d19332f8cdff28978d0233913c5ed2c78d45cf3b07f8a1f3",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:observability",
+        "name": "test:observability",
+        "exit": 0,
+        "seconds": 0.5,
+        "sha256": "4f764ffac0b5c92ada3c6426334bdd4437bb4151e6cbd727485275c50ab1cfa2",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:observability-db",
+        "name": "test:observability-db",
+        "exit": 0,
+        "seconds": 1.3,
+        "sha256": "e2dd85f5e05f31e5a887d84089fe5dad975d271680d5e9bd8f1280d53689e3e5",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:ops-security",
+        "name": "test:ops-security",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "6c0c706416692897fe6f72c32140b36b85b35feda5b091c22a893580822f335c",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:owner",
+        "name": "test:owner",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "0fccfc57c9d180d25f4be3d78591b4c191d8becd869511812304b05706121d29",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:performance-fixes",
+        "name": "test:performance-fixes",
+        "exit": 0,
+        "seconds": 3.7,
+        "sha256": "14d13b6056dcd52c4f09f84372266684da78956f547d6081665fa17f064b6c5b",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:production:completion-reads",
+        "name": "test:production:completion-reads",
+        "exit": 0,
+        "seconds": 4.9,
+        "sha256": "5847e18fed2923530e5cc9a68313226ce0bf7f2540544d9176aebb4b46e68f37",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:production:contracts",
+        "name": "test:production:contracts",
+        "exit": 0,
+        "seconds": 4.1,
+        "sha256": "054a530c35dd1d889b2612ef3542b793f4d26daae68ed413e2c5f4c29d8146b4",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:purchase-source",
+        "name": "test:purchase-source",
+        "exit": 0,
+        "seconds": 0.5,
+        "sha256": "e61abc4721521c15906a19e2810bae73d255f694d0de3594f4602720453b53a6",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:retail",
+        "name": "test:retail",
+        "exit": 0,
+        "seconds": 5.6,
+        "sha256": "928242f711d191a0b9e8be33056482f34e7c8e1a0a60093cc041c5ebdca19b99",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:reviewed-gst",
+        "name": "test:reviewed-gst",
+        "exit": 0,
+        "seconds": 4.3,
+        "sha256": "d89731585123fca28dc8d9db2214f2d673bf3430b7fa665617394fac802eeff5",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales-refunds",
+        "name": "test:sales-refunds",
+        "exit": 0,
+        "seconds": 1.6,
+        "sha256": "8ddf448f6a5e5ea440cd47935b9a80f37a27ae1fce9582f0425b2180ab50f5ab",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:legacy",
+        "name": "test:sales:legacy",
+        "exit": 0,
+        "seconds": 1.3,
+        "sha256": "0a617fa813f2f8f6df5a258271bbf46ec2a4f6540471f6ea972acdeef99b11d0",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2",
+        "name": "test:sales:v2",
+        "exit": 0,
+        "seconds": 77.4,
+        "sha256": "20d091cf4da416b04b5a80fa7662eb8a25071c9fc7f3a4b78c9fa07d59283e96",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:attachments",
+        "name": "test:sales:v2:attachments",
+        "exit": 0,
+        "seconds": 1.7,
+        "sha256": "1590f8241a4fa3d6768d4b23461cf97da06a29a48469b1d5c2cbf71fa0d3111a",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:cancellation",
+        "name": "test:sales:v2:cancellation",
+        "exit": 0,
+        "seconds": 1.6,
+        "sha256": "550c73ee85b3af95e8a80f1c39f4917d39362e77c035bcc8a1fed35ceae426c1",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:collections",
+        "name": "test:sales:v2:collections",
+        "exit": 0,
+        "seconds": 5.4,
+        "sha256": "011f3772edd240ba9d86009d77254c52177055b4ee753ffc0493eb6389ee302b",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:demand-planning",
+        "name": "test:sales:v2:demand-planning",
+        "exit": 0,
+        "seconds": 3.0,
+        "sha256": "b767a24c621c9e684d794d0d318c62b015e9a1a744480415baceb291f2d29358",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:initial-advance",
+        "name": "test:sales:v2:initial-advance",
+        "exit": 0,
+        "seconds": 1.6,
+        "sha256": "e3151e8693c85513b271c0366546b81a2ae05a705aab90571741129dd232aa85",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:invoice-display",
+        "name": "test:sales:v2:invoice-display",
+        "exit": 0,
+        "seconds": 1.8,
+        "sha256": "bd034bbcbeca0ef96519c6e3618d507075449a08e4dfaa65b7fb0d3a367e0699",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:kept-corrections",
+        "name": "test:sales:v2:kept-corrections",
+        "exit": 0,
+        "seconds": 1.7,
+        "sha256": "11c435bd8f17b3d4928d6ea525e6aedf36e388c6b973368def4f0bf8ff0c5166",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:order-overview",
+        "name": "test:sales:v2:order-overview",
+        "exit": 0,
+        "seconds": 1.6,
+        "sha256": "cf9f35374f34e8fea81cf2c5ab4fa253e19a3abbda77097067a49f4b6fdf9c15",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:production-edits",
+        "name": "test:sales:v2:production-edits",
+        "exit": 0,
+        "seconds": 1.7,
+        "sha256": "603aff9ec17b955450edc3a7cf14a57a9771e49ead85a167b344bafdfb275bc0",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:production-navigation",
+        "name": "test:sales:v2:production-navigation",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "f307bc5205d45aab53c0015dc0552df60171111b8ed555f21574d8797d2465aa",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:receipt-prices",
+        "name": "test:sales:v2:receipt-prices",
+        "exit": 0,
+        "seconds": 1.6,
+        "sha256": "28713ee7d4e67b0053dd3985d6e26f5812db2dc7d6075f31b4d8d91650d78314",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:worklist",
+        "name": "test:sales:v2:worklist",
+        "exit": 0,
+        "seconds": 5.0,
+        "sha256": "3a7938046e5876a715d421f722919685270b33ce1892c133950ac5965b482a9b",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:screen-performance",
+        "name": "test:screen-performance",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "4228f749345021915f14c64568aea31d920f1db94cf72072fec19bc5f5b88fe6",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:share",
+        "name": "test:share",
+        "exit": 0,
+        "seconds": 4.0,
+        "sha256": "42ebfbce78c7af58be5c1465845d5a251fbaf9f5e8d5f29162ba9e2b32780405",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sharing-v2",
+        "name": "test:sharing-v2",
+        "exit": 0,
+        "seconds": 5.2,
+        "sha256": "46b4730959aecc42cb55512c67747afe6548c02b2eb2fcbac82d02780720c3f1",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:smart-capture",
+        "name": "test:smart-capture",
+        "exit": 0,
+        "seconds": 2.0,
+        "sha256": "5d37b291e3b9f47e59d48e67e39867a8397cc46f0fe31b890818f212487fc040",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:smart-capture-migrations",
+        "name": "test:smart-capture-migrations",
+        "exit": 0,
+        "seconds": 1.0,
+        "sha256": "62fc11c461a34fb78c2560f113e127bb8842a3f2b5a7a840306c6f7e2e86a152",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-capture-session",
+        "name": "test:vision-capture-session",
+        "exit": 0,
+        "seconds": 2.2,
+        "sha256": "eeb72be739f3a139b44d4fde156434f16fd33f025c28c83d33036a61fa7e187b",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-flags",
+        "name": "test:vision-flags",
+        "exit": 0,
+        "seconds": 1.0,
+        "sha256": "f8a4cb67386a7faa8ecb1dcf23eba9ddcde94bcc5f0ab693dcc49922e7bad7ff",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-foundation",
+        "name": "test:vision-foundation",
+        "exit": 0,
+        "seconds": 2.7,
+        "sha256": "4cdaca4c6443ecf64715ef06b0904d8276460edc273091e4e6933cb4c26a6d72",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase2",
+        "name": "test:vision-phase2",
+        "exit": 0,
+        "seconds": 1.9,
+        "sha256": "9955a3af4da4330c44bd153a7ec4c8c0bbe7ef21d3fa04b581ce23c34bd79a28",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase3",
+        "name": "test:vision-phase3",
+        "exit": 0,
+        "seconds": 1.4,
+        "sha256": "bf4413b3c7272138672db3bd9bfbcc28ef892b8d12763645b489beb69749a2cc",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase3b",
+        "name": "test:vision-phase3b",
+        "exit": 0,
+        "seconds": 2.9,
+        "sha256": "6957c57a9b3659eacab14fe5fc0ba0bdfd34d50365f85b55e894a75128837547",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase4",
+        "name": "test:vision-phase4",
+        "exit": 0,
+        "seconds": 1.6,
+        "sha256": "75b4b6e9078d2cf99a4d72ed10190fe4ecee0e2fb7806eb88f5e7a47467d45a1",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase4:concurrency",
+        "name": "test:vision-phase4:concurrency",
+        "exit": 0,
+        "seconds": 2.1,
+        "sha256": "af5760a4742fd149394068aeaf98aa544862d884a7ac63525f8c2d25efc7692d",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase5",
+        "name": "test:vision-phase5",
+        "exit": 0,
+        "seconds": 1.4,
+        "sha256": "504fd0b61ec673a96c09a3e8e059fbdc999bc334c0197aa5383cc9924ae73e37",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase5b",
+        "name": "test:vision-phase5b",
+        "exit": 0,
+        "seconds": 2.4,
+        "sha256": "e0fc826e8d8a0196b7d8e06b09724978936f039e36edff7a61b8bf5027a0f930",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase6",
+        "name": "test:vision-phase6",
+        "exit": 0,
+        "seconds": 1.9,
+        "sha256": "92835bf59472896a373b777e25935edb68752a75c3ecc82f04f09edf1790c801",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase6b",
+        "name": "test:vision-phase6b",
+        "exit": 0,
+        "seconds": 3.5,
+        "sha256": "a43fb574708ca0f571a85ddea52d8716cc26a700dd8189d6726dcf2bc4e1717e",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase7-worker-db",
+        "name": "test:vision-phase7-worker-db",
+        "exit": 0,
+        "seconds": 3.2,
+        "sha256": "cef702ce6d11a44ec54fd0df5b4a828760704a8733b0c3f0e6cd1b220d3fb540",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase7:dataset",
+        "name": "test:vision-phase7:dataset",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "652d584e5ab4a70e04b0f938fd02da861ec513a43a276fbf83a97832ec8146ab",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase7:flags",
+        "name": "test:vision-phase7:flags",
+        "exit": 0,
+        "seconds": 1.0,
+        "sha256": "2fa8e7c2d46605332823b01feb1c1e93d03c1f66e9fcc415f04a9d2ed5c4c1f9",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase7:review-db",
+        "name": "test:vision-phase7:review-db",
+        "exit": 0,
+        "seconds": 2.9,
+        "sha256": "cb4582ed479b9ab53c3bb0cfa8386cfa528ed1e94a004ae525813ae8d35b61e0",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-phase7:scale",
+        "name": "test:vision-phase7:scale",
+        "exit": 0,
+        "seconds": 13.4,
+        "sha256": "78b34b4c39028205a0a2da19c904f92628eca89c096794c45d39f9f0ff8da6a6",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:vision-real-schema",
+        "name": "test:vision-real-schema",
+        "exit": 0,
+        "seconds": 7.1,
+        "sha256": "689f2ad1e79cec5703fa292c28bc093148474c827d714d88f013aaaf9675aae8",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:workflow-corrections",
+        "name": "test:workflow-corrections",
+        "exit": 0,
+        "seconds": 3.6,
+        "sha256": "260ff8467ba3e8f070ce6c2ec4fc6da254e5fd67658d43fa6d317d5c97ec08c0",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:workspace",
+        "name": "test:workspace",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "8d858a478d835757157730823796019209006275fbcd99ca763499daa1a9b97d",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:workspace-navigation",
+        "name": "test:workspace-navigation",
+        "exit": 0,
+        "seconds": 0.7,
+        "sha256": "eb23555f2b7ffc5b7a8d64a0c90e1b1eda30dd4c758af5346196d6e27d9d7944",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:zoho",
+        "name": "test:zoho",
+        "exit": 0,
+        "seconds": 0.6,
+        "sha256": "237810bdf38a41fc99d98a50835f75003b5457c4e0113b9e02751148ed8248b3",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:final-redesign",
+        "name": "test:final-redesign",
+        "exit": 0,
+        "seconds": 3.6,
+        "sha256": "34fbad03e823b72bcf8d94d0e89be0b5241f4fe8462a6cb13f815dfef5a4b387",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:latency",
+        "name": "test:latency",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "7d5bdd76b776e0f73358840b6d10d2af82ee80751a09f9eddfac9dbcb0b83a0c",
+        "status": "PASS"
+      }
+    ],
+    "auth": [
+      {
+        "command": "Check all 207 Supabase migrations and owner membership after commit",
+        "name": "migration-roles",
+        "exit": 0,
+        "seconds": 0.1,
+        "sha256": "19f316a265ea01718c403c78e771b07b523cd8ee87798ee28226333bd72590df",
+        "status": "PASS"
+      },
+      {
+        "command": "real-auth-acceptance.cjs provision",
+        "name": "provision",
+        "exit": 0,
+        "seconds": 0.5,
+        "sha256": "5b627e2465b8d7083165acc18a98be71220f5b1513afac66a689788af396605b",
+        "status": "PASS"
+      },
+      {
+        "command": "real-auth-acceptance.cjs rls",
+        "name": "rls",
+        "exit": 0,
+        "seconds": 0.5,
+        "sha256": "7803937fcf36eec313040668428cc410970c373d8b5f3500b394c53af7a0030d",
+        "status": "PASS"
+      },
+      {
+        "command": "Provision a fictional owner workspace on the local Supabase project",
+        "name": "more-fixture",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "751e28301f276fc73ae8f18a958ee51c0518fa96787be981af5d728c621b9f69",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run build",
+        "name": "production-build",
+        "exit": 0,
+        "seconds": 103.7,
+        "sha256": "d7e35ef5fa5ea27f91a1ae113b6ce803c95cd30978e3d10a1444c0abbc5bbdf4",
+        "status": "PASS"
+      },
+      {
+        "command": "v3-worker-payment.cjs",
+        "name": "worker-advance",
+        "exit": 0,
+        "seconds": 7.8,
+        "sha256": "1eadf08b58227afb8ef29570279b3709daeb229c7600afbc963ded5b3f2a5598",
+        "status": "PASS"
+      },
+      {
+        "command": "v3-worker-payment.cjs --prior-payment",
+        "name": "worker-prior",
+        "exit": 0,
+        "seconds": 3.6,
+        "sha256": "212096498acc7c8d0a539bca1719a088694d18e355d2aad775e27711ce026e73",
+        "status": "PASS"
+      },
+      {
+        "command": "v3-zoho-owner-states.cjs",
+        "name": "owner-zoho",
+        "exit": 0,
+        "seconds": 4.9,
+        "sha256": "d2cd43290410fe28c7c9ff7d546af9713fe0e3d815acef1cf189d60e15dc7381",
+        "status": "PASS"
+      },
+      {
+        "command": "node scripts/more-redesign-browser-tests.cjs",
+        "name": "more",
+        "exit": 0,
+        "seconds": 100.5,
+        "sha256": "4cb902c1f6e3cb712caf70e31f822b49832ad75e51f936fff023e9b08ff4a787",
+        "status": "PASS"
+      },
+      {
+        "command": "real-auth-acceptance.cjs ui candidate",
+        "name": "signed-in-ui",
+        "exit": 0,
+        "seconds": 36.1,
+        "sha256": "0cb666f61290582375b9a545eda24301e431f88f7474b3655a9c5895a8431e45",
+        "status": "PASS"
+      }
+    ],
+    "browser": [
+      {
+        "command": "node --import tsx scripts/production-canonical-schema-fixture.ts",
+        "name": "fresh-operational",
+        "exit": 0,
+        "seconds": 1.5,
+        "sha256": "0433336f4dccb228bcd4fa364bc44f78a7d49892f4f639c00c79b62b829ca12d",
+        "status": "PASS"
+      },
+      {
+        "name": "seed-amend",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "0d6180abc19eb1a1773edec143cf62de09cc3381b7673f60aa211d6eee774a38",
+        "status": "PASS"
+      },
+      {
+        "name": "amend-connected",
+        "exit": 0,
+        "seconds": 6.9,
+        "sha256": "045dd0bcd3ab10527d8f8528bba36be60c7016f888ab5689ed45aae40f6fd017",
+        "status": "PASS"
+      },
+      {
+        "name": "amend-browser",
+        "exit": 0,
+        "seconds": 28.0,
+        "sha256": "32d70b53b9cc0261510fc768b82d175128d125a5d43434629a15ed2c81156683",
+        "status": "PASS"
+      },
+      {
+        "name": "amend-boundary",
+        "exit": 0,
+        "seconds": 1.3,
+        "sha256": "38151d9e718b6b6d9a750daa1d75e830d8c4afd7b071973f923053f67063438d",
+        "status": "PASS"
+      },
+      {
+        "name": "amend-reissue",
+        "exit": 0,
+        "seconds": 0.8,
+        "sha256": "7619a8fbca7410d2398dd4051f5cc3c78cdd4531e87e9d0a875c986fd1820924",
+        "status": "PASS"
+      },
+      {
+        "name": "amend-sequential-reissue",
+        "exit": 0,
+        "seconds": 0.7,
+        "sha256": "94337f43c0849b75352a599f1a3faed3dbae546529eee693a15b7506349d0748",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:more:schema",
+        "name": "test:more:schema",
+        "exit": 0,
+        "seconds": 0.6,
+        "sha256": "6bd5fe85bcad4f2ef0e1d0fff4b97a6080bbe9c0182d5fc7de643ce6102eea02",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:more:catalogue",
+        "name": "test:more:catalogue",
+        "exit": 0,
+        "seconds": 1.2,
+        "sha256": "6496f868a49f9f8d03f6d4bd36bd73198fc6573c007dde55cd32d1fdbfb57f9c",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:production",
+        "name": "test:production",
+        "exit": 0,
+        "seconds": 1.4,
+        "sha256": "9eaaa26349a4c2d2b21e273062386aaa8f01256c040852c0d2df286b58aee41a",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:production:workers",
+        "name": "test:production:workers",
+        "exit": 0,
+        "seconds": 1.3,
+        "sha256": "683b09bd0da570dc69744b64f8f57f883f379e79a761ba6f7cdb33927fc08d86",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:catalogue",
+        "name": "test:sales:catalogue",
+        "exit": 0,
+        "seconds": 1.2,
+        "sha256": "8e2da7d72363aedf81f6eb1646a3dafde33df7709e4d1f24a637607ff1072597",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:intelligence:explore",
+        "name": "test:intelligence:explore",
+        "exit": 0,
+        "seconds": 1.2,
+        "sha256": "8d4e83e1c07683618d3be9c8204440de1acca6960c5849a9973dcc0b93282b6b",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:release:runner",
+        "name": "test:release:runner",
+        "exit": 0,
+        "seconds": 3.2,
+        "sha256": "43e08b9c8c8aeac601f7da42d5eebc7110ed72015b6af048486a8011bb07d9e9",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:release:preflight",
+        "name": "test:release:preflight",
+        "exit": 0,
+        "seconds": 7.7,
+        "sha256": "8420893d1cd2a4470e6c8ce1b81ef583ea365da7d69ec97e58453ecdbb2ddb3f",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:connected:native",
+        "name": "test:sales:connected:native",
+        "exit": 0,
+        "seconds": 4.9,
+        "sha256": "3f9171d380c96b062aca344f6685fb4770e3f230efcc94d51241f03fe6cc42a1",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:voucher-calculation",
+        "name": "test:voucher-calculation",
+        "exit": 0,
+        "seconds": 0.6,
+        "sha256": "53cbc54d4f52841446d607aa66417a5381fecad0736f737add706995208dc5a9",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:registry",
+        "name": "test:sales:v2:registry",
+        "exit": 0,
+        "seconds": 0.2,
+        "sha256": "4e5b2b9eb82874739827e79394152989c290230a57d6d46636f2ce47834df706",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:v2:order-link-guards",
+        "name": "test:sales:v2:order-link-guards",
+        "exit": 0,
+        "seconds": 1.8,
+        "sha256": "8ea86fe671b771ad0a4debde9065935241fe4f7cb6160189401d48ae908a8744",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:surface",
+        "name": "test:surface",
+        "exit": 0,
+        "seconds": 13.5,
+        "sha256": "25f3ebf972db695c5621577710b3d7e7eeebfa6fea3a8f9d04a3f0767fbbe743",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:implementation-package",
+        "name": "test:implementation-package",
+        "exit": 0,
+        "seconds": 2.8,
+        "sha256": "a0bb69c960991875acce156bd5d596bea7c58b3e9be781427942aa471a603cb2",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:demo-oracle",
+        "name": "test:demo-oracle",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "515fd124b95306637e46938b32c575e48b14ebe49161be6ff2a224a4c291a055",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:visual-decomposition",
+        "name": "test:visual-decomposition",
+        "exit": 0,
+        "seconds": 3.9,
+        "sha256": "466e389a809717b8898c44927e6c0ed62dabfd3bdac605aa30c6a903b9378947",
+        "status": "PASS"
+      },
+      {
+        "command": "Current-schema stock, replay, RLS and default privileges from the approved V3 verification harness",
+        "name": "hardened-stock",
+        "exit": 0,
+        "seconds": 3.5,
+        "sha256": "2e80bf5b74ddda3d10b7db592444b38f59daf32aee6f62d72566e0b8aed749c5",
+        "status": "PASS"
+      },
+      {
+        "command": "node scripts/purchase-consolidated-browser-tests.cjs",
+        "name": "purchase-workflow",
+        "exit": 0,
+        "seconds": 82.4,
+        "sha256": "143497fdd5af18508659b1ee3e27fbb14b24cedd88dc10c7310e804321b4dd08",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:zoho:e2e",
+        "name": "zoho-e2e",
+        "exit": 0,
+        "seconds": 16.5,
+        "sha256": "6ca9d51ef9bee3645c9dfc39d2e16fb4cf262d02481133a129ac35ee474bbbb8",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:final-redesign:browser",
+        "name": "final-layouts",
+        "exit": 0,
+        "seconds": 34.8,
+        "sha256": "e12e14adb1579a2b2717eca5b39cf9e6109ee47a8751a5403a031868526f2c2a",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:design-fidelity:browser",
+        "name": "design-fidelity",
+        "exit": 0,
+        "seconds": 38.0,
+        "sha256": "342d951730f5ccbe0e2494d52441034b3a973795527f7af0bba897a417f14572",
+        "status": "PASS"
+      },
+      {
+        "name": "retail-sell",
+        "exit": 0,
+        "seconds": 16.6,
+        "sha256": "a1e87217d4e2f9ac05b7782580fb8aa2d515e229ffda97fc18a9c095252c47bc",
+        "status": "PASS"
+      },
+      {
+        "name": "retail-purchase",
+        "exit": 0,
+        "seconds": 17.7,
+        "sha256": "f8e4c2c20006bf590197fed3f813a88af043fac7bd7e51d2318deac4e003e66e",
+        "status": "PASS"
+      },
+      {
+        "name": "retail-master",
+        "exit": 0,
+        "seconds": 6.7,
+        "sha256": "d2670c0fd49ff2a507f0307c05efe26fa2e73c5c83dcd02f4c46c0c4755999e8",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales-refunds:browser",
+        "name": "sales-refund",
+        "exit": 0,
+        "seconds": 14.0,
+        "sha256": "7666bd170082453ce181a2f6986dbdab89f6ac15bd222015416c25b8cfa68226",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:customer-accounts:browser",
+        "name": "customer-account",
+        "exit": 0,
+        "seconds": 15.6,
+        "sha256": "986207a864889c1b8b43216bb73184909830c895c56583e870845f56bf15a765",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:workflow-corrections:browser",
+        "name": "workflow-corrections",
+        "exit": 0,
+        "seconds": 28.3,
+        "sha256": "0f4faeef513e53e8f5e7b0a8cdbbda36ffa494eee816a5230019c18aef4071b4",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:production:completion-browser",
+        "name": "production-workflow",
+        "exit": 0,
+        "seconds": 30.3,
+        "sha256": "ae7f0ba8269ccb04e982b7be5803a61eb9041e54146886bfac2e186b9ed88043",
+        "status": "PASS"
+      },
+      {
+        "command": "npm run test:sales:connected",
+        "name": "test:sales:connected",
+        "exit": 0,
+        "seconds": 2.3,
+        "sha256": "df44b7deb97c8f316f8caf075fc9e430f2cce618c027a8ddbf9f76868772c03b",
+        "status": "PASS"
+      },
+      {
+        "command": "playwright test e2e/sales-connected.spec.ts --workers=1",
+        "name": "connected-sales-browser",
+        "exit": 1,
+        "seconds": 55.2,
+        "sha256": "8493b37182ef8766ab5148b0379ccafadd361b7d3f253cf04ce49361597a3010",
+        "status": "FAIL"
+      },
+      {
+        "name": "seed-worker-browser",
+        "exit": 0,
+        "seconds": 1.2,
+        "sha256": "3426ca3fc34ee147162a6f27c27174d31d2a60fca05a414358568363de4d8ff1",
+        "status": "PASS"
+      },
+      {
+        "command": "playwright test e2e/production-workspace.spec.ts e2e/production-worker-rows.spec.ts --workers=1",
+        "name": "production-worker-fixture",
+        "exit": 1,
+        "seconds": 84.7,
+        "sha256": "bbfb059afbf3fbed10220f8e949c5103bf9e48ada93486db165f7251e2cbe3f1",
+        "status": "FAIL"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-final-api-fixture.ts",
+        "name": "financial-fixture",
+        "exit": 0,
+        "seconds": 0.8,
+        "sha256": "a7a6541bc682b677afcd8ac6e15ffbb07abba212c1abbfaa282ec86c9dd903bf",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-api-tests.ts",
+        "name": "sales-http-api",
+        "exit": 0,
+        "seconds": 5.4,
+        "sha256": "460fe99d29fbfd5684f6158226f2980c6d789b68c056ddc2d3f8962e3142b576",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-optional-refund-reference-api-tests.ts --documents",
+        "name": "sales-http-optional-refund-reference",
+        "exit": 0,
+        "seconds": 10.5,
+        "sha256": "7ffc8533540b8952228a689b648ed6ff4a0d48a82b3b48aa9bc6ba5e499283aa",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-return-balance-first-api-tests.ts",
+        "name": "sales-http-return-balance-first",
+        "exit": 0,
+        "seconds": 2.1,
+        "sha256": "e5715288d04f3ea97e06b0998512698b8b5abfadceb435da59c350536e1e76fa",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-customer-account-api-tests.ts",
+        "name": "sales-http-customer-account",
+        "exit": 0,
+        "seconds": 1.2,
+        "sha256": "d5d47176657a195dc730f3016e4321bee6d6bcc3086f8e8ab4e36f7f79ac987b",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-store-credit-document-api-tests.ts",
+        "name": "sales-http-store-credit-document",
+        "exit": 0,
+        "seconds": 1.4,
+        "sha256": "18486e5964d15fe965ca3a4e10784adb0cba01f5d1520cf1c14ae615f913c54f",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-advance-aftercare-api-tests.ts",
+        "name": "sales-http-advance-aftercare",
+        "exit": 0,
+        "seconds": 2.3,
+        "sha256": "94035d70b83ae826fab8ba91fa158cdd4142263526612c88b0e1cf165123e391",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-advance-management-api-tests.ts",
+        "name": "sales-http-advance-management",
+        "exit": 0,
+        "seconds": 2.6,
+        "sha256": "1b2075ae90f6937b769e872da99750514eaccb9bbb623cec9f895207d0f92652",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-attachment-api-tests.ts",
+        "name": "sales-http-attachment",
+        "exit": 0,
+        "seconds": 2.7,
+        "sha256": "64525fddbdef63dc060cb6ad11ef76a31354f5df1682e77d4e5f9160a90e4098",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-cancellation-api-tests.ts",
+        "name": "sales-http-cancellation",
+        "exit": 0,
+        "seconds": 2.7,
+        "sha256": "5a17e189b9fcc1f3af48eadd90224fad3b1c3fdffee22627af745f0f4de859bf",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-custody-receipt-api-tests.ts",
+        "name": "sales-http-custody-receipt",
+        "exit": 1,
+        "seconds": 1.0,
+        "sha256": "15c3fa71a09bfea7b7166e2b797480251e065eac4890666efbe3a889b0d49472",
+        "status": "FAIL"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-custody-worker-document-api-tests.ts",
+        "name": "sales-http-custody-worker-document",
+        "exit": 0,
+        "seconds": 3.7,
+        "sha256": "65b380c2949e3d83364957e8fe8d31d79389c00de7d0a9f6119a2ebb64f34b81",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-held-delivery-api-tests.ts",
+        "name": "sales-http-held-delivery",
+        "exit": 0,
+        "seconds": 0.9,
+        "sha256": "ff0bac62439f5f4fb31605131554d147957fd6f2268743a50d1cdf1c71a70b8b",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-kept-correction-api-tests.ts",
+        "name": "sales-http-kept-correction",
+        "exit": 0,
+        "seconds": 1.5,
+        "sha256": "4ee3b75e3a9a812ea2ebb5b2effd6e9525dcf3e78c5697a14ac82d860df08ba5",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-mixed-order-stock-api-tests.ts",
+        "name": "sales-http-mixed-order-stock",
+        "exit": 0,
+        "seconds": 2.6,
+        "sha256": "36dd8cde48690b6e3b1bb7e5004a4368233f07ff570ecb239d7b053713964818",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-order-impact-api-tests.ts",
+        "name": "sales-http-order-impact",
+        "exit": 0,
+        "seconds": 0.7,
+        "sha256": "0b3469d6dc0de2bb630a7ed4910c27f2344eca03bdf971affe354492d305d201",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-order-piece-paging-api-tests.ts",
+        "name": "sales-http-order-piece-paging",
+        "exit": 0,
+        "seconds": 1.1,
+        "sha256": "14d4c21824024e2069ab495d30a645584b1e40eaa90b2e96607b28a95d7a9db3",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-planning-assignment-api-tests.ts",
+        "name": "sales-http-planning-assignment",
+        "exit": 0,
+        "seconds": 1.0,
+        "sha256": "e8f6c7e0ccc0ad93301dcae38fe527cec6db03ef7494c87efd29768342f00825",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-receipt-price-api-tests.ts",
+        "name": "sales-http-receipt-price",
+        "exit": 0,
+        "seconds": 1.2,
+        "sha256": "2800c9f66f7404d07d216fb45ea0d89408a1044665dee2c79ed110262079fecf",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-service-worklist-api-tests.ts",
+        "name": "sales-http-service-worklist",
+        "exit": 0,
+        "seconds": 1.0,
+        "sha256": "5d9867e9020abf7f70386f4eed3603e69e9201444c37872d7b276e7e72b08997",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-source-lot-api-tests.ts",
+        "name": "sales-http-source-lot",
+        "exit": 0,
+        "seconds": 1.6,
+        "sha256": "4d189c15b4596db3e477ccc1061014ffbcbc38148d064744bba41202fc4a3eea",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-source-match-api-tests.ts",
+        "name": "sales-http-source-match",
+        "exit": 0,
+        "seconds": 0.8,
+        "sha256": "eb0509adff1c05b0d391aeaccb98ca7beaf5be0015f243635d35ef22f7d41a99",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-worklist-api-tests.ts",
+        "name": "sales-http-worklist",
+        "exit": 0,
+        "seconds": 7.7,
+        "sha256": "344a445e787e6ff61dfbbb21d11679c47ddd630da4d60cec81389f28391eaace",
+        "status": "PASS"
+      },
+      {
+        "command": "node --import tsx scripts/sales-v2-worklist-reservation-api-tests.ts",
+        "name": "sales-http-worklist-reservation",
+        "exit": 0,
+        "seconds": 0.9,
+        "sha256": "ee449186b2ba5112eee1174ae262ec169a239e1772c27987767c2736990f9427",
+        "status": "PASS"
+      },
+      {
+        "command": "sales-v2-custody-receipt-api-tests.ts with fictional instructions supplied on its directly seeded ordinary issue slip; every original assertion retained",
+        "name": "custody-with-complete-slip-fixture",
+        "exit": 0,
+        "seconds": 4.0,
+        "sha256": "87dd908d79634ae03c8581761fe3181e8733e6f7e3b0f76c1b76673d0bbcb930",
+        "status": "PASS"
+      },
+      {
+        "command": "sales-v2-production-bridge-seed.ts --seed",
+        "name": "sales-production-bridge-seed",
+        "exit": 0,
+        "seconds": 0.3,
+        "sha256": "36bce812f4b33fa4b6bb7f039f202accf7f7ca21836f9375c89fc8bd72ed2c0e",
+        "status": "PASS"
+      },
+      {
+        "command": "sales-v2-production-bridge-api-tests.ts; reviewed output mode",
+        "name": "sales-production-bridge-http",
+        "exit": 0,
+        "seconds": 8.6,
+        "sha256": "4d26c21bbea57635348372e1e6a569c95955f0f81e3b97d54d1480ece76911bc",
+        "status": "PASS"
+      },
+      {
+        "command": "sales-v2-production-bridge-connected-browser-tests.cjs",
+        "name": "sales-production-bridge-browser",
+        "exit": 1,
+        "seconds": 43.9,
+        "sha256": "a3967d98d8aad1fb4066d01b14e7e7358c851a51f2e7b646115b0c6e4137450c",
+        "status": "FAIL"
+      },
+      {
+        "name": "current-order-invoice-handover",
+        "exit": 0,
+        "seconds": 23.6,
+        "sha256": "5e505d8f0f744d202477ec564fc1e46f399fa4f8e550002a39fc342ac2ff1706",
+        "status": "PASS"
+      },
+      {
+        "command": "sales-v2-production-bridge-replay-tests.ts",
+        "name": "sales-production-bridge-replay",
+        "exit": 0,
+        "seconds": 3.0,
+        "sha256": "a67d0d9e1828da6a41c55c027961968ea51c381e360556546db5d48aa18265e1",
+        "status": "PASS"
+      }
+    ],
+    "supplement": [
+      {
+        "command": "scripts/integration/v3-item-directory.cjs (scan)",
+        "name": "authenticated-sales-scanner",
+        "exit": 0,
+        "seconds": 7.8,
+        "sha256": "179e87f12fc01a0dec29148f76a66f26d0cf85491dd6688ead84c0f7f2e5d288",
+        "status": "PASS"
+      },
+      {
+        "command": "scripts/integration/v3-invoice-payment-reviews.cjs (--checkout-only)",
+        "name": "authenticated-checkout",
+        "exit": 0,
+        "seconds": 12.1,
+        "sha256": "a5773f1a326b9e69929f9b0e6a38bc4d1b750611a7d0ce74d8a12bc1f0bf436d",
+        "status": "PASS"
+      },
+      {
+        "command": "scripts/integration/v3-invoice-payment-reviews.cjs (--customer-return-only)",
+        "name": "authenticated-return-ledger",
+        "exit": 0,
+        "seconds": 7.8,
+        "sha256": "585d4969a9d3e2c12e4aa2764701dd37109ae83903f897ebbc49b6cefa9a5a5c",
+        "status": "PASS"
+      },
+      {
+        "command": "scripts/integration/v3-purchase-article-states.cjs (V3_SELECTED_RETURN=1)",
+        "name": "authenticated-purchase-pieces",
+        "exit": 0,
+        "seconds": 6.4,
+        "sha256": "1131949977fa5d31f732609ab6f465c9cc9f47cece58234ff8fc3778f660d431",
+        "status": "PASS"
+      },
+      {
+        "command": "scripts/integration/v3-job-issue.cjs (two)",
+        "name": "authenticated-job-issue",
+        "exit": 0,
+        "seconds": 11.6,
+        "sha256": "d8f1235eb7509a311bd069ade776461f3750fde64758ad5396de167c5aed78e7",
+        "status": "PASS"
+      },
+      {
+        "command": "scripts/integration/v3-transfer-states.cjs",
+        "name": "authenticated-stock-transfer",
+        "exit": 0,
+        "seconds": 11.8,
+        "sha256": "05b85594c3326e5fe44bca3576af51ac331f7350ecc290079ed44e4b976fdae1",
+        "status": "PASS"
+      }
+    ]
+  },
+  "research": [
+    {
+      "name": "registry-coverage",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 436,
+      "sha256": "559acd2c623ac57d3d7a4476671c3e598dbdfe4279f3acd2fccf9c3695d169a4"
+    },
+    {
+      "name": "tally-zoho",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 14901,
+      "sha256": "fb51e7def7f52b386e4d2c7108a4381cfab560c8995d030d3c02c5a9134fbffc"
+    },
+    {
+      "name": "tally-consistency",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 2165,
+      "sha256": "9145018893d0ad2ff7c4cf9feffd0bf493906b3ea9c7173ba3a07f99d981e801"
+    },
+    {
+      "name": "accounting-evidence-pins",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 2535,
+      "sha256": "a4a7f1a89737e8007657d1ca17a941d61fde3c002dc37fae4aa6031a25e4605c"
+    },
+    {
+      "name": "meta-ads",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 4260,
+      "sha256": "0ba9f5ae074eea97b05fb2d31c74faa7ce775ec8129a4cfad9a73f27c736fc95"
+    },
+    {
+      "name": "shopify-razorpay",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 3834,
+      "sha256": "e858c384bc65facca26d25c9faec55b2af4c0144b57a2d09eba872f6459e31ec"
+    },
+    {
+      "name": "shiprocket",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 315,
+      "sha256": "c5a08f42ffbaa56d458ae2c665122ec20e01038a84e594a97f4a5ccb4bca349e"
+    },
+    {
+      "name": "delhivery",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 336,
+      "sha256": "7687676193854e2a772be8ee8ce8ca758975bba89368c64577e489ef83244e8e"
+    },
+    {
+      "name": "logistics-reports",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 352,
+      "sha256": "9baeed9fccea832c22958ccf730e5c3a11a57d83f7be93c816db8bfaf9ba3752"
+    },
+    {
+      "name": "logistics-source-faults",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 316,
+      "sha256": "1750c9f9c6d93b15b403fb1577eeaca0d782c6f92898cca5c2f0fc19f2b8e723"
+    },
+    {
+      "name": "logistics-cohort-races",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 1815,
+      "sha256": "36a6df4cec5e87b5238b695fa7a04ed6e0f955849cde2973a4bebc80f0af230e"
+    },
+    {
+      "name": "logistics-worker-integration",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 4185,
+      "sha256": "9e550af5a23d30e398f3dffbc7dc6b9eed6271a4c231b31aaa29edc0d20cfb89"
+    },
+    {
+      "name": "logistics-experiments",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 285,
+      "sha256": "bfb23c63c7872db2b9f04d56362810a95e8baaedfdae3898ef64cc984a032e30"
+    },
+    {
+      "name": "final-security-boundaries",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 1759,
+      "sha256": "cd3a562ca8b25e30b1ff557e5c2f6a03fd2274384bcbd86d3b763c9072c292f2"
+    },
+    {
+      "name": "on-demand-collector",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 25319,
+      "sha256": "4192e99036b851e3b60554b6f0732c0756f5b5730617bfcf73918004c27f285c"
+    },
+    {
+      "name": "first-trial-authority",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 3569,
+      "sha256": "9d23f0a4722c0f10cb55a147cd22ef00b1da847c1d146f38a4ce18d77acda72c"
+    },
+    {
+      "name": "provider-trial-authority",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 1844,
+      "sha256": "d8083d78ad09546bfc01053475adb804b77845f2a7a7d4fcf10b4329f3fdec44"
+    },
+    {
+      "name": "merchant-meta-hold",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 537,
+      "sha256": "943ef226ce7fc304386913a563268975aeb919d61357e9feed8fa446bbeb882d"
+    },
+    {
+      "name": "provider-test-data",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 352,
+      "sha256": "84820f2c25df692a4ea322b66740141f8d02048eebf659e1164751960ac326c0"
+    },
+    {
+      "name": "egress-isolation",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 20373,
+      "sha256": "4af49359fb36c91057bebe33b90f323f7a86925ebedb17bd33d7b2707ab9e4fb"
+    },
+    {
+      "name": "tally-bridge-transport",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 3181,
+      "sha256": "23c6aec05bd84ad7a21ce5139d4489b1012c4fac2349b558b8f2fb17e3207a01"
+    },
+    {
+      "name": "foundation-security",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 18946,
+      "sha256": "82cbd545b8e158d1fbc7d2bb0fdc316a6e0a8248436ec9196ec438bf67cb4345"
+    },
+    {
+      "name": "connector-registration",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 1539,
+      "sha256": "9df15d5b5cf64d627e23c74fd0184fe7e8568f5ab650308e4d0b344900e12139"
+    },
+    {
+      "name": "fixture-registration",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 654,
+      "sha256": "e619d7a28af75cb5db624cc3347f65d740029b39030d4be7189347db747554d5"
+    },
+    {
+      "name": "collection-hardening",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 2252,
+      "sha256": "64612d68a976ff2eb1f6f43f5e095f47bc39bc1f9e92bdec6614a603d7e7fdfb"
+    },
+    {
+      "name": "oauth-security",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 1967,
+      "sha256": "0d4d9b2ddeffd0664cc3d2d873f66f45eeeb9c9dba4f5c1c73a955ee9d55f612"
+    },
+    {
+      "name": "observation-provenance",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 1827,
+      "sha256": "2a897ab57112f2687849e974948eaa0b3b51343fe5bc7f68a82638b7d09e3b20"
+    },
+    {
+      "name": "explorer-standard-worker",
+      "status": "PASS",
+      "exit": 0,
+      "durationMs": 162098,
+      "sha256": "83a2c5294769b78219ecd8137343949f6f542788f246adefddfbf2103dcb8748"
+    }
+  ],
+  "explorer": {
+    "synthetic": true,
+    "liveVerified": 0,
+    "separateWorker": true,
+    "accountsPreseeded": false,
+    "providers": [
+      {
+        "provider": "tally.bridge",
+        "validatedByWorker": true,
+        "records": 7,
+        "nativeRecordInspected": true,
+        "profileInspected": true,
+        "disconnectStopsCollection": true
+      },
+      {
+        "provider": "zoho.books.in",
+        "validatedByWorker": true,
+        "records": 5,
+        "nativeRecordInspected": true,
+        "profileInspected": true,
+        "disconnectStopsCollection": true
+      },
+      {
+        "provider": "shopify.research",
+        "validatedByWorker": true,
+        "records": 5,
+        "nativeRecordInspected": true,
+        "profileInspected": true,
+        "disconnectStopsCollection": true
+      },
+      {
+        "provider": "razorpay.research",
+        "validatedByWorker": true,
+        "records": 11,
+        "nativeRecordInspected": true,
+        "profileInspected": true,
+        "disconnectStopsCollection": true
+      },
+      {
+        "provider": "synthetic.shiprocket",
+        "validatedByWorker": true,
+        "records": 6,
+        "nativeRecordInspected": true,
+        "profileInspected": true,
+        "disconnectStopsCollection": true
+      },
+      {
+        "provider": "synthetic.delhivery",
+        "validatedByWorker": true,
+        "records": 3,
+        "nativeRecordInspected": true,
+        "profileInspected": true,
+        "disconnectStopsCollection": true
+      },
+      {
+        "provider": "meta.ads",
+        "validatedByWorker": true,
+        "records": 4,
+        "nativeRecordInspected": true,
+        "profileInspected": true,
+        "disconnectStopsCollection": true
+      }
+    ],
+    "status": "PASS",
+    "screenshots": 12,
+    "pageErrors": 0,
+    "failedHTTP": 0,
+    "operationalShellRequests": 0,
+    "blockedExternal": 0,
+    "originalDocumentExactBytes": true
+  },
+  "supabase": {
+    "operationalMigrationsApplied": 207,
+    "cliVersion": "3.3.0",
+    "migrationAdministrator": "postgres",
+    "superuser": false,
+    "canSetBridgeResearchOwnerAfterCommit": {
+      "postgres": false,
+      "authenticated": false,
+      "service_role": false
+    },
+    "authenticatedRLS": [
+      {
+        "name": "real Auth password sign-in",
+        "ok": true,
+        "detail": "ownerA, salesA (GoTrue access tokens)"
+      },
+      {
+        "name": "ownerA products: no business B rows",
+        "ok": true,
+        "detail": "1 rows visible"
+      },
+      {
+        "name": "ownerA customers: no business B rows",
+        "ok": true,
+        "detail": "1 rows visible"
+      },
+      {
+        "name": "ownerA external_parties: no business B rows",
+        "ok": true,
+        "detail": "2 rows visible"
+      },
+      {
+        "name": "ownerA inventory_units: no business B rows",
+        "ok": true,
+        "detail": "1 rows visible"
+      },
+      {
+        "name": "anon: no rows from products/customers/users/user_profiles/entity_access/business_settings",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "apply_stock_delta and both stock views refused for anon/authenticated through PostgREST",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "service role still reaches apply_stock_delta (zero-quantity guard)",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "business B stock unchanged after refused client calls",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "name": "Vision/worker/Passport commands not client-executable",
+        "ok": true,
+        "detail": ""
+      }
+    ]
+  },
+  "preResearchBridgeGate": {
+    "revision": "df5befe56ac5f7e7a0580c311306a01ca90adb3b",
+    "checks": [
+      {
+        "name": "bridge",
+        "exit": 0,
+        "seconds": 8.1,
+        "sha256": "2bec86f4694cd7850b6ab8d96b463849aae2ccd1162e7f216bf72db088654f96"
+      },
+      {
+        "name": "refund",
+        "exit": 0,
+        "seconds": 2.2,
+        "sha256": "8ddf448f6a5e5ea440cd47935b9a80f37a27ae1fce9582f0425b2180ab50f5ab"
+      },
+      {
+        "name": "device-db",
+        "exit": 0,
+        "seconds": 6.1,
+        "sha256": "975aa8cdc1003fd10212c6eeb6f901840b66abd3bd235d12d3e954aabe9bc75a"
+      },
+      {
+        "name": "desktop-ipc",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "15ed5cce669085e65e4dee714e48fd79e8512cfd5c43951d0a1318f887254e87"
+      },
+      {
+        "name": "desktop-renderer",
+        "exit": 0,
+        "seconds": 77.2,
+        "sha256": "f82c0b10d6de751f8a743a20a437a8543857f9117336710413ba5738606b4d89"
+      },
+      {
+        "name": "rust",
+        "exit": 0,
+        "seconds": 16.7,
+        "sha256": "640866cb6ed55a537c156f17f7cf8d3417fbcd4484849db9f0f4099c0381182e"
+      }
+    ]
+  },
+  "hostedChecksOnTestedSource": [
+    {
+      "name": "changes",
+      "conclusion": "FAILURE",
+      "url": "https://github.com/Mady356/threadflo/actions/runs/46356628760/job/141642140916",
+      "billingAnnotation": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    },
+    {
+      "name": "gst-review",
+      "conclusion": "FAILURE",
+      "url": "https://github.com/Mady356/threadflo/actions/runs/46356628782/job/141642141004",
+      "billingAnnotation": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    },
+    {
+      "name": "research-acceptance",
+      "conclusion": "FAILURE",
+      "url": "https://github.com/Mady356/threadflo/actions/runs/46356628747/job/141642140953",
+      "billingAnnotation": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    },
+    {
+      "name": "isolated-acceptance",
+      "conclusion": "FAILURE",
+      "url": "https://github.com/Mady356/threadflo/actions/runs/46356628807/job/141642140862",
+      "billingAnnotation": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    },
+    {
+      "name": "application-types",
+      "conclusion": "SKIPPED",
+      "url": "https://github.com/Mady356/threadflo/actions/runs/46356628760/job/141642154794",
+      "billingAnnotation": []
+    },
+    {
+      "name": "build-installer",
+      "conclusion": "SKIPPED",
+      "url": "https://github.com/Mady356/threadflo/actions/runs/46356628760/job/141642154740",
+      "billingAnnotation": []
+    },
+    {
+      "name": "installer",
+      "conclusion": "FAILURE",
+      "url": "https://github.com/Mady356/threadflo/actions/runs/46356628760/job/141642153721",
+      "billingAnnotation": [
+        "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+      ]
+    }
+  ]
+}

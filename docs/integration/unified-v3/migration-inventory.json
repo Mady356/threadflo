@@ -1,0 +1,2017 @@
+{
+  "testedSource": "50c00ab5aadd15f5c18895613e31e122d17fb6a3",
+  "operationalCount": 207,
+  "researchCount": 16,
+  "researchVersionNote": "004 is absent in the source branches. The research migrator applies the actual ordered SQL files, recording each filename transactionally. The last schema version is 17.",
+  "operational": [
+    {
+      "order": 1,
+      "version": "001",
+      "path": "supabase/migrations/001_initial_schema.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "4acb10865231c329044b9c9be4b6f244a11e0385",
+      "sha256": "28617be800150a9912d2520a0237a5881fe5a0f9728779619aa1d8d57d953fef"
+    },
+    {
+      "order": 2,
+      "version": "002",
+      "path": "supabase/migrations/002_product_os_erp_modules.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "ec3214d80165f1f723eaa6d798a5a7eeaf39bb17",
+      "sha256": "843f3704a740946b6d47f1eba17f020ab50742848dd05be98b2329a4d2227c1b"
+    },
+    {
+      "order": 3,
+      "version": "003",
+      "path": "supabase/migrations/003_os_first_workflow.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e6f99ce95d61bdcc593561a87af5aa65c6ad3ee3",
+      "sha256": "cae90f411581d83f59752adf29dd18ba82680b20f9a453efc484afed5f5726cd"
+    },
+    {
+      "order": 4,
+      "version": "004",
+      "path": "supabase/migrations/004_backend_data_backbone.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "ffbd35d0a87c0b5e5128b58d8865c516aa3ca522",
+      "sha256": "f457660bbddc5358c531163548cee01e12bf51cbd0d869126a0a96afdf486dbb"
+    },
+    {
+      "order": 5,
+      "version": "005",
+      "path": "supabase/migrations/005_business_native_documents.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "53597af94d7dcac76c40794ac3572a6b71f2973b",
+      "sha256": "319580cccdf50abc10bb287560b8c64fe6ee9e52e0f2681cbf05563fea1b9000"
+    },
+    {
+      "order": 6,
+      "version": "006",
+      "path": "supabase/migrations/006_person_passport.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "7ae17e3b81aa00963e1dfed664b56556a11ab699",
+      "sha256": "6415018638f4a0fe765aa67684224ec023ddc8beb36f1e55430a7e10c91efbb9"
+    },
+    {
+      "order": 7,
+      "version": "007",
+      "path": "supabase/migrations/007_auth_business_profiles.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "99fc8631f23bb94ea74f8821c5dff99ded109202",
+      "sha256": "9e2ea61a1d58cc948a50252e51383d750c26df061a90316d8f9d61c8afbdb782"
+    },
+    {
+      "order": 8,
+      "version": "008",
+      "path": "supabase/migrations/008_accounting_integrations.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "ebbadd947d38f8e7c5ca11da8d0dbeb7940e2bdd",
+      "sha256": "a99b17ca194bf69c89a785f564977c3f335ca2cbeb22cd8eb0f2413a7fbf4677"
+    },
+    {
+      "order": 9,
+      "version": "009",
+      "path": "supabase/migrations/009_vision_review.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "41cb545293190841397917f94c5eb921a4d28351",
+      "sha256": "34f1d96544a0f81ef5199c97196059c3ad898ba4a97affedfad3cb9840fc482a"
+    },
+    {
+      "order": 10,
+      "version": "010",
+      "path": "supabase/migrations/010_owner_decisions.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "eb25e412b08ac1ea5ef4987400a1501627c95d1c",
+      "sha256": "3853dfbda7e68244e4c486c33c152c9afc3ea656a21cf2d1d5bb14a00a6def73"
+    },
+    {
+      "order": 11,
+      "version": "011",
+      "path": "supabase/migrations/011_ai_conversations.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "2a428a0b7bdb661b7cfdc2d3936d348405f1cefd",
+      "sha256": "f9b09e98d90cb926788154be3e9ee58ccd588e4394ccf640c051dcae35c9e07b"
+    },
+    {
+      "order": 12,
+      "version": "012",
+      "path": "supabase/migrations/012_operational_cutover.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f8a47b02a779bbadf81a0ae6d638b06a894c460a",
+      "sha256": "66ce990d16cc85bc4bfd568b0696d1a0a414235f7c3a4b72168f034a1b5cf0fc"
+    },
+    {
+      "order": 13,
+      "version": "013",
+      "path": "supabase/migrations/013_demo_seed_snapshots.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "01fb21c6d7656e8674fbf590c5e8e4d5eff04b2b",
+      "sha256": "605f91325e31da799cfc03500023c50ba331982dd824abc59514ad185fe593c0"
+    },
+    {
+      "order": 14,
+      "version": "014",
+      "path": "supabase/migrations/014_operational_schema_compat.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c3c6d21b4f4e957121f12c33437fb5a11eb72197",
+      "sha256": "dde1604a8ab4e562c069a0908627c724ae11ef81836ed38a3a94892790c4cee9"
+    },
+    {
+      "order": 15,
+      "version": "015",
+      "path": "supabase/migrations/015_fix_stock_delta_move.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "b2019a5b8e073c67ac8483074d95d15c047e6e4f",
+      "sha256": "cb402692f1065073ed299b8786f9ea12ce8887e3819ef11bf90590cf5ea04376"
+    },
+    {
+      "order": 16,
+      "version": "016",
+      "path": "supabase/migrations/016_visual_decomposition.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "5b194c0f2495184c8cb75c6b367ef40434d348a0",
+      "sha256": "7fc873515046317a0e297ce800cd110490b80facce376136d48cccf57157c86a"
+    },
+    {
+      "order": 17,
+      "version": "017",
+      "path": "supabase/migrations/017_accounting_outbox.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "60a6afe81fdbbddf2378b086eb23ab6d244a5f4f",
+      "sha256": "8e5315c8e70aa683d41e5df9223b2f69ca6354aac62add8f737c454ee868924a"
+    },
+    {
+      "order": 18,
+      "version": "018",
+      "path": "supabase/migrations/018_business_onboarding.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "75bd0576e2091c3632e520c425f580d35cf1d033",
+      "sha256": "d212620927ac17ab318032c1fc7a10537ecf47c14635aea5dc8fd1a88a496850"
+    },
+    {
+      "order": 19,
+      "version": "019",
+      "path": "supabase/migrations/019_operational_commit.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "5d047ba8cf0185d9e55e5e27391bfcdf7a185a07",
+      "sha256": "0e5458e57e12cadaa07ba0c3ee9d54b548188abcda7025cb91745339a4d5ffeb"
+    },
+    {
+      "order": 20,
+      "version": "020",
+      "path": "supabase/migrations/020_product_knowledge.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "1c2f99e191adc33fb168a13099ce9f4b8623a31d",
+      "sha256": "8f76486e51817e8466a57a2adde4ebb34dee6c5b46f68691d0aad0390e8b4865"
+    },
+    {
+      "order": 21,
+      "version": "021",
+      "path": "supabase/migrations/021_repair_product_knowledge.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e6e2b543415d6f4de16db514ffe3c636fad8b719",
+      "sha256": "572a78c92305b06f8574c225da58dc0790d16325ac903b25f45d0eeba69b4ab3"
+    },
+    {
+      "order": 22,
+      "version": "022",
+      "path": "supabase/migrations/022_vision_document_assets.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "be7076b53dc9221fa9e657896d771d0b21a69b76",
+      "sha256": "2e4e4ed62c25b0bb0d41ea7933f061ed22d78707f48d399bde0ff8efab4acdf8"
+    },
+    {
+      "order": 23,
+      "version": "023",
+      "path": "supabase/migrations/023_draft_purchases.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "6a1f3c4924c219fd852d1caed65a5d4f93fc3f14",
+      "sha256": "a87303e09aa6a176a263abbbeb43c74640199d0c12361f0c6c036286f9e467e4"
+    },
+    {
+      "order": 24,
+      "version": "024",
+      "path": "supabase/migrations/024_vision_usage.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e0ef6bc7295f7274e1132c925ff35972814267eb",
+      "sha256": "e9e80d352d96be1e67450f733d370a9830928739860aed5c5fbc746aebc11020"
+    },
+    {
+      "order": 25,
+      "version": "025",
+      "path": "supabase/migrations/025_invoice_draft_review.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "06f934e9a8be17a5a9515b18034d4613f700530c",
+      "sha256": "894026706c33a54b9be440ed51a25ca8c2fd5a2db29bbd3a53ac43aae1e64dae"
+    },
+    {
+      "order": 26,
+      "version": "026",
+      "path": "supabase/migrations/026_purchase_invoice_lifecycle.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "a595f120b344dc2cc8ea20b490cbe55e58c4fe85",
+      "sha256": "7afcb883e1e21ed71fbf1212f7f4c825823a852ad7e5a44fffa0d72465216808"
+    },
+    {
+      "order": 27,
+      "version": "027",
+      "path": "supabase/migrations/027_sales_workspace.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "0dce7d888d815712a5607b307191ba7a318ef146",
+      "sha256": "1f38d2a16fd0a7ba69d580ea86e3cd632150ff3bf47a172e0687d24e17269a61"
+    },
+    {
+      "order": 28,
+      "version": "028",
+      "path": "supabase/migrations/028_voucher_drafts.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "01338ebf41b627b3f1e6a349192be9e92b70ec89",
+      "sha256": "e8f77096e9b6aafe635abad2d6d5be125a242b9ed504dcca5f9300cf70d1e0c9"
+    },
+    {
+      "order": 29,
+      "version": "029",
+      "path": "supabase/migrations/029_intelligence_workspace.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "4cecc5849be3c40bb55aca72cba7b2e8171285a2",
+      "sha256": "51d41e5bfc5a059e6a4481998826cb194a088fdf2882c38dbc207fb5765ade0e"
+    },
+    {
+      "order": 30,
+      "version": "030",
+      "path": "supabase/migrations/030_smart_capture_v2.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "9b699f1e5adaecd607c5c7c7a24db56558f7b8ec",
+      "sha256": "6f3a6a93c9a80eacb4ed01c899c0594f45f1bee97ea1f3ed9ed4edfd7e2dfc39"
+    },
+    {
+      "order": 31,
+      "version": "031",
+      "path": "supabase/migrations/031_garment_worker_leases.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f5448a65e44237b8c7b80441876671218cfc2989",
+      "sha256": "a97b84a66124390a11ae037cfc0bbf0f168095de20b09ccb61c7801a7965fad9"
+    },
+    {
+      "order": 32,
+      "version": "032",
+      "path": "supabase/migrations/032_durable_invoice_scanning.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "9eeec4186cf8caf9f59753b8104ff4a66109b10c",
+      "sha256": "5dcbc4f64305bb0e15b41a7a13243fba519250aa822bc2cd2ea28249f1f2af05"
+    },
+    {
+      "order": 33,
+      "version": "033",
+      "path": "supabase/migrations/033_production_workspace.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e6e41872963ce83593655b49f21ce1f9750ea04b",
+      "sha256": "22b7d4c588f7dd0897dd0c52a91d286ac0da78e8ed68175708e74c8c6fd62d89"
+    },
+    {
+      "order": 34,
+      "version": "034",
+      "path": "supabase/migrations/034_sales_connected_visit.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "20792ec6d41a75a7adda5bd429d262d6ac5f63e4",
+      "sha256": "b5a25ea0dbb574c6345354d8110f14c73ff47609d1b0feb383ec9c797472075e"
+    },
+    {
+      "order": 35,
+      "version": "035",
+      "path": "supabase/migrations/035_intelligence_ask_reports.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e200bf2dd777af9639ad8d2fe6e85d7f7face6cc",
+      "sha256": "ce94d17484d70bcfb25aa3227f46dbff3ff235cdca970f0b5682c9f9a0fc989e"
+    },
+    {
+      "order": 36,
+      "version": "036",
+      "path": "supabase/migrations/036_screen_specific_performance.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "7dadc16dd2766d18215686eed807efe79294b033",
+      "sha256": "5442212c9cf68f6eaf51ac7d0f3b96f3f08c1753cc6f81945f2fd6746e714bc4"
+    },
+    {
+      "order": 37,
+      "version": "037",
+      "path": "supabase/migrations/037_purchase_share_post.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "fba1bc700aee2665109204dc33f177c1b9e04ea9",
+      "sha256": "29fe48e3e8895c1783891d95d46634f5da5c108315c4719152977b8fd4db2db4"
+    },
+    {
+      "order": 38,
+      "version": "038",
+      "path": "supabase/migrations/038_shared_product_passport.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "8d7b36cc396b0241a957000c5b69a104843c98d9",
+      "sha256": "cf554a9c627d88be02ee1f77960992480bcc190101e9aa5bac379a19dc34fda7"
+    },
+    {
+      "order": 39,
+      "version": "039",
+      "path": "supabase/migrations/039_passport_stock_summary.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "98564bc4a056bf1b9c13e985ffaec6a0784ae6db",
+      "sha256": "a3f80851341b69d092a5d6960cd3b5021391258ae03731a7228ccf0873f705d3"
+    },
+    {
+      "order": 40,
+      "version": "040",
+      "path": "supabase/migrations/040_product_photo_finalization.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "7af6b00b6c75dbb656cda84658f61b103b9cf2b9",
+      "sha256": "c945ac5e3b4d0c501a3903133715e56c155b6adf750423787761e960a5ae3c0a"
+    },
+    {
+      "order": 41,
+      "version": "041",
+      "path": "supabase/migrations/041_product_worker_readiness.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "dd75defedecd9208180cce4b8e2143075f138faa",
+      "sha256": "37cb1c722ec894a57a6a37568785686c606297ab85f8f4de53d4f25556fe56b7"
+    },
+    {
+      "order": 42,
+      "version": "042",
+      "path": "supabase/migrations/042_purchase_draft_discard.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "41e0057639966084cb06c0027acf3515e7cb9b50",
+      "sha256": "b0977f4f4b1c310d0ff30e25f4476adf88b94cb648075ed46c7406c4e734deaa"
+    },
+    {
+      "order": 43,
+      "version": "043",
+      "path": "supabase/migrations/043_product_catalog_lifecycle.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c1a50dc23220e351d448ee46e213b6010ca430f0",
+      "sha256": "5973d53cf7463b35f06e2caadc7b1fb1cd29166138781fe57939be737a47c8c6"
+    },
+    {
+      "order": 44,
+      "version": "044",
+      "path": "supabase/migrations/044_removal_preview_performance.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "761b20d80a1916ebd15fd602cad6dbdf289e236e",
+      "sha256": "66dca4a0ccec4220d9cb235ee1f5d2eef76a7b6413d1246b3ea639d0bea0b9d6"
+    },
+    {
+      "order": 45,
+      "version": "045",
+      "path": "supabase/migrations/045_draft_photo_cleanup.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "3ea24e242271743e013b84649cf648bad29607be",
+      "sha256": "f6c1e72105ba950383d36aa011a6fae616322942440f25013a85d6459f2fdad7"
+    },
+    {
+      "order": 46,
+      "version": "046",
+      "path": "supabase/migrations/046_purchase_return_safeguards.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "8b671de67c3a6d527e1f56ace918e4aaa9291527",
+      "sha256": "494db2e75f33896e4839b6a66ce25d5d7cc7a40848445b609cac65c1b948bc74"
+    },
+    {
+      "order": 47,
+      "version": "047",
+      "path": "supabase/migrations/047_nonblocking_purchase_photos.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "ba7221f9b2d84772633dfa611448ac14bbf75899",
+      "sha256": "7dbebffbaa64bf55416f00c650cbee00f10fbf90b5e36b73ad907b0a612c3b22"
+    },
+    {
+      "order": 48,
+      "version": "048",
+      "path": "supabase/migrations/048_production_committed_response.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "fe22f99bfaa28641e775b78a36454fd25c231ce3",
+      "sha256": "98801563a607c5bed6f666ae9b52db9462f59d33dc1518f7b780efedbbfb92a6"
+    },
+    {
+      "order": 49,
+      "version": "049",
+      "path": "supabase/migrations/049_purchase_worklist_summaries.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "28a0f21c2c00a63bf13ce12e6de0a85711f40912",
+      "sha256": "cee3fd6986cc27a97ad8b713c67fbec91785958b2f66751c095dced1eaa84c2c"
+    },
+    {
+      "order": 50,
+      "version": "050",
+      "path": "supabase/migrations/050_invoice_ingestion.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "7d89b17a84535ca2b202d9ee6f5c95e47bc4fdda",
+      "sha256": "a233d9b487a68b1fb96b2bd0d4eaf7a2baccd835c8dadaec7fc2c4ec22a0afb4"
+    },
+    {
+      "order": 51,
+      "version": "051",
+      "path": "supabase/migrations/051_purchase_duplicate_resolution.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f01069f1cef27276dea35f7b64483a7ae9aee87c",
+      "sha256": "9523fe1dcf2f1d53633f8fe0454cffdb3df10e01acac9010ff0dbe38476aeee8"
+    },
+    {
+      "order": 52,
+      "version": "052",
+      "path": "supabase/migrations/052_model_improvement_registry.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "9269cb046ada721e1c466765a013f47f5657e93a",
+      "sha256": "1fa4591b049ac5099eb9408d48ba80a73aa9da6e11fe60259ef6942adad4f302"
+    },
+    {
+      "order": 53,
+      "version": "053",
+      "path": "supabase/migrations/053_threadflo_bridge.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "2a8e163dab95ebb27560a1344f7f55cdcc2117e1",
+      "sha256": "40d5bb368df050afc79a69f11432163182e36ff5abb51f0cbc70915ee0d1120a"
+    },
+    {
+      "order": 54,
+      "version": "054",
+      "path": "supabase/migrations/054_surface_visual_evidence.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "29b7f18dabd1f0241e94a81ffdb9dfc70a5cafeb",
+      "sha256": "b783820ca79386a7839338f42950d3bb3a7e301f4079b4dd02bbc9324b338656"
+    },
+    {
+      "order": 55,
+      "version": "055",
+      "path": "supabase/migrations/055_communications.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "762dd1268980aa244a67e1876f252255537ac834",
+      "sha256": "6ec5aae4447fafae91064e602223d00fa0e30c79527563852b16d7122322ac66"
+    },
+    {
+      "order": 56,
+      "version": "056",
+      "path": "supabase/migrations/056_item_master_catalogue.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f88dab0c28693ba5913382d55b54d6c873ff14bc",
+      "sha256": "f5b02a361e60b0bca2b12159bc42af8b73a37f79fa88490a0bf6372a6d5b9806"
+    },
+    {
+      "order": 57,
+      "version": "057",
+      "path": "supabase/migrations/057_bridge_receipt_review.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "902b5014d4a240046f7920a1fd0207f47ccecf82",
+      "sha256": "1bade26e483f5be22549ddf9d4e37418ea237b7afcdb6166d0ee518499e5f4d7"
+    },
+    {
+      "order": 58,
+      "version": "058",
+      "path": "supabase/migrations/058_bridge_identity_baseline.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "4f0ea62fa7612690f8c593af7c80910fb9188616",
+      "sha256": "09eb50ab199a33f37b8c0efdcdf7fc76abb054306f32dfd95dfc729414319747"
+    },
+    {
+      "order": 59,
+      "version": "059",
+      "path": "supabase/migrations/059_record_context_workflows.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "138e08c25a4f8be1da9e5b1056ad6b5b91cc07a9",
+      "sha256": "2edcd26d2de095c2feb4f09e155e04636910cf25a05380d5cecdfbadae475d9e"
+    },
+    {
+      "order": 60,
+      "version": "060",
+      "path": "supabase/migrations/060_intelligence_insights_actions.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c55e1192999ddc83367e001b0923136afcedfb72",
+      "sha256": "4c48ee4c0bf57bac58f37426087d0ad15bafdb5787df79c90fb159d5f704a822"
+    },
+    {
+      "order": 61,
+      "version": "061",
+      "path": "supabase/migrations/061_colour_purchase_identity.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "50a5b72e5f97f2f5b5b5ed37fbf69a0700a81a48",
+      "sha256": "d1c7ef0f0d4e66b9eee216e3a4b28408546d58f12b05cb06cee8bf48b8c44aba"
+    },
+    {
+      "order": 62,
+      "version": "062",
+      "path": "supabase/migrations/062_colour_inventory.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "78723b4135f9228d0b0a3e67cbb6702020c0cb7d",
+      "sha256": "20ac7ac4ba1e7cd673eac8eb8add6851d2f9ac3176b74ba8dcd1d8ed52a2f6fc"
+    },
+    {
+      "order": 63,
+      "version": "063",
+      "path": "supabase/migrations/063_resolve_item_colours.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "2c681d7bc4022146615d5dd56cb6ba0de27abcb8",
+      "sha256": "d9007eeb99c4cf3bcd056a9d1e14f7eed4001557548a5ddbb97184abe1fc944e"
+    },
+    {
+      "order": 64,
+      "version": "064",
+      "path": "supabase/migrations/064_bridge_automation_documents.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c845abde6967e27767fc3ad900447fcc5cfbdf08",
+      "sha256": "fa04e756384cb2d223bb5f9eea7b5291e092e957eb4f2eac8b2432d8963185a5"
+    },
+    {
+      "order": 65,
+      "version": "065",
+      "path": "supabase/migrations/065_sales_alterations_manual.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "472e4962f6941500739efae2b6ccfe3388fa8b37",
+      "sha256": "f16ea91722a9e8a5747ced7bee88e28ce12b67fdac3253185df446b176524e6f"
+    },
+    {
+      "order": 66,
+      "version": "066",
+      "path": "supabase/migrations/066_production_finalize_valuation.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "63dc44ffa851e80a8e63263c068819571363d208",
+      "sha256": "887a07a99a05cb66a0cd2472e6467534aa55117400e5e27d7780c8e8948c045a"
+    },
+    {
+      "order": 67,
+      "version": "067",
+      "path": "supabase/migrations/067_purchase_receipt_valuation.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "4a8ab122ab41848408ae13fe67b6dc5ece3d8204",
+      "sha256": "79507fa1b96b964851d447d156d0f555a984e4d2ed1f4b4d24b0113346d779e5"
+    },
+    {
+      "order": 68,
+      "version": "068",
+      "path": "supabase/migrations/068_wholesale_payment_modes.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "ef78844bd4d2382b659861ba2bc7d2a3e92d4f30",
+      "sha256": "11778240ec647df73088758142c60eb7a22476d8a563489c0444068aaa8114e1"
+    },
+    {
+      "order": 69,
+      "version": "069",
+      "path": "supabase/migrations/069_production_slip_extraction.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "b42f80e03096af438dafec85be69f633bcc58714",
+      "sha256": "104f3fd0117c7196963aa1d4aad0df3da25f12bdd1b93d17c4b6fcd629d931e9"
+    },
+    {
+      "order": 70,
+      "version": "070",
+      "path": "supabase/migrations/070_bridge_guided_setup.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "a2c128ff69184d00d882fba51a16c2a92c4a58cd",
+      "sha256": "052eb35bef900d68713115b0f40df0cc0dda7a3efba6825f29b8e9ffe9cf42b9"
+    },
+    {
+      "order": 71,
+      "version": "071",
+      "path": "supabase/migrations/071_bridge_purchase_automation.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "95c4042ee97719387703331e109e9572b3bc1b2b",
+      "sha256": "a61324c8cb108c3c50972900d191ba945ef9e55a00e80d6a8e98c53df94a2e99"
+    },
+    {
+      "order": 72,
+      "version": "072",
+      "path": "supabase/migrations/072_observability_foundation.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "5848d7f6ad8e4c711ee68c0610080f6e59c69f92",
+      "sha256": "6f9d8a1db83984a29a59a77e0908c753a20a9bd11518bf5d3a7b81aae418019f"
+    },
+    {
+      "order": 73,
+      "version": "073",
+      "path": "supabase/migrations/073_observability_retention.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f07b9ab7346095d3db27ea6ec7d43b617bb82260",
+      "sha256": "54dac43419fae7b054b53dddf3976e7852b43e5c55bc3407d39d0487d59c62d4"
+    },
+    {
+      "order": 74,
+      "version": "074",
+      "path": "supabase/migrations/074_bridge_settlements_returns.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e1ebf96d7b579f8420a833c635c821d0c1c7a1c2",
+      "sha256": "313b64d8b1b751484c1b7dc4910a645797586638b8fd968b112b807f7bda2670"
+    },
+    {
+      "order": 75,
+      "version": "075",
+      "path": "supabase/migrations/075_bridge_shop_import.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "4baa731bd66ac088a693b26c72b1c2a4b6e570db",
+      "sha256": "dba3fbdd390f22ae39ecde3e4fb54b1c2670c122170c25f66ee74d9abb98a1b0"
+    },
+    {
+      "order": 76,
+      "version": "076",
+      "path": "supabase/migrations/076_retail_purchase_identity.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "a35d6e4ccfeff3fd0f75078d688d2eed16645f49",
+      "sha256": "beed1fb60d073d0fd2a1b730ec27ed4278b1197c7a8696ee6d77039470b62843"
+    },
+    {
+      "order": 77,
+      "version": "077",
+      "path": "supabase/migrations/077_retail_sale_allocations.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "5dfc679f8e5e2a4f02c94875b0db9c74a94f25de",
+      "sha256": "0fc5d70b77326d4b1dd23794a0000d9977a7d5554c54719c28a06571690b918d"
+    },
+    {
+      "order": 78,
+      "version": "078",
+      "path": "supabase/migrations/078_retail_customer_verification.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "87f65f97cd95bd656d39ce51b1091161f44b03b7",
+      "sha256": "533edeede26e384a3ca507534b9036b016daf84b9d3b991dbae4013a87af416f"
+    },
+    {
+      "order": 79,
+      "version": "079",
+      "path": "supabase/migrations/079_business_naming_configuration.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "cafb229eb5914c50a900fdddf1571040c201a535",
+      "sha256": "c6e845f131d03da6c94dcc9f19c7d1f849b96ab9647e9fa8c1158720215203e7"
+    },
+    {
+      "order": 80,
+      "version": "080",
+      "path": "supabase/migrations/080_production_worker_directory.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c204070759e7a27056737ba357dbd4da53d727fb",
+      "sha256": "8eccb6c51047314c7f46dd571b2bdccf39be9c96278abfa31b2b414ac9fa9f73"
+    },
+    {
+      "order": 81,
+      "version": "081",
+      "path": "supabase/migrations/081_bridge_zoho_books.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "98eb8d63e484bc23cbc55477f23c449a00047d3a",
+      "sha256": "7709d7a305a705db5e56fe48735277825773db5c8f628ea29e335a7306ed4dc7"
+    },
+    {
+      "order": 82,
+      "version": "082",
+      "path": "supabase/migrations/082_production_planning.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f26fb242bc250cbdafdf953e06696193deaf647d",
+      "sha256": "2cedfbf2bc3127edbfb8a9caf3e305d53e9be38e19809c1cba03cf9afa61ec81"
+    },
+    {
+      "order": 83,
+      "version": "083",
+      "path": "supabase/migrations/083_production_issue_order_snapshots.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "4ba2c0a7e1180f350325400c6716fa033f6235a8",
+      "sha256": "4e67fe35466ddb89e10d40466b52796be08c6a289c9f4125e62724e5554efe78"
+    },
+    {
+      "order": 84,
+      "version": "084",
+      "path": "supabase/migrations/084_purchase_receipt_partitions.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "a5d29a85baa6d288d9e911dab554514bcd13011f",
+      "sha256": "ecca9c90c508762751929d29c0caac3ff3cb58a444528ba9bab20b8c7552e8ac"
+    },
+    {
+      "order": 85,
+      "version": "085",
+      "path": "supabase/migrations/085_purchase_return_physical_identity.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "008ddff679be2e16f035bef51edb456418b64b54",
+      "sha256": "f50e4040134ae573de4d159d37a5c16a941a3f21ae1c2fe51c315b945c68b50d"
+    },
+    {
+      "order": 86,
+      "version": "086",
+      "path": "supabase/migrations/086_production_received_outputs.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "4730562ce9c5cb58704165dedf91cf6b107e5597",
+      "sha256": "673f05b4d3358134927539a41c73094293bf3f57fd4b4637ea9cdd7377d21080"
+    },
+    {
+      "order": 87,
+      "version": "087",
+      "path": "supabase/migrations/087_reviewed_gst.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "81c88e08e0bb509f8eaf633f72934a45d0bd6d20",
+      "sha256": "f9f453492a148d2b6c8ed4cf07c68307f5f810d2e36997cadcddb1f4f96791b2"
+    },
+    {
+      "order": 88,
+      "version": "088",
+      "path": "supabase/migrations/088_store_record_visibility.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "9082b76678a00d8065a38c699c0c03fcc1a4f192",
+      "sha256": "1eb0211547012eba62798fd1530d5f6623261d4c30821fdfed8b7b181b8a169e"
+    },
+    {
+      "order": 89,
+      "version": "089",
+      "path": "supabase/migrations/089_living_map_outcome_assessments.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e3b042bfd9147346a74d6451bfc3466dbe554b67",
+      "sha256": "61e0ee112485eb9bb6e011d4dc1b4785fe4a0f2ed576b108c03989939f022471"
+    },
+    {
+      "order": 90,
+      "version": "090",
+      "path": "supabase/migrations/090_sales_return_owner_disposition.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f8d840e714f3c89aa9148dc2ff199fbd576d4c3e",
+      "sha256": "ead4f470f07e86d48c55af8322758f7167a7832c62d7397921032a07a3bdf8aa"
+    },
+    {
+      "order": 91,
+      "version": "091",
+      "path": "supabase/migrations/091_sales_wip_custody_eligibility.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c383b61bb83e2ff385c3e4391dcb9816567ba43b",
+      "sha256": "5c2918f462c91c2b371d1dfb6fdbf4fb0d1a794bdaebd29463629e5e5e6808ac"
+    },
+    {
+      "order": 92,
+      "version": "092",
+      "path": "supabase/migrations/092_sales_order_demand.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "35aa0011f7c544370571d3fe217dd26a9d7a0adc",
+      "sha256": "14f41b2b7e56074ea1a0becdcd841a36bd7d2bfea20c9c431c1055eff4673a2b"
+    },
+    {
+      "order": 93,
+      "version": "093",
+      "path": "supabase/migrations/093_sales_order_production_planning.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "bd45e96da5bab75d1666bc965069a1d09e46d364",
+      "sha256": "dc58b30ff7ece85b6252bfa54d434192a216be01fdf13b8dd3d8dba2adcae086"
+    },
+    {
+      "order": 94,
+      "version": "094",
+      "path": "supabase/migrations/094_independent_employees_location_details.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e19832ad9bd4939691edc87ec5187f20302d1462",
+      "sha256": "2cfca2fe8750bcf0d7fee105718af09f259a6a7b2f296a1a31b3b1f8cd85f3c3"
+    },
+    {
+      "order": 95,
+      "version": "095",
+      "path": "supabase/migrations/095_sales_draft_management.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "69f95696afcf4a49e0690502ca45da95efb50972",
+      "sha256": "c344df61ab14dcdf27a353af27841ddce8882c89b9aa7ab8e65c39ca03270ea9"
+    },
+    {
+      "order": 96,
+      "version": "096",
+      "path": "supabase/migrations/096_customer_profiles_notes.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "d9f2e37e4dc7f474dd1a68997460885bef0aca49",
+      "sha256": "ac79d49bbaeb894d80b6b8f3a10972b115baacd6f1ee90b3788de1cac45481bf"
+    },
+    {
+      "order": 97,
+      "version": "097",
+      "path": "supabase/migrations/097_godown_transfer_lifecycle.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "3c3cc8e71248a8aa07317cc8c9a965654fc5310b",
+      "sha256": "e677c240708dbcd21d6a50b39b83b73fa40b859d3fa554e29e68be2a046d7884"
+    },
+    {
+      "order": 98,
+      "version": "098",
+      "path": "supabase/migrations/098_master_business_code_creation.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "872b9b6922ac6dc7bd2e04d1fc2abb8a8f4f27b2",
+      "sha256": "7601d53a20734410c9889f580c30e0abbe2ff431d7112001f2062f26b3c1181e"
+    },
+    {
+      "order": 99,
+      "version": "099",
+      "path": "supabase/migrations/099_group_code_rules.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "2020b81763c553231bec449f98aad767daf40499",
+      "sha256": "bbeb7a1a4155bb1c662f1adefce138add418761afb4b5f74b4c6e435e2795e88"
+    },
+    {
+      "order": 100,
+      "version": "100",
+      "path": "supabase/migrations/100_receipt_size_allocations.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "29c0b617f6eab98577425ffd5ea3c3dadf6f0823",
+      "sha256": "57b915370fc73caf8c8c78e4c6ca68e33792a00344a59d3bab4bbf694739ae11"
+    },
+    {
+      "order": 101,
+      "version": "101",
+      "path": "supabase/migrations/101_shared_customer_master.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "324a9222970f717e786a4c6add0e1f68c32802f6",
+      "sha256": "143099ec64e107d8f92f0ff2f3fe4242643188a4e6d16608efc4ce13139e1831"
+    },
+    {
+      "order": 102,
+      "version": "102",
+      "path": "supabase/migrations/102_source_linked_party_accounts.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "13c113e02f03abd2c2aeea247e068ceafdd4b449",
+      "sha256": "a6256c37cef5fd33f0c4fd8ce2c074442873bb1731a496a65c87ec19dcd7e68d"
+    },
+    {
+      "order": 103,
+      "version": "103",
+      "path": "supabase/migrations/103_deferred_sales_refunds.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "1dcf362cd22f0527a325eb01b4dd14351e528017",
+      "sha256": "80903be84f19f9c2467c8f744f52d5b524bd43f1a8c66f0e8cd68b9be1ee150f"
+    },
+    {
+      "order": 104,
+      "version": "104",
+      "path": "supabase/migrations/104_production_receive_batch.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "75732105c6027be72b4780f5d5883c2881c53ec2",
+      "sha256": "ce12f83d7b6da7695d0798711e90757a44baa5736a27141a6355a9144f424988"
+    },
+    {
+      "order": 105,
+      "version": "105",
+      "path": "supabase/migrations/105_vision_capture_sessions.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "449fb05947e51d876261c825ea13cd78785a2664",
+      "sha256": "32ac4c5ca789c50845a2ae397695fd3a28eaacad870d86df9248107ec22bb608"
+    },
+    {
+      "order": 106,
+      "version": "106",
+      "path": "supabase/migrations/106_vision_region_observations.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "782795b699b6ca322d72783497d7ebbe781ccc94",
+      "sha256": "2a7cd2db8b6755b3272a37413b4e1d9984dc493683aa2ea89b2ba46e6632af78"
+    },
+    {
+      "order": 107,
+      "version": "107",
+      "path": "supabase/migrations/107_vision_region_specialist_evidence.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "8ba2b9c8a9338ee224a1157d68545ec7e8f640f5",
+      "sha256": "a9103bb5815bce3069283909129d518b210cfbbd1c8dabcefd10e66de643dce2"
+    },
+    {
+      "order": 108,
+      "version": "108",
+      "path": "supabase/migrations/108_vision_motif_reference_gallery.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "114b6bb5eb247df6266a84c6be73a3e60862dbc0",
+      "sha256": "53dd9a7933b9158bdbd908c1b09c4c1ad0710a1161f9e540255484fd997aad42"
+    },
+    {
+      "order": 109,
+      "version": "109",
+      "path": "supabase/migrations/109_vision_motif_identities.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "898d2e9af5fecc61be5b1df069726044d6fcd357",
+      "sha256": "9aecf11d130ae0fcb96ae598edaa484c4e793adac218959339e3a92000d72aac"
+    },
+    {
+      "order": 110,
+      "version": "110",
+      "path": "supabase/migrations/110_vision_evaluation_learning.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "9a3ca35f10fe4a4d715c49dd4b7e2938aa3aed3c",
+      "sha256": "691bfcacec72ed2c9c98bb49d63a6acc226ab22c7649565049750ca15860da86"
+    },
+    {
+      "order": 111,
+      "version": "111",
+      "path": "supabase/migrations/111_vision_product_motif_links.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "565eb5d311941d95fac0d1efddb379fed1a4065b",
+      "sha256": "54028cb1ceee0da11e0c81ede72395602fb139b7597d185ee6fbcf86dffe46f5"
+    },
+    {
+      "order": 112,
+      "version": "112",
+      "path": "supabase/migrations/112_vision_verified_evaluation.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "23a84384fb6a7e5110edcebf526b6c3e86f216de",
+      "sha256": "e1765b92590fb0fdac7ee460da21a337ef88da85503d7d7d464d264955b02621"
+    },
+    {
+      "order": 113,
+      "version": "113",
+      "path": "supabase/migrations/113_vision_attribute_promotions.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "fb06962c84cc996a039db9d0544b9d515046cd04",
+      "sha256": "a1e880facc0bf731c277d283659eff7b40a22088f74a6609cfce6ec8e40436e1"
+    },
+    {
+      "order": 114,
+      "version": "114",
+      "path": "supabase/migrations/114_vision_verified_evaluation_trust.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f3a779baaa533f4c8f9bae3d7762b80b3fbc6a30",
+      "sha256": "6e46944c448c7bd140bfa6f0d92ef93988b9e28d239816b40ad8eac7ac7854eb"
+    },
+    {
+      "order": 115,
+      "version": "115",
+      "path": "supabase/migrations/115_vision_function_grants.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f116d3f6a58c831801597041990fa418dd9fc346",
+      "sha256": "1914620b6351935a32544939531668b7730fcd41100f582ef8c34904c04f6fd4"
+    },
+    {
+      "order": 116,
+      "version": "116",
+      "path": "supabase/migrations/116_vision_live_gallery_eligibility.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "3bfead5c82e559087e51a58195a775563a4f03a1",
+      "sha256": "993abe5f72c9b0763ccdb04629e58e1e49ab19e8e942c2487550cb065a9de55b"
+    },
+    {
+      "order": 117,
+      "version": "117",
+      "path": "supabase/migrations/117_vision_promotion_search_path.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c1517fbb91eb7601763a359aecba32f88ba87483",
+      "sha256": "14c0fd3b4a04437272f6c25286ec13271babedbccee81a00a71523a24a043953"
+    },
+    {
+      "order": 118,
+      "version": "118",
+      "path": "supabase/migrations/118_vision_snapshot_review_join.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "8840d21cc339c7d449fba8fc24e777e7502bd9e3",
+      "sha256": "343de66a67cba6697c8ea86f1061da492e1d80bd9f84a585affcfa0cc090f441"
+    },
+    {
+      "order": 119,
+      "version": "20261120194245",
+      "path": "supabase/migrations/20261120194245_purchase_receiving_completion.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "b4cc4917563dfdf5784b0844e0bbb1042036822f",
+      "sha256": "fae78645547338fcf9a6bbc1430697e392086d544f3c97a1b6faab7c39849d05"
+    },
+    {
+      "order": 120,
+      "version": "20261120195352",
+      "path": "supabase/migrations/20261120195352_purchase_return_batches.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "a6a1663f19be2952e8c8a6319710e04a29093ba8",
+      "sha256": "470aa0731fb602c9f04c524067650ebd23224b6acf9f87bf8d15b7cb4a5b57bb"
+    },
+    {
+      "order": 121,
+      "version": "20261120202305",
+      "path": "supabase/migrations/20261120202305_purchase_financial_adjustments.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "dc775452197141c7062a8f6b8c92399c760a4530",
+      "sha256": "0b87beb96ef655ac3ad14c60ca3af1804eaf07615c32a90ae9595a5d3310c449"
+    },
+    {
+      "order": 122,
+      "version": "20261120221005",
+      "path": "supabase/migrations/20261120221005_purchase_supplier_design_grouping.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "660c67f704382c1abb55db0a26dd4cf489c53d92",
+      "sha256": "b29aea1b93b89bd5e213ad34f69c87bdf037b638175cbeedcb89df6e25fea2ec"
+    },
+    {
+      "order": 123,
+      "version": "20261120222635",
+      "path": "supabase/migrations/20261120222635_purchase_retained_unit_financial_basis.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "1d1c6a41e11fb6f82c0d1b074f813b3eef265ba3",
+      "sha256": "7d287a59bbe52bd53ae86f543c36227489350e444107927f1da2c66497d4c12a"
+    },
+    {
+      "order": 124,
+      "version": "20261120230039",
+      "path": "supabase/migrations/20261120230039_purchase_amount_accounting_export.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c633c7c8256b594ecc672782bfbda2dcf7657a20",
+      "sha256": "2b02e32cd3c425c19058e44a9b03ab5c2a68a9ca0df9adf12aea44adf6bfcf1b"
+    },
+    {
+      "order": 125,
+      "version": "20261120233720",
+      "path": "supabase/migrations/20261120233720_purchase_item_details_and_colours.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "2e9517983846938e445802fe34a894dd36cd1b65",
+      "sha256": "dc40e488651780dde3c753951c1ffb15dcad1445571ee0ccca8563247b95b736"
+    },
+    {
+      "order": 126,
+      "version": "20261122052428",
+      "path": "supabase/migrations/20261122052428_production_incremental_receipts.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "acfdc616f4526097300a036afea6768037051a85",
+      "sha256": "7f7778ceb8c6a5afe3ae6dedb57b84646b2f2b4bb8f3e29f9908f48c34fe4baa"
+    },
+    {
+      "order": 127,
+      "version": "20261122052434",
+      "path": "supabase/migrations/20261122052434_production_planning_allocations.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c5beb06ebc54ea708284d0f7e8ef493cbb471d6d",
+      "sha256": "f0177716de1ac8d57f161686db4e61d6378c75e3bc052dabf1128c419d7a7601"
+    },
+    {
+      "order": 128,
+      "version": "20261122053021",
+      "path": "supabase/migrations/20261122053021_production_transfer_completion.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "87f551697105c56b886d5566b6cbf1045096e942",
+      "sha256": "dbd0d18e3e5b26ebfb4d70d768107ffac64c43dccd6f2db0cfbf965c89d37088"
+    },
+    {
+      "order": 129,
+      "version": "20261123084953",
+      "path": "supabase/migrations/20261123084953_sales_v2_production_junction.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "9afbad613e37e5940ae9fdd9d2dec802d1159d1f",
+      "sha256": "85532cf4dbb563eca2221cddec547be914792526ce845d2fd145a8357287d245"
+    },
+    {
+      "order": 130,
+      "version": "20261123085926",
+      "path": "supabase/migrations/20261123085926_sales_v2_financial_events.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "48812344647482da00a590247bb1a9f192023368",
+      "sha256": "0d5e444980269654d2b20c79e10d61b0181a0fa19b9a61438aed545b2cab0c68"
+    },
+    {
+      "order": 131,
+      "version": "20261123085927",
+      "path": "supabase/migrations/20261123085927_sales_v2_fulfilment_events.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "b1f32a76dfea875dfb90a79b0c123178325d2fbb",
+      "sha256": "b6437aec9a79cfb0187b64c999153e385d5e8247890a6bdcda4412cc1f896906"
+    },
+    {
+      "order": 132,
+      "version": "20261123085928",
+      "path": "supabase/migrations/20261123085928_sales_v2_customer_custody.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "55d2d1ed1c17954b914073e7878b0d02dcae9e53",
+      "sha256": "0436f6712ca34c6ac0a089a0ee14fcc71aa232b6b8005807fabf63504306e7a5"
+    },
+    {
+      "order": 133,
+      "version": "20261123085929",
+      "path": "supabase/migrations/20261123085929_sales_v2_reference_versions.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "fe8a69a802a8a831835f57c904046b9d31700a77",
+      "sha256": "1968ba6264db0a8f663039cc36d9e48fb542d92ea94cbd9ca300e573368ba2ee"
+    },
+    {
+      "order": 134,
+      "version": "20261123122428",
+      "path": "supabase/migrations/20261123122428_sales_v2_purchase_candidate_paging.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e23321d80fac6517a491856c92a578de678530e4",
+      "sha256": "472121d60671c16d9669a2e62652e0172293db22262c4b51455fa247286dab54"
+    },
+    {
+      "order": 135,
+      "version": "20261123195359",
+      "path": "supabase/migrations/20261123195359_sales_v2_invoice_index.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "6310e82e6cd8a42764c6a6c23cae5702d2dadfce",
+      "sha256": "b42f93187ab15d485361a389d74da5cb4728e9581bf3bd42c61cbec2444dd726"
+    },
+    {
+      "order": 136,
+      "version": "20261123203427",
+      "path": "supabase/migrations/20261123203427_sales_v2_collection_documents.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "149d8bd42ecfdc7ad1396ea3df4851d630b769bb",
+      "sha256": "4ab9f4016bca9e94a241451e3cffa808a86154bc9c0c7e957381a19b57e5226d"
+    },
+    {
+      "order": 137,
+      "version": "20261123215819",
+      "path": "supabase/migrations/20261123215819_sales_v2_order_worklist.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "9468b4e71ffab1e75d25d2b48b14f531488c4896",
+      "sha256": "26ba589f7e49db7c8f3d109c2e69943b24cdc8adbb4402ecf5ce5e34090a1b93"
+    },
+    {
+      "order": 138,
+      "version": "20261123223000",
+      "path": "supabase/migrations/20261123223000_vision_independent_review_dataset.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "776e906aefc9bf678ad05bab75b3224f6e9328fb",
+      "sha256": "ba45bc1cc8d8cf826b6b4af248912e9ac91ce44ae6c88621c50ce4348582b563"
+    },
+    {
+      "order": 139,
+      "version": "20261123223154",
+      "path": "supabase/migrations/20261123223154_sales_v2_exact_variant_checkout.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "8f3b7f386e5f889854f76d4416a0fbe26143e3c2",
+      "sha256": "0274a79fb89f755489d9ee0d22c34eb8459e9b2cc371a826325f5ca237d8dd07"
+    },
+    {
+      "order": 140,
+      "version": "20261123224000",
+      "path": "supabase/migrations/20261123224000_vision_worker_execution_evidence.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e3cbd12a29636fdac177ebaefaf365a32e9e8734",
+      "sha256": "1bf851c3e88dd660f5ed888474830c3f76e0d1a0f45a7cd0d1c71257298d66bf"
+    },
+    {
+      "order": 141,
+      "version": "20261123233955",
+      "path": "supabase/migrations/20261123233955_sales_v2_initial_order_advance.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "a3818172ee8115a9694833ac669f23baa77961ed",
+      "sha256": "63ae06e7d0a4fce4600ff680993240fe897be4762e1799b88c6d2344810c4dd0"
+    },
+    {
+      "order": 142,
+      "version": "20261123235900",
+      "path": "supabase/migrations/20261123235900_security_client_role_baseline.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "2f5a4b10e346c69a05f74f2a54a64fbdf63addf8",
+      "sha256": "c32e99f3c8174851b2b944034c6de891aff01b2dc7160830c3797831dca2cfdd"
+    },
+    {
+      "order": 143,
+      "version": "20261124002517",
+      "path": "supabase/migrations/20261124002517_sales_v2_receipt_price_binding.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "cfa6589c8a768e61290ab4aa1a59c88ad39e1900",
+      "sha256": "c877df1eb2df9d55e4f7e8820cc13b9b6fdaa40216c6d4a0d4951c41d079ad44"
+    },
+    {
+      "order": 144,
+      "version": "20261124004435",
+      "path": "supabase/migrations/20261124004435_sales_v2_initial_receipt_date_boundary.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "7c20f4b1b16ff52363b60b771608b56f5478e9cd",
+      "sha256": "72c5bec988b05ccdfff0d584aa376de968025034d7edc5ce525f841bdf034527"
+    },
+    {
+      "order": 145,
+      "version": "20261124010020",
+      "path": "supabase/migrations/20261124010020_sales_v2_order_attachments.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "0005874f4fb9f54db3c305ae88165febd8e3c25c",
+      "sha256": "6359d1b2513adcd57b9c5e37218e7913ea4094172e150098bb1cef218ab411c7"
+    },
+    {
+      "order": 146,
+      "version": "20261124010625",
+      "path": "supabase/migrations/20261124010625_sales_v2_optional_receipt_reference.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "6fa68d19c4d8b4a8d4c9eaac60f29cb9ce436f90",
+      "sha256": "784203667b10afa94cf8448ff6f5c706f6d4bad9310cae09251421904ad16552"
+    },
+    {
+      "order": 147,
+      "version": "20261124011425",
+      "path": "supabase/migrations/20261124011425_sales_v2_kept_unit_corrections.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e4c4122417114942c3f0d47ad689d1d44c8ef2d8",
+      "sha256": "b5e3f2f7847ae68e8afab89023ee9a7b116fd01a5c6d6c602443d3fb1269c02d"
+    },
+    {
+      "order": 148,
+      "version": "20261124012836",
+      "path": "supabase/migrations/20261124012836_sales_v2_order_plan_overview.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "519f2a1ef1734ec9e6b8b4b30ad2a0629a3c35bf",
+      "sha256": "1122a7fdc4addc49b71b38eccd5859d136b4a531c611af70ed676b75973c4c5b"
+    },
+    {
+      "order": 149,
+      "version": "20261124015755",
+      "path": "supabase/migrations/20261124015755_sales_v2_planned_instruction_snapshot.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c8a970a9d25ca5987b57d2be9c8c76440305890f",
+      "sha256": "5f84fed197b0a54352855729e376dfb01e58131cb3f794827f31cd74254830aa"
+    },
+    {
+      "order": 150,
+      "version": "20261124023934",
+      "path": "supabase/migrations/20261124023934_more_approved_business_details.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "9b417221d1d68e960aad9f60d77251926ae8b4e3",
+      "sha256": "24d2ab1bd16168caacf163104338fcbcf6d56efbf235a85be74b58be8da74554"
+    },
+    {
+      "order": 151,
+      "version": "20261124024215",
+      "path": "supabase/migrations/20261124024215_more_read_models.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "5f7b5844b8d9feecdf52d98d1a520a33388a7dcc",
+      "sha256": "e246abdd9baee225353d613c2900fea94b2bbede7a314c79a71a6aa51541aa13"
+    },
+    {
+      "order": 152,
+      "version": "20261124025802",
+      "path": "supabase/migrations/20261124025802_sales_v2_cancellation_review.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "96483056db49c0c36698bd8424798ddfd12ea3e2",
+      "sha256": "4f9178fd4d1077da07b060f45687a4d8fbb92e2d0c0b448daf20b939d2b3c500"
+    },
+    {
+      "order": 153,
+      "version": "20261124030026",
+      "path": "supabase/migrations/20261124030026_more_contact_audit.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "b801fd120f678a48f77c284c27b77ddf42bcd238",
+      "sha256": "13efc2cbe68fe90e73a80bdc6985bc2fa604d3dcc90bec905788f941f18d2634"
+    },
+    {
+      "order": 154,
+      "version": "20261124032337",
+      "path": "supabase/migrations/20261124032337_sales_v2_fulfilment_source_projection.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "6b4db9fced1fd755fe0988b27a75a2a2971add03",
+      "sha256": "2556f50cabf2666697afad8506826b563260dab4f358f96d3ffa372a56b7e72b"
+    },
+    {
+      "order": 155,
+      "version": "20261124033122",
+      "path": "supabase/migrations/20261124033122_more_future_price_guard.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "5872bca58950dc203b063071c1d1743f63a1e914",
+      "sha256": "35f81070b3d49b572931816027e391227d27b167399a0dc27e94e7c1811b7c8e"
+    },
+    {
+      "order": 156,
+      "version": "20261124040914",
+      "path": "supabase/migrations/20261124040914_sales_v2_handover_confirmation.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "724a58d3750055ee340d50a9cd5fd4c30e02f906",
+      "sha256": "ceda82abd65d392e47126ea4244af770f66e1b6b7357ac712961979ab46e8002"
+    },
+    {
+      "order": 157,
+      "version": "20261124044756",
+      "path": "supabase/migrations/20261124044756_sales_v2_held_delivery_choice.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "3fe209c227db62c4d3f2765269bc5afa3db22ebd",
+      "sha256": "bf0c3f2389dbc5bab18e33006d8465abafe2ade7c75d95a8851d38e4fe51854f"
+    },
+    {
+      "order": 158,
+      "version": "20261124050104",
+      "path": "supabase/migrations/20261124050104_sales_v2_reservation_balances.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "ccb67dcb46f3a465ea7febb0a3e69d3c524b18e0",
+      "sha256": "075a5cb875134e20d08cfcab5b9e505121bbcae6d939202e8c49dcd43a628bb0"
+    },
+    {
+      "order": 159,
+      "version": "20261124051529",
+      "path": "supabase/migrations/20261124051529_sales_v2_order_advance_ledger.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "afa7818221a1f7265bf2d27fb87dfaf6ad814973",
+      "sha256": "4b6a8f9938314a1322e3ee0ce2da0e64d4846b24fcb57d629166e9963522aecf"
+    },
+    {
+      "order": 160,
+      "version": "20261124053318",
+      "path": "supabase/migrations/20261124053318_sales_v2_reserved_checkout_guards.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e807cd1980c9c53631eecfcd33af44104513bdb8",
+      "sha256": "d5227d3b9e4ac21a3c332d9d6e48bf49677aafce9a4fea2fa5b043aafc75a8a5"
+    },
+    {
+      "order": 161,
+      "version": "20261124054558",
+      "path": "supabase/migrations/20261124054558_sales_v2_quantity_unit_aliases.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "27f493bad70e64c55d19d40fc102fc1c4df008f2",
+      "sha256": "0fa46309824347753f8f99b40056bf79c6ef06ed3dd94b0987874b0c6411d152"
+    },
+    {
+      "order": 162,
+      "version": "20261124061409",
+      "path": "supabase/migrations/20261124061409_sales_v2_order_piece_paging.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "e1cfcaca02f735c1f4171b400275d190b0e42390",
+      "sha256": "64dbfbe59e7a38a67b0a3dcfb4648b23f5e78a73c37af9eca7d3382035bed60b"
+    },
+    {
+      "order": 163,
+      "version": "20261124064044",
+      "path": "supabase/migrations/20261124064044_sales_v2_optional_refund_reference.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f248daff98d891dff6b80c20b6aeb7c1cbedb4a8",
+      "sha256": "2af485a397dd203536552e063dd5ee04f205f16cab728557537f2696e9392b68"
+    },
+    {
+      "order": 164,
+      "version": "20261124064921",
+      "path": "supabase/migrations/20261124064921_production_stock_security_remediation.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "3c541ad5255809f9dee882b6d2f0c03503203df4",
+      "sha256": "aea64986ddb6181af06ba4510aa78cab917a43f11fe256c8e5c6e83d7af48930"
+    },
+    {
+      "order": 165,
+      "version": "20261124064935",
+      "path": "supabase/migrations/20261124064935_sales_v2_return_documents.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "31232721d7deb97eb369c0f8b60540557dc06570",
+      "sha256": "602d0987d31cbda91570321d304237ad4243ddf34821f95a52e4354019389206"
+    },
+    {
+      "order": 166,
+      "version": "20261124072348",
+      "path": "supabase/migrations/20261124072348_purchase_supplier_creation.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c6a74bdcdf83f1eaf84f6d9cf2a8aa3ee24124eb",
+      "sha256": "4ef6faead9de37c4940c25edc67e58629441c70101d689bcceab86500ac4e7cd"
+    },
+    {
+      "order": 167,
+      "version": "20261124072533",
+      "path": "supabase/migrations/20261124072533_sales_v2_aftercare_source_identity.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "f414edb1e830e6dd37998ed8a5c8ecd70ece142e",
+      "sha256": "f4533348283dd2476c1cacb1418c1ee470f271af67f06c45244bd925e9177c84"
+    },
+    {
+      "order": 168,
+      "version": "20261124073226",
+      "path": "supabase/migrations/20261124073226_purchase_credit_evidence_targets.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "3b07d82faa7aad3662e3b207ebf9d0c78fdc9579",
+      "sha256": "f2e35535e3f895019520906fe14ca1e6e9669a366f5ff45f53736ceea3db8f3f"
+    },
+    {
+      "order": 169,
+      "version": "20261124073300",
+      "path": "supabase/migrations/20261124073300_production_preferred_worker_plan.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "9401fbc3daa8dd3cbbfc09f67092beea331b1f17",
+      "sha256": "57bac942b77a286ba5fbe0c84608b4054b04ec81a280137f05631a7a9d8436cc"
+    },
+    {
+      "order": 170,
+      "version": "20261124075506",
+      "path": "supabase/migrations/20261124075506_sales_v2_customer_custody_receipts.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "7a1c76ef9c9146ae73125146d5e322cf59ad81ff",
+      "sha256": "db28dd56d328332893402aeda66e0f84a507391e51b75143b3f629aaa7f0d1e0"
+    },
+    {
+      "order": 171,
+      "version": "20261124080359",
+      "path": "supabase/migrations/20261124080359_sales_v2_checkout_collection_documents.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "20df562586c44edd337060ab7f88153ef6ed2ff0",
+      "sha256": "2dd76f0e02ae1e08ea5dad88db256fbd2b0130c031efd2c670e3b571fc99bce6"
+    },
+    {
+      "order": 172,
+      "version": "20261124081955",
+      "path": "supabase/migrations/20261124081955_sales_v2_customer_account_projection.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "88e4d745d906a9e34a18370710e89f490c91db67",
+      "sha256": "d07f6aeb3d54bcc30016a8d9717a6655091107bfff1278cf7b90652dd3cb3ff3"
+    },
+    {
+      "order": 173,
+      "version": "20261124082744",
+      "path": "supabase/migrations/20261124082744_sales_v2_invoice_index_adjustment_source.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "97db767d44500765dccb475345e74b6bfcc98a54",
+      "sha256": "8b1c49158548884b5ac9a14b8c81943c90e02d85fbe1161f9d0eeba7c66f7d3d"
+    },
+    {
+      "order": 174,
+      "version": "20261124093950",
+      "path": "supabase/migrations/20261124093950_sales_v2_source_comparison_reads.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "c67cbf08504939c477b52395c9ee00fbbde536ba",
+      "sha256": "ecb7f138906fc3da6a906f1b05128c0300501418559866f0356f2018dda981fa"
+    },
+    {
+      "order": 175,
+      "version": "20261124095034",
+      "path": "supabase/migrations/20261124095034_production_reviewed_output_identities.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "5934fcca8063d4c280528eedc1eab910d33cfe39",
+      "sha256": "48340c5ee0994269d8db3a773ccacc0d5e1e060ef273ee5f69c6c4b5d651c3e8"
+    },
+    {
+      "order": 176,
+      "version": "20261124100639",
+      "path": "supabase/migrations/20261124100639_production_execution_attachments.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "5e4f524f8459aeefd4b6e58a2a14ba7c51e30727",
+      "sha256": "3d9e95ab68655c3b40ecccaf7dbf058ae1080f368c5834253a69880139754336"
+    },
+    {
+      "order": 177,
+      "version": "20261124110444",
+      "path": "supabase/migrations/20261124110444_sales_v2_worklist_reservation_projection.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "0dee403eaca501b41397fe43de61513d513d3005",
+      "sha256": "d6c5c177f0f20cc09fb800b0adf41dc0b27bea8752dd7aa6c8bd6b81b21690a4"
+    },
+    {
+      "order": 178,
+      "version": "20261124125013",
+      "path": "supabase/migrations/20261124125013_sales_customer_service_worklist.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "4bca1a0aaf1969b9e0a8ad106cae5b5e4d3b19d2",
+      "sha256": "1311d680f23600357a12b04cf7c33f9da6ecc31e7a470e9de65239c5ce5ff6d5"
+    },
+    {
+      "order": 179,
+      "version": "20261124213808",
+      "path": "supabase/migrations/20261124213808_sales_v2_order_link_guard_reconciliation.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "a9e3c685e2e67ef299439518d0f76b8f680806c9",
+      "sha256": "9bc2509ffd246bc3e77571105add07bb490f4764e9c94c41d633717ba0e06348"
+    },
+    {
+      "order": 180,
+      "version": "20261124213943",
+      "path": "supabase/migrations/20261124213943_sales_v2_advance_aftercare.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "4c93b0b0179b137a9485a31573b6aa9cd152f9a7",
+      "sha256": "8af8d472290870c5e00ba651d3a009e9722e31ce9375360d51b19a0fb761ae2a"
+    },
+    {
+      "order": 181,
+      "version": "20261124214554",
+      "path": "supabase/migrations/20261124214554_sales_v2_source_lot_reservations.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "a889e403011591ac7e7d06413fb846a0fda83877",
+      "sha256": "bc3e8cf37768bfa86fcdd8229d4d15c46e1957ac91dbad688bdda5f9640df809"
+    },
+    {
+      "order": 182,
+      "version": "20261124215002",
+      "path": "supabase/migrations/20261124215002_sales_v2_return_balance_first.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "2af6f91c774afe07f71e996caf7d39858d0767a4",
+      "sha256": "17266e0e22e1c97b446cf09007c585e29cdf3aacf36ab61f23ce7e1c8e2f001d"
+    },
+    {
+      "order": 183,
+      "version": "20261124220511",
+      "path": "supabase/migrations/20261124220511_sales_v2_advance_management_transfers.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "a15d529c7d8f576b8638136eb5f0f6507f084760",
+      "sha256": "d63a77114671ecc2e4d6b9c75579d7c5234a334c58df3ebe1391e59a392be6fe"
+    },
+    {
+      "order": 184,
+      "version": "20261125001156",
+      "path": "supabase/migrations/20261125001156_purchase_atomic_return_financial_fence.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "ca92617bb665f94a3540030082ac43c7f6cf0824",
+      "sha256": "3e5dd0318f3906d20ebf6319c17ef64a5aff8184f51a02c5435519e408e74ccc"
+    },
+    {
+      "order": 185,
+      "version": "20261125024447",
+      "path": "supabase/migrations/20261125024447_production_transfer_search.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "9e7d0aef41c10493c1f01c49d28f07e62d8e95bd",
+      "sha256": "5eb1599c90e3a6db87c5a17c1929f60e9927fe4b2cbcfeba19b5f0775e13a39b"
+    },
+    {
+      "order": 186,
+      "version": "20261125032830",
+      "path": "supabase/migrations/20261125032830_production_order_progress_reads.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "eb039de4181bad57121ae78aad6ce2e6dafd775b",
+      "sha256": "a1a4f9fce08c49400d1ffd7747c549605f7bd8aa7af394aa93d6e952f2381968"
+    },
+    {
+      "order": 187,
+      "version": "20261125035549",
+      "path": "supabase/migrations/20261125035549_production_private_plan_media.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "8aeefb337179711a69c0fe6858114adf206782a1",
+      "sha256": "986b8c2bfafe7a48d8ae555f0aad4a85da07a9dc92e4221f27fb5cd2b594b962"
+    },
+    {
+      "order": 188,
+      "version": "20261125040344",
+      "path": "supabase/migrations/20261125040344_production_transfer_private_evidence.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "1fa5d71a6c30e96fc51cda5f2803567324d5dbfe",
+      "sha256": "9b5eaba56cd0faae5dcb9edd6aeff96625b53a768b36592c8ded3dab4b4ee872"
+    },
+    {
+      "order": 189,
+      "version": "20261125041621",
+      "path": "supabase/migrations/20261125041621_production_bounded_demand_reads.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "af392c062ee6285a362dcad5bc1e65ec3966e479",
+      "sha256": "32b12be65fa38b41fddb2792f5d1996c38f4859f4ed988fee3ffcd1f56c45be9"
+    },
+    {
+      "order": 190,
+      "version": "20261125050958",
+      "path": "supabase/migrations/20261125050958_production_order_amendments.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "2d588ac94321f9c8aa82cd5aa174de512c2b0b0d",
+      "sha256": "d31ade82f1893b575b66807de6ee9528ec0ced449786b9d46f0705bd08586ffe"
+    },
+    {
+      "order": 191,
+      "version": "20261125061724",
+      "path": "supabase/migrations/20261125061724_sales_v2_approved_production_edits.sql",
+      "origin": "main baseline",
+      "identicalToOrigin": true,
+      "gitBlob": "d0bd60cd110038d8da964ba5a02694212a186bea",
+      "sha256": "e39a0d3a1777de1b126f919f154c3defb63ee53783008fd00ebc5ea70da7c423"
+    },
+    {
+      "order": 192,
+      "version": "20261127073827",
+      "path": "supabase/migrations/20261127073827_bridge_desktop_print_review.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "1a67f05d12a7f7c4f39ddd491780ef715855088c",
+      "sha256": "4e7a72924beafdbff3d897330a7f3263e0b8142ff482200d830f276fc464b32a"
+    },
+    {
+      "order": 193,
+      "version": "20261127200000",
+      "path": "supabase/migrations/20261127200000_bridge_tally_research_reads.sql",
+      "origin": "PR #51",
+      "identicalToOrigin": false,
+      "gitBlob": "efe7d4b972218f9ad59f88fe1dc01ab4b43013a3",
+      "sha256": "840a8af197399c4eee8269e0c2295f8030539ef307dbc80f15293e29e8edbbb8"
+    },
+    {
+      "order": 194,
+      "version": "20261128113500",
+      "path": "supabase/migrations/20261128113500_item_design_directory.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "78c8be2aa84cf15e53780322f8417cf662da4dbb",
+      "sha256": "933e4ecf81249cb262b318d37e552efec0aa574c8c7bc4478eaecb8f699e9fa1"
+    },
+    {
+      "order": 195,
+      "version": "20261128194000",
+      "path": "supabase/migrations/20261128194000_purchase_supplier_registration.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "5f474613a0432dc3697ead52083ba95fec1a861e",
+      "sha256": "81d4bbc04258d7b93bc32107462a9eda990645b20deb95ba881ff73406b6e9b5"
+    },
+    {
+      "order": 196,
+      "version": "20261128195100",
+      "path": "supabase/migrations/20261128195100_sales_payment_accounting_calendar.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "0175bd2358449f1c27a9da111836c0401a8cf2eb",
+      "sha256": "3b434046cab58c59945c8971598a39466d4ead0bb6696c689243b6763e38adda"
+    },
+    {
+      "order": 197,
+      "version": "20261128223000",
+      "path": "supabase/migrations/20261128223000_sales_order_reference_capture_target.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "472ea1fa8165f1ae6dedef967e38dc8b4df02267",
+      "sha256": "9180f82973be25c24d5c6089b870e324409a281c0abc849cbdf61bcbb2039b18"
+    },
+    {
+      "order": 198,
+      "version": "20261128223500",
+      "path": "supabase/migrations/20261128223500_sales_received_article_display_code.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "76ef37d8d4d637fcc1bae249bc0bf56387bcb4e4",
+      "sha256": "0f352dad508df6671d2888122a9dc90265fcc24d64ae1b059a14d2317380bd2e"
+    },
+    {
+      "order": 199,
+      "version": "20261129054000",
+      "path": "supabase/migrations/20261129054000_purchase_return_selected_units.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "28f260c6d1cb4ebb05c1ece8da40cb91c9ec2e79",
+      "sha256": "04cad558a8fded310b81ac93208f254c6fb42c6f749cdf3677a2b4c137599b98"
+    },
+    {
+      "order": 200,
+      "version": "20261129055000",
+      "path": "supabase/migrations/20261129055000_catalogue_edit_details.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "8d39bdfb445ea850f994e79ec9933b864d449c1d",
+      "sha256": "32652b97874d53f7e417d49b2336ec3f8242f852e1cb58b5f7eff5cfa0c25651"
+    },
+    {
+      "order": 201,
+      "version": "20261129055500",
+      "path": "supabase/migrations/20261129055500_item_format_history.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "a732f71b9860e95282ad07133442cd0c1be2181e",
+      "sha256": "cae1af321e9c8e3b7af70a1008bf4d34cb058d69c6bf7d201c0c8d3d2c85c005"
+    },
+    {
+      "order": 202,
+      "version": "20261129170000",
+      "path": "supabase/migrations/20261129170000_more_production_register_display.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "5fd692756014e56f9f9118313944e04b94542945",
+      "sha256": "f764222efe9b50da09a21754e342a3661433b2c7264425198348b49922a92c6a"
+    },
+    {
+      "order": 203,
+      "version": "20261130020000",
+      "path": "supabase/migrations/20261130020000_meta_ads_connections.sql",
+      "origin": "PR #52",
+      "identicalToOrigin": true,
+      "gitBlob": "b726165b35520aec495a95159db55c316615a012",
+      "sha256": "c7ae77e1bc344d720342733ae863563ae2fe36683bdf73196b0b70311e2db5ab"
+    },
+    {
+      "order": 204,
+      "version": "20261130020637",
+      "path": "supabase/migrations/20261130020637_bridge_selected_label_reprint.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "81137ec867db8e91dc4eb1add1e7503d8e0573e9",
+      "sha256": "10a09f19f9cafd71ec14df403fe45d539e4da3deb25a9122b86a83bde40a2441"
+    },
+    {
+      "order": 205,
+      "version": "20261130021151",
+      "path": "supabase/migrations/20261130021151_production_worker_advances.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "1c36ae46f091654a8068e3504b8dfe742111f896",
+      "sha256": "637e592fe155c7d469e56f6b00a715a4f0d62dd4c33cf7c475328bcf6656f145"
+    },
+    {
+      "order": 206,
+      "version": "20261130021225",
+      "path": "supabase/migrations/20261130021225_bridge_shop_historical_ranges.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "8a100f9e1ad45895044965a01e69669fc753e65f",
+      "sha256": "f7338771e1fe64a8027b5694b658406e27a80b71f63ed934e6473b5f04ecad19"
+    },
+    {
+      "order": 207,
+      "version": "20261130021446",
+      "path": "supabase/migrations/20261130021446_bridge_zoho_device_review.sql",
+      "origin": "approved V3",
+      "identicalToOrigin": true,
+      "gitBlob": "990b261278c8b095f6875f027836ba91af472bc5",
+      "sha256": "353732b4092a45508a9e1f55ee8502a8c0856915ce5859e4e47eedfeee0f0b47"
+    }
+  ],
+  "research": [
+    {
+      "order": 1,
+      "version": "001",
+      "path": "lib/research/migrations/001_research_foundation.sql",
+      "origin": "PR #45",
+      "identicalToOrigin": true,
+      "gitBlob": "92cc37059c871165ec8e52f72f0e28badc5975ac",
+      "sha256": "d9568ab3e741bda256e5e5264210372028feb066778f7de9449e4a48a2e5276a"
+    },
+    {
+      "order": 2,
+      "version": "002",
+      "path": "lib/research/migrations/002_hosts_pending_versions.sql",
+      "origin": "PR #45",
+      "identicalToOrigin": true,
+      "gitBlob": "46c654cc203f4ff0a0134c79d095ad3a73ca622b",
+      "sha256": "a04b0bf38848bb67312c19f6f0db2ed29debce132161a175c5d7e8013c508eeb"
+    },
+    {
+      "order": 3,
+      "version": "003",
+      "path": "lib/research/migrations/003_credential_isolation.sql",
+      "origin": "PR #45",
+      "identicalToOrigin": true,
+      "gitBlob": "887705d98f9067829178406b6a6cf36280a7062b",
+      "sha256": "7733673415a1b3dc3ee3a63a982cee87e9553cb16280b5c2354844a037114d47"
+    },
+    {
+      "order": 4,
+      "version": "005",
+      "path": "lib/research/migrations/005_oauth_account_selection.sql",
+      "origin": "PR #45",
+      "identicalToOrigin": true,
+      "gitBlob": "7924e4dfeb19a2038abf60a9a043412645b11278",
+      "sha256": "a858fa0526b4578c346278aaec7efce3c5fed2f63ad82f1ac0f20aafe0b01ea5"
+    },
+    {
+      "order": 5,
+      "version": "006",
+      "path": "lib/research/migrations/006_observation_provenance.sql",
+      "origin": "PR #45",
+      "identicalToOrigin": true,
+      "gitBlob": "bed95b4e10c069d35924322f51081361093d1600",
+      "sha256": "37e2d19dd13efc0144a26486ac23bc1632d630730ed81764a4ebfd9ca17f06c5"
+    },
+    {
+      "order": 6,
+      "version": "007",
+      "path": "lib/research/migrations/007_verified_research_identity.sql",
+      "origin": "PR #45",
+      "identicalToOrigin": true,
+      "gitBlob": "fc692ddb6da159365a32c70cefc9dcc58e71fc0b",
+      "sha256": "7e732d1eae317e3a3e8b780282744008cfdd14afc77f3494f63ad14af9b8f08b"
+    },
+    {
+      "order": 7,
+      "version": "008",
+      "path": "lib/research/migrations/008_provider_evidence_boundary.sql",
+      "origin": "PR #45",
+      "identicalToOrigin": true,
+      "gitBlob": "ca0b1297b77a7e60cf4ef4f86f88b93620ff772a",
+      "sha256": "7837baedf7d21e8c873abd472a22f32175f08c6001396b2773b6a38229f770d7"
+    },
+    {
+      "order": 8,
+      "version": "009",
+      "path": "lib/research/migrations/009_restricted_research_reads.sql",
+      "origin": "PR #45",
+      "identicalToOrigin": true,
+      "gitBlob": "4a709dff3f3f7c8b509019ff9d0987a9fe8385d1",
+      "sha256": "ce51275efe045260b89482adf24c62f93013f8e54ab810c78d539996c2cc742f"
+    },
+    {
+      "order": 9,
+      "version": "010",
+      "path": "lib/research/migrations/010_refresh_reservation.sql",
+      "origin": "PR #45",
+      "identicalToOrigin": true,
+      "gitBlob": "ed76e3757fb871bc186f802b6a70d2b73febc932",
+      "sha256": "4d6cbfdaca04cf3a1904870f18214f17e20a918238c5937802e960243885650b"
+    },
+    {
+      "order": 10,
+      "version": "011",
+      "path": "lib/research/migrations/011_derived_evidence_pins.sql",
+      "origin": "PR #45",
+      "identicalToOrigin": true,
+      "gitBlob": "29c3b82f4091b833101e323d8b32c982ecc37c8d",
+      "sha256": "69bae047b7a1b1f54b1efefd0302dff92e1af379b7167c674780a19305f6ed75"
+    },
+    {
+      "order": 11,
+      "version": "012",
+      "path": "lib/research/migrations/012_logistics_derived_audit.sql",
+      "origin": "PR #50",
+      "identicalToOrigin": true,
+      "gitBlob": "ff6d75393c9e28a3d98cbff71601d40ebed4b287",
+      "sha256": "824eb3260341500bf1ff9e0b9baa8152c07f5dcdea2b95a4fc51dcd9d62fdb11"
+    },
+    {
+      "order": 12,
+      "version": "013",
+      "path": "lib/research/migrations/013_first_trial_authority.sql",
+      "origin": "PR #50",
+      "identicalToOrigin": true,
+      "gitBlob": "05e3586db487896a1d57b472dde6e12d37903c85",
+      "sha256": "ac73efa133462e5285e30efe87f2339bd3b12ad46b6c2bbdf00371c8158006bd"
+    },
+    {
+      "order": 13,
+      "version": "014",
+      "path": "lib/research/migrations/014_on_demand_collector.sql",
+      "origin": "PR #50",
+      "identicalToOrigin": true,
+      "gitBlob": "e6bc88659e6bc25b68f21873f16c1060d0b05669",
+      "sha256": "6f31d4cb63442117f2c0e724f5e09b2cc20ef5a8e2a233c2c6871f927044e09f"
+    },
+    {
+      "order": 14,
+      "version": "015",
+      "path": "lib/research/migrations/015_provider_trial_authority.sql",
+      "origin": "PR #52",
+      "identicalToOrigin": true,
+      "gitBlob": "8321bea0669340afad3c4f5419e26d023172a91e",
+      "sha256": "6d5a6b825176d1df232631b9d8a95f8a26feffdfb7ede777e61d5a94bdcdcd45"
+    },
+    {
+      "order": 15,
+      "version": "016",
+      "path": "lib/research/migrations/016_meta_sandbox_business_exception.sql",
+      "origin": "PR #52",
+      "identicalToOrigin": true,
+      "gitBlob": "39f0b58787e5fbbc9d89f94fac863f809f973e0f",
+      "sha256": "978fd42ed69d1f48f28a19a02bc03f241c0e6c97b0fa2c90aca9745e359aa6ac"
+    },
+    {
+      "order": 16,
+      "version": "017",
+      "path": "lib/research/migrations/017_require_meta_business_verification.sql",
+      "origin": "unified candidate",
+      "identicalToOrigin": null,
+      "gitBlob": "546073d59b786bd0628329335392b775d671a18d",
+      "sha256": "3457a16d2a0d55475efb1b9326db27db91524f70cdf47a580bb2343614c9e65d"
+    }
+  ]
+}

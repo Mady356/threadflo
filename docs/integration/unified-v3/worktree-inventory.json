@@ -1,0 +1,233 @@
+{
+  "timing": "Read-only recheck during candidate acceptance. Dirty-state counts can change independently.",
+  "worktrees": [
+    {
+      "branch": "experiment/vision-specialists",
+      "head": "435ead7fbad1f55ff2fafc29edbdd045e5d278f9",
+      "changedPathCount": 32,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "feature/bridge-approved-desktop-redesign",
+      "head": "c2819d3dfcef9670a4676ee1d6acee7b72b5d0a4",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "detached",
+      "head": "dd2622ab10237f0591039d7d216effeafe3affe5",
+      "changedPathCount": 5,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/research-final-security",
+      "head": "411aa00c90cb546bbbbdb8b51e8b4a66a4af1acb",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/research-foundation-hardening",
+      "head": "c6ab72017ca026a5cd9974ddf405e6d41a1d96d3",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/research-integrated-candidate",
+      "head": "a2af4ca920fd90fa954e32d4d53d79cc9759419b",
+      "changedPathCount": 2,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/research-shiprocket-delhivery",
+      "head": "c6feff51d24f235c253c23629a4a0967b9606d82",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/tally-bridge-transport-review",
+      "head": "c985989b3527f3841ce4557c66135ee007db5de5",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/research-tally-zoho-completion",
+      "head": "2914050f6e2d7cf1c43840991a89281495392e3a",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/consolidate-main",
+      "head": "a5cc42bd6ef70959225b0a64eb8d7d2211c295e8",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/design-system-foundation",
+      "head": "f7a1fbd85c161365194abe13d63814bb9a9694de",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/research-shopify-razorpay",
+      "head": "2042e5950512c315e85eab7e1854ece1fb92f48d",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/source-faithful-migration",
+      "head": "23c520893f4c472e7cf87ece4776f38466280dab",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/retail-purchase-sales",
+      "head": "20466aa45eb9f183119a12507d5e09bdc72b9501",
+      "changedPathCount": 1,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/threadflo-complete-app",
+      "head": "2ed2e8e4097c28d324c69a342fc74e1e05011dcb",
+      "changedPathCount": 1,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/zoho-books-bridge",
+      "head": "a2b3665a84ca009e958e578def1fb53185b99dd9",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "feature/whatsapp-communications",
+      "head": "4ce72b9604e8158f912cc1cf29cc3be2c86699c0",
+      "changedPathCount": 3,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/purchase-document-scanner",
+      "head": "72b11d3d2e0777d1134c8e65694de52846452455",
+      "changedPathCount": 2,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "detached",
+      "head": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "feature/intelligence-v4",
+      "head": "cb492f8820279374ca66a1411a60fd65c355e74a",
+      "changedPathCount": 1,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "feature/living-map-phase1",
+      "head": "eb357a0db1d9f9c218f0998677a4ad6d9991b55e",
+      "changedPathCount": 10,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "claude/sales-v2-port-16-guarantees",
+      "head": "5344381b8c976ce0765ae44dc52c4ae00e10fc2b",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "integration/vision-p1-5-p1-6",
+      "head": "d7ab9fb8c49d8166300717f6a8438544bedad3ca",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "claude/research-provider-test-env",
+      "head": "ce7db1e4c776c2151e30afac58c1964038a1d933",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "detached",
+      "head": "3990e2a261087a0164a918e42fe4dc164e684ea5",
+      "changedPathCount": 2,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "detached",
+      "head": "74c8f860c42be0b454a21ca824a7d6e7414c89cb",
+      "changedPathCount": 2,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "detached",
+      "head": "fd880f1eb1e8b93c4ac4eee5b40003d7ba581cb8",
+      "changedPathCount": 2,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "fix/deferred-refund-and-restart-recovery",
+      "head": "1ab95e8d367c8f14fcd5e2ac70925d9c451055b7",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/integration-research-foundation",
+      "head": "dd2622ab10237f0591039d7d216effeafe3affe5",
+      "changedPathCount": 6,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/research-meta-ads",
+      "head": "781262ab94bb4fb5efef7e085989ed82a32509fb",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/research-tally-zoho",
+      "head": "8b0fbc7c97b3620b005021ec2c137e19d2bbe454",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "feature/universal-sharing",
+      "head": "53a9737d29d8795e357140d7e7a1cddbc0d76b42",
+      "changedPathCount": 1,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "integration/threadflo-unified-v3",
+      "head": "07a6baf95d55a9b604d5d8150f92d8620449d046",
+      "changedPathCount": 1,
+      "integrationWorktree": true
+    },
+    {
+      "branch": "feature/v3-design-system",
+      "head": "fac462aa10ae216d56b570ec9a7b2826efad964d",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/vision-phases1-6-integration-audit",
+      "head": "60ddbc634603be1fe05ad645de2a4bb71ba31d99",
+      "changedPathCount": 6,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/vision-phase4-motif-identities",
+      "head": "64fbc0be7f08351125c04e1e5f89410ce2ffda1c",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/vision-phase6-commercial-integration",
+      "head": "ec5970e30b3f544725b8a758b5abe157b47804d2",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    },
+    {
+      "branch": "codex/vision-phase6b-attribute-promotion",
+      "head": "3733494a82dbd3ad431bbf8a3058aad5f9ea5e2e",
+      "changedPathCount": 0,
+      "integrationWorktree": false
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+Selected output from sequential local checks on 50c00ab5aadd15f5c18895613e31e122d17fb6a3. Full check statuses, durations and log hashes are in regressions.json.
+
+Final V3 registry
+Verified 34 families, 595 native frames, 706 rendered images, three verdicts per state and the Markdown index.
+
+PostgreSQL upgrade
+PASS populated main upgrade 191 + 16 migrations; 310 original tables preserved, including stock, barcode, invoice, customer, payment and worker ledger rows. Protected Meta storage and independent research store verified.
+PASS populated research upgrade from 014 through 017, migration replay, retained tenant and zero trial approvals.
+
+Deferred refunds
+PASS deferred physical refund obligations; no false payment on return; partial/split settlement and exact replay; stale/overpayment/date/role/entity fences; actual receipt methods; original invoice/stock/movements unchanged; legacy refunds retain their original paid state; account payable clears only once.
+
+Native Rust
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s
+
+Real Auth and tenant RLS
+PASS real Auth password sign-in — ownerA, salesA (GoTrue access tokens)
+PASS ownerA products: no business B rows — 1 rows visible
+PASS ownerA customers: no business B rows — 1 rows visible
+PASS ownerA external_parties: no business B rows — 2 rows visible
+PASS ownerA inventory_units: no business B rows — 1 rows visible
+PASS anon: no rows from products/customers/users/user_profiles/entity_access/business_settings
+PASS apply_stock_delta and both stock views refused for anon/authenticated through PostgREST
+PASS service role still reaches apply_stock_delta (zero-quantity guard)
+PASS business B stock unchanged after refused client calls
+PASS Vision/worker/Passport commands not client-executable
+
+Signed-in application routes
+PASS ownerA: real browser sign-in — /
+PASS salesA: real browser sign-in — /
+PASS More screens on real Auth/PostgREST — 11 screen loads, no Retry for owner, no cross-business data
+
+Ordinary research worker
+PASS Explorer ordinary local login
+PASS Explorer authorization tally.bridge
+PASS Explorer authorization zoho.books.in
+PASS Explorer authorization shopify.research
+PASS Explorer authorization razorpay.research
+PASS Explorer authorization synthetic.shiprocket
+PASS Explorer authorization meta.ads
+PASS Explorer collect/native/profile/unchanged tally.bridge
+PASS Explorer collect/native/profile/unchanged zoho.books.in
+PASS Explorer collect/native/profile/unchanged shopify.research
+PASS Explorer collect/native/profile/unchanged razorpay.research
+PASS Explorer collect/native/profile/unchanged synthetic.shiprocket
+PASS Explorer collect/native/profile/unchanged synthetic.delhivery
+PASS Explorer collect/native/profile/unchanged meta.ads
+PASS Explorer checkpoint interrupt/resume tally.bridge
+PASS Explorer checkpoint interrupt/resume zoho.books.in
+PASS Explorer checkpoint interrupt/resume shopify.research
+PASS Explorer checkpoint interrupt/resume razorpay.research
+PASS Explorer checkpoint interrupt/resume synthetic.shiprocket
+PASS Explorer checkpoint interrupt/resume synthetic.delhivery
+PASS Explorer checkpoint interrupt/resume meta.ads
+PASS Explorer availability, saved evidence while stopped and queued collection after restart
+PASS ordinary Explorer: 7 providers, actual worker collections/records/profiles/repeats, changed source versions, retry, documents, comparison, disconnect
+
+Network isolation and reproducible bundles
+PASS E01 one-provider allowlists equal the reviewed trial origins; production Delhivery, synthetic and Tally have none
+PASS E02 operational, internal, metadata, IP-literal, wrong-port, other-provider and rebinding destinations are refused
+PASS E03 the collector transport tunnels through the proxy and still verifies the provider certificate and hostname
+PASS E04 the collector transport refuses without the required proxy, on proxy refusal, and outside production
+PASS E05 release verification rejects simulator/dev settings, extra secrets, writable or privileged containers, extra networks, mounts, ports and image drift
+PASS E06 two independent builds of HEAD produce byte-identical collector and proxy bundles
+PASS E07 Docker isolation: DB reachable; internet, DNS, host, gateway and metadata unreachable; proxy refuses operational and other destinations ({"db":"open","internet":"ENETUNREACH","dns":"ENETUNREACH","host":"EAI_AGAIN","gateway":"ENETUNREACH","metadata":"ENETUNREACH","supabase":"HTTP/1.1 403 Forbidden","vercel":"HTTP/1.1 403 Forbidden","otherProvider":"HTTP/1.1 403 Forbidden","ipLiteral":"HTTP/1.1 403 Forbidden","plainPort":"HTTP/1.1 403 Forbidden"})
+
+Production batch amendments
+PASS actual localhost API → native PostgreSQL: unissued split edit; original JI untouched; 2 of 3 explicit piece request; no pre-acceptance effect; staff acceptance/rejection; exact replay/tamper/conflict/foreign actor/history guards; zero stock, custody, charge or accounting mutations.
+
+Production sequential reissue
+PASS actual API/PostgreSQL refused piece: proven original return/reissue → second boutique return → next sequential issue; same permanent barcode/cost, immutable prior links/source snapshots, exact replay and no money changes.
+
+Stock and replay on the protected schema
+PASS legitimate service stock, real Purchase/Production/Sales SQL, atomic invalid multi-line rollback, exact Production idempotency replay and changed-payload refusal
+PASS protected PG17 stock, scoped reads and default privileges on the complete branch schema.
+
+Customer account and original invoice
+PASS mocked operational More → Customers → optional-phone create → interrupted save/refresh/original retry → shared edit → persisted detail → read-only account/source links → search/back; supplier account; failed read never shows zero; 360/390/412/1440 overflow; no runtime errors.
+
+Refund recovery in the browser
+PASS browser review/cancel/credit navigation and deferred payable; testing payment recovery.
+PASS operational return review/cancel/credit branch → deferred payable → partial refund → lost acknowledgement/refresh/403/exact original retry → split remaining payment; no duplicate physical return; failed ledger hides amounts; responsive overflow and no runtime errors.
+
+Authenticated checkout
+PASS real owner collected ₹8,000 cash and ₹12,000 bank on the same ₹32,000 invoice. Back created no receipt. Both confirmations created one correctly dated receipt each and the original stock remained issued. Future and unauthorized backdated collections created no event.
+
+Authenticated exact-piece return
+PASS five authenticated exact-piece selections, barcode search, original location and saved draft restoration, cancel, atomic stale-selection rollback, ₹1,575 credit, unchanged original invoice and idempotent replay.
+
+Authenticated worker issue
+PASS authenticated 2-plan material issue, original allocations, immutable slip PDF, byte-identical private reference, selected-file sharing and material-only return with verified source stock.
+
+Sales order and Production HTTP flow
+PASS actual HTTP two SOs→one batch PRD→one JI→partial+final JR; five unique real reserved serial pieces retain both original customer allocations, actual receipt lineage, no planning stock movement. Invoice/handover browser continuation pending.
+
+Custody receipt with populated slip instructions
+PASS actual custody HTTP/native persistence: explicit issue, source receipt, replay/reconciliation, scope, payload mismatch and zero owned-stock/job/accounting effects
+
+Order invoices, stock identities and handover with current headings
+PASS connected two-order Production→both SI→both physical handover: 13 current captures,actual JI/JR serial lineage,1050 explicit manager invoice rate+reviewed GST,5250 actual money,no double stock deduction,one issue/two receipts/two invoices. No hosted services.
