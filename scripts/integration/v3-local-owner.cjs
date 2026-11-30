@@ -11,7 +11,7 @@ function data(result) {
   return result.data;
 }
 
-async function openLocalOwner(configFile, family) {
+async function openLocalOwner(configFile, family, businessName) {
   const config = JSON.parse(await fs.readFile(configFile));
   assert.equal(config.API_URL, "http://127.0.0.1:55721");
   assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
@@ -28,7 +28,7 @@ async function openLocalOwner(configFile, family) {
     await admin.rpc("create_owner_workspace", {
       p_user_id: user.id,
       p_full_name: `Fictional ${family} Owner`,
-      p_business_name: `Fictional ${family} ${user.id}`,
+      p_business_name: businessName || `Fictional ${family} ${user.id}`,
       p_business_types: ["retail"],
       p_city: "Main Godown",
       p_language: "en",

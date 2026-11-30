@@ -25,6 +25,7 @@ try {
     "053_threadflo_bridge.sql",
     "058_bridge_identity_baseline.sql",
     "075_bridge_shop_import.sql",
+    "20261130021225_bridge_shop_historical_ranges.sql",
   ])
     await db.exec(
       readFileSync(

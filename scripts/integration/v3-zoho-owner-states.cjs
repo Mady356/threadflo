@@ -80,9 +80,56 @@ async function main() {
     );
     let rejectDisconnect = true;
     const queries = [];
-    await page.route("**/api/bridge/zoho**", async (route) => {
+    const deviceAccessCalls = [],
+      desktop = randomUUID(),
+      connectedAt = new Date().toISOString();
+    let desktopGrant = null;
+
+    await page.route((url) => ["/api/bridge/zoho", "/api/bridge/zoho/desktop-access"].includes(url.pathname), async (route) => {
       const request = route.request(),
         url = new URL(request.url());
+      if (url.pathname.endsWith("/desktop-access")) {
+        if (request.method() === "POST") {
+          const decision = request.postDataJSON();
+          assert.equal(decision.confirm, true);
+          assert.equal(decision.device, desktop);
+          assert.equal(decision.connection, state.connection.id);
+          assert.equal(decision.connectedAt, connectedAt);
+          assert.equal(decision.organization, null);
+          assert.equal(decision.grant, desktopGrant);
+          if (decision.action === "allow") {
+            assert.equal(decision.entity, branch);
+            assert.deepEqual(
+              decision.organizations,
+              orgs.map((o) => o.id),
+            );
+            desktopGrant = randomUUID();
+          } else {
+            assert.equal(decision.action, "revoke");
+            desktopGrant = null;
+          }
+          deviceAccessCalls.push(decision.action);
+          return route.fulfill({ json: { ok: true } });
+        }
+        return route.fulfill({
+          json: {
+            organization: null,
+            organizationName: null,
+            connection: state.connection.id,
+            connectedAt,
+            organizations: orgs,
+            choices: [
+              {
+                id: desktop,
+                name: "Paired fixture office",
+                branches: state.branches,
+                grant: desktopGrant,
+                branch: desktopGrant ? branch : null,
+              },
+            ],
+          },
+        });
+      }
       if (request.method() === "POST") {
         const body = request.postDataJSON();
         operations.push(body);
@@ -168,6 +215,19 @@ async function main() {
       shots.push({ node, route: routePath });
     };
     await page.goto(base + routePath);
+    await page.getByText("Bridge device access", { exact: true }).click();
+    await button("Load paired computers").click();
+    await page.getByLabel("Computer", { exact: true }).selectOption(desktop);
+    await page.getByLabel("Store", { exact: true }).selectOption(branch);
+    await expect(button("Authorize device for this store")).toBeDisabled();
+    for (const org of orgs)
+      await page.getByRole("checkbox", { name: new RegExp(org.name) }).check();
+    await button("Authorize device for this store").click();
+    await expect(button("Revoke device access")).toBeEnabled();
+    await button("Revoke device access").click();
+    await expect(button("Revoke device access")).toHaveCount(0);
+    assert.deepEqual(deviceAccessCalls, ["allow", "revoke"]);
+    await page.getByText("Bridge device access", { exact: true }).click();
     await button("Read organizations").click({ timeout: 45000 });
     await expect(button("Continue")).toBeDisabled();
     await page.getByRole("button", { name: /Showroom Books/ }).click();

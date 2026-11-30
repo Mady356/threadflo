@@ -61,3 +61,19 @@ test("desktop queue reads and reviews cannot supply scope or replacement labels"
   assert.throws(() => validateRequest("printerEdit", { id: "one", field: "device_id", value: "other" }));
   assert.throws(() => validateRequest("printerEdit", { id: "one", field: "purpose", value: "driver" }));
 });
+
+test("selected reprints accept bounded original-label positions", () => {
+  const original = { id: "original", token: "revision" };
+  for (const selection of ["", "0", "gg", "01".repeat(2501)]) {
+    assert.throws(() =>
+      validateRequest("reprintLabels", { ...original, selection }),
+    );
+  }
+  assert.deepEqual(
+    validateRequest("reprintLabels", { ...original, selection: "05" }),
+    { ...original, selection: "05" },
+  );
+  assert.throws(() =>
+    validateRequest("printLabelPage", { ...original, offset: "-1" }),
+  );
+});

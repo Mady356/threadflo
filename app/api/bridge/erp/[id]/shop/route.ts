@@ -31,6 +31,7 @@ export const POST = bridgeRoute<{ id: string }>(async (ctx, body, { id }) => {
       id,
       String(body.requestId || ""),
       String(body.asOf || ""),
+      body.fromDate === undefined ? undefined : String(body.fromDate),
     );
   if (body.action === "approve" && body.confirm === true)
     return approveShopImport(

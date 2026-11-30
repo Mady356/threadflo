@@ -29,6 +29,11 @@ export type PrintJob = JobView & {
   operatorOutcome?: "printed" | "missing" | "closed" | null;
   requestedAt?: string;
 };
+export type LabelPage = {
+  labels: Array<{ index: number; barcode: string; detail: string }>;
+  total: number;
+  next: number | null;
+};
 export type PrintPage = { jobs: PrintJob[]; nextCursor: string | null };
 export type PrintResolution =
   "printed" | "missing" | "closed" | "retryAll" | "retryRemaining";
@@ -50,6 +55,7 @@ export type Workspace = {
   })[];
 };
 export type DesktopAdapter = {
+  zohoReview?(operation: string, payload: string): Promise<unknown>;
   tallyReview?(
     id: string,
     operation: string,
@@ -63,6 +69,8 @@ export type DesktopAdapter = {
     view: "pending" | "history" | "test",
     cursor: string,
   ): Promise<PrintPage>;
+  printLabelPage?(id:string,token:string,offset:string): Promise<LabelPage>;
+  reprintLabels?(id:string,token:string,selection:string): Promise<{jobId:string}>;
   printReview?(
     id: string,
     token: string,

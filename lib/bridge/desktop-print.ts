@@ -1,3 +1,4 @@
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { BridgeError, printJobAction, printJobView } from "./service";
 import { getBridgeStore, type Filter } from "./store";
 import type {
@@ -227,4 +228,48 @@ export async function desktopPrintReview(
       409,
     );
   return { ok: true };
+}
+
+/** Read one page from the original print snapshot. Return only display fields. */
+export async function desktopLabelPage(ctx: BridgeContext, device: BridgeDeviceRow, input: Record<string,unknown>) {
+  if (!ctx.canOperate || ctx.businessId !== device.business_id) throw new BridgeError("Print review unavailable.",403);
+  const {id,token,offset} = input;
+  if (typeof id !== "string" || !uuid.test(id) || typeof token !== "string" || !timestamp.test(token) ||
+      typeof offset !== "string" || !/^(0|[1-9]\d{0,4})$/.test(offset)) throw new BridgeError("Invalid original-label page.");
+  const printers = (await desktopPrinters(device)).filter(p=>!p.archived_at);
+  if (!printers.length) throw new BridgeError("Original printer unavailable.",403);
+  const [job] = await getBridgeStore().select<PrintJobRow>("print_jobs", {
+    business_id:ctx.businessId,id,printer_id:printers.map(p=>p.id),kind:"labels",
+    ...(device.location_id ? {location_id:device.location_id}:{})
+  },{limit:1});
+  if (!job || job.updated_at !== token || !(job.status==="completed" || (job.status==="failed" && !job.operator_outcome)))
+    throw new BridgeError("The job changed. Reopen the current job.",409);
+  const start=Number(offset), end=Math.min(start+40,job.quantity);
+  if (start>=job.quantity) throw new BridgeError("Original-label page out of range.");
+  const labels: Array<{index:number; barcode:string; detail:string}> = [];
+  let first=0;
+  for (const row of job.payload) {
+    const after=first+row.copies;
+    for(let index=Math.max(start,first); index<Math.min(end,after); index++){
+      labels.push({index,barcode:row.fields.barcode || "",detail:[row.fields.item_name,row.fields.colour,row.fields.size].filter(Boolean).join(" · ")});
+    }
+    first=after;
+    if(first>=end) break;
+  }
+  return {labels,total:job.quantity,next:end<job.quantity ? end:null};
+}
+
+export async function desktopReprintLabels(ctx: BridgeContext, device: BridgeDeviceRow, input: Record<string,unknown>) {
+  if (!ctx.canOperate || ctx.businessId !== device.business_id) throw new BridgeError("Print review unavailable.",403);
+  const {id,token,selection} = input;
+  if(typeof id!=="string" || !uuid.test(id) || typeof token!=="string" || !timestamp.test(token) ||
+    typeof selection!=="string" || selection.length>5000 || !/^(?:[0-9a-f]{2})+$/.test(selection))
+    throw new BridgeError("Invalid label selection.");
+  const {data,error}=await createSupabaseAdminClient().rpc("bridge_reprint_selected_labels",{
+    p_business:ctx.businessId,p_device:device.id,p_actor:ctx.userId,p_job:id,p_token:token,p_selection:selection
+  });
+  if(error) throw new BridgeError(error.code==="42501" ? "Original printer unavailable." :
+    error.code==="40001" ? "The job changed. Reopen it to review the original result." :
+    "The reprint could not be confirmed. Check the queue or retry the same selection.",error.code==="42501" ? 403 : 409);
+  return {jobId:data};
 }

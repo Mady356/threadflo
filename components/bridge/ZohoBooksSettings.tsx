@@ -10,6 +10,7 @@ import {
   money,
 } from "@/components/threadflo/ui";
 import { ZOHO_REGIONS } from "@/lib/integrations/accounting/providers/zoho-books/config";
+import { ZohoDeviceAccess } from "./ZohoDeviceAccess";
 import "./zoho.css";
 type State = {
   configured: boolean;
@@ -1042,6 +1043,7 @@ export function ZohoBooksSettings() {
                   </a>
                 </>
               )}
+              {state.connection && connected && <ZohoDeviceAccess key={state.connection.id} organization={state.connection.organizationName || state.connection.organizationId || "these Zoho books"} />}
               {state.connection && connected ? (
                 <>
                   <Button

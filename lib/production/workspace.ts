@@ -60,6 +60,8 @@ export type Job = {
   outputs: Output[];
   rate: Agreement;
   paid: number;
+  /** Credit from separately issued worker advances. */
+  advanceApplied?: number;
   status: "draft" | "active" | "completed" | "discarded";
   createdAt: string;
   completedAt: string | null;
@@ -109,6 +111,8 @@ export type Command = {
     | "reconcile"
     | "rate"
     | "payment"
+    | "worker_advance"
+    | "allocate_worker_advance"
     | "move"
     | "revise"
     | "worker"
@@ -248,9 +252,13 @@ export function approvedCharges(job: Job) {
         ? 0
         : recognised;
 }
+export function validWorkerAmount(value: unknown) {
+  return (typeof value === "number" || typeof value === "string") &&
+    /^\d{1,12}(?:\.\d{1,2})?$/.test(String(value)) && Number(value) > 0;
+}
 export function payable(job: Job) {
   const due = approvedCharges(job);
-  return due === null ? null : amount(Math.max(0, due - job.paid));
+  return due === null ? null : amount(Math.max(0, due - job.paid - (job.advanceApplied ?? 0)));
 }
 export function blankJob(id: string, entity: string, now: string): Job {
   return {
@@ -491,7 +499,7 @@ export function applyProduction(
       demand(!job.receiptReconciliation||job.receiptReconciliation==='closed'||job.receiptWorkflowVersion===2&&job.receiptReconciliation==='incremental','Invalid source reconciliation');
       demand(!job.receiptMode||['single','grouped'].includes(job.receiptMode),'Invalid receipt workflow');
       demand(job.receiptMode!=='grouped'||Boolean(job.orderGroups?.length),'Grouped receipts require Production Orders');
-      demand(job.status === "draft" && job.paid === 0, "Invalid draft state");
+      demand(job.status === "draft" && job.paid === 0 && (job.advanceApplied ?? 0) === 0, "Invalid draft state");
       demand(meaningful(job), "Untouched drafts are not saved");
       demand(
         job.inputs.length <= 100 && job.outputs.length <= 100,
@@ -1302,6 +1310,17 @@ export function applyProduction(
             "Enter the approval reference",
           );
           job.rate.approved = amount(approved);
+        } else if (c.action === "allocate_worker_advance") {
+          demand(["owner", "admin"].includes(context.role), "Only authorised payment operators can apply worker advances");
+          const balance = payable(job);
+          const allocation = Number(p.amount);
+          demand(!p.worker || p.worker === job.worker, "Advance belongs to a different worker");
+          demand(balance !== null && validWorkerAmount(p.amount) && allocation <= balance,
+            "Advance must be within this job’s approved balance");
+          demand(typeof p.advanceId === "string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(p.advanceId),
+            "Choose a recorded advance");
+          job.advanceApplied = amount((job.advanceApplied ?? 0) + allocation);
+          effect.event.payload = { advanceId: p.advanceId, amount: allocation };
         } else if (c.action === "payment") {
           demand(
             ["owner", "admin"].includes(context.role),
@@ -1310,8 +1329,8 @@ export function applyProduction(
           const balance = payable(job);
           demand(
             balance !== null &&
-              Number(p.amount) > 0 &&
-              amount(Number(p.amount)) <= balance,
+              validWorkerAmount(p.amount) &&
+              Number(p.amount) <= balance,
             "Payment exceeds this job’s approved balance",
           );
           demand(
@@ -1319,6 +1338,7 @@ export function applyProduction(
               /^\d{4}-\d{2}-\d{2}$/.test(p.date),
             "Choose payment method and date",
           );
+          effect.event.payload = { amount: Number(p.amount), method: p.method, date: p.date, reference: String(p.reference || "") };
           job.paid = amount(job.paid + Number(p.amount));
           effect.payment = {
             id: uuid(),
@@ -1348,9 +1368,11 @@ export function applyProduction(
           if (p.due !== undefined) job.due = String(p.due);
           if (p.references !== undefined) job.references = p.references;
         } else throw Error("Unsupported production action");
-        const complete = isComplete(job, working);
-        job.status = complete ? "completed" : "active";
-        job.completedAt = complete ? job.completedAt || now : null;
+        if (c.action !== "allocate_worker_advance" && c.action !== "payment") {
+          const complete = isComplete(job, working);
+          job.status = complete ? "completed" : "active";
+          job.completedAt = complete ? job.completedAt || now : null;
+        }
       }
     }
     demand(job, "Missing job");

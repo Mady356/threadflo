@@ -31,7 +31,7 @@ const { MemoryBridgeStore, setBridgeStore } = require(
 const { startShopImport, advanceShopImport, stageShopReply, pumpShopImports } = require(
   path.join(root, "lib/bridge/shop-import.js"),
 );
-const { parseShopReply, shopDatasets } = require(
+const { parseShopReply, shopDatasets, validateShopPage } = require(
   path.join(root, "lib/bridge/erp/tally-shop.js"),
 );
 const { connectionScope } = require(
@@ -191,6 +191,7 @@ class Query {
       }
       const rows = (await sql.query(statement, args)).rows.map((row) => ({
         ...row,
+        ...(row.from_date instanceof Date ? {from_date: row.from_date.toISOString().slice(0, 10)} : {}),
         ...(row.as_of instanceof Date
           ? { as_of: row.as_of.toISOString().slice(0, 10) }
           : {}),
@@ -209,6 +210,10 @@ database = {
   from: (t) => new Query(t),
   rpc: async (name, p) => {
     try {
+      if (name === "bridge_shop_voucher_preview") {
+        const result = await sql.query("select bridge_shop_voucher_preview($1,$2) as counts", [p.p_business, p.p_run]);
+        return { error: null, data: result.rows[0].counts };
+      }
       assert.equal(name, "bridge_stage_shop_page");
       await sql.query("select bridge_stage_shop_page($1,$2,$3,$4,$5,$6)", [
         p.p_business,
@@ -269,6 +274,16 @@ const sources = {
       BASEUNITS: "pcs",
     }),
   ],
+  voucher_types: [
+    row("custom-type", "Counter Sale", 1, { NAME: "Counter Sale", PARENT: "Retail Sale" }),
+    row("sale-type", "Retail Sale", 2, { NAME: "Retail Sale", PARENT: "Sales" }),
+  ],
+  vouchers: [
+    row("early-sale", "S0", 1, { DATE: "20260901", VOUCHERTYPENAME: "Sales" }),
+    row("sale", "S1", 2, { DATE: "20260930", VOUCHERTYPENAME: "Counter Sale" }),
+    row("buy", "P1", 3, { DATE: "20261001", VOUCHERTYPENAME: "Purchase" }),
+    row("late-sale", "S2", 4, { DATE: "20261002", VOUCHERTYPENAME: "Sales" }),
+  ],
   batches: [
     row("batch", "Primary Batch", 0, {
       NAME: "Primary Batch",
@@ -283,13 +298,14 @@ async function mirror(job) {
     [job.id, b, cid, d, connectionScope(c), job.entity_id],
   );
 }
-async function runImport(id, drift = false) {
-  await startShopImport(ctx, cid, id, "2026-10-01");
-  await startShopImport(ctx, cid, id, "2026-10-01");
+async function runImport(id, drift = false, fromDate) {
+  await startShopImport(ctx, cid, id, "2026-10-01", fromDate);
+  await startShopImport(ctx, cid, id, "2026-10-01", fromDate);
   for (let turn = 0; turn < 100; turn++) {
     const r = (
       await sql.query("select * from bridge_shop_runs where id=$1", [id])
     ).rows[0];
+    if (r.from_date instanceof Date) r.from_date = r.from_date.toISOString().slice(0, 10);
     if (r.as_of instanceof Date) r.as_of = r.as_of.toISOString().slice(0, 10);
     if (r.status !== "reading") return r;
     await Promise.all([advanceShopImport(c, r), advanceShopImport(c, r)]);
@@ -309,11 +325,23 @@ async function runImport(id, drift = false) {
       await mirror(job);
       let reply;
       const q = task.query,
-        rows = (sources[q.dataset] || []).filter(
+        lower = q.fromDate?.replaceAll("-", "") || "19000101",
+        upper = q.asOf.replaceAll("-", ""),
+        rows = (sources[q.dataset] || []).filter(v => q.dataset !== "vouchers" ||
+          (v.data.DATE >= lower && v.data.DATE <= upper)).filter(
           (v) =>
             !q.to ||
             ((q.from === 0 || v.masterId > q.from) && v.masterId <= q.to),
         );
+      if (fromDate && q.dataset === "vouchers") {
+        assert.equal(q.fromDate, fromDate, "Both passes and every page retain the range");
+        assert(job.request.body.includes('SVFROMDATE TYPE="Date">' + lower + '<'));
+        assert(job.request.body.includes('SVTODATE TYPE="Date">' + upper + '<'));
+        assert(job.request.body.includes("<FILTERS>BridgeShopPeriod</FILTERS>"));
+        if (q.mode === "page") assert.throws(() => validateShopPage(q, {
+          tag: "VOUCHER", records: [sources.vouchers[0]],
+        }), /historical date range/);
+      } else assert.equal(q.fromDate, undefined, "Closing balances and legacy scans retain full history");
       if (q.mode === "summary")
         reply = {
           tag: "BRIDGESHOPSUMMARY",
@@ -321,7 +349,7 @@ async function runImport(id, drift = false) {
           summary: {
             count: rows.length,
             maxId: Math.max(0, ...rows.map((r) => r.masterId)),
-            versionTotal: String(rows.length),
+            versionTotal: String(rows.reduce((total, row) => total + Number(row.version), 0)),
           },
         };
       else
@@ -360,6 +388,7 @@ async function runImport(id, drift = false) {
       "053_threadflo_bridge.sql",
       "058_bridge_identity_baseline.sql",
       "075_bridge_shop_import.sql",
+      "20261130021225_bridge_shop_historical_ranges.sql",
     ])
       await sql.exec(
         fs.readFileSync(
@@ -420,6 +449,32 @@ async function runImport(id, drift = false) {
       ).length,
       0,
     );
+    await assert.rejects(() => startShopImport(ctx, cid, randomUUID(), "2026-10-01", "2026-10-02"));
+    await assert.rejects(() => startShopImport(ctx, cid, randomUUID(), "2026-10-01", "2026-09-31"));
+    const ranged = await runImport(randomUUID(), false, "2026-09-30");
+    assert.equal(ranged.status, "ready");
+    assert.deepEqual(ranged.report.historical, {sales:1,purchases:1,other:0,duplicates:0});
+    await assert.rejects(() => startShopImport(ctx, cid, ranged.id, "2026-10-01", "2026-09-29"), /different settings/);
+    const approve = async (scan) => (await sql.query(
+      "select bridge_approve_shop($1,$2,$3,$4) as approval", [b, scan.id, u, scan.report.hash],
+    )).rows[0].approval;
+    // A legacy approved snapshot seeds duplicate awareness without altering any old raw evidence.
+    assert.equal((await approve(result)).replayed, false);
+    await assert.rejects(() => approve(ranged), /shop_history_preview_changed/);
+    const retry = await runImport(randomUUID(), false, "2026-09-30");
+    assert.deepEqual(retry.report.historical, {sales:1,purchases:1,other:0,duplicates:2});
+    assert.notEqual(ranged.report.hash, retry.report.hash);
+    assert.equal((await approve(retry)).replayed, false);
+    assert.equal((await approve(retry)).replayed, true);
+    assert.deepEqual((await sql.query("select source_id from bridge_shop_voucher_versions order by source_id")).rows.map(r=>r.source_id), ["buy","early-sale","sale"]);
+    assert.equal((await sql.query("select count(*)::int n from bridge_shop_records where run_id=$1 and dataset='vouchers'",[retry.id])).rows[0].n, 2);
+    sources.vouchers[2].version = "2";
+    sources.vouchers[2].data.ALTERID = "2";
+    const amended = await runImport(randomUUID(), false, "2026-09-30");
+    assert.deepEqual(amended.report.historical, {sales:1,purchases:1,other:0,duplicates:1});
+    assert.equal((await approve(amended)).replayed, false);
+    assert.equal((await sql.query("select count(*)::int n from bridge_shop_voucher_versions")).rows[0].n, 4);
+    assert.equal((await store.select("sync_jobs",{business_id:b,is_idempotent:false})).length,0);
     // Earlier scans belonging to other/offline devices cannot consume this
     // device's bounded worker slots and starve a valid local scan.
     for (let n = 0; n < 2; n++) {

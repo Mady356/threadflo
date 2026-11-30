@@ -33,7 +33,7 @@ export async function GET(request: Request) {
     const operation = url.searchParams.get("operation");
     if (operation)
       return NextResponse.json(
-        await productionOperation(a, entity, operation),
+        await productionOperation(a, entity, operation, access),
         { headers: { "Cache-Control": "no-store" } },
       );
     const id = url.searchParams.get("id");

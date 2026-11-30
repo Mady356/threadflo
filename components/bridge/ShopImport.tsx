@@ -30,6 +30,12 @@ type Row = {
 };
 type Report = {
   hash: string;
+  historical?: {
+    sales: number;
+    purchases: number;
+    other: number;
+    duplicates: number;
+  };
   coverage?: {
     balances: number;
     inventory: number;
@@ -59,14 +65,21 @@ type Report = {
   issues: { sourceId: string; message: string; blocking: boolean }[];
 };
 type State = {
+  company?: string;
   run: {
     id: string;
     status: string;
     as_of: string;
+    from_date?: string | null;
     issue: string | null;
     report: Report | null;
   } | null;
-  runs: { id: string; status: string; as_of: string }[];
+  runs: {
+    id: string;
+    status: string;
+    as_of: string;
+    from_date?: string | null;
+  }[];
   progress?: { total: number; completed: number };
   tasks: { status: string }[];
   rows: Row[];
@@ -150,7 +163,12 @@ export function ShopImport({
   const [state, setState] = useState<State | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [asOf, setAsOf] = useState(accountingToday()),
+    [asOf, setAsOf] = useState(accountingToday),
+    [fromDate, setFromDate] = useState(() => {
+      const [year, month] = accountingToday().split("-").map(Number);
+      return `${month < 4 ? year - 1 : year}-04-01`;
+    }),
+    [rangeSelected, setRangeSelected] = useState(false),
     [dataset, setDataset] = useState<ShopDataset>("ledgers"),
     [runId, setRunId] = useState(""),
     [after, setAfter] = useState(""),
@@ -166,6 +184,18 @@ export function ShopImport({
   const rowRequest = useRef("");
   const lock = useRef(false),
     key = `threadflo:shop-scan:v1:${id}`;
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "null");
+      if (saved?.asOf) setAsOf(saved.asOf);
+      if (saved?.fromDate) {
+        setFromDate(saved.fromDate);
+        setRangeSelected(true);
+      }
+    } catch {
+      // A read can proceed even when the device cannot retain a scan identity.
+    }
+  }, [key]);
   const invoke = useCallback(
     async (operation: string, payload: Record<string, unknown> = {}) => {
       if (adapter) {
@@ -274,12 +304,23 @@ export function ShopImport({
       setBusy(false);
     }
   }
-  async function scan() {
+  const validRange = Boolean(
+    fromDate && asOf && fromDate <= asOf && asOf <= accountingToday(),
+  );
+  async function scan(ranged: boolean) {
+    const lowerBound = ranged ? fromDate : undefined;
+    if (ranged && !validRange) return;
     let requestId: string;
     try {
       const saved = JSON.parse(localStorage.getItem(key) || "null");
-      requestId = saved?.asOf === asOf ? saved.requestId : crypto.randomUUID();
-      localStorage.setItem(key, JSON.stringify({ requestId, asOf }));
+      requestId =
+        saved?.asOf === asOf && saved?.fromDate === lowerBound
+          ? saved.requestId
+          : crypto.randomUUID();
+      localStorage.setItem(
+        key,
+        JSON.stringify({ requestId, asOf, fromDate: lowerBound }),
+      );
     } catch {
       setError(
         "Could not retain the import identity on this device. No scan was started.",
@@ -289,7 +330,7 @@ export function ShopImport({
     setRunId("");
     setAfter("");
     setConfirmed(false);
-    await action("shopScan", { requestId, asOf });
+    await action("shopScan", { requestId, asOf, fromDate: lowerBound });
   }
   const report = state?.run?.report,
     kind =
@@ -298,23 +339,73 @@ export function ShopImport({
         : row?.dataset === "godowns"
           ? "location"
           : report?.balances.find((b) => b.sourceId === row?.source_id)?.kind;
-  const scanControls = (
-    <div className="br-actions bd-actions">
-      <label>
-        Snapshot date{" "}
+  const dateFields = (
+    <>
+      <label className="bd-field bd-history-date">
+        From date
         <input
-          aria-label="Shop snapshot date"
+          aria-label="From date"
+          type="date"
+          value={fromDate}
+          max={asOf || accountingToday()}
+          onChange={(e) => setFromDate(e.target.value)}
+          disabled={busy || state?.run?.status === "reading"}
+        />
+      </label>
+      <label className="bd-field bd-history-date">
+        To date
+        <input
+          aria-label="To date"
           type="date"
           value={asOf}
+          min={fromDate || undefined}
           max={accountingToday()}
           onChange={(e) => setAsOf(e.target.value)}
           disabled={busy || state?.run?.status === "reading"}
         />
       </label>
+      {fromDate && asOf && !validRange && (
+        <p role="alert">
+          Choose an end date from the start date through today.
+        </p>
+      )}
+    </>
+  );
+  const useRange = Boolean(onBack || rangeSelected);
+  const scanControls = (
+    <div className="br-actions bd-actions">
+      {!onBack && (
+        <label>
+          <input
+            type="checkbox"
+            checked={rangeSelected}
+            disabled={busy || state?.run?.status === "reading"}
+            onChange={(e) => setRangeSelected(e.target.checked)}
+          />{" "}
+          Select a historical date range
+        </label>
+      )}
+      {useRange ? (
+        dateFields
+      ) : (
+        <label>
+          Snapshot date{" "}
+          <input
+            aria-label="Shop snapshot date"
+            type="date"
+            value={asOf}
+            max={accountingToday()}
+            onChange={(e) => setAsOf(e.target.value)}
+            disabled={busy || state?.run?.status === "reading"}
+          />
+        </label>
+      )}
       <button
         className="br-btn"
-        disabled={busy || state?.run?.status === "reading"}
-        onClick={() => void scan()}
+        disabled={
+          busy || state?.run?.status === "reading" || (useRange && !validRange)
+        }
+        onClick={() => void scan(useRange)}
       >
         Read existing shop
       </button>
@@ -335,28 +426,43 @@ export function ShopImport({
   const readyReview = Boolean(
     onBack && state?.run?.status === "ready" && report,
   );
+  const rangedReview = Boolean(
+    onBack && state?.run?.from_date && report?.historical,
+  );
   const approvalControls = state?.run?.status === "ready" && report && (
     <>
-      <label>
-        <input
-          aria-label="Reviewed shop snapshot"
-          type="checkbox"
-          checked={confirmed}
-          onChange={(event) => setConfirmed(event.target.checked)}
-        />{" "}
-        I reviewed the source counts, balances and stock.
-      </label>
+      {!rangedReview && (
+        <label>
+          <input
+            aria-label="Reviewed shop snapshot"
+            type="checkbox"
+            checked={confirmed}
+            onChange={(event) => setConfirmed(event.target.checked)}
+          />{" "}
+          I reviewed the source counts, balances and stock.
+        </label>
+      )}
       <div className="bd-actions">
         <BridgeAction
           role="primary"
-          disabled={busy || !confirmed || report.blocking > 0}
-          onClick={() =>
+          className="bd-wide"
+          disabled={
+            busy || (!rangedReview && !confirmed) || report.blocking > 0
+          }
+          onClick={() => {
+            if (
+              rangedReview &&
+              !window.confirm(
+                "Import the reviewed historical records? Existing exact duplicates will be skipped.",
+              )
+            )
+              return;
             void action("shopApprove", {
               runId: state.run!.id,
               reportHash: report.hash,
               confirm: true,
-            })
-          }
+            });
+          }}
         >
           {onBack ? "Import records" : "Import reviewed snapshot"}
         </BridgeAction>
@@ -379,17 +485,7 @@ export function ShopImport({
         <p className="bd-muted">
           Imported historical records are read-only in Threadflo.
         </p>
-        <label className="bd-field">
-          Snapshot date
-          <input
-            aria-label="Shop snapshot date"
-            type="date"
-            max={accountingToday()}
-            value={asOf}
-            onChange={(event) => setAsOf(event.target.value)}
-            disabled={busy}
-          />
-        </label>
+        {dateFields}
         <BridgeRow
           title="Sales and purchases"
           detail="Historical vouchers"
@@ -405,18 +501,21 @@ export function ShopImport({
           <BridgeAction
             role="primary"
             className="bd-wide"
-            disabled={busy || !state || !asOf || asOf > accountingToday()}
-            onClick={() => void scan()}
+            disabled={busy || !state || !validRange}
+            onClick={() => void scan(true)}
           >
             Review import
           </BridgeAction>
           {onSkip && state && !state.runs.length && !error && (
-            <BridgeAction className="bd-wide" onClick={onSkip} disabled={busy}>
+            <BridgeAction
+              className="bd-wide bd-outlined"
+              onClick={onSkip}
+              disabled={busy}
+            >
               Skip for now
             </BridgeAction>
           )}
-          <details open={error ? true : undefined}>
-            <summary>Snapshot options</summary>
+          {error && (
             <BridgeAction
               disabled={busy}
               onClick={() =>
@@ -427,7 +526,7 @@ export function ShopImport({
             >
               Refresh shop data
             </BridgeAction>
-          </details>
+          )}
         </div>
       </section>
     );
@@ -436,18 +535,56 @@ export function ShopImport({
     return (
       <section className="bd-screen" aria-label="Existing shop import">
         <ScreenTitle title="Review import" back={onBack} />
-        <p className="bd-muted">Snapshot · {state.run.as_of}</p>
-        {Object.entries(report.counts).map(([dataset, count]) => (
-          <BridgeRow
-            key={dataset}
-            title={labels[dataset as ShopDataset] || dataset}
-            detail="Source records"
-            status={String(count)}
-          />
-        ))}
+        {rangedReview ? (
+          <button
+            type="button"
+            className="bd-history-details"
+            aria-label="Review balances and source records"
+            title="Review balances and source records"
+            onClick={() => setSourceDetails(true)}
+          >
+            Preview · {state.company || "Selected Tally company"}
+          </button>
+        ) : (
+          <p className="bd-muted">Snapshot · {state.run.as_of}</p>
+        )}
+        {rangedReview && report.historical ? (
+          <>
+            <BridgeRow
+              title="Sales vouchers"
+              detail="Historical records"
+              status={String(report.historical.sales)}
+            />
+            <BridgeRow
+              title="Purchase vouchers"
+              detail="Historical records"
+              status={String(report.historical.purchases)}
+            />
+            <BridgeRow
+              title="Existing records"
+              detail="Duplicates will be skipped"
+              status={String(report.historical.duplicates)}
+            />
+            {report.historical.other > 0 && (
+              <BridgeRow
+                title="Other vouchers"
+                detail="Historical records"
+                status={String(report.historical.other)}
+              />
+            )}
+          </>
+        ) : (
+          Object.entries(report.counts).map(([dataset, count]) => (
+            <BridgeRow
+              key={dataset}
+              title={labels[dataset as ShopDataset] || dataset}
+              detail="Source records"
+              status={String(count)}
+            />
+          ))
+        )}
         <p className="bd-muted">
-          Importing this snapshot creates no physical piece IDs or stock
-          movements.
+          No new physical garment IDs or stock balances will be created.
         </p>
         {state.run.issue && <p role="alert">{state.run.issue}</p>}
         {report.issues.map((issue, index) => (
@@ -457,13 +594,20 @@ export function ShopImport({
         ))}
         {error && <p role="alert">{error}</p>}
         {approvalControls}
-        <BridgeAction role="contextual" onClick={() => setSourceDetails(true)}>
-          Review balances and source records
-        </BridgeAction>
-        <details>
-          <summary>Scan another snapshot</summary>
-          {scanControls}
-        </details>
+        {!rangedReview && (
+          <>
+            <BridgeAction
+              role="contextual"
+              onClick={() => setSourceDetails(true)}
+            >
+              Review balances and source records
+            </BridgeAction>
+            <details>
+              <summary>Scan another snapshot</summary>
+              {scanControls}
+            </details>
+          </>
+        )}
       </section>
     );
   return (
@@ -501,7 +645,8 @@ export function ShopImport({
       {state?.run && (
         <>
           <p role="status">
-            Snapshot {state.run.as_of} · {state.run.status} ·{" "}
+            Snapshot {state.run.from_date && `${state.run.from_date} – `}
+            {state.run.as_of} · {state.run.status} ·{" "}
             {state.progress?.completed ??
               state.tasks.filter((t) =>
                 ["completed", "split"].includes(t.status),
@@ -523,6 +668,7 @@ export function ShopImport({
             >
               {state.runs.map((r) => (
                 <option key={r.id} value={r.id}>
+                  {r.from_date && `${r.from_date} – `}
                   {r.as_of} · {r.status} · {r.id.slice(0, 8)}
                 </option>
               ))}
@@ -535,6 +681,16 @@ export function ShopImport({
                   .map(([k, n]) => `${labels[k as ShopDataset] || k}: ${n}`)
                   .join(" · ")}
               </p>
+              {report.historical && (
+                <p>
+                  Sales vouchers {report.historical.sales} · Purchase vouchers{" "}
+                  {report.historical.purchases}
+                  {report.historical.other > 0 &&
+                    ` · Other vouchers ${report.historical.other}`}{" "}
+                  · {report.historical.duplicates} exact duplicates{" "}
+                  {state.run.status === "approved" ? "skipped" : "to skip"}
+                </p>
+              )}
               {report.coverage && (
                 <p>
                   Reconciliation covers {report.coverage.balances} party

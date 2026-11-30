@@ -1,3 +1,4 @@
+import { desktopLabelPage, desktopReprintLabels } from "./desktop-print";
 import {startShopImport,shopImportState,approveShopImport,importShopMaster} from "./shop-import";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
@@ -74,6 +75,10 @@ export async function desktopWorkspace(
     body.input && typeof body.input === "object"
       ? (body.input as Record<string, unknown>)
       : {};
+  if (body.action === "zohoReview") {
+    const { desktopZohoReview } = await import("./zoho/desktop");
+    return desktopZohoReview(ctx, device.id, input);
+  }
   if (body.action === "tallyReview") {
     const s = getBridgeStore();
     const [c] = await s.select<ErpConnectionRow>("erp_connections", {
@@ -137,7 +142,7 @@ export async function desktopWorkspace(
     switch (input.operation) {
       case "shopMaster": return importShopMaster(ctx,c.id,p);
       case "shopRead": return shopImportState(ctx,c.id,typeof p.runId==='string'?p.runId:undefined,typeof p.dataset==='string'?p.dataset:undefined,typeof p.after==='string'?p.after:undefined,typeof p.search==='string'?p.search:undefined,typeof p.recordId==='string'?p.recordId:undefined);
-      case "shopScan": return startShopImport(ctx,c.id,String(p.requestId||''),String(p.asOf||''));
+      case "shopScan": return startShopImport(ctx,c.id,String(p.requestId||''),String(p.asOf||''),p.fromDate === undefined ? undefined : String(p.fromDate));
       case "shopApprove": if(p.confirm!==true)throw new BridgeError('Confirm the reviewed snapshot.');return approveShopImport(ctx,c.id,String(p.runId||''),String(p.reportHash||''));
       case "read": {
         const [identity, receipts, automation, outbox, jobs, mappings, financial, purchases] =
@@ -488,6 +493,8 @@ export async function desktopWorkspace(
         throw new BridgeError("Unsupported review action");
     }
   }
+  if (body.action === "printLabelPage") return desktopLabelPage(ctx,device,input);
+  if (body.action === "reprintLabels") return desktopReprintLabels(ctx,device,input);
   if (body.action === "printQueue") return desktopPrintPage(device, input.view, input.cursor);
   if (body.action === "printReview") return desktopPrintReview(ctx, device, input);
   if (body.action === "read") {

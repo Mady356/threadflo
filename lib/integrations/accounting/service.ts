@@ -126,9 +126,7 @@ export class AccountingService {
       connected_at: new Date().toISOString(),
       last_error_message: null,
       last_error_at: null,
-      // organization selected in a follow-up step
-      provider_organization_id: previous?.provider_organization_id || null,
-      provider_organization_name: previous?.provider_organization_name || null,
+      // Organization selection has its own transaction. Token rotation must preserve it.
     });
 
     return { businessId, connection };
@@ -145,16 +143,23 @@ export class AccountingService {
       throw new AccountingError("Access token unavailable — reconnect Zoho", { code: "reconnect_required", status: 401 });
     }
     const client = new ZohoBooksClient();
-    const data = await client.get<{ organizations?: ZohoOrganization[] }>({
-      path: "/organizations",
-      accessToken,
-      apiDomain: connection.api_domain,
-    });
-    return (data.organizations || []).map((org) => ({
-      id: org.organization_id,
-      name: org.name,
-      currency_code: org.currency_code || null,
-    }));
+    const organizations:AccountingOrganization[]=[];
+    const seen=new Set<string>();
+    for(let page=1;page<=1000;page++) {
+      const data=await client.get<{organizations?:ZohoOrganization[];page_context?:{has_more_page?:boolean}}>({
+        path:"/organizations",accessToken,apiDomain:connection.api_domain,query:{page,per_page:200}
+      });
+      if(!Array.isArray(data.organizations) || (data.organizations.length >=200 && typeof data.page_context?.has_more_page!=="boolean"))
+        throw new AccountingError("Incomplete Zoho organization list",{code:"incomplete_organization_list",status:409});
+      for(const org of data.organizations){
+        if(!org.organization_id || !org.name || seen.has(org.organization_id))
+          throw new AccountingError("Organization list changed. Refresh the available books.",{code:"organization_list_changed",status:409});
+        seen.add(org.organization_id);
+        organizations.push({id:org.organization_id,name:org.name,currency_code:org.currency_code||null});
+      }
+      if(data.page_context?.has_more_page!==true)return organizations;
+    }
+    throw new AccountingError("The organization list exceeds the supported review limit.",{code:"organization_page_limit",status:409});
   }
 
   static async selectZohoOrganization(input: {
@@ -166,6 +171,7 @@ export class AccountingService {
     if (!connection) throw new AccountingError("Not connected", { code: "not_connected", status: 400 });
 
     if(connection.provider_organization_id && connection.provider_organization_id !== input.organizationId) throw new AccountingError("This connection is bound to its original organization. Use a separate Threadflo business for another set of books.",{code:"org_change_blocked",status:409});
+    const expected = { business_id: connection.business_id, provider_organization_id: connection.provider_organization_id, connected_at: connection.connected_at, status: connection.status };
     const orgs = await this.listZohoOrganizations(input.businessId);
     const match = orgs.find((org) => org.id === input.organizationId);
     if (!match) {
@@ -180,9 +186,10 @@ export class AccountingService {
       provider_organization_name: match.name,
       status: "connected",
       last_error_message: null,
-    });
+    }, expected);
+    if (!updated) throw new AccountingError("The connection changed. Review the original organization again.",{code:"organization_scope_changed",status:409});
 
-    const connector = createConnectorForConnection(updated!);
+    const connector = createConnectorForConnection(updated);
     const test = await connector!.testConnection();
     if (!test.ok) {
       await updateAccountingConnection(connection.id, {

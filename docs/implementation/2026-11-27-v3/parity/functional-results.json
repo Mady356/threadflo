@@ -2329,5 +2329,54 @@
     "result": "PASS",
     "scope": "Feature source f636cbd4, 34 families, five changed/open families",
     "detail": "72 repository commands, seven fixture browser commands and seven focused application/build/registry checks. The current regression report records individual results, simulated boundaries and setup retries."
+  },
+  {
+    "suite": "Capability verification · selected-label-db",
+    "result": "PASS",
+    "scope": "Database",
+    "detail": "PostgreSQL 17 applied all migrations. Original labels, repeated copies, template preservation, scope, overlapping confirmations, audit and zero stock change were checked.",
+    "logSha256": "b5a90f5e71037aa5f176647d49c8baee910ecea895eb6a459ee3ef2cc4f48842"
+  },
+  {
+    "suite": "Capability verification · bridge-contracts",
+    "result": "PASS",
+    "scope": "Bridge server and Tally source fixture",
+    "detail": "Validated the actual inclusive XML date boundaries, company scope, counts and two-pass import. Publishing once, overlapping imports, changed voucher versions and stale previews were exercised against the SQL schema.",
+    "logSha256": "6dfb555ac6317ff93408e00496fa60e39617bed94f1ff61cb86e04930bd35052"
+  },
+  {
+    "suite": "Capability verification · zoho-device-db",
+    "result": "PASS",
+    "scope": "Bridge server and PostgreSQL with provider HTTP fixtures",
+    "detail": "Verified the device grant, first-organization compare-and-set, exact IDs, pagination, mapping revisions, stale grants, read-only discovery and original-job retries.",
+    "logSha256": "09cf3422741e62799b1faf9f3e3352f2c5565f72a72e0b20247e5414072a5643"
+  },
+  {
+    "suite": "Capability verification · bridge-renderers",
+    "result": "PASS",
+    "scope": "Desktop renderer with simulated native transport",
+    "detail": "Normal settings and ERP navigation, readable status, optional historical imports, original-label selection and all 12 native Zoho screens. The desktop renderer loaded without an external ERP or physical printer.",
+    "logSha256": "2877f969ef4bf9b7a5e0cc9e585e269a4738bf828630e4a3b4770b81cc4b5907"
+  },
+  {
+    "suite": "Capability verification · worker-advance-acceptance",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "Recorded a paid advance, refused excess and wrong-source allocations, applied ₹500 once, and posted ₹700 against the approved balance. Recovery returned the same receipt with ₹900 pending and zero stock movement.",
+    "logSha256": "1eadf08b58227afb8ef29570279b3709daeb229c7600afbc963ded5b3f2a5598"
+  },
+  {
+    "suite": "Capability verification · worker-ordinary-acceptance",
+    "result": "PASS",
+    "scope": "Authenticated local Supabase",
+    "detail": "An earlier ₹500 payment and later ₹700 payment remained distinct ordinary payments. Checked job and payment totals, lost acknowledgement, receipt lookup and no stock movement.",
+    "logSha256": "212096498acc7c8d0a539bca1719a088694d18e355d2aad775e27711ce026e73"
+  },
+  {
+    "suite": "Capability verification · owner-grant-acceptance",
+    "result": "PASS",
+    "scope": "Authenticated owner with provider HTTP fixtures",
+    "detail": "Signed in normally, granted and revoked a specific device and store, selected the exact Zoho organization, reviewed account/party/item IDs and handled retry and disconnect.",
+    "logSha256": "d2cd43290410fe28c7c9ff7d546af9713fe0e3d815acef1cf189d60e15dc7381"
   }
 ]

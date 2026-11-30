@@ -1298,7 +1298,7 @@ export function ProductionWorkspace({
               <small>Rate and charges</small>
               {charges(job) === null
                 ? "To agree"
-                : `${money(charges(job)!)} recognised · ${money(job.paid)} paid · ${money(payable(job)!)} due under agreement`}
+                : `${money(charges(job)!)} recognised · ${money(job.paid)} paid${job.advanceApplied ? " · " + money(job.advanceApplied) + " advance applied" : ""} · ${money(payable(job)!)} due under agreement`}
             </span>
             <span>›</span>
           </button>
@@ -1456,7 +1456,8 @@ export function ProductionWorkspace({
             {sheet === "workerDetails" && profile ? <>
               <h2>{profile.name}</h2><p>{workerWorkTypes(profile).join(" · ") || "Work type not set"}</p><p>{profile.phone || "No phone recorded"}</p>
               {data.permissions?.createWorker ? <Button onClick={()=>openSheet("editWorker")}>Edit contact and work types</Button> : null}
-              {data.account && data.permissions?.account !== false ? <section className="pr-card"><h3>Worker account · this branch</h3><p>Recognised {money(Number(data.account.recognised))}</p><p>Recorded payments {money(Number(data.account.paid))}</p><p>Payable {money(Number(data.account.due))}</p>{Number(data.account.unknown)>0 ? <p>{data.account.unknown} jobs have charges not established.</p> : null}</section> : null}
+              {data.account && data.permissions?.account !== false ? <section className="pr-card"><h3>Worker account · this branch</h3><p>Recognised {money(Number(data.account.recognised))}</p><p>Recorded payments {money(Number(data.account.paid))}</p>{Boolean(data.account.advanceApplied) && <p>Advance applied {money(Number(data.account.advanceApplied))}</p>}<p>Payable {money(Number(data.account.due))}</p>
+                {data.permissions?.recordPayment && data.account.advanceApplied !== undefined && <a href={`/more/parties/${profile.id}?view=charges&advance=1&entity=${encodeURIComponent(entity)}`}>Manage worker advances</a>}{Number(data.account.unknown)>0 ? <p>{data.account.unknown} jobs have charges not established.</p> : null}</section> : null}
               <p className="pr-muted">Completed jobs remain in Completed. Open a job’s Rate and charges to review its agreement, recognised charges and recorded payments. Work completion does not mark it paid.</p>
               <Button onClick={()=>{setFilter("Completed");setPage(1);closeSheet();}}>Completed jobs and accounts</Button>
               {workerUnavailable(profile) ? <p className="pr-warning">Archived worker. Historical jobs remain available; new work is disabled.</p> : null}
@@ -2179,7 +2180,7 @@ function RateEditor({
             {charges(job) === null ? "Not agreed" : money(charges(job)!)}
           </p>
           <p>
-            Paid {money(job.paid)} · Due{" "}
+            Paid {money(job.paid)}{job.advanceApplied ? " · Advance applied " + money(job.advanceApplied) : ""} · Due{" "}
             {payable(job) === null ? "Not established" : money(payable(job)!)}
           </p>
           <details>

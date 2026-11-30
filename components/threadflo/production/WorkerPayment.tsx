@@ -9,7 +9,7 @@ import {
 } from "@/lib/production/workspace";
 import { accountingToday } from "@/lib/threadflo/accounting-date";
 import { FullScreenTask } from "../FullScreenTask";
-import { Button, money } from "../ui";
+import { Button, DirectoryRecord, money } from "../ui";
 import { useProduction } from "./useProduction";
 
 export type PostedPayment = {
@@ -24,6 +24,7 @@ export type PostedPayment = {
       date: string;
       method: string;
       reference?: string;
+      pendingApproval?: number;
     };
   };
 };
@@ -89,6 +90,7 @@ export function WorkerPayment({
     [receipt, setReceipt] = useState<PostedPayment | null>(null);
   const pending = api.pendingCommand;
   const ownPending = pending?.action === "payment" && pending.id === job.id;
+  const [editingMethod, setEditingMethod] = useState(false);
   const [operation, setOperation] = useState("");
   const locked = api.busy || api.uncertain;
   const valid =
@@ -131,54 +133,55 @@ export function WorkerPayment({
       : 0);
   const back = () => {
     if (!locked) {
-      if (review) setReview(false);
+      if (editingMethod) setEditingMethod(false);
+      else if (review) setReview(false);
       else close();
     }
   };
   return (
     <FullScreenTask
-      title={review ? "Review payment" : "Record payment"}
+      title={
+        editingMethod
+          ? "Payment details"
+          : review
+            ? "Review payment"
+            : "Record payment"
+      }
       context={context}
       node={review ? "2967:38697" : "2967:38652"}
-      className="checkout-native-task"
+      className="checkout-native-task worker-payment"
       onBack={back}
       locked={locked}
       footer={
         <>
           <Button
             variant="primary"
-            disabled={locked || !valid || !api.data}
-            onClick={review ? () => void confirm() : () => setReview(true)}
+            disabled={locked || (editingMethod ? !date : !valid || !api.data)}
+            onClick={
+              editingMethod
+                ? () => setEditingMethod(false)
+                : review
+                  ? () => void confirm()
+                  : () => setReview(true)
+            }
           >
-            {review ? "Confirm payment" : "Review payment"}
+            {editingMethod
+              ? "Done"
+              : review
+                ? "Confirm payment"
+                : "Review payment"}
           </Button>
-          <Button disabled={locked} onClick={back}>
-            {review ? "Back" : "Cancel"}
-          </Button>
+          {!editingMethod && (
+            <Button disabled={locked} onClick={back}>
+              {review ? "Back" : "Cancel"}
+            </Button>
+          )}
         </>
       }
     >
-      {review ? (
+      {editingMethod ? (
         <>
-          {valueRow("Paid to " + name, money(Number(paid)))}
-          {valueRow("Method", method)}
-          {valueRow("Approved charges", money(approvedCharges(job)!))}
-          {job.paid > 0 &&
-            valueRow("Payments already recorded", money(job.paid))}
-        </>
-      ) : (
-        <>
-          {valueRow("Approved amount due", money(due))}
-          <label className="tf-editable-field">
-            <span>Amount paid</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              value={paid}
-              onChange={(e) => setPaid(e.target.value)}
-              disabled={locked}
-            />
-          </label>
+          {valueRow("Job", job.reference)}
           <label className="tf-editable-field">
             <span>Payment method</span>
             <select
@@ -192,27 +195,6 @@ export function WorkerPayment({
               ))}
             </select>
           </label>
-        </>
-      )}
-      {!review &&
-        job.paid > 0 &&
-        valueRow("Payments already recorded", money(job.paid))}
-      {valid &&
-        valueRow(
-          review ? "Amount due after" : "Balance after payment",
-          money(amount(due - Number(paid))),
-        )}
-      {review ? (
-        <details>
-          <summary>Job and payment details</summary>
-          {valueRow("Job", job.reference)}
-          {valueRow("Payment date", date)}
-          {reference && valueRow("Reference", reference)}
-        </details>
-      ) : (
-        <details>
-          <summary>Job, date and reference</summary>
-          {valueRow("Job", job.reference)}
           <label className="tf-editable-field">
             Payment date
             <input
@@ -230,16 +212,72 @@ export function WorkerPayment({
               disabled={locked}
             />
           </label>
-        </details>
+        </>
+      ) : review ? (
+        <>
+          {valueRow("Paid to " + name, money(Number(paid)))}
+          {valueRow("Method", method)}
+          {date !== accountingToday() && valueRow("Payment date", date)}
+          {reference && valueRow("Reference", reference)}
+          {valueRow("Approved charges", money(approvedCharges(job)!))}
+          {Boolean(job.advanceApplied) &&
+            valueRow("Advance applied", money(job.advanceApplied!))}
+          {job.paid > 0 &&
+            valueRow("Payments already recorded", money(job.paid))}
+        </>
+      ) : (
+        <>
+          {valueRow("Approved amount due", money(due))}
+          <label className="tf-editable-field worker-amount-paid">
+            <span>Amount paid</span>
+            <span className="worker-paid-prefix" aria-hidden="true">₹</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={paid}
+              onChange={(e) => setPaid(e.target.value)}
+              disabled={locked}
+            />
+          </label>
+          <DirectoryRecord
+            name="Payment method"
+            detail={method}
+            onClick={() => setEditingMethod(true)}
+            disabled={locked}
+          />
+        </>
       )}
-      <p className="checkout-note">
-        {review
-          ? "Confirm only after sending payment."
-          : "Record only after sending payment."}
-        {approvalPending > 0 &&
-          " " + money(approvalPending) + " pending approval is excluded."}
-      </p>
-      {!valid && (
+      {!editingMethod &&
+        !review &&
+        Boolean(job.advanceApplied) &&
+        valueRow("Advance already applied", money(job.advanceApplied!))}
+      {!editingMethod &&
+        !review &&
+        job.paid > 0 &&
+        valueRow("Payments already recorded", money(job.paid))}
+      {!editingMethod &&
+        valid &&
+        valueRow(
+          review ? "Amount due after" : "Balance after payment",
+          money(amount(due - Number(paid))),
+        )}
+      {!editingMethod && (
+        <p className="checkout-note">
+          {review
+            ? approvalPending > 0
+              ? "Pending approval remains " +
+                money(approvalPending) +
+                ". Payment does not approve that charge."
+              : "Confirm only after sending payment."
+            : "Record only after sending payment." +
+              (approvalPending > 0
+                ? " The " +
+                  money(approvalPending) +
+                  " pending approval is excluded."
+                : "")}
+        </p>
+      )}
+      {!editingMethod && !valid && (
         <p role="alert">
           Enter a positive amount within the approved amount due and a valid
           payment date.
@@ -302,20 +340,30 @@ export function WorkerPaymentReceipt({
     ["Paid to", name],
     ...(code ? [["Worker", code]] : []),
     ...(approved === null ? [] : [["Approved charges", money(approved)]]),
+    ...(receipt.job.advanceApplied
+      ? [["Advance applied", money(receipt.job.advanceApplied)]]
+      : []),
     ...(previous > 0 ? [["Payments already recorded", money(previous)]] : []),
     ["Payment · " + payment.method, money(Number(payment.amount))],
+
+    ...(balance === null ? [] : [["Approved balance due", money(balance)]]),
+  ];
+  const details = [
+    ["Job", receipt.job.reference],
     ["Date", payment.date],
     ...(payment.reference ? [["Reference", payment.reference]] : []),
-    ...(balance === null
-      ? []
-      : [["Approved balance due for this job", money(balance)]]),
-    ["Job", receipt.job.reference],
   ];
+  const pendingNote = payment.pendingApproval
+    ? "Pending approval · " +
+      money(payment.pendingApproval) +
+      " · not included in this payment."
+    : "";
   async function share() {
     const text = [
       business,
       "Job worker payment",
-      ...rows.map(([label, value]) => label + " · " + value),
+      ...[...rows, ...details].map(([label, value]) => label + " · " + value),
+      pendingNote,
     ]
       .filter(Boolean)
       .join("\n");
@@ -349,10 +397,18 @@ export function WorkerPaymentReceipt({
     >
       <article className="worker-payment-paper">
         <small>{business}</small>
-        <h2>Job worker payment</h2>
+        <details className="worker-receipt-details">
+          <summary aria-label="Job worker payment, show date and original job">
+            <h2>Job worker payment</h2>
+          </summary>
+          {details.map(([label, value]) => (
+            <div key={label}>{valueRow(label, value)}</div>
+          ))}
+        </details>
         {rows.map(([label, value]) => (
           <div key={label}>{valueRow(label, value)}</div>
         ))}
+        {pendingNote && <p className="checkout-note">{pendingNote}</p>}
       </article>
       {shareMessage && <p role="status">{shareMessage}</p>}
     </FullScreenTask>

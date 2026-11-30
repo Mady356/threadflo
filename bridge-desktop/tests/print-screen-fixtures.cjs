@@ -46,6 +46,10 @@ const { pathToFileURL } = require("node:url");
       printQueue: async (which, cursor) => which === "test" ? { jobs: [view(test)], nextCursor: null } :
         cursor === "first" ? { jobs: [view(completed)], nextCursor: "older" } :
           { jobs: [view({ id: "older", title: "Earlier label job", rawStatus: "cancelled" })], nextCursor: null },
+      printLabelPage: async () => ({labels: Array.from({length:12},(_,index)=>({
+        index,barcode:"TF-"+String(1201+index).padStart(7,"0"),detail:"Cotton kurta · Navy"
+      })),total:12,next:null}),
+      reprintLabels: async (id,token,selection) => {window.sent.push(["selected",id,token,selection]); job.rawStatus="completed"; return {jobId:"child"};},
       printReview: async (id, token, operation) => {
         window.sent.push([operation, id, token]);
         if (id === job.id) job.rawStatus = "queued";
@@ -132,13 +136,23 @@ const { pathToFileURL } = require("node:url");
     const jobStatus = page.getByLabel("Status and print job actions");
     await jobStatus.click();
     await button("Close without reprinting").waitFor();
-    await jobStatus.click();
-    await button("Review reprint").click();
+    await button("Review whole batch or remainder").click();
     await button("Reprint 12 labels").waitFor();
     await button(/^Unacknowledged part/).click();
     await button("Reprint 10 labels").waitFor();
+    await button("Cancel").click();
+    await button("Review reprint").click();
+    assert.equal(await button("Reprint 0 labels").isEnabled(),false);
+    await button(/^TF-0001201/).click();
+    await button(/^TF-0001202/).click();
+    await button("Cancel").click();
+    assert.equal((await page.evaluate(()=>window.sent)).filter(row=>row[0]==="selected").length,0);
+    await button("Review reprint").click();
+    await button(/^TF-0001201/).click();
+    await button(/^TF-0001202/).click();
+    assert.equal(await button(/^TF-0001203/).getAttribute("aria-pressed"),"false");
     await shot("2915-9777");
-    await button("Reprint 10 labels").click();
+    await button("Reprint 2 labels").click();
     await page.getByText("No pending print jobs", { exact: true }).waitFor();
     await shot("2910-9527");
     await button("History").click();
@@ -160,7 +174,7 @@ const { pathToFileURL } = require("node:url");
     await heading("Set up this computer").waitFor();
     assert.deepEqual(await page.evaluate(() => window.sent), [
       ["edit", "ZDesigner ZD421", "name", "Labels counter"], ["test", "ZDesigner ZD421"], ["missing", "sample", "fixture-test-token"],
-      ["retryRemaining", "labels", "fixture-token"], ["remove", "ZDesigner ZD421"],
+      ["selected", "labels", "fixture-token","0300"], ["remove", "ZDesigner ZD421"],
     ]);
     assert.deepEqual(errors, []);
     console.log("Desktop print and device fixtures passed at 1024, 1280 and 1440px.");

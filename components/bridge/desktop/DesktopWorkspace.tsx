@@ -399,7 +399,7 @@ export function DesktopWorkspace({
       );
       break;
     case "zoho":
-      content = <ZohoWorkspace key={data.zoho?.label} back={goHome} status={data.zoho} refresh={refreshAfterAction} />;
+      content = <ZohoWorkspace adapter={adapter} back={goHome} status={data.zoho} refresh={refreshAfterAction} />;
       break;
     case "discover":
       content = (

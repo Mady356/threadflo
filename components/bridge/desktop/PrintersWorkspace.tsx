@@ -8,6 +8,7 @@ import type {
   PrintResolution,
   Workspace,
 } from "./adapter";
+import { ReprintLabels } from "./ReprintLabels";
 import { BridgeAction, BridgeRow, ScreenTitle } from "./Chrome";
 
 const purposeLabel = {
@@ -78,6 +79,7 @@ export function PrintersWorkspace({
   const [name, setName] = useState("");
   const [test, setTest] = useState<PrintJob | null>(null);
   const [retry, setRetry] = useState<"retryAll" | "retryRemaining">("retryAll");
+  const [batchOptions,setBatchOptions] = useState(false);
   const running = useRef(false);
 
   const run = async (work: () => Promise<void>) => {
@@ -675,6 +677,7 @@ export function PrintersWorkspace({
       const job = view.job;
       const canReview =
         Boolean(job.reviewToken && adapter.printReview) && !job.operatorOutcome;
+      const canSelect = Boolean(adapter.reprintLabels && adapter.printLabelPage && job.reviewToken && job.printKind === "labels" && !job.printerArchived && (job.rawStatus==="completed" || (job.rawStatus==="failed" && !job.operatorOutcome)));
       const canRepeat =
         canReview && job.rawStatus === "failed" && !job.printerArchived;
       const from =
@@ -718,6 +721,9 @@ export function PrintersWorkspace({
                 <BridgeAction role="contextual" disabled={busy} onClick={() => {
                   if (window.confirm("Close this job without sending another print?")) resolve(job, "closed", from);
                 }}>Close without reprinting</BridgeAction>
+                {canRepeat && canSelect && <BridgeAction role="contextual" disabled={busy} onClick={()=>{
+                  setBatchOptions(true);setRetry("retryAll");open({kind:"reprint",job,from:view.from});
+                }}>Review whole batch or remainder</BridgeAction>}
               </details>
             ) : <BridgeRow title="Status" detail={job.error?.title} status={jobStatus(job)} />}
             {job.rawStatus === "failed" && !job.operatorOutcome && (
@@ -738,11 +744,12 @@ export function PrintersWorkspace({
                     Confirm printed
                   </BridgeAction>
                 )}
-              {canRepeat && (
+              {(canRepeat || canSelect) && (
                 <BridgeAction
                   className="bd-wide"
                   disabled={busy}
                   onClick={() => {
+                    setBatchOptions(false);
                     setRetry("retryAll");
                     open({ kind: "reprint", job, from: view.from });
                   }}
@@ -752,7 +759,13 @@ export function PrintersWorkspace({
               )}
             </div>
           </>
-        ) : (
+        ) : canSelect && !batchOptions ? <ReprintLabels key={job.id+job.reviewToken} adapter={adapter} job={job} busy={busy}
+          back={()=>open({kind:"review",job,from:view.from})}
+          submit={selection=>void run(async()=>{
+            await adapter.reprintLabels!(job.id,job.reviewToken!,selection);
+            setPending(null);open(from);await refresh();
+            if(from.kind==="history" && adapter.printQueue) setHistory(await adapter.printQueue("history","first"));
+          })}/> : (
           <>
             <ScreenTitle
               title={

@@ -46,6 +46,13 @@ for (const state of states) {
     assert(state.test && state.functionalReview, state.node);
     assert.equal(results.get(state.test), "PASS", state.test);
   }
+  if (state.functionalEvidence) {
+    const { script, corroboratingSuite } = state.functionalEvidence;
+    assert.match(script, /^(scripts|bridge-desktop\/tests)\/[\w/.-]+\.(ts|cjs|mjs)$/);
+    assert(!script.includes(".."), script);
+    await access(path.join(repo, script));
+    if (corroboratingSuite) assert.equal(results.get(corroboratingSuite), "PASS", corroboratingSuite);
+  }
   assert.deepEqual(await verifyImage(state.reference, state.referenceSha256), [frame.width, frame.height]);
   for (const evidence of state.actual) {
     await verifyImage(evidence.file, evidence.sha256);

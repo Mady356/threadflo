@@ -109,12 +109,19 @@ export async function loadOperationalSnapshot(actor: OperationalActor) {
   const purchaseIds = (purchases.data || []).map((row) => String(row.id));
   // New Production JSON holds private agreement/reference data. The legacy
   // snapshot must not bypass the workspace's branch and ledger permissions.
-  const permitted=await allowedEntities(actor),readProduction=canAccessFunction(actor.role,'view_external_worker_ledger');
-  jobs.data=(jobs.data||[]).filter(row=>visibleProductionJob(actor.userId,row)&&(!row.workspace||(readProduction&&permitted.includes(row.company_entity_id))));
+  const [permitted, ledgerGrants] = await Promise.all([
+    allowedEntities(actor),
+    admin.from("entity_access").select("company_entity_id,permissions").eq("user_id",actor.userId),
+  ]);
+  if (ledgerGrants.error) throw new SnapshotUnavailable("worker ledger permissions");
+  const readProduction = canAccessFunction(actor.role,"view_external_worker_ledger");
+  const ledgerEntities = permitted.filter((id: string) => !ledgerGrants.data?.some(g => g.company_entity_id === id &&
+    (g.permissions?.view === false || g.permissions?.view_external_worker_ledger === false)));
+  jobs.data=(jobs.data||[]).filter(row=>visibleProductionJob(actor.userId,row)&&(!row.workspace||(readProduction&&ledgerEntities.includes(row.company_entity_id))));
   const visibleJobs=new Set((jobs.data||[]).map(row=>row.id));
   media.data=(media.data||[]).filter(row=>!row.metadata?.salesVisit&&
-    (!row.metadata?.job||(readProduction&&permitted.includes(row.metadata.entity)&&visibleJobs.has(row.metadata.job))));
-  accounting.data=(accounting.data||[]).filter(row=>row.related_entity_type!=='production_job'||(readProduction&&permitted.includes(row.company_entity_id)));
+    (!row.metadata?.job||(readProduction&&ledgerEntities.includes(row.metadata.entity)&&visibleJobs.has(row.metadata.job))));
+  accounting.data=(accounting.data||[]).filter(row=>!['production_job','production_worker_advance'].includes(row.related_entity_type)||(readProduction&&ledgerEntities.includes(row.company_entity_id)));
   const saleIds = (sales.data || []).map((row) => String(row.id));
   const jobIds = (jobs.data || []).map((row) => String(row.id));
 

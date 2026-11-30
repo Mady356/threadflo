@@ -1,110 +1,17 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { BridgeAction, BridgeRow, ScreenTitle } from "./Chrome";
-import type { ZohoStatus } from "./adapter";
+import type { DesktopAdapter, ZohoStatus } from "./adapter";
 
+import { NativeZohoWorkspace } from "./NativeZohoWorkspace";
+import { ZohoScreen, type Row } from "./ZohoScreen";
+import type { ZohoReviewSession } from "@/lib/bridge/zoho/discovery";
+export { ZohoScreen, type ZohoScreenModel } from "./ZohoScreen";
 export const zohoBrowserUrl =
   "https://app.threadflo.in/more/settings/bridge/zoho";
 
-type Row = {
-  title: string;
-  detail?: string;
-  status?: string;
-  choose?: () => void;
-};
-type Action = {
-  label: string;
-  role?: "primary" | "secondary" | "contextual" | "destructive";
-  activate?: () => void;
-};
-export type ZohoScreenModel = {
-  title: string;
-  heading?: string;
-  text?: string[];
-  rows?: Row[];
-  search?: { label: string; value: string; change: (value: string) => void };
-  footer?: ReactNode;
-  actions?: Action[];
-  headerAction?: Action;
-};
-
-/** Shared content for native status and the offline OAuth/design fixtures.
- * Every interactive action must be supplied by the host that owns its permission.
- */
-export function ZohoScreen({
-  model,
-  back,
-}: {
-  model: ZohoScreenModel;
-  back?: () => void;
-}) {
-  const header = model.headerAction;
-  return (
-    <div className="bd-screen">
-      <ScreenTitle
-        title={model.title}
-        back={back}
-        action={
-          header && (
-            <BridgeAction
-              role={header.role}
-              disabled={!header.activate}
-              onClick={header.activate}
-            >
-              {header.label}
-            </BridgeAction>
-          )
-        }
-      />
-      {model.heading && <h2>{model.heading}</h2>}
-      {model.text?.map((line) => (
-        <p className="bd-muted" key={line}>
-          {line}
-        </p>
-      ))}
-      {model.search && (
-        <label className="bd-field">
-          {model.search.label}
-          <input
-            value={model.search.value}
-            onChange={(event) => model.search?.change(event.target.value)}
-          />
-        </label>
-      )}
-      {model.rows && (
-        <div>
-          {model.rows.map((row) => (
-            <BridgeRow
-              key={row.title}
-              title={row.title}
-              detail={row.detail}
-              status={row.status}
-              onClick={row.choose}
-            />
-          ))}
-        </div>
-      )}
-      {model.footer}
-      {model.actions && (
-        <div className="bd-actions">
-          {model.actions.map((action) => (
-            <BridgeAction
-              key={action.label}
-              role={action.role}
-              disabled={!action.activate}
-              onClick={action.activate}
-            >
-              {action.label}
-            </BridgeAction>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** The desktop opens the owner-authorized browser flow. Only the workspace
- * status read can establish a connection or enable accounting. */
-export function ZohoWorkspace({ back, status, refresh }: {
+/** OAuth stays in the signed-in browser; native management requires an explicit device grant. */
+export function ZohoWorkspace({ back, status, refresh, adapter }: {
+  adapter?: DesktopAdapter;
   back: () => void;
   status?: ZohoStatus | null;
   refresh: () => Promise<void>;
@@ -113,6 +20,16 @@ export function ZohoWorkspace({ back, status, refresh }: {
   const [checking, setChecking] = useState(false);
   const [disconnectCompany, setDisconnectCompany] = useState("");
   useEffect(() => setDisconnectCompany(""), [status?.company, status?.sync, status?.label]);
+  useEffect(()=>{if(status?.label!=="Not connected")setWaiting(false);},[status?.label]);
+  const [grant,setGrant]=useState<ZohoReviewSession|null>(null);
+  useEffect(()=>{
+    let current=true;
+    if(!adapter?.zohoReview || !status || !["Connected","Setup incomplete"].includes(status.label)){setGrant(null);return;}
+    const check=()=>adapter.zohoReview!("session","{}").then(value=>{if(current)setGrant(value as ZohoReviewSession|null);}).catch(()=>{if(current)setGrant(null);});
+    void check();
+    return ()=>{current=false;};
+  },[adapter,status]);
+  if(grant && adapter?.zohoReview) return <NativeZohoWorkspace key={grant.grant} initial={grant} request={adapter.zohoReview} back={back} browserUrl={zohoBrowserUrl}/>;
   const browserLink = (label: string, primary: boolean) => (
     <div className="bd-actions"><a href={zohoBrowserUrl} target="_blank" rel="noreferrer"
       className={`br-btn bd-action bd-wide ${primary ? "primary" : "secondary"}`}

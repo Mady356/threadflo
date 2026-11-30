@@ -159,6 +159,7 @@
     "benchmark:screen-reads": "node --import tsx scripts/screen-read-benchmark.ts",
     "test:workspace": "esbuild scripts/workspace-functionality-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.workspace-test.bundle.cjs && node scripts/.workspace-test.bundle.cjs",
     "test:bridge": "tsc -p scripts/tsconfig.bridge-tests.json && node scripts/bridge-test-runner.cjs && node scripts/bridge-migration-tests.mjs && node scripts/bridge-bootstrap-tests.cjs && node scripts/bridge-shop-db-tests.mjs && node scripts/bridge-shop-orchestration-tests.cjs",
+    "test:bridge:device-db": "node --import tsx scripts/bridge-selected-label-db-tests.ts && node --import tsx scripts/zoho-device-review-tests.ts",
     "test:communications": "node --import tsx scripts/communications-tests.ts",
     "dev:comms": "node scripts/dev-comms.mjs",
     "communications:worker": "node --import tsx scripts/communications-worker.ts",

@@ -141,20 +141,26 @@ export async function upsertAccountingConnection(
 export async function updateAccountingConnection(
   connectionId: string,
   patch: Partial<AccountingConnection>,
+  expected?: Pick<AccountingConnection,"business_id"|"provider_organization_id"|"connected_at"|"status">,
 ): Promise<AccountingConnection | null> {
   if (isMemoryBackend()) {
     const row = memory.connections.find((c) => c.id === connectionId);
-    if (!row) return null;
+    if (!row || (expected && (row.business_id!==expected.business_id || row.provider_organization_id!==expected.provider_organization_id ||
+      row.connected_at!==expected.connected_at || row.status!==expected.status))) return null;
     Object.assign(row, patch, { updated_at: nowIso() });
     return row;
   }
   const admin = createSupabaseAdminClient();
-  const { data, error } = await admin
+  let query = admin
     .from("accounting_connections")
     .update({ ...patch, updated_at: nowIso() })
-    .eq("id", connectionId)
-    .select("*")
-    .maybeSingle();
+    .eq("id", connectionId);
+  if(expected){
+    query=query.eq("business_id",expected.business_id).eq("status",expected.status);
+    query=expected.connected_at?query.eq("connected_at",expected.connected_at):query.is("connected_at",null);
+    query=expected.provider_organization_id?query.eq("provider_organization_id",expected.provider_organization_id):query.is("provider_organization_id",null);
+  }
+  const {data,error}=await query.select("*").maybeSingle();
   if (error) throw error;
   return (data as AccountingConnection | null) || null;
 }

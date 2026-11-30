@@ -12,6 +12,7 @@ import { formatAccountingDate } from "@/lib/format";
 import { gstStates } from "@/lib/tax/states";
 import { safeMoreReturn } from "@/lib/threadflo/more-stock";
 import { MoreSurface } from "./MoreSurface";
+import { WorkerAdvances, type WorkerAdvance } from "./production/WorkerAdvances";
 import { WorkerPayment, WorkerPaymentReceipt, validReceipt, type PostedPayment } from "./production/WorkerPayment";
 import { ContactEditor } from "./ContactEditor";
 import {
@@ -262,7 +263,13 @@ type WorkerData = {
   draftCount?: number;
   completedTotal?: number;
   nextCursor: string | null;
+  permissions?: { recordPayment?: boolean };
   account: {
+    advanceApplied?: number;
+    approved?: number;
+    nextAdvance?: WorkerAdvance | null;
+    lastPaymentId?: string | null;
+    pendingApproval?: number;
     recognised: number;
     paid: number;
     due: number;
@@ -271,8 +278,9 @@ type WorkerData = {
 };
 export function ContactDetails({ id }: { id: string }) {
   const auth = useAuth(),
+    params = useSearchParams(),
     boot = useWorkspaceBootstrap(),
-    entity = boot.data?.activeEntityId || "";
+    entity = params.get("entity") || boot.data?.activeEntityId || "";
   return (
     <ScopedContactDetails
       key={`${auth.user?.businessId}:${auth.user?.id}:${entity}:${id}`}
@@ -306,6 +314,8 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     [offset, setOffset] = useState(0),
     [workers, setWorkers] = useState<WorkerData | null>(null),
     [paying, setPaying] = useState<Job | null>(null),
+    [managingAdvances, setManagingAdvances] = useState(params.get("advance") === "1"),
+    [accountActions, setAccountActions] = useState(false),
     [choosePayable, setChoosePayable] = useState(false),
     [paymentReceipt, setPaymentReceipt] = useState<PostedPayment | null>(null),
     [showReceipt, setShowReceipt] = useState(false),
@@ -483,7 +493,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
   }, [entity, id, party, supplier, customer, pane, historyOffset, attempt]);
   const paneLoading = pane === "work" ? historyLoading : workerLoading,
     paneError = pane === "work" ? historyError : workerError;
-  const paneReturn = `/more/parties/${id}?${new URLSearchParams({ view: pane, return: back })}`;
+  const paneReturn = `/more/parties/${id}?${new URLSearchParams({ view: pane, return: back, ...(params.get("entity") ? {entity} : {}) })}`;
   function selectPane(
     value: "details" | "purchases" | "work" | "charges" | "tax",
   ) {
@@ -506,7 +516,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
   );
   const firstPurchase = account?.entries.find(entry => entry.kind === "purchase");
   const onlyInvoice = account?.summary.invoices === 1 && account.next === null ? firstPurchase : undefined;
-  const posted = params.get("posted");
+  const posted = params.get("posted") || workers?.account?.lastPaymentId;
   useEffect(() => {
     if (!posted || !entity || pane !== "charges" || !/^[0-9a-f-]{36}$/i.test(posted)) return;
     const abort = new AbortController();
@@ -528,6 +538,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     !historyRows.length &&
     historyNext === null &&
     workers?.jobs.length === 0 &&
+    !workers.account?.nextAdvance &&
     !workers.legacy?.length &&
     !workers.draftCount &&
     !workers.directoryWorkers?.some(row => row.id === id && row.activeCount > 0) &&
@@ -565,11 +576,21 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
     allAccountJobs.every(j => approvedCharges(j) !== null) &&
     amount(allAccountJobs.reduce((sum,j) => sum + (charges(j) ?? 0),0)) === workers.account.recognised &&
     amount(allAccountJobs.reduce((sum,j) => sum + j.paid,0)) === workers.account.paid;
-  const canRecord = ["owner","admin"].includes(auth.user?.role || "");
-  const settled = Boolean(workers?.account && workers.account.paid > 0 && workers.account.due === 0);
+  const canRecord = ["owner","admin"].includes(auth.user?.role || "") && workers?.permissions?.recordPayment !== false;
+  const advanceApplied = workers?.account?.advanceApplied ?? 0;
+  if (pane === "charges" && managingAdvances && canRecord && workers?.account && party && auth.user) return <WorkerAdvances
+    entity={entity} worker={id} name={party.name} user={auth.user.id} source={workers?.account?.nextAdvance} jobs={payableJobs}
+    hasMore={Boolean(workers?.nextCursor)} loading={workerLoading} loadMore={()=>setWorkerOffset(Number(workers?.nextCursor))}
+    done={()=>{
+      const url = new URL(window.location.href);
+      url.searchParams.delete("advance");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search);
+      setManagingAdvances(false);setAccountActions(false);setWorkerOffset(0);setAttempt(n=>n+1);
+    }}/>;
+  const settled = Boolean(workers?.account && (workers.account.paid > 0 || advanceApplied > 0) && workers.account.due === 0);
   if (pane === "charges" && party && auth.user && paying) return <WorkerPayment job={paying} user={auth.user.id} name={party.name}
     code={recordedCode(party)} business={auth.user.businessName || ""}
-    pendingApproval={completeAmounts ? amount(allAccountJobs.reduce((sum,j)=>sum+(j.rate.due === "approval" ? Math.max(0,(charges(j) ?? 0)-j.rate.approved) : 0),0)) : null} close={()=>{setPaying(null);setAttempt(n=>n+1);}}
+    pendingApproval={workers?.account?.pendingApproval ?? (completeAmounts ? amount(allAccountJobs.reduce((sum,j)=>sum+(j.rate.due === "approval" ? Math.max(0,(charges(j) ?? 0)-j.rate.approved) : 0),0)) : null)} close={()=>{setPaying(null);setAttempt(n=>n+1);}}
     rememberOperation={operation=>{
       const url = new URL(window.location.href);
       url.searchParams.set("view","charges");
@@ -821,15 +842,16 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                   {pane === "charges" && workers?.account && !paneError ? (
                     <>
                       <div className="more-worker-balance"><h2>Approved balance</h2><strong>{money(workers.account.due)}</strong></div>
-                      {completeAmounts
+                      {workers.account.approved !== undefined && !workers.account.unknown ? fact("Approved charges", money(workers.account.approved)) : completeAmounts
                         ? fact("Approved charges", money(amount(allAccountJobs.reduce((sum,j) => sum + (approvedCharges(j) ?? 0),0))))
                         : fact("Recognised charges", money(workers.account.recognised))}
-                      {fact("Payments recorded", (workers.account.paid > 0 ? "−" : "") + money(workers.account.paid))}
+                      {advanceApplied > 0 && fact("Advance applied", "−" + money(advanceApplied))}
+                      {(workers.account.paid > 0 || !advanceApplied) && fact("Payments recorded", (workers.account.paid > 0 ? "−" : "") + money(workers.account.paid))}
                       {workers.jobs.filter(job => job.status !== "draft" && job.rate.due === "approval").map(job => {
                         const recognised = charges(job);
                         const pending = recognised === null ? 0 : recognised - job.rate.approved;
                         return pending > 0 ? <DirectoryRecord key={job.id} name="Pending approval"
-                          detail={job.reference + " · excluded from amount due"} value={money(pending)}
+                          detail={job.reference + (settled ? " · excluded from approved balance" : " · excluded from amount due")} value={money(pending)}
                           href={`/production?job=${job.id}`} /> : null;
                       })}
                       {workers.account.unknown ? (
@@ -838,7 +860,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                           confirmed.
                         </p>
                       ) : null}
-                      <h2 className="more-section-label">Activity</h2>
+                      <h2 className="more-section-label"><button className="worker-account-activity" aria-expanded={accountActions} aria-controls="worker-account-records" onClick={()=>setAccountActions(value=>!value)}>Activity</button></h2>
                       {paymentReceipt && <DirectoryRecord name="Recorded payment" detail={paymentReceipt.event.payload.method + " · against approved work"}
                         value={money(Number(paymentReceipt.event.payload.amount))} onClick={()=>setShowReceipt(true)}/>}
                       {!paymentReceipt && (completedWork ?
@@ -879,7 +901,9 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     !historyRows.length ? (
                     <p>No issues or receipts linked to this worker.</p>
                   ) : null}
-                  {pane === "charges" && !paneError && Boolean(workers?.jobs.length) ? <details className="more-customer-extra"><summary>Original jobs</summary>
+                  {pane === "charges" && !paneError && accountActions ? <section id="worker-account-records" aria-label="Original jobs and advances">
+                    {canRecord && workers?.account?.advanceApplied !== undefined && <DirectoryRecord name="Worker advances" detail="Record a paid advance or apply available credit" onClick={()=>setManagingAdvances(true)}/>}
+
                     {(paymentReceipt || completedWork) && workHistoryAction}
                     {workers?.jobs
                         .filter((job) => job.status !== "draft")
@@ -899,7 +923,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                             </span>
                             <span aria-hidden="true">›</span>
                           </Link>
-                        ))}</details> : null}
+                        ))}</section> : null}
                   {pane === "charges" && workers?.nextCursor ? (
                     <Button
                       disabled={paneLoading}

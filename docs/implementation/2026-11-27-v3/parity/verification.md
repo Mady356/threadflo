@@ -1,5 +1,20 @@
 # V3 parity verification
 
+## Capability verification on 30 November 2026
+
+All 595 approved states across 34 families pass visual review. The worker payment account, form, review, receipt and settled account have new signed-in captures. The other 15 new comparisons use the normal desktop renderer with a simulated device or provider. All original evidence remains linked in the registry history. The corrected Customer account frame 2965:34571 passes on its own reference. [Family index](README.md) · [Customer account comparison](actual/2965-34571-corrected-auth.png)
+
+| Family | Visual and functional evidence |
+| --- | --- |
+| Job Worker Master | An owner paid a ₹500 advance, allocated it to an approved ₹1,200 job and paid ₹700 by UPI. An independent run used an ordinary prior payment. The original receipt survived a lost acknowledgement and a reload. ₹900 in pending charges stayed excluded. [Account](actual/2967-38602-worker-advance-auth.png) · [Review](actual/2967-38697-worker-advance-auth.png) · [Receipt](actual/2967-38740-worker-advance-auth.png) |
+| Printers and queue | The operator selected two original labels, cancelled and reopened the selection. PostgreSQL confirmed the original template, subset, copies, single child job and unchanged stock on concurrent replay. [Selected labels](actual/2973-98888-device-workflow.png) |
+| TallyPrime | The operator selected an inclusive historical date range and reviewed sales, purchases and duplicates. Overlapping imports skipped previously published exact versions and kept changed voucher versions. [Scope](actual/2973-99062-device-workflow.png) · [Review](actual/2973-99089-device-workflow.png) |
+| Bridge homes and connections | An authenticated owner granted and revoked a specific device and store in the provider fixture. The desktop selected the second authorized organization. The real SQL rejected changed scope or stale authorization. [Organization selection](actual/2973-98655-device-workflow.png) |
+| Zoho Books | Normal desktop navigation reached discovery, unresolved and clear results, all mapping groups, provider read failure, sync activation, activity and an original-job retry. PostgreSQL and the service handler verified device scoping and explicit confirmation. [Discovery](actual/2973-99479-device-workflow.png) · [Exception review](actual/2973-99298-device-workflow.png) · [Retry gate](actual/2973-99431-device-workflow.png) |
+
+The capability checkpoint has 594 functionally verified states. The remaining state is Purchase camera-permission denial. Its explicit retry and upload assertions are in the consolidated browser run. Production readiness has 527 unassessed and 68 externally unverified states. Physical cameras, printing, sharing, installed Windows behavior and live TallyPrime or Zoho delivery require external evidence. [Per-state evidence and dependencies](state-registry.json)
+
+
 ## Remaining-state review on 29 November 2026
 
 All 595 approved states have rendered evidence. Of 34 screen families, 29 pass every visual variant. All 340 Purchase, Production and Sales states retain their visual PASS. Of the 22 outstanding More and Bridge states, two now pass in the normal desktop navigation. The other 20 have specific differences from the approved frames. [Family index and per-state comparisons](README.md)

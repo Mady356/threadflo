@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Job, Command, Stock } from "@/lib/production/workspace";
 import { readCache, writeCache } from "@/lib/client-cache";
 export type ProductionData = {
-  account?: { recognised: number; paid: number; due: number; unknown: number } | null;
+  account?: { advanceApplied?: number; recognised: number; paid: number; due: number; unknown: number } | null;
   directoryAvailable?: boolean;
   directoryWorkers?: any[];
   workTypes?: string[];
@@ -13,7 +13,7 @@ export type ProductionData = {
   requests?: any[];
   today?: string;
   timezone?: string;
-  permissions?: { issue: boolean; receive: boolean; createWorker: boolean; account: boolean; move?: boolean };
+  permissions?: { issue: boolean; receive: boolean; createWorker: boolean; account: boolean; recordPayment?: boolean; move?: boolean };
   jobs: Job[];
   legacy: { id: string; stage: string; status: string; product_id?: string }[];
   stocks: Stock[];

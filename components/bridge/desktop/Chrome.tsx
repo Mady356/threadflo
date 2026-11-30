@@ -48,12 +48,14 @@ export function BridgeRow({
   status,
   onClick,
   disabled,
+  pressed,
 }: {
   title: ReactNode;
   detail?: ReactNode;
   status?: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
+  pressed?: boolean;
 }) {
   const contents = (
     <>
@@ -64,7 +66,7 @@ export function BridgeRow({
       {status && (
         <span className="bd-row-status">
           {status}
-          {onClick && <span aria-hidden="true"> ›</span>}
+          {onClick && pressed === undefined && <span aria-hidden="true"> ›</span>}
         </span>
       )}
     </>
@@ -75,6 +77,7 @@ export function BridgeRow({
       className="bd-row"
       onClick={onClick}
       disabled={disabled}
+      aria-pressed={pressed}
     >
       {contents}
     </button>

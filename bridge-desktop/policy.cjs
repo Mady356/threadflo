@@ -4,6 +4,8 @@ const methods = new Set([
   "unpair",
   "discover",
   "workspace",
+  "printLabelPage",
+  "reprintLabels",
   "printQueue",
   "printReview",
   "printerEdit",
@@ -12,6 +14,7 @@ const methods = new Set([
   "disconnectErp",
   "tallyDiscover",
   "tallyConnect",
+  "zohoReview",
   "tallyReview",
 ]);
 function validateRequest(method, input = {}) {
@@ -28,12 +31,15 @@ function validateRequest(method, input = {}) {
     {
       pair: ["code", "name"],
       addPrinter: ["systemName", "purpose"],
+      printLabelPage: ["id","token","offset"],
+      reprintLabels: ["id","token","selection"],
       printQueue: ["view", "cursor"],
       printReview: ["id", "token", "operation"],
       printerEdit: ["id", "field", "value"],
       printerAction: ["id", "operation"],
       disconnectErp: ["id"],
       tallyConnect: ["company", "companyGuid"],
+      zohoReview: ["operation", "payload"],
       tallyReview: ["id", "operation", "payload"],
     }[method] || [];
   if (Object.keys(input).some((key) => !fields.includes(key)))
@@ -43,7 +49,7 @@ function validateRequest(method, input = {}) {
       typeof input[field] !== "string" ||
       !input[field].trim() ||
       input[field].length >
-        (method === "tallyReview" && field === "payload" ? 6000 : 200)
+        (method === "reprintLabels" && field === "selection" ? 5000 : ["zohoReview", "tallyReview"].includes(method) && field === "payload" ? 6000 : 200)
     )
       throw Error(`Invalid ${field}`);
   if (
@@ -56,6 +62,8 @@ function validateRequest(method, input = {}) {
     !["test", "remove"].includes(input.operation)
   )
     throw Error("Invalid printer action");
+  if (method === "reprintLabels" && !/^(?:[a-f0-9]{2})+$/.test(input.selection)) throw Error("Invalid label selection");
+  if (method === "printLabelPage" && !/^(0|[1-9]\d{0,4})$/.test(input.offset)) throw Error("Invalid label offset");
   if (method === "printQueue" && !["pending", "history", "test"].includes(input.view))
     throw Error("Invalid print view");
   if (method === "printReview" && !["printed", "missing", "closed", "retryAll", "retryRemaining"].includes(input.operation))

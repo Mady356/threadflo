@@ -138,18 +138,21 @@ button.bd-row:disabled { cursor: wait; }
 .bd-root .bd-field { display: grid; gap: 4px; text-align: left; font-size: 12px; width: min(350px, 100%); margin: 0 0 12px; }
 .bd-root .bd-field input { color: var(--bd-ink); border: 1px solid var(--bd-border); border-radius: 12px; width: 100%; padding: 12px; min-height: 44px; font: inherit; }
 .bd-root .bd-pair-panel form { width: 100%; }
-.bd-root .bd-pair-panel .bd-field {
+.bd-root .bd-pair-panel .bd-field,
+.bd-root .bd-native-zoho .bd-field {
   margin: 0;
   border: 1px solid var(--bd-border);
   border-radius: 12px;
   padding: 8px 12px;
   color: var(--bd-muted);
 }
-.bd-root .bd-pair-panel .bd-field:focus-within {
+.bd-root .bd-pair-panel .bd-field:focus-within,
+.bd-root .bd-native-zoho .bd-field:focus-within {
   outline: 2px solid var(--bd-primary);
   outline-offset: 2px;
 }
-.bd-root .bd-pair-panel .bd-field input {
+.bd-root .bd-pair-panel .bd-field input,
+.bd-root .bd-native-zoho .bd-field input {
   border: 0;
   border-radius: 0;
   min-height: 18px;
@@ -254,3 +257,42 @@ button.bd-row:disabled { cursor: wait; }
 .bd-erp-home .bd-screen-title { min-height: 32px; }
 
 .bd-root .bd-zoho-mapping { color: var(--bd-ink); text-decoration: none; }
+
+.bd-original-labels { max-height: min(42vh, 207px); overflow-y: auto; }
+
+.bd-root .bd-field.bd-history-date {
+  margin: 0;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--bd-border);
+  border-radius: 12px;
+  background: var(--br-card);
+  color: var(--bd-muted);
+}
+.bd-root .bd-history-date:focus-within { outline: 2px solid var(--bd-primary); }
+.bd-root .bd-history-date input {
+  padding: 0;
+  min-height: 20px;
+  border: 0;
+  background: transparent;
+  font-size: 14px;
+}
+.bd-history-details {
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  color: var(--bd-muted);
+  font: inherit;
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+}
+.bd-history-details:hover, .bd-history-details:focus-visible { text-decoration: underline; }
+
+.bd-root .bd-native-zoho > .bd-muted { font-size: 13px; line-height: normal; }
+.bd-root .bd-native-zoho .bd-actions > .secondary { min-width: min(180px, 100%); }
+.bd-root .bd-native-zoho .bd-actions > .contextual { min-width: min(120px, 100%); }
+.bd-native-zoho > .bd-row + .bd-row { margin-top: 0; }
+
+.bd-root .bd-native-zoho .bd-field { line-height: 17px; }
+.bd-root .bd-native-zoho .bd-field input { line-height: 20px; }

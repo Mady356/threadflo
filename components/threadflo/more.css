@@ -1697,3 +1697,38 @@ a.more-variant-photo { display: block; }
 .worker-payment-receipt .production-task-content { background: var(--tf-background); }
 .worker-payment-paper { padding: 16px; background: var(--tf-card); border: 1px solid var(--tf-border); border-radius: 16px; }
 .worker-payment-paper > small { font: var(--tf-type-support); }
+
+.worker-account-activity, .worker-receipt-details > summary {
+  padding: 0; border: 0; color: inherit; background: transparent; font: inherit;
+  text-align: start; cursor: pointer; list-style: none;
+}
+.worker-receipt-details > summary::-webkit-details-marker { display: none; }
+.tf-app.tf-approved .worker-payment-receipt .worker-payment-paper .tf-review-value {
+  min-height: 32px; background: none; border: 0; padding: 4px 0;
+}
+.tf-app.tf-approved .worker-payment-receipt .worker-payment-paper .checkout-note,
+.tf-app.tf-approved .worker-payment .checkout-note { margin: 0; color: var(--tf-muted); font: var(--tf-type-support); }
+.tf-app.tf-approved .worker-payment-receipt .worker-payment-paper > small { font: var(--tf-type-item); }
+
+
+.tf-app.tf-approved .more-worker-account .more-section-label {
+  padding-block: 16px 4px;
+  color: var(--tf-ink);
+  font: var(--tf-type-section);
+}
+.tf-app.tf-approved .worker-payment .worker-amount-paid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: baseline;
+  gap: 2px 0;
+}
+.worker-amount-paid > span:first-child { grid-column: 1 / -1; }
+.tf-app.tf-approved .worker-payment .worker-amount-paid .worker-paid-prefix {
+  color: var(--tf-ink);
+  font: 400 14px/20px var(--tf-font);
+}
+.tf-app.tf-approved .worker-payment-paper .worker-receipt-details h2 {
+  margin: 4px 0;
+  font: var(--tf-type-section);
+}
