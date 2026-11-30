@@ -557,6 +557,10 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                 : noWork && !createdWorker ? "Worker details" : "Job worker details";
   const payableJobs = workers?.jobs.filter(j => j.worker === id && j.entity === entity && j.status !== "draft" && (payable(j) ?? 0) > 0) || [];
   const allAccountJobs = workers?.jobs.filter(j => j.status !== "draft" && j.worker === id && j.entity === entity) || [];
+  const completedWork = allAccountJobs
+    .filter(job => job.status === "completed" && (approvedCharges(job) ?? 0) > 0)
+    .sort((a, b) => (b.completedAt || b.createdAt).localeCompare(a.completedAt || a.createdAt))[0];
+  const workHistoryAction = <DirectoryRecord name="Work history" detail="Original issues and receipts" onClick={() => selectPane("work")} />;
   const completeAmounts = workers?.account && workers.nextCursor === null && !workers.account.unknown &&
     allAccountJobs.every(j => approvedCharges(j) !== null) &&
     amount(allAccountJobs.reduce((sum,j) => sum + (charges(j) ?? 0),0)) === workers.account.recognised &&
@@ -837,8 +841,10 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                       <h2 className="more-section-label">Activity</h2>
                       {paymentReceipt && <DirectoryRecord name="Recorded payment" detail={paymentReceipt.event.payload.method + " · against approved work"}
                         value={money(Number(paymentReceipt.event.payload.amount))} onClick={()=>setShowReceipt(true)}/>}
-                      <DirectoryRecord name="Work history" detail="Original issues and receipts"
-                        onClick={() => selectPane("work")} />
+                      {!paymentReceipt && (completedWork ?
+                        <DirectoryRecord name="Completed work" detail={[completedWork.reference, completedWork.process].filter(Boolean).join(" · ")}
+                          href={`/production?job=${completedWork.id}&return=${encodeURIComponent(paneReturn)}`}/>
+                        : workHistoryAction)}
                     </>
                   ) : null}
                   {pane === "work" && !paneError
@@ -874,6 +880,7 @@ function ScopedContactDetails({ id, entity }: { id: string; entity: string }) {
                     <p>No issues or receipts linked to this worker.</p>
                   ) : null}
                   {pane === "charges" && !paneError && Boolean(workers?.jobs.length) ? <details className="more-customer-extra"><summary>Original jobs</summary>
+                    {(paymentReceipt || completedWork) && workHistoryAction}
                     {workers?.jobs
                         .filter((job) => job.status !== "draft")
                         .map((job) => (

@@ -130,6 +130,16 @@ async function main() {
     await expect(
       page.getByText("Pending approval", { exact: true }),
     ).toBeVisible();
+    const completedLink = page.getByRole("link", {
+      name: /Completed work.*JI-501/,
+    });
+    await expect(completedLink).toBeVisible();
+    assert.equal(
+      new URL(await completedLink.getAttribute("href"), base).searchParams.get(
+        "job",
+      ),
+      original,
+    );
     await shot("2967:38602");
     await page
       .getByRole("button", { name: "Record payment", exact: true })
