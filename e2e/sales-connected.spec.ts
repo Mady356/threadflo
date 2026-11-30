@@ -86,6 +86,18 @@ test("connected Sales catalogue, persisted cart, exact stock, lost invoice ackno
   await checkout.getByRole("button", { name: "Select exact piece · ST-019" }).click();
   const picker = page.getByRole("dialog", { name: "Select piece or lot" });
   await picker.getByRole("button", { name: /Lot ·/ }).click();
+  // Regression: Finalize pressed while an autosave is on the wire must send its
+  // own confirmation, not report a replay of that save as the issued invoice.
+  let releaseSave!: () => void, saveHeld!: () => void;
+  const saveReleased = new Promise<void>(resolve => { releaseSave = resolve; });
+  const saveOnWire = new Promise<void>(resolve => { saveHeld = resolve; });
+  const savePattern = "**/api/sales/visits";
+  await page.route(savePattern, async route => {
+    const req = route.request();
+    const data = req.method() === "POST" ? req.postDataJSON() : null;
+    if (data?.id === id && data.action === "save") { saveHeld(); await saveReleased; }
+    return route.fallback();
+  });
   await checkout.getByRole("group", { name: "Payment method" }).getByRole("button", { name: "UPI" }).click();
   await expect(reviewButton).toBeEnabled();
   await capture(page, info, "sales-checkout");
@@ -101,7 +113,7 @@ test("connected Sales catalogue, persisted cart, exact stock, lost invoice ackno
   await page.route(pattern, async route => {
     const req = route.request();
     const data = req.method() === "POST" ? req.postDataJSON() : null;
-    if (data?.id !== id || data.action !== "confirm") return route.continue();
+    if (data?.id !== id || data.action !== "confirm") return route.fallback();
     expect(operation, "A single original confirmation").toBe("");
     operation = data.eventId;
     const response = await route.fetch();
@@ -110,7 +122,10 @@ test("connected Sales catalogue, persisted cart, exact stock, lost invoice ackno
     await route.abort("connectionreset");
   });
   try {
+    await Promise.race([saveOnWire, new Promise((_, reject) =>
+      setTimeout(() => reject(Error("No autosave reached the network after the payment edit")), 15_000))]);
     await review.getByRole("button", { name: "Finalize invoice" }).click();
+    setTimeout(releaseSave, 1_000);
     const recovery = page.locator(".tf-invoice-safeguard");
     await expect(recovery).toBeVisible({ timeout: 30_000 });
     expect(status, error).toBe(200);
@@ -119,7 +134,9 @@ test("connected Sales catalogue, persisted cart, exact stock, lost invoice ackno
     await recovery.getByRole("button", { name: "Check invoice status" }).click();
     await expect(recovery).toHaveCount(0);
   } finally {
+    releaseSave();
     await page.unroute(pattern);
+    await page.unroute(savePattern);
   }
   const record = await readVisit(context.request, id);
   expect(record.status).toBe("confirmed");
