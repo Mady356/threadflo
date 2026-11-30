@@ -271,17 +271,6 @@
   border-radius: 0;
   font: inherit;
 }
-.tf-app .tf-custody-intake .sales-v2-reference-photos.compact .tf-button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 62px;
-  border: 0;
-  border-bottom: 1px solid var(--tf-border);
-  border-radius: 0;
-  text-align: left;
-}
 .tf-app .tf-custody-intake .sales-v2-reference-photos small,
 .tf-app .custody-recipient small { display: block; color: var(--tf-muted); font-size: 11px; }
 .tf-app .tf-custody-intake .sales-v2-custody-footnote { margin-top: 10px; }

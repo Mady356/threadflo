@@ -49,6 +49,3 @@
 .purchase-return-composer[data-compact-pieces] .purchase-return-selected > .tf-action-row > span { display: grid; gap: 4px; text-align: left; }
 .purchase-return-composer[data-compact-pieces] .purchase-return-review-total { padding-block: 10px; border-block: 1px solid var(--tf-border); }
 .purchase-return-composer[data-compact-pieces] .purchase-return-reason strong { padding: 0; min-height: 38px; border-width: 0 0 1px; border-radius: 0; }
-.tf-app.tf-approved .purchase-return-composer + .tf-primary-action-bar .tf-primary:disabled {
-  background: color-mix(in srgb, var(--tf-primary) 44%, white); border-color: transparent;
-}

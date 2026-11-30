@@ -214,7 +214,6 @@
 
 .tf-app .production-plan-document > .production-task-content { padding: 12px 20px; gap: 8px; }
 .tf-app .production-plan-document > .production-task-dock { border: 0; padding: 12px 20px; gap: 8px; }
-.tf-app .production-plan-document > .production-task-dock > .tf-button { width: 100%; height: 48px; min-height: 48px; }
 .tf-app .production-plan-document .production-plan-item { display: grid; padding: 0; gap: 8px; }
 .production-plan-item-heading {
   display: grid; align-content: center; gap: 4px; min-height: 61px; padding: 8px 0;

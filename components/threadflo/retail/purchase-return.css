@@ -482,9 +482,7 @@
 .tf-app .purchase-match-select { width: 100%; min-height: 36px; padding: 0; background: transparent; border: 0; font: 600 14px/19px var(--tf-font); color: var(--tf-ink); }
 .purchase-item-match-sheet small { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
 .purchase-match-other > strong { font: 600 13px/18px var(--tf-font); }
-.tf-app .purchase-match-other .tf-button { justify-content: flex-start; padding: 0; min-height: 36px; }
 .tf-app.tf-approved .tf-overlay:has(> .purchase-item-match-sheet) { background: transparent; }
 .tf-app.tf-approved .purchase-item-match-sheet::before {
   content: ""; width: 36px; height: 4px; flex: none; border-radius: 2px; background: var(--tf-border);
 }
-.tf-app.tf-approved .purchase-item-match-sheet > .tf-button:last-child { justify-content: flex-start; padding-inline: 0; }

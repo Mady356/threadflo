@@ -872,3 +872,27 @@ body:has(.tf-approved){background:#f6f4f2}
 }
 .tf-app.tf-approved .sales-catalogue-filter-panel > .tf-primary { margin-top: 3px; min-height: 48px; }
 .tf-app .sold-return-condition > .tf-button { min-height: 44px; height: 44px; }
+
+/* Action geometry for the approved task docks, selectors and photo rows. */
+.tf-app.tf-approved .production-issue-task > .production-task-dock > .tf-primary:disabled {
+  background: color-mix(in srgb, var(--tf-primary) 44%, white); border-color: transparent;
+}
+.tf-app .production-plan-document > .production-task-dock > .tf-button { width: 100%; height: 48px; min-height: 48px; }
+.tf-app.tf-approved .purchase-return-composer + .tf-primary-action-bar .tf-primary:disabled {
+  background: color-mix(in srgb, var(--tf-primary) 44%, white); border-color: transparent;
+}
+.tf-app .purchase-match-other .tf-button { justify-content: flex-start; padding: 0; min-height: 36px; }
+.tf-app.tf-approved .purchase-item-match-sheet > .tf-button:last-child { justify-content: flex-start; padding-inline: 0; }
+.tf-app .purchase-charge-fields .tf-button { min-height: 48px; border-radius: 14px; }
+.tf-app .tf-custody-intake .sales-v2-reference-photos.compact .tf-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 62px;
+  border: 0;
+  border-bottom: 1px solid var(--tf-border);
+  border-radius: 0;
+  text-align: left;
+}
+.tf-app .sales-v2-overview-footer:has(a:last-child) > .tf-button { margin: 0; min-height: 48px; }

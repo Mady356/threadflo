@@ -1399,7 +1399,6 @@
 .tf-app .order-fulfilment-extra { margin: 12px 0; font: var(--tf-type-support); color: var(--tf-muted); }
 .order-fulfilment-extra > summary { padding: 8px 0; cursor: pointer; }
 .tf-app .sales-v2-overview-footer:has(a:last-child) { min-height: 0; padding: 12px var(--tf-gutter) max(12px,env(safe-area-inset-bottom)); gap: 8px; }
-.tf-app .sales-v2-overview-footer:has(a:last-child) > .tf-button { margin: 0; min-height: 48px; }
 .tf-app .sales-v2-fulfilment-notice { background:var(--tf-primary-soft); border-radius:12px; padding:10px 12px 2px; min-height:65px; margin-top:20px; }
 .tf-app .sales-v2-fulfilment-notice strong { display:block; min-height:20px; font:600 12px/20px var(--tf-font); }
 .tf-app .sales-v2-fulfilment-notice small { display:block; min-height:30px; margin-top:3px; font:400 10px/normal var(--tf-font); color:var(--tf-muted); }

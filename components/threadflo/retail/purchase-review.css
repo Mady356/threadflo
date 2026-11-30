@@ -734,7 +734,6 @@
 .purchase-charge-options { position: absolute; right: -8px; min-width: 44px; min-height: 44px; border: 0; background: transparent; display: grid; place-items: center; }
 .tf-app .purchase-charge-sheet .purchase-charge-fields { gap: 12px; }
 .tf-app .purchase-charge-fields .tf-editable-field { gap: 4px; padding: 8px 12px; min-height: 59px; border-radius: 12px; }
-.tf-app .purchase-charge-fields .tf-button { min-height: 48px; border-radius: 14px; }
 .tf-app .purchase-review-footer > .tf-action-navigation { font: 400 12px/17px var(--tf-font); color: var(--tf-muted); }
 
 .tf-app .purchase-charge-fields .tf-editable-field > :is(input,select) { min-height: 20px; }

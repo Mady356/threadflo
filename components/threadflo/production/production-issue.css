@@ -591,6 +591,3 @@
 }
 .production-issue-group:has(.production-issue-group-heading) > h2 { padding: 0; }
 .production-issue-group > .production-picker-add { align-self: flex-start; text-align: left; }
-.tf-app.tf-approved .production-issue-task > .production-task-dock > .tf-primary:disabled {
-  background: color-mix(in srgb, var(--tf-primary) 44%, white); border-color: transparent;
-}
