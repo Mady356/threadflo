@@ -81,3 +81,12 @@ Approval sentence for the owner, if accepted: *"I approve the Meta sandbox first
 - **Enrollment (01:01 UTC) refused.** Owner's token from Customize → Tools → Get Access Token: User token, scopes `ads_read, public_profile`, granular `ads_read` "applies to all objects", valid. Two egress connections, both to `graph.facebook.com`. The Explorer showed only "The provider rejected these credentials."
 - **Owner-approved diagnostic probe** (two read-only GETs, outside the collector, token removed from Keychain afterwards): `/me/permissions` = `ads_read`, `public_profile` granted; `GET act_1549531426935220` = `(#200) Ad account owner has NOT grant ads_management or ads_read permission`. An app sandbox ad account is reachable only by a token issued from its own row in the app dashboard, and that token also carries `ads_management` and page permissions, which the adapter refuses.
 - **Finding (diagnostics):** the connect path replaces the adapter's sanitized message ("Meta permission error (code 200) …") with "The provider rejected these credentials.", so the cause needed a probe outside Threadflo. Keep the sanitized code in the operation error and audit detail.
+
+## Decision: Meta paused at seeding (owner, 30 November 2026)
+
+The sandbox cannot be read with an `ads_read`-only token, so the live read path stays unverified: ad account fields, campaign paging, the business-portfolio match and Insights parsing are covered by fixtures only. A real zero-spend ad account would prove everything except Insights, which needs real spend. The owner chose to pause Meta and verify it with the first consenting merchant under a narrow read-only trial (system-user or Facebook Login for Business token, `ads_read` only, portfolio match enforced, no waiver).
+
+- Emergency stop at about 01:10 UTC: collector and proxy stopped, 0 active approvals, live authorization removed, no Meta connection stored. Explorer stopped.
+- META-SBX-2026-11-001 is moot (its approval is revoked); the waiver code stays inert unless a new owner-approved row carries it.
+- Owner clean-up when convenient: the sandbox ad account and its two PAUSED campaigns can stay (they never deliver); remove the app's user token grant under Facebook Settings → Business integrations if desired.
+- Before merchant use: surface the adapter's sanitized error code in connect failures (finding above).
