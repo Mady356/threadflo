@@ -74,3 +74,10 @@ Get Access Token again with **ads_read** only. Get Token revokes the earlier gra
 | Not covered | Ads, creatives and Pages (none exist); spend and delivery (a sandbox never delivers); the business-portfolio match (waived) |
 
 Approval sentence for the owner, if accepted: *"I approve the Meta sandbox first trial package as written (release 74c8f860, act_1549531426935220, live reference meta-sbx-2026-11-30)."*
+
+## Progress (30 November 2026)
+
+- Owner approved the package as written. Recorded: tenant `e1e4c9cd…`, 7-day grant, deployment for `74c8f860`, approval `934a239d…` (waiver attached), live reference `meta-sbx-2026-11-30`. Explorer and collector restarted on the release with `meta.ads` live.
+- **Enrollment (01:01 UTC) refused.** Owner's token from Customize → Tools → Get Access Token: User token, scopes `ads_read, public_profile`, granular `ads_read` "applies to all objects", valid. Two egress connections, both to `graph.facebook.com`. The Explorer showed only "The provider rejected these credentials."
+- **Owner-approved diagnostic probe** (two read-only GETs, outside the collector, token removed from Keychain afterwards): `/me/permissions` = `ads_read`, `public_profile` granted; `GET act_1549531426935220` = `(#200) Ad account owner has NOT grant ads_management or ads_read permission`. An app sandbox ad account is reachable only by a token issued from its own row in the app dashboard, and that token also carries `ads_management` and page permissions, which the adapter refuses.
+- **Finding (diagnostics):** the connect path replaces the adapter's sanitized message ("Meta permission error (code 200) …") with "The provider rejected these credentials.", so the cause needed a probe outside Threadflo. Keep the sanitized code in the operation error and audit detail.
