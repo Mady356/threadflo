@@ -1762,7 +1762,6 @@
     ]
   },
   "earlierPassAt038e93fa": "superseded by this record; 038e93fa full run 35/36 (the D miss is the autosave defect)",
-  "notRerunOnFinalSource": "The remaining native-fixture browser commands of the earlier run's browser group that are not part of the fresh-cluster set (for example sales-refunds, customer-accounts, workflow-corrections, purchase-consolidated and final-redesign browser suites). Their application code is unchanged since 50c00ab5 apart from the two fixed runtime paths.",
   "productionServerInvoicePages": {
     "environment": "next build + next start (NODE_ENV=production) on 127.0.0.1:3224 against an isolated local Supabase stack (GoTrue sign-in, PostgREST, 207 migrations, project threadflo-unified-rc-50c00ab5); harness /private/tmp/threadflo-v3-finish/prod.py",
     "steps": [
@@ -1929,5 +1928,222 @@
         "sha256": "05b85594c3326e5fe44bca3576af51ac331f7350ecc290079ed44e4b976fdae1"
       }
     ]
-  }
+  },
+  "nativeBrowserGroup": {
+    "revision": "399a83656061ffbcc37215797de83161171f61c0 (application code identical to 98f365fe)",
+    "environment": "Fresh PostgreSQL 17 amendment cluster (max_connections=100), schema from all 207 migrations; Next dev on 127.0.0.1:3223; harness browser.py (previous agent's browser group, unchanged except the connection limit) from /private/tmp/threadflo-v3-finish",
+    "results": [
+      {
+        "name": "fresh-operational",
+        "exit": 0,
+        "seconds": 1.6,
+        "sha256": "0433336f4dccb228bcd4fa364bc44f78a7d49892f4f639c00c79b62b829ca12d"
+      },
+      {
+        "name": "seed-amend",
+        "exit": 0,
+        "seconds": 0.2,
+        "sha256": "0d6180abc19eb1a1773edec143cf62de09cc3381b7673f60aa211d6eee774a38"
+      },
+      {
+        "name": "amend-connected",
+        "exit": 0,
+        "seconds": 4.8,
+        "sha256": "045dd0bcd3ab10527d8f8528bba36be60c7016f888ab5689ed45aae40f6fd017"
+      },
+      {
+        "name": "amend-browser",
+        "exit": 0,
+        "seconds": 20.4,
+        "sha256": "32d70b53b9cc0261510fc768b82d175128d125a5d43434629a15ed2c81156683"
+      },
+      {
+        "name": "amend-boundary",
+        "exit": 0,
+        "seconds": 0.9,
+        "sha256": "38151d9e718b6b6d9a750daa1d75e830d8c4afd7b071973f923053f67063438d"
+      },
+      {
+        "name": "amend-reissue",
+        "exit": 0,
+        "seconds": 0.6,
+        "sha256": "7619a8fbca7410d2398dd4051f5cc3c78cdd4531e87e9d0a875c986fd1820924"
+      },
+      {
+        "name": "amend-sequential-reissue",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "94337f43c0849b75352a599f1a3faed3dbae546529eee693a15b7506349d0748"
+      },
+      {
+        "name": "test:more:schema",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "6bd5fe85bcad4f2ef0e1d0fff4b97a6080bbe9c0182d5fc7de643ce6102eea02"
+      },
+      {
+        "name": "test:more:catalogue",
+        "exit": 0,
+        "seconds": 0.7,
+        "sha256": "6496f868a49f9f8d03f6d4bd36bd73198fc6573c007dde55cd32d1fdbfb57f9c"
+      },
+      {
+        "name": "test:production",
+        "exit": 0,
+        "seconds": 0.9,
+        "sha256": "12329569b5c3c3c74a97a14879d7ecf1332f69292f5fcad129116e93d6ca2de7"
+      },
+      {
+        "name": "test:production:workers",
+        "exit": 0,
+        "seconds": 0.7,
+        "sha256": "d9c65a3919e695ba150b7a1e7f031de1f3d0d29dee4cae610297e84bbcd68940"
+      },
+      {
+        "name": "test:sales:catalogue",
+        "exit": 0,
+        "seconds": 0.8,
+        "sha256": "8e2da7d72363aedf81f6eb1646a3dafde33df7709e4d1f24a637607ff1072597"
+      },
+      {
+        "name": "test:intelligence:explore",
+        "exit": 0,
+        "seconds": 0.7,
+        "sha256": "8d4e83e1c07683618d3be9c8204440de1acca6960c5849a9973dcc0b93282b6b"
+      },
+      {
+        "name": "test:release:runner",
+        "exit": 0,
+        "seconds": 2.1,
+        "sha256": "43e08b9c8c8aeac601f7da42d5eebc7110ed72015b6af048486a8011bb07d9e9"
+      },
+      {
+        "name": "test:release:preflight",
+        "exit": 0,
+        "seconds": 4.7,
+        "sha256": "8420893d1cd2a4470e6c8ce1b81ef583ea365da7d69ec97e58453ecdbb2ddb3f"
+      },
+      {
+        "name": "test:sales:connected:native",
+        "exit": 0,
+        "seconds": 3.2,
+        "sha256": "d316f3f7b2f616f7d6cef1c0ec456ac2a6fb1f237977c05a77514b6c34084979"
+      },
+      {
+        "name": "test:voucher-calculation",
+        "exit": 0,
+        "seconds": 0.4,
+        "sha256": "53cbc54d4f52841446d607aa66417a5381fecad0736f737add706995208dc5a9"
+      },
+      {
+        "name": "test:sales:v2:registry",
+        "exit": 0,
+        "seconds": 0.1,
+        "sha256": "4e5b2b9eb82874739827e79394152989c290230a57d6d46636f2ce47834df706"
+      },
+      {
+        "name": "test:sales:v2:order-link-guards",
+        "exit": 0,
+        "seconds": 1.0,
+        "sha256": "8ea86fe671b771ad0a4debde9065935241fe4f7cb6160189401d48ae908a8744"
+      },
+      {
+        "name": "test:surface",
+        "exit": 0,
+        "seconds": 7.6,
+        "sha256": "0db7d9b4f5469872a92920da36557de114c0a3bad059fc478e3aea54932482a0"
+      },
+      {
+        "name": "test:implementation-package",
+        "exit": 0,
+        "seconds": 1.8,
+        "sha256": "a0bb69c960991875acce156bd5d596bea7c58b3e9be781427942aa471a603cb2"
+      },
+      {
+        "name": "test:demo-oracle",
+        "exit": 0,
+        "seconds": 0.2,
+        "sha256": "fab08bb095f6abe46f604dd32e66368060f7217267d8147c3a78615adf7c6276"
+      },
+      {
+        "name": "test:visual-decomposition",
+        "exit": 0,
+        "seconds": 2.2,
+        "sha256": "466e389a809717b8898c44927e6c0ed62dabfd3bdac605aa30c6a903b9378947"
+      },
+      {
+        "name": "hardened-stock",
+        "exit": 0,
+        "seconds": 2.2,
+        "sha256": "2e80bf5b74ddda3d10b7db592444b38f59daf32aee6f62d72566e0b8aed749c5"
+      },
+      {
+        "name": "purchase-workflow",
+        "exit": 0,
+        "seconds": 66.6,
+        "sha256": "8f24d225e8e9de045b2f64ce9c5aa6097c2775762b7894c7e7ce6fc0d33a4a98"
+      },
+      {
+        "name": "zoho-e2e",
+        "exit": 0,
+        "seconds": 11.1,
+        "sha256": "3f10187043fdd146168e7571d398d46f07bd37a198c3d0c9179130ff6ae5fbb7"
+      },
+      {
+        "name": "final-layouts",
+        "exit": 0,
+        "seconds": 26.7,
+        "sha256": "9343f277503ebf9d5cacdccb0ab078d34746002f7b7112d031ace8e43984aeac"
+      },
+      {
+        "name": "design-fidelity",
+        "exit": 0,
+        "seconds": 29.8,
+        "sha256": "e867b54a4459aca14c840949ed5c80f27676a9bf6e4ff89c422bb0b44040ef60"
+      },
+      {
+        "name": "retail-sell",
+        "exit": 0,
+        "seconds": 12.8,
+        "sha256": "0fb97c9971291d87782fcfd97f15aaa05e5d206f347636575529103c7a495287"
+      },
+      {
+        "name": "retail-purchase",
+        "exit": 0,
+        "seconds": 14.6,
+        "sha256": "123c21c3d354be76ef7ad5ea4520c937556830a9bf5c4a40ec41daf398c8d468"
+      },
+      {
+        "name": "retail-master",
+        "exit": 0,
+        "seconds": 4.5,
+        "sha256": "d2670c0fd49ff2a507f0307c05efe26fa2e73c5c83dcd02f4c46c0c4755999e8"
+      },
+      {
+        "name": "sales-refund",
+        "exit": 0,
+        "seconds": 11.7,
+        "sha256": "7666bd170082453ce181a2f6986dbdab89f6ac15bd222015416c25b8cfa68226"
+      },
+      {
+        "name": "customer-account",
+        "exit": 0,
+        "seconds": 13.1,
+        "sha256": "986207a864889c1b8b43216bb73184909830c895c56583e870845f56bf15a765"
+      },
+      {
+        "name": "workflow-corrections",
+        "exit": 0,
+        "seconds": 23.4,
+        "sha256": "a27486279c4505a8acc99a8902732d646003ac841012eeebe5654637768ee3ad"
+      },
+      {
+        "name": "production-workflow",
+        "exit": 0,
+        "seconds": 24.7,
+        "sha256": "ae7f0ba8269ccb04e982b7be5803a61eb9041e54146886bfac2e186b9ed88043"
+      }
+    ]
+  },
+  "coverage": "Every command of the earlier 169-command matrix has a result on the final application source: combined (84), fresh-cluster regression set incl. the four original failures, authenticated Supabase (10) and supplement (6), and the remaining native browser group (35). The original failed results stay in regressions.json."
 }

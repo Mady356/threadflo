@@ -98,7 +98,9 @@ All on `98f365fee353d6b6270b079133a3b0453fbc053c`, sequential, with exit status,
 
 **Authenticated Supabase suites on the final source:** on `b1ed2827` (application code identical to `98f365fe`), a fresh local Supabase project installed all 207 migrations and served a production build with real GoTrue sign-in. The main authenticated group passed **10/10**: migration roles, provisioning, RLS and tenant isolation, production build, two worker payment flows, owner Zoho review, the More suite and two-role signed-in UI. The supplementary workflows passed **6/6**: scanner, checkout, return ledger, exact-piece Purchase return, two-order job issue and stock transfer.
 
-**Not rerun on the final source:** the remaining native-fixture browser suites from the earlier browser group that sit outside the fresh-cluster set (for example sales-refunds, customer-accounts, workflow-corrections, purchase-consolidated and final-redesign browser suites). Their application code is unchanged since `50c00ab5` apart from the two fixed runtime paths.
+**Remaining native browser group on the final source:** on `399a8365` (application code identical to `98f365fe`), a fresh amendment cluster ran **35/35**. That covers the five amendment suites and their seed; the native More, Production, Sales catalogue, Intelligence and release suites; eight supplemental suites; hardened stock, replay and RLS; and the Purchase, Zoho, final-layout, design-fidelity, three retail, refunds, customer-account, workflow-correction and Production completion browser suites.
+
+**Coverage:** every command of the earlier 169-command matrix now has a result on the final application source. The original failed results stay in [regressions.json](regressions.json).
 
 ### Security and migration verification
 
