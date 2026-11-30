@@ -201,7 +201,47 @@ export async function financialPlan(
         if (!row.snapshot.mode)
           throw Error("Review the refund payment method before export.");
         refundVisit = visit.id;
-        refundEvent = receipt.event_id;
+        // Legacy inline refunds point at the return event itself. Deferred
+        // payouts (migration 103) point at their own refund_payment event whose
+        // payload names the payable; the payable id is the original return event.
+        const payout = await single(
+          db
+            .from("sales_visit_events")
+            .select("id,visit_id,business_id,kind,payload")
+            .eq("id", receipt.event_id)
+            .eq("visit_id", visit.id)
+            .eq("business_id", ctx.businessId),
+        );
+        if (payout.kind === "refund_payment") {
+          if (
+            typeof payout.payload?.refundPayable !== "string" ||
+            payout.payload.refundMethod !== row.snapshot.mode
+          )
+            throw Error("The refund payout needs review before export.");
+          const payable = await single(
+            db
+              .from("sales_refund_payables")
+              .select("id,business_id,business_group_id,company_entity_id,visit_id")
+              .eq("id", payout.payload.refundPayable)
+              .eq("business_id", ctx.businessId)
+              .eq("business_group_id", group.id)
+              .eq("company_entity_id", binding.company_entity_id)
+              .eq("visit_id", visit.id),
+          );
+          const source = await single(
+            db
+              .from("sales_visit_events")
+              .select("id,kind")
+              .eq("id", payable.id)
+              .eq("visit_id", visit.id)
+              .eq("business_id", ctx.businessId),
+          );
+          // Amount-correction payables have no posted credit note to verify here.
+          if (source.kind !== "return")
+            throw Error("The refund’s source needs review before its payment.");
+          refundEvent = payable.id;
+        } else if (payout.kind === "return") refundEvent = receipt.event_id;
+        else throw Error("The refund payout needs review before export.");
       }
       type = row.kind === "receipt" ? "Receipt" : "Payment";
       voucher = {
