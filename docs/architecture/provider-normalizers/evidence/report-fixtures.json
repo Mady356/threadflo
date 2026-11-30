@@ -1,0 +1,1332 @@
+{
+  "_note": "SYNTHETIC report outputs from scripts/provider-normalizers/acceptance.mts, step 8. Typed by lib/provider-normalizers/reports.ts.",
+  "sales": {
+    "contractVersion": "1.0.0",
+    "metricId": "shopify.sales_by_variant",
+    "metricVersion": "1",
+    "label": "observed_fact",
+    "status": "evidence_supported",
+    "coverage": {
+      "providers": [
+        {
+          "provider": "shopify",
+          "providerAccountId": "gid://shopify/Shop/9001",
+          "state": "active",
+          "currentRecords": 44,
+          "latestCollectedAt": "2026-11-26T00:00:12Z",
+          "collectionOrderOnly": 0
+        },
+        {
+          "provider": "shopify",
+          "providerAccountId": "gid://shopify/Shop/9002",
+          "state": "active",
+          "currentRecords": 2,
+          "latestCollectedAt": "2026-11-26T00:00:16Z",
+          "collectionOrderOnly": 0
+        }
+      ],
+      "window": {
+        "from": "2026-11-01T00:00:00Z",
+        "to": "2026-12-01T00:00:00Z",
+        "days": 30
+      },
+      "synthetic": true
+    },
+    "unresolvedLinkIds": [],
+    "missing": [],
+    "assumptions": [
+      "Units are Shopify current line quantities after edits and refunds; ordered units are shown beside them.",
+      "Line amounts are Shopify original line totals before discounts; tax basis of line prices is unknown (shop taxesIncluded not joined).",
+      "Cancelled orders excluded (1 lines).",
+      "Shopify orders are external commerce evidence, not Threadflo sales records."
+    ],
+    "method": "lib/provider-normalizers/reports.ts#salesByVariant@1",
+    "currency": "INR",
+    "refreshedAt": "2026-11-30T00:00:00Z",
+    "rows": [
+      {
+        "variantRef": "gid://shopify/ProductVariant/1011",
+        "sku": "SAR-RED",
+        "orders": 2,
+        "unitsOrdered": "3",
+        "unitsCurrent": "3",
+        "grossLineAmount": {
+          "minor": "720000",
+          "currency": "INR"
+        },
+        "discountAllocated": {
+          "minor": "20000",
+          "currency": "INR"
+        },
+        "velocityPerDay": {
+          "numerator": "3",
+          "denominator": "30"
+        },
+        "rank": 1
+      },
+      {
+        "variantRef": "gid://shopify/ProductVariant/1021",
+        "sku": "KUR-01",
+        "orders": 2,
+        "unitsOrdered": "2",
+        "unitsCurrent": "2",
+        "grossLineAmount": {
+          "minor": "240000",
+          "currency": "INR"
+        },
+        "discountAllocated": {
+          "minor": "0",
+          "currency": "INR"
+        },
+        "velocityPerDay": {
+          "numerator": "2",
+          "denominator": "30"
+        },
+        "rank": 2
+      },
+      {
+        "variantRef": "gid://shopify/ProductVariant/1012",
+        "sku": "SAR-BLU",
+        "orders": 1,
+        "unitsOrdered": "1",
+        "unitsCurrent": "1",
+        "grossLineAmount": {
+          "minor": "240000",
+          "currency": "INR"
+        },
+        "discountAllocated": {
+          "minor": "0",
+          "currency": "INR"
+        },
+        "velocityPerDay": {
+          "numerator": "1",
+          "denominator": "30"
+        },
+        "rank": 3
+      },
+      {
+        "variantRef": null,
+        "sku": null,
+        "orders": 2,
+        "unitsOrdered": "12",
+        "unitsCurrent": "12",
+        "grossLineAmount": {
+          "minor": "110900",
+          "currency": "INR"
+        },
+        "discountAllocated": {
+          "minor": "0",
+          "currency": "INR"
+        },
+        "velocityPerDay": {
+          "numerator": "12",
+          "denominator": "30"
+        },
+        "rank": null
+      }
+    ],
+    "evidenceRefs": [
+      "ver_000003",
+      "ver_000006",
+      "ver_000009",
+      "ver_000015",
+      "ver_000018",
+      "ver_000052"
+    ]
+  },
+  "health": {
+    "contractVersion": "1.0.0",
+    "metricId": "shopify.inventory_health",
+    "metricVersion": "1",
+    "label": "derived_metric",
+    "status": "partial",
+    "coverage": {
+      "providers": [
+        {
+          "provider": "shopify",
+          "providerAccountId": "gid://shopify/Shop/9001",
+          "state": "active",
+          "currentRecords": 44,
+          "latestCollectedAt": "2026-11-26T00:00:12Z",
+          "collectionOrderOnly": 0
+        },
+        {
+          "provider": "shopify",
+          "providerAccountId": "gid://shopify/Shop/9002",
+          "state": "active",
+          "currentRecords": 2,
+          "latestCollectedAt": "2026-11-26T00:00:16Z",
+          "collectionOrderOnly": 0
+        }
+      ],
+      "window": {
+        "from": "2026-11-01T00:00:00Z",
+        "to": "2026-12-01T00:00:00Z",
+        "days": 30
+      },
+      "synthetic": true
+    },
+    "unresolvedLinkIds": [],
+    "missing": [
+      "inventory:gid://shopify/ProductVariant/1031"
+    ],
+    "assumptions": [
+      "Available is Shopify's available_to_sell, summed across Shopify locations. It is the app's recorded quantity, not a physical count.",
+      "Slow-moving: in stock with no sales, or cover above 180 days over the window.",
+      "Days of cover = available x window days / units sold (current units).",
+      "Duplicate SKUs are not merged; each variant is reported on its own."
+    ],
+    "method": "lib/canonical/measures.ts#daysOfCover via reports.ts#inventoryHealth@1",
+    "currency": null,
+    "refreshedAt": "2026-11-30T00:00:00Z",
+    "rows": [
+      {
+        "variantRef": "gid://shopify/ProductVariant/1011",
+        "sku": "SAR-RED",
+        "inventoryItemRef": "gid://shopify/InventoryItem/5011",
+        "tracked": "true",
+        "availableToSell": "13",
+        "locations": [
+          {
+            "locationRef": "gid://shopify/Location/1",
+            "available": "10",
+            "recorded": "12",
+            "selection": "source_time"
+          },
+          {
+            "locationRef": "gid://shopify/Location/2",
+            "available": "3",
+            "recorded": "3",
+            "selection": "source_time"
+          }
+        ],
+        "unitsSold": "3",
+        "daysOfCover": {
+          "numerator": "390",
+          "denominator": "3"
+        },
+        "coverStatus": "evidence_supported",
+        "flags": []
+      },
+      {
+        "variantRef": "gid://shopify/ProductVariant/1012",
+        "sku": "SAR-BLU",
+        "inventoryItemRef": "gid://shopify/InventoryItem/5012",
+        "tracked": "true",
+        "availableToSell": "0",
+        "locations": [
+          {
+            "locationRef": "gid://shopify/Location/1",
+            "available": "0",
+            "recorded": "0",
+            "selection": "source_time"
+          }
+        ],
+        "unitsSold": "1",
+        "daysOfCover": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "coverStatus": "evidence_supported",
+        "flags": [
+          "out_of_stock"
+        ]
+      },
+      {
+        "variantRef": "gid://shopify/ProductVariant/1021",
+        "sku": "KUR-01",
+        "inventoryItemRef": "gid://shopify/InventoryItem/5021",
+        "tracked": "true",
+        "availableToSell": "40",
+        "locations": [
+          {
+            "locationRef": "gid://shopify/Location/1",
+            "available": "40",
+            "recorded": "40",
+            "selection": "source_time"
+          }
+        ],
+        "unitsSold": "2",
+        "daysOfCover": {
+          "numerator": "1200",
+          "denominator": "2"
+        },
+        "coverStatus": "evidence_supported",
+        "flags": [
+          "slow_moving"
+        ]
+      },
+      {
+        "variantRef": "gid://shopify/ProductVariant/1031",
+        "sku": "SAR-RED",
+        "inventoryItemRef": "gid://shopify/InventoryItem/5031",
+        "tracked": "false",
+        "availableToSell": null,
+        "locations": [],
+        "unitsSold": "0",
+        "daysOfCover": null,
+        "coverStatus": "insufficient_evidence",
+        "flags": [
+          "untracked",
+          "missing_inventory"
+        ]
+      }
+    ],
+    "evidenceRefs": [
+      "ver_000022",
+      "ver_000025",
+      "ver_000028",
+      "ver_000032",
+      "ver_000035",
+      "ver_000038"
+    ]
+  },
+  "payments": {
+    "orders": {
+      "contractVersion": "1.0.0",
+      "metricId": "shopify_razorpay.order_to_payment",
+      "metricVersion": "1",
+      "label": "derived_metric",
+      "status": "partial",
+      "coverage": {
+        "providers": [
+          {
+            "provider": "razorpay",
+            "providerAccountId": "acc_SynthA",
+            "state": "active",
+            "currentRecords": 16,
+            "latestCollectedAt": "2026-11-26T00:00:33Z",
+            "collectionOrderOnly": 16
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9001",
+            "state": "active",
+            "currentRecords": 44,
+            "latestCollectedAt": "2026-11-26T00:00:12Z",
+            "collectionOrderOnly": 0
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9002",
+            "state": "active",
+            "currentRecords": 2,
+            "latestCollectedAt": "2026-11-26T00:00:16Z",
+            "collectionOrderOnly": 0
+          }
+        ],
+        "window": null,
+        "synthetic": true
+      },
+      "unresolvedLinkIds": [
+        "lnk_idn_47_idn_45_pays_for",
+        "lnk_idn_48_idn_45_pays_for",
+        "lnk_idn_50_idn_6_pays_for",
+        "lnk_idn_53_idn_1_pays_for",
+        "lnk_idn_53_idn_45_pays_for"
+      ],
+      "missing": [],
+      "assumptions": [
+        "Financial basis: Shopify current total (tax-inclusive charged amount) compared with Razorpay captured gross minus processed refunds.",
+        "Only verified pays_for links count. Candidates (from a Razorpay note naming a Shopify order) are listed, never summed.",
+        "Failed and authorized-only payments are not cash.",
+        "Gateway capture is not a bank deposit; see settlement report."
+      ],
+      "method": "lib/canonical/measures.ts#netCaptured via reports.ts#orderPaymentReconciliation@1",
+      "currency": "INR",
+      "refreshedAt": "2026-11-30T00:00:00Z",
+      "rows": [
+        {
+          "orderRef": "gid://shopify/Order/7001",
+          "shopifyAccount": "gid://shopify/Shop/9001",
+          "orderName": "#1001",
+          "shopifyFinancialStatus": "PAID",
+          "cancelled": false,
+          "orderTotal": {
+            "minor": "460000",
+            "currency": "INR"
+          },
+          "currentTotal": {
+            "minor": "460000",
+            "currency": "INR"
+          },
+          "verifiedPayments": [
+            "pay_A1",
+            "pay_A2"
+          ],
+          "netCaptured": {
+            "minor": "460000",
+            "currency": "INR"
+          },
+          "gatewayRefunds": null,
+          "shopifyRefunds": null,
+          "candidatePayments": [
+            {
+              "paymentRef": "pay_G1",
+              "linkId": "lnk_idn_53_idn_1_pays_for",
+              "confidence": 0.5
+            }
+          ],
+          "status": "paid",
+          "refundDiscrepancy": null,
+          "notes": [
+            "candidate_payments_need_review"
+          ]
+        },
+        {
+          "orderRef": "gid://shopify/Order/7002",
+          "shopifyAccount": "gid://shopify/Shop/9001",
+          "orderName": "#1002",
+          "shopifyFinancialStatus": "PARTIALLY_REFUNDED",
+          "cancelled": false,
+          "orderTotal": {
+            "minor": "120000",
+            "currency": "INR"
+          },
+          "currentTotal": {
+            "minor": "70000",
+            "currency": "INR"
+          },
+          "verifiedPayments": [
+            "pay_B1"
+          ],
+          "netCaptured": {
+            "minor": "70000",
+            "currency": "INR"
+          },
+          "gatewayRefunds": {
+            "minor": "50000",
+            "currency": "INR"
+          },
+          "shopifyRefunds": {
+            "minor": "50000",
+            "currency": "INR"
+          },
+          "candidatePayments": [],
+          "status": "paid",
+          "refundDiscrepancy": null,
+          "notes": []
+        },
+        {
+          "orderRef": "gid://shopify/Order/7003",
+          "shopifyAccount": "gid://shopify/Shop/9001",
+          "orderName": "#1003",
+          "shopifyFinancialStatus": "PENDING",
+          "cancelled": false,
+          "orderTotal": {
+            "minor": "240000",
+            "currency": "INR"
+          },
+          "currentTotal": {
+            "minor": "240000",
+            "currency": "INR"
+          },
+          "verifiedPayments": [],
+          "netCaptured": null,
+          "gatewayRefunds": null,
+          "shopifyRefunds": null,
+          "candidatePayments": [
+            {
+              "paymentRef": "pay_C1",
+              "linkId": "lnk_idn_50_idn_6_pays_for",
+              "confidence": 0.9
+            }
+          ],
+          "status": "unpaid",
+          "refundDiscrepancy": null,
+          "notes": [
+            "candidate_payments_need_review"
+          ]
+        },
+        {
+          "orderRef": "gid://shopify/Order/7004",
+          "shopifyAccount": "gid://shopify/Shop/9001",
+          "orderName": "#1004",
+          "shopifyFinancialStatus": "REFUNDED",
+          "cancelled": true,
+          "orderTotal": {
+            "minor": "90000",
+            "currency": "INR"
+          },
+          "currentTotal": {
+            "minor": "0",
+            "currency": "INR"
+          },
+          "verifiedPayments": [
+            "pay_D1"
+          ],
+          "netCaptured": {
+            "minor": "0",
+            "currency": "INR"
+          },
+          "gatewayRefunds": {
+            "minor": "90000",
+            "currency": "INR"
+          },
+          "shopifyRefunds": {
+            "minor": "90000",
+            "currency": "INR"
+          },
+          "candidatePayments": [],
+          "status": "cancelled",
+          "refundDiscrepancy": null,
+          "notes": []
+        },
+        {
+          "orderRef": "gid://shopify/Order/7005",
+          "shopifyAccount": "gid://shopify/Shop/9001",
+          "orderName": "#1005",
+          "shopifyFinancialStatus": "PENDING",
+          "cancelled": false,
+          "orderTotal": {
+            "minor": "240000",
+            "currency": "INR"
+          },
+          "currentTotal": {
+            "minor": "240000",
+            "currency": "INR"
+          },
+          "verifiedPayments": [],
+          "netCaptured": null,
+          "gatewayRefunds": null,
+          "shopifyRefunds": null,
+          "candidatePayments": [],
+          "status": "unpaid",
+          "refundDiscrepancy": null,
+          "notes": []
+        },
+        {
+          "orderRef": "gid://shopify/Order/7006",
+          "shopifyAccount": "gid://shopify/Shop/9001",
+          "orderName": "#1006",
+          "shopifyFinancialStatus": "PAID",
+          "cancelled": false,
+          "orderTotal": {
+            "minor": "131000",
+            "currency": "INR"
+          },
+          "currentTotal": {
+            "minor": "131000",
+            "currency": "INR"
+          },
+          "verifiedPayments": [],
+          "netCaptured": null,
+          "gatewayRefunds": null,
+          "shopifyRefunds": null,
+          "candidatePayments": [],
+          "status": "unpaid",
+          "refundDiscrepancy": null,
+          "notes": [
+            "shopify_reports_paid_without_verified_gateway_payment"
+          ]
+        },
+        {
+          "orderRef": "gid://shopify/Order/7001",
+          "shopifyAccount": "gid://shopify/Shop/9002",
+          "orderName": "#1001",
+          "shopifyFinancialStatus": "PAID",
+          "cancelled": false,
+          "orderTotal": {
+            "minor": "99900",
+            "currency": "INR"
+          },
+          "currentTotal": {
+            "minor": "99900",
+            "currency": "INR"
+          },
+          "verifiedPayments": [],
+          "netCaptured": null,
+          "gatewayRefunds": null,
+          "shopifyRefunds": null,
+          "candidatePayments": [
+            {
+              "paymentRef": "pay_A1",
+              "linkId": "lnk_idn_47_idn_45_pays_for",
+              "confidence": 0.5
+            },
+            {
+              "paymentRef": "pay_A2",
+              "linkId": "lnk_idn_48_idn_45_pays_for",
+              "confidence": 0.5
+            },
+            {
+              "paymentRef": "pay_G1",
+              "linkId": "lnk_idn_53_idn_45_pays_for",
+              "confidence": 0.5
+            }
+          ],
+          "status": "unpaid",
+          "refundDiscrepancy": null,
+          "notes": [
+            "shopify_reports_paid_without_verified_gateway_payment",
+            "candidate_payments_need_review"
+          ]
+        }
+      ],
+      "evidenceRefs": [
+        "ver_000003",
+        "ver_000006",
+        "ver_000009",
+        "ver_000012",
+        "ver_000015",
+        "ver_000018",
+        "ver_000052",
+        "ver_000060",
+        "ver_000063",
+        "ver_000066",
+        "ver_000069",
+        "ver_000072",
+        "ver_000075",
+        "ver_000078",
+        "ver_000082",
+        "ver_000085"
+      ]
+    },
+    "unmatchedPayments": {
+      "contractVersion": "1.0.0",
+      "metricId": "razorpay.unmatched_payments",
+      "metricVersion": "1",
+      "label": "observed_fact",
+      "status": "partial",
+      "coverage": {
+        "providers": [
+          {
+            "provider": "razorpay",
+            "providerAccountId": "acc_SynthA",
+            "state": "active",
+            "currentRecords": 16,
+            "latestCollectedAt": "2026-11-26T00:00:33Z",
+            "collectionOrderOnly": 16
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9001",
+            "state": "active",
+            "currentRecords": 44,
+            "latestCollectedAt": "2026-11-26T00:00:12Z",
+            "collectionOrderOnly": 0
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9002",
+            "state": "active",
+            "currentRecords": 2,
+            "latestCollectedAt": "2026-11-26T00:00:16Z",
+            "collectionOrderOnly": 0
+          }
+        ],
+        "window": null,
+        "synthetic": true
+      },
+      "unresolvedLinkIds": [
+        "lnk_idn_47_idn_45_pays_for",
+        "lnk_idn_48_idn_45_pays_for",
+        "lnk_idn_50_idn_6_pays_for",
+        "lnk_idn_53_idn_1_pays_for",
+        "lnk_idn_53_idn_45_pays_for"
+      ],
+      "missing": [],
+      "assumptions": [
+        "A payment is unmatched until a verified pays_for link names its order. Candidate orders are shown for review."
+      ],
+      "method": "reports.ts#orderPaymentReconciliation@1",
+      "currency": "INR",
+      "refreshedAt": "2026-11-30T00:00:00Z",
+      "rows": [
+        {
+          "paymentRef": "pay_C1",
+          "captureStage": "failed",
+          "amount": {
+            "minor": "240000",
+            "currency": "INR"
+          },
+          "candidateOrders": [
+            "gid://shopify/Order/7003@gid://shopify/Shop/9001"
+          ]
+        },
+        {
+          "paymentRef": "pay_E1",
+          "captureStage": "captured",
+          "amount": {
+            "minor": "50000",
+            "currency": "INR"
+          },
+          "candidateOrders": []
+        },
+        {
+          "paymentRef": "pay_G1",
+          "captureStage": "authorized",
+          "amount": {
+            "minor": "99900",
+            "currency": "INR"
+          },
+          "candidateOrders": [
+            "gid://shopify/Order/7001@gid://shopify/Shop/9001",
+            "gid://shopify/Order/7001@gid://shopify/Shop/9002"
+          ]
+        }
+      ],
+      "evidenceRefs": [
+        "ver_000060",
+        "ver_000063",
+        "ver_000066",
+        "ver_000069",
+        "ver_000072",
+        "ver_000075",
+        "ver_000078"
+      ]
+    }
+  },
+  "settlements": {
+    "contractVersion": "1.0.0",
+    "metricId": "razorpay.settlement_discrepancy",
+    "metricVersion": "1",
+    "label": "derived_metric",
+    "status": "discrepancy_found",
+    "coverage": {
+      "providers": [
+        {
+          "provider": "razorpay",
+          "providerAccountId": "acc_SynthA",
+          "state": "active",
+          "currentRecords": 16,
+          "latestCollectedAt": "2026-11-26T00:00:33Z",
+          "collectionOrderOnly": 16
+        }
+      ],
+      "window": null,
+      "synthetic": true
+    },
+    "unresolvedLinkIds": [],
+    "missing": [
+      "bank_statement_evidence"
+    ],
+    "assumptions": [
+      "Expected settlement = sum(credit) - sum(debit) - sum(fee) over the settlement's reconciliation entries.",
+      "A gateway settlement and its UTR are not proof of a bank deposit. Bank receipt stays insufficient_evidence."
+    ],
+    "method": "reports.ts#settlementDiscrepancies@1",
+    "currency": "INR",
+    "refreshedAt": "2026-11-30T00:00:00Z",
+    "rows": [
+      {
+        "settlementRef": "setl_1",
+        "reportedAmount": {
+          "minor": "516312",
+          "currency": "INR"
+        },
+        "credits": {
+          "minor": "580000",
+          "currency": "INR"
+        },
+        "debits": {
+          "minor": "50000",
+          "currency": "INR"
+        },
+        "fees": {
+          "minor": "13688",
+          "currency": "INR"
+        },
+        "expectedFromEntries": {
+          "minor": "516312",
+          "currency": "INR"
+        },
+        "difference": {
+          "minor": "0",
+          "currency": "INR"
+        },
+        "gatewayStatus": "evidence_supported",
+        "bankReceipt": "insufficient_evidence",
+        "entries": 4
+      },
+      {
+        "settlementRef": "setl_2",
+        "reportedAmount": {
+          "minor": "48000",
+          "currency": "INR"
+        },
+        "credits": {
+          "minor": "50000",
+          "currency": "INR"
+        },
+        "debits": {
+          "minor": "0",
+          "currency": "INR"
+        },
+        "fees": {
+          "minor": "1180",
+          "currency": "INR"
+        },
+        "expectedFromEntries": {
+          "minor": "48820",
+          "currency": "INR"
+        },
+        "difference": {
+          "minor": "-820",
+          "currency": "INR"
+        },
+        "gatewayStatus": "discrepancy_found",
+        "bankReceipt": "insufficient_evidence",
+        "entries": 1
+      }
+    ],
+    "evidenceRefs": [
+      "ver_000089",
+      "ver_000092",
+      "ver_000096",
+      "ver_000099",
+      "ver_000102",
+      "ver_000105",
+      "ver_000108"
+    ]
+  },
+  "shipping": {
+    "delivery": {
+      "contractVersion": "1.0.0",
+      "metricId": "shiprocket.delivery_performance",
+      "metricVersion": "1",
+      "label": "derived_metric",
+      "status": "evidence_supported",
+      "coverage": {
+        "providers": [
+          {
+            "provider": "shiprocket",
+            "providerAccountId": "SYN-SR-A",
+            "state": "active",
+            "currentRecords": 25,
+            "latestCollectedAt": "2026-11-26T00:00:50Z",
+            "collectionOrderOnly": 25
+          },
+          {
+            "provider": "shiprocket",
+            "providerAccountId": "SYN-SR-B",
+            "state": "active",
+            "currentRecords": 2,
+            "latestCollectedAt": "2026-11-26T00:00:52Z",
+            "collectionOrderOnly": 2
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9001",
+            "state": "active",
+            "currentRecords": 44,
+            "latestCollectedAt": "2026-11-26T00:00:12Z",
+            "collectionOrderOnly": 0
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9002",
+            "state": "active",
+            "currentRecords": 2,
+            "latestCollectedAt": "2026-11-26T00:00:16Z",
+            "collectionOrderOnly": 0
+          }
+        ],
+        "window": null,
+        "synthetic": true
+      },
+      "unresolvedLinkIds": [
+        "lnk_idn_68_idn_45_fulfils",
+        "lnk_idn_69_idn_45_fulfils"
+      ],
+      "missing": [
+        "delivery_duration: shipment pickup times are not in this dataset"
+      ],
+      "assumptions": [
+        "RTO rate = RTO / (delivered + RTO). In-transit and unknown shipments are excluded from the denominator; cancelled bookings are excluded entirely.",
+        "Stages come from Shiprocket status words; unrecognised words stay unknown."
+      ],
+      "method": "lib/canonical/measures.ts#rtoRate via reports.ts#shippingReports@1",
+      "currency": null,
+      "refreshedAt": "2026-11-30T00:00:00Z",
+      "rows": [
+        {
+          "courier": "ALL",
+          "shipments": 7,
+          "delivered": 4,
+          "rto": 1,
+          "inTransit": 1,
+          "cancelled": 1,
+          "unknown": 0,
+          "rtoRate": {
+            "numerator": "1",
+            "denominator": "5"
+          },
+          "rtoStatus": "evidence_supported"
+        },
+        {
+          "courier": "Blue Dart",
+          "shipments": 2,
+          "delivered": 2,
+          "rto": 0,
+          "inTransit": 0,
+          "cancelled": 0,
+          "unknown": 0,
+          "rtoRate": {
+            "numerator": "0",
+            "denominator": "2"
+          },
+          "rtoStatus": "evidence_supported"
+        },
+        {
+          "courier": "Delhivery Surface",
+          "shipments": 4,
+          "delivered": 1,
+          "rto": 1,
+          "inTransit": 1,
+          "cancelled": 1,
+          "unknown": 0,
+          "rtoRate": {
+            "numerator": "1",
+            "denominator": "2"
+          },
+          "rtoStatus": "evidence_supported"
+        },
+        {
+          "courier": "DTDC",
+          "shipments": 1,
+          "delivered": 1,
+          "rto": 0,
+          "inTransit": 0,
+          "cancelled": 0,
+          "unknown": 0,
+          "rtoRate": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "rtoStatus": "evidence_supported"
+        }
+      ],
+      "evidenceRefs": [
+        "ver_000128",
+        "ver_000131",
+        "ver_000134",
+        "ver_000137",
+        "ver_000140",
+        "ver_000143",
+        "ver_000170"
+      ]
+    },
+    "unresolvedShipments": {
+      "contractVersion": "1.0.0",
+      "metricId": "shiprocket.unresolved_shipments",
+      "metricVersion": "1",
+      "label": "observed_fact",
+      "status": "evidence_supported",
+      "coverage": {
+        "providers": [
+          {
+            "provider": "shiprocket",
+            "providerAccountId": "SYN-SR-A",
+            "state": "active",
+            "currentRecords": 25,
+            "latestCollectedAt": "2026-11-26T00:00:50Z",
+            "collectionOrderOnly": 25
+          },
+          {
+            "provider": "shiprocket",
+            "providerAccountId": "SYN-SR-B",
+            "state": "active",
+            "currentRecords": 2,
+            "latestCollectedAt": "2026-11-26T00:00:52Z",
+            "collectionOrderOnly": 2
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9001",
+            "state": "active",
+            "currentRecords": 44,
+            "latestCollectedAt": "2026-11-26T00:00:12Z",
+            "collectionOrderOnly": 0
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9002",
+            "state": "active",
+            "currentRecords": 2,
+            "latestCollectedAt": "2026-11-26T00:00:16Z",
+            "collectionOrderOnly": 0
+          }
+        ],
+        "window": null,
+        "synthetic": true
+      },
+      "unresolvedLinkIds": [
+        "lnk_idn_68_idn_45_fulfils",
+        "lnk_idn_69_idn_45_fulfils"
+      ],
+      "missing": [],
+      "assumptions": [
+        "Unresolved = no delivered, RTO or cancelled stage in the latest observation."
+      ],
+      "method": "reports.ts#shippingReports@1",
+      "currency": null,
+      "refreshedAt": "2026-11-30T00:00:00Z",
+      "rows": [
+        {
+          "shipmentRef": "6003",
+          "account": "SYN-SR-A",
+          "stage": "dispatched",
+          "courier": "Delhivery Surface",
+          "shopifyOrder": "gid://shopify/Order/7002"
+        }
+      ],
+      "evidenceRefs": [
+        "ver_000128",
+        "ver_000131",
+        "ver_000134",
+        "ver_000137",
+        "ver_000140",
+        "ver_000143",
+        "ver_000170"
+      ]
+    },
+    "codExposure": {
+      "contractVersion": "1.0.0",
+      "metricId": "shiprocket.cod_exposure",
+      "metricVersion": "1",
+      "label": "derived_metric",
+      "status": "insufficient_evidence",
+      "coverage": {
+        "providers": [
+          {
+            "provider": "shiprocket",
+            "providerAccountId": "SYN-SR-A",
+            "state": "active",
+            "currentRecords": 25,
+            "latestCollectedAt": "2026-11-26T00:00:50Z",
+            "collectionOrderOnly": 25
+          },
+          {
+            "provider": "shiprocket",
+            "providerAccountId": "SYN-SR-B",
+            "state": "active",
+            "currentRecords": 2,
+            "latestCollectedAt": "2026-11-26T00:00:52Z",
+            "collectionOrderOnly": 2
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9001",
+            "state": "active",
+            "currentRecords": 44,
+            "latestCollectedAt": "2026-11-26T00:00:12Z",
+            "collectionOrderOnly": 0
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9002",
+            "state": "active",
+            "currentRecords": 2,
+            "latestCollectedAt": "2026-11-26T00:00:16Z",
+            "collectionOrderOnly": 0
+          }
+        ],
+        "window": null,
+        "synthetic": true
+      },
+      "unresolvedLinkIds": [
+        "lnk_idn_68_idn_45_fulfils",
+        "lnk_idn_69_idn_45_fulfils"
+      ],
+      "missing": [
+        "cod_remittance: not exposed by Shiprocket's shipment API; needs an authorized remittance export"
+      ],
+      "assumptions": [
+        "Shiprocket sends no currency field. Amounts are INR per Shiprocket's domestic API documentation (coordination item C3).",
+        "Delivered COD awaiting remittance evidence: 240000 minor units. Not treated as received or as lost."
+      ],
+      "method": "lib/canonical/measures.ts#codRemittance via reports.ts#shippingReports@1",
+      "currency": "INR",
+      "refreshedAt": "2026-11-30T00:00:00Z",
+      "rows": [
+        {
+          "shipmentRef": "6004",
+          "stage": "delivered",
+          "codAmount": {
+            "minor": "240000",
+            "currency": "INR"
+          },
+          "remittance": "insufficient_evidence",
+          "shopifyOrder": "gid://shopify/Order/7003"
+        },
+        {
+          "shipmentRef": "6006",
+          "stage": "rto",
+          "codAmount": {
+            "minor": "240000",
+            "currency": "INR"
+          },
+          "remittance": "not_collected",
+          "shopifyOrder": "gid://shopify/Order/7005"
+        }
+      ],
+      "evidenceRefs": [
+        "ver_000128",
+        "ver_000131",
+        "ver_000134",
+        "ver_000137",
+        "ver_000140",
+        "ver_000143",
+        "ver_000170"
+      ]
+    },
+    "shippingCost": {
+      "contractVersion": "1.0.0",
+      "metricId": "shiprocket.shipping_cost",
+      "metricVersion": "1",
+      "label": "observed_fact",
+      "status": "partial",
+      "coverage": {
+        "providers": [
+          {
+            "provider": "shiprocket",
+            "providerAccountId": "SYN-SR-A",
+            "state": "active",
+            "currentRecords": 25,
+            "latestCollectedAt": "2026-11-26T00:00:50Z",
+            "collectionOrderOnly": 25
+          },
+          {
+            "provider": "shiprocket",
+            "providerAccountId": "SYN-SR-B",
+            "state": "active",
+            "currentRecords": 2,
+            "latestCollectedAt": "2026-11-26T00:00:52Z",
+            "collectionOrderOnly": 2
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9001",
+            "state": "active",
+            "currentRecords": 44,
+            "latestCollectedAt": "2026-11-26T00:00:12Z",
+            "collectionOrderOnly": 0
+          },
+          {
+            "provider": "shopify",
+            "providerAccountId": "gid://shopify/Shop/9002",
+            "state": "active",
+            "currentRecords": 2,
+            "latestCollectedAt": "2026-11-26T00:00:16Z",
+            "collectionOrderOnly": 0
+          }
+        ],
+        "window": null,
+        "synthetic": true
+      },
+      "unresolvedLinkIds": [],
+      "missing": [
+        "freight:6004",
+        "freight:6005"
+      ],
+      "assumptions": [
+        "Shiprocket sends no currency field. Amounts are INR per Shiprocket's domestic API documentation (coordination item C3).",
+        "Reported freight total 40500 minor units over shipments that state it. Missing freight is not zero.",
+        "Charges are as Shiprocket reported them per shipment, not an invoice. Weight disputes are not applied."
+      ],
+      "method": "reports.ts#shippingReports@1",
+      "currency": "INR",
+      "refreshedAt": "2026-11-30T00:00:00Z",
+      "rows": [
+        {
+          "shipmentRef": "6001",
+          "freight": {
+            "minor": "8000",
+            "currency": "INR"
+          },
+          "codCharges": null,
+          "rtoCharges": null,
+          "missing": [
+            "cod_charges",
+            "rto_charges"
+          ]
+        },
+        {
+          "shipmentRef": "6002",
+          "freight": {
+            "minor": "9500",
+            "currency": "INR"
+          },
+          "codCharges": null,
+          "rtoCharges": null,
+          "missing": [
+            "cod_charges",
+            "rto_charges"
+          ]
+        },
+        {
+          "shipmentRef": "6003",
+          "freight": {
+            "minor": "8000",
+            "currency": "INR"
+          },
+          "codCharges": null,
+          "rtoCharges": null,
+          "missing": [
+            "cod_charges",
+            "rto_charges"
+          ]
+        },
+        {
+          "shipmentRef": "6004",
+          "freight": null,
+          "codCharges": {
+            "minor": "4000",
+            "currency": "INR"
+          },
+          "rtoCharges": null,
+          "missing": [
+            "freight",
+            "rto_charges"
+          ]
+        },
+        {
+          "shipmentRef": "6005",
+          "freight": null,
+          "codCharges": null,
+          "rtoCharges": null,
+          "missing": [
+            "freight",
+            "cod_charges",
+            "rto_charges"
+          ]
+        },
+        {
+          "shipmentRef": "6006",
+          "freight": {
+            "minor": "8000",
+            "currency": "INR"
+          },
+          "codCharges": null,
+          "rtoCharges": {
+            "minor": "6000",
+            "currency": "INR"
+          },
+          "missing": [
+            "cod_charges"
+          ]
+        },
+        {
+          "shipmentRef": "7101",
+          "freight": {
+            "minor": "7000",
+            "currency": "INR"
+          },
+          "codCharges": null,
+          "rtoCharges": null,
+          "missing": [
+            "cod_charges",
+            "rto_charges"
+          ]
+        }
+      ],
+      "evidenceRefs": [
+        "ver_000128",
+        "ver_000131",
+        "ver_000134",
+        "ver_000137",
+        "ver_000140",
+        "ver_000143",
+        "ver_000170"
+      ]
+    }
+  },
+  "reconciliation": {
+    "links": 55,
+    "allocations": [
+      {
+        "id": "lnk_idn_47_idn_1_pays_for:review:money",
+        "businessId": "biz_synthetic_01",
+        "linkId": "lnk_idn_47_idn_1_pays_for:review",
+        "sourceId": "idn_1",
+        "dimension": "money",
+        "amount": "300000",
+        "status": "active"
+      },
+      {
+        "id": "lnk_idn_48_idn_1_pays_for:review:money",
+        "businessId": "biz_synthetic_01",
+        "linkId": "lnk_idn_48_idn_1_pays_for:review",
+        "sourceId": "idn_1",
+        "dimension": "money",
+        "amount": "160000",
+        "status": "active"
+      },
+      {
+        "id": "lnk_idn_49_idn_3_pays_for:review:money",
+        "businessId": "biz_synthetic_01",
+        "linkId": "lnk_idn_49_idn_3_pays_for:review",
+        "sourceId": "idn_3",
+        "dimension": "money",
+        "amount": "120000",
+        "status": "active"
+      },
+      {
+        "id": "lnk_idn_51_idn_8_pays_for:review:money",
+        "businessId": "biz_synthetic_01",
+        "linkId": "lnk_idn_51_idn_8_pays_for:review",
+        "sourceId": "idn_8",
+        "dimension": "money",
+        "amount": "90000",
+        "status": "active"
+      }
+    ],
+    "refusals": [],
+    "unresolvedReferences": [
+      {
+        "from": "idn_89",
+        "role": "channel_order",
+        "externalId": "SYN-B-ORDER-1"
+      }
+    ],
+    "duplicateSkus": [
+      {
+        "sku": "sar-red",
+        "subjectIds": [
+          "idn_27",
+          "idn_32"
+        ]
+      }
+    ],
+    "sharedNativeIds": [
+      {
+        "provider": "shopify",
+        "objectType": "order",
+        "externalId": "gid://shopify/Order/7001",
+        "identities": [
+          {
+            "account": "gid://shopify/Shop/9001",
+            "identityId": "idn_1"
+          },
+          {
+            "account": "gid://shopify/Shop/9002",
+            "identityId": "idn_45"
+          }
+        ]
+      },
+      {
+        "provider": "shiprocket",
+        "objectType": "order",
+        "externalId": "5001",
+        "identities": [
+          {
+            "account": "SYN-SR-A",
+            "identityId": "idn_63"
+          },
+          {
+            "account": "SYN-SR-B",
+            "identityId": "idn_88"
+          }
+        ]
+      }
+    ],
+    "stockConflicts": [],
+    "ambiguousCurrent": [],
+    "linksByStatus": {
+      "verified": 38,
+      "candidate": 7,
+      "superseded": 10
+    }
+  }
+}

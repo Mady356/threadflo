@@ -220,7 +220,8 @@
     "test:research:connect": "node --import tsx scripts/research/connect-foundation-tests.mts",
     "test:research:connect-enforcement": "node --import tsx scripts/research/connect-enforcement-tests.mts",
     "test:ocr:auth": "node --import tsx scripts/ocr-auth-regression.mts",
-    "research:route-inventory": "node --import tsx scripts/route-auth-inventory.mts"
+    "research:route-inventory": "node --import tsx scripts/route-auth-inventory.mts",
+    "test:provider-normalizers": "node --import tsx scripts/provider-normalizers/normalizer-tests.mts && node --import tsx scripts/provider-normalizers/acceptance.mts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
