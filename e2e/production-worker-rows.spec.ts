@@ -20,7 +20,8 @@ test("Production jobs, karigar lookup, independent worker drafts, accounts and r
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(productionHome);
-  await expect(page.getByRole("tab", { name: "Jobs", exact: true })).toHaveAttribute("aria-selected", "true");
+  // The first navigation can wait on the dev server's initial compile.
+  await expect(page.getByRole("tab", { name: "Jobs", exact: true })).toHaveAttribute("aria-selected", "true", { timeout: 45_000 });
   await expect(page.getByRole("heading", { name: "Active jobs", exact: true })).toBeVisible();
   const search = page.getByRole("textbox", { name: "Search jobs" });
   await search.fill("no-matching-job-or-worker");
