@@ -4,7 +4,7 @@
 
 The 34 families cover all 595 approved frames. Each state has three independent verdicts. The links pair the Figma export with its rendered application evidence. The JSON records the capture route, suite, observation and file hash.
 
-[Verification report](verification.md) · [Consolidated regressions](final-regressions.json) · [Recorded test results](functional-results.json) · [Machine-readable registry](state-registry.json) · [Figma inventory](figma-inventory.json)
+[Verification report](verification.md) · [Current regression results](remaining-state-regressions.json) · [Earlier consolidated run](final-regressions.json) · [Recorded test results](functional-results.json) · [Machine-readable registry](state-registry.json) · [Figma inventory](figma-inventory.json)
 
 **Visual parity.** PASS records a reviewed match in layout, typography, controls and the displayed variant. PARTIAL leaves a visual question or discrepancy open. FAIL identifies a demonstrated wrong surface or significant mismatch. BLOCKED identifies a missing comparison. Sample identities, record counts, real product imagery and the native status bar are excluded from visual scoring.
 

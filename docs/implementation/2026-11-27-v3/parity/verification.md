@@ -24,6 +24,12 @@ All 595 approved states have rendered evidence. Of 34 screen families, 29 pass e
 
 **Hardware and provider verification.** Physical printer output, device receipt sharing, installed Windows behavior and live Tally/Zoho delivery need independent release verification. The worker payment ran against local PostgreSQL. The desktop adapters and Zoho HTTP responses were simulated. No release verdict was promoted on those grounds.
 
+## Regression scope for these changes
+
+The application source was verified at `f636cbd4`. The worker suite checked the ledger after a lost acknowledgement and reopened the exact job and receipt. The full More browser run captured 162 screens at six viewport widths. The owner-browser Zoho suite checked eight states with simulated provider responses. The Bridge build passed all seven renderer suites and its unit tests.
+
+The consolidated run covered 72 repository commands, including operational transactions, stock permissions, migration compatibility and visual contracts. Seven further browser commands covered the cross-module layouts, operational visual regression, retail flows, Purchase workflow and existing Zoho E2E suite. Each suite ran sequentially. The report records the command, result, log digest and any setup retries. [Current regression results](remaining-state-regressions.json)
+
 ## Earlier consolidated checkpoint
 
 All 90 checks in the earlier consolidated run passed. Its report records the tested source, including the stock and migration checks, 28 checkout recovery scenarios and the full More browser suite. [Historical consolidated results](final-regressions.json) · [Family test ledger](functional-results.json)

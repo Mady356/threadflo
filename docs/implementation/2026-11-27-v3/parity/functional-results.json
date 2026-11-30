@@ -2323,5 +2323,11 @@
     "result": "PASS",
     "scope": "Real local owner session, simulated Zoho application HTTP responses and writes",
     "detail": "Verified the selected organization ID, searched sales account and exact supplier/item IDs, explicit reviewed branch before enable, original job ID on recheck, cancellation and rejection followed by successful disconnect. No external OAuth, writes or provider delivery."
+  },
+  {
+    "suite": "Remaining-state consolidated regression",
+    "result": "PASS",
+    "scope": "Feature source f636cbd4, 34 families, five changed/open families",
+    "detail": "72 repository commands, seven fixture browser commands and seven focused application/build/registry checks. The current regression report records individual results, simulated boundaries and setup retries."
   }
 ]
