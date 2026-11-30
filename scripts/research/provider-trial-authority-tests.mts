@@ -343,8 +343,7 @@ try {
   await assert.rejects(assertLiveRecorded(worker, getAdapter("meta.ads").manifest, tenant), /account-specific approval/);
   pass("D06 even the research owner cannot grant a live sandbox business waiver");
 
-  // D05 revocation and expiry close the policy
-  await owner.query("update research.trial_provider_approvals set revoked_at=now() where id=$1", [ids["meta.ads"]]);
+  // D05. The revocation above remains effective after the attempted waiver.
   await assert.rejects(assertLiveRecorded(worker, getAdapter("meta.ads").manifest, tenant), /account-specific approval/);
   await assert.rejects(owner.query("update research.trial_provider_approvals set revoked_at=null where id=$1", [ids["meta.ads"]]), /replace the revoked/);
   await owner.query("delete from research.store_meta where key='live_authorization'");

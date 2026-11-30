@@ -11,10 +11,18 @@ function data(result) {
   return result.data;
 }
 
+function assertLocalTestBackend(config) {
+  const databases = new Map([
+    ["http://127.0.0.1:55721", "127.0.0.1:55722"],
+    ["http://127.0.0.1:55821", "127.0.0.1:55822"],
+  ]);
+  assert(databases.has(config.API_URL), "An isolated parity or integration stack is required");
+  assert.equal(new URL(config.DB_URL).host, databases.get(config.API_URL));
+}
+
 async function openLocalOwner(configFile, family, businessName) {
   const config = JSON.parse(await fs.readFile(configFile));
-  assert.equal(config.API_URL, "http://127.0.0.1:55721");
-  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  assertLocalTestBackend(config);
   const admin = createClient(config.API_URL, config.SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -74,4 +82,4 @@ async function openLocalOwner(configFile, family, businessName) {
     throw error;
   }
 }
-module.exports = { base, data, openLocalOwner };
+module.exports = { base, data, openLocalOwner, assertLocalTestBackend };

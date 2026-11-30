@@ -9,15 +9,14 @@ const { blankJob } = require("tsx/cjs/api").require(
   "../../lib/production/workspace.ts",
   __filename,
 );
-const { base, openLocalOwner } = require("./v3-local-owner.cjs");
+const { base, openLocalOwner, assertLocalTestBackend } = require("./v3-local-owner.cjs");
 
 async function main() {
   const [configFile, out, variant] = process.argv.slice(2);
   const legacy = variant === "--prior-payment";
   assert(!variant || legacy, "Expected --prior-payment or no variant");
   const cfg = JSON.parse(await fs.readFile(configFile));
-  assert.equal(cfg.API_URL, "http://127.0.0.1:55721");
-  assert.equal(new URL(cfg.DB_URL).host, "127.0.0.1:55722");
+  assertLocalTestBackend(cfg);
   const { branch, browser, context } = await openLocalOwner(
     configFile,
     "WorkerPayments",
