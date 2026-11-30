@@ -84,8 +84,8 @@ export async function ingestFile(db: Db, actor: string, input: { tenantId: strin
   return withActor(db, actor, async (tx) => {
     const tenant = (await tx.query("select id from research.tenants where id = $1", [input.tenantId])).rows[0];
     if (!tenant) throw new AccessDenied();
+    await assertConnectionConsent(tx, input.tenantId, "file.upload", "uploads");
     const conn = await uploadsConnection(tx, actor, input.tenantId);
-    await assertConnectionConsent(tx, input.tenantId, "file.upload");
     const dup = (await tx.query("select id from research.documents where connection_id = $1 and sha256 = $2", [conn.id, digest])).rows[0];
     if (dup) return { documentId: dup.id, duplicate: true, datasets: [] as string[] };
     const doc = (await tx.query(
@@ -122,7 +122,7 @@ export async function ingestFile(db: Db, actor: string, input: { tenantId: strin
         identity: { field: "sheet!row", semantics: "row position within this file version; not a business identifier", scope: "dataset" },
         pagination: { kind: "none", maxPageSize: 1000, reportsTotal: true }, listCompleteness: "document", consistency: "snapshot",
         incremental: { supported: false, note: "each upload is its own immutable dataset" }, deletion: { semantics: "unknown", note: "not applicable to files" },         history: { available: false, note: "single file" },
-        ...(input.submission ? { businessCapabilities: [{ capability: input.submission.capability, support: "declared" }] } : {}),
+        businessCapabilities: [{ capability: input.submission?.capability ?? "documents.files", support: "declared" }],
       }, sh.rows.map((r) => ({ objectType: "row", externalId: rowIdentity(sh.name, r.row, r.cells, input.submission).externalId, completeness: "document" as const, payload: { sheet: r.sheet, row: r.row, cells: r.cells, mapped: input.submission ? Object.fromEntries(Object.entries(input.submission.columnMap).map(([header, field]) => [field, r.cells[header] ?? null])) : undefined } as unknown as JsonValue, provenance })));
     }
     if (jsonRecords.length) {

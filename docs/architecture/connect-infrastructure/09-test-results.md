@@ -37,10 +37,24 @@ npm run research:route-inventory
 
 Counts are in `05-security.md` and `route-auth-inventory.json`.
 
-## Not run
+The section above is the historical result for `40927725` and `eb0663c3`. It is kept. The revision after that checkpoint is below.
 
-The other research acceptance commands (`test:research:tally-zoho`, meta, oauth, collection, provenance, provider trials, egress, worker, the ci matrix) were not re-run. They were not changed except by the shared migration and the consent calls, which the foundation suite executes on the research path. A full 28-suite matrix was not started.
+## Revision after eb0663c3
 
-Backup and restore was not executed. No operational regression suite was started; operational application code was not changed except the optional v2 branch in `crypto.ts`, which defaults to v1.
+`NODE_ENV=development npm run test:research` — 45/45. The matrix run had failed A30 because a development process refused every hosted Supabase host before the operational-project check. That check now runs first. A30 passes with `NODE_ENV=development`.
 
-Live providers, hosted migrations, and merchant data were not used.
+`npm run test:research:connect` — `connect-foundation: ok`.
+
+`npm run test:research:connect-enforcement` — `connect-enforcement: ok`. This is the database and ordinary-worker proof: consent, scheduler, scheduled synthetic collection, delivery ack replay and conflict, deletion source states, revocation, backup restore, and role grants.
+
+`npm run test:ocr:auth` — `ocr-auth: ok`.
+
+`npm run test:research:integration` — 25/28 at `2026-11-30T10:34:25.510Z`. Logs are in `.research-ci/` and are not committed. `shopify-razorpay` failed while starting Postgres and passed on `node --import tsx scripts/research/commerce-tests.ts`. `egress-isolation` failed because installed `@types/node` does not match the lockfile. `foundation-security` was the A30 failure fixed above.
+
+`npx tsc --noEmit --incremental false` — four errors, all in `lib/research/files/ingest.ts`, on the existing `Cell[]` calls. No errors in the Connect contract, migration, or route files.
+
+ESLint on the TypeScript files this revision changed — clean.
+
+Compose database — schema 19, environment `connect`, loopback `127.0.0.1:56433`, projection role cannot select connections. Removed afterwards. Collector image not built.
+
+Live providers, hosted migrations, and merchant data were not used. Operational accounting, Zoho, Bridge, and integration suites were not started.

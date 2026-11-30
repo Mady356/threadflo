@@ -10,17 +10,22 @@ The VM's collector container publishes no port. The hosted app does not call the
 
 ## Local Connect
 
-```bash
-# After the research image exists. Passwords and keys come from the local secret store, not from git.
-docker compose -f deploy/connect-local/compose.yaml up db
-# migrate with CONNECT_WORKER_DATABASE_URL pointing at 127.0.0.1:${CONNECT_LOCAL_DB_PORT:-56433}
-psql "$CONNECT_OWNER_URL" -f deploy/connect-local/mark-environment.sql
-docker compose -f deploy/connect-local/compose.yaml --profile session up collector
-```
+The database service was started from this compose file on 30 Nov 2026. It listened on `127.0.0.1:56433`. Migrations through `019` applied (18 SQL files; `schema_version` 19 because `004` has no file). `mark-environment.sql` set `integration_environment` to `connect`. Roles present: `research_app`, `research_web`, `research_collector`, `research_worker`, `research_retention`, `research_identity_broker`, `connect_projection`. `connect_projection` can execute `evidence_source` and `pending_evidence` and cannot select `research.connections`. `research_web` cannot execute `issue_actor_ticket`. The container and volume were then removed. The owner password was not written to git.
 
-`mark-environment.sql` updates the marker only when it is still `research`. Run it only on the Connect database.
+`fixtureOnly` migration refuses this database because `inet_server_addr()` inside the container is not loopback. The migrations themselves had already committed. The marker was applied with the SQL file's statement.
 
-The collector sets `THREADFLO_INTEGRATION_ENVIRONMENT=connect`, `THREADFLO_KEY_SCOPE=connect`, `CONNECT_SYNTHETIC=1`, `RESEARCH_LIVE_MODE=disabled`.
+The collector service was not started. Compose interpolation needs `CONNECT_WORKER_DATABASE_URL`, `CONNECT_WORKER_KEYS`, and `CONNECT_WORKER_PUBLIC_KEY`, and the collector image (`RESEARCH_LOCAL_IMAGE`) is not built. Placeholder values were supplied only so the database service could be parsed. No collector container ran. Scheduled collection was demonstrated by `scripts/research/research-worker.mts --once` against a throwaway Connect cluster in `npm run test:research:connect-enforcement`.
+
+## Backup and restore
+
+The same enforcement test is the rehearsal:
+
+1. `pg_dump -Fc` of the Connect database while a tenant with `retention_until` of yesterday still exists.
+2. `apply_retention` deletes that tenant, writes `tenant_purge` and a `privacy_tombstones` row, and a later insert of the same id fails with `purged tenant`.
+3. `pg_restore` of the pre-purge dump into a second database brings the tenant back. The dump does not contain the tombstone that was written after it.
+4. `export_privacy_tombstones` from the purged database, `import_privacy_tombstones` into the restored database, then `reapply_privacy_tombstones` deletes the tenant again. Inserting that id fails.
+
+A restore without the tombstone file resurrects the tenant. The tombstone file is the control. It is not inside the pre-purge dump.
 
 ## Roles
 

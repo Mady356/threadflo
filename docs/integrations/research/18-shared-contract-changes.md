@@ -69,6 +69,8 @@ The collector commits a bounded nonempty sync token (at most 4,096 bytes) in wor
 
 Terminal `hasMore` and remaining-page warnings are validated and persisted before the page's host callback. Interruption between terminal commit and finalization therefore retains the incomplete marker even when the provider reports no expected total. Recovery remains `partially_completed`, preserving the earlier complete scan and high-water mark. The tenth PostgreSQL regression tests both complete and incomplete terminal recovery with zero repeat provider contacts.
 
-## Connect contract 1.1 (additive)
+## Connect contract 1.2 (recorded, not frozen)
 
-`RESEARCH_CONTRACT_VERSION` stays `"1"`. `CONNECT_CONTRACT_VERSION` is `"1.1"`. `DatasetDescriptor.businessCapabilities` is optional. Each entry is `{ capability, support: "declared" }`. A declaration is technical support, not source authority. Omitted means "not declared on this descriptor". Research migration `018_connect_foundation.sql` adds consent, schedules and the evidence outbox. Apply it only to a dedicated research or Connect database. Details: `docs/architecture/connect-infrastructure/01-contracts.md`.
+`RESEARCH_CONTRACT_VERSION` stays `"1"`. `CONNECT_CONTRACT_VERSION` is `"1.2"`. Migration `019_connect_enforcement.sql` replaces the 1.1 consent, scheduler, and evidence functions. Apply it only to a dedicated research or Connect database, after `018`. Details: `docs/architecture/connect-infrastructure/01-contracts.md` and `12-agent2-compatibility.md`.
+
+1.1 remains the historical publication in `018`. Fresh databases apply `018` and then `019`. Agent 2's consumer at `2aae4e0d` was written against 1.1 and the fields 1.2 now sends. They have not acknowledged the version string.

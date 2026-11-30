@@ -1,24 +1,14 @@
 {
   "summary": {
     "routes": 270,
-    "noActorCheck": [
-      "/api/auth/register",
-      "/api/invoices/confirm",
-      "/api/invoices/read",
-      "/api/ocr/document",
-      "/api/ocr/invoice",
-      "/api/ocr/product-photo",
-      "/api/ocr/status",
-      "/api/visual-decomposition/fixtures/[id]/annotations",
-      "/api/visual-decomposition/similarity"
-    ],
+    "noActorCheck": [],
     "byAuthentication": {
       "retired": 2,
       "session": 110,
-      "no_actor_check": 9,
+      "documented_exception": 3,
       "device_credential": 38,
       "bearer_secret": 7,
-      "operational_actor": 90,
+      "operational_actor": 96,
       "operator_allowlist": 9,
       "research_broker": 4,
       "webhook_signature": 1
@@ -73,12 +63,12 @@
         "POST"
       ],
       "mutates": true,
-      "authentication": "no_actor_check",
-      "actor": "no_actor_check",
+      "authentication": "documented_exception",
+      "actor": "documented_exception",
       "tenantScope": "see handler",
-      "permission": "no_actor_check",
+      "permission": "documented_exception",
       "database": "delegated_or_none",
-      "exception": "handler and called modules were read; no actor, session, broker, device, or signature check was found",
+      "exception": "closed signup stub; does not create an organization",
       "evidence": "app/api/auth/register/route.ts"
     },
     {
@@ -1683,12 +1673,12 @@
         "POST"
       ],
       "mutates": true,
-      "authentication": "no_actor_check",
-      "actor": "no_actor_check",
-      "tenantScope": "see handler",
-      "permission": "no_actor_check",
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
       "database": "delegated_or_none",
-      "exception": "handler and called modules were read; no actor, session, broker, device, or signature check was found",
+      "exception": "",
       "evidence": "app/api/invoices/confirm/route.ts"
     },
     {
@@ -1713,12 +1703,12 @@
         "POST"
       ],
       "mutates": true,
-      "authentication": "no_actor_check",
-      "actor": "no_actor_check",
-      "tenantScope": "see handler",
-      "permission": "no_actor_check",
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
       "database": "delegated_or_none",
-      "exception": "handler and called modules were read; no actor, session, broker, device, or signature check was found",
+      "exception": "",
       "evidence": "app/api/invoices/read/route.ts"
     },
     {
@@ -1799,12 +1789,12 @@
         "POST"
       ],
       "mutates": true,
-      "authentication": "no_actor_check",
-      "actor": "no_actor_check",
-      "tenantScope": "see handler",
-      "permission": "no_actor_check",
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
       "database": "delegated_or_none",
-      "exception": "handler and called modules were read; no actor, session, broker, device, or signature check was found",
+      "exception": "",
       "evidence": "app/api/ocr/document/route.ts"
     },
     {
@@ -1813,12 +1803,12 @@
         "POST"
       ],
       "mutates": true,
-      "authentication": "no_actor_check",
-      "actor": "no_actor_check",
-      "tenantScope": "see handler",
-      "permission": "no_actor_check",
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
       "database": "delegated_or_none",
-      "exception": "handler and called modules were read; no actor, session, broker, device, or signature check was found",
+      "exception": "",
       "evidence": "app/api/ocr/invoice/route.ts"
     },
     {
@@ -1827,12 +1817,12 @@
         "POST"
       ],
       "mutates": true,
-      "authentication": "no_actor_check",
-      "actor": "no_actor_check",
-      "tenantScope": "see handler",
-      "permission": "no_actor_check",
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
       "database": "delegated_or_none",
-      "exception": "handler and called modules were read; no actor, session, broker, device, or signature check was found",
+      "exception": "",
       "evidence": "app/api/ocr/product-photo/route.ts"
     },
     {
@@ -1841,12 +1831,12 @@
         "GET"
       ],
       "mutates": false,
-      "authentication": "no_actor_check",
-      "actor": "no_actor_check",
-      "tenantScope": "see handler",
-      "permission": "no_actor_check",
+      "authentication": "operational_actor",
+      "actor": "requireOperationalActor via call path",
+      "tenantScope": "actor.businessId",
+      "permission": "role and business membership; write roles checked when the handler asks",
       "database": "delegated_or_none",
-      "exception": "handler and called modules were read; no actor, session, broker, device, or signature check was found",
+      "exception": "",
       "evidence": "app/api/ocr/status/route.ts"
     },
     {
@@ -3585,12 +3575,12 @@
         "GET"
       ],
       "mutates": false,
-      "authentication": "no_actor_check",
-      "actor": "no_actor_check",
+      "authentication": "documented_exception",
+      "actor": "documented_exception",
       "tenantScope": "see handler",
-      "permission": "no_actor_check",
+      "permission": "documented_exception",
       "database": "delegated_or_none",
-      "exception": "handler and called modules were read; no actor, session, broker, device, or signature check was found",
+      "exception": "local visual fixture files only; no tenant data",
       "evidence": "app/api/visual-decomposition/fixtures/[id]/annotations/route.ts"
     },
     {
@@ -3712,12 +3702,12 @@
         "POST"
       ],
       "mutates": true,
-      "authentication": "no_actor_check",
-      "actor": "no_actor_check",
+      "authentication": "documented_exception",
+      "actor": "documented_exception",
       "tenantScope": "see handler",
-      "permission": "no_actor_check",
+      "permission": "documented_exception",
       "database": "delegated_or_none",
-      "exception": "handler and called modules were read; no actor, session, broker, device, or signature check was found",
+      "exception": "local visual fixture files only; no tenant data",
       "evidence": "app/api/visual-decomposition/similarity/route.ts"
     },
     {

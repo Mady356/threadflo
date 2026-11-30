@@ -3,13 +3,13 @@
 ## Stable contracts
 
 - Research contract version remains `1`.
-- Connect contract version is `1.1`. File: `01-contracts.md`. Do not add a breaking field without a new section in that file.
-- `EvidenceEnvelope` is the downstream handoff. `support: "declared"` is not authority.
+- Connect contract version is `1.2`, recorded in `01-contracts.md` and not frozen. Agent 2's consumer at `2aae4e0d` is still typed `1.1`.
+- `EvidenceEnvelope` is the downstream handoff. `support: "declared"` is not authority. `deliveryId` is transport idempotency, not their destination receipt.
 - `WebhookReceipt` is a type only.
 
 ## Implemented
 
-- Migration `018_connect_foundation.sql` (Agent 1 owns this number). No new operational migration.
+- Migrations `018_connect_foundation.sql` and `019_connect_enforcement.sql` (Agent 1 owns these numbers). No new operational migration. Do not reuse 018 or 019.
 - Consent, schedules, outbox, projection role, Connect compose, crypto v2 opt-in, route inventory, file submission metadata.
 - Worker calls `enqueueDueSchedules` before draining.
 
@@ -24,7 +24,7 @@ v2 tokens, only when ready to write new ciphertext: `TOKEN_ENCRYPTION_FORMAT=v2`
 - Zoho test client and Keychain cleanup (`05-security.md`). Gate stays closed.
 - D-01 and D-02 before any real Connect database or VM.
 - D-10 before anyone holds `sensitive` or `export` on merchant data.
-- Decide what to do with the nine routes that have no actor check, especially OCR and invoice read.
+- Decide who may hold `sensitive` and `export` (D-10). The nine unclassified routes are closed: invoice and OCR require an operational actor; register and the two visual fixture routes are documented exceptions.
 - Provider program approvals (Razorpay, Meta, Delhivery) are unchanged.
 
 ## Provider work left
@@ -33,9 +33,9 @@ Adapters were not rewritten. The capability catalogue covers the pilot datasets 
 
 ## Agent 2
 
-Use the outbox. Define destination tables and authority. Do not read `credential_ciphertext`. Idempotency key is the outbox dedupe key, not the source version alone. On `tenant_purge`, `deletion` and `revocation`, delete derived personal data in the operational database. Connect will not do that.
+Use `pending_evidence`, `acknowledge_evidence`, and `evidence_source`. Do not read `credential_ciphertext` and do not take a table grant. Idempotency for transport is `deliveryId`. Idempotency for a business version is your canonical receipt. On `tenant_purge`, `deletion` and `revocation`, delete or quarantine derived personal data in the operational database. `privacy_purge` is the consent-scoped event and is waiting for you to apply it. Connect will not delete operational rows from here.
 
-Do not take migration number 018. Operational migrations stay on the operational ledger.
+Read `12-agent2-compatibility.md` before changing the consumer. Do not take migration numbers 018 or 019. Operational migrations stay on the operational ledger.
 
 ## Later agents
 

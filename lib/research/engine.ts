@@ -358,7 +358,7 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
     }
     for (;;) {
       if (opts.signal?.aborted) throw new Stopped();
-      const page = await call(() => adapter.fetchPage(ctx(), { dataset: ds.dataset_key, mode: run.mode, cursor, since: params.since, until: params.until, pageSize, positionKey: `${runId}:${seq}` }));
+      const page = await call(() => adapter.fetchPage(ctx(), { dataset: ds.dataset_key, mode: run.mode, cursor, since: run.mode === "incremental" && params.sync_token ? params.sync_token : params.since, until: params.until, pageSize, positionKey: `${runId}:${seq}` }));
       if (page?.pending) return await parkPending(opts, actor, run, token, page, m.maxPendingMs ?? 30 * 60_000);
       const pageIssues = validatePage(page, desc.pagination.kind, pageNo, pageSize);
       const nextHash = page.nextCursor === null ? "END" : sha256(canonicalJson(page.nextCursor));
@@ -392,8 +392,8 @@ async function processRun(opts: WorkerOptions, runId: string, actor: string, tok
       await finishOwner(opts.db, runId, token, "authorization_required", e.message, { code: "authorization_required" });
       return "authorization_required";
     }
-    if (e instanceof ResearchError && e.code === "consent_revoked") {
-      await finishOwner(opts.db, runId, token, "cancelled", e.message, { code: "consent_revoked" });
+    if ((e instanceof ResearchError && e.code === "consent_revoked") || /consent_revoked/.test(e instanceof Error ? e.message : "")) {
+      await finishOwner(opts.db, runId, token, "cancelled", e instanceof Error ? e.message : "consent_revoked", { code: "consent_revoked" });
       return "cancelled";
     }
     if (e instanceof CheckpointInterrupted) {

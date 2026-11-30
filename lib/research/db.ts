@@ -26,14 +26,14 @@ const types = {
  */
 export function assertResearchUrl(url: string | undefined): string {
   if (!url) throw new ResearchError("RESEARCH_DATABASE_URL is not configured", "not_configured", 503);
-  try { assertDatabaseBoundary(url); }
-  catch (e) { throw new ResearchError((e as Error).message, "not_isolated", 503); }
   const host = new URL(url).hostname;
   const operational = [process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_DB_URL, process.env.DATABASE_URL]
     .filter(Boolean)
     .map((u) => { try { return new URL(u!).hostname.split(".")[0]; } catch { return ""; } })
     .filter((ref) => ref && ref !== "127" && ref !== "localhost");
   if (operational.some((ref) => host.includes(ref)) || url === process.env.DATABASE_URL) throw new ResearchError("RESEARCH_DATABASE_URL points at the operational database", "not_isolated", 503);
+  try { assertDatabaseBoundary(url); }
+  catch (e) { throw new ResearchError((e as Error).message, "not_isolated", 503); }
   return url;
 }
 

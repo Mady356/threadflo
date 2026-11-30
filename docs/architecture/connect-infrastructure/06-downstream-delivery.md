@@ -7,21 +7,26 @@ Agent 2 defines what a normalized order or payment means. This side defines how 
 `research.evidence_outbox` is appended by triggers:
 
 - after each `record_observations` insert (`observation`)
-- after `source_records.source_state` becomes `deleted` or `cancelled` (`deletion`)
+- after `source_records.source_state` becomes `deleted` or `cancelled` (`deletion`, with that source state)
 - from `revoke_merchant_consent` (`revocation`)
-- from `apply_retention` before the tenant delete (`tenant_purge`)
+- from `apply_retention` before the tenant delete (`tenant_purge`, with `businessId` already copied)
+- from `apply_consent_retention` (`privacy_purge` for that consent and account)
 
-`dedupe_key` is unique. Observation keys use the observation id, so a repeated observation of an unchanged version is a separate delivery. The envelope does not include the provider payload.
+`dedupe_key` is `deliveryId`. Observation keys use the observation id. Cancellation and deletion of the same record use different keys (`deletion:<record>:cancelled` and `deletion:<record>:deleted`). The envelope does not include the provider payload. `connect_projection` fetches that payload with `evidence_source`.
+
+Contract version on the envelope is `1.2`. It is recorded, not frozen. See `01-contracts.md`.
 
 ## Inbox
 
-`connect_projection` calls `pending_evidence(limit)` and `acknowledge_evidence(id, receipt)`.
+`connect_projection` calls `pending_evidence(limit)`, `acknowledge_evidence(id, receipt)`, and `evidence_source(observation_id)`.
 
-`ackDecision`: missing, first ack, same receipt replay, different receipt conflict. The SQL function returns those words. A consumer that loses an acknowledgement and retries the same receipt gets `replay` and must not apply the event twice. A consumer that crashes after apply and before ack will see the event again: processing has to be idempotent on `(event, observationId or dedupe key)`.
+`ackDecision`: missing, first ack, same receipt replay, different receipt conflict. The SQL function returns those words. A consumer that loses an acknowledgement and retries the same receipt gets `replay` and must not apply the event twice. A consumer that crashes after apply and before ack will see the event again: processing has to be idempotent on the destination receipt, which is not the transport `deliveryId`.
 
-Events can arrive out of order. Consumers order by `versionId` and `observedAt` inside a native id, not by outbox id alone. `outOfOrder` is copied from the version.
+Events can arrive out of order. Consumers order by `sourceUpdatedAt`, then `versionNo`, then `observedAt`. They do not order by version UUID or outbox id. `outOfOrder` is copied from the version.
 
-Partial failure leaves `delivered_at` null. The next poll retries. Version compatibility is `schemaVersion: "1.1"`. Unknown versions should be left unacked and reported, not guessed.
+Pending observations are omitted once consent no longer allows them. Revocation sets `suppressed_at` on those rows as well. A request already sent to a provider cannot be recalled.
+
+Partial failure leaves `delivered_at` null. The next poll retries. Unknown contract versions should be left unacked and reported, not guessed. Agent 2's current consumer does not apply `privacy_purge`.
 
 ## Credentials
 

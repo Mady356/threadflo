@@ -30,13 +30,24 @@ assert.equal(syncLimitations(base).absenceIsNotDeletion, true);
 assert.equal(syncLimitations(base).updatedSince, false);
 
 const now = "2026-11-30T00:00:00.000Z";
-const row = { datasets: ["orders"], expiresAt: null, revokedAt: null, historyStart: "2026-01-01", historyEnd: "2026-12-31", crossTenantUse: false, modelTraining: false };
-assert.equal(consentDecision(null, { dataset: "orders", now }), "absent");
-assert.equal(consentDecision({ ...row, revokedAt: now }, { dataset: "orders", now }), "revoked");
-assert.equal(consentDecision({ ...row, expiresAt: "2026-11-01T00:00:00.000Z" }, { dataset: "orders", now }), "expired");
-assert.equal(consentDecision(row, { dataset: "orders", since: "2025-01-01", now }), "window");
-assert.equal(consentDecision(row, { dataset: "orders", since: "2026-02-01", now }), "allow");
-assert.equal(consentDecision({ ...row, crossTenantUse: true }, { dataset: "orders", now }), "cross_tenant");
+const row = {
+  datasets: ["orders"], capabilities: ["commerce.orders"], accountId: "shop-1", expiresAt: null, revokedAt: null,
+  historyStart: "2026-01-01", historyEnd: "2026-12-31", retentionUntil: "2027-01-01", crossTenantUse: false, modelTraining: false, bound: true,
+};
+const ask = { dataset: "orders", accountId: "shop-1", capabilities: ["commerce.orders"], now, today: "2026-11-30" };
+assert.equal(consentDecision(null, ask), "absent");
+assert.equal(consentDecision({ ...row, revokedAt: now }, ask), "revoked");
+assert.equal(consentDecision({ ...row, expiresAt: "2026-11-01T00:00:00.000Z" }, ask), "expired");
+assert.equal(consentDecision({ ...row, retentionUntil: "2026-11-01" }, ask), "retention");
+assert.equal(consentDecision(row, { ...ask, since: "2025-01-01", until: "2026-06-01" }), "window");
+assert.equal(consentDecision(row, { ...ask, since: "not-a-date", until: "2026-06-01" }), "window");
+assert.equal(consentDecision(row, { ...ask, since: "2026-02-01" }), "window");
+assert.equal(consentDecision(row, { ...ask, since: "2026-02-01", until: "2026-06-01" }), "allow");
+assert.equal(consentDecision({ ...row, datasets: [] }, ask), "dataset");
+assert.equal(consentDecision({ ...row, capabilities: [] }, ask), "capability");
+assert.equal(consentDecision({ ...row, accountId: null }, ask), "account");
+assert.equal(consentDecision({ ...row, bound: false }, ask), "unbound");
+assert.equal(consentDecision({ ...row, crossTenantUse: true }, ask), "cross_tenant");
 
 assert.equal(schedulePriority("incremental") < schedulePriority("backfill"), true);
 assert.equal(nextRunAt(new Date("2026-11-30T00:00:00.000Z"), 3600).toISOString(), "2026-11-30T01:00:00.000Z");
@@ -80,11 +91,16 @@ validateSubmission({ declaredSource: "Palitu spreadsheet", capability: "commerce
 assert.deepEqual(duplicateIds(["a", "b", "a"]), ["a"]);
 
 const envelope = buildEvidenceEnvelope({
-  event: "observation", tenantId: "t", businessId: null, connectionId: "c", provider: "shopify", providerAccountId: "shop",
-  datasetKey: "orders", nativeId: "1", identityScope: "account", versionId: "v", sourceVersion: "9", observationId: "o",
-  runId: "r", observedAt: now, completeness: "summary", sourceState: "present", outOfOrder: false, evidenceClass: "provider", verifiedProvider: true,
+  event: "observation", deliveryId: "observation:1", tenantId: "11111111-1111-4111-8111-111111111111", businessId: null,
+  connectionId: "c", provider: "shopify", providerAccountId: "shop", datasetKey: "orders", objectType: "order", nativeId: "1",
+  identityScope: "account", parentKey: null, recordId: "r1", versionId: "v", versionNo: 2, payloadHash: "abc", sourceVersion: "9", observationId: "o",
+  sourceCreatedAt: now, sourceUpdatedAt: now, observedAt: now, runId: "run", completeness: "summary", runCompleteness: "completed",
+  sourceState: "present", outOfOrder: false, evidenceClass: "provider", verifiedProvider: true, synthetic: false, consentId: "consent",
+  sensitiveRestricted: true, subprocessors: [], thirdPartyAi: false,
 });
-assert.equal(envelope.contractVersion, "1.1");
+assert.equal(envelope.contractVersion, "1.2");
+assert.equal(envelope.chronology.includes("versionNo"), true);
+assert.throws(() => buildEvidenceEnvelope({ ...envelope, evidenceClass: "synthetic", verifiedProvider: true }), /only provider-origin/);
 assert.equal(ackDecision(null, "receipt-1"), "missing");
 assert.equal(ackDecision({ deliveredAt: null, receipt: null }, "receipt-1"), "ack");
 assert.equal(ackDecision({ deliveredAt: now, receipt: "receipt-1" }, "receipt-1"), "replay");

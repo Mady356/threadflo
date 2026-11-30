@@ -64,7 +64,7 @@ async function storeConnection(tx: Tx, actor: string, tenantId: string, adapter:
   const m = adapter.manifest;
   const prior = (await tx.query("select revoke_state from research.connections where tenant_id = $1 and provider = $2 and external_account_id = $3", [tenantId, m.id, identity.externalAccountId])).rows[0];
   if (prior?.revoke_state === "pending") throw new ResearchError("Revocation of this account's previous credentials is still in progress; try again shortly.", "revocation_pending", 409);
-  await assertConnectionConsent(tx, tenantId, m.id);
+  await assertConnectionConsent(tx, tenantId, m.id, identity.externalAccountId);
   // A reconnect is a new authorization (new credential epoch) for the same account on the same host; it never moves an account to another host.
   const row = (await tx.query(
     `insert into research.connections(tenant_id, provider, adapter_version, contract_version, external_account_id, account_host, display_name, auth_method, granted_permissions,

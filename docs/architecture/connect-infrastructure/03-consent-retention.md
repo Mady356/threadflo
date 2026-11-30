@@ -16,20 +16,24 @@ Research deployments skip this table: `collection_consent_ok` and `connection_co
 - `assertCurrent` before each provider call.
 - `commitPage` before records are persisted.
 
-`consentDecision` in `lib/research/consent.ts` is the rule the SQL follows: absent, revoked, expired, dataset, history window, cross-tenant, training.
+`consentDecision` in `lib/research/consent.ts` follows the SQL. The newest consent for a tenant, provider and account wins, including a revoked row. An older broader consent does not stay in force. Empty dataset or capability lists authorize nothing. A blank account matches nothing. Missing or invalid dates do not skip a history bound. Retention before today refuses. The tenant's `operational_business_id` must equal the consent's business id, and that binding is copied from the consent row.
 
 ## Revocation during work
 
-`revoke_merchant_consent` marks the row, writes a `revocation` outbox event, cancels queued runs for that provider, and sets `cancel_requested` on running runs.
+`revoke_merchant_consent` marks the row, suppresses pending observations for that provider account, writes a `revocation` outbox event with `providerAccountId`, cancels queued runs, and sets `cancel_requested` on running runs. An observation insert in Connect raises `consent_revoked` when the check fails, so a page that races revocation rolls back.
 
 A request already sent cannot be recalled. The worker checks consent again before persisting the page. If consent is gone, the transaction rolls back and the run is `cancelled` with `consent_revoked`. The response is not stored. `uncommittedResponseDisposition` returns `discard`.
 
 ## Retention
 
-`apply_retention` still deletes a tenant whose `retention_until` has passed, which cascades originals, versions, observations, documents and checkpoints in this database. Before that delete it writes `tenant_purge` to the outbox. The outbox row's tenant foreign key is `ON DELETE SET NULL`, so the event survives with the tenant id inside the envelope.
+`apply_retention` deletes a tenant whose `retention_until` is before today. Before the delete it writes `tenant_purge` with `businessId` copied from the tenant, and no account or native id. It also writes a `privacy_tombstones` row that has no foreign key, so the tombstone survives the delete. The audit row keeps the tenant id, because that is the deletion key the existing retention check requires, and stores an empty detail. It does not store a payload, native id, or account id.
 
-That event is the signal for Agent 2 to delete projections, reports, caches and exports. This database cannot see those copies. A retention policy that deleted only raw rows and left derived personal data would be incomplete; the purge event is how the other side learns.
+`apply_consent_retention` runs first. An expired consent writes `privacy_purge` for that business, consent, provider and account, suppresses pending observations, and deletes the matching connection. That is not a business-wide `tenant_purge`.
 
-Backups are not deleted by this function. Restoring a backup after a purge must not resurrect the tenant. Apply unacknowledged `tenant_purge` and `deletion` events after any restore. Backup expiry is an operational schedule, not a row in this schema.
+Source cancellation and source deletion are `event: deletion` with `sourceState` `cancelled` or `deleted`. They are not a privacy purge.
+
+A backup taken before the purge still contains the tenant. Restoring it resurrects the row until `export_privacy_tombstones` from the live database is imported and `reapply_privacy_tombstones` deletes the tenant again. Inserting the same tenant id while the tombstone is present fails. The enforcement test dumped with `pg_dump -Fc`, purged, restored into a second database, imported the tombstones, and reapplied them.
+
+Agent 2's consumer applies `tenant_purge` as a business-wide canonical purge. It does not yet apply `privacy_purge`.
 
 Default policy, from the audit's D-08, remains: no cross-merchant pooling, no model training, no unapproved third-party AI, minimum data, purpose-specific retention. No merchant agreement is stored in this change. G3 stays closed until the founder records one.

@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { matchingEmbedding, rankSimilar, usableVector } from "@/lib/visual-decomposition/similarity";
 import type { Decomposition } from "@/lib/visual-decomposition/contracts";
 export const runtime = "nodejs";
+export const PUBLIC_ROUTE_EXCEPTION = "local visual fixture files only; no tenant data";
 const FIXTURES = ["kurta_front", "garment_patchwork"];
 const SPACES = {
   explicit: { modelId: "threadflo.explicit-visual-64", modelVersion: "1.0.0", dimension: 64, level: "whole" },

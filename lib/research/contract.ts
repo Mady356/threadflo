@@ -10,7 +10,8 @@ import type { JsonValue } from "./json";
 
 export const RESEARCH_CONTRACT_VERSION = "1";
 /** Additive Connect contracts. Research adapters stay on version 1. */
-export const CONNECT_CONTRACT_VERSION = "1.1";
+/** Revised after the 1.1 checkpoint. Research adapters stay on version 1. See docs/architecture/connect-infrastructure/01-contracts.md. */
+export const CONNECT_CONTRACT_VERSION = "1.2";
 
 export const BUSINESS_CAPABILITIES = [
   "commerce.orders", "commerce.catalog", "commerce.variants", "inventory.levels", "commerce.customers",

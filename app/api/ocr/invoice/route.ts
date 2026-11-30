@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { getOCRProviderStatus, invalidOCRResult, runOCR, sourceFromFormData, sourceFromJsonBody } from "@/lib/server/ocr-service";
+import { isActor, operationalActor } from "@/lib/server/operational/route-guard";
 
 export async function POST(request: Request) {
+  const actor = await operationalActor();
+  if (!isActor(actor)) return actor;
   const contentType = request.headers.get("content-type") || "";
 
   if (process.env.NODE_ENV === "development") {

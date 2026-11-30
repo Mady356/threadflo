@@ -94,6 +94,10 @@ function classify(file: string) {
   else if (found.has("session")) { authentication = "session"; exception = ""; }
   else if (found.has("bearer_secret")) { authentication = "bearer_secret"; exception = "worker or cron bearer; not a browser actor"; }
   else if (found.has("dev_fixture")) { authentication = "dev_fixture"; exception = "local fixture identity only"; }
+  else if (source.includes("PUBLIC_ROUTE_EXCEPTION")) {
+    authentication = "documented_exception";
+    exception = source.match(/PUBLIC_ROUTE_EXCEPTION = "([^"]+)"/)?.[1] ?? "documented public or fixture exception";
+  }
   return {
     route, methods, mutates, authentication,
     actor: authentication === "operational_actor" ? "requireOperationalActor via call path" : authentication === "session" ? "Supabase session via call path" : authentication,

@@ -14,21 +14,25 @@ Reviewed against `docs/integrations/research/23-final-security-review.md` and th
 
 | Authentication | Routes |
 | --- | --- |
-| session (`requireAuth`, `requireOperationalActor` is separate, or `auth.getUser` / sign-out) | 110 session + 90 operational actor |
-| operational actor | 90 |
+| session (`requireAuth`, or `auth.getUser` / sign-out) | 110 |
+| operational actor | 96 |
 | device credential (Bridge) | 38 |
 | operator allowlist (Living Map) | 9 |
 | bearer secret | 7 |
 | research broker | 4 |
 | webhook signature | 1 |
 | retired 410 | 2 |
-| no actor check after call-path read | 9 |
+| documented public exception | 3 |
+| no actor check after call-path read | 0 |
 
-The nine are pre-existing and were not rewritten:
+The previous nine are no longer unclassified:
 
-- `POST /api/auth/register` returns 400 and does not create an organization.
-- `POST /api/invoices/read`, `POST /api/invoices/confirm`, and the four `/api/ocr/*` routes call the OCR helper with no session check. Confirm validates a payload; the OCR routes can invoke a configured provider. This is the important gap.
-- `GET /api/visual-decomposition/similarity` and the fixture annotation route read local fixture files.
+- `POST /api/auth/register` is a documented exception. It returns 400 and does not create an organization.
+- `POST /api/invoices/read`, `POST /api/invoices/confirm`, `POST /api/ocr/invoice`, `POST /api/ocr/document`, `POST /api/ocr/product-photo`, and `GET /api/ocr/status` call `operationalActor()` before a body is read or a paid reader runs. An unconfigured session returns 401 or 503 and does not call `runOCR`. `npm run test:ocr:auth` sends a multipart invoice with a dummy `OPENAI_API_KEY` and still gets 401 or 503.
+- `POST /api/ocr` also calls `operationalActor()` before the body. The inventory labels it `session` because the file also imports `authErrorResponse`, and the classifier stops at the first marker it walks.
+- `GET /api/visual-decomposition/similarity` and the fixture annotation route are documented exceptions. They read local fixture files and no tenant data.
+
+Logged-in app calls already send cookies. Unconfigured Supabase no longer falls through to OCR.
 
 A route was not marked session because it contained the word auth. Webhooks and workers stay on their own mechanisms.
 
@@ -38,7 +42,7 @@ A route was not marked session because it contained the word auth. Webhooks and 
 
 ## Projection role
 
-`connect_projection` may execute `pending_evidence(limit)` and `acknowledge_evidence(id, receipt)` only. It is not a member of `research_worker` and is not the Supabase service role. The worker does not use the operational service role.
+`connect_projection` may execute `pending_evidence(limit)`, `acknowledge_evidence(id, receipt)`, and `evidence_source(observation_id)` only. It is not a member of `research_worker` and is not the Supabase service role. The worker does not use the operational service role. `evidence_source` is the normalizer's payload read. It does not grant the projection role a table.
 
 ## Standing schedules
 
@@ -56,4 +60,4 @@ No secret was read or copied. The audit records that a disposable Zoho client se
 
 ## Still open
 
-Hosted ingress redaction (S-06), secret store choice (S-09), who may hold `sensitive` and `export` (S-04, D-10), and the nine routes above. Egress in the Connect compose keeps live mode disabled and does not list a provider.
+Hosted ingress redaction (S-06), secret store choice (S-09), and who may hold `sensitive` and `export` (S-04, D-10). Egress in the Connect compose keeps live mode disabled and does not list a provider.
