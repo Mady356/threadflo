@@ -480,13 +480,18 @@ const id = (n) => `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     await expect(
       page.getByText("No connections configured.", { exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Manage Threadflo Bridge" })).toHaveAttribute("href", "/more/settings/bridge");
     await screenshot("connections-disconnected");
+    await page.getByRole("button", { name: "Add connection", exact: true }).click();
+    const addConnection = page.getByRole("dialog", { name: "Add connection", exact: true });
+    await expect(addConnection.getByRole("link", { name: /TallyPrime/ })).toHaveAttribute("href", "/more/settings/bridge");
+    await expect(addConnection.getByRole("link", { name: /Zoho Books/ })).toHaveAttribute("href", "/more/settings/bridge/zoho");
     await page.goto(base + "/purchase/purchase-returns?mode=return&purchase=" + id(20));
+    await page.getByRole("button", { name: "+ Add items", exact: true }).click();
     await page.getByRole("button", {name: "+ Add", exact: true}).click();
     await page
       .getByLabel("Return Cotton kurta Navy M", { exact: true })
       .fill("2");
+    await page.locator(".purchase-return-quantity-editor").getByRole("button", { name: "Done", exact: true }).click();
     await page
       .getByRole("button", { name: "Review return", exact: true })
       .click();

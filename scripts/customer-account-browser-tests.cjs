@@ -473,7 +473,10 @@ const id = (n) => `99100000-0000-4000-8000-${String(n).padStart(12, "0")}`;
     });
     await expect(
       entry.getByRole("link", { name: "Open original invoice", exact: true }),
-    ).toHaveAttribute("href", `/purchase/purchase-entry?purchase=${id(30)}`);
+    ).toHaveAttribute(
+      "href",
+      `/r/${id(30)}?${new URLSearchParams({ return: `/more/parties/${id(20)}/account` })}`,
+    );
     assert.equal(writes.length, writeCount);
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleErrors, []);
