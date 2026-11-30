@@ -156,6 +156,15 @@ export class ConnectSimulator implements ConnectTransport {
     return {
       observationId, payload: parseLossless(version.text), payloadHash: version.hash, objectType: record.objectType, nativeId: record.nativeId,
       identityScope: "account", parentKey: null, sourceCreatedAt: version.sourceCreatedAt, sourceUpdatedAt: version.sourceUpdatedAt, sensitiveRestricted: false,
+      consentCheckedAt: this.clock(),
     };
+  }
+
+  async confirmAuthorization(observationId: string): Promise<"current" | "consent_revoked"> {
+    const observation = this.observations.get(observationId);
+    if (!observation) return "consent_revoked";
+    const record = [...this.records.values()].find((r) => r.id === observation.recordId);
+    if (!record || this.revoked.has(this.accountKey(record.provider, record.account)) || this.purgedTenants.has(this.tenantId)) return "consent_revoked";
+    return "current";
   }
 }

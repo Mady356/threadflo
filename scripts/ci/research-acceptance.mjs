@@ -25,6 +25,7 @@ const suites = [
   ['registry-coverage', ...node('scripts/ci/research-registry.mts', ['--json'])],
   ['final-security-boundaries', ...node('scripts/research/final-security-tests.mts')],
   ['on-demand-collector', ...node('scripts/research/on-demand-worker-tests.mts')],
+  ['pilot-admission', ...node('scripts/research/pilot-admission-tests.mts')],
   ['first-trial-authority', ...node('scripts/research/first-trial-authority-tests.mts')],
   ['provider-trial-authority', ...node('scripts/research/provider-trial-authority-tests.mts')],
   ['merchant-meta-hold', ...node('scripts/meta-ads-integration-tests.mts')],

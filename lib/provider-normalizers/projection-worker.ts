@@ -33,6 +33,8 @@ export type EvidenceSourceRow = {
   sourceCreatedAt: string | null;
   sourceUpdatedAt: string | null;
   sensitiveRestricted: boolean;
+  /** Set by the payload read after consent is rechecked. A missing stamp is not authorization. */
+  consentCheckedAt?: string;
 };
 
 export interface ConnectTransport {
@@ -40,6 +42,8 @@ export interface ConnectTransport {
   acknowledgeEvidence(deliveryId: string, receipt: string): Promise<"missing" | "ack" | "replay" | "conflict">;
   /** Throws an error whose message contains consent_revoked when consent no longer allows the read. */
   evidenceSource(observationId: string): Promise<EvidenceSourceRow | null>;
+  /** Recheck immediately before the destination write. A missing method does not turn the earlier stamp into a standing grant; the stamp itself must be this read. */
+  confirmAuthorization?(observationId: string): Promise<"current" | "consent_revoked">;
 }
 
 export type DestinationMode = "merchant" | "synthetic_isolated";
@@ -103,6 +107,16 @@ export const receiptFor = (envelope: EvidenceEnvelope, normalizer: { id: string;
   envelope.event === "observation"
     ? `canon1:${envelope.businessId}:${envelope.versionId}:${envelope.payloadHash}:${normalizer?.id ?? "unnormalized"}:${normalizer?.version ?? "0"}`
     : `canon1:${envelope.event}:${envelope.deliveryId}`;
+
+const STAMP_FRESH_MS = 120_000;
+
+/** A stamp is this payload read, not the observation's collection time. Older than two minutes is not authorization. */
+export function deliveryAuthorization(row: { consentCheckedAt?: string | null } | null, now = new Date().toISOString()): "current" | "consent_revoked" {
+  const checked = Date.parse(row?.consentCheckedAt ?? "");
+  const at = Date.parse(now);
+  if (Number.isNaN(checked) || Number.isNaN(at) || Math.abs(at - checked) > STAMP_FRESH_MS) return "consent_revoked";
+  return "current";
+}
 
 const sourceKeyOf = (provider: string, account: string, objectType: string, nativeId: string) =>
   JSON.stringify([provider, account, objectType, nativeId]);
@@ -250,7 +264,7 @@ export class ProjectionWorker {
     const normalizer = (this.options.resolve ?? normalizerFor)(provider, envelope.objectType!);
     const observationReceipt = receiptFor(envelope, normalizer);
     const row = await this.transport.evidenceSource(envelope.observationId!);
-    if (!row) throw new Error("evidence_source_missing");
+    if (!row || deliveryAuthorization(row, now) !== "current") throw new Error("consent_revoked");
     if (row.payloadHash !== envelope.payloadHash || row.objectType !== envelope.objectType || row.nativeId !== envelope.nativeId) {
       throw new Error("evidence_source_disagrees_with_envelope");
     }
@@ -267,6 +281,10 @@ export class ProjectionWorker {
       ? normalizer.normalize(source, now)
       : { records: [], issues: [{ sourceVersionId: source.sourceVersionId, objectType: source.objectType, nativeId: source.nativeId, normalizerId: "none", normalizerVersion: "0", path: "$", reason: "no_normalizer_for_object_type" }] };
 
+    const confirmed = this.transport.confirmAuthorization
+      ? await this.transport.confirmAuthorization(envelope.observationId!)
+      : deliveryAuthorization(row, this.options.now());
+    if (confirmed !== "current") throw new Error("consent_revoked");
     const effects: string[] = [];
     this.commit(envelope, observationReceipt, "observation_applied", (draft) => {
       for (const record of result.records) {
@@ -281,7 +299,8 @@ export class ProjectionWorker {
           recordId: envelope.recordId, versionNo: envelope.versionNo,
           sourceVersionId: record.sourceVersionId, payloadHash: recordHash(record),
           sourceUpdatedAt: record.sourceUpdatedAt, collectedAt: record.collectedAt, sourceState: envelope.sourceState ?? "present",
-          normalizerId: record.normalizerId, normalizerVersion: record.normalizerVersion, consent: "granted", inCollection: true,
+          normalizerId: record.normalizerId, normalizerVersion: record.normalizerVersion,
+          consent: "granted", inCollection: true,
         });
         subject.projection = applied.state;
         effects.push(applied.effect);
