@@ -1,5 +1,5 @@
 /* Connected browser→real local Sales API→native PostgreSQL continuation.
- * Only authentication/bootstrap/operational-shell reads are fictional fixtures;
+ * Authentication/bootstrap and operational-shell reads use fixtures;
  * stock, pricing, classification, SO/PRD/JI/JR/SI, money and handover are real.
  * The preceding actual API flow created both SOs and real Production history. */
 const assert = require("node:assert/strict"),
@@ -48,11 +48,26 @@ const expect = nativeExpect.configure({ timeout: 30000 });
     requests = [],
     errors = [],
     consoleHealth = [],
-    failedResponses = [];
+    failedResponses = [],
+    completedVisitCommands = [],
+    checkoutDrafts = new Map();
   const protectedState = async () =>
     (
       await db.query(
-        "select jsonb_build_object('orders',(select jsonb_agg(document order by id) from sales_orders),'plans',(select jsonb_agg(document order by id) from production_orders),'stocks',(select jsonb_agg(to_jsonb(s) order by id) from inventory_units s),'moves',(select count(*) from inventory_movements),'issues',(select count(*) from job_issue_slips),'receipts',(select count(*) from job_receive_records),'money',(select count(*) from accounting_transactions),'invoices',(select count(*) from sale_entries)) state",
+        `select jsonb_build_object(
+          'orders', (select jsonb_agg(o order by id) from sales_orders o),
+          'plans', (select jsonb_agg(p order by id) from production_orders p),
+          'revisions', (select jsonb_agg(r order by id) from production_order_revisions r),
+          'changeRequests', (select jsonb_agg(r order by id) from production_change_requests r),
+          'jobs', (select jsonb_agg(j order by id) from production_jobs j),
+          'stocks', (select jsonb_agg(s order by id) from inventory_units s),
+          'moves', (select jsonb_agg(m order by id) from inventory_movements m),
+          'issues', (select jsonb_agg(i order by id) from job_issue_slips i),
+          'receipts', (select jsonb_agg(r order by id) from job_receive_records r),
+          'money', (select jsonb_agg(t order by id) from accounting_transactions t),
+          'invoices', (select jsonb_agg(i order by id) from sale_entries i),
+          'visits', (select jsonb_agg(v order by id) from sales_visits v)
+        ) state`,
       )
     ).rows[0].state;
   const entities = [
@@ -149,11 +164,27 @@ const expect = nativeExpect.configure({ timeout: 30000 });
         consoleHealth.push(message.text());
     });
     page.on("response", (response) => {
+      const request = response.request(), url = new URL(response.url());
+      if (url.origin === base && url.pathname === "/api/sales/visits" &&
+          request.method() === "POST" && response.ok()) {
+        const { id, action } = request.postDataJSON();
+        completedVisitCommands.push({ id, action, status: response.status() });
+      }
       if (response.status() >= 400) {
-        const url = new URL(response.url());
+        const visitId = url.searchParams.get("id");
         failedResponses.push({
+          method: request.method(),
           path: url.pathname + url.search,
           status: response.status(),
+          optionalService: url.origin === base && response.status() === 503 &&
+            request.method() === "GET" &&
+            ["/api/item-naming", "/api/capture/profiles"].includes(url.pathname)
+            ? response.json().catch(() => null) : null,
+          pendingDraft: url.origin === base && response.status() === 404 &&
+            request.method() === "GET" && url.pathname === "/api/sales/visits" &&
+            url.searchParams.size === 1 && visitId &&
+            !completedVisitCommands.some((command) => command.id === visitId)
+            ? visitId : null,
         });
       }
     });
@@ -171,6 +202,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
       const request = route.request(),
         u = new URL(request.url());
       if (u.origin !== base) return route.abort();
+      if (request.method() !== "GET") return route.continue();
       if (u.pathname === "/api/workspace/bootstrap")
         return route.fulfill({ json: workspace });
       if (u.pathname === "/api/auth/me")
@@ -261,6 +293,9 @@ const expect = nativeExpect.configure({ timeout: 30000 });
             .getByRole("button", { name: "Continue to checkout", exact: true })
             .click();
           await expect(page).toHaveURL(/sales\?visit=.*checkout=1/);
+          const draftId = new URL(page.url()).searchParams.get("visit");
+          assert.match(draftId, /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i);
+          checkoutDrafts.set(draftId, order.customer.id);
         }
         await expect(
           page.getByRole("button", { name: "Review invoice", exact: true }),
@@ -285,7 +320,8 @@ const expect = nativeExpect.configure({ timeout: 30000 });
         }
         // The current approved SO checkout uses its existing payment editor,
         // not the older standalone checkout's inline method buttons.
-        const orderPayment = page.getByRole("button", { name: /^New payment/ });
+        const orderPayment = page.getByRole("button", { name: /^(New payment|UPI received)\b/ }),
+          paymentAmount = order.lines.reduce((sum, line) => sum + line.quantity * line.estimatedRate, 0);
         await expect(
           orderPayment.or(
             page.getByRole("button", { name: "UPI", exact: true }),
@@ -313,14 +349,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
             .selectOption("UPI");
           await editor
             .getByLabel("Amount received 1", { exact: true })
-            .fill(
-              String(
-                order.lines.reduce(
-                  (sum, line) => sum + line.quantity * line.estimatedRate,
-                  0,
-                ),
-              ),
-            );
+            .fill(String(paymentAmount));
           await editor
             .getByRole("button", { name: "Apply payment", exact: true })
             .click();
@@ -330,8 +359,12 @@ const expect = nativeExpect.configure({ timeout: 30000 });
         await page
           .getByRole("button", { name: "Review invoice", exact: true })
           .click();
-        const review = page.getByRole("dialog", {name:"Review invoice",exact:true});
+        const review = page.getByRole("dialog", { name: "Review invoice", exact: true });
         await expect(review).toBeVisible();
+        const tender = review.locator(".tf-order-invoice-value").filter({
+          has: page.getByText("UPI received", { exact: true }),
+        });
+        await expect(tender).toContainText("₹" + paymentAmount.toLocaleString("en-IN"));
         await shot(`connected-order-${index}-invoice-review`);
         const confirm = review.getByRole("button", {
           name: /Finalize invoice|Confirm.*invoice|Issue.*invoice/i,
@@ -359,7 +392,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
         );
         await expect(
           page.getByRole("heading", {
-            name: "Confirm physical handover",
+            name: "Record handover",
             exact: true,
           }),
         ).toBeVisible();
@@ -373,7 +406,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
           new RegExp(`/sales/orders/fulfilment\\?id=${order.id}`),
         );
         await expect(
-          page.getByRole("heading", { name: "Fulfilment", exact: true }),
+          page.getByRole("heading", { name: "Order fulfillment", exact: true }),
         ).toBeVisible();
         await shot(`connected-order-${index}-handover-acknowledged`);
       }
@@ -388,9 +421,17 @@ const expect = nativeExpect.configure({ timeout: 30000 });
       await shot(`connected-order-${index}-persisted-complete-fulfilment`);
       const beforeDetail = await protectedState();
       await page.goto(`${base}/sales/orders?id=${order.id}`);
-      await page
-        .getByRole("link", { name: "Open Production Order", exact: true })
-        .click();
+      const linkedPlan = flow.results.completedProduction.plan || flow.results.completedProduction.order;
+      assert(linkedPlan?.id, "Source API flow must identify the actual linked Production Order");
+      const openPlan = page.getByRole("link", { name: "Open Production Order", exact: true });
+      await expect(openPlan).toBeVisible();
+      const link = new URL(await openPlan.getAttribute("href"), base);
+      assert.equal(link.pathname, "/production");
+      assert.equal(link.searchParams.get("order"), linkedPlan.id);
+      assert.equal(link.searchParams.get("entity"), entity);
+      assert.equal(link.searchParams.get("returnTo"), `/sales/orders?id=${order.id}`);
+      await openPlan.click();
+      await expect(page).toHaveURL(link.href);
       const detail = page.locator(".production-amendment-task");
       await expect(
         detail.locator('[data-figma-node="2774:6085"]'),
@@ -421,15 +462,8 @@ const expect = nativeExpect.configure({ timeout: 30000 });
         beforeDetail,
         "C01 source navigation, Edit and Back change no persisted order/history/stock/custody/accounting/invoice",
       );
-      const actualPlan =
-        flow.results.completedProduction.plan ||
-        flow.results.completedProduction.order;
-      const planId =
-        actualPlan?.id ||
-        (await db.query("select id from production_orders order by id")).rows[0]
-          .id;
       await page.goto(
-        `${base}/production?section=orders&entity=${entity}&order=${planId}`,
+        `${base}/production?section=orders&entity=${entity}&order=${linkedPlan.id}`,
       );
       await expect(
         detail.locator('[data-figma-node="2774:6085"]'),
@@ -487,7 +521,26 @@ const expect = nativeExpect.configure({ timeout: 30000 });
       "Sold serial identities remain immutable audit records, not deleted or sold twice",
     );
     assert.equal(Number(stats.raw_remaining), 15);
+    // useSalesVisit reconciles a new browser-created draft with the server. An
+    // initial 404 is expected only if this same checkout saves, confirms, and
+    // hands over an invoice for the original customer in the actual database.
+    const expectedDraftLookups = failedResponses.filter(({ pendingDraft }) =>
+      pendingDraft && checkoutDrafts.has(pendingDraft) &&
+      rows.some((row) => row.id === pendingDraft &&
+        row.customer_id === checkoutDrafts.get(pendingDraft) && row.fulfilled) &&
+      ["save", "confirm", "handover"].every((action) =>
+        completedVisitCommands.some((command) => command.id === pendingDraft && command.action === action)));
+    // Item naming and catalogue profiles are Supabase-backed enrichment reads.
+    // This native PostgreSQL fixture has no Supabase, so the routes must refuse
+    // with the documented 503 while every Sales/Production write still succeeds.
+    for (const response of failedResponses)
+      if (response.optionalService) response.optionalService = await response.optionalService;
+    const optionalServiceUnavailable = failedResponses.filter(({ optionalService }) =>
+      optionalService?.error === "Operational backend is not configured.");
+    const unexpectedResponses = failedResponses.filter((response) =>
+      !expectedDraftLookups.includes(response) && !optionalServiceUnavailable.includes(response));
     assert.deepEqual(errors, []);
+    assert.deepEqual(unexpectedResponses, [], "Unexpected HTTP errors in connected two-order flow");
     fs.writeFileSync(
       `${out}/connected-results.json`,
       JSON.stringify(
@@ -497,6 +550,10 @@ const expect = nativeExpect.configure({ timeout: 30000 });
           errors,
           consoleHealth,
           failedResponses,
+          expectedDraftLookups,
+          optionalServiceUnavailable,
+          unexpectedResponses,
+          completedVisitCommands,
           stats,
           invoices: rows.map((row) => ({
             id: row.id,
@@ -506,7 +563,7 @@ const expect = nativeExpect.configure({ timeout: 30000 });
             reference: row.invoice_number,
           })),
           proof:
-            "Connected browser→actual local API→native PostgreSQL; only shell/auth/bootstrap reads intercepted",
+            "Connected browser, actual Sales and Production APIs, native PostgreSQL. Only shell, authentication and bootstrap reads are intercepted; Supabase-backed naming and catalogue enrichment are absent and verified as unavailable.",
         },
         null,
         2,
@@ -528,6 +585,9 @@ const expect = nativeExpect.configure({ timeout: 30000 });
             errors,
             consoleHealth,
             failedResponses,
+            completedVisitCommands,
+            checkoutDrafts: Object.fromEntries(checkoutDrafts),
+              captures,
           },
           null,
           2,
