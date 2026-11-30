@@ -190,6 +190,25 @@ async function generalization() {
       await db.query("reset role");
     }
     pass("client roles cannot read product_variants or call receipt_tracking_mode");
+
+    // V3 Purchase receive (transition_purchase_invoice) end to end: variantId flows to stock; duplicate detection is
+    // keyed on supplier + bill number, so the same invoice photographed after a PDF upload is refused at confirmation.
+    const business = (await db.query(`select auth_business_id b from business_groups where id=$1`, [ctx.g])).rows[0].b;
+    const supplier = randomUUID();
+    await db.query(`insert into external_parties(id,name,business_group_id) values($1,'Fictional Headwear Co.',$2)`, [supplier, ctx.g]);
+    const receive = (bill: string, lines: object[]) => db.query(`select transition_purchase_invoice($1,$2,$3,$4,'receive',$5,$6,true) r`, [business, ctx.g, ctx.actor, randomUUID(),
+      JSON.stringify({ h: { company_entity_id: ctx.e, party: supplier, godown: ctx.l1, bill_no: bill, date: "2026-11-20", item_identity_version: "3" }, lines }),
+      JSON.stringify({ taxable: 0, tax: 0, net: 0, lines: lines.map(() => ({ amount: 0 })) })]).then(r => r.rows[0].r);
+    const v3cap = await product(db, ctx, "Synthetic V3 cap");
+    const navyS = await variant(db, ctx, v3cap, "quantity", { size: "S" });
+    await receive("FH-88213", [{ id: "l1", pid: v3cap, variantId: navyS, qty: 300, rate: 145, unit: "pcs", name: "Six-panel cap S", code: "CAP-NVY-S" }]);
+    rows = await units(db, v3cap);
+    assert.deepEqual(rows.map(r => [r.variant_id, Number(r.quantity), r.metadata.physicalIdentityVersion ?? null]), [[navyS, 300, null]]);
+    pass("V3 receive: a quantity variant on an item_identity_version 3 document creates one row of 300, linked to the variant");
+    const garment = await product(db, ctx, "Synthetic V3 kurta");
+    await refuses(receive(" fh-88213 ", [{ id: "l2", pid: garment, qty: 1, rate: 1, unit: "pcs", name: "Same invoice, photographed" }]), "duplicate_supplier_invoice", "duplicate");
+    assert.equal((await units(db, garment)).length, 0);
+    pass("same supplier invoice captured again (case/spacing differ) is refused as duplicate_supplier_invoice; no stock created");
   } finally { await c.stop(); }
 }
 

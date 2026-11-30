@@ -157,7 +157,7 @@ function toNumber(value: unknown) {
 function promptFor(kind: OCRKind) {
   if (kind === "invoice") {
     return [
-      "You are extracting a supplier invoice for a textile business (Indian GST tax invoices, packing slips, bills, delivery challans).",
+      "You are extracting a supplier invoice for a retail or wholesale business of any product category, including textiles and garments (Indian GST tax invoices, packing slips, bills, delivery challans).",
       "Separate actual goods/items from charges, taxes, discounts, round-off, totals, notes, bank details, and terms.",
       "Only goods/items belong in product lines. Do not put freight, tax, round-off, subtotal, net amount, bank details, or terms into product lines.",
       "Return structured JSON with line_type for every row in the lines array.",

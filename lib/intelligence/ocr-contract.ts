@@ -1,6 +1,7 @@
 import { reviewInvoice, type Invoice, type ReviewIssue, parseInvoice } from "../vision/contracts";
 
-const FINANCIAL = /quantity|rate|tax|total|discount|invoice_number|grand_total|line_amount/;
+// charges: an unreadable printed freight/packing amount must be confirmed, not posted as 0.
+const FINANCIAL = /quantity|rate|tax|total|discount|invoice_number|grand_total|line_amount|charges/;
 
 export type ReviewHold = { field: string; message: string };
 
@@ -24,6 +25,11 @@ export function invoiceToPurchaseFields(invoice: Invoice, documentReference: str
     const rows=(invoice.charges||[]).filter(c=>c.kind===kind),base=rows.reduce((n,c)=>n+(c.amount??0),0);
     return rows.length&&base>0&&rows.every(c=>c.amount!==null&&c.gst_percent!==null)?rows.reduce((n,c)=>n+c.amount!*c.gst_percent!,0)/base:null;
   };
+  // A printed charge whose amount is unreadable stays unknown; it never becomes 0. No charge row observed sums to 0.
+  const chargeAmount=(kind:'freight'|'packing'|'other')=>{
+    const rows=(invoice.charges||[]).filter(c=>c.kind===kind);
+    return rows.some(c=>c.amount===null)?null:rows.reduce((sum,c)=>sum+c.amount!,0);
+  };
   return {
     contract: "purchase_invoice_v1" as const,
     document_reference: documentReference,
@@ -41,12 +47,12 @@ export function invoiceToPurchaseFields(invoice: Invoice, documentReference: str
     freight_payer: invoice.transport?.freight_payer??null,
     supplier_state: invoice.supplier.state,
     discount_total: invoice.totals.discount,
-    freight_amount: invoice.charges?.filter(c=>c.kind==='freight').reduce((sum,c)=>sum+(c.amount||0),0)??null,
+    freight_amount: chargeAmount('freight'),
     freight_gst: chargeRate('freight'),
     packing_gst: chargeRate('packing'),
     other_ch_gst: chargeRate('other'),
-    packing_amount: invoice.charges?.filter(c=>c.kind==='packing').reduce((sum,c)=>sum+(c.amount||0),0)??null,
-    other_charge_amount: invoice.charges?.filter(c=>c.kind==='other').reduce((sum,c)=>sum+(c.amount||0),0)??null,
+    packing_amount: chargeAmount('packing'),
+    other_charge_amount: chargeAmount('other'),
     document_type: invoice.document_type,
     transport: invoice.transport?.transporter ?? null,
     lr_no: invoice.transport?.lr_no ?? null,
