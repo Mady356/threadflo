@@ -422,7 +422,8 @@ function validatePage(page: PageResult, kind: string, prevPage: number | null, p
     const expected = (prevPage ?? 0) + 1;
     if (page.page.number !== expected) issues.push({ code: "missing_page", detail: `expected page ${expected}, received ${page.page.number}`, gap: true });
   }
-  if (page.truncated) issues.push({ code: "provider_truncated", detail: "provider marked the response as truncated", gap: true });
+  if (page.truncated) issues.push({ code: "provider_truncated", gap: true,
+    detail: typeof page.truncatedReason === "string" && page.truncatedReason.trim() ? page.truncatedReason.slice(0, 1000) : "provider marked the response as truncated" });
   // Terminal consistency must commit with the page, before a host callback or process crash can interrupt finalization.
   if (page.nextCursor === null && page.hasMore) issues.push({ code: "unexpected_termination", detail: "provider ended the cursor while reporting more data", gap: true });
   if (page.nextCursor === null && page.page?.totalPages && (page.page.number ?? 0) < page.page.totalPages)

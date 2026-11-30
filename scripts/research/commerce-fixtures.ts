@@ -52,6 +52,10 @@ export class CommerceFixtures {
   throttled = false;
   rateLimited = false;
   partial = false;
+  /** Install lacks read_customers: Shopify denies customer fields, as observed on the live dev store. */
+  noCustomers = false;
+  /** Shopify denies customer fields whenever they are requested. */
+  customerDenied = false;
   repeatNested = false;
   malformedMoney = false;
   readonly revoked: string[] = [];
@@ -59,7 +63,7 @@ export class CommerceFixtures {
   private razorGeneration = 1;
   private razorRevoked = false;
   private unifiedScenario = false;
-  readonly requests: { method?: string; path: string; operation?: string; filter?: string }[] = [];
+  readonly requests: { method?: string; path: string; operation?: string; filter?: string; withCustomer?: boolean }[] = [];
 
   /** Call at worker startup to include the shared synthetic comparison records. */
   enableUnifiedScenario(): void {
@@ -97,7 +101,7 @@ export class CommerceFixtures {
     const url = new URL(request.url);
     const path = url.pathname;
     const body = request.body ? JSON.parse(request.body) : {};
-    this.requests.push({ method: request.method, path, operation: body.operationName, filter: body.variables?.filter });
+    this.requests.push({ method: request.method, path, operation: body.operationName, filter: body.variables?.filter, withCustomer: body.variables?.withCustomer });
     if (url.hostname === RAZORPAY_AUTH) {
       if (body.client_id !== commerceFixtureAppIds.RESEARCH_RAZORPAY_CLIENT_ID || body.client_secret !== commerceFixtureAppSecrets.RESEARCH_RAZORPAY_CLIENT_SECRET)
         return json({}, 401);
@@ -130,7 +134,7 @@ export class CommerceFixtures {
     }
     if (url.hostname === shopHost || url.hostname === otherShopHost) {
       const label = url.hostname.split(".")[0];
-      const scopes = [...shopScopes, ...(this.writeScope ? ["write_unlisted_permission"] : []), ...(this.allOrders ? ["read_all_orders"] : [])];
+      const scopes = [...shopScopes.filter((s) => !this.noCustomers || s !== "read_customers"), ...(this.writeScope ? ["write_unlisted_permission"] : []), ...(this.allOrders ? ["read_all_orders"] : [])];
       let generation = this.shopGenerations.get(label) ?? 1;
       if (path === "/admin/oauth/access_token") {
         if (body.client_id !== commerceFixtureAppIds.RESEARCH_SHOPIFY_CLIENT_ID || body.client_secret !== commerceFixtureAppSecrets.RESEARCH_SHOPIFY_CLIENT_SECRET)
@@ -170,8 +174,12 @@ export class CommerceFixtures {
         const [start, end] = ([...variables.filter.matchAll(/'([^']+)'/g)] as RegExpMatchArray[]).map((match) => match[1]);
         selection = selection.filter((row) => row.updatedAt && row.updatedAt >= start && row.updatedAt < end);
       }
+      if (variables.withCustomer === false) selection = selection.map((row) => { const { customer: _omit, ...rest } = row as Record<string, unknown>; return rest; });
       const root = list(selection, variables.first, variables.after);
-      return gql({ [rootNames[key]]: root }, this.partial ? [{ extensions: { code: "ACCESS_DENIED" } }] : undefined);
+      const denied = (this.noCustomers || this.customerDenied) && variables.withCustomer === true
+        ? [{ message: "Access denied for customer field.", extensions: { code: "ACCESS_DENIED" }, path: [rootNames[key], "nodes", 0, "customer"] }] : [];
+      const errors = [...denied, ...(this.partial ? [{ extensions: { code: "ACCESS_DENIED" } }] : [])];
+      return gql({ [rootNames[key]]: root }, errors.length ? errors : undefined);
     }
     if (url.hostname !== RAZORPAY_API) return json({}, 404);
     if (this.expired || this.razorRevoked || request.headers?.authorization !== "Bearer " + razorpayToken(["read_only"], issuerMerchant, this.razorGeneration)) return json({}, 401);

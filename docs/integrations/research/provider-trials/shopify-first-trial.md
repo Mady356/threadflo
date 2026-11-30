@@ -51,6 +51,8 @@
 
 1. **`customer { id }` makes every orders page a partial GraphQL response.** Each order's `customer` is null although the seeder attached customers, so Shopify returned a field-level error (most likely access denied without `read_customers`, which this trial deliberately excludes). The adapter then marks every order `partial` and the run `partially_completed`, and stops paging nested connections on partial roots. Here no nested page was missing, but on real stores line items beyond the first page would be silently skipped. Fix: drop `customer { id }` when `read_customers` is not granted (or treat a known access-denied path as a declared omission), and record the GraphQL error codes and paths in run issues — they are not persisted today, so the cause above is inferred.
 
+**Finding 1 fix (after the trial, not yet exercised live):** `customer { id }` on orders, draft orders and abandoned checkouts is now `customer @include(if: $withCustomer) { id }`, with `withCustomer` true only when the install holds `read_customers`; withheld records carry provenance `customerWithheld: true`. A truncated page now reports `Shopify GraphQL errors: <CODE> at <path>` (codes and index-free paths only, never messages) as the run-issue detail. Regression checks in `commerce-tests.ts` (fixture flags `noCustomers`, `customerDenied`). The adapter stays 0.2.0; a new release digest is needed before any further Shopify trial, and the `@include` query has not been validated against Shopify's live schema.
+
 ### Owner clean-up
 
 - Uninstall **TTT Seeder (test)** and **Threadflo Research (test)** from the dev store.
