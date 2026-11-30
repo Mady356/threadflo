@@ -1,3 +1,4 @@
+import { sourceMigrationEnabled } from "@/lib/bridge/migration/access";
 import { redirect } from "next/navigation";
 import { BridgePermissionScreen, MobileBridgeSettings } from "@/components/bridge/MobileBridgeSettings";
 import { getBridgePageAccess } from "@/lib/bridge/context";
@@ -19,5 +20,5 @@ export default async function Page() {
     backendError = true;
     console.error("[bridge settings] Could not load devices. Verify Bridge migration 053 and service-role configuration.", error);
   }
-  return <MobileBridgeSettings devices={devices} backendError={backendError} />;
+  return <MobileBridgeSettings devices={devices} backendError={backendError} migrationEnabled={await sourceMigrationEnabled(access.context.businessId)} />;
 }

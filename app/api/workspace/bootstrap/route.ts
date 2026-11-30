@@ -1,3 +1,4 @@
+import { sourceMigrationEnabled } from "@/lib/bridge/migration/access";
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { instrumentRoute } from "@/lib/server/performance";
@@ -78,6 +79,7 @@ async function handleGET(request: Request) {
       entities,
       locations,
       activeEntityId: entities[0].id,
+      sourceMigrationEnabled: !salesLocal && !productionLocal && await sourceMigrationEnabled(actor.businessId),
     }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return error instanceof AuthError ? authErrorResponse(error) : NextResponse.json({ error: "Workspace configuration unavailable" }, { status: 503 });

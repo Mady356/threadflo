@@ -1,4 +1,6 @@
 "use client";
+import type { OpeningAccount } from "@/lib/threadflo/sales-customer-account";
+import { OpeningBills } from "@/components/bridge/OpeningBills";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatAccountingDate as dateLabel } from "@/lib/format";
@@ -26,7 +28,7 @@ type Entry = {
   due_date: string | null;
   status: string;
 };
-type Account = {
+type Account = OpeningAccount & {
   contact: CustomerContact;
   summary: Record<string, number>;
   entries: Entry[];
@@ -134,6 +136,7 @@ function ScopedPartyAccount({
                         !old.entries.some((row) => row.key === entry.key),
                     ),
                   ],
+                  originalBills:[...(old.originalBills||[]),...(body.originalBills||[]).filter((bill:{line_id:string})=>!old.originalBills?.some(b=>b.line_id===bill.line_id))],
                   refundPayables: [
                     ...(old.refundPayables || []),
                     ...(body.refundPayables || []).filter(
@@ -241,6 +244,7 @@ function ScopedPartyAccount({
                 branch
               </small>
             </div>}
+            <OpeningBills account={account}/>
             {summary.legacyInvoices > 0 ? (
               <p role="status">
                 {summary.legacyInvoices} earlier sales{" "}
@@ -403,7 +407,7 @@ function ScopedPartyAccount({
             {account.next !== null ||
             account.refundNext != null ||
             account.adjustmentNext != null ||
-            account.advanceNext != null ? (
+            account.advanceNext != null || account.originalBillsNext != null ? (
               <Button
                 disabled={loading}
                 onClick={() => {
@@ -411,7 +415,7 @@ function ScopedPartyAccount({
                     account.next ??
                     account.refundNext ??
                     account.adjustmentNext ??
-                    account.advanceNext;
+                    account.advanceNext ?? account.originalBillsNext;
                   if (next != null) setOffset(next);
                 }}
               >

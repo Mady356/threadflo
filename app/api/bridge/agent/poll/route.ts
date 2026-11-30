@@ -1,3 +1,4 @@
+import { pumpScheduledSourceReads } from "@/lib/bridge/migration/source-reader";
 import { after } from "next/server";
 import { pumpShopImports } from "@/lib/bridge/shop-import";
 import { agentRoute } from "@/lib/bridge/routes";
@@ -14,6 +15,7 @@ export const POST = agentRoute(async (device, body) => {
   // path so a large historical read cannot delay print/financial job delivery.
   after(async () => {
     await pumpShopImports(device).catch(() => undefined);
+    await pumpScheduledSourceReads("tally",device).catch(()=>undefined);
   });
   // Failures must not prevent independent printer work. Durable evidence/outbox
   // remains available for the next poll and desktop review.

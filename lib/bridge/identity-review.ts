@@ -12,21 +12,22 @@ export type SourceRecord = {
 };
 export const sourceOperationKinds: Record<string, SourceKind> = { get_customers: "customer", get_suppliers: "supplier", get_items: "product" };
 
-export async function canonicalIdentityChoices(ctx: BridgeContext, kind: string, search: string) {
+export async function canonicalIdentityChoices(ctx: BridgeContext, kind: string, search: string, entity?: string) {
   if (!ctx.canManage) throw new BridgeError("Owner or admin required.", 403);
   if (getBridgeStore().kind !== "supabase") return [];
-  const table = { customer: "customers", supplier: "external_parties", product: "products" }[kind];
+  const table = { customer: "customers", supplier: "external_parties", product: "products", location: "inventory_locations" }[kind];
   if (!table) throw new BridgeError("Unknown identity kind.");
   const db = createSupabaseAdminClient();
   const group = await db.from("business_groups").select("id").eq("auth_business_id", ctx.businessId).single();
   if (group.error || !group.data) throw new BridgeError("Business scope unavailable.", 409);
   const column = kind === "product" ? "title" : "name";
-  let query = db.from(table).select(`id,${column}`).eq("business_group_id", group.data.id);
+  let query = db.from(table).select(`id,${column}${kind === "product" ? ",product_type" : ""}`).eq("business_group_id", group.data.id);
+  if (kind === "location" && entity) query = query.eq("company_entity_id", entity);
   if (kind === "supplier") query = query.in("party_type", ["supplier", "manufacturer"]);
   if (search.trim()) query = query.ilike(column, `%${search.trim().slice(0,100).replace(/[\\%_]/g, "\\$&")}%`);
   const { data, error } = await query.order(column).limit(25);
   if (error) throw new BridgeError("Cannot load canonical identities.", 409);
-  return (data ?? []).map(row => { const r = row as unknown as Record<string, string>; return { id: r.id, name: r[column] }; });
+  return (data ?? []).map(row => { const r = row as unknown as Record<string, string>; return { id: r.id, name: kind === "product" ? `${r[column]} · ${r.product_type || "classification unavailable"}` : r[column] }; });
 }
 
 async function connection(ctx: BridgeContext, id: string) {

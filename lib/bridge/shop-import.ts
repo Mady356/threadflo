@@ -1,3 +1,4 @@
+import { sourceMigrationEnabled } from "./migration/access";
 import { randomUUID } from "node:crypto";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { connectionScope } from "./connection-scope";
@@ -734,12 +735,17 @@ async function advanceUnlocked(c: ErpConnectionRow, r: Run) {
     void _hash;
     report.hash = shopHash(facts);
   }
+  // A stable complete source read is evidence even if an original native voucher
+  // now conflicts with Threadflo's operational reconciliation. Keep those authorities separate.
+  const captureFacts={...report,sourceCapture:{version:1,complete:true,companyGuid:c.config.companyGuid}};
+  const {hash:_captureHash,...captureBody}=captureFacts;void _captureHash;
+  const captureReport={...captureBody,hash:shopHash(captureBody)};
   checked(
     await db()
       .from("bridge_shop_runs")
       .update({
         status: report.blocking ? "conflict" : "ready",
-        report,
+        report:await sourceMigrationEnabled(c.business_id,db()) ? captureReport : report,
         issue: report.blocking
           ? "Resolve original-voucher conflicts before publishing."
           : null,
@@ -974,6 +980,7 @@ export async function shopImportState(
   return {
     company: c.config.company,
     runs,
+    sourceMigrationEnabled: await sourceMigrationEnabled(ctx.businessId, db()),
     run: { ...r, report },
     tasks: tasks.slice(0, 200),
     progress: {
@@ -981,7 +988,7 @@ export async function shopImportState(
       completed: tasks.filter((t) => ["completed", "split"].includes(t.status))
         .length,
     },
-    rows,
+    rows: rows.map(row => ({ ...row, kind: row.dataset === "ledgers" ? r.report?.balances.find(b => b.sourceId === row.source_id)?.kind : undefined })),
     branches,
     next: page.length > 100 ? rows[rows.length - 1].source_id : null,
   };

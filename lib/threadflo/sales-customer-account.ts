@@ -33,7 +33,20 @@ export type CustomerAccountEntry = {
     }[];
   };
 };
-export type CustomerAccount = {
+export type OpeningAccount = {
+  openingSummary?: { due: number; unappliedAdvance: number; counterpartyCredit: number };
+  originalBills?: {
+    line_id: string;
+    bill_reference: string;
+    verified_due_minor: number;
+    reserved_minor: number;
+    credit_reserved_minor: number;
+    provider: string;
+  }[];
+  originalBillsNext?: number | null;
+};
+
+export type CustomerAccount = OpeningAccount & {
   contact: CustomerContact;
   summary: Record<string, number>;
   entries: CustomerAccountEntry[];
@@ -210,6 +223,7 @@ export function readCustomerAccount(
     !cursor(v.refundNext, offset) ||
     !cursor(v.adjustmentNext, offset) ||
     !cursor(v.advanceNext, offset) ||
+    !cursor(v.originalBillsNext, offset) ||
     (v.amountCorrections !== undefined &&
       (!Array.isArray(v.amountCorrections) ||
         v.amountCorrections.length > 30 ||
@@ -293,6 +307,7 @@ export function appendCustomerAccount(
   return {
     ...page,
     entries: unique([...old.entries, ...page.entries], (e) => e.key),
+    originalBills: unique([...(old.originalBills || []), ...(page.originalBills || [])], bill => bill.line_id),
     amountCorrections: unique(
       [...(old.amountCorrections || []), ...(page.amountCorrections || [])],
       (e) => e.key,

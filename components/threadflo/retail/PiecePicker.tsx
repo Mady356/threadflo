@@ -1,4 +1,5 @@
 "use client";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Sheet, Button } from "../ui";
@@ -39,6 +40,13 @@ export function PiecePicker({
       snapshot: string;
       fulfilmentRevision: number;
     } | null>(null);
+  const verifyLabel = useWorkspaceBootstrap().data?.sourceMigrationEnabled === true;
+  const [attachedCode, setAttachedCode] = useState(initialPiece?.barcode || "");
+  function labelMatches(piece: RetailPiece) {
+    if (!verifyLabel || !piece.serialized || (piece.barcode && attachedCode.trim() === piece.barcode)) return true;
+    setError("Scan or enter the code from the label attached to the actual garment.");
+    return false;
+  }
   const pageRequest = useRef<AbortController | null>(null),
     livePage = useRef(true),
     pageLock = useRef(false);
@@ -150,6 +158,7 @@ export function PiecePicker({
   }
   function choose(piece: RetailPiece, colour?: string) {
     try {
+      if (!labelMatches(piece)) return;
       if (Number(line.qty) > piece.quantity && !piece.serialized)
         throw Error(
           "This lot has less stock. Adjust the cart quantity or choose another lot.",
@@ -203,6 +212,9 @@ export function PiecePicker({
             {onScan ? (
               <Button onClick={onScan}>Scan exact barcode</Button>
             ) : null}
+            {verifyLabel && <label>Code on the attached garment label
+              <input aria-label="Attached garment label code" value={attachedCode} onChange={event => { setAttachedCode(event.target.value); setError(""); }} />
+            </label>}
             {cursor ? (
               <Button
                 disabled={loading || Boolean(error)}
@@ -246,6 +258,7 @@ export function PiecePicker({
                   )
                 }
                 onClick={() => {
+                  if (!labelMatches(piece)) return;
                   if (piece.serialized && !piece.colour) setSelected(piece);
                   else choose(piece);
                 }}

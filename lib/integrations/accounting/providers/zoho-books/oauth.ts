@@ -1,3 +1,4 @@
+import { sourceMigrationEnabled } from "@/lib/bridge/migration/access";
 import { cookies } from "next/headers";
 import { generateOAuthState } from "@/lib/integrations/accounting/crypto";
 import { AccountingError } from "@/lib/integrations/accounting/errors";
@@ -40,6 +41,7 @@ export function assertZohoConfigured() {
 export function buildZohoAuthorizeUrl(input: {
   accountsServer?: string;
   state: string;
+  includeOrderHistory?: boolean;
 }): string {
   const { clientId, redirectUri } = getZohoOAuthConfig();
   const accounts = trustedZohoHost(
@@ -47,7 +49,9 @@ export function buildZohoAuthorizeUrl(input: {
     "accounts",
   );
   const url = new URL(`${accounts}/oauth/v2/auth`);
-  url.searchParams.set("scope", ZOHO_BOOKS_SCOPES);
+  url.searchParams.set("scope", input.includeOrderHistory
+    ? [ZOHO_BOOKS_SCOPES, "ZohoBooks.salesorders.READ", "ZohoBooks.purchaseorders.READ"].join(",")
+    : ZOHO_BOOKS_SCOPES);
   url.searchParams.set("client_id", clientId);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("access_type", "offline");
@@ -99,7 +103,7 @@ export async function beginZohoOAuth(input: {
   });
   return {
     state,
-    authorizeUrl: buildZohoAuthorizeUrl({ accountsServer, state }),
+    authorizeUrl: buildZohoAuthorizeUrl({ accountsServer, state, includeOrderHistory: await sourceMigrationEnabled(input.businessId) }),
   };
 }
 

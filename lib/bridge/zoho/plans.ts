@@ -51,7 +51,7 @@ export function documentPlan(
             ]
           : [
               "vendorcredits",
-              "vendorcredit",
+              "vendor_credit",
               "vendor_credit_id",
               "PR",
               "purchase_return",
@@ -78,6 +78,7 @@ export function documentPlan(
       quantity: l.quantity,
       rate: l.rate,
       unit: l.unit,
+      ...(l.hsn ? { hsn_or_sac: l.hsn } : {}),
       tax_id: mapped(
         m,
         "tax",

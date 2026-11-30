@@ -1,16 +1,118 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { blankJob, payable } from "../../lib/production/workspace";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import pg from "pg";
 import { PLATFORM, migrationFiles, migrationText, startCluster } from "../security-pg17-harness";
 import { publicRows, seedMigrationWitness } from "../integration-migration-witness";
 import { migrate } from "../../lib/research/db";
 
 const main = "12b1b97dd1343a275cb4ce44cc80c397bffe25cc";
+const published = "d8eefd4cb5d955b757b15b9da3cd8535c26d8dec";
 const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" });
+const importMigrations = [
+  "20261130060401_source_faithful_handover.sql", "20261130060402_verified_opening_position.sql",
+  "20261130060403_historical_financial_events.sql", "20261130060404_opening_continuations.sql",
+  "20261130060405_opening_advance_applications.sql", "20261130060406_historical_source_corrections.sql",
+  "20261130060407_migration_read_checks_and_receipt_prices.sql",
+];
+
+async function verifiedSources(revision: string, count: number) {
+  const dir = "supabase/migrations/";
+  const entries = git("ls-tree", "-r", "-z", revision, dir).split("\0").filter(Boolean);
+  assert.equal(entries.length, count, revision);
+  const names = new Set<string>();
+  for (const entry of entries) {
+    const [header, path] = entry.split("\t");
+    const [, type, blob] = header.split(" ");
+    assert.equal(type, "blob");
+    const data = await readFile(path);
+    const actual = createHash("sha1").update(`blob ${data.length}\0`).update(data).digest("hex");
+    assert.equal(actual, blob, `${revision}:${path}`);
+    names.add(path.slice(dir.length));
+  }
+  return names;
+}
+
+type TableSnapshot = Awaited<ReturnType<typeof publicRows>>;
+async function retainedTables(db: pg.Client, previous: TableSnapshot) {
+  const columns = Object.fromEntries(Object.entries(previous).map(([name, row]) => [name, row.columns]));
+  const current = await publicRows(db, columns);
+  for (const [name, row] of Object.entries(previous)) assert.deepEqual(current[name], row, name);
+  return createHash("sha256").update(JSON.stringify(previous)).digest("hex");
+}
+
+async function seedNativeReadWitness(db: pg.Client) {
+  const { rows: [scope] } = await db.query(`select g.auth_business_id business, g.id tenant,
+    u.id actor, e.id entity, c.id customer, i.location_id location, i.product_id product, i.barcode
+    from public.inventory_units i join public.company_entities e on e.id=i.company_entity_id
+    join public.business_groups g on g.id=e.business_group_id
+    join public.customers c on c.business_group_id=g.id and c.name='Fictional customer'
+    join auth.users u on u.email='migration-witness@fixture.invalid'
+    where i.barcode='FICTIONAL-MIGRATION-WITNESS'`);
+  assert(scope);
+  const restricted = randomUUID(), supplier = randomUUID(), purchase = randomUUID();
+  await db.query("insert into auth.users(id,email) values($1,'upgrade-reader@fixture.invalid')", [restricted]);
+  await db.query(`insert into user_profiles(user_id,business_id,full_name,role) values
+    ($1,$2,'Upgrade owner','owner'),($3,$2,'Upgrade production user','production')`, [scope.actor, scope.business, restricted]);
+  await db.query(`insert into external_parties(id,business_group_id,name,party_type)
+    values($1,$2,'Native upgrade supplier','supplier')`, [supplier, scope.tenant]);
+  await db.query(`insert into purchase_entries(id,business_group_id,company_entity_id,supplier_id,invoice_number,invoice_date,total,status,raw_ocr_payload)
+    values($1,$2,$3,$4,'PI-UPGRADE-NATIVE','2026-11-23',750,'confirmed','{}')`, [purchase, scope.tenant, scope.entity, supplier]);
+  await db.query(`insert into purchase_payments(id,business_id,company_entity_id,supplier_id,purchase_id,amount,mode,accounting_date,actor_id)
+    values($1,$2,$3,$4,$5,150,'Cash','2026-11-23',$6)`, [randomUUID(), scope.business, scope.entity, supplier, purchase, scope.actor]);
+  await db.query("update inventory_units set selling_price=325,cost_price=175 where barcode=$1", [scope.barcode]);
+  return { ...scope, restricted, supplier };
+}
+
+async function nativeReads(db: pg.Client, scope: Awaited<ReturnType<typeof seedNativeReadWitness>>) {
+  const account = async (party: string, kind: string, actor: string) =>
+    (await db.query("select party_account_read($1,$2,$3,$4,$5,$6,0) result",
+      [scope.business, scope.tenant, scope.entity, actor, party, kind])).rows[0].result;
+  const stock = async (barcode: string | null) =>
+    (await db.query("select retail_stock_rows_v2($1,$2,$3,$4,$5) result",
+      [scope.tenant, scope.entity, scope.location, scope.product, barcode])).rows[0].result;
+  await db.query("set role service_role");
+  try {
+    const customer = await account(scope.customer, "customer", scope.actor);
+    const supplier = await account(scope.supplier, "supplier", scope.actor);
+    assert.equal(customer.summary.balanceDue, 400);
+    assert.equal(supplier.summary.balanceDue, 600);
+    assert(customer.entries.some((row: { kind: string }) => row.kind === "invoice"));
+    assert(supplier.entries.some((row: { kind: string }) => row.kind === "supplier_payment"));
+    for (const [kind, party] of [["customer", scope.customer], ["supplier", scope.supplier]]) {
+      await assert.rejects(account(party, kind, scope.restricted), { code: "42501" });
+    }
+    const inventory = await stock(null);
+    assert.equal(inventory.hasMore, false);
+    assert.equal(inventory.rows.length, 1);
+    assert.equal(inventory.rows[0].barcode, scope.barcode);
+    assert.equal(inventory.rows[0].quantity, 1);
+    assert.equal(inventory.rows[0].selling_price, 325);
+    assert.equal(Object.hasOwn(inventory.rows[0], "cost_price"), false);
+    assert.deepEqual(await stock(scope.barcode), inventory);
+    return { customer, supplier, inventory };
+  } finally { await db.query("reset role"); }
+}
+
+async function verifyDefaultGate(db: pg.Client, business: string, actor: string) {
+  assert.equal((await db.query("select count(*)::int n from bridge_migration_enrollments")).rows[0].n, 0);
+  for (const role of ["anon", "authenticated", "service_role"]) {
+    const acl = (await db.query(`select
+      has_table_privilege($1::name,'public.bridge_migration_enrollments','select,insert,update,delete,truncate,references,trigger') as enrollment,
+      has_function_privilege($1::name,'bridge_migration_enabled(uuid)','execute') as gate,
+      has_function_privilege($1::name,'party_account_read(uuid,uuid,uuid,uuid,uuid,text,integer)','execute') as account,
+      has_function_privilege($1::name,'retail_stock_rows_v2(uuid,uuid,uuid,uuid,text)','execute') as stock`, [role])).rows[0];
+    assert.deepEqual(acl, { enrollment: false, gate: role === "service_role", account: role === "service_role", stock: role === "service_role" }, role);
+  }
+  await db.query("set role service_role");
+  try {
+    assert.equal((await db.query("select bridge_migration_enabled($1) enabled", [business])).rows[0].enabled, false);
+    await assert.rejects(db.query("select bridge_migration_owner($1,$2)", [business, actor]), { code: "42501", message: "source_migration_disabled" });
+  } finally { await db.query("reset role"); }
+}
 
 async function operationalUpgrade() {
   const cluster = await startCluster("unified_operational_upgrade");

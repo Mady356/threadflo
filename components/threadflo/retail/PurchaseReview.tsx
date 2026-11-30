@@ -1,4 +1,5 @@
 "use client";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import { unreviewedItemTax } from "@/lib/tax/purchase";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
@@ -96,6 +97,7 @@ export function RetailPurchaseReview({
   setReceiving: (open: boolean) => void;
   onContextChange?: (context: string) => void;
 }) {
+  const migrationEnabled = useWorkspaceBootstrap().data?.sourceMigrationEnabled;
   const [preview, setPreview] = useState(false),
     [taxReview, setTaxReview] = useState(false),
     [search, setSearch] = useState(""),
@@ -436,6 +438,15 @@ export function RetailPurchaseReview({
                   ))}
                 </div>
               ) : null}
+              {migrationEnabled && expanded === item.id && !recorded && (
+                <EditableField label="Receipt selling price ₹ (optional)">
+                  <input aria-label={`Receipt selling price for ${item.name}`} type="number" min="0" step="0.01"
+                    value={String(item.receiptSellingPrice ?? "")} onChange={event => update(value => {
+                      const row = value.lines.find(line => line.id === item.id);
+                      if (row) row.receiptSellingPrice = event.target.value;
+                    })} />
+                </EditableField>
+              )}
               {expanded === item.id ? (
                 <label className="purchase-expanded-gst">
                   <span>GST rate</span>

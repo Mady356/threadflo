@@ -79,6 +79,10 @@ function exportCollection(id: string, type: string, fetch: string[], company?: s
 }
 
 export const tallyRequests = {
+  voucherByNativeId: (company: string, guid: string) => {
+    if (!/^[A-Za-z0-9-]{1,150}$/.test(guid)) throw Error("A native voucher GUID is required");
+    return exportCollection("Threadflo Historical Original", "Voucher", ["*", "ALLLEDGERENTRIES.*", "ALLINVENTORYENTRIES.*", "ALLLEDGERENTRIES.BILLALLOCATIONS.*"], company, `$GUID = "${guid}"`);
+  },
   companies: () => exportCollection("Threadflo Companies", "Company", ["NAME", "GUID", "STARTINGFROM"]),
   ledgers: (company?: string | null) => exportCollection("Threadflo Ledgers", "Ledger", ["NAME", "PARENT", "GUID", "ALTERID"], company),
   parties: (company: string | null | undefined, group: "Sundry Debtors" | "Sundry Creditors") =>
@@ -131,7 +135,7 @@ export function buildVoucherXml(
   const inventory = voucher.lines.map((line) => {
     const qty = `${line.quantity} ${line.unit || "pcs"}`;
     const godown = line.godown || opts.godown;
-    const gstRates = voucher.gstRegistration ? [
+    const gstRates = voucher.gstRegistration || voucher.preserveSourceTax ? [
       ["Integrated Tax", line.gstPercent],
       ["Central Tax", line.gstPercent / 2],
       ["State Tax", line.gstPercent / 2],
@@ -139,7 +143,8 @@ export function buildVoucherXml(
     return [
       "<ALLINVENTORYENTRIES.LIST>",
       tag("STOCKITEMNAME", line.itemName),
-      voucher.gstRegistration && line.hsn ? tag("GSTHSNNAME", line.hsn) : "",
+      (voucher.gstRegistration || voucher.preserveSourceTax) && line.hsn ? tag("GSTHSNNAME", line.hsn) : "",
+      voucher.preserveSourceTax && line.gstTaxability ? tag("GSTOVRDNTAXABILITY", line.gstTaxability) : "",
       gstRates,
       tag("ISDEEMEDPOSITIVE", deemed(itemDebit)),
       tag("RATE", `${amount(line.rate)}/${line.unit || "pcs"}`),
@@ -226,7 +231,10 @@ export function buildSettlementXml(p: ErpSettlement, company: string): string {
       !/^\d{4}-\d{2}-\d{2}$/.test(p.date) || !p.partyLedger.trim() || !p.paymentLedger.trim() || !p.billReference.trim() || p.partyLedger === p.paymentLedger)
     throw Error("A settlement needs an exact party, bill, payment ledger, date and positive amount.");
   const incoming = p.kind === "Receipt";
-  const entry = (name: string, debit: boolean, bill: boolean) => `<ALLLEDGERENTRIES.LIST>${tag("LEDGERNAME", name)}${tag("ISDEEMEDPOSITIVE", debit ? "Yes" : "No")}${tag("ISPARTYLEDGER", bill ? "Yes" : "No")}${tag("AMOUNT", amount(debit ? -p.amount : p.amount))}${bill ? `<BILLALLOCATIONS.LIST>${tag("NAME",p.billReference)}<BILLTYPE>Agst Ref</BILLTYPE>${tag("AMOUNT",amount(debit ? -p.amount : p.amount))}</BILLALLOCATIONS.LIST>` : ""}</ALLLEDGERENTRIES.LIST>`;
+  const allocations = p.allocations || [{ billReference: p.billReference, amount: p.amount }];
+  if (!allocations.length || allocations.length > 100 || allocations.some(a => !a.billReference.trim() || !Number.isFinite(a.amount) || a.amount <= 0 || Math.abs(a.amount * 100 - Math.round(a.amount * 100)) > 0.000001)
+    || new Set(allocations.map(a => a.billReference)).size !== allocations.length || allocations.reduce((n, a) => n + Math.round(a.amount * 100), 0) !== Math.round(p.amount * 100)) throw Error("Settlement bill allocations must be distinct and equal the one payment amount");
+  const entry = (name: string, debit: boolean, bill: boolean) => `<ALLLEDGERENTRIES.LIST>${tag("LEDGERNAME", name)}${tag("ISDEEMEDPOSITIVE", debit ? "Yes" : "No")}${tag("ISPARTYLEDGER", bill ? "Yes" : "No")}${tag("AMOUNT", amount(debit ? -p.amount : p.amount))}${bill ? allocations.map(a => `<BILLALLOCATIONS.LIST>${tag("NAME",a.billReference)}<BILLTYPE>Agst Ref</BILLTYPE>${tag("AMOUNT",amount(debit ? -a.amount : a.amount))}</BILLALLOCATIONS.LIST>`).join("") : ""}</ALLLEDGERENTRIES.LIST>`;
   return `<ENVELOPE><HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER><BODY><IMPORTDATA><REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME><STATICVARIABLES>${tag("SVCURRENTCOMPANY",company)}</STATICVARIABLES></REQUESTDESC><REQUESTDATA><TALLYMESSAGE xmlns:UDF="TallyUDF"><VOUCHER REMOTEID="${xmlEscape(tallyVoucherRemoteId(p.localId))}" VCHTYPE="${p.kind}" ACTION="Create" OBJVIEW="Accounting Voucher View">${tag("DATE",tallyDate(p.date))}${tag("VOUCHERTYPENAME",p.kind)}${tag("VOUCHERNUMBER",p.number)}${tag("PARTYLEDGERNAME",p.partyLedger)}<PERSISTEDVIEW>Accounting Voucher View</PERSISTEDVIEW><ISINVOICE>No</ISINVOICE>${tag("NARRATION",`Recorded in Threadflo (${p.number})`)}${entry(p.partyLedger,!incoming,true)}${entry(p.paymentLedger,incoming,false)}</VOUCHER></TALLYMESSAGE></REQUESTDATA></IMPORTDATA></BODY></ENVELOPE>`;
 }
 
@@ -560,6 +568,7 @@ export class TallyConnector extends BaseConnector {
           party: voucher.fields.PARTYLEDGERNAME || "",
           amount: voucher.fields.AMOUNT || "",
           cancelled: voucher.fields.ISCANCELLED || "",
+          ...(operation === "get_voucher" ? { native: voucher.node } : {}),
           ...(operation === "get_voucher" ? { inventory: voucherNodes(voucher.node,"ALLINVENTORYENTRIES.LIST").map(line=>({item:scalarText(line.STOCKITEMNAME)??null,quantity:scalarText(line.BILLEDQTY)??null,rate:scalarText(line.RATE)??null,amount:scalarText(line.AMOUNT)??null})),ledgers:(voucherNodes(voucher.node,"ALLLEDGERENTRIES.LIST").length ? voucherNodes(voucher.node,"ALLLEDGERENTRIES.LIST") : voucherNodes(voucher.node,"LEDGERENTRIES.LIST")).map(entry=>({name:scalarText(entry.LEDGERNAME)??null,amount:scalarText(entry.AMOUNT)??null,party:scalarText(entry.ISPARTYLEDGER)??null,bills:voucherNodes(entry,"BILLALLOCATIONS.LIST").map(bill=>({name:scalarText(bill.NAME)??null,type:scalarText(bill.BILLTYPE)??null,amount:scalarText(bill.AMOUNT)??null}))}))}:{}),
         }));
         return { ok: true, summary: `${matches.length} matching voucher${matches.length === 1 ? "" : "s"} read`, data: { matches, matchCount: matches.length } };

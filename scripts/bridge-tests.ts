@@ -743,7 +743,8 @@ test("Tally read-back reconciles ambiguous writes without blind resend", async (
       assert.doesNotMatch(instruction.body, /\$RemoteID\s*=/);
     }
     assert.equal(instruction.expectedCompanyGuid, companyGuid, "read-back keeps the original company GUID fence");
-    const voucherXml = Array.from({ length: matches }, (_, index) => `<VOUCHER REMOTEID="voucher-${index}"><REMOTEGUID TYPE="String">threadflo-sale-${matches}</REMOTEGUID><GUID>voucher-${index}</GUID><MASTERID>${index + 1}</MASTERID><ALTERID>1</ALTERID><VOUCHERTYPENAME>Sales</VOUCHERTYPENAME><VOUCHERNUMBER>SI/${matches}</VOUCHERNUMBER></VOUCHER>`).join("");
+    const requestedVoucher = String((write.request as {body:string}).body).match(/<VOUCHER\b[\s\S]*?<\/VOUCHER>/)![0];
+    const voucherXml = Array.from({ length: matches }, (_, index) => requestedVoucher.replace(/<VOUCHER\b[^>]*>/, `<VOUCHER REMOTEID="voucher-${index}"><REMOTEGUID TYPE="String">threadflo-sale-${matches}</REMOTEGUID><GUID>voucher-${index}</GUID><MASTERID>${index + 1}</MASTERID><ALTERID>1</ALTERID>`)).join("");
     const response = `<ENVELOPE><HEADER><STATUS>1</STATUS></HEADER><BODY><DATA><COLLECTION>${voucherXml}</COLLECTION></DATA></BODY></ENVELOPE>`;
     await svc.reportSyncJob(device, reconciliation.id, { attempt: claimedRead.attempt, result: { ok: true, body: response } });
     original = (await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, id: write.id }))[0];
@@ -751,7 +752,7 @@ test("Tally read-back reconciles ambiguous writes without blind resend", async (
   };
 
   const linked = await scenario(1);
-  assert.equal(linked.original.status, "completed");
+  assert.equal(linked.original.status, "completed", linked.original.error_message || "exact original readback must verify");
   assert.equal(linked.original.result?.reconciliation, "linked");
 
   const missing = await scenario(0);
@@ -1106,7 +1107,7 @@ test("uncertain receipt write reconciles by its stable identity without another 
  const j=await svc.enqueuePlan(ctxA.businessId,c,connector.createSettlement(payment),{idempotencyKey:'money-fixture'});const p=(await svc.poll(device,{waitSeconds:0})).syncJobs.find(x=>x.id===j.id)!;assert(p);await svc.reportSyncJob(device,j.id,{attempt:p.attempt,result:{ok:false,code:'timeout',retryable:true}});
  await assert.rejects(svc.syncJobAction(ctxA,j.id,'retry'),/blind resend/);
  const read=await svc.syncJobAction(ctxA,j.id,'reconcile');assert.equal(read.operation,'get_voucher');const rp=(await svc.poll(device,{waitSeconds:0})).syncJobs.find(x=>x.id===read.id)!;
- const body='<ENVELOPE><BODY><DATA><COLLECTION><VOUCHER><REMOTEGUID>threadflo-reconcile-money</REMOTEGUID><GUID>local-guid</GUID><VOUCHERTYPENAME>Receipt</VOUCHERTYPENAME><MASTERID>10</MASTERID><DATE>20261001</DATE><AMOUNT>50.00</AMOUNT></VOUCHER></COLLECTION></DATA></BODY></ENVELOPE>';
+ const body='<ENVELOPE><BODY><DATA><COLLECTION>'+String((j.request as {body:string}).body).match(/<VOUCHER\b[\s\S]*?<\/VOUCHER>/)![0].replace(/<VOUCHER\b[^>]*>/,'<VOUCHER><REMOTEGUID>threadflo-reconcile-money</REMOTEGUID><GUID>local-guid</GUID><MASTERID>10</MASTERID>')+'</COLLECTION></DATA></BODY></ENVELOPE>';
  await svc.reportSyncJob(device,read.id,{attempt:rp.attempt,result:{ok:true,body}});assert.equal((await store.select<SyncJobRow>('sync_jobs',{business_id:ctxA.businessId,id:j.id}))[0].status,'completed');assert.equal(await store.count('sync_jobs',{business_id:ctxA.businessId,operation:'create_settlement'}),1);
 });
 

@@ -46,6 +46,8 @@ export type RemoteCheck = {
     rate: number;
     tax_id: string;
     account_id: string;
+    unit?: string;
+    hsn_or_sac?: string;
     invoice_id?: string;
     invoice_item_id?: string;
   }>;

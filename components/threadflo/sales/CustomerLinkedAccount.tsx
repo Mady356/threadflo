@@ -1,4 +1,5 @@
 "use client";
+import { OpeningBills } from "@/components/bridge/OpeningBills";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -200,7 +201,7 @@ export function CustomerLinkedAccount({
       account.next ??
       account.refundNext ??
       account.adjustmentNext ??
-      account.advanceNext;
+      account.advanceNext ?? account.originalBillsNext;
     if (next == null) return;
     olderRequest.current?.abort();
     const controller = new AbortController();
@@ -356,10 +357,11 @@ export function CustomerLinkedAccount({
                 : "2487:9895";
   const pagination = account && (
     <>
+      <OpeningBills account={account} />
       {account.next !== null ||
       account.refundNext != null ||
       account.adjustmentNext != null ||
-      account.advanceNext != null ? (
+      account.advanceNext != null || account.originalBillsNext != null ? (
         <Button disabled={olderBusy} onClick={() => void older()}>
           {olderBusy
             ? "Loading earlier transactions…"
@@ -478,6 +480,7 @@ export function CustomerLinkedAccount({
       return <FullScreenTask title="Customer account" context={[c.name, c.phone && "•••• " + c.phone.slice(-4)].filter(Boolean).join(" · ")}
         node="2965:34571" className="checkout-native-task" onBack={() => router.push(back)}>
         <h2>Balances</h2>
+        {account && <OpeningBills account={account} />}
         <div className="tf-review-value"><span>Refund payable</span><span>{money(summary.refundDue)}</span></div>
         <div className="customer-account-activity-heading"><h2>Recent activity</h2><Link href={fullHistory}>All</Link></div>
         <DirectoryRecord name={invoice.reference + " · Sales invoice"} detail={linkedReturn.quantityText + " · " + shortDate(invoice.date)} value={money(invoice.amount)}
@@ -491,6 +494,7 @@ export function CustomerLinkedAccount({
       <FullScreenTask title="Customer account" context={[c.name, c.code].filter(Boolean).join(" · ")}
         node="2967:39626" className="checkout-native-task" onBack={() => router.push(back)}>
         <h2>Balances</h2>
+        {account && <OpeningBills account={account} />}
         <div className="tf-review-value"><span>Refund due</span><span>{money(summary.refundDue)}</span></div>
         <div className="tf-review-value"><span>Return credit</span><span>{money(summary.returnCredit)}</span></div>
         <div className="tf-review-value"><span>Refund recorded</span><span>{money(summary.refundRecorded)} · {payment.method}</span></div>

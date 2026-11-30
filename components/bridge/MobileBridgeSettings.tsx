@@ -24,7 +24,7 @@ export function BridgePermissionScreen() {
   );
 }
 
-export function MobileBridgeSettings({ devices, backendError = false }: { devices: DeviceView[]; backendError?: boolean }) {
+export function MobileBridgeSettings({ devices, backendError = false, migrationEnabled = false }: { devices: DeviceView[]; backendError?: boolean; migrationEnabled?: boolean }) {
   return (
     <Screen title="Threadflo Bridge" back="/more/settings" detail>
       <div className="tf-card tf-bridge-intro">
@@ -65,6 +65,7 @@ export function MobileBridgeSettings({ devices, backendError = false }: { device
 
       {!backendError ? <div className="tf-list"><Row title="Existing Tally shop data" meta="Import, review and reconcile your shop records" href="/more/settings/bridge/shop" /></div> : null}
       <div className="tf-list"><Row title="Zoho Books" meta="Cloud accounting · no shop computer needed" href="/more/settings/bridge/zoho" /></div>
+      {migrationEnabled && <div className="tf-list"><Row title="Existing business migration" meta="Source history, verified opening and original bill balances" href="/more/settings/bridge/migration" /></div>}
       {!backendError ? <RegisterComputer hasDevices={devices.length > 0} /> : null}
     </Screen>
   );

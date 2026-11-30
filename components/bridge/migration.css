@@ -1,0 +1,7 @@
+/* Existing Bridge controls and palette, scoped to the migration review. */
+.br-migration .br-field { margin-block: 8px; min-width: 0; }
+.br-migration .br-field:has(> input[type="checkbox"]) { flex-direction: row; align-items: flex-start; gap: 8px; }
+.br-migration input[type="checkbox"] { width: 18px; height: 18px; min-height: 18px; flex: none; margin-top: 3px; accent-color: var(--br-brand); }
+.br-migration details { min-width: 0; }
+.br-migration summary { cursor: pointer; margin-bottom: 10px; }
+.br-migration .br-card { margin-block: 10px; }

@@ -27,6 +27,7 @@ type Row = {
   dataset: string;
   name: string;
   data: Record<string, unknown>;
+  kind?: string;
 };
 type Report = {
   hash: string;
@@ -65,6 +66,7 @@ type Report = {
   issues: { sourceId: string; message: string; blocking: boolean }[];
 };
 type State = {
+  sourceMigrationEnabled?: boolean;
   company?: string;
   run: {
     id: string;
@@ -338,7 +340,7 @@ export function ShopImport({
         ? "product"
         : row?.dataset === "godowns"
           ? "location"
-          : report?.balances.find((b) => b.sourceId === row?.source_id)?.kind;
+          : row?.kind || report?.balances.find((b) => b.sourceId === row?.source_id)?.kind;
   const dateFields = (
     <>
       <label className="bd-field bd-history-date">
@@ -842,9 +844,7 @@ export function ShopImport({
                 ) && (
                   <div>
                     <p>
-                      Link a verified existing {kind}, or import a new master.
-                      Existing master details, opening stock and money are
-                      preserved.
+                      {state?.sourceMigrationEnabled && kind === "product" ? "Verify the actual item classification in Item Master, then link that existing item. Historical stock items are not automatically classified as garments." : `Link a verified existing ${kind}, or import a new master.`}
                     </p>
                     <label>
                       Branch{" "}
@@ -861,7 +861,7 @@ export function ShopImport({
                         ))}
                       </select>
                     </label>
-                    {kind !== "location" && (
+                    {(
                       <>
                         <input
                           aria-label="Find existing shop master"
@@ -902,7 +902,7 @@ export function ShopImport({
                           onChange={(e) => setTarget(e.target.value)}
                         >
                           <option value="">
-                            Import as new (only when no existing match)
+                            {state?.sourceMigrationEnabled && kind === "product" ? "Choose a reviewed Item Master" : "Import as new (only when no existing match)"}
                           </option>
                           {choices.map((c) => (
                             <option key={c.id} value={c.id}>
@@ -914,7 +914,7 @@ export function ShopImport({
                     )}
                     <button
                       className="br-btn"
-                      disabled={busy || !entity}
+                      disabled={busy || !entity || state?.sourceMigrationEnabled && kind === "product" && !target}
                       onClick={() => {
                         if (
                           window.confirm(
