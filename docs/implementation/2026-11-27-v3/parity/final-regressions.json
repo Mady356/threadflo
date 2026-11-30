@@ -1,0 +1,565 @@
+{
+  "featureSource": "0806f71e514598942f217d232d93ec3f1ca3c033",
+  "execution": "Sequential, isolated loopback services with checkout-owned dependencies. Test log digests refer to the retained local run.",
+  "families": 34,
+  "states": 595,
+  "verdicts": {
+    "status": {
+      "PASS": 573,
+      "PARTIAL": 18,
+      "BLOCKED": 4
+    },
+    "functionalStatus": {
+      "VERIFIED": 435,
+      "PARTIAL": 156,
+      "BLOCKED": 4
+    },
+    "productionReadiness": {
+      "UNASSESSED": 524,
+      "UNVERIFIED": 65,
+      "BLOCKED": 6
+    }
+  },
+  "suites": {
+    "desktop-test": {
+      "command": "npm --prefix bridge-desktop run test",
+      "scope": "Desktop unit tests or built renderer with simulated adapters",
+      "result": "PASS",
+      "logSha256": "4383c3719d4fede94881d90914041350e690d11e6c87b2d70049320b970a2ba5"
+    },
+    "desktop-test:ui": {
+      "command": "npm --prefix bridge-desktop run test:ui",
+      "scope": "Desktop unit tests or built renderer with simulated adapters",
+      "result": "PASS",
+      "logSha256": "545d8971c6c3eedf7a495ca289419ab269ccb66308aaca8b0644219cc72df471"
+    },
+    "final-layouts": {
+      "command": "node scripts/final-redesign-browser-tests.cjs",
+      "scope": "Rendered web application with local-store and HTTP fixtures",
+      "result": "PASS",
+      "logSha256": "e09278c4f690b888ddbc90526693bf3f9ff38a4987b15a32c9db2dded1c23154"
+    },
+    "more-browser-auth": {
+      "command": "node scripts/more-redesign-browser-tests.cjs",
+      "scope": "Local owner sign-in with identified fixture business responses",
+      "result": "PASS",
+      "logSha256": "4cb902c1f6e3cb712caf70e31f822b49832ad75e51f936fff023e9b08ff4a787"
+    },
+    "purchase-workflow": {
+      "command": "node scripts/purchase-consolidated-browser-tests.cjs",
+      "scope": "Rendered web application with local-store and HTTP fixtures",
+      "result": "PASS",
+      "logSha256": "dbc576df5d28c3faac7d1db666f8e5ddbd1fc2943c357b02c0d6c00261ce758c"
+    },
+    "retail-master": {
+      "command": "node scripts/retail-master-browser-tests.cjs",
+      "scope": "Rendered web application with local-store and HTTP fixtures",
+      "result": "PASS",
+      "logSha256": "d2670c0fd49ff2a507f0307c05efe26fa2e73c5c83dcd02f4c46c0c4755999e8"
+    },
+    "retail-purchase": {
+      "command": "node scripts/retail-purchase-browser-tests.cjs",
+      "scope": "Rendered web application with local-store and HTTP fixtures",
+      "result": "PASS",
+      "logSha256": "1730be54b423130232dcf8b312d14205e2cb3e997465d06876d93858a63110a4"
+    },
+    "retail-sell": {
+      "command": "node scripts/retail-browser-tests.cjs",
+      "scope": "Rendered web application with local-store and HTTP fixtures",
+      "result": "PASS",
+      "logSha256": "50b8e6a8aecab169dbb29b08711714c5244ec08cbf097a41508da48b7abb3f84"
+    },
+    "test:accounting": {
+      "command": "npm run test:accounting",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "487889b3d7ab1a7b1fb4bfcc93f856487afeb91575b18b3aefa8ee6d2e8b466f"
+    },
+    "test:branding": {
+      "command": "npm run test:branding",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "df056a8f96dc2f82494a3894ca7f6c2ddfd51f4583087e28a90ea74ec91fa9f2"
+    },
+    "test:bridge": {
+      "command": "npm run test:bridge",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "6dfb555ac6317ff93408e00496fa60e39617bed94f1ff61cb86e04930bd35052"
+    },
+    "test:capture-v2": {
+      "command": "npm run test:capture-v2",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "9bfc124712a4369496aa6b317282aa4ff50c058f29bf0e58a0c7dca5dac36240"
+    },
+    "test:communications": {
+      "command": "npm run test:communications",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "5f4f7509e7c06c610e23c3f89439a690f6681bc6884ea92576569076f986eb92"
+    },
+    "test:demo-seed-meta": {
+      "command": "npm run test:demo-seed-meta",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "4775a2c598cbadba5d6e9d7d885e92b6ad1f25118c29696bbac16da67e9bbf88"
+    },
+    "test:design-fidelity": {
+      "command": "npm run test:design-fidelity",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "948da430b76f72e518c32e26c585aa86ab90bbe037e9543c6f2a4daf5f34dc55"
+    },
+    "test:design-review": {
+      "command": "npm run test:design-review",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "aa562e66447043575097b6d5fe545c2e5ada9eac4fd79cc00ad80cfdaa5b0008"
+    },
+    "test:gst-compliance": {
+      "command": "npm run test:gst-compliance",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "f5dbff2b94ba92fdd862fb92ab5989774f1a7abe19647c7cad0717904b53ee02"
+    },
+    "test:integration:migrations": {
+      "command": "npm run test:integration:migrations",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "ac71702276848f66d92fde599b86ecbc6ce7746b4bd2633503fab8856a64b85e"
+    },
+    "test:integration:operational": {
+      "command": "npm run test:integration:operational",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "34dab89f677db9fe727d1d6ba65da8736388c8658782764d398db31f1e8a5a58"
+    },
+    "test:intelligence": {
+      "command": "npm run test:intelligence",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "115650a688cd654cb97ead88e3d010772c411839d739582580e8a2e1bc835e7a"
+    },
+    "test:intelligence:v4": {
+      "command": "npm run test:intelligence:v4",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "50f2e4dcd84df1a0f4213368c74050764668f94c5f8dad54795f50a5dd18bd45"
+    },
+    "test:inventory": {
+      "command": "npm run test:inventory",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "ffaeca4f644de2bde1fa72424a2aac390d3a2e9b54e65fd32976fda9d35e9e9b"
+    },
+    "test:jev-design-match": {
+      "command": "npm run test:jev-design-match",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "75d14b6602b577f8bb2d964ea4644d3e8f985605ea7bc4f849f10d95decfa976"
+    },
+    "test:living-map": {
+      "command": "npm run test:living-map",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "e585d37fd624b26451f0ff5564e90077633c2ff05bdda7bf600c33f728e216fa"
+    },
+    "test:living-map-db": {
+      "command": "npm run test:living-map-db",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "94e6f8a49cb8bf725bbc1780a16e0e89d2ea2b53ae5e9d7aac06e86b79adccf3"
+    },
+    "test:more": {
+      "command": "npm run test:more",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "975a552f49cede32d19332f8cdff28978d0233913c5ed2c78d45cf3b07f8a1f3"
+    },
+    "test:observability": {
+      "command": "npm run test:observability",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "22b1769a161fe4e78d8fcd6ba3a3e3991b4238f3922d12228013b709c9894203"
+    },
+    "test:observability-db": {
+      "command": "npm run test:observability-db",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "e2dd85f5e05f31e5a887d84089fe5dad975d271680d5e9bd8f1280d53689e3e5"
+    },
+    "test:ops-security": {
+      "command": "npm run test:ops-security",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "6fcfd3442f3062751ac36b405a8b64a0c1dff61a9ffaddad4768761f600884fc"
+    },
+    "test:owner": {
+      "command": "npm run test:owner",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "fb8626d0c3e39dadbb8230d9a0f3ed2031ec74bd31dea45b72d9e6a50b05660a"
+    },
+    "test:performance-fixes": {
+      "command": "npm run test:performance-fixes",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "14d13b6056dcd52c4f09f84372266684da78956f547d6081665fa17f064b6c5b"
+    },
+    "test:production:amendments:sequential": {
+      "command": "node --import tsx scripts/production-amendment-sequential-reissue-tests.ts",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "94337f43c0849b75352a599f1a3faed3dbae546529eee693a15b7506349d0748"
+    },
+    "test:production:completion-reads": {
+      "command": "npm run test:production:completion-reads",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "5847e18fed2923530e5cc9a68313226ce0bf7f2540544d9176aebb4b46e68f37"
+    },
+    "test:production:contracts": {
+      "command": "npm run test:production:contracts",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "054a530c35dd1d889b2612ef3542b793f4d26daae68ed413e2c5f4c29d8146b4"
+    },
+    "test:purchase-source": {
+      "command": "npm run test:purchase-source",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "e61abc4721521c15906a19e2810bae73d255f694d0de3594f4602720453b53a6"
+    },
+    "test:retail": {
+      "command": "npm run test:retail",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "928242f711d191a0b9e8be33056482f34e7c8e1a0a60093cc041c5ebdca19b99"
+    },
+    "test:reviewed-gst": {
+      "command": "npm run test:reviewed-gst",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "d89731585123fca28dc8d9db2214f2d673bf3430b7fa665617394fac802eeff5"
+    },
+    "test:sales-refunds": {
+      "command": "npm run test:sales-refunds",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "8ddf448f6a5e5ea440cd47935b9a80f37a27ae1fce9582f0425b2180ab50f5ab"
+    },
+    "test:sales:legacy": {
+      "command": "npm run test:sales:legacy",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "0a617fa813f2f8f6df5a258271bbf46ec2a4f6540471f6ea972acdeef99b11d0"
+    },
+    "test:sales:v2": {
+      "command": "npm run test:sales:v2",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "20d091cf4da416b04b5a80fa7662eb8a25071c9fc7f3a4b78c9fa07d59283e96"
+    },
+    "test:sales:v2:attachments": {
+      "command": "npm run test:sales:v2:attachments",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "1590f8241a4fa3d6768d4b23461cf97da06a29a48469b1d5c2cbf71fa0d3111a"
+    },
+    "test:sales:v2:cancellation": {
+      "command": "npm run test:sales:v2:cancellation",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "550c73ee85b3af95e8a80f1c39f4917d39362e77c035bcc8a1fed35ceae426c1"
+    },
+    "test:sales:v2:collections": {
+      "command": "npm run test:sales:v2:collections",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "011f3772edd240ba9d86009d77254c52177055b4ee753ffc0493eb6389ee302b"
+    },
+    "test:sales:v2:demand-planning": {
+      "command": "npm run test:sales:v2:demand-planning",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "b767a24c621c9e684d794d0d318c62b015e9a1a744480415baceb291f2d29358"
+    },
+    "test:sales:v2:initial-advance": {
+      "command": "npm run test:sales:v2:initial-advance",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "e3151e8693c85513b271c0366546b81a2ae05a705aab90571741129dd232aa85"
+    },
+    "test:sales:v2:invoice-display": {
+      "command": "npm run test:sales:v2:invoice-display",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "bd034bbcbeca0ef96519c6e3618d507075449a08e4dfaa65b7fb0d3a367e0699"
+    },
+    "test:sales:v2:kept-corrections": {
+      "command": "npm run test:sales:v2:kept-corrections",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "11c435bd8f17b3d4928d6ea525e6aedf36e388c6b973368def4f0bf8ff0c5166"
+    },
+    "test:sales:v2:order-overview": {
+      "command": "npm run test:sales:v2:order-overview",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "cf9f35374f34e8fea81cf2c5ab4fa253e19a3abbda77097067a49f4b6fdf9c15"
+    },
+    "test:sales:v2:production-edits": {
+      "command": "npm run test:sales:v2:production-edits",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "603aff9ec17b955450edc3a7cf14a57a9771e49ead85a167b344bafdfb275bc0"
+    },
+    "test:sales:v2:production-navigation": {
+      "command": "npm run test:sales:v2:production-navigation",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "f307bc5205d45aab53c0015dc0552df60171111b8ed555f21574d8797d2465aa"
+    },
+    "test:sales:v2:receipt-prices": {
+      "command": "npm run test:sales:v2:receipt-prices",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "28713ee7d4e67b0053dd3985d6e26f5812db2dc7d6075f31b4d8d91650d78314"
+    },
+    "test:sales:v2:worklist": {
+      "command": "npm run test:sales:v2:worklist",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "3a7938046e5876a715d421f722919685270b33ce1892c133950ac5965b482a9b"
+    },
+    "test:screen-performance": {
+      "command": "npm run test:screen-performance",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "4228f749345021915f14c64568aea31d920f1db94cf72072fec19bc5f5b88fe6"
+    },
+    "test:security:stock-db": {
+      "command": "npm run test:security:stock-db",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "032476d5f6fe437c1cf1943984b740927735479a570eb597bb040255182c2558"
+    },
+    "test:share": {
+      "command": "npm run test:share",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "42ebfbce78c7af58be5c1465845d5a251fbaf9f5e8d5f29162ba9e2b32780405"
+    },
+    "test:sharing-v2": {
+      "command": "npm run test:sharing-v2",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "46b4730959aecc42cb55512c67747afe6548c02b2eb2fcbac82d02780720c3f1"
+    },
+    "test:smart-capture": {
+      "command": "npm run test:smart-capture",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "5d37b291e3b9f47e59d48e67e39867a8397cc46f0fe31b890818f212487fc040"
+    },
+    "test:smart-capture-migrations": {
+      "command": "npm run test:smart-capture-migrations",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "62fc11c461a34fb78c2560f113e127bb8842a3f2b5a7a840306c6f7e2e86a152"
+    },
+    "test:vision-capture-session": {
+      "command": "npm run test:vision-capture-session",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "eeb72be739f3a139b44d4fde156434f16fd33f025c28c83d33036a61fa7e187b"
+    },
+    "test:vision-flags": {
+      "command": "npm run test:vision-flags",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "f8a4cb67386a7faa8ecb1dcf23eba9ddcde94bcc5f0ab693dcc49922e7bad7ff"
+    },
+    "test:vision-foundation": {
+      "command": "npm run test:vision-foundation",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "4cdaca4c6443ecf64715ef06b0904d8276460edc273091e4e6933cb4c26a6d72"
+    },
+    "test:vision-phase2": {
+      "command": "npm run test:vision-phase2",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "9955a3af4da4330c44bd153a7ec4c8c0bbe7ef21d3fa04b581ce23c34bd79a28"
+    },
+    "test:vision-phase3": {
+      "command": "npm run test:vision-phase3",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "bf4413b3c7272138672db3bd9bfbcc28ef892b8d12763645b489beb69749a2cc"
+    },
+    "test:vision-phase3b": {
+      "command": "npm run test:vision-phase3b",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "6957c57a9b3659eacab14fe5fc0ba0bdfd34d50365f85b55e894a75128837547"
+    },
+    "test:vision-phase4": {
+      "command": "npm run test:vision-phase4",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "75b4b6e9078d2cf99a4d72ed10190fe4ecee0e2fb7806eb88f5e7a47467d45a1"
+    },
+    "test:vision-phase4:concurrency": {
+      "command": "npm run test:vision-phase4:concurrency",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "af5760a4742fd149394068aeaf98aa544862d884a7ac63525f8c2d25efc7692d"
+    },
+    "test:vision-phase5": {
+      "command": "npm run test:vision-phase5",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "504fd0b61ec673a96c09a3e8e059fbdc999bc334c0197aa5383cc9924ae73e37"
+    },
+    "test:vision-phase5b": {
+      "command": "npm run test:vision-phase5b",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "e0fc826e8d8a0196b7d8e06b09724978936f039e36edff7a61b8bf5027a0f930"
+    },
+    "test:vision-phase6": {
+      "command": "npm run test:vision-phase6",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "92835bf59472896a373b777e25935edb68752a75c3ecc82f04f09edf1790c801"
+    },
+    "test:vision-phase6b": {
+      "command": "npm run test:vision-phase6b",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "8d6cdd6c778f16c6f809a667eab698f2a093206701ba7a10d024381a3647a328"
+    },
+    "test:vision-phase7-worker-db": {
+      "command": "npm run test:vision-phase7-worker-db",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "cef702ce6d11a44ec54fd0df5b4a828760704a8733b0c3f0e6cd1b220d3fb540"
+    },
+    "test:vision-phase7:dataset": {
+      "command": "npm run test:vision-phase7:dataset",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "652d584e5ab4a70e04b0f938fd02da861ec513a43a276fbf83a97832ec8146ab"
+    },
+    "test:vision-phase7:flags": {
+      "command": "npm run test:vision-phase7:flags",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "2fa8e7c2d46605332823b01feb1c1e93d03c1f66e9fcc415f04a9d2ed5c4c1f9"
+    },
+    "test:vision-phase7:review-db": {
+      "command": "npm run test:vision-phase7:review-db",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "94b537b49481ec219f9a54ae7d64a98a6a317db1efee4f7ecc5124d69df056e9"
+    },
+    "test:vision-phase7:scale": {
+      "command": "npm run test:vision-phase7:scale",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "a02ddb23c0084916042dbcef7ccd45aeb0ab3a1fa43ebbb9d4a90836d179cd8a"
+    },
+    "test:vision-real-schema": {
+      "command": "npm run test:vision-real-schema",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "5c5d27424c3a7046b90d33ee4662e153e57e4d50f97b8c676053dfaffe81c688"
+    },
+    "test:workflow-corrections": {
+      "command": "npm run test:workflow-corrections",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "260ff8467ba3e8f070ce6c2ec4fc6da254e5fd67658d43fa6d317d5c97ec08c0"
+    },
+    "test:workspace": {
+      "command": "npm run test:workspace",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "0fe1a05e321c2badd8bee92f97a48ce4c73fe5126de3da221fd23381963daa68"
+    },
+    "test:workspace-navigation": {
+      "command": "npm run test:workspace-navigation",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "eb23555f2b7ffc5b7a8d64a0c90e1b1eda30dd4c758af5346196d6e27d9d7944"
+    },
+    "test:zoho": {
+      "command": "npm run test:zoho",
+      "scope": "Repository functional, visual-contract or security regression and its registered child scripts",
+      "result": "PASS",
+      "logSha256": "237810bdf38a41fc99d98a50835f75003b5457c4e0113b9e02751148ed8248b3"
+    },
+    "visual-regression": {
+      "command": "node scripts/design-fidelity-browser-tests.cjs",
+      "scope": "Rendered web application with local-store and HTTP fixtures",
+      "result": "PASS",
+      "logSha256": "8f6f95a9ac2de553d56fb51672ae1ef5eeade15fa534bdfe307595facff6d19a"
+    },
+    "advance-fixture": {
+      "command": "node scripts/sales-v2-advance-management-browser-tests.cjs",
+      "scope": "45 fixture browser captures",
+      "result": "PASS",
+      "logSha256": "4b6861079bded6a513f4860698946d5531ab768b9ca7ac584a42249d62b24838"
+    },
+    "advance-native": {
+      "command": "node --import tsx scripts/sales-v2-advance-management-live-browser-tests.cjs",
+      "scope": "Local PostgreSQL, browser and original payout PDF download",
+      "result": "PASS",
+      "logSha256": "635d754b40d1596b70b19afa4d63e2b9df17165c0908eb7f4dc28ae9d01b24af"
+    },
+    "goods-fixture": {
+      "command": "node scripts/sales-v2-amount-correction-browser-tests.cjs",
+      "scope": "34 named correction scenarios plus recovery and narrow layouts, with fixture responses",
+      "result": "PASS",
+      "logSha256": "bc7eca0a9520009bb545cda9792c38b80bbbcf80b142ca3d4fd50dc739644560"
+    },
+    "goods-documents-native": {
+      "command": "node --import tsx scripts/sales-v2-optional-refund-reference-api-tests.ts --adjustment-documents",
+      "scope": "Local PostgreSQL, original documents, PDF export and financial effects",
+      "result": "PASS",
+      "logSha256": "a7d6e99a57744042060a238488ac31485d2a1f5931b6c9d8b6fe941a15dbaed9"
+    },
+    "goods-retained-native": {
+      "command": "node --import tsx scripts/sales-v2-kept-correction-live-browser-tests.cjs",
+      "scope": "Browser with native PostgreSQL, retained-unit correction and original invoice preservation",
+      "result": "PASS",
+      "logSha256": "73b642530f9abd6a978437cc37fb9e8988e92c734c93bc1ff0394af951d41610"
+    },
+    "registers-and-worker": {
+      "command": "node scripts/integration/v3-existing-production-register.cjs <local-config> <output> <job-branch> <transfer-branch>",
+      "scope": "Real local Supabase sign-in, branch isolation, original record links and zero business writes",
+      "result": "PASS",
+      "logSha256": "89d5541560691c92d1112dffcd528fe370c3f8c93956d74df83c21fa24339d46"
+    },
+    "optimized-build": {
+      "command": "next build",
+      "scope": "Single-worker optimized application build, type checking, route generation and lint with existing warnings",
+      "result": "PASS",
+      "logSha256": "10738fbfcbedde6809794973a39771ccab2118371c52f1e103be2812ffd8d0f3"
+    },
+    "corrected-customer-account": {
+      "command": "Authenticated read of existing local account in Chromium",
+      "scope": "Corrected Figma 2965:34571, original refund payable, source navigation and zero business writes",
+      "result": "PASS",
+      "logSha256": "8594ae30f81bb9fa32a7fc73ee4df37ec04947d84b870e71b519afbb0d3771e8"
+    },
+    "checkout-recovery-after-account": {
+      "command": "node scripts/sales-v2-checkout-recovery-browser-tests.cjs",
+      "scope": "28 browser scenarios covering shared checkout components, draft retention, stock validation and uncertain invoice recovery",
+      "result": "PASS",
+      "logSha256": "8e2def55d0e2b23f28a66cf03544cb5fe83c1dd69af9bc5cba81f5172dd61486"
+    }
+  }
+}

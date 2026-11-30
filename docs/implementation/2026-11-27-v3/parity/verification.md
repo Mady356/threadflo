@@ -12,13 +12,31 @@
 
 Of 595 states, 591 have rendered evidence. 424 have a current authenticated capture. Including preserved earlier screenshots, 435 have authenticated evidence. The current More home captures use real sign-in with a fixture workspace configured to display TallyPrime. Each replaced screenshot remains linked in the machine-readable register. [Evidence and provenance](state-registry.json)
 
+### Final local regression results
+
+All 90 checks in the consolidated report passed. They include 72 repository regression commands, seven web browser suites, two Bridge desktop commands, eight targeted checks and the optimized build. The stock and migration checks ran against local PostgreSQL. The checkout recovery suite covered 28 scenarios, and the More suite captured 162 screens. The corrected Customer account check reopened the saved invoice, return and full history with zero business writes. The report identifies each command, its scope and its log digest. [Consolidated results](final-regressions.json) · [Earlier and family-specific results](functional-results.json)
+
+All 340 Purchase, Production and Sales states pass visual review. Five More and Bridge families account for the remaining 22 visual states.
+
+| Family | Open visual states | Remaining discrepancy |
+| --- | ---: | --- |
+| Job Worker Master | 1 PARTIAL, 4 BLOCKED | The account shows approved charges and recorded payments. Applying a separate worker advance and showing its effect on payment and receipt screens requires allocation support. |
+| Bridge homes and connections | 1 PARTIAL | The desktop opens settings in the authorized browser. The approved organization picker has only a component capture. |
+| Printers and queue | 1 PARTIAL | Users can replay a whole job or its unacknowledged remainder. The approved review allows selection of individual original labels. |
+| TallyPrime | 2 PARTIAL | Import accepts a snapshot date. The reference has a date range and a review grouped by document type with duplicate counts. |
+| Zoho Books | 13 PARTIAL | Desktop status and browser handoff work. Thirteen management, discovery and review screens have offline component evidence only. |
+
+Physical printing, device sharing, installed Windows behavior and live ERP delivery still need release verification. The local suites used simulated adapters for those boundaries. [Bridge review](../../../bridge/PHASE_1_2_REVIEW.md)
+
+### Family verification history
+
 - The refreshed Customer account frame places Back and the customer identity above Balances. The signed-in screen matches the corrected reference, including the ₹1,050 payable and the two original activity rows. [Corrected Figma export](reference/2965-34571.png) · [Authenticated rendering](actual/2965-34571-corrected-auth.png)
 - The Tally synchronization review passed after an explicit Skip for now in setup. All seven Bridge desktop browser suites and the desktop unit suite passed with isolated adapters. [Tally review](actual/2973-99117-skip-reviewed.png)
 - The complete More browser regression passed with 162 captures. Signed-in original records and a separate fixture with a ₹700 payable verify the redesigned worker screens. [Populated payment ledger](actual/2967-38602-worker-account-ledger.png)
 - Worker history now passes with a signed-in original issue and receipt. Charges & payments shows the branch payable and recorded payments, with a reachable action for the original ledger. Advance allocation and its four dependent states remain open. [Worker history](actual/2965-34822-worker-history-auth.png) · [Worker account](actual/2967-38602-worker-account-auth.png)
 - The Sales records, payments, advances and corrections family now passes visual review across every approved variant. The original paid, outstanding and store-credit adjustments exported successfully from the isolated database. [Paid invoice](actual/2960-33174-goods-reviewed.png) · [Store-credit adjustment](actual/2960-33262-goods-reviewed.png)
 - Ten advance states passed visual review. A separate browser test against local PostgreSQL recovered a lost acknowledgement, downloaded the saved payout PDF and transferred the remaining advance. The UPI payout variants and stale-balance screen use fixture evidence. [Payout receipt](actual/2959-32202-advance-reviewed.png) · [Transfer review](actual/2959-32287-advance-reviewed.png)
-- Three Production records tabs passed with authenticated original records. The signed-in worker history test also passed source navigation and quantity checks, with a remaining row-spacing difference. [Orders](actual/2965-33537-originals-auth.png) · [Transfers](actual/2965-33664-originals-auth.png)
+- Three Production records tabs passed with authenticated original records. The signed-in worker history test also passed source navigation and quantity checks. The later worker-history capture records the corrected row spacing. [Orders](actual/2965-33537-originals-auth.png) · [Transfers](actual/2965-33664-originals-auth.png)
 - The Employee Master family now covers both compact work profiles as well as management views. The signed-in owner returned to the same employee to edit or view work history.
 - All Returns, exchanges and store credit states now pass visual review. The store-credit and exchange regressions captured 30 and 51 screens, respectively, with explicit fixture HTTP provenance. The papers distinguish return funding from actual money received and link to their source records.
 - The authenticated Purchase register now shows the date stored on the original invoice. Its scoped read and browser regressions passed, including search restoration, PDF sharing and zero purchase writes.

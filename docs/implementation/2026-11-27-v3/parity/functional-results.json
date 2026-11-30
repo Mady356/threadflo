@@ -1361,7 +1361,15 @@
     "suite": "test:retail:browser historical Sales entry point",
     "result": "FAIL",
     "scope": "Isolated local HTTP fixtures",
-    "detail": "The first script waits for the former .sv-products inventory surface on /sales. The two following constituent scripts passed individually. The original aggregate remains red."
+    "detail": "The first script waits for the former .sv-products inventory surface on /sales. The two following constituent scripts passed individually. The later consolidated run passed all three retail browser scripts.",
+    "supersededBy": {
+      "report": "final-regressions.json",
+      "suites": [
+        "retail-sell",
+        "retail-purchase",
+        "retail-master"
+      ]
+    }
   },
   {
     "suite": "Retail checkout acknowledgement loss and original invoice actions",
@@ -1793,7 +1801,13 @@
     "suite": "Family checkpoint – full More browser rerun",
     "result": "BLOCKED",
     "scope": "Browser with fixture HTTP",
-    "detail": "The Next development compiler restarted at its memory threshold during navigation to Business details. The focused inventory browser tests passed. The interrupted full run remains open."
+    "detail": "The Next development compiler restarted at its memory threshold during navigation to Business details. The focused inventory browser tests passed. The interrupted full run remains open.",
+    "supersededBy": {
+      "report": "final-regressions.json",
+      "suites": [
+        "more-browser-auth"
+      ]
+    }
   },
   {
     "suite": "Authenticated generated Purchase invoice share panel",
@@ -2285,5 +2299,11 @@
     "result": "PASS",
     "scope": "Authenticated local Supabase, original customer, compiled browser application",
     "detail": "The signed-in owner reopened the ₹1,050 refund payable, followed the original ₹2,600 invoice and ₹1,050 return, and opened the full history. The browser recorded zero business writes. Checked the direct route, section inset and title weights against the corrected shared components."
+  },
+  {
+    "suite": "Consolidated feature regression and build checks",
+    "result": "PASS",
+    "scope": "34 V3 families, local functional and security regressions, authenticated or fixture browser journeys and simulated desktop adapters",
+    "detail": "All 90 recorded checks passed. Individual tests and scope are recorded in final-regressions.json."
   }
 ]
