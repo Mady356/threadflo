@@ -10,7 +10,7 @@ import { audit } from "./audit";
 import { assertConnectionConsent } from "./consent";
 import { refreshUnderReservation } from "./refresh";
 import { sha256 } from "./json";
-import { assertLiveRecorded, assertTrialAccount, assertTrialOperation, assertTrialRequest } from "./gate";
+import { assertLiveRecorded, assertTrialAccount, assertTrialOperation, assertTrialRequest, fixtureTesting } from "./gate";
 import { accountSelectionBinding, connectionBinding, envelopeKeyId, oauthBinding, open, operationBinding, seal, workerKeys, workerPublicKey } from "./sealing";
 import { parseOAuthCallback } from "./oauth-callback";
 import type { LocalConnectorResolver } from "./local-connectors";
@@ -65,6 +65,7 @@ async function storeConnection(tx: Tx, actor: string, tenantId: string, adapter:
   const prior = (await tx.query("select revoke_state from research.connections where tenant_id = $1 and provider = $2 and external_account_id = $3", [tenantId, m.id, identity.externalAccountId])).rows[0];
   if (prior?.revoke_state === "pending") throw new ResearchError("Revocation of this account's previous credentials is still in progress; try again shortly.", "revocation_pending", 409);
   await assertConnectionConsent(tx, tenantId, m.id, identity.externalAccountId);
+  const evidenceOrigin = m.synthetic === true ? "synthetic_adapter" : fixtureTesting() ? "fixture_transport" : "provider";
   // A reconnect is a new authorization (new credential epoch) for the same account on the same host; it never moves an account to another host.
   const row = (await tx.query(
     `insert into research.connections(tenant_id, provider, adapter_version, contract_version, external_account_id, account_host, display_name, auth_method, granted_permissions,
@@ -76,7 +77,7 @@ async function storeConnection(tx: Tx, actor: string, tenantId: string, adapter:
      where research.connections.account_host is not distinct from excluded.account_host
      returning ${CONN_COLUMNS}, credential_epoch`,
     [tenantId, m.id, m.adapterVersion, RESEARCH_CONTRACT_VERSION, identity.externalAccountId, host, identity.displayName.slice(0, 200), m.auth.method,
-      identity.grantedPermissions, expiresAt ?? identity.credentialExpiresAt ?? null, JSON.stringify(identity.metadata ?? {}), actor])).rows[0];
+      identity.grantedPermissions, expiresAt ?? identity.credentialExpiresAt ?? null, JSON.stringify({ ...(identity.metadata ?? {}), evidenceOrigin }), actor])).rows[0];
   if (!row) throw new ResearchError("This provider account is already connected on a different host.", "host_mismatch", 409);
   await tx.query("update research.connections set credential_ciphertext = $2 where id = $1", [row.id, seal(credentials, connectionBinding(row), workerPublicKey(keys))]);
   const missing = m.auth.requiredPermissions.filter((p) => !identity.grantedPermissions.includes(p));

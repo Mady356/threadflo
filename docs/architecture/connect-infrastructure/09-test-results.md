@@ -41,22 +41,18 @@ The section above is the historical result for `40927725` and `eb0663c3`. It is 
 
 ## Revision after eb0663c3
 
-Enforcement commit: `015225cb45c121ec91aea0a8f5d221ed9ce1336b`.
+Enforcement commit: `015225cb45c121ec91aea0a8f5d221ed9ce1336b`. That note is historical. The closure revision is migration `020`.
 
-`NODE_ENV=development npm run test:research` — 45/45. The matrix run had failed A30 because a development process refused every hosted Supabase host before the operational-project check. That check now runs first. A30 passes with `NODE_ENV=development`.
+`NODE_ENV=development npm run test:research` — 45/45, including A30.
 
-`npm run test:research:connect` — `connect-foundation: ok`.
+`npm run test:research:connect` — `connect-foundation: ok`. The published 1.2 fixtures validate, including unprefixed Tally child identity, cancellation as `deletion`, and `privacy_purge` with no native id.
 
-`npm run test:research:connect-enforcement` — `connect-enforcement: ok`. This is the database and ordinary-worker proof: consent, scheduler, scheduled synthetic collection, delivery ack replay and conflict, deletion source states, revocation, backup restore, and role grants.
+`npm run test:research:connect-enforcement` — `connect-enforcement: ok`. Adds the business-id check, redacted payload integrity, an older expired consent that does not delete a newer grant, a stable spreadsheet dataset across two uploads, and the ordinary worker's scheduled synthetic collection.
 
 `npm run test:ocr:auth` — `ocr-auth: ok`.
 
-`npm run test:research:integration` — 25/28 at `2026-11-30T10:34:25.510Z`. Logs are in `.research-ci/` and are not committed. `shopify-razorpay` failed while starting Postgres and passed on `node --import tsx scripts/research/commerce-tests.ts`. `egress-isolation` failed because installed `@types/node` does not match the lockfile. `foundation-security` was the A30 failure fixed above.
+`npm run test:research:ci` — 34/34 at `2026-11-30T20:45:53.571Z`. That is the 28 research suites plus TypeScript, lint, operational accounting, Zoho, Bridge, and operational integration. `egress-isolation` passed after this worktree installed the lockfile into its own `node_modules`. The other checkout's `node_modules` was not changed. Logs are in `.research-ci/` and are not committed.
 
-`npx tsc --noEmit --incremental false` — four errors, all in `lib/research/files/ingest.ts`, on the existing `Cell[]` calls. No errors in the Connect contract, migration, or route files.
+`npx tsc --noEmit` — no errors. The previous four `ingest.ts` errors are gone.
 
-ESLint on the TypeScript files this revision changed — clean.
-
-Compose database — schema 19, environment `connect`, loopback `127.0.0.1:56433`, projection role cannot select connections. Removed afterwards. Collector image not built.
-
-Live providers, hosted migrations, and merchant data were not used. Operational accounting, Zoho, Bridge, and integration suites were not started.
+Live providers, hosted migrations, and merchant data were not used. The collector image is built from the commit that contains this revision; its result is recorded with that run.

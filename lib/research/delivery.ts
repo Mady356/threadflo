@@ -35,6 +35,9 @@ export interface EvidenceEnvelope {
   sourceVersion: string | null;
   /** Adapter manifest synthetic flag. Evidence class stays the kind of record. */
   synthetic: boolean;
+  /** synthetic_adapter, fixture_transport, or provider. synthetic follows this, not the provider name alone. */
+  evidenceOrigin: "synthetic_adapter" | "fixture_transport" | "provider" | null;
+  purpose: string | null;
   observationId: string | null;
   sourceCreatedAt: string | null;
   sourceUpdatedAt: string | null;
@@ -90,6 +93,10 @@ export function validateEvidenceEnvelope(envelope: EvidenceEnvelope) {
       throw new Error(`${envelope.event} requires identityScope`);
     }
     if (typeof envelope.synthetic !== "boolean") throw new Error(`${envelope.event} requires synthetic`);
+    if (envelope.evidenceOrigin !== "provider" && envelope.evidenceOrigin !== "synthetic_adapter" && envelope.evidenceOrigin !== "fixture_transport") {
+      throw new Error(`${envelope.event} requires evidenceOrigin`);
+    }
+    if ((envelope.evidenceOrigin !== "provider") !== envelope.synthetic) throw new Error("synthetic must follow evidenceOrigin");
     if (envelope.sourceUpdatedAt === undefined) throw new Error(`${envelope.event} requires the sourceUpdatedAt key`);
     if (envelope.evidenceClass === "provider" && !envelope.verifiedProvider) throw new Error("provider evidence must be verified");
     if (envelope.evidenceClass !== "provider" && envelope.verifiedProvider) throw new Error("only provider-origin evidence is verified");

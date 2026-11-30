@@ -36,6 +36,7 @@ const { requestConnect, operationStatus } = await import("../../lib/research/con
 const { drainOps } = await import("../../lib/research/operations");
 const { LedgerSim, simulatorTransport } = await import("../../lib/research/simulators/index");
 const { assertCollectionConsent } = await import("../../lib/research/consent");
+const { ingestFile } = await import("../../lib/research/files/ingest");
 const { assertProviderPermitted } = await import("../../lib/research/gate");
 const { createDevelopmentFixtures } = await import("../../lib/research/simulators/development");
 const { createIdentityBroker } = await import("../../lib/research/identity");
@@ -196,6 +197,7 @@ try {
   const envelope = (await one("select envelope from research.evidence_outbox where event_type = 'observation' and tenant_id = $1 limit 1", [tenant])).envelope;
   assert.equal(envelope.contractVersion, "1.2");
   assert.equal(envelope.evidenceClass, "synthetic");
+  assert.equal(envelope.evidenceOrigin, "synthetic_adapter");
   assert.equal(envelope.synthetic, true);
   assert.equal(typeof envelope.payloadHash, "string");
   assert.equal(Object.prototype.hasOwnProperty.call(envelope, "sourceUpdatedAt"), true);
@@ -218,11 +220,33 @@ try {
     select $1, $2, id, 'full', jsonb_build_object('schedule_id', $3::text), 'completed', $4, now() from research.datasets where connection_id = $2 and dataset_key = 'ledgers'`, [tenant, connection, backfill, alice]);
   await one("select research.enqueue_due_schedules(5)");
   assert.equal((await one("select last_skip from research.sync_schedules where id = $1", [backfill])).last_skip, "backfill_complete");
-  const source = await one("select research.evidence_source($1) as src", [Number(envelope.observationId)]);
+  assert.equal((await one("select research.child_native_id('parent-guid:child','parent-guid') as id")).id, "child");
+  assert.equal((await one("select research.child_native_id('other:child','parent-guid') as id")).id, "other:child");
+  const source = await one("select research.evidence_source($1, $2) as src", [Number(envelope.observationId), business]);
   assert.equal(source.src.sensitiveRestricted, true);
+  assert.equal(source.src.payloadIntegrity, "redacted");
   assert.equal(typeof source.src.payloadHash, "string");
   assert.equal(typeof source.src.objectType, "string");
   assert.equal(JSON.stringify(source.src.payload).includes("@"), false);
+  await assert.rejects(q("select research.evidence_source($1, $2)", [Number(envelope.observationId), "00000000-0000-4000-8000-000000000000"]), /business_unauthorized/);
+  const staleConsent = (await one(
+    `insert into research.merchant_consents(tenant_id, business_id, provider, account_id, datasets, capabilities, history_start, history_end, purpose, retention_until, consent_version, granted_by, granted_at)
+     values ($1,$2,'synthetic.ledger',$3,'{vouchers}','{accounting.books}','2020-01-01','2027-12-31','old','2020-01-01','0','alice', now() - interval '2 days') returning id`,
+    [tenant, business, account])).id;
+  await one("select research.apply_consent_retention()");
+  assert.ok((await one("select purged_at from research.merchant_consents where id = $1", [staleConsent])).purged_at);
+  assert.equal((await one("select count(*)::int n from research.connections where id = $1", [connection])).n, 1, "a newer consent keeps the account");
+  assert.equal((await one("select count(*)::int n from research.consent_tombstones where consent_id = $1", [staleConsent])).n, 0);
+  const sheetKey = "sheet:Palitu sheet:csv";
+  await q(`insert into research.merchant_consents(tenant_id, business_id, provider, account_id, datasets, capabilities, purpose, retention_until, consent_version, granted_by)
+    values ($1,$2,'file.upload','uploads',array[$3],'{documents.files}','files','2027-12-31','1','alice')`, [tenant, business, sheetKey]);
+  const submission = { declaredSource: "Palitu sheet", capability: "documents.files" as const, columnMap: { Order: "id" }, importVersion: "1", evidenceClass: "manual" as const, idColumn: "Order" };
+  const firstFile = await ingestFile(ownerDb, alice, { tenantId: tenant, filename: "sheet.csv", bytes: Buffer.from("Order\nA-1\n"), submission });
+  const revised = await ingestFile(ownerDb, alice, { tenantId: tenant, filename: "sheet.csv", bytes: Buffer.from("Order,Note\nA-1,edited\n"), submission });
+  assert.equal(firstFile.duplicate, false);
+  assert.equal(revised.duplicate, false);
+  assert.equal((await one("select count(*)::int n from research.datasets where connection_id = (select id from research.connections where tenant_id = $1 and provider = 'file.upload') and dataset_key = $2", [tenant, sheetKey])).n, 1);
+  assert.ok((await one("select count(*)::int n from research.record_versions v join research.source_records r on r.id = v.record_id where r.tenant_id = $1 and r.external_id = 'A-1'", [tenant])).n >= 2);
 
   const pending = await one("select research.pending_evidence(20) as rows");
   const firstDelivery = pending.rows.find((row: { envelope: { event: string } }) => row.envelope.event === "observation");
@@ -250,9 +274,9 @@ try {
     await assert.rejects(assertCollectionConsent(tx, tenant, connection, "vouchers", "2024-01-01", "2026-12-31"), /consent/);
   });
   const after = await one("select research.pending_evidence(50) as rows");
-  assert.equal(after.rows.some((row: { envelope: { event: string } }) => row.envelope.event === "observation"), false, "queued observations suppressed");
+  assert.equal(after.rows.some((row: { envelope: { event: string; provider: string } }) => row.envelope.event === "observation" && row.envelope.provider === "synthetic.ledger"), false, "queued ledger observations suppressed");
   assert.equal(after.rows.some((row: { envelope: { event: string } }) => row.envelope.event === "revocation"), true);
-  await assert.rejects(q("select research.evidence_source($1)", [Number(envelope.observationId)]), /consent_revoked/);
+  await assert.rejects(q("select research.evidence_source($1, $2)", [Number(envelope.observationId), business]), /consent_revoked/);
 
   const sacrificial = (await one(`insert into research.tenants(label, consent_reference, consent_recorded_at, retention_until) values ('Purge me', 'SYNTHETIC-PURGE', now(), current_date - 1) returning id`)).id;
   const dump = join(tmpdir(), `connect-enforcement-${process.pid}.dump`);
@@ -283,8 +307,8 @@ try {
   await assert.rejects(createDevelopmentFixtures().transport({ url: "https://api.shopify.com/admin", method: "GET" }, { maxBytes: 1000, timeoutMs: 1000 }), /No synthetic fixture/);
   assert.throws(() => createIdentityBroker(ownerDb, "http://127.0.0.1:54321", "public"), /HTTPS/);
   assert.equal((await one("select has_function_privilege('research_web', 'research.issue_actor_ticket(uuid,text,timestamptz)', 'execute') as ok")).ok, false);
-  assert.equal((await one("select has_function_privilege('connect_projection', 'research.evidence_source(bigint)', 'execute') as ok")).ok, true);
-  assert.equal((await one("select has_function_privilege('research_web', 'research.evidence_source(bigint)', 'execute') as ok")).ok, false);
+  assert.equal((await one("select has_function_privilege('connect_projection', 'research.evidence_source(bigint, text)', 'execute') as ok")).ok, true);
+  assert.equal((await one("select has_function_privilege('research_web', 'research.evidence_source(bigint, text)', 'execute') as ok")).ok, false);
   await assert.rejects(q("set role connect_projection; select credential_ciphertext from research.connections"), /permission denied|row-level/);
 
   console.log("connect-enforcement: ok");

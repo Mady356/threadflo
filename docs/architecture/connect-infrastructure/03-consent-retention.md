@@ -28,11 +28,13 @@ A request already sent cannot be recalled. The worker checks consent again befor
 
 `apply_retention` deletes a tenant whose `retention_until` is before today. Before the delete it writes `tenant_purge` with `businessId` copied from the tenant, and no account or native id. It also writes a `privacy_tombstones` row that has no foreign key, so the tombstone survives the delete. The audit row keeps the tenant id, because that is the deletion key the existing retention check requires, and stores an empty detail. It does not store a payload, native id, or account id.
 
-`apply_consent_retention` runs first. An expired consent writes `privacy_purge` for that business, consent, provider and account, suppresses pending observations, and deletes the matching connection. That is not a business-wide `tenant_purge`.
+`apply_consent_retention` runs first. An expired consent that still has a newer in-force consent for the same tenant, provider and account is marked `purged_at` and does not delete the connection or suppress observations. Without a newer consent it writes `privacy_purge` for that business, consent, provider and account, suppresses pending observations and strips native identifiers from those envelopes, writes a `consent_tombstones` row, and deletes the matching connection. That is not a business-wide `tenant_purge`.
+
+`pending_evidence` and `evidence_source` recheck collection consent with the historical bound. The source time is `sourceUpdatedAt` when the provider sent one, otherwise the run's `since` and `until`. A purpose or subprocessor on the delivered envelope that the current consent no longer allows raises `consent_revoked` at read time.
 
 Source cancellation and source deletion are `event: deletion` with `sourceState` `cancelled` or `deleted`. They are not a privacy purge.
 
-A backup taken before the purge still contains the tenant. Restoring it resurrects the row until `export_privacy_tombstones` from the live database is imported and `reapply_privacy_tombstones` deletes the tenant again. Inserting the same tenant id while the tombstone is present fails. The enforcement test dumped with `pg_dump -Fc`, purged, restored into a second database, imported the tombstones, and reapplied them.
+A backup taken before the purge still contains the tenant. Restoring it resurrects the row until `export_privacy_tombstones` from the live database is imported and `reapply_privacy_tombstones` deletes the tenant again. The same reapply walks `consent_tombstones` and deletes restored connections unless a newer valid consent exists. `export_privacy_tombstones` stays a uuid array. Consent tombstones use `export_consent_tombstones` and `import_consent_tombstones`. Inserting the same tenant id while the tenant tombstone is present fails. The enforcement test dumped with `pg_dump -Fc`, purged, restored into a second database, imported the tombstones, and reapplied them.
 
 Agent 2's consumer applies `tenant_purge` as a business-wide canonical purge. It does not yet apply `privacy_purge`.
 

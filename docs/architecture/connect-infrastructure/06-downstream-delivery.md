@@ -18,9 +18,11 @@ Contract version on the envelope is `1.2`. It is recorded, not frozen. See `01-c
 
 ## Inbox
 
-`connect_projection` calls `pending_evidence(limit)`, `acknowledge_evidence(id, receipt)`, and `evidence_source(observation_id)`.
+`connect_projection` calls `pending_evidence(limit)`, `acknowledge_evidence(id, receipt)`, and `evidence_source(observation_id, business_id)`.
 
 `ackDecision`: missing, first ack, same receipt replay, different receipt conflict. The SQL function returns those words. A consumer that loses an acknowledgement and retries the same receipt gets `replay` and must not apply the event twice. A consumer that crashes after apply and before ack will see the event again: processing has to be idempotent on the destination receipt, which is not the transport `deliveryId`.
+
+`evidence_source` returns `payloadHash` as the stored original hash and `payloadIntegrity` as `original` or `redacted`. The redacted body is the masked payload, not the bytes that were hashed. The business id argument is the caller's independently authenticated business. It must match `tenants.operational_business_id`.
 
 Events can arrive out of order. Consumers order by `sourceUpdatedAt`, then `versionNo`, then `observedAt`. They do not order by version UUID or outbox id. `outOfOrder` is copied from the version.
 

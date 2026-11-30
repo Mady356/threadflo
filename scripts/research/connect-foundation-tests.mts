@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { BUSINESS_CAPABILITIES, validateDataset, type DatasetDescriptor } from "../../lib/research/contract";
 import { declaredTechnicalCapabilities, syncLimitations } from "../../lib/research/capabilities";
 import { consentDecision } from "../../lib/research/consent";
-import { ackDecision, buildEvidenceEnvelope, uncommittedResponseDisposition } from "../../lib/research/delivery";
+import { ackDecision, buildEvidenceEnvelope, uncommittedResponseDisposition, validateEvidenceEnvelope, type EvidenceEnvelope } from "../../lib/research/delivery";
 import { allowsSyntheticDatabaseHost, assertDatabaseBoundary, integrationEnvironment } from "../../lib/research/environment";
-import { duplicateIds, validateSubmission } from "../../lib/research/files/submission";
+import { duplicateIds, logicalDatasetKey, validateSubmission } from "../../lib/research/files/submission";
 import { freshness, nextRunAt, scheduleAdmission, schedulePriority } from "../../lib/research/scheduler";
 import { decryptSecret, encryptSecret, encryptSecretV2, reencryptPlan } from "../../lib/integrations/accounting/crypto";
 import { assertProviderPermitted } from "../../lib/research/gate";
@@ -95,7 +96,7 @@ const envelope = buildEvidenceEnvelope({
   connectionId: "c", provider: "shopify", providerAccountId: "shop", datasetKey: "orders", objectType: "order", nativeId: "1",
   identityScope: "account", parentKey: null, recordId: "r1", versionId: "v", versionNo: 2, payloadHash: "abc", sourceVersion: "9", observationId: "o",
   sourceCreatedAt: now, sourceUpdatedAt: now, observedAt: now, runId: "run", completeness: "summary", runCompleteness: "completed",
-  sourceState: "present", outOfOrder: false, evidenceClass: "provider", verifiedProvider: true, synthetic: false, consentId: "consent",
+  sourceState: "present", outOfOrder: false, evidenceClass: "provider", verifiedProvider: true, synthetic: false, evidenceOrigin: "provider", purpose: "operational records", consentId: "consent",
   sensitiveRestricted: true, subprocessors: [], thirdPartyAi: false,
 });
 assert.equal(envelope.contractVersion, "1.2");
@@ -106,6 +107,22 @@ assert.equal(ackDecision({ deliveredAt: null, receipt: null }, "receipt-1"), "ac
 assert.equal(ackDecision({ deliveredAt: now, receipt: "receipt-1" }, "receipt-1"), "replay");
 assert.equal(ackDecision({ deliveredAt: now, receipt: "receipt-1" }, "receipt-2"), "conflict");
 assert.equal(uncommittedResponseDisposition("revoked"), "discard");
+assert.equal(logicalDatasetKey("sheet", "Palitu sheet", "csv"), "sheet:Palitu sheet:csv");
+const fixtures = JSON.parse(readFileSync(new URL("../../docs/architecture/connect-infrastructure/fixtures/connect-1.2-envelopes.json", import.meta.url), "utf8")) as {
+  envelopes: { name: string; envelope: EvidenceEnvelope }[];
+};
+for (const sample of fixtures.envelopes) validateEvidenceEnvelope(sample.envelope);
+const tally = fixtures.envelopes.find((sample) => sample.name === "tally-child")!.envelope;
+assert.equal(tally.nativeId, "child");
+assert.equal(tally.parentKey, "parent-guid");
+assert.equal(tally.nativeId!.startsWith(`${tally.parentKey}:`), false);
+const cancelled = fixtures.envelopes.find((sample) => sample.name === "deletion-cancelled")!.envelope;
+assert.equal(cancelled.event, "deletion");
+assert.equal(cancelled.sourceState, "cancelled");
+const purge = fixtures.envelopes.find((sample) => sample.name === "privacy_purge")!.envelope;
+assert.equal(purge.nativeId, null);
+assert.equal(purge.objectType, null);
+assert.ok(purge.businessId && purge.consentId);
 
 const legacy = randomBytes(32);
 const v1 = encryptSecret("legacy-token", legacy);

@@ -122,7 +122,7 @@ export async function persistRecords(tx: Tx, scope: PersistScope, inputs: Source
     if (!pageContradiction && rec.last_seen_run_id === scope.runId && scope.runId && latestTier) result.changedDuringRun.push(p.r.externalId);
 
     const prevPayload = !latestTier ? undefined : "value" in latestTier ? latestTier.value
-      : (await tx.query("select payload from research.record_versions where id = $1", [latestTier.id])).rows[0].payload;
+      : (await tx.query("select research.stored_payload($1) as payload", [latestTier.id])).rows[0].payload;
     const v = {
       id: crypto.randomUUID(),
       record_id: rec.id,

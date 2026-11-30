@@ -5,7 +5,8 @@ import { persistRecords } from "../records";
 import { audit } from "../audit";
 import { parseCsv, parseXlsx, type Sheet } from "./tabular";
 import { assertConnectionConsent } from "../consent";
-import { duplicateIds, rowIdentity, validateSubmission, type FileSubmission } from "./submission";
+import { duplicateIds, logicalDatasetKey, rowIdentity, validateSubmission, type FileSubmission } from "./submission";
+import type { Cell } from "./tabular";
 
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_JSON_RECORDS = 200_000;
@@ -30,6 +31,10 @@ export function sniff(bytes: Buffer, filename: string): Kind {
 }
 
 const MEDIA: Record<Kind, string> = { csv: "text/csv", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", json: "application/json", pdf: "application/pdf" };
+
+function cellText(cells: Cell[]): Record<string, string> {
+  return Object.fromEntries(cells.filter((cell) => cell.header).map((cell) => [cell.header as string, cell.raw ?? ""]));
+}
 
 async function uploadsConnection(tx: Tx, actor: string, tenantId: string) {
   const existing = (await tx.query("select id, tenant_id, status from research.connections where tenant_id = $1 and provider = 'file.upload' and external_account_id = 'uploads'", [tenantId])).rows[0];
@@ -74,8 +79,8 @@ export async function ingestFile(db: Db, actor: string, input: { tenantId: strin
   if (input.submission) {
     if (!sheets.length) throw new ResearchError("A column map needs a CSV or Excel file.", "invalid_submission", 422);
     for (const sh of sheets) {
-      validateSubmission(input.submission, sh.headers);
-      const ids = sh.rows.map((r) => rowIdentity(sh.name, r.row, r.cells, input.submission).externalId);
+      validateSubmission(input.submission, sh.headers.map((header) => header.text));
+      const ids = sh.rows.map((r) => rowIdentity(sh.name, r.row, cellText(r.cells), input.submission).externalId);
       const dup = duplicateIds(ids);
       if (dup.length) throw new ResearchError(`Duplicate values in ${input.submission.idColumn}: ${dup.slice(0, 5).join(", ")}`, "duplicate_rows", 422);
     }
@@ -98,7 +103,8 @@ export async function ingestFile(db: Db, actor: string, input: { tenantId: strin
     const datasets: string[] = [];
     const ingestSet = async (key: string, descriptor: Record<string, unknown>, records: SourceRecordInput[]) => {
       const ds = (await tx.query(
-        `insert into research.datasets(tenant_id, connection_id, dataset_key, descriptor) values ($1, $2, $3, $4) returning id`,
+        `insert into research.datasets(tenant_id, connection_id, dataset_key, descriptor) values ($1, $2, $3, $4)
+         on conflict (connection_id, dataset_key) do update set descriptor = excluded.descriptor returning id`,
         [input.tenantId, conn.id, key, JSON.stringify(descriptor)])).rows[0];
       const run = (await tx.query(
         `insert into research.import_runs(tenant_id, connection_id, dataset_id, mode, params, status, requested_by, started_at, finished_at, retrieved_count, distinct_count, pages, expected_count)
@@ -115,19 +121,25 @@ export async function ingestFile(db: Db, actor: string, input: { tenantId: strin
       document_id: doc.id, file_sha256: digest, filename, verified_provider: false,
       ...(input.submission ? { declared_source: input.submission.declaredSource, evidence_class: input.submission.evidenceClass, import_version: input.submission.importVersion, capability: input.submission.capability } : { evidence_class: "uploaded" }),
     };
+    const logical = input.submission?.declaredSource?.trim() || filename;
     for (const [si, sh] of sheets.entries()) {
-      await ingestSet(`file:${digest.slice(0, 12)}:${si + 1}`, {
-        key: `file:${digest.slice(0, 12)}:${si + 1}`, label: `${filename} › ${sh.name}`, objectTypes: ["row"], source: { document_id: doc.id, filename, sheet: sh.name, sheet_index: si },
+      const key = logicalDatasetKey("sheet", logical, sh.name);
+      await ingestSet(key, {
+        key, label: `${filename} › ${sh.name}`, objectTypes: ["row"], source: { document_id: doc.id, filename, sheet: sh.name, sheet_index: si },
         headers: sh.headers, headerRow: sh.headerRow, warnings: sh.warnings,
         identity: { field: "sheet!row", semantics: "row position within this file version; not a business identifier", scope: "dataset" },
         pagination: { kind: "none", maxPageSize: 1000, reportsTotal: true }, listCompleteness: "document", consistency: "snapshot",
         incremental: { supported: false, note: "each upload is its own immutable dataset" }, deletion: { semantics: "unknown", note: "not applicable to files" },         history: { available: false, note: "single file" },
         businessCapabilities: [{ capability: input.submission?.capability ?? "documents.files", support: "declared" }],
-      }, sh.rows.map((r) => ({ objectType: "row", externalId: rowIdentity(sh.name, r.row, r.cells, input.submission).externalId, completeness: "document" as const, payload: { sheet: r.sheet, row: r.row, cells: r.cells, mapped: input.submission ? Object.fromEntries(Object.entries(input.submission.columnMap).map(([header, field]) => [field, r.cells[header] ?? null])) : undefined } as unknown as JsonValue, provenance })));
+      }, sh.rows.map((r) => {
+        const text = cellText(r.cells);
+        return { objectType: "row", externalId: rowIdentity(sh.name, r.row, text, input.submission).externalId, completeness: "document" as const, payload: { sheet: r.sheet, row: r.row, cells: r.cells, mapped: input.submission ? Object.fromEntries(Object.entries(input.submission.columnMap).map(([header, field]) => [field, text[header] ?? null])) : undefined } as unknown as JsonValue, provenance };
+      }));
     }
     if (jsonRecords.length) {
-      await ingestSet(`file:${digest.slice(0, 12)}:json`, {
-        key: `file:${digest.slice(0, 12)}:json`, label: `${filename} › JSON`, objectTypes: [isPlainObject(jsonRecords[0].value) ? "json_object" : "json_value"], source: { document_id: doc.id, filename },
+      const key = logicalDatasetKey("json", logical);
+      await ingestSet(key, {
+        key, label: `${filename} › JSON`, objectTypes: [isPlainObject(jsonRecords[0].value) ? "json_object" : "json_value"], source: { document_id: doc.id, filename },
         identity: { field: "$[index]", semantics: "position in the uploaded JSON array; any id fields remain inside the payload unchanged", scope: "dataset" },
         pagination: { kind: "none", maxPageSize: 1000, reportsTotal: true }, listCompleteness: "document", consistency: "snapshot",
         incremental: { supported: false, note: "each upload is its own immutable dataset" }, deletion: { semantics: "unknown", note: "not applicable to files" }, history: { available: false, note: "single file" },

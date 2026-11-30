@@ -28,6 +28,11 @@ export function rowIdentity(sheet: string, row: number, cells: Record<string, st
   return { externalId: value, duplicate: false };
 }
 
+/** One logical file across content revisions. The document hash is the version, not the dataset key. */
+export function logicalDatasetKey(kind: "sheet" | "json", logical: string, sheet?: string) {
+  return (kind === "json" ? `json:${logical}` : `sheet:${logical}:${sheet ?? ""}`).slice(0, 200);
+}
+
 export function duplicateIds(ids: string[]) {
   const seen = new Set<string>();
   const dup = new Set<string>();
