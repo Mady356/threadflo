@@ -28,6 +28,9 @@ export type ReportEnvelope<Row> = {
   metricVersion: string;
   label: "observed_fact" | "derived_metric";
   status: Status;
+  /** needs_review when the figure is partial, discrepant, or names something a person must look at. */
+  reviewState: "none" | "needs_review";
+  empty: boolean;
   coverage: Coverage;
   evidenceRefs: string[];
   unresolvedLinkIds: string[];
@@ -39,22 +42,50 @@ export type ReportEnvelope<Row> = {
   rows: Row[];
 };
 
+export type ReportFilter = { providerAccountId?: string };
+
 type Cur = { identityId: string; record: NormalizedRecord; selection: string };
 const val = <T>(p: Presence<T> | undefined): T | null => (p?.state === "value" ? p.value : null);
 const attr = (r: NormalizedRecord, k: string) => val(r.attributes[k]);
 const amt = (m: Money | null): Amount | null => (m ? { minor: m.minor.toString(), currency: m.currency } : null);
-const sum = (ms: Money[]): Money | null => (ms.length ? { ...ms[0], minor: ms.reduce((t, m) => t + m.minor, BigInt(0)) } : null);
+/** One currency only. Mixed currencies return null so they are never added together. */
+const sum = (ms: Money[]): Money | null => {
+  if (!ms.length) return null;
+  if (ms.some((m) => m.currency !== ms[0].currency || m.exponent !== ms[0].exponent)) return null;
+  return { ...ms[0], minor: ms.reduce((total, m) => total + m.minor, BigInt(0)) };
+};
+const currenciesOf = (amounts: Array<Amount | null | undefined>) => [...new Set(amounts.filter((amount): amount is Amount => amount != null).map((amount) => amount.currency))];
+const onlyCurrency = (amounts: Array<Amount | null | undefined>): string | null => {
+  const currencies = currenciesOf(amounts);
+  return currencies.length === 1 ? currencies[0] : null;
+};
+/** Uses a documented currency only when no amount stated one. Mixed currencies stay null. */
+const currencyOrDocumented = (amounts: Array<Amount | null | undefined>, documented: string | null): string | null => {
+  const currencies = currenciesOf(amounts);
+  if (currencies.length > 1) return null;
+  return currencies[0] ?? documented;
+};
 const refOf = (r: NormalizedRecord, role: string) => r.referencedKeys.find((k) => k.role === role)?.externalId ?? null;
 
-function context(state: DestinationState) {
+function context(state: DestinationState, filter?: ReportFilter) {
+  const consentOf = new Map(Object.values(state.subjects).map((subject) => [subject.identityId, subject.consentId]));
+  const heldOut = (provider: string, account: string, consentId: string | null) => (state.holds ?? []).some((hold) => {
+    if (hold.kind === "tenant_purge") return true;
+    if (hold.provider && hold.provider !== provider) return false;
+    if (hold.providerAccountId && hold.providerAccountId !== account) return false;
+    if (hold.kind !== "revocation" && hold.kind !== "privacy_purge") return false;
+    return !consentId || !hold.consentId || hold.consentId === consentId;
+  });
   const cur: Cur[] = currentRecords(state).map((c) => ({ identityId: c.subject.identityId, record: c.record, selection: c.selection }));
-  const revoked = (provider: string, account: string) => state.quarantines.some((q) => (q.provider === "*" || q.provider === provider) && (q.providerAccountId == null || q.providerAccountId === account));
-  // Revoked accounts stay out of every figure. Coverage still names them.
-  const usable = cur.filter((c) => !revoked(c.record.provider, c.record.providerAccountId));
+  const visible = cur.filter((c) => !filter?.providerAccountId || c.record.providerAccountId === filter.providerAccountId);
+  // A revoked consent stays out of every figure. A later consent on the same account does not.
+  const usable = visible.filter((c) => !heldOut(c.record.provider, c.record.providerAccountId, consentOf.get(c.identityId) ?? null));
   const accounts = new Map<string, Coverage["providers"][number]>();
-  for (const c of cur) {
+  for (const c of visible) {
     const key = `${c.record.provider}|${c.record.providerAccountId}`;
-    const row = accounts.get(key) ?? { provider: c.record.provider, providerAccountId: c.record.providerAccountId, state: revoked(c.record.provider, c.record.providerAccountId) ? "revoked" as const : "active" as const, currentRecords: 0, latestCollectedAt: null, collectionOrderOnly: 0 };
+    const blocked = heldOut(c.record.provider, c.record.providerAccountId, consentOf.get(c.identityId) ?? null);
+    const row = accounts.get(key) ?? { provider: c.record.provider, providerAccountId: c.record.providerAccountId, state: blocked ? "revoked" as const : "active" as const, currentRecords: 0, latestCollectedAt: null, collectionOrderOnly: 0 };
+    if (!blocked) row.state = "active";
     row.currentRecords += 1;
     if (!row.latestCollectedAt || c.record.collectedAt > row.latestCollectedAt) row.latestCollectedAt = c.record.collectedAt;
     if (c.selection === "collection_order_only") row.collectionOrderOnly += 1;
@@ -68,9 +99,10 @@ function context(state: DestinationState) {
   return { usable, coverage, byId: new Map(cur.map((c) => [c.identityId, c])) };
 }
 
-function envelope<Row>(base: Omit<ReportEnvelope<Row>, "contractVersion" | "evidenceRefs"> & { evidence: NormalizedRecord[] }): ReportEnvelope<Row> {
+function envelope<Row>(base: Omit<ReportEnvelope<Row>, "contractVersion" | "evidenceRefs" | "reviewState" | "empty"> & { evidence: NormalizedRecord[] }): ReportEnvelope<Row> {
   const { evidence, ...rest } = base;
-  return { contractVersion: REPORT_CONTRACT_VERSION, ...rest, evidenceRefs: [...new Set(evidence.map((r) => r.sourceVersionId))].sort() };
+  const reviewState = rest.unresolvedLinkIds.length > 0 || rest.missing.length > 0 || rest.status !== "evidence_supported" ? "needs_review" : "none";
+  return { contractVersion: REPORT_CONTRACT_VERSION, ...rest, reviewState, empty: rest.rows.length === 0, evidenceRefs: [...new Set(evidence.map((r) => r.sourceVersionId))].sort() };
 }
 
 const inWindow = (r: NormalizedRecord, w: { from: string; to: string }) => r.occurredAt != null && r.occurredAt >= w.from && r.occurredAt < w.to;
@@ -90,8 +122,17 @@ export type VariantSalesRow = {
   rank: number | null;
 };
 
-export function salesByVariant(state: DestinationState, window: { from: string; to: string; days: number }, refreshedAt: string): ReportEnvelope<VariantSalesRow> {
-  const { usable, coverage } = context(state);
+export function salesByVariant(state: DestinationState, window: { from: string; to: string; days: number }, refreshedAt: string, filter?: ReportFilter): ReportEnvelope<VariantSalesRow> {
+  const { usable, coverage } = context(state, filter);
+  const ordersInScope = usable.filter((c) => c.record.provider === "shopify" && c.record.kind === "commerce_order");
+  if (!ordersInScope.length) {
+    return envelope({
+      metricId: "shopify.sales_by_variant", metricVersion: "1", label: "observed_fact", status: "insufficient_evidence",
+      coverage: coverage(["shopify"], window), unresolvedLinkIds: [], missing: ["orders_unavailable"],
+      assumptions: ["No Shopify orders are in this projection. Zero sales are not reported."],
+      method: "lib/provider-normalizers/reports.ts#salesByVariant@1", currency: null, refreshedAt, rows: [], evidence: [],
+    });
+  }
   const orders = new Map(usable.filter((c) => c.record.provider === "shopify" && c.record.kind === "commerce_order").map((c) => [JSON.stringify([c.record.providerAccountId, c.record.identity!.externalId]), c.record]));
   const lines = usable.filter((c) => c.record.provider === "shopify" && c.record.kind === "commerce_line");
   const groups = new Map<string, { sku: string | null; variant: string | null; orders: Set<string>; ordered: bigint; current: bigint; gross: Money[]; discount: Money[]; refs: NormalizedRecord[] }>();
@@ -130,7 +171,7 @@ export function salesByVariant(state: DestinationState, window: { from: string; 
       `Cancelled orders excluded (${cancelledLines} lines).`,
       "Shopify orders are external commerce evidence, not Threadflo sales records.",
     ],
-    method: "lib/provider-normalizers/reports.ts#salesByVariant@1", currency: rows.find((r) => r.grossLineAmount)?.grossLineAmount?.currency ?? null,
+    method: "lib/provider-normalizers/reports.ts#salesByVariant@1", currency: onlyCurrency(rows.map((r) => r.grossLineAmount)),
     refreshedAt, rows, evidence: [...groups.values()].flatMap((g) => g.refs),
   });
 }
@@ -142,15 +183,24 @@ export type InventoryHealthRow = {
   tracked: string | null;
   availableToSell: string | null;
   locations: Array<{ locationRef: string; available: string | null; recorded: string | null; selection: string }>;
-  unitsSold: string;
+  unitsSold: string | null;
   daysOfCover: Ratio | "no_outbound_sales" | null;
   coverStatus: Status;
   flags: Array<"slow_moving" | "missing_inventory" | "untracked" | "stock_conflict" | "out_of_stock">;
 };
 
-export function inventoryHealth(state: DestinationState, recon: ReconciliationResult, window: { from: string; to: string; days: number }, refreshedAt: string, slowCoverDays = 180): ReportEnvelope<InventoryHealthRow> {
-  const { usable, coverage } = context(state);
-  const sales = salesByVariant(state, window, refreshedAt);
+export function inventoryHealth(state: DestinationState, recon: ReconciliationResult, window: { from: string; to: string; days: number }, refreshedAt: string, slowCoverDays = 180, filter?: ReportFilter): ReportEnvelope<InventoryHealthRow> {
+  const { usable, coverage } = context(state, filter);
+  const sales = salesByVariant(state, window, refreshedAt, filter);
+  const variants = usable.filter((c) => c.record.provider === "shopify" && c.record.kind === "catalogue_variant");
+  if (!variants.length) {
+    return envelope({
+      metricId: "shopify.inventory_health", metricVersion: "1", label: "derived_metric", status: "insufficient_evidence",
+      coverage: coverage(["shopify"], window), unresolvedLinkIds: [], missing: ["catalogue_unavailable"],
+      assumptions: ["No Shopify variants are in this projection. Zero stock is not reported."],
+      method: "lib/canonical/measures.ts#daysOfCover via reports.ts#inventoryHealth@1", currency: null, refreshedAt, rows: [], evidence: [],
+    });
+  }
   const sold = new Map(sales.rows.filter((r) => r.variantRef).map((r) => [r.variantRef!, BigInt(r.unitsCurrent)]));
   const snapshots = usable.filter((c) => c.record.provider === "shopify" && c.record.kind === "inventory_snapshot");
   // A level whose current value is ambiguous has no current record; find it through the subject's stored versions.
@@ -159,7 +209,8 @@ export function inventoryHealth(state: DestinationState, recon: ReconciliationRe
   const conflicted = new Set(recon.stockConflicts.map((c) => c.inventoryItem));
   const evidence: NormalizedRecord[] = [];
   const rows: InventoryHealthRow[] = [];
-  for (const v of usable.filter((c) => c.record.provider === "shopify" && c.record.kind === "catalogue_variant").sort((a, b) => a.record.identity!.externalId.localeCompare(b.record.identity!.externalId))) {
+  const salesKnown = sales.status !== "insufficient_evidence";
+  for (const v of variants.sort((a, b) => a.record.identity!.externalId.localeCompare(b.record.identity!.externalId))) {
     const item = refOf(v.record, "inventory_item");
     const mine = snapshots.filter((s) => s.record.providerAccountId === v.record.providerAccountId && attr(s.record, "inventory_item_ref") === item);
     const ambiguous = item != null && (conflicted.has(item) || ambiguousItems.has(item));
@@ -175,9 +226,9 @@ export function inventoryHealth(state: DestinationState, recon: ReconciliationRe
       levels.set(loc, row);
     }
     const tracked = attr(v.record, "inventory_tracked");
-    const units = sold.get(v.record.identity!.externalId) ?? BigInt(0);
+    const units = salesKnown ? (sold.get(v.record.identity!.externalId) ?? BigInt(0)) : null;
     const availablePresence: Presence<Quantity> = ambiguous ? { state: "unknown" } : available == null || tracked !== "true" ? { state: "missing" } : present({ amount: available, scale: 0, unit: "unit" });
-    const cover = daysOfCover(availablePresence, present({ amount: units, scale: 0, unit: "unit" }), window.days);
+    const cover = units == null ? { status: "insufficient_evidence" as const, cover: null } : daysOfCover(availablePresence, present({ amount: units, scale: 0, unit: "unit" }), window.days);
     const flags: InventoryHealthRow["flags"] = [];
     if (tracked !== "true") flags.push("untracked");
     if (availablePresence.state !== "value") flags.push(ambiguous ? "stock_conflict" : "missing_inventory");
@@ -188,7 +239,7 @@ export function inventoryHealth(state: DestinationState, recon: ReconciliationRe
     rows.push({
       variantRef: v.record.identity!.externalId, sku: attr(v.record, "sku"), inventoryItemRef: item, tracked,
       availableToSell: availablePresence.state === "value" ? availablePresence.value.amount.toString() : null,
-      locations: [...levels.values()].sort((a, b) => a.locationRef.localeCompare(b.locationRef)), unitsSold: units.toString(),
+      locations: [...levels.values()].sort((a, b) => a.locationRef.localeCompare(b.locationRef)), unitsSold: units == null ? null : units.toString(),
       daysOfCover: cover.status === "evidence_supported" ? (cover.cover === "no_outbound_sales" ? "no_outbound_sales" : { numerator: cover.cover.numerator.toString(), denominator: cover.cover.denominator.toString() }) : null,
       coverStatus: cover.status, flags,
     });
@@ -200,7 +251,8 @@ export function inventoryHealth(state: DestinationState, recon: ReconciliationRe
     assumptions: [
       "Available is Shopify's available_to_sell, summed across Shopify locations. It is the app's recorded quantity, not a physical count.",
       `Slow-moving: in stock with no sales, or cover above ${slowCoverDays} days over the window.`,
-      "Days of cover = available x window days / units sold (current units).",
+      "Days of cover = available x window days / units sold (current units). It uses this window only, and it is not a forecast.",
+      "A missing quantity is not shown as zero. out_of_stock is only an observed available quantity of zero.",
       "Duplicate SKUs are not merged; each variant is reported on its own.",
     ],
     method: "lib/canonical/measures.ts#daysOfCover via reports.ts#inventoryHealth@1", currency: null, refreshedAt, rows, evidence,
@@ -222,13 +274,24 @@ export type OrderPaymentRow = {
   gatewayRefunds: Amount | null;
   shopifyRefunds: Amount | null;
   candidatePayments: Array<{ paymentRef: string; linkId: string; confidence: number | null }>;
-  status: "paid" | "partially_paid" | "overpaid" | "unpaid" | "cancelled" | "insufficient_evidence";
+  status: "verified_paid" | "verified_partially_paid" | "verified_unpaid" | "shopify_reported" | "unreconciled" | "cod" | "other_method" | "missing_payment_coverage" | "cancelled" | "overpaid";
   refundDiscrepancy: Amount | null;
   notes: string[];
 };
 
-export function orderPaymentReconciliation(state: DestinationState, recon: ReconciliationResult, refreshedAt: string) {
-  const { usable, coverage, byId } = context(state);
+const gatewayNames = (record: NormalizedRecord): string[] => {
+  const raw = attr(record, "payment_gateways");
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(String) : [raw];
+  } catch { return [raw]; }
+};
+const isCod = (record: NormalizedRecord) => gatewayNames(record).some((name) => /cod|cash on delivery/i.test(name));
+
+export function orderPaymentReconciliation(state: DestinationState, recon: ReconciliationResult, refreshedAt: string, filter?: ReportFilter) {
+  const { usable, coverage, byId } = context(state, filter);
+  const razorpayPresent = usable.some((c) => c.record.provider === "razorpay" && c.record.kind === "payment");
   const usableIds = new Set(usable.map((c) => c.identityId));
   const links = recon.links.filter((l) => usableIds.has(l.left.id) && usableIds.has(l.right.id));
   const refundsByPayment = new Map<string, Cur[]>();
@@ -260,15 +323,27 @@ export function orderPaymentReconciliation(state: DestinationState, recon: Recon
     const current = val(o.record.money.current_total);
     const cancelled = attr(o.record, "cancelled_at") != null;
     const notes: string[] = [];
+    const shopifyStatus = attr(o.record, "financial_status");
     let status: OrderPaymentRow["status"];
     if (cancelled) status = "cancelled";
-    else if (!current) status = "insufficient_evidence";
-    else if (net.status !== "evidence_supported") status = "unpaid";
-    else status = net.amount.minor === current.minor ? "paid" : net.amount.minor < current.minor ? "partially_paid" : "overpaid";
-    const shopifyStatus = attr(o.record, "financial_status");
-    if (status === "unpaid" && shopifyStatus === "PAID") notes.push("shopify_reports_paid_without_verified_gateway_payment");
+    else if (!current) status = "missing_payment_coverage";
+    else if (net.status === "evidence_supported" && net.amount.currency === current.currency) {
+      status = net.amount.minor === current.minor ? "verified_paid"
+        : net.amount.minor === BigInt(0) ? "verified_unpaid"
+        : net.amount.minor < current.minor ? "verified_partially_paid" : "overpaid";
+    } else if (isCod(o.record)) status = "cod";
+    else if (!razorpayPresent) status = "missing_payment_coverage";
+    else if (candidates.length) status = "unreconciled";
+    else if (shopifyStatus) status = "shopify_reported";
+    else status = "unreconciled";
+    if (status !== "verified_paid" && status !== "verified_partially_paid" && status !== "cancelled" && shopifyStatus != null && /PAID/i.test(shopifyStatus)) {
+      notes.push("shopify_reports_paid_without_verified_gateway_payment");
+    }
     if (candidates.length) notes.push("candidate_payments_need_review");
-    const discrepancy = verified.length && (shopRefundSum?.minor ?? BigInt(0)) !== (gatewayRefundSum?.minor ?? BigInt(0)) && current
+    const refundCurrencies = [shopRefundSum?.currency, gatewayRefundSum?.currency].filter((currency): currency is string => currency != null);
+    const mixedRefund = new Set(refundCurrencies).size > 1;
+    if (mixedRefund) notes.push("refund_currencies_not_compared");
+    const discrepancy = !mixedRefund && verified.length && (shopRefundSum?.minor ?? BigInt(0)) !== (gatewayRefundSum?.minor ?? BigInt(0)) && current
       ? { minor: ((shopRefundSum?.minor ?? BigInt(0)) - (gatewayRefundSum?.minor ?? BigInt(0))).toString(), currency: current.currency } : null;
     rows.push({
       orderRef: o.record.identity!.externalId, shopifyAccount: o.record.providerAccountId, orderName: attr(o.record, "order_name"),
@@ -296,16 +371,17 @@ export function orderPaymentReconciliation(state: DestinationState, recon: Recon
       assumptions: [
         "Financial basis: Shopify current total (tax-inclusive charged amount) compared with Razorpay captured gross minus processed refunds.",
         "Only verified pays_for links count. Candidates (from a Razorpay note naming a Shopify order) are listed, never summed.",
+        "A missing gateway payment is not an unpaid order. COD, Shopify's own status, and unreconciled payments stay distinct.",
         "Failed and authorized-only payments are not cash.",
         "Gateway capture is not a bank deposit; see settlement report.",
       ],
-      method: "lib/canonical/measures.ts#netCaptured via reports.ts#orderPaymentReconciliation@1", currency: "INR", refreshedAt, rows, evidence,
+      method: "lib/canonical/measures.ts#netCaptured via reports.ts#orderPaymentReconciliation@1", currency: onlyCurrency(rows.flatMap((row) => [row.orderTotal, row.currentTotal, row.netCaptured])), refreshedAt, rows, evidence,
     }),
     unmatchedPayments: envelope({
       metricId: "razorpay.unmatched_payments", metricVersion: "1", label: "observed_fact", status: unmatched.length ? "partial" : "evidence_supported",
       coverage: coverage(["shopify", "razorpay"]), unresolvedLinkIds: unresolved, missing: [],
       assumptions: ["A payment is unmatched until a verified pays_for link names its order. Candidate orders are shown for review."],
-      method: "reports.ts#orderPaymentReconciliation@1", currency: "INR", refreshedAt, rows: unmatched, evidence: payments.map((p) => p.record),
+      method: "reports.ts#orderPaymentReconciliation@1", currency: onlyCurrency(unmatched.map((row) => row.amount)), refreshedAt, rows: unmatched, evidence: payments.map((p) => p.record),
     }),
   };
 }
@@ -323,8 +399,8 @@ export type SettlementRow = {
   entries: number;
 };
 
-export function settlementDiscrepancies(state: DestinationState, refreshedAt: string): ReportEnvelope<SettlementRow> {
-  const { usable, coverage } = context(state);
+export function settlementDiscrepancies(state: DestinationState, refreshedAt: string, filter?: ReportFilter): ReportEnvelope<SettlementRow> {
+  const { usable, coverage } = context(state, filter);
   const entries = usable.filter((c) => c.record.provider === "razorpay" && c.record.kind === "settlement_allocation");
   const evidence: NormalizedRecord[] = [];
   const rows = usable.filter((c) => c.record.provider === "razorpay" && c.record.kind === "settlement").sort((a, b) => a.record.identity!.externalId.localeCompare(b.record.identity!.externalId)).map((s): SettlementRow => {
@@ -348,8 +424,8 @@ export function settlementDiscrepancies(state: DestinationState, refreshedAt: st
     metricId: "razorpay.settlement_discrepancy", metricVersion: "1", label: "derived_metric",
     status: rows.some((r) => r.gatewayStatus === "discrepancy_found") ? "discrepancy_found" : rows.some((r) => r.gatewayStatus !== "evidence_supported") ? "partial" : "evidence_supported",
     coverage: coverage(["razorpay"]), unresolvedLinkIds: [], missing: ["bank_statement_evidence"],
-    assumptions: ["Expected settlement = sum(credit) - sum(debit) - sum(fee) over the settlement's reconciliation entries.", "A gateway settlement and its UTR are not proof of a bank deposit. Bank receipt stays insufficient_evidence."],
-    method: "reports.ts#settlementDiscrepancies@1", currency: "INR", refreshedAt, rows, evidence,
+    assumptions: ["Expected settlement = sum(credit) - sum(debit) - sum(fee) over the settlement's reconciliation entries. Different currencies are not added.", "A gateway settlement and its UTR are not proof of a bank deposit. Bank receipt stays insufficient_evidence."],
+    method: "reports.ts#settlementDiscrepancies@1", currency: onlyCurrency(rows.map((row) => row.reportedAmount)), refreshedAt, rows, evidence,
   });
 }
 
@@ -364,9 +440,23 @@ export type ShippingReport = {
   shippingCost: ReportEnvelope<{ shipmentRef: string; freight: Amount | null; codCharges: Amount | null; rtoCharges: Amount | null; missing: string[] }>;
 };
 
-export function shippingReports(state: DestinationState, recon: ReconciliationResult, refreshedAt: string): ShippingReport {
-  const { usable, coverage, byId } = context(state);
+export function shippingReports(state: DestinationState, recon: ReconciliationResult, refreshedAt: string, filter?: ReportFilter): ShippingReport {
+  const { usable, coverage, byId } = context(state, filter);
   const shipments = usable.filter((c) => c.record.provider === "shiprocket" && c.record.kind === "shipment").sort((a, b) => `${a.record.providerAccountId}${a.record.identity!.externalId}`.localeCompare(`${b.record.providerAccountId}${b.record.identity!.externalId}`));
+  if (!shipments.length) {
+    const cov = coverage(["shopify", "shiprocket"]);
+    const empty = <Row,>(metricId: string, label: ReportEnvelope<Row>["label"], missing: string[]): ReportEnvelope<Row> => envelope({
+      metricId, metricVersion: "1", label, status: "insufficient_evidence", coverage: cov, unresolvedLinkIds: [], missing,
+      assumptions: ["No Shiprocket shipments are in this projection. A zero rate is not reported."],
+      method: "reports.ts#shippingReports@1", currency: null, refreshedAt, rows: [], evidence: [],
+    });
+    return {
+      delivery: empty("shiprocket.delivery_performance", "derived_metric", ["shipments_unavailable"]),
+      unresolvedShipments: empty("shiprocket.unresolved_shipments", "observed_fact", ["shipments_unavailable"]),
+      codExposure: empty("shiprocket.cod_exposure", "derived_metric", ["shipments_unavailable", "cod_remittance"]),
+      shippingCost: empty("shiprocket.shipping_cost", "observed_fact", ["shipments_unavailable"]),
+    };
+  }
   const shopifyOrderOf = (id: string) => {
     const l = recon.links.find((x) => x.relation === "fulfils" && x.status === "verified" && x.left.id === id && byId.get(x.right.id)?.record.provider === "shopify");
     return l ? byId.get(l.right.id)!.record.identity!.externalId : null;
@@ -428,14 +518,43 @@ export function shippingReports(state: DestinationState, recon: ReconciliationRe
     codExposure: envelope({
       metricId: "shiprocket.cod_exposure", metricVersion: "1", label: "derived_metric", status: codRows.some((r) => r.remittance === "insufficient_evidence") ? "insufficient_evidence" : "evidence_supported",
       coverage: cov, unresolvedLinkIds: unresolvedFulfils, missing: ["cod_remittance: not exposed by Shiprocket's shipment API; needs an authorized remittance export"],
-      assumptions: [...inr, `Delivered COD awaiting remittance evidence: ${exposed ? exposed.minor.toString() : "0"} minor units. Not treated as received or as lost.`],
-      method: "lib/canonical/measures.ts#codRemittance via reports.ts#shippingReports@1", currency: "INR", refreshedAt, rows: codRows, evidence,
+      assumptions: [...inr, `Delivered COD awaiting remittance evidence: ${exposed ? exposed.minor.toString() + " " + exposed.currency : "none stated"} minor units. Missing remittance is not a confirmed loss and is not treated as received.`],
+      method: "lib/canonical/measures.ts#codRemittance via reports.ts#shippingReports@1", currency: currencyOrDocumented(codRows.map((row) => row.codAmount), "INR"), refreshedAt, rows: codRows, evidence,
     }),
     shippingCost: envelope({
       metricId: "shiprocket.shipping_cost", metricVersion: "1", label: "observed_fact", status: costRows.some((r) => r.missing.length) ? "partial" : "evidence_supported",
       coverage: cov, unresolvedLinkIds: [], missing: costRows.filter((r) => r.missing.includes("freight")).map((r) => `freight:${r.shipmentRef}`),
-      assumptions: [...inr, `Reported freight total ${freightTotal ? freightTotal.minor.toString() : "0"} minor units over shipments that state it. Missing freight is not zero.`, "Charges are as Shiprocket reported them per shipment, not an invoice. Weight disputes are not applied."],
-      method: "reports.ts#shippingReports@1", currency: "INR", refreshedAt, rows: costRows, evidence,
+      assumptions: [...inr, `Reported freight total ${freightTotal ? freightTotal.minor.toString() : "not summed"} minor units over shipments that state it. Missing freight is not zero. Mixed currencies are not added.`, "Charges are as Shiprocket reported them per shipment, not an invoice. Weight disputes are not applied."],
+      method: "reports.ts#shippingReports@1", currency: currencyOrDocumented(costRows.flatMap((row) => [row.freight, row.codCharges, row.rtoCharges]), "INR"), refreshedAt, rows: costRows, evidence,
     }),
   };
+}
+
+export type IdentityReviewRow = {
+  kind: "duplicate_sku" | "shared_native_id" | "unverified_deterministic_key";
+  label: string;
+  subjectIds: string[];
+  review: "needs_review";
+};
+
+/** Duplicate SKUs, the same native id in two accounts, and deterministic-shaped keys whose meaning is not established. */
+export function productIdentityReview(state: DestinationState, recon: ReconciliationResult, refreshedAt: string): ReportEnvelope<IdentityReviewRow> {
+  const { coverage } = context(state);
+  const rows: IdentityReviewRow[] = [
+    ...recon.duplicateSkus.map((group) => ({ kind: "duplicate_sku" as const, label: group.sku, subjectIds: group.subjectIds, review: "needs_review" as const })),
+    ...recon.sharedNativeIds.map((group) => ({ kind: "shared_native_id" as const, label: `${group.provider} ${group.objectType} ${group.externalId}`, subjectIds: group.identities.map((item) => item.identityId), review: "needs_review" as const })),
+    ...recon.links.filter((link) => link.status === "candidate" && (link.ruleId === "razorpay.notes.shopify_order_id" || link.ruleId === "shiprocket.channel_order_id")).map((link) => ({
+      kind: "unverified_deterministic_key" as const, label: link.ruleId, subjectIds: [link.left.id, link.right.id], review: "needs_review" as const,
+    })),
+  ];
+  return envelope({
+    metricId: "shopify.product_identity_review", metricVersion: "1", label: "observed_fact",
+    status: rows.length ? "partial" : "evidence_supported",
+    coverage: coverage(["shopify", "razorpay", "shiprocket"]), unresolvedLinkIds: rows.flatMap((row) => row.subjectIds).sort(),
+    missing: [], assumptions: [
+      "Duplicate SKUs are not merged.",
+      "A key that looks deterministic but whose shop or account is not established stays a candidate. It is not a verified link.",
+    ],
+    method: "reports.ts#productIdentityReview@1", currency: null, refreshedAt, rows, evidence: [],
+  });
 }

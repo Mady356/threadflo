@@ -32,7 +32,7 @@ async function check(label: string, work: () => unknown | Promise<unknown>) {
 const sim = new ConnectSimulator(S.TENANT, S.BUSINESS, clock);
 let sourceReads = 0;
 const counted = { ...sim, pendingEvidence: (n: number) => sim.pendingEvidence(n), acknowledgeEvidence: (d: string, r: string) => sim.acknowledgeEvidence(d, r),
-  evidenceSource: async (id: string): Promise<EvidenceSourceRow | null> => { sourceReads += 1; return sim.evidenceSource(id); } };
+  evidenceSource: async (id: string, businessId: string): Promise<EvidenceSourceRow | null> => { sourceReads += 1; return sim.evidenceSource(id, businessId); } };
 const stage: S.ScenarioStage = { o2Version: 2, stockContradiction: false };
 const shopCreds = { access_token: "shpat_synthetic", refresh_token: "synthetic", refresh_expires_at: "2099-01-01T00:00:00Z" };
 const razorCreds = { access_token: "eyJhbGciOiJSUzI1NiJ9.eyJzeW50aGV0aWMiOnRydWV9.synthetic", refresh_token: "synthetic", account_id: S.RAZORPAY_ACCOUNT, issuer_merchant: "synthetic", granted_scope: "read_only" };
@@ -335,7 +335,7 @@ await check("9d tenant-wide purge removes every projected subject and refuses la
   assert.equal(destination.state.issues.length, 0);
   await collectShiprocket();
   const late = await worker.drain(50);
-  assert.deepEqual(Object.keys(late.totals), ["revocation_already_applied"]);
+  assert.deepEqual(Object.keys(late.totals), ["tenant_purged"]);
   assert.equal(Object.keys(destination.state.subjects).length, 0);
 });
 

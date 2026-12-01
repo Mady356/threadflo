@@ -28,13 +28,13 @@ After the contradiction pass (Warehouse reports 10 and 9 at one instant), 1011 b
 
 | Order | Status | Net captured | Verified | Candidates | Note |
 | --- | --- | --- | --- | --- | --- |
-| A `#1001` | paid | 460000 | pay_A1, pay_A2 | pay_G1 | |
-| A `#1002` | paid | 70000 | pay_B1 | — | Shopify refunds 50000 = gateway refunds 50000 |
-| A `#1003` | unpaid | — | — | pay_C1 (failed) | COD |
+| A `#1001` | verified_paid | 460000 | pay_A1, pay_A2 | pay_G1 | |
+| A `#1002` | verified_paid | 70000 | pay_B1 | — | Shopify refunds 50000 = gateway refunds 50000 |
+| A `#1003` | cod | — | — | pay_C1 (failed) | COD is not labelled unpaid |
 | A `#1004` | cancelled | 0 | pay_D1 | — | Refunds 90000 = 90000 |
-| A `#1005` | unpaid | — | — | — | COD |
-| A `#1006` | unpaid | — | — | — | `shopify_reports_paid_without_verified_gateway_payment` |
-| B `#1001` | unpaid | — | — | pay_A1, pay_A2, pay_G1 | Same native GID as A `#1001` |
+| A `#1005` | cod | — | — | — | COD is not labelled unpaid |
+| A `#1006` | shopify_reported | — | — | — | `shopify_reports_paid_without_verified_gateway_payment` |
+| B `#1001` | unreconciled | — | — | pay_A1, pay_A2, pay_G1 | Same native GID as A `#1001`. Missing gateway proof is not unpaid |
 
 Unmatched payments: `pay_C1` failed, `pay_E1` captured, `pay_G1` authorized.
 

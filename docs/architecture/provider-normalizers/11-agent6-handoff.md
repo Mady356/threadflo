@@ -1,5 +1,7 @@
 # Agent 6 handoff: merchant-facing intelligence
 
+The current read path and the corrected status names are in [persistent intelligence, Agent 6](../persistent-intelligence-pipeline/07-agent6-handoff.md). This note is the original fixture handoff.
+
 You own the merchant UI. This branch gives you typed report data and fixtures. It has no UI.
 
 ## Import
