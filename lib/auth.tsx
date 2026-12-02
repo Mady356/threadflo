@@ -203,9 +203,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const session = await fetchSessionUser();
         if (revision !== authRevision.current || signingOut.current) return;
         if (session.blocked) {
+          applyUser(null);
           const supabase = createSupabaseBrowserClient();
           await supabase.auth.signOut().catch(() => undefined);
-          applyUser(null);
           return;
         }
         applyUser(session.user, session.user ? "authenticated" : "unauthenticated", session.needsRecovery);
@@ -464,8 +464,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     applyUser(null);
     try {
       if (hasAuthBackend) {
-        const { error } = await createSupabaseBrowserClient().auth.signOut();
-        if (error) clearBrowserAuthCookies();
+        if (!navigator.onLine) clearBrowserAuthCookies();
+        else {
+          const { error } = await createSupabaseBrowserClient().auth.signOut();
+          if (error) clearBrowserAuthCookies();
+        }
       }
     } catch {
       if (hasAuthBackend) clearBrowserAuthCookies();

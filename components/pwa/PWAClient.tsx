@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { InstallAppPrompt } from "@/components/pwa/InstallAppPrompt";
+import { PWAAuthSlotContext } from "@/components/pwa/PWAAuthSlot";
 import { PWAUpdateBanner } from "@/components/pwa/PWAUpdateBanner";
 import { hasRefreshActivity, subscribeRefreshActivity } from "@/lib/pwa-refresh";
 import "./pwa.css";
@@ -30,6 +32,7 @@ function isStaticScript(target: EventTarget | null): target is HTMLScriptElement
 
 export function PWAClient({ children, releaseId }: { children: React.ReactNode; releaseId: string }) {
   const pathname = usePathname();
+  const [authSlot, setAuthSlot] = useState<HTMLDivElement | null>(null);
   const operationInProgress = useSyncExternalStore(subscribeRefreshActivity, hasRefreshActivity, noActivity);
   const dirtyPath = useRef<string | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -140,19 +143,24 @@ export function PWAClient({ children, releaseId }: { children: React.ReactNode; 
   }
 
   const notice = latest ?? (missingChunk ? "missing-chunk" : null);
+  const banner = (
+    <PWAUpdateBanner
+      visible={Boolean(notice && notice !== hiddenUpdate)}
+      missingChunk={missingChunk}
+      blocked={dirty || operationInProgress || !REFRESH_ROUTES.has(pathname)}
+      offline={offline}
+      failure={failure}
+      refreshing={refreshing}
+      onRefresh={refresh}
+      onDismiss={() => setHiddenUpdate(notice)}
+    />
+  );
   return (
-    <InstallAppPrompt allowPrompt={pathname === "/" || pathname === "/login"}>
-      {children}
-      <PWAUpdateBanner
-        visible={Boolean(notice && notice !== hiddenUpdate)}
-        missingChunk={missingChunk}
-        blocked={dirty || operationInProgress || !REFRESH_ROUTES.has(pathname)}
-        offline={offline}
-        failure={failure}
-        refreshing={refreshing}
-        onRefresh={refresh}
-        onDismiss={() => setHiddenUpdate(notice)}
-      />
-    </InstallAppPrompt>
+    <PWAAuthSlotContext.Provider value={setAuthSlot}>
+      <InstallAppPrompt allowPrompt={pathname === "/" || pathname === "/login"} portal={authSlot}>
+        {children}
+        {authSlot ? createPortal(banner, authSlot) : banner}
+      </InstallAppPrompt>
+    </PWAAuthSlotContext.Provider>
   );
 }

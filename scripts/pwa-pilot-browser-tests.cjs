@@ -118,6 +118,9 @@ async function checkMobileInstall(browser) {
     await expect(page.getByRole("heading", { name: "Log in", exact: true })).toBeVisible();
     await expect(page.getByText("Add to Home Screen", { exact: false })).toBeVisible();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const installPanel = await page.getByRole("complementary", { name: "Install threadflo" }).boundingBox();
+    const submitButton = await page.getByRole("button", { name: "Log in", exact: true }).boundingBox();
+    assert.ok(installPanel.y + installPanel.height <= submitButton.y, "installation guidance must clear login");
     await page.screenshot({ path: path.join(output, "iphone-viewport-install.png") });
     await page.getByRole("button", { name: "Dismiss install prompt" }).click();
     await page.reload();
