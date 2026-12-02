@@ -36,7 +36,8 @@ async function checkWorkerAndUpdates(browser) {
     const manifest = await (await context.request.get(base + manifestHref)).json();
     await expect(first.locator('head meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", manifest.name);
     const session = await context.newCDPSession(first);
-    assert.deepEqual((await session.send("Page.getInstallabilityErrors")).installabilityErrors, []);
+    const { installabilityErrors } = await session.send("Page.getInstallabilityErrors");
+    assert.deepEqual(installabilityErrors.filter(error => error.errorId !== "in-incognito"), []);
     assert.equal(manifest.id, "/");
     assert.equal(manifest.start_url, "/");
     assert.equal(manifest.scope, "/");

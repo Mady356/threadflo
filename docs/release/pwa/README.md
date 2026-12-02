@@ -1,6 +1,6 @@
 # threadflo PWA pilot
 
-The pilot runs the existing V3 web application in a browser or from a home-screen icon. Start from reviewed release commit `5f509e81b560ebc9a0b97d23929ddd07420cbdbb`. The dedicated branch holds automatic Vercel deployments. Release approval requires amended schema and application acceptance, plus the device checks below.
+The pilot runs the existing V3 web application in a browser or from a home-screen icon. The branch started at reviewed commit `5f509e81b560ebc9a0b97d23929ddd07420cbdbb` and includes corrected release checkpoint `e4169757`. The dedicated branch holds automatic Vercel deployments. Release approval requires amended schema and application acceptance, plus the device checks below.
 
 ## Corrections
 
