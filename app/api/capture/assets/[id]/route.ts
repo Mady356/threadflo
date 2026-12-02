@@ -20,11 +20,9 @@ export async function GET(request:Request,{params}:Context){try{
  if(derivativeId&&!derivative)throw Error('Source derivative not found');
  const key=derivative?.file.storage_key||row.original_path;
  if(row.status!=='stored'||!meta)throw Error('Original is not verified yet');
- // Re-authorize every cache revalidation; never share private images between users.
+ // Private thumbnails follow the same storage policy as their originals.
  if(purpose==='thumbnail'&&meta.original.mime_type.startsWith('image/')){
-  const etag=`"thumb-v1-${derivative?.file.sha256||meta.original.sha256}"`;
-  const headers={'Cache-Control':'private, no-cache','ETag':etag,'Vary':'Cookie, Authorization','Content-Type':derivative?.file.mime_type||'image/jpeg','X-Content-Type-Options':'nosniff'};
-  if(request.headers.get('if-none-match')===etag)return new Response(null,{status:304,headers});
+  const headers={'Cache-Control':'private, no-store','Vary':'Cookie, Authorization','Content-Type':derivative?.file.mime_type||'image/jpeg','X-Content-Type-Options':'nosniff'};
   const stored=await captureDB().storage.from(EVIDENCE_BUCKET).download(key);if(stored.error||!stored.data)throw Error('Not stored');
   const bytes=Buffer.from(await stored.data.arrayBuffer());
   const thumbnail=derivative?bytes:await sharp(bytes,{limitInputPixels:60_000_000}).rotate().resize({width:480,height:480,fit:'inside',withoutEnlargement:true}).jpeg({quality:85}).toBuffer();

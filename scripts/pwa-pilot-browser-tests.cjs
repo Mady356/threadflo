@@ -1,0 +1,162 @@
+/** Browser acceptance for a production build on loopback. No real accounts or writes. */
+const { chromium, devices, expect } = require("@playwright/test");
+const assert = require("node:assert/strict");
+const { mkdirSync } = require("node:fs");
+const path = require("node:path");
+
+const base = process.env.PWA_TEST_URL || "http://127.0.0.1:3239";
+const output = process.env.PWA_TEST_OUTPUT || "/private/tmp/threadflo-pwa-evidence";
+assert.ok(["127.0.0.1", "localhost"].includes(new URL(base).hostname));
+mkdirSync(output, { recursive: true });
+
+const staticPaths = [
+  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/offline.html",
+];
+
+async function checkWorkerAndUpdates(browser) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  try {
+    const first = await context.newPage();
+    const errors = [];
+    first.on("pageerror", error => errors.push(error.message));
+    await first.goto(base + "/offline.html");
+    await first.evaluate(async () => {
+      await caches.open("satvaseekr-static-v1");
+      await caches.open("other-app-static");
+      localStorage.setItem("threadflo:cache:v1:previous-screen", "fixture");
+    });
+    await first.goto(base + "/login");
+    await expect(first.getByRole("heading", { name: "Log in", exact: true })).toBeVisible();
+    await expect.poll(() => first.evaluate(async () =>
+      (await navigator.serviceWorker.getRegistration())?.active?.state
+    ), { timeout: 20_000 }).toBe("activated");
+    await first.reload();
+    await expect.poll(() => first.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(base + "/sw.js");
+    const manifestHref = await first.locator('link[rel="manifest"]').getAttribute("href");
+    const manifest = await (await context.request.get(base + manifestHref)).json();
+    assert.equal(manifest.id, "/");
+    assert.equal(manifest.start_url, "/");
+    assert.equal(manifest.scope, "/");
+    assert.equal(manifest.display, "standalone");
+    assert.ok(manifest.icons.some(icon => icon.sizes === "512x512" && icon.purpose === "maskable"));
+    const cacheEntries = () => first.evaluate(async () => {
+      const cache = await caches.open("threadflo-pwa-static-v2");
+      return (await cache.keys()).map(request => new URL(request.url).pathname).sort();
+    });
+    assert.deepEqual(await cacheEntries(), staticPaths);
+    assert.deepEqual((await first.evaluate(() => caches.keys())).sort(), ["other-app-static", "threadflo-pwa-static-v2"]);
+    assert.equal(await first.evaluate(() => localStorage.getItem("threadflo:cache:v1:previous-screen")), null);
+
+    for (const route of ["/api/workspace/bootstrap", "/api/auth/me", "/sales", "/internal/research"]) {
+      const response = await context.request.get(base + route, { maxRedirects: 0 });
+      assert.match(response.headers()["cache-control"] || "", /no-store/, route);
+      assert.ok(response.status() >= 300, route);
+    }
+    const pdfOrImage = "/api/capture/assets/test-fixture?view=thumbnail";
+    await first.evaluate(async (img) => {
+      await Promise.all([
+        fetch("/pwa/release"), fetch(img), fetch("/sales?_rsc=fixture", { headers: { RSC: "1" } }),
+        fetch("/icons/icon-192.png?signature=fixture"),
+      ]);
+    }, pdfOrImage);
+    assert.deepEqual(await cacheEntries(), staticPaths);
+
+    await context.setOffline(true);
+    await first.goto(base + "/sales?offline-fixture");
+    await expect(first.getByRole("heading", { name: "threadflo needs internet." })).toBeVisible();
+    await first.screenshot({ path: path.join(output, "offline-desktop.png") });
+    await context.setOffline(false);
+    await first.getByRole("button", { name: "Try again" }).click();
+    await expect(first).toHaveURL(/\/login\?/);
+
+    await first.goto(base + "/login");
+    const second = await context.newPage();
+    await second.goto(base + "/login");
+    const version = await (await context.request.get(base + "/pwa/release")).json();
+    assert.ok(version.releaseId);
+    await expect(first.getByText("New version available")).toHaveCount(0);
+    await expect(second.getByText("New version available")).toHaveCount(0);
+    await first.getByLabel("Email").fill("unfinished@example.invalid");
+
+    let unavailable = false;
+    await context.route("**/pwa/release", route => unavailable
+      ? route.fulfill({ status: 503, body: "Test release endpoint unavailable" })
+      : route.fulfill({ json: { releaseId: "fixture-new-release" } }));
+    for (const page of [first, second]) {
+      await page.bringToFront();
+      await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+      await expect(page.getByText("New version available")).toBeVisible();
+    }
+    await expect(first.getByText("Finish or resolve your current work", { exact: false })).toBeVisible();
+    await expect(first.getByRole("button", { name: "Refresh", exact: true })).toHaveCount(0);
+    unavailable = true;
+    await second.getByRole("button", { name: "Refresh", exact: true }).click();
+    await expect(second.getByText("Could not check the release", { exact: false })).toBeVisible();
+    await second.screenshot({ path: path.join(output, "failed-update-desktop.png") });
+    unavailable = false;
+    await Promise.all([
+      second.waitForNavigation(),
+      second.getByRole("button", { name: "Refresh", exact: true }).click(),
+    ]);
+    await expect(first.getByLabel("Email")).toHaveValue("unfinished@example.invalid");
+    assert.deepEqual(errors, []);
+    await context.unroute("**/pwa/release");
+    await second.evaluate(() => window.dispatchEvent(new ErrorEvent("error", {
+      error: Object.assign(new Error("fixture old chunk"), { name: "ChunkLoadError" }),
+    })));
+    await expect(second.getByText("Part of threadflo could not load")).toBeVisible();
+  } finally {
+    await context.close();
+  }
+}
+
+async function checkMobileInstall(browser) {
+  const context = await browser.newContext({ ...devices["iPhone 13"], defaultBrowserType: undefined });
+  try {
+    const page = await context.newPage();
+    await page.goto(base + "/login");
+    await expect(page.getByRole("heading", { name: "Log in", exact: true })).toBeVisible();
+    await expect(page.getByText("Add to Home Screen", { exact: false })).toBeVisible();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({ path: path.join(output, "iphone-viewport-install.png") });
+    await page.getByRole("button", { name: "Dismiss install prompt" }).click();
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Log in", exact: true })).toBeVisible();
+    await expect(page.getByRole("complementary", { name: "Install threadflo" })).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+
+  const android = await browser.newContext({ ...devices["Pixel 7"] });
+  try {
+    const page = await android.newPage();
+    await page.goto(base + "/login");
+    await expect(page.getByRole("heading", { name: "Log in", exact: true })).toBeVisible();
+    // Chromium's real install surface requires a supported device or browser profile.
+    await page.evaluate(() => {
+      const event = new Event("beforeinstallprompt", { cancelable: true });
+      event.prompt = async () => { document.body.dataset.installPromptInvoked = "true"; };
+      event.userChoice = Promise.resolve({ outcome: "accepted" });
+      window.dispatchEvent(event);
+    });
+    await page.getByRole("button", { name: "Install app" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-install-prompt-invoked", "true");
+    await expect(page.getByRole("button", { name: "Install app" })).toHaveCount(0);
+  } finally {
+    await android.close();
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  try {
+    await checkWorkerAndUpdates(browser);
+    await checkMobileInstall(browser);
+    console.log("PASS Chromium worker, storage, offline recovery, tab-local refresh and mobile install UI.");
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

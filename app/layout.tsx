@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
+import { appDescription, appLabel, pwaEnvironment, releaseId } from "@/lib/pwa-release";
+import { PWAClient } from "@/components/pwa/PWAClient";
 import { AppShell } from "@/components/AppShell";
 import { AuthProvider } from "@/lib/auth";
 import { BRAND } from "@/lib/branding";
@@ -13,23 +15,23 @@ import { isBridgeHost } from "@/lib/bridge/host";
 import { BridgeSurface } from "@/components/bridge/BridgeSurface";
 
 const appMetadata: Metadata = {
-  title: BRAND.documentTitle,
-  description: BRAND.tagline,
-  manifest: "/manifest.json",
+  title: appLabel,
+  description: appDescription,
+  manifest: pwaEnvironment === "production" ? "/manifest.json" : "/pwa/manifest.webmanifest",
   openGraph: {
-    title: BRAND.name,
-    description: BRAND.tagline,
+    title: appLabel,
+    description: appDescription,
     siteName: BRAND.name,
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: BRAND.name,
-    description: BRAND.tagline,
+    title: appLabel,
+    description: appDescription,
   },
   appleWebApp: {
     capable: true,
-    title: BRAND.appName,
+    title: appLabel,
     statusBarStyle: "default",
   },
   icons: {
@@ -93,13 +95,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {inspection || designReview ? children : marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : isolatedResearch ? <AuthProvider>{children}</AuthProvider> : <>
           <PerformanceDiagnostics/>
           <AuthProvider>
-            <WorkspaceBootstrapProvider>
-              <PhaseProvider>
-                <OSStoreProvider>
-                  <PerformanceBoundary><AppShell>{children}</AppShell></PerformanceBoundary>
-                </OSStoreProvider>
-              </PhaseProvider>
-            </WorkspaceBootstrapProvider>
+            <PWAClient releaseId={releaseId}>
+              <WorkspaceBootstrapProvider>
+                <PhaseProvider>
+                  <OSStoreProvider>
+                    <PerformanceBoundary><AppShell environment={pwaEnvironment}>{children}</AppShell></PerformanceBoundary>
+                  </OSStoreProvider>
+                </PhaseProvider>
+              </WorkspaceBootstrapProvider>
+            </PWAClient>
           </AuthProvider>
         </>}
       </body>

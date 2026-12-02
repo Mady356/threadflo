@@ -7,12 +7,12 @@ import {
   authCallbackUrl,
   classifySignUpResponse,
 } from "@/lib/auth/onboarding";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { clearBrowserAuthCookies, createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isTemporaryAuthError, sessionResponseKind } from "@/lib/auth/session-policy";
 import { createSessionCheck } from "@/lib/auth/session-check";
 import { verifyBrowserSession } from "@/lib/auth/verify-browser-session";
-import { clearClientCache, readCache, writeCache } from "@/lib/client-cache";
+import { clearClientCache, purgeLegacyClientCache } from "@/lib/client-cache";
 
 type AuthStatus = "loading" | "authenticated" | "unauthenticated" | "session_expired";
 
@@ -44,8 +44,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 const DEV_USER_KEY = "satvaseekr-dev-auth-user";
-// Last server-verified identity, reused only while the local session belongs to the same user.
-const VERIFIED_USER_CACHE = "auth:last-verified-user";
+const SIGN_OUT_SIGNAL = "threadflo:sign-out";
 
 const isBrowser = () => typeof window !== "undefined";
 const isDevRuntime = () => process.env.NODE_ENV !== "production";
@@ -59,25 +58,17 @@ function setDevAuthCookie(enabled: boolean) {
     : `${DEV_AUTH_COOKIE}=; path=/; max-age=0; samesite=lax${secure}`;
 }
 
-function clearPwaCaches() {
-  if (!isBrowser() || !("serviceWorker" in navigator)) return;
-  navigator.serviceWorker.ready
-    .then((registration) => registration.active?.postMessage({ type: "CLEAR_PRIVATE_CACHE" }))
-    .catch(() => undefined);
-  if ("caches" in window) {
-    caches.keys().then((keys) => Promise.all(keys.map((key) => caches.delete(key)))).catch(() => undefined);
+function clearLegacyWorkspaceStorage() {
+  for (const name of ["localStorage", "sessionStorage"] as const) {
+    try {
+      const storage = window[name];
+      for (const key of Object.keys(storage)) {
+        if (key.startsWith("threadflo:draft:") || key.startsWith("threadflo:setup:")
+          || key.startsWith("threadflo:branch:") || key.startsWith("threadflo:active-entity:")
+          || key.startsWith("satvaseekr_os_local_data")) storage.removeItem(key);
+      }
+    } catch { /* Storage may be disabled. */ }
   }
-}
-
-export function clearAccountWorkspace() {
-  if (!isBrowser()) return;
-  for (const storage of [window.localStorage, window.sessionStorage]) {
-    for (const key of Object.keys(storage)) {
-      if (key.startsWith("threadflo:draft:") || key.startsWith("threadflo:setup:") || key.startsWith("threadflo:branch:") || key.startsWith("satvaseekr_os_local_data")) storage.removeItem(key);
-    }
-  }
-  clearClientCache();
-  clearPwaCaches();
 }
 
 function readDevelopmentUser(): AuthSessionUser | null {
@@ -94,8 +85,10 @@ function readDevelopmentUser(): AuthSessionUser | null {
 
 function writeDevelopmentUser(user: AuthSessionUser | null) {
   if (!isBrowser()) return;
-  if (!user) window.localStorage.removeItem(DEV_USER_KEY);
-  else window.localStorage.setItem(DEV_USER_KEY, JSON.stringify(user));
+  try {
+    if (!user) window.localStorage.removeItem(DEV_USER_KEY);
+    else window.localStorage.setItem(DEV_USER_KEY, JSON.stringify(user));
+  } catch { /* Storage may be disabled. */ }
 }
 
 type SessionPayload = {
@@ -173,22 +166,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [needsRecovery, setNeedsRecovery] = useState(false);
   const hasAuthBackend = backendConfigured;
   const isDevelopmentFallback = !hasAuthBackend && isDevRuntime();
-  const verifiedUserId = useRef<string | null>(null);
+  const identity = useRef<AuthSessionUser | null>(null);
+  const authRevision = useRef(0);
+  const signingOut = useRef(false);
+  const [restoreRevision, setRestoreRevision] = useState(0);
+
+  useEffect(() => {
+    if (restoreRevision) delete document.documentElement.dataset.threadfloSessionCheck;
+  }, [restoreRevision]);
 
   const applyUser = useCallback((nextUser: AuthSessionUser | null, nextStatus: AuthStatus = nextUser ? "authenticated" : "unauthenticated", recovery = false) => {
-    if (nextUser?.email && isBrowser()) {
-      const email = nextUser.email.trim().toLowerCase();
-      const previous = window.localStorage.getItem("threadflo:last-account");
-      if (previous && previous !== email) clearAccountWorkspace();
-      window.localStorage.setItem("threadflo:last-account", email);
+    const previous = identity.current;
+    if (!nextUser || previous?.id !== nextUser.id || previous?.businessId !== nextUser.businessId) {
+      clearClientCache();
+      if (previous && nextStatus !== "loading") clearLegacyWorkspaceStorage();
     }
-    if (!nextUser) clearClientCache();
-    else if (nextStatus === "authenticated" && !recovery && nextUser.businessId && nextUser.source === "supabase") writeCache(VERIFIED_USER_CACHE, nextUser);
-    verifiedUserId.current = nextStatus === "authenticated" ? nextUser?.id ?? null : null;
+    if (nextStatus !== "loading") identity.current = nextUser;
     // Keep the same object when nothing changed so screens keyed on the user do not reload.
     setUser((current) => current && nextUser && JSON.stringify(current) === JSON.stringify(nextUser) ? current : nextUser);
     setNeedsRecovery(Boolean(recovery && nextUser));
     setStatus(nextStatus);
+    if (nextStatus !== "loading" && document.documentElement.dataset.threadfloSessionCheck) {
+      setRestoreRevision((value) => value + 1);
+    }
     if (!hasAuthBackend && isDevRuntime()) {
       setDevAuthCookie(Boolean(nextUser));
       writeDevelopmentUser(nextUser);
@@ -196,9 +196,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [hasAuthBackend]);
 
   const refreshSession = useCallback(async () => {
+    const revision = authRevision.current;
     try {
       if (hasAuthBackend) {
         const session = await fetchSessionUser();
+        if (revision !== authRevision.current || signingOut.current) return;
         if (session.blocked) {
           const supabase = createSupabaseBrowserClient();
           await supabase.auth.signOut().catch(() => undefined);
@@ -219,47 +221,70 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let mounted = true;
     let unsubscribe: (() => void) | undefined;
     let retry: ReturnType<typeof setTimeout> | undefined;
+    purgeLegacyClientCache();
 
     function boot() {
       try {
         if (hasAuthBackend) {
           const supabase = createSupabaseBrowserClient();
-          const check = createSessionCheck(async (): Promise<SessionPayload> => {
-            // Let the SDK refresh expired credentials before server verification.
-            const { data, error } = await supabase.auth.getSession();
-            if (isTemporaryAuthError(error)) throw error;
-            if (error || !data.session) return { user: null, needsRecovery: false };
-            // Open the workspace immediately for the same account; the server check below
-            // still runs and replaces or revokes this identity.
-            const cached = readCache<AuthSessionUser>(VERIFIED_USER_CACHE);
-            if (mounted && cached?.id === data.session.user.id) applyUser(cached);
-            return fetchSessionUser();
-          }, async sessionUser => {
-            if (!mounted) return;
+          const check = createSessionCheck(fetchSessionUser, async sessionUser => {
+            if (!mounted || signingOut.current) return;
             if (sessionUser.blocked) {
+              applyUser(null);
               await supabase.auth.signOut().catch(() => undefined);
-              if (mounted) applyUser(null);
               return;
             }
-            applyUser(sessionUser.user, sessionUser.user ? "authenticated" : "unauthenticated", sessionUser.needsRecovery);
+            applyUser(sessionUser.user, sessionUser.user ? "authenticated" : identity.current ? "session_expired" : "unauthenticated", sessionUser.needsRecovery);
           }, () => {
             clearTimeout(retry);
             retry = setTimeout(() => check.schedule(), 5000);
           });
           const listener = supabase.auth.onAuthStateChange((event, session) => {
-            if (!mounted) return;
-            // The SDK re-emits SIGNED_IN/TOKEN_REFRESHED whenever the tab becomes visible.
-            // The same verified account needs no new server check; data APIs still authorize.
-            if (event !== "SIGNED_OUT" && event !== "USER_UPDATED" && session?.user?.id && session.user.id === verifiedUserId.current) return;
+            if (!mounted || signingOut.current) return;
+            const previous = identity.current;
+            if (event === "TOKEN_REFRESHED" || (event === "SIGNED_IN" && previous?.id === session?.user?.id)) return;
+            authRevision.current += 1;
             clearTimeout(retry);
             check.invalidate();
             if (event === "SIGNED_OUT") {
-              applyUser(null);
+              applyUser(null, previous ? "session_expired" : "unauthenticated");
               return;
             }
+            if (previous && session?.user.id !== previous.id) applyUser(null, "loading");
             check.schedule();
           });
-          unsubscribe = () => { check.dispose(); listener.data.subscription.unsubscribe(); };
+          const recheck = () => {
+            if (document.visibilityState === "visible" && !signingOut.current) check.schedule();
+          };
+          const onPageHide = (event: PageTransitionEvent) => {
+            if (event.persisted && identity.current) document.documentElement.dataset.threadfloSessionCheck = "true";
+          };
+          const onPageShow = (event: PageTransitionEvent) => {
+            if (event.persisted) recheck();
+          };
+          const onStorage = (event: StorageEvent) => {
+            if (event.key !== SIGN_OUT_SIGNAL || signingOut.current) return;
+            authRevision.current += 1;
+            clearTimeout(retry);
+            check.invalidate();
+            applyUser(null);
+          };
+          const periodic = setInterval(recheck, 60_000);
+          document.addEventListener("visibilitychange", recheck);
+          window.addEventListener("online", recheck);
+          window.addEventListener("pagehide", onPageHide);
+          window.addEventListener("pageshow", onPageShow);
+          window.addEventListener("storage", onStorage);
+          unsubscribe = () => {
+            check.dispose();
+            listener.data.subscription.unsubscribe();
+            clearInterval(periodic);
+            document.removeEventListener("visibilitychange", recheck);
+            window.removeEventListener("online", recheck);
+            window.removeEventListener("pagehide", onPageHide);
+            window.removeEventListener("pageshow", onPageShow);
+            window.removeEventListener("storage", onStorage);
+          };
           check.schedule();
           return;
         }
@@ -432,16 +457,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [hasAuthBackend]);
 
   const signOut = useCallback(async () => {
-    if (hasAuthBackend) {
-      const supabase = createSupabaseBrowserClient();
-      await supabase.auth.signOut();
-      await fetch("/api/auth/signout", { method: "POST", credentials: "include" }).catch(() => undefined);
-    }
-    writeDevelopmentUser(null);
-    setDevAuthCookie(false);
-    clearClientCache();
-    clearPwaCaches();
+    if (signingOut.current) return;
+    signingOut.current = true;
+    authRevision.current += 1;
     applyUser(null);
+    try {
+      if (hasAuthBackend) {
+        const { error } = await createSupabaseBrowserClient().auth.signOut();
+        if (error) clearBrowserAuthCookies();
+      }
+    } catch {
+      if (hasAuthBackend) clearBrowserAuthCookies();
+    } finally {
+      clearLegacyWorkspaceStorage();
+      writeDevelopmentUser(null);
+      setDevAuthCookie(false);
+      try { localStorage.setItem(SIGN_OUT_SIGNAL, crypto.randomUUID()); } catch { /* The SDK also broadcasts sign-out. */ }
+      signingOut.current = false;
+    }
   }, [applyUser, hasAuthBackend]);
 
   const value = useMemo<AuthContextValue>(() => ({
@@ -458,7 +491,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refreshSession,
   }), [hasAuthBackend, isDevelopmentFallback, needsRecovery, refreshSession, resendVerification, signIn, signOut, signUp, status, user]);
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={value}>
+    <p className="tf-session-recheck" role="status">Checking your session. Reconnect if you are offline.</p>
+    {children}
+  </AuthContext.Provider>;
 }
 
 export function useAuth() {

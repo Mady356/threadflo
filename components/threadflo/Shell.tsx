@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { ModuleNavigation, MODULES } from "./ModuleNavigation";
 import { LastScreenTracker } from './LastScreen';
 import { useAuth } from "@/lib/auth";
-import { PWAClient } from "@/components/pwa/PWAClient";
 import { isPublicAuthPath } from "@/lib/auth/onboarding";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
 import { Screen, Empty } from "./ui";
@@ -25,15 +24,9 @@ import "./final-redesign.css";
 // The guard reads the operational store, which loads separately from the shell.
 const RoleRouteGuard = dynamic(() => import("@/components/RoleRouteGuard").then((m) => m.RoleRouteGuard));
 
-const declaredEnv = process.env.NEXT_PUBLIC_SATVASEEKR_APP_ENV;
-const databaseRef = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").match(/https:\/\/([a-z0-9]+)\.supabase\.co/i)?.[1] || "";
-function StagingMark() {
-  if (declaredEnv !== "staging") return null;
-  return <div role="status" className="tf-cap print:hidden" style={{ textAlign: "center", padding: "6px 12px 0" }}>Staging database {databaseRef}</div>;
-}
 const tabs = MODULES;
 const nextRoutes:Record<string,string>={'/purchase':'/purchase/purchase-entry','/sales':'/sales/record-sale','/production':'/production/job-issue'};
-export function ThreadfloShell({children}:{children:React.ReactNode}) {
+export function ThreadfloShell({ children, environment }: { children: React.ReactNode; environment: "production" | "staging" | "local" }) {
   const auth=useAuth(), pathname=usePathname(),router=useRouter();
   const [pendingTab,setPendingTab]=useState<string|null>(null);
   useEffect(()=>setPendingTab(null),[pathname]);
@@ -79,5 +72,5 @@ export function ThreadfloShell({children}:{children:React.ReactNode}) {
   const prototypeSurface=/^\/(purchase|production)(\/|$)/.test(pathname)?`tf-prototype tf-prototype-${pathname.startsWith('/purchase')?'purchase':'production'}`:'';
   // Isolated Suspense keeps query tracking from suspending the app shell.
   const content=<><Suspense fallback={null}><LastScreenTracker/></Suspense>{routeContent}</>;
-  return <div className={`tf-app tf-approved ${prototypeSurface} ${navigationVisible ? "tf-has-navigation" : ""} ${(/^\/(purchase|sales|products)(\/|$)/.test(pathname)||pathname.startsWith('/more/item-master'))?"tf-retail":""}`}>{publicPage || auth.status==="authenticated" ? <><StagingMark/>{pendingTab?<div className="tf-nav-pending" role="status"><h1>{tabs.find(t=>t.href===pendingTab)?.label}</h1><p>Opening…</p><div/><div/><div/></div>:null}<div className="tf-route-content" hidden={Boolean(pendingTab)}>{showHelp?<div className="tf-help-bar"><HelpReport/></div>:null}<Suspense fallback={<div className="tf-loading" role="status">Opening screen…</div>}>{content}</Suspense></div>{navigationVisible?<ModuleNavigation pathname={pathname} pending={pendingTab} onNavigate={setPendingTab}/>:null}<OpsClientMonitor/><PWAClient/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
+  return <div className={`tf-app tf-approved ${prototypeSurface} ${navigationVisible ? "tf-has-navigation" : ""} ${(/^\/(purchase|sales|products)(\/|$)/.test(pathname)||pathname.startsWith('/more/item-master'))?"tf-retail":""}`}>{publicPage || auth.status==="authenticated" ? <>{environment !== "production" && <div className="tf-environment tf-cap print:hidden">{environment === "staging" ? "Staging" : "Local preview"}</div>}{pendingTab?<div className="tf-nav-pending" role="status"><h1>{tabs.find(t=>t.href===pendingTab)?.label}</h1><p>Opening…</p><div/><div/><div/></div>:null}<div className="tf-route-content" hidden={Boolean(pendingTab)}>{showHelp?<div className="tf-help-bar"><HelpReport/></div>:null}<Suspense fallback={<div className="tf-loading" role="status">Opening screen…</div>}>{content}</Suspense></div>{navigationVisible?<ModuleNavigation pathname={pathname} pending={pendingTab} onNavigate={setPendingTab}/>:null}<OpsClientMonitor/></>:<div className="tf-loading" role="status">Opening threadflo…</div>}</div>;
 }

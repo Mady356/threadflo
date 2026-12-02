@@ -1,0 +1,30 @@
+.tf-pwa-panel {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+}
+.tf-pwa-install {
+  z-index: 40;
+  width: min(24rem, calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+}
+.tf-pwa-update {
+  z-index: 50;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  margin-inline: auto;
+}
+body:has(.tf-app.tf-has-navigation) .tf-pwa-panel {
+  bottom: calc(8px + var(--tf-nav-height));
+}
+body:has(.tf-pwa-update) .tf-pwa-install {
+  display: none;
+}
+@media print {
+  .tf-pwa-panel {
+    display: none;
+  }
+}
+
+.tf-environment {
+  text-align: center;
+  padding: max(6px, env(safe-area-inset-top, 0px)) 12px 0;
+}

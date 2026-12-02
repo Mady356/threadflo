@@ -172,3 +172,15 @@ textarea {
   .owner-record-panel { animation: owner-panel-in 180ms ease-out; }
   @keyframes owner-panel-in { from { transform: translateX(30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 }
+
+.tf-session-recheck {
+  display: none;
+}
+html[data-threadflo-session-check] body > * {
+  visibility: hidden;
+}
+html[data-threadflo-session-check] .tf-session-recheck {
+  display: block;
+  visibility: visible;
+  padding: max(24px, env(safe-area-inset-top, 0px)) 24px;
+}

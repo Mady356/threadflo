@@ -1,4 +1,5 @@
 "use client";
+import { beginRefreshActivity } from "@/lib/pwa-refresh";
 import { LinkedReceiptRows, linkedReceiptOutputs, ReceiptDetails } from "./LinkedReceiptRows";
 import { Fragment, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -461,6 +462,7 @@ export function IncrementalReceive({
       return;
     }
     lock.current = true;
+    const endActivity = beginRefreshActivity();
     setBusy(true);
     setPending(request);
     setError("");
@@ -522,6 +524,7 @@ export function IncrementalReceive({
       setError((error as Error).message);
     } finally {
       lock.current = false;
+      endActivity();
       setBusy(false);
     }
   }

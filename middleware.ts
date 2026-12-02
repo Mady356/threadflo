@@ -13,6 +13,8 @@ const PUBLIC_ASSETS = new Set([
   "/offline.html",
   "/manifest.json",
   "/sw.js",
+  "/pwa/manifest.webmanifest",
+  "/pwa/release",
   "/icon.svg",
 ]);
 
@@ -56,7 +58,7 @@ function isDevelopmentFallback(request: NextRequest) {
     && request.cookies.get(DEV_AUTH_COOKIE)?.value === "1";
 }
 
-export async function middleware(request: NextRequest) {
+async function handleRequest(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === inspectionPath) {
     const hosted = isHostedInspection(request.headers.get("host"));
@@ -181,6 +183,16 @@ export async function middleware(request: NextRequest) {
     return NextResponse.json({ error: "Authentication required" }, { status: 401 });
   }
   return loginRedirect(request);
+}
+
+export async function middleware(request: NextRequest) {
+  const response = await handleRequest(request);
+  const { pathname } = request.nextUrl;
+  if (!PUBLIC_ASSETS.has(pathname) && !isPublicAsset(pathname)
+    && !isMarketingHost(request.headers.get("host"))) {
+    response.headers.set("Cache-Control", "private, no-store");
+  }
+  return response;
 }
 
 export const config = {

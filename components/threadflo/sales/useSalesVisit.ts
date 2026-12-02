@@ -1,4 +1,5 @@
 "use client";
+import { beginRefreshActivity } from "@/lib/pwa-refresh";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   meaningfulVisit,
@@ -279,6 +280,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
   ) {
     if (lock.current||denied.current||corruptPending.current) return false;
     lock.current = true;
+    const endActivity = beginRefreshActivity();
     setBusy(true);
     setError("");
     setLastRejection(null);
@@ -338,6 +340,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       return false;
     } finally {
       lock.current = false;
+      endActivity();
       setBusy(Boolean(pending.current));
     }
   }

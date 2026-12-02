@@ -1,4 +1,6 @@
 "use client";
+
+import { beginRefreshActivity } from "@/lib/pwa-refresh";
 import { hasPurchaseSource } from "@/lib/threadflo/purchase-invoice";
 import { gstStates } from "@/lib/tax/states";
 import {RetailPurchaseReview} from '../retail/PurchaseReview';
@@ -730,6 +732,7 @@ export function PurchaseEntry(p: Props) {
     if (!src.isSyntheticDemo && !validPurchaseBranch(row.target.entity)) return;
     if(uploads.current.has(row.id))return;
     uploads.current.add(row.id);
+    const endActivity = beginRefreshActivity();
     if (alive.current && (!activeInvoiceUpload.current||activeInvoiceUpload.current===row.id))
       setInvoiceUpload({ ...row, status: "pending", error: undefined });
     try {
@@ -748,7 +751,10 @@ export function PurchaseEntry(p: Props) {
             error: "Upload paused. The original is saved on this device.",
           },
         );
-    } finally {uploads.current.delete(row.id);}
+    } finally {
+      uploads.current.delete(row.id);
+      endActivity();
+    }
   }
   function advancePhoto(index:number){
     if(camera?.returnIndex!==undefined){setCamera({index:camera.returnIndex,guided:true});return;}
@@ -809,6 +815,7 @@ export function PurchaseEntry(p: Props) {
     if (row.productPhoto?.attached) return;
     if(uploads.current.has(row.id))return;
     uploads.current.add(row.id);
+    const endActivity = beginRefreshActivity();
     try {
       await latest.current.ensureDraftSaved();
       if (alive.current)
@@ -829,7 +836,10 @@ export function PurchaseEntry(p: Props) {
           const l = d.lines.find((x) => x.id === row.lineId);
           if (l?.photoUploadId === row.id) l.visualUploadStatus = "failed";
         });
-    } finally {uploads.current.delete(row.id);}
+    } finally {
+      uploads.current.delete(row.id);
+      endActivity();
+    }
   }
   async function share(kind: "all" | "invoice" | "photos") {
     if (!bundle || shareBusy) return;
@@ -856,6 +866,7 @@ export function PurchaseEntry(p: Props) {
   async function postPurchase() {
     if (lock.current || p.busy || errors.length) return;
     lock.current = true;
+    const endActivity = beginRefreshActivity();
     setNotice("");
     try {
       const result = posted ? doc : await p.onPost();
@@ -863,6 +874,7 @@ export function PurchaseEntry(p: Props) {
       setShowPostedDetails(false);
     } finally {
       lock.current = false;
+      endActivity();
     }
   }
   const setH = (key: string, value: string) =>
