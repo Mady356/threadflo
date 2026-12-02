@@ -89,7 +89,7 @@ async function main() {
       ? Response.json({ code: "refresh_token_not_found", msg: "Revoked test session" }, { status: 400 })
       : Response.json({ access_token: jwt(), refresh_token: `refresh-${refreshes}`, token_type: "bearer", expires_in: 3600, user });
   };
-  const { createSupabaseBrowserClient } = await import("../lib/supabase/client");
+  const { clearBrowserAuthCookies, createSupabaseBrowserClient } = await import("../lib/supabase/client");
   const { getAuthCookieOptions } = await import("../lib/supabase/config");
   const { createBrowserClient } = await import("@supabase/ssr");
   const client = createSupabaseBrowserClient();
@@ -119,6 +119,17 @@ async function main() {
   assert((await reopened.auth.refreshSession()).error);
   assert.equal((await reopened.auth.getSession()).data.session, null, "revocation still signs out");
   await reopened.auth.dispose();
+  const sessionCookie = "sb-session-test-auth-token";
+  jar.set(`${sessionCookie}.0`, "fixture");
+  jar.set(`${sessionCookie}.1`, "fixture");
+  jar.set(`${sessionCookie}-code-verifier`, "fixture");
+  jar.set("sb-other-project-auth-token", "other");
+  Object.defineProperty(globalThis, "location", { configurable: true, value: { protocol: "https:" } });
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: storage });
+  local.set(sessionCookie, "legacy");
+  clearBrowserAuthCookies();
+  assert.deepEqual(Array.from(jar), [["sb-other-project-auth-token", "other"]]);
+  assert.equal(local.size, 0);
   Date.now = realNow;
   console.log("Auth persistence passed: single client, stale responses, outage, unmount, 20 seconds, three-day reopen/refresh, logout, revocation, multi-day cookie.");
 }

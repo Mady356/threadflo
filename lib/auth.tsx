@@ -63,7 +63,8 @@ function clearLegacyWorkspaceStorage() {
     try {
       const storage = window[name];
       for (const key of Object.keys(storage)) {
-        if (key.startsWith("threadflo:draft:") || key.startsWith("threadflo:setup:")
+        if ((key.startsWith("threadflo:draft:") && !key.startsWith("threadflo:draft:v1:"))
+          || key.startsWith("threadflo:setup:")
           || key.startsWith("threadflo:branch:") || key.startsWith("threadflo:active-entity:")
           || key.startsWith("satvaseekr_os_local_data")) storage.removeItem(key);
       }
