@@ -17,7 +17,6 @@ import { BridgeSurface } from "@/components/bridge/BridgeSurface";
 const appMetadata: Metadata = {
   title: appLabel,
   description: appDescription,
-  manifest: pwaEnvironment === "production" ? "/manifest.json" : "/pwa/manifest.webmanifest",
   openGraph: {
     title: appLabel,
     description: appDescription,
@@ -29,17 +28,11 @@ const appMetadata: Metadata = {
     title: appLabel,
     description: appDescription,
   },
-  appleWebApp: {
-    capable: true,
-    title: appLabel,
-    statusBarStyle: "default",
-  },
   icons: {
     icon: [
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
   },
 };
 
@@ -89,8 +82,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     && requestHeaders.get('x-threadflo-surface') === 'design-review';
   const inspection = requestHeaders.get("x-threadflo-surface") === "research-inspection";
   const isolatedResearch = process.env.RESEARCH_ISOLATED_WEB === "1" && process.env.RESEARCH_EXPLORER_ENABLED === "1";
+  const operationalApp = !inspection && !designReview && !marketing && !bridge && !isolatedResearch;
   return (
     <html lang="en">
+      <head>
+        {operationalApp && <>
+          {/* Install clients read the document head. Async Next metadata can stream into the body. */}
+          <link rel="manifest" href={pwaEnvironment === "production" ? "/manifest.json" : "/pwa/manifest.webmanifest"} />
+          <link rel="apple-touch-icon" href="/icons/icon-192.png" sizes="192x192" />
+          <meta name="mobile-web-app-capable" content="yes" />
+          <meta name="apple-mobile-web-app-capable" content="yes" />
+          <meta name="apple-mobile-web-app-title" content={appLabel} />
+          <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        </>}
+      </head>
       <body>
         {inspection || designReview ? children : marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : isolatedResearch ? <AuthProvider>{children}</AuthProvider> : <>
           <PerformanceDiagnostics/>

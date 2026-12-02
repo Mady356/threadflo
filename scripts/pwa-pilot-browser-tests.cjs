@@ -32,8 +32,11 @@ async function checkWorkerAndUpdates(browser) {
     ), { timeout: 20_000 }).toBe("activated");
     await first.reload();
     await expect.poll(() => first.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(base + "/sw.js");
-    const manifestHref = await first.locator('link[rel="manifest"]').getAttribute("href");
+    const manifestHref = await first.locator('head link[rel="manifest"]').getAttribute("href");
     const manifest = await (await context.request.get(base + manifestHref)).json();
+    await expect(first.locator('head meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", manifest.name);
+    const session = await context.newCDPSession(first);
+    assert.deepEqual((await session.send("Page.getInstallabilityErrors")).installabilityErrors, []);
     assert.equal(manifest.id, "/");
     assert.equal(manifest.start_url, "/");
     assert.equal(manifest.scope, "/");
