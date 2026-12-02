@@ -222,6 +222,7 @@
     "test:research:worker": "node --import tsx scripts/research/integrated-worker-tests.mts",
     "test:research:connect": "node --import tsx scripts/research/connect-foundation-tests.mts",
     "test:research:connect-enforcement": "node --import tsx scripts/research/connect-enforcement-tests.mts",
+    "test:research:pilot": "node --import tsx scripts/research/pilot-admission-tests.mts",
     "test:ocr:auth": "node --import tsx scripts/ocr-auth-regression.mts",
     "research:route-inventory": "node --import tsx scripts/route-auth-inventory.mts",
     "test:provider-normalizers": "node --import tsx scripts/provider-normalizers/normalizer-tests.mts && node --import tsx scripts/provider-normalizers/acceptance.mts"

@@ -225,6 +225,7 @@ try {
   const source = await one("select research.evidence_source($1, $2) as src", [Number(envelope.observationId), business]);
   assert.equal(source.src.sensitiveRestricted, true);
   assert.equal(source.src.payloadIntegrity, "redacted");
+  assert.equal(typeof source.src.consentCheckedAt, "string");
   assert.equal(typeof source.src.payloadHash, "string");
   assert.equal(typeof source.src.objectType, "string");
   assert.equal(JSON.stringify(source.src.payload).includes("@"), false);
