@@ -28,8 +28,10 @@ export type SourceEvidence = {
   collectedAt: string;
   completeness: NormalizedRecord["completeness"];
   evidenceQuality: NormalizedRecord["evidenceQuality"];
-  /** Synthetic fixtures stay labelled. The canonical contract has no synthetic evidence quality yet (coordination item C1). */
+  /** Synthetic fixtures stay labelled. The canonical enum has no synthetic value, so the record must not use source_native. */
   synthetic: boolean;
+  evidenceOrigin?: string | null;
+  evidenceGrade?: string | null;
   payload: JsonValue;
 };
 
@@ -158,10 +160,17 @@ export function emitter(source: SourceEvidence, normalizer: { id: string; versio
       referencedKeys: [], occurredAt: null, sourceUpdatedAt: source.sourceUpdatedAt, collectedAt: source.collectedAt, normalizedAt,
       sourceVersionId: source.sourceVersionId, sourceRecordVersion: source.sourceRecordVersion,
       normalizerId: normalizer.id, normalizerVersion: normalizer.version, currency: null, timezone: null,
-      financialBasis: "unknown", completeness: source.completeness, evidenceQuality: source.evidenceQuality,
+      financialBasis: "unknown", completeness: source.completeness,
       originalRef: { sourceVersionId: source.sourceVersionId }, money: {}, quantity: {}, quantityKind: null,
       ...fill,
-      attributes: { ...fill.attributes, ...(source.synthetic ? { evidence_synthetic: present("true") } : {}) },
+      attributes: {
+        ...fill.attributes,
+        ...(source.synthetic ? { evidence_synthetic: present("true"), evidence_origin: present(source.evidenceOrigin ?? "synthetic_adapter") } : {}),
+        ...(!source.synthetic && source.evidenceOrigin ? { evidence_origin: present(source.evidenceOrigin) } : {}),
+        ...(source.evidenceGrade ? { evidence_grade: present(source.evidenceGrade) } : {}),
+      },
+      // After fill: a synthetic fixture must not keep the native merchant grade.
+      evidenceQuality: source.synthetic && (fill.evidenceQuality ?? source.evidenceQuality) === "source_native" ? "file_import" : (fill.evidenceQuality ?? source.evidenceQuality),
     };
     const verdict = validateNormalizedRecord(record);
     if (!verdict.ok) { issue(`${objectType}:${ref.externalId}`, `contract_${verdict.reason}`); return null; }

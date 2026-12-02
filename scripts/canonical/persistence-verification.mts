@@ -5,11 +5,11 @@
  */
 import assert from "node:assert/strict";
 import { execFile, execFileSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { promisify } from "node:util";
 
 const exec = promisify(execFile);
-const dir = "/tmp/canon-persistence-pg";
+const dir = mkdtempSync("/tmp/canon-persistence-pg-");
 const port = "54343";
 const business = "11111111-1111-4111-8111-111111111111";
 const other = "22222222-2222-4222-8222-222222222222";
@@ -21,14 +21,13 @@ const versionC = "99999999-9999-4999-8999-999999999999";
 const recordA = "77777777-7777-4777-8777-777777777777";
 const recordB = "88888888-8888-4888-8888-888888888888";
 
-rmSync(dir, { recursive: true, force: true });
 execFileSync("initdb", ["-D", `${dir}/data`, "-U", "postgres", "-A", "trust", "--no-sync"], { stdio: "ignore" });
 execFileSync("pg_ctl", ["-D", `${dir}/data`, "-o", `-p ${port} -c listen_addresses=127.0.0.1 -c unix_socket_directories=/tmp`, "-l", `${dir}/log`, "-w", "start"], { stdio: "ignore" });
 execFileSync("psql", ["-h", "/tmp", "-p", port, "-U", "postgres", "-d", "postgres", "-c", "create database canon_persistence"], { stdio: "ignore" });
 
-const psql = (sql: string) => {
+const psql = (sql: string, user = "postgres") => {
   try {
-    return execFileSync("psql", ["-h", "/tmp", "-p", port, "-U", "postgres", "-d", "canon_persistence", "-q", "-v", "ON_ERROR_STOP=1", "-tA", "-c", sql], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+    return execFileSync("psql", ["-h", "/tmp", "-p", port, "-U", user, "-d", "canon_persistence", "-q", "-v", "ON_ERROR_STOP=1", "-tA", "-c", sql], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
   } catch (error) {
     const failed = error as { stderr?: Buffer | string };
     throw new Error(String(failed.stderr ?? error));
@@ -40,6 +39,10 @@ const deliver = (body: Record<string, unknown>) => JSON.parse(psql(`select canon
 
 psqlFile("lib/canonical/draft-schema/001_canon_draft.sql");
 psqlFile("lib/canonical/persistence/002_transactions.sql");
+psql(`create role report_other login;
+  grant canon_report_reader to report_other;
+  insert into canon.business_access values ('postgres', ${q(business)}, 'merchant'), ('postgres', ${q(other)}, 'merchant'),
+    ('report_other', ${q(other)}, 'merchant');`);
 
 const order = (extra: Record<string, unknown>, records?: unknown[]) => deliver({
   businessId: business,
@@ -96,7 +99,7 @@ try {
   await check("a second provider account is a different identity", () => {
     const result = deliver({
       businessId: business, deliveryId: "delivery-shop-c-order-1", event: "observation", provider: "shopify", providerAccountId: "shop_c",
-      consentId: consentA, consentState: "granted", sourceVersionId: "abab0000-0000-4000-8000-0000000000c1", sourceRecordId: recordA,
+      consentId: "01010101-0101-4101-8101-010101010101", consentState: "granted", sourceVersionId: "abab0000-0000-4000-8000-0000000000c1", sourceRecordId: recordA,
       payloadHash: "hash-shop-c", sourceUpdatedAt: "2026-11-03T00:00:00Z", observedAt: "2026-11-04T00:00:00Z",
       normalizerId: "shopify.order", normalizerVersion: "1",
       records: [{ kind: "commerce_order", objectType: "order", scope: "account", externalId: "gid://shopify/Order/1" }],
@@ -138,7 +141,7 @@ try {
     assert.equal(synthetic.receipt, null);
     const qualified = deliver({
       businessId: business, deliveryId: "delivery-qualified-id-1", event: "observation", provider: "tally", providerAccountId: "company_a",
-      consentId: consentA, consentState: "granted", sourceVersionId: "abab0000-0000-4000-8000-0000000000d1", sourceRecordId: recordA,
+      consentId: "02020202-0202-4202-8202-020202020202", consentState: "granted", sourceVersionId: "abab0000-0000-4000-8000-0000000000d1", sourceRecordId: recordA,
       payloadHash: "hash-tally", observedAt: "2026-11-04T00:00:00Z", normalizerId: "tally.voucher", normalizerVersion: "1",
       records: [{ kind: "accounting_voucher", objectType: "bill", scope: "parent", externalId: "ledger_1:bill_9", parentKey: "ledger_1" }],
     });
@@ -206,9 +209,14 @@ try {
       observedAt: "2026-11-09T00:00:00Z", sourceState: "deleted", normalizerId: "shopify.order", normalizerVersion: "1",
       records: [{ kind: "commerce_order", objectType: "order", scope: "account", externalId: "gid://shopify/Order/2" }],
     });
-    assert.equal(cancelled.reason, "source_state_recorded");
-    assert.equal(deleted.reason, "source_state_recorded");
-    assert.equal(psql(`select source_state || ' ' || array_to_string(prior_source_states, ',') from canon.projection_versions where source_version_id = ${q(versionB)}`), "deleted present,cancelled");
+    assert.equal(cancelled.reason, "source_cancelled");
+    assert.equal(deleted.reason, "source_deleted");
+    assert.equal(psql(`select source_state from canon.source_lifecycle where source_key = ${q(recordB)}`), "deleted");
+    const stale = deliver({
+      businessId: business, deliveryId: "delivery-order-2-cancel-late", event: "deletion", provider: "shopify", providerAccountId: "shop_a",
+      consentId: consentA, consentState: "granted", sourceRecordId: recordB, observedAt: "2026-11-08T00:00:00Z", sourceState: "cancelled",
+    });
+    assert.equal(stale.reason, "stale_lifecycle_ignored");
   });
 
   await check("revocation blocks the old consent and a new consent can collect a new version", () => {
@@ -233,14 +241,14 @@ try {
       observedAt: "2026-11-11T00:00:00Z", normalizerId: "shopify.order", normalizerVersion: "1",
       records: [{ kind: "commerce_order", objectType: "order", scope: "account", externalId: "gid://shopify/Order/1" }],
     });
-    assert.equal(stale.reason, "not_new_collection");
+    assert.equal(stale.reason, "freshness_only");
   });
 
   await check("a consent purge does not block a later collection and does not restore the purged version", () => {
     const purge = deliver({
       businessId: business, deliveryId: "privacy-purge-consent-b", event: "privacy_purge", provider: "shopify", providerAccountId: "shop_a", consentId: consentB,
     });
-    assert.equal(purge.reason, "consent_privacy_purge");
+    assert.equal(purge.reason, "consent_purged");
     const resurrect = deliver({
       businessId: business, deliveryId: "delivery-resurrect-purged", event: "observation", provider: "shopify", providerAccountId: "shop_a",
       consentId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", consentState: "granted", sourceVersionId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
@@ -288,11 +296,11 @@ try {
       select set_config('request.jwt.claim.business_id', ${q(other)}, true);
       select canon.open_report(${q(other)});
       select count(*) from canon.merchant_current;
-      select count(*) from canon.merchant_current where business_id = ${q(business)};`);
+      select count(*) from canon.merchant_current where business_id = ${q(business)};`, "report_other");
     const counts = visible.split("\n").filter((line) => /^\d+$/.test(line));
     assert.ok(Number(counts[0]) > 0);
     assert.equal(counts[1], "0");
-    assert.throws(() => psql(`begin; select set_config('request.jwt.claim.business_id', ${q(other)}, true); select canon.open_report(${q(business)}); commit;`), /business_not_authorized/);
+    assert.throws(() => psql(`begin; select set_config('request.jwt.claim.business_id', ${q(other)}, true); select canon.open_report(${q(business)}); commit;`, "report_other"), /business_not_authorized/);
     assert.throws(() => psql("set role canon_report_reader; select * from canon.projection_current;"), /permission denied/);
   });
 
@@ -348,9 +356,8 @@ try {
       records: [{ kind: "commerce_order", objectType: "order", scope: "account", externalId: "gid://shopify/Order/expired" }],
     });
     assert.equal(blocked.reason, "consent_blocked");
-    psql(`update canon.projection_versions set purged_at = null where business_id = ${q(business)} and source_version_id = ${q(versionA)}`);
-    assert.equal(psql("select canon.reapply_tombstones() > 0"), "t");
-    assert.equal(psql(`select bool_and(purged_at is not null) from canon.projection_versions where business_id = ${q(business)} and source_version_id = ${q(versionA)}`), "t");
+    assert.equal(psql("select canon.reapply_tombstones()"), "0");
+    assert.equal(psql(`select count(*) from canon.projection_versions where business_id = ${q(business)}`), "0");
   });
 
   await check("the projection role can commit a delivery and cannot call the retired writer", () => {

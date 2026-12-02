@@ -147,16 +147,21 @@ export class ConnectSimulator implements ConnectTransport {
     return decision;
   }
 
-  async evidenceSource(observationId: string): Promise<EvidenceSourceRow | null> {
+  async evidenceSource(observationId: string, businessId?: string): Promise<EvidenceSourceRow | null> {
+    if (businessId != null && businessId !== this.businessId) throw new Error("business_unauthorized");
     const observation = this.observations.get(observationId);
     if (!observation) return null;
     const record = [...this.records.values()].find((r) => r.id === observation.recordId)!;
     if (this.revoked.has(this.accountKey(record.provider, record.account)) || this.purgedTenants.has(this.tenantId)) throw new Error("consent_revoked");
     const version = record.versions.find((v) => v.id === observation.versionId)!;
+    const envelope = this.outbox.find((row) => row.envelope.observationId === observationId)?.envelope;
+    const scope = envelope?.identityScope;
     return {
-      observationId, payload: parseLossless(version.text), payloadHash: version.hash, objectType: record.objectType, nativeId: record.nativeId,
-      identityScope: "account", parentKey: null, sourceCreatedAt: version.sourceCreatedAt, sourceUpdatedAt: version.sourceUpdatedAt, sensitiveRestricted: false,
-      consentCheckedAt: this.clock(),
+      observationId, payload: parseLossless(version.text), payloadHash: version.hash, payloadIntegrity: "original",
+      objectType: record.objectType, nativeId: record.nativeId,
+      identityScope: scope === "dataset" || scope === "parent" ? scope : "account",
+      parentKey: envelope?.parentKey ?? null, sourceCreatedAt: version.sourceCreatedAt, sourceUpdatedAt: version.sourceUpdatedAt,
+      sensitiveRestricted: false, purpose: envelope?.purpose ?? "operational records", consentCheckedAt: this.clock(),
     };
   }
 

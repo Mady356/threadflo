@@ -79,7 +79,7 @@ The delivery lock and the identity row lock make two workers safe. Two different
 | New consent id and an already stored source version | `not_new_collection` |
 | Any consent and a tombstoned source version | `purged_version` |
 | Insert after a restore | `canon.reject_restored_version` raises |
-| Rows restored with `purged_at` cleared | `canon.reapply_tombstones()` marks them purged again |
+| Old data restored with a tombstone | `canon.reapply_tombstones()` physically deletes the restored data |
 
 A deletion of a stored version records the new source state and keeps the previous states. Cancellation followed by deletion stores `deleted` with prior states `present, cancelled`.
 
@@ -96,10 +96,9 @@ Merchant reports use one transaction:
 
 ```sql
 begin;
-select set_config('request.jwt.claim.business_id', '<authenticated business>', true);
 select canon.open_report('<same business>'::uuid);
 select * from canon.merchant_current;
 commit;
 ```
 
-The claim comes from the authenticated session. `canon.open_report` raises `business_not_authorized` when the argument differs. The projection worker does not read base tables.
+The authenticated database login must have an explicit business grant. `canon.open_report` raises `business_not_authorized` when the grant is missing. The projection worker does not read base tables.

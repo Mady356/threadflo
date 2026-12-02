@@ -60,4 +60,4 @@ Privacy events are the same function. Revocation and retention expiry block that
 | `canon_reviewer` | `canon.open_report`, `canon.decide_link` | Verify a probabilistic link |
 | `canon_privacy` | `canon.project_delivery`, `canon.reapply_tombstones` | Operational tables |
 
-`canon.open_report` requires `request.jwt.claim.business_id` to equal the business argument, then sets `canon.business_id` for the transaction. The report view returns that business only. A caller-supplied business id is not authorization. Functions use `search_path = canon, pg_temp`. There is no `service_role` grant.
+`canon.open_report` and `canon.read_projection` require the authenticated database login to have the requested business in `canon.business_access`. The report view uses the transaction-local business setting and verifies the same login grant. Functions use `search_path = canon, pg_temp`. There is no `service_role` grant.

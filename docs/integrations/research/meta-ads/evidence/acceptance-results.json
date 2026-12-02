@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T21:27:56.482Z",
+  "ran_at": "2026-12-02T09:57:49.708Z",
   "synthetic": true,
   "live_api_calls": 0,
   "API_version": "v27.0",
@@ -98,8 +98,8 @@
       "status": "PASS",
       "evidence": {
         "rows": 24,
-        "purchase_rows": 12,
-        "missing_purchase_rows": 12,
+        "purchase_rows": 14,
+        "missing_purchase_rows": 10,
         "estimate_flags_preserved": true
       }
     },
@@ -108,7 +108,7 @@
       "title": "Aggregate audience breakdowns and suppression remain aggregate",
       "status": "PASS",
       "evidence": {
-        "cells": 270,
+        "cells": 271,
         "individual_inference": false,
         "suppressed_cells_not_reconstructed": true
       }
@@ -124,7 +124,7 @@
           "instagram",
           "audience_network"
         ],
-        "hourly_rows": 465,
+        "hourly_rows": 459,
         "hourly_reach_frequency": "unavailable, not zero",
         "device_rows": 72
       }
@@ -153,8 +153,8 @@
       "status": "PASS",
       "evidence": {
         "spend_reconciles": true,
-        "account_reach": 26324,
-        "sum_ad_reach": 68441,
+        "account_reach": 25657,
+        "sum_ad_reach": 66454,
         "unique_people_not_computed_from_sums": true
       }
     },
@@ -275,7 +275,7 @@
       "title": "Shared comparisons keep synthetic campaign references separate from verified sales",
       "status": "PASS",
       "evidence": {
-        "comparison_id": "a3506f87-82b6-4c7d-a45f-3f3021d7b574",
+        "comparison_id": "86a15337-38ac-445b-8f43-f9480e017403",
         "counts": {
           "one_to_one": 0,
           "one_to_many": 0,
@@ -302,11 +302,11 @@
         "private_values_in_console_audit_or_status": false,
         "source_records_versions_observations_created": 0,
         "failed_run_ids": [
-          "afbf1e18-656c-44c3-9a1d-3d04a55eb1d8",
-          "0c7771a8-880f-4984-84a5-8356c797960e",
-          "6f30c4f5-47b7-4929-92de-3e22e298d62b",
-          "568809b9-02dd-4ca3-b818-ffec1d2916c4",
-          "458d36e9-afef-4d3b-bb60-71987ca235aa"
+          "54eb6d90-3233-409e-a33c-918c92b38143",
+          "f0266ed8-6289-49b7-b144-ef69fcf0cba6",
+          "db7c07d9-3f28-4bce-8b9d-0870f20e2946",
+          "4aa5fa21-ab45-4a07-8e1e-e349a1290e7b",
+          "51bc9876-39da-459b-868a-ebf739e99508"
         ]
       }
     },

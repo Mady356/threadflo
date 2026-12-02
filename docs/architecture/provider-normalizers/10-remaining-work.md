@@ -1,26 +1,25 @@
 # Remaining provider work and coordination items
 
-## Coordination items (need another agent's decision)
+The persistent pipeline resolved the items that blocked a local fixture journey. The record of those decisions is [persistent intelligence](../persistent-intelligence-pipeline/00-summary.md). The canon draft is still not in the operational migration chain.
 
-| # | With | Item | What the code does until then |
-| --- | --- | --- | --- |
-| C1 | Agent 2 | `NormalizedRecord.evidenceQuality` has no `synthetic` value, and Connect's `provider_report` grade has no normalized equivalent | Synthetic records use `source_native` plus `attributes.evidence_synthetic = "true"`, and they only ever go to the isolated synthetic destination. `provider_report` maps down to `file_import` |
-| C2 | Agents 1 and 2 | Canonical provider name versus Connect adapter id (`shopify.research` → `shopify`) | `CANONICAL_PROVIDER` table in `lib/provider-normalizers/index.ts`. `synthetic.shiprocket` maps to `shiprocket` (accounts are `SYN-SR-*`) |
-| C3 | Agent 2 | Shiprocket sends no currency. The contract says currency is never defaulted | INR from Shiprocket's API documentation, recorded on every record and report. If refused, the fix is to change the constant to emit `unknown` |
-| C4 | Agent 2 | No link method for "a deterministic key whose semantics are not yet established". `proposeLink` refuses `deterministic_key` without semantics | Candidates use `probabilistic` with confidence 0.9 (one possible target) or 0.5 (several). Never verified without review |
-| C5 | Agent 2 | No canonical kind for Shopify locations, discount definitions, Razorpay orders, disputes, Shiprocket weight discrepancies, wallet or channels | Recorded as `no_canonical_kind:*` issues. The originals stay in Connect |
-| C6 | Agent 2 | Party keys need a tenant HMAC key, and its custody is undecided | Customers are not mapped. Repeat-purchase is not offered |
-| C7 | Agents 1 and 2 | `privacy_purge` is emitted by Connect 1.2 and not accepted by Agent 2's consumer | Applied here as a consent-scoped purge |
-| C8 | Agent 2 | Synthetic destination or test mode for end-to-end runs | `DestinationMode = "synthetic_isolated"`, in memory. Needs agreement before any persistent synthetic schema |
-| C9 | Agent 2 | Rule semantics for Razorpay `notes.shopify_order_id` and Shiprocket `channel_order_id`. Which shop an id belongs to is not stated | Not established, so candidates only. A per-connection channel mapping (Shiprocket channel id → Shopify account), approved by a person, would let these become deterministic |
-| C10 | Agent 1 | `evidence_source` returns `identityScope` from the dataset descriptor and `parentKey` from provenance. Parent-scoped Tally ids still carry the `parent:` prefix | Shopify inventory parent scope is built inside the normalizer from the payload, not taken from the envelope |
+## Coordination, as implemented
 
-## Persistent projection (after acceptance)
+| # | Decision |
+| --- | --- |
+| C1 | Synthetic evidence is `file_import` with `evidence_synthetic` and `evidence_origin`. It is not `source_native`. `provider_report` stays `file_import` with `evidence_grade`. Merchant mode refuses synthetic evidence. |
+| C2 | `CANONICAL_PROVIDER` remains the only adapter-id mapping. |
+| C3 | Shiprocket uses its documented INR constant because the API sends no currency. No other provider gets that default. Mixed report currencies stay null. |
+| C4 | A deterministic-looking key whose semantics are not established is a probabilistic candidate. It is never a verified link. |
+| C5 | Objects with no canonical kind stay `no_canonical_kind` issues. Originals stay in Connect. Adding kinds is not this assignment. |
+| C6 | Customers stay unmapped. There is no party HMAC. |
+| C7 | The worker applies Connect 1.2 `privacy_purge` to the named consent. `acceptConnectEvent` is unchanged. |
+| C8 | `synthetic_isolated` now persists through `canon.project_delivery` on the local draft schema and labels coverage synthetic. The schema is not hosted. |
+| C9 | `notes.shopify_order_id` and `channel_order_id` stay candidates until a person establishes which shop they mean. |
+| C10 | The worker checks envelope scope against `evidence_source`. Shopify inventory parent scope is still built in the normalizer. |
 
-1. Agent 2 approves the canon DDL and the founder approves installing it (not in the shared operational chain until then).
-2. Write a `PostgresConnectTransport` that calls `research.pending_evidence`, `acknowledge_evidence` and `evidence_source` as `connect_projection`.
-3. Write a `PostgresDestination` whose `transaction` is one database transaction: inbox row, subject upserts, versions, issues. Per-delivery advisory lock. Its role can only call canon functions.
-4. Run the same acceptance file against it, with the synthetic destination as a separate schema.
+## Persistent projection
+
+Done locally. `PostgresConnectTransport` calls the three restricted Connect functions. `PostgresDestination` commits through `canon.project_delivery`. `scripts/provider-normalizers/persistent-acceptance.mts` runs that path. See [04-acceptance.md](../persistent-intelligence-pipeline/04-acceptance.md). Hosting the draft still needs Agent 2's schema approval and a founder decision. That approval is not implied by the local run.
 
 ## Subsequent providers
 

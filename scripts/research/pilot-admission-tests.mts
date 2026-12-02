@@ -75,7 +75,7 @@ const envelope = buildEvidenceEnvelope({
   sourceState: "present", outOfOrder: false, evidenceClass: "synthetic", verifiedProvider: false, consentId: null,
   sensitiveRestricted: true, subprocessors: [], thirdPartyAi: false,
 });
-const source = { observationId: "1", payload: {}, payloadHash: "abc", objectType: "pilot_probe", nativeId: "1", identityScope: "account" as const, parentKey: null, sourceCreatedAt: null, sourceUpdatedAt: null, sensitiveRestricted: true };
+const source = { observationId: "1", payload: {}, payloadHash: "abc", payloadIntegrity: "original" as const, purpose: "pilot", objectType: "pilot_probe", nativeId: "1", identityScope: "account" as const, parentKey: null, sourceCreatedAt: null, sourceUpdatedAt: null, sensitiveRestricted: true };
 const held = await new ProjectionWorker({
   pendingEvidence: async () => [envelope],
   acknowledgeEvidence: async () => "ack",

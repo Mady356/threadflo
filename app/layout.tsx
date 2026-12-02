@@ -85,11 +85,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const designReview = process.env.NODE_ENV === 'development'
     && process.env.THREADFLO_DESIGN_REVIEW === '1'
     && requestHeaders.get('x-threadflo-surface') === 'design-review';
+  const inspection = requestHeaders.get("x-threadflo-surface") === "research-inspection";
   const isolatedResearch = process.env.RESEARCH_ISOLATED_WEB === "1" && process.env.RESEARCH_EXPLORER_ENABLED === "1";
   return (
     <html lang="en">
       <body>
-        {designReview ? children : marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : isolatedResearch ? <AuthProvider>{children}</AuthProvider> : <>
+        {inspection || designReview ? children : marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : isolatedResearch ? <AuthProvider>{children}</AuthProvider> : <>
           <PerformanceDiagnostics/>
           <AuthProvider>
             <WorkspaceBootstrapProvider>

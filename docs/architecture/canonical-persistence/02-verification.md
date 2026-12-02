@@ -25,7 +25,7 @@ Checked on a disposable PostgreSQL 17 cluster created with `initdb`. The cluster
 | Report session for the other business | Its rows are visible. The first business is not. A mismatched `open_report` raises. The report role cannot select `projection_current` |
 | `canon_projection` insert into `public.sales_visits` | Permission denied. The function body names no operational ledger |
 | Two concurrent deliveries | Both apply. A second allocation of 50 on top of 60 against a cap of 100 raises `allocation_exceeds_source` |
-| Retention expiry | That consent is blocked. Clearing `purged_at` and calling `reapply_tombstones` marks the tenant-purged rows again |
+| Retention expiry | That consent is blocked. Reapplying tombstones preserves an empty tenant projection |
 | `canon_projection` calls `project_delivery` | Applied. `commit_delivery` is permission denied |
 | Probabilistic `decide_link` to verified | Raises `probabilistic_not_verified` |
 

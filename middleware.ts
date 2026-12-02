@@ -4,6 +4,7 @@ import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
 import { appUrl, isMarketingHost } from "@/lib/marketing";
+import { inspectionPath, isHostedInspection } from "@/lib/research/inspection-access";
 import { bridgeUrl, isBridgeHost, isBridgePassthroughPath } from "@/lib/bridge/host";
 
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
@@ -57,6 +58,15 @@ function isDevelopmentFallback(request: NextRequest) {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === inspectionPath) {
+    const hosted = isHostedInspection(request.headers.get("host"));
+    const local = process.env.NODE_ENV === "development" && process.env.RESEARCH_EXPLORER_ENABLED === "1" && !process.env.VERCEL_ENV;
+    if (!hosted && !local) return new NextResponse("Not found", { status: 404 });
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-threadflo-surface", "research-inspection");
+    // The route rechecks the generated deployment host or the existing research identity.
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
   // A development-only, browser-local design harness. It never mounts auth,
   // operational stores or native adapters, and cannot open API routes.
   if (process.env.NODE_ENV === 'development' && process.env.THREADFLO_DESIGN_REVIEW === '1'

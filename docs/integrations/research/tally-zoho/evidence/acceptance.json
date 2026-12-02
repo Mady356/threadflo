@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T21:38:53.637Z",
+  "ran_at": "2026-12-02T09:57:43.283Z",
   "synthetic": true,
   "results": [
     {
@@ -39,7 +39,7 @@
       "title": "Accounting write tasks and request injection are refused before any device",
       "status": "PASS",
       "evidence": [
-        "7 write/injection attempts refused at the host client; rogue adapter run failed; all 173 plans that ever reached Bridge were read-only get_shop_data Export collections pinned to a company GUID"
+        "7 write/injection attempts refused at the host client; rogue adapter run failed; all 251 plans that ever reached Bridge were read-only get_shop_data Export collections pinned to a company GUID"
       ]
     },
     {
@@ -110,8 +110,9 @@
       "title": "Research experiments E01–E10 (synthetic fixtures)",
       "status": "PASS",
       "evidence": [
-        "Tally: E01=discrepancy_found, E02=evidence_supported, E03=evidence_supported, E04=evidence_supported, E05=evidence_supported, E06=evidence_supported, E07=evidence_supported, E08=evidence_supported, E09=evidence_supported, E10=evidence_supported",
-        "Zoho: E01=insufficient_evidence, E02=evidence_supported, E03=insufficient_evidence, E04=evidence_supported, E05=discrepancy_found, E06=evidence_supported, E07=insufficient_evidence, E08=evidence_supported, E09=evidence_supported, E10=insufficient_evidence"
+        "E10 closing discrepancies are intentional stale synthetic ledger input after salary-voucher deletion, not an assertion about live Tally behavior.",
+        "Tally: E01=discrepancy_found, E02=evidence_supported, E03=evidence_supported, E04=evidence_supported, E05=insufficient_evidence, E06=evidence_supported, E07=evidence_supported, E08=evidence_supported, E09=evidence_supported, E10=discrepancy_found",
+        "Zoho: E01=insufficient_evidence, E02=insufficient_evidence, E03=insufficient_evidence, E04=evidence_supported, E05=insufficient_evidence, E06=evidence_supported, E07=insufficient_evidence, E08=evidence_supported, E09=evidence_supported, E10=insufficient_evidence"
       ]
     },
     {

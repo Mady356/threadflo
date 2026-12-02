@@ -1,5 +1,5 @@
 {
-  "ran_at": "2026-11-27T21:27:56.482Z",
+  "ran_at": "2026-12-02T09:57:49.709Z",
   "synthetic": true,
   "live_verified_experiments": 0,
   "experiments": [
@@ -327,8 +327,8 @@
           "onsite_conversion.messaging_conversation_started_7d",
           "onsite_conversion.messaging_first_reply"
         ],
-        "rows_with_purchase": 12,
-        "rows_without_purchase_type": 12,
+        "rows_with_purchase": 14,
+        "rows_without_purchase_type": 10,
         "absence": "not reported, not verified zero",
         "currency": "INR"
       },
@@ -341,7 +341,7 @@
       "status": "synthetic verified",
       "synthetic": true,
       "evidence": {
-        "age_gender_cells": 270,
+        "age_gender_cells": 271,
         "potential_fixture_cells": 576,
         "suppression": "simulated omitted cells; not a verified Meta threshold",
         "unsupported_combinations_refused": 4,
@@ -362,7 +362,7 @@
           "instagram",
           "audience_network"
         ],
-        "hourly_rows": 465,
+        "hourly_rows": 459,
         "hourly_reach_frequency": "unavailable, not zero",
         "device_rows": 72
       },

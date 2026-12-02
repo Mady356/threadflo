@@ -97,7 +97,9 @@ begin
       raise exception 'consent_revoked' using errcode = '42501';
     end if;
     select * into consent from research.governing_consent(conn.tenant_id, conn.provider, conn.external_account_id, conn.id);
-    if delivered is not null and delivered ? 'purpose' and delivered->>'purpose' is distinct from consent.purpose then
+    if delivered is null or consent.id is null
+       or delivered->>'consentId' is distinct from consent.id::text
+       or delivered->>'purpose' is distinct from consent.purpose then
       raise exception 'consent_revoked' using errcode = '42501';
     end if;
     if delivered is not null and exists (
@@ -125,11 +127,30 @@ begin
     'identityScope', meta.scope,
     'parentKey', coalesce(meta.provenance->>'parentGuid', meta.provenance->>'parentKey', meta.provenance->>'parentId'),
     'sourceCreatedAt', meta.source_created_at, 'sourceUpdatedAt', meta.source_updated_at,
-    'purpose', consent.purpose,
+    'purpose', consent.purpose, 'consentId', consent.id,
     'sensitiveRestricted', coalesce(consent.sensitive_restricted, true),
     'subprocessors', coalesce(to_jsonb(consent.subprocessors), '[]'::jsonb),
     'thirdPartyAi', coalesce(consent.third_party_ai, false),
     'consentCheckedAt', statement_timestamp());
 end $$;
+
+-- Scope a poll before its limit, so other businesses or deferred rows cannot starve this worker.
+create function research.pending_business_evidence(p_business text, p_limit int, p_skip text[]) returns jsonb
+language sql stable security definer set search_path = research, pg_temp as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'deliveryId', envelope->>'deliveryId', 'envelope', envelope) order by id), '[]'::jsonb)
+  from (
+    select o.id, o.envelope from research.evidence_outbox o
+    where o.delivered_at is null and o.suppressed_at is null
+      and o.envelope->>'businessId' = p_business
+      and not (o.envelope->>'deliveryId' = any(coalesce(p_skip, '{}')))
+      and (o.event_type <> 'observation' or research.collection_consent_ok(
+        o.tenant_id, (o.envelope->>'connectionId')::uuid, o.envelope->>'datasetKey',
+        coalesce(o.envelope->>'sourceUpdatedAt', (select r.params->>'since' from research.import_runs r where r.id = (o.envelope->>'runId')::uuid)),
+        coalesce(o.envelope->>'sourceUpdatedAt', (select r.params->>'until' from research.import_runs r where r.id = (o.envelope->>'runId')::uuid)), true))
+    order by o.id limit least(greatest(p_limit, 0), 5000)
+  ) q
+$$;
+revoke all on function research.pending_business_evidence(text, int, text[]) from public;
+grant execute on function research.pending_business_evidence(text, int, text[]) to connect_projection;
 
 update research.store_meta set value = '21' where key = 'schema_version';

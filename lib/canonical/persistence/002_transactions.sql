@@ -26,6 +26,71 @@ create unique index observed_entities_identity_normalizer
   on canon.observed_entities (business_id, identity_id, normalizer_id, normalizer_version)
   where identity_id is not null;
 
+-- Provisioned explicitly in an isolated installation. Database login identity is immutable
+-- for a non-superuser, unlike request GUCs or a business ID supplied as a function argument.
+create table canon.business_access (
+  principal name not null,
+  business_id uuid not null,
+  mode text not null check (mode in ('merchant', 'synthetic_isolated')),
+  primary key (principal, business_id)
+);
+
+create unique index privacy_tombstones_key on canon.privacy_tombstones
+  (business_id, kind, consent_id, source_version_id) nulls not distinct;
+
+create table canon.source_lifecycle (
+  business_id uuid not null,
+  provider text not null,
+  provider_account_id text not null,
+  source_key text not null,
+  consent_id uuid not null,
+  source_updated_at timestamptz,
+  observed_at timestamptz not null,
+  source_state text not null check (source_state in ('deleted', 'cancelled')),
+  primary key (business_id, provider, provider_account_id, source_key, consent_id)
+);
+
+create table canon.version_consents (
+  business_id uuid not null,
+  source_version_id uuid not null,
+  consent_id uuid not null,
+  observed_at timestamptz not null,
+  primary key (business_id, source_version_id, consent_id)
+);
+
+alter table canon.projection_versions add column source_key text;
+alter table canon.normalization_issues add column consent_id uuid, add column body jsonb;
+alter table canon.transport_inbox add column request_digest text;
+create table canon.worker_attempts (
+  business_id uuid not null,
+  delivery_id text not null,
+  body jsonb not null,
+  primary key (business_id, delivery_id)
+);
+
+create function canon.require_business(p_business uuid) returns text
+language plpgsql stable security definer set search_path = canon, pg_temp as $$
+declare mode text;
+begin
+  select a.mode into mode from canon.business_access a where principal = session_user and business_id = p_business;
+  if mode is null then raise exception 'business_not_authorized' using errcode = '42501'; end if;
+  return mode;
+end $$;
+
+create view canon.active_versions as
+select v.*, life.consent_id as active_consent_id, life.observed_at as active_observed_at
+from canon.projection_versions v
+cross join lateral (
+  select c.consent_id, c.observed_at
+    from canon.version_consents c
+   where c.business_id = v.business_id and c.source_version_id = v.source_version_id
+     and not exists (
+       select 1 from canon.consent_lineage l where l.business_id = c.business_id and l.consent_id = c.consent_id
+         and l.state in ('revoked', 'expired', 'purged'))
+   order by c.observed_at desc, c.consent_id desc limit 1
+) life
+where v.purged_at is null;
+
 create function canon.version_later(
   a_time timestamptz, a_record uuid, a_no bigint, a_obs timestamptz,
   b_time timestamptz, b_record uuid, b_no bigint, b_obs timestamptz
@@ -46,86 +111,112 @@ returns void
 language plpgsql security definer set search_path = canon, pg_temp as $$
 declare
   frontier_count int;
-  winner canon.projection_versions%rowtype;
+  winner canon.active_versions%rowtype;
   selection text;
 begin
   update canon.projection_versions v
      set out_of_order = exists (
-       select 1 from canon.projection_versions o
+       select 1 from canon.active_versions o
         where o.business_id = v.business_id and o.identity_id = v.identity_id
           and o.normalizer_id = v.normalizer_id and o.normalizer_version = v.normalizer_version
-          and o.purged_at is null and v.purged_at is null
           and canon.version_later(o.source_updated_at, o.record_id, o.version_no, o.observed_at,
                                   v.source_updated_at, v.record_id, v.version_no, v.observed_at))
    where v.business_id = p_business and v.identity_id = p_identity
      and v.normalizer_id = p_normalizer and v.normalizer_version = p_normalizer_version;
 
   select count(*) into frontier_count
-    from canon.projection_versions v
+    from canon.active_versions v join canon.projection_versions p using
+      (business_id, identity_id, source_version_id, normalizer_id, normalizer_version, payload_hash)
    where v.business_id = p_business and v.identity_id = p_identity
-     and v.normalizer_id = p_normalizer and v.normalizer_version = p_normalizer_version
-     and v.purged_at is null
-     and not exists (
-       select 1 from canon.projection_versions o
-        where o.business_id = v.business_id and o.identity_id = v.identity_id
-          and o.normalizer_id = v.normalizer_id and o.normalizer_version = v.normalizer_version
-          and o.purged_at is null
-          and (o.source_version_id, o.payload_hash) is distinct from (v.source_version_id, v.payload_hash)
-          and canon.version_later(o.source_updated_at, o.record_id, o.version_no, o.observed_at,
-                                  v.source_updated_at, v.record_id, v.version_no, v.observed_at));
-
+     and v.normalizer_id = p_normalizer and v.normalizer_version = p_normalizer_version and not p.out_of_order;
   select v.* into winner
-    from canon.projection_versions v
+    from canon.active_versions v join canon.projection_versions p using
+      (business_id, identity_id, source_version_id, normalizer_id, normalizer_version, payload_hash)
    where v.business_id = p_business and v.identity_id = p_identity
-     and v.normalizer_id = p_normalizer and v.normalizer_version = p_normalizer_version
-     and v.purged_at is null
-     and not exists (
-       select 1 from canon.projection_versions o
-        where o.business_id = v.business_id and o.identity_id = v.identity_id
-          and o.normalizer_id = v.normalizer_id and o.normalizer_version = v.normalizer_version
-          and o.purged_at is null
-          and canon.version_later(o.source_updated_at, o.record_id, o.version_no, o.observed_at,
-                                  v.source_updated_at, v.record_id, v.version_no, v.observed_at))
+     and v.normalizer_id = p_normalizer and v.normalizer_version = p_normalizer_version and not p.out_of_order
    limit 1;
 
-  if not found or frontier_count = 0 then
-    insert into canon.projection_current(business_id, identity_id, normalizer_id, normalizer_version, source_version_id, selection, freshness_at)
-    values (p_business, p_identity, p_normalizer, p_normalizer_version, null, 'none', null)
-    on conflict (business_id, identity_id, normalizer_id, normalizer_version) do update
-      set source_version_id = null, selection = 'none';
-    return;
-  elsif frontier_count > 1 then
-    selection := 'ambiguous';
-    winner.source_version_id := null;
-  elsif winner.source_updated_at is not null then
-    selection := 'source_time';
-  elsif winner.version_no is not null then
-    selection := 'lineage_version';
-  else
-    selection := 'collection_order_only';
-  end if;
-
+  selection := case when frontier_count = 0 then 'none' when frontier_count > 1 then 'ambiguous'
+    when winner.source_updated_at is not null then 'source_time' when winner.version_no is not null then 'lineage_version'
+    else 'collection_order_only' end;
   insert into canon.projection_current(business_id, identity_id, normalizer_id, normalizer_version, source_version_id, selection, freshness_at)
   values (p_business, p_identity, p_normalizer, p_normalizer_version,
-          case when selection = 'ambiguous' then null else winner.source_version_id end,
-          selection, winner.observed_at)
+          case when frontier_count = 1 then winner.source_version_id end, selection, winner.active_observed_at)
   on conflict (business_id, identity_id, normalizer_id, normalizer_version) do update
-    set source_version_id = excluded.source_version_id,
-        selection = excluded.selection,
-        freshness_at = coalesce(excluded.freshness_at, canon.projection_current.freshness_at);
+  set source_version_id = excluded.source_version_id, selection = excluded.selection, freshness_at = excluded.freshness_at;
 
-  if selection <> 'ambiguous' and winner.source_version_id is not null then
+  -- Observed entities are a relational read model of the selected version.
+  if frontier_count = 1 then
     insert into canon.observed_entities(
-      business_id, kind, identity_id, source_updated_at, freshness_at, normalizer_id, normalizer_version, source_version_id, body)
-    values (p_business, winner.normalized_body->>'kind', p_identity, winner.source_updated_at, winner.observed_at,
-            p_normalizer, p_normalizer_version, winner.source_version_id, winner.normalized_body)
+      business_id, kind, identity_id, source_updated_at, freshness_at, normalizer_id, normalizer_version, source_version_id, body, quantity_kind)
+    values (p_business, winner.normalized_body->>'kind', p_identity, winner.source_updated_at, winner.active_observed_at,
+            p_normalizer, p_normalizer_version, winner.source_version_id, winner.normalized_body,
+            coalesce(winner.normalized_body->>'quantityKind', winner.normalized_body #>> '{record,attributes,quantity_kind,value}'))
     on conflict (business_id, identity_id, normalizer_id, normalizer_version) where identity_id is not null do update
-      set source_updated_at = excluded.source_updated_at,
-          freshness_at = excluded.freshness_at,
-          source_version_id = excluded.source_version_id,
-          body = excluded.body,
-          kind = excluded.kind;
+      set source_updated_at = excluded.source_updated_at, freshness_at = excluded.freshness_at,
+          source_version_id = excluded.source_version_id, body = excluded.body, kind = excluded.kind, quantity_kind = excluded.quantity_kind;
+  else
+    update canon.observed_entities set body = '{}'
+     where business_id = p_business and identity_id = p_identity and normalizer_id = p_normalizer and normalizer_version = p_normalizer_version;
   end if;
+end $$;
+
+create function canon.scrub_projection(p_business uuid, p_consent uuid default null) returns int
+language plpgsql set search_path = canon, pg_temp as $$
+declare removed int;
+begin
+  insert into canon.privacy_tombstones(business_id, kind, consent_id, source_version_id)
+  select distinct p_business, 'consent', p_consent, c.source_version_id
+    from canon.version_consents c where c.business_id = p_business and c.consent_id = p_consent
+    and not exists (select 1 from canon.version_consents keep where keep.business_id = c.business_id
+      and keep.source_version_id = c.source_version_id and keep.consent_id <> p_consent)
+  on conflict do nothing;
+  delete from canon.version_consents where business_id = p_business and (p_consent is null or consent_id = p_consent);
+  delete from canon.source_lifecycle where business_id = p_business and (p_consent is null or consent_id = p_consent);
+  delete from canon.normalization_issues where business_id = p_business and (p_consent is null or consent_id = p_consent);
+  delete from canon.projection_versions v where business_id = p_business and (p_consent is null or not exists (
+    select 1 from canon.version_consents c where c.business_id = v.business_id and c.source_version_id = v.source_version_id));
+  get diagnostics removed = row_count;
+  -- Reassign the stored consent column when authorized recollection independently supports the same version.
+  update canon.projection_versions v set consent_id = (
+    select c.consent_id from canon.version_consents c where c.business_id = v.business_id and c.source_version_id = v.source_version_id
+      order by c.observed_at desc limit 1)
+    where v.business_id = p_business and v.consent_id = p_consent;
+  delete from canon.identity_sightings v where business_id = p_business and not exists (
+    select 1 from canon.projection_versions p where p.business_id = v.business_id and p.identity_id = v.identity_id and p.source_version_id = v.source_version_id);
+  delete from canon.projection_receipts v where business_id = p_business and not exists (
+    select 1 from canon.version_consents c where c.business_id = v.business_id and c.source_version_id = v.source_version_id);
+  -- Dependent decisions can contain evidence references. Remove them with the observation.
+  delete from canon.link_allocations a using canon.entity_links l where a.business_id = p_business and a.business_id = l.business_id
+    and a.link_id = l.id and exists (
+      select 1 from canon.observed_entities e where e.business_id = l.business_id and e.id in (l.left_id, l.right_id)
+        and not exists (select 1 from canon.projection_versions p where p.business_id = e.business_id and p.identity_id = e.identity_id
+          and p.normalizer_id = e.normalizer_id and p.normalizer_version = e.normalizer_version and p.source_version_id = e.source_version_id));
+  delete from canon.entity_links l where l.business_id = p_business and exists (
+    select 1 from canon.observed_entities e where e.business_id = l.business_id and e.id in (l.left_id, l.right_id)
+      and not exists (select 1 from canon.projection_versions p where p.business_id = e.business_id and p.identity_id = e.identity_id and p.source_version_id = e.source_version_id));
+  delete from canon.adoption_proposals a using canon.observed_entities e where a.business_id = p_business and a.business_id = e.business_id
+    and a.observed_entity_id = e.id and not exists (
+      select 1 from canon.projection_versions p where p.business_id = e.business_id and p.identity_id = e.identity_id and p.source_version_id = e.source_version_id);
+  delete from canon.observed_entities e where business_id = p_business and not exists (
+    select 1 from canon.projection_versions p where p.business_id = e.business_id and p.identity_id = e.identity_id
+      and p.normalizer_id = e.normalizer_id and p.normalizer_version = e.normalizer_version and p.source_version_id = e.source_version_id);
+  delete from canon.projection_current e where business_id = p_business and not exists (
+    select 1 from canon.projection_versions p where p.business_id = e.business_id and p.identity_id = e.identity_id
+      and p.normalizer_id = e.normalizer_id and p.normalizer_version = e.normalizer_version);
+  delete from canon.external_identity_aliases a where business_id = p_business and not exists (
+    select 1 from canon.projection_versions p where p.business_id = a.business_id and p.identity_id = a.identity_id);
+  delete from canon.external_identities e where business_id = p_business and not exists (
+    select 1 from canon.projection_versions p where p.business_id = e.business_id and p.identity_id = e.id);
+  if p_consent is null then
+    delete from canon.worker_attempts where business_id = p_business;
+    delete from canon.provider_accounts where business_id = p_business;
+    delete from canon.merchant_identifiers where business_id = p_business;
+    delete from canon.authority_policies where business_id = p_business;
+    delete from canon.allocation_caps where business_id = p_business;
+    delete from canon.consent_lineage where business_id = p_business;
+  end if;
+  return removed;
 end $$;
 
 create function canon.reject_restored_version() returns trigger
@@ -159,6 +250,7 @@ declare
   v_consent_state text := p->>'consentState';
   v_version uuid := nullif(p->>'sourceVersionId', '')::uuid;
   v_record uuid := nullif(p->>'sourceRecordId', '')::uuid;
+  v_source_key text := coalesce(p->>'sourceKey', v_record::text);
   v_normalizer text := p->>'normalizerId';
   v_normalizer_version text := p->>'normalizerVersion';
   v_hash text := p->>'payloadHash';
@@ -178,15 +270,19 @@ declare
   v_object text;
   v_kind text;
   issue jsonb;
+  mode text;
+  digest text := sha256(convert_to((p - 'receipt')::text, 'UTF8'))::text;
+  changed int;
 begin
   if v_business is null or coalesce(length(v_delivery), 0) < 8 or v_event is null then
     return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'delivery_identity', 'receipt', null);
   end if;
-  perform pg_advisory_xact_lock(hashtext(v_business::text), hashtext(v_delivery));
+  mode := canon.require_business(v_business);
+  perform pg_advisory_xact_lock(hashtextextended(v_business::text, 0));
 
   select * into v_existing from canon.transport_inbox where business_id = v_business and delivery_id = v_delivery for update;
   if found and v_existing.receipt is not null then
-    if p->>'receipt' is null or p->>'receipt' = v_existing.receipt then
+    if digest = v_existing.request_digest and (p->>'receipt' is null or p->>'receipt' = v_existing.receipt) then
       return jsonb_build_object('status', 'replay', 'retryable', false, 'reason', 'already_applied', 'receipt', v_existing.receipt);
     end if;
     return jsonb_build_object('status', 'conflict', 'retryable', false, 'reason', 'receipt_conflict', 'receipt', v_existing.receipt);
@@ -198,75 +294,52 @@ begin
   if exists (select 1 from canon.privacy_tombstones where business_id = v_business and kind = 'tenant') then
     return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'tenant_purged', 'receipt', null);
   end if;
-  if coalesce(p->>'synthetic', 'false') = 'true' or p->>'evidenceQuality' = 'synthetic' then
-    insert into canon.transport_inbox(business_id, delivery_id, receipt, status) values (v_business, v_delivery, null, 'rejected');
+  if (mode = 'synthetic_isolated') is distinct from (coalesce(p->>'synthetic', 'false') = 'true' or p->>'evidenceQuality' is not distinct from 'synthetic') then
     return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'synthetic_not_merchant_evidence', 'receipt', null);
   end if;
-
-  if v_event = 'revocation' then
-    if v_consent is null or v_provider is null or v_account is null then
-      return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'consent_id', 'receipt', null);
-    end if;
-    insert into canon.consent_lineage(business_id, consent_id, provider, provider_account_id, state)
-    values (v_business, v_consent, v_provider, v_account, 'revoked')
-    on conflict (business_id, consent_id, state) do nothing;
-    v_receipt := 'canon1:revocation:' || v_delivery;
-    insert into canon.transport_inbox(business_id, delivery_id, receipt, status) values (v_business, v_delivery, v_receipt, 'applied');
-    return jsonb_build_object('status', 'applied', 'retryable', false, 'reason', 'account_quarantine', 'receipt', v_receipt);
+  if exists (select 1 from canon.consent_lineage l where l.business_id = v_business and l.consent_id = v_consent
+       and (l.provider <> v_provider or l.provider_account_id <> v_account)) then
+    return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'consent_boundary', 'receipt', null);
   end if;
 
-  if v_event = 'retention_expiry' then
-    if v_consent is null then
-      return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'consent_id', 'receipt', null);
+  if v_event in ('revocation', 'retention_expiry', 'privacy_purge', 'tenant_purge') then
+    if v_event = 'tenant_purge' then
+      insert into canon.privacy_tombstones(business_id, kind) values (v_business, 'tenant') on conflict do nothing;
+      perform canon.scrub_projection(v_business);
+    else
+      if v_consent is null or v_provider is null or v_account is null then
+        return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'consent_id', 'receipt', null);
+      end if;
+      insert into canon.consent_lineage(business_id, consent_id, provider, provider_account_id, state)
+      values (v_business, v_consent, v_provider, v_account,
+              case v_event when 'revocation' then 'revoked' when 'retention_expiry' then 'expired' else 'purged' end)
+      on conflict (business_id, consent_id, state) do nothing;
+      if v_event = 'privacy_purge' then
+        insert into canon.privacy_tombstones(business_id, kind, consent_id)
+        values (v_business, 'consent', v_consent) on conflict do nothing;
+        perform canon.scrub_projection(v_business, v_consent);
+      end if;
+      perform canon.refresh_current(business_id, identity_id, normalizer_id, normalizer_version)
+        from (select distinct business_id, identity_id, normalizer_id, normalizer_version from canon.projection_versions
+          where business_id = v_business and provider = v_provider and provider_account_id = v_account) affected;
     end if;
-    insert into canon.consent_lineage(business_id, consent_id, provider, provider_account_id, state)
-    values (v_business, v_consent, v_provider, v_account, 'expired')
-    on conflict (business_id, consent_id, state) do nothing;
-    v_receipt := 'canon1:retention_expiry:' || v_delivery;
-    insert into canon.transport_inbox(business_id, delivery_id, receipt, status) values (v_business, v_delivery, v_receipt, 'applied');
-    return jsonb_build_object('status', 'applied', 'retryable', false, 'reason', 'consent_expired', 'receipt', v_receipt);
-  end if;
-
-  if v_event = 'privacy_purge' then
-    if v_consent is null or v_provider is null or v_account is null then
-      return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'consent_id', 'receipt', null);
-    end if;
-    insert into canon.consent_lineage(business_id, consent_id, provider, provider_account_id, state)
-    values (v_business, v_consent, v_provider, v_account, 'purged')
-    on conflict (business_id, consent_id, state) do nothing;
-    insert into canon.privacy_tombstones(business_id, kind, consent_id, provider, provider_account_id, source_version_id)
-    select distinct v_business, 'consent', v_consent, v_provider, v_account, source_version_id
-      from canon.projection_versions
-     where business_id = v_business and provider = v_provider and provider_account_id = v_account and consent_id = v_consent;
-    update canon.projection_versions
-       set purged_at = now()
-     where business_id = v_business and provider = v_provider and provider_account_id = v_account and consent_id = v_consent;
-    perform canon.refresh_current(business_id, identity_id, normalizer_id, normalizer_version)
-      from canon.projection_versions
-     where business_id = v_business and provider = v_provider and provider_account_id = v_account;
-    v_receipt := 'canon1:privacy_purge:' || v_delivery;
-    insert into canon.transport_inbox(business_id, delivery_id, receipt, status) values (v_business, v_delivery, v_receipt, 'applied');
-    return jsonb_build_object('status', 'applied', 'retryable', false, 'reason', 'consent_privacy_purge', 'receipt', v_receipt);
-  end if;
-
-  if v_event = 'tenant_purge' then
-    insert into canon.privacy_tombstones(business_id, kind, consent_id, provider, provider_account_id, source_version_id)
-    values (v_business, 'tenant', null, null, null, null);
-    update canon.projection_versions set purged_at = now() where business_id = v_business;
-    perform canon.refresh_current(business_id, identity_id, normalizer_id, normalizer_version)
-      from (select distinct business_id, identity_id, normalizer_id, normalizer_version from canon.projection_versions where business_id = v_business) s;
-    v_receipt := 'canon1:tenant_purge:' || v_delivery;
-    insert into canon.transport_inbox(business_id, delivery_id, receipt, status) values (v_business, v_delivery, v_receipt, 'applied');
-    return jsonb_build_object('status', 'applied', 'retryable', false, 'reason', 'tenant_privacy_purge', 'receipt', v_receipt);
+    v_receipt := 'canon1:' || encode(sha256(convert_to(v_business::text || ':' || v_delivery, 'UTF8')), 'hex');
+    insert into canon.transport_inbox(business_id, delivery_id, receipt, status, request_digest)
+    values (v_business, v_delivery, v_receipt, 'applied', digest);
+    return jsonb_build_object('status', 'applied', 'retryable', false, 'reason', case v_event
+      when 'revocation' then 'account_quarantine' when 'privacy_purge' then 'consent_purged'
+      when 'tenant_purge' then 'tenant_purged' else 'consent_expired' end, 'receipt', v_receipt);
   end if;
 
   if v_event not in ('observation', 'deletion') then
     return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'unsupported_event', 'receipt', null);
   end if;
-  if v_version is null or v_record is null or v_normalizer is null or v_hash is null or v_observed is null or v_provider is null or v_account is null then
+  if v_record is null or v_observed is null or v_provider is null or v_account is null
+     or (v_event = 'observation' and (v_version is null or v_normalizer is null or v_normalizer_version is null or v_hash is null)) then
     return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'incomplete_envelope', 'receipt', null);
   end if;
-  if jsonb_typeof(p->'records') <> 'array' or jsonb_array_length(p->'records') = 0 then
+  if v_event = 'observation' and (jsonb_typeof(p->'records') is distinct from 'array'
+      or (jsonb_array_length(p->'records') = 0 and coalesce(jsonb_array_length(p->'issues'), 0) = 0)) then
     return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'records_required', 'receipt', null);
   end if;
 
@@ -280,7 +353,7 @@ begin
   if exists (select 1 from canon.privacy_tombstones where business_id = v_business and source_version_id = v_version) then
     return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'purged_version', 'receipt', null);
   end if;
-  v_receipt := 'canon1:' || v_business::text || ':' || v_version::text || ':' || v_hash || ':' || v_normalizer || ':' || v_normalizer_version;
+  v_receipt := 'canon1:' || encode(sha256(convert_to(v_business::text || ':' || v_delivery, 'UTF8')), 'hex');
   if p->>'receipt' is not null and p->>'receipt' <> v_receipt then
     return jsonb_build_object('status', 'conflict', 'retryable', false, 'reason', 'receipt_mismatch', 'receipt', null);
   end if;
@@ -306,7 +379,7 @@ begin
     v_parent := nullif(rec->>'parentKey', '');
     v_dataset := nullif(rec->>'datasetKey', '');
     v_object := rec->>'objectType';
-    if v_scope not in ('account', 'dataset', 'parent') or v_external is null or length(btrim(v_external)) = 0 or v_object is null then
+    if v_scope is null or v_scope not in ('account', 'dataset', 'parent') or v_external is null or length(btrim(v_external)) = 0 or v_object is null then
       return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'identity_scope', 'receipt', null);
     end if;
     if v_scope = 'parent' and (v_parent is null or v_external like v_parent || ':%') then
@@ -320,45 +393,30 @@ begin
     if v_scope = 'parent' then v_dataset := null; end if;
   end loop;
 
-  if v_event = 'deletion' and exists (
-    select 1 from canon.projection_versions
-     where business_id = v_business and record_id = v_record and payload_hash = v_hash
-  ) then
-    update canon.projection_versions
-       set prior_source_states = prior_source_states || source_state,
-           source_state = v_source_state
-     where business_id = v_business and record_id = v_record and source_state is distinct from v_source_state;
-    insert into canon.transport_inbox(business_id, delivery_id, receipt, status) values (v_business, v_delivery, v_receipt, 'applied');
-    return jsonb_build_object('status', 'applied', 'retryable', false, 'reason', 'source_state_recorded', 'receipt', v_receipt);
-  end if;
-
-  if exists (
-    select 1 from canon.projection_receipts
-     where business_id = v_business and source_version_id = v_version
-       and normalizer_id = v_normalizer and normalizer_version = v_normalizer_version
-       and payload_hash = v_hash
-  ) then
-    update canon.projection_versions
-       set observed_at = greatest(observed_at, v_observed)
-     where business_id = v_business and source_version_id = v_version and payload_hash = v_hash
-       and normalizer_id = v_normalizer and normalizer_version = v_normalizer_version and consent_id = v_consent;
-    if not found then
-      return jsonb_build_object('status', 'refused', 'retryable', false, 'reason', 'not_new_collection', 'receipt', null);
-    end if;
-    update canon.projection_current c
-       set freshness_at = v_observed
-      from canon.projection_versions v
-     where v.business_id = c.business_id and v.identity_id = c.identity_id
-       and v.normalizer_id = c.normalizer_id and v.normalizer_version = c.normalizer_version
-       and v.source_version_id = v_version and v.consent_id = v_consent;
-    insert into canon.transport_inbox(business_id, delivery_id, receipt, status) values (v_business, v_delivery, v_receipt, 'applied');
-    return jsonb_build_object('status', 'freshness', 'retryable', false, 'reason', 'freshness_only', 'receipt', v_receipt);
-  end if;
-
   if v_latest is null then
     insert into canon.consent_lineage(business_id, consent_id, provider, provider_account_id, state)
     values (v_business, v_consent, v_provider, v_account, 'granted');
   end if;
+
+  if v_event = 'deletion' then
+    insert into canon.source_lifecycle as l
+      (business_id, provider, provider_account_id, source_key, consent_id, source_updated_at, observed_at, source_state)
+    values (v_business, v_provider, v_account, v_source_key, v_consent, v_source_updated, v_observed, v_source_state)
+    on conflict (business_id, provider, provider_account_id, source_key, consent_id) do update
+      set source_updated_at = excluded.source_updated_at, observed_at = excluded.observed_at, source_state = excluded.source_state
+    where row(coalesce(excluded.source_updated_at, '-infinity'), excluded.observed_at, excluded.source_state = 'deleted')
+        > row(coalesce(l.source_updated_at, '-infinity'), l.observed_at, l.source_state = 'deleted');
+    get diagnostics changed = row_count;
+    insert into canon.transport_inbox(business_id, delivery_id, receipt, status, request_digest)
+    values (v_business, v_delivery, v_receipt, 'applied', digest);
+    return jsonb_build_object('status', 'applied', 'retryable', false, 'reason', case when changed = 0 then 'stale_lifecycle_ignored'
+      when v_source_state = 'deleted' then 'source_deleted' else 'source_cancelled' end, 'receipt', v_receipt);
+  end if;
+
+  insert into canon.version_consents as c(business_id, source_version_id, consent_id, observed_at)
+  values (v_business, v_version, v_consent, v_observed)
+  on conflict (business_id, source_version_id, consent_id) do update set observed_at = greatest(c.observed_at, excluded.observed_at);
+  changed := 0;
 
   insert into canon.provider_accounts(business_id, provider, external_account_id, display_name, status)
   values (v_business, v_provider, v_account, v_account, 'active')
@@ -394,57 +452,50 @@ begin
     insert into canon.projection_versions(
       business_id, identity_id, provider, provider_account_id, record_id, version_no, source_version_id,
       payload_hash, source_updated_at, observed_at, source_state, normalizer_id, normalizer_version,
-      out_of_order, consent_id, delivery_id, normalized_body)
+      out_of_order, consent_id, delivery_id, normalized_body, source_key)
     values (
       v_business, v_identity, v_provider, v_account, v_record, v_version_no, v_version,
       v_hash, v_source_updated, v_observed, v_source_state, v_normalizer, v_normalizer_version,
-      false, v_consent, v_delivery, rec);
+      false, v_consent, v_delivery, rec, v_source_key)
+    on conflict (business_id, identity_id, source_version_id, normalizer_id, normalizer_version, payload_hash) do nothing;
+    if found then changed := changed + 1; end if;
     perform canon.refresh_current(v_business, v_identity, v_normalizer, v_normalizer_version);
   end loop;
 
-  if v_event = 'deletion' then
-    update canon.projection_versions
-       set prior_source_states = prior_source_states || source_state,
-           source_state = v_source_state
-     where business_id = v_business and record_id = v_record and source_state is distinct from v_source_state;
-  end if;
-
   for issue in select value from jsonb_array_elements(coalesce(p->'issues', '[]'::jsonb)) loop
-    insert into canon.normalization_issues(business_id, delivery_id, code, detail)
-    values (v_business, v_delivery, issue->>'code', coalesce(issue->>'detail', ''))
+    insert into canon.normalization_issues(business_id, delivery_id, code, detail, consent_id, body)
+    values (v_business, v_delivery, issue->>'code', coalesce(issue->>'detail', ''), v_consent, issue->'issue')
     on conflict (business_id, delivery_id, code) do nothing;
   end loop;
 
   insert into canon.projection_receipts(business_id, source_version_id, normalizer_id, normalizer_version, payload_hash, collected_at)
-  values (v_business, v_version, v_normalizer, v_normalizer_version, v_hash, v_observed);
-  insert into canon.transport_inbox(business_id, delivery_id, receipt, status) values (v_business, v_delivery, v_receipt, 'applied');
-  return jsonb_build_object('status', 'applied', 'retryable', false, 'reason', 'version_stored', 'receipt', v_receipt);
+  values (v_business, v_version, v_normalizer, v_normalizer_version, v_hash, v_observed)
+  on conflict do nothing;
+  insert into canon.transport_inbox(business_id, delivery_id, receipt, status, request_digest)
+  values (v_business, v_delivery, v_receipt, 'applied', digest);
+  return jsonb_build_object('status', case when changed = 0 then 'freshness' else 'applied' end, 'retryable', false,
+    'reason', case when changed = 0 then 'freshness_only' else 'versions_stored' end, 'receipt', v_receipt);
 end $$;
 
 create function canon.open_report(p_business uuid) returns void
 language plpgsql security definer set search_path = canon, pg_temp as $$
-declare
-  claim uuid := nullif(current_setting('request.jwt.claim.business_id', true), '')::uuid;
 begin
-  if claim is null or claim is distinct from p_business then
-    raise exception 'business_not_authorized';
-  end if;
+  perform canon.require_business(p_business);
   perform set_config('canon.business_id', p_business::text, true);
 end $$;
 
 create view canon.merchant_current as
 select business_id, identity_id, normalizer_id, normalizer_version, source_version_id, selection, freshness_at
 from canon.projection_current
-where business_id = nullif(current_setting('canon.business_id', true), '')::uuid;
+where business_id = nullif(current_setting('canon.business_id', true), '')::uuid
+and exists (select 1 from canon.business_access a where a.business_id = projection_current.business_id and a.principal = session_user);
 
 create function canon.decide_link(p_business uuid, p_link uuid, p_status text) returns void
 language plpgsql security definer set search_path = canon, pg_temp as $$
 declare
   row canon.entity_links%rowtype;
 begin
-  if nullif(current_setting('canon.business_id', true), '')::uuid is distinct from p_business then
-    raise exception 'business_not_authorized';
-  end if;
+  perform canon.require_business(p_business);
   select * into row from canon.entity_links where business_id = p_business and id = p_link;
   if not found then raise exception 'link_not_found'; end if;
   if row.method = 'probabilistic' and p_status = 'verified' then
@@ -455,18 +506,75 @@ end $$;
 
 create function canon.reapply_tombstones() returns int
 language plpgsql security definer set search_path = canon, pg_temp as $$
-declare n int;
+declare t record; n int := 0;
 begin
-  update canon.projection_versions v
-     set purged_at = coalesce(v.purged_at, now())
-    from canon.privacy_tombstones t
-   where t.business_id = v.business_id
-     and (t.kind = 'tenant' or t.source_version_id = v.source_version_id)
-     and v.purged_at is null;
-  get diagnostics n = row_count;
+  for t in select distinct business_id, kind, consent_id from canon.privacy_tombstones loop
+    perform pg_advisory_xact_lock(hashtextextended(t.business_id::text, 0));
+    n := n + canon.scrub_projection(t.business_id, t.consent_id);
+  end loop;
   return n;
 end $$;
 
+-- These JSON results are query responses over current relational rows, with no stored business snapshot.
+create function canon.read_projection(p_business uuid, p_mode text) returns jsonb
+language plpgsql stable security definer set search_path = canon, pg_temp as $$
+begin
+  if canon.require_business(p_business) <> p_mode then raise exception 'business_not_authorized' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'versions', coalesce((select jsonb_agg(jsonb_build_object(
+      'id', v.identity_id, 'record', v.normalized_body->'record', 'consent', v.active_consent_id,
+      'observedAt', v.active_observed_at, 'sourceState', coalesce(l.source_state, v.source_state),
+      'sourceVersion', v.source_version_id, 'normalizer', v.normalizer_id, 'normalizerVersion', v.normalizer_version,
+      'selection', case when c.source_version_id = v.source_version_id then c.selection end))
+      from canon.active_versions v join canon.projection_current c using (business_id, identity_id, normalizer_id, normalizer_version)
+      left join lateral (select x.source_state from canon.source_lifecycle x
+        where x.business_id = v.business_id and x.provider = v.provider and x.provider_account_id = v.provider_account_id
+          and x.source_key = coalesce(v.source_key, v.record_id::text) and x.consent_id = v.active_consent_id
+          and coalesce(x.source_updated_at, '-infinity') >= coalesce(v.source_updated_at, '-infinity')
+          and (x.source_updated_at is not null or x.observed_at >= v.observed_at)
+        order by x.source_updated_at desc nulls last, x.observed_at desc limit 1) l on true
+      where v.business_id = p_business and v.normalized_body ? 'record'), '[]'::jsonb),
+    'ambiguous', coalesce((select jsonb_agg(identity_id) from canon.projection_current where business_id = p_business and selection = 'ambiguous'), '[]'::jsonb));
+end $$;
+
+create function canon.worker_inbox(p_business uuid) returns jsonb
+language plpgsql stable security definer set search_path = canon, pg_temp as $$
+begin
+  perform canon.require_business(p_business);
+  return coalesce((select jsonb_object_agg(id, body) from (
+    select w.delivery_id as id, w.body from canon.worker_attempts w where w.business_id = p_business
+      and not exists (select 1 from canon.transport_inbox i where i.business_id = p_business and i.delivery_id = w.delivery_id)
+    union all
+    select i.delivery_id, coalesce(w.body, '{}'::jsonb) || jsonb_build_object('deliveryId', i.delivery_id,
+      'status', case when w.body->>'status' in ('acknowledged','held') then w.body->>'status' else 'applied' end, 'receipt', i.receipt)
+    from canon.transport_inbox i left join canon.worker_attempts w using (business_id, delivery_id)
+    where i.business_id = p_business and i.status = 'applied'
+  ) entries), '{}'::jsonb);
+end $$;
+
+create function canon.record_worker_attempt(p_business uuid, p_delivery text, p_body jsonb) returns void
+language plpgsql security definer set search_path = canon, pg_temp as $$
+begin
+  perform canon.require_business(p_business);
+  insert into canon.worker_attempts as a(business_id, delivery_id, body)
+  values (p_business, p_delivery, p_body)
+  on conflict (business_id, delivery_id) do update set body = excluded.body;
+end $$;
+
+create function canon.retry_delivery(p_business uuid, p_delivery text) returns boolean
+language plpgsql security definer set search_path = canon, pg_temp as $$
+begin
+  perform canon.require_business(p_business);
+  perform pg_advisory_xact_lock(hashtextextended(p_business::text, 0));
+  delete from canon.worker_attempts where business_id = p_business and delivery_id = p_delivery
+    and body->>'status' in ('failed', 'held');
+  return found;
+end $$;
+
+alter table canon.business_access enable row level security;
+alter table canon.source_lifecycle enable row level security;
+alter table canon.version_consents enable row level security;
+alter table canon.worker_attempts enable row level security;
 alter table canon.consent_lineage enable row level security;
 alter table canon.normalization_issues enable row level security;
 
@@ -483,3 +591,6 @@ grant execute on function canon.open_report(uuid) to canon_report_reader, canon_
 grant select on canon.merchant_current to canon_report_reader;
 grant execute on function canon.decide_link(uuid, uuid, text) to canon_reviewer;
 grant execute on function canon.project_delivery(jsonb), canon.reapply_tombstones() to canon_privacy;
+
+grant execute on function canon.read_projection(uuid, text) to canon_projection, canon_report_reader;
+grant execute on function canon.worker_inbox(uuid), canon.record_worker_attempt(uuid, text, jsonb), canon.retry_delivery(uuid, text) to canon_projection;
