@@ -99,9 +99,12 @@ impl Agent {
         let process_lock = std::fs::OpenOptions::new().create(true).truncate(false).read(true).write(true).open(dir.join("engine.lock"))?;
         process_lock.try_lock().map_err(|_| anyhow::anyhow!("Bridge engine is already running for this profile"))?;
         let config = LocalConfig::load(&dir);
-        let key = secrets::queue_key()?;
+        let state = LocalConfig::state_dir(&dir, &config.server_url);
+        std::fs::create_dir_all(&state)?;
+        let scope = LocalConfig::secret_scope(&config.server_url);
+        let key = secrets::queue_key(scope.as_deref())?;
         let limit = config.cloud.as_ref().map(|c| c.local_queue_limit).filter(|l| *l > 0).unwrap_or(500);
-        let queue = Queue::open(&dir, &key, limit)?;
+        let queue = Queue::open(&state, &key, limit)?;
         let (sync_tx, sync_rx) = mpsc::unbounded_channel();
         let cloud = Cloud::new(&config.server_url);
         let status = Status {
@@ -207,7 +210,8 @@ impl Agent {
         };
         let os_version = format!("{} {}", info.os_type(), info.version());
         let paired = self.cloud.pair(code.trim(), name.trim(), os, &os_version, CAPABILITIES).await.map_err(|e| e.to_string())?;
-        secrets::store_device_secret(&paired.device_id, &paired.device_secret).map_err(|e| format!("Couldn't save the device key: {e}"))?;
+        let scope = LocalConfig::secret_scope(&self.cfg().server_url);
+        secrets::store_device_secret(scope.as_deref(), &paired.device_id, &paired.device_secret).map_err(|e| format!("Couldn't save the device key: {e}"))?;
         self.save_cfg(|c| {
             c.device_id = Some(paired.device_id.clone());
             c.device_name = Some(paired.device_name.clone());
@@ -220,9 +224,9 @@ impl Agent {
     }
 
     pub async fn unpair(&self) {
-        let id = self.cfg().device_id;
-        if let Some(id) = id {
-            secrets::forget_device(&id);
+        let cfg = self.cfg();
+        if let Some(id) = cfg.device_id.clone() {
+            secrets::forget_device(LocalConfig::secret_scope(&cfg.server_url).as_deref(), &id);
         }
         self.cloud.clear().await;
         self.save_cfg(|c| {
@@ -266,7 +270,7 @@ impl Agent {
         spawn(async move {
             let cfg = me.cfg();
             if let Some(id) = cfg.device_id.clone() {
-                match secrets::device_secret(&id) {
+                match secrets::device_secret(LocalConfig::secret_scope(&cfg.server_url).as_deref(), &id) {
                     Ok(Some(secret)) => me.cloud.set_credentials(id, secret).await,
                     _ => {
                         tracing::error!("device key missing from the keychain; pairing again is required");
