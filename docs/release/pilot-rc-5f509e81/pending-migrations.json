@@ -228,7 +228,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 1
+      "priorPartialRehearsalMs": 1
     },
     {
       "sequence": 2,
@@ -258,7 +258,6 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": null,
       "previousUnappliedSha256": "840a8af197399c4eee8269e0c2295f8030539ef307dbc80f15293e29e8edbbb8"
     },
     {
@@ -281,7 +280,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 1
+      "priorPartialRehearsalMs": 1
     },
     {
       "sequence": 4,
@@ -311,7 +310,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 1
+      "priorPartialRehearsalMs": 1
     },
     {
       "sequence": 5,
@@ -333,7 +332,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 2
+      "priorPartialRehearsalMs": 2
     },
     {
       "sequence": 6,
@@ -355,7 +354,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 1
+      "priorPartialRehearsalMs": 1
     },
     {
       "sequence": 7,
@@ -409,7 +408,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 2
+      "priorPartialRehearsalMs": 2
     },
     {
       "sequence": 8,
@@ -455,7 +454,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 2
+      "priorPartialRehearsalMs": 2
     },
     {
       "sequence": 9,
@@ -477,7 +476,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 1
+      "priorPartialRehearsalMs": 1
     },
     {
       "sequence": 10,
@@ -499,7 +498,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 1
+      "priorPartialRehearsalMs": 1
     },
     {
       "sequence": 11,
@@ -521,7 +520,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 1
+      "priorPartialRehearsalMs": 1
     },
     {
       "sequence": 12,
@@ -639,7 +638,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 2
+      "priorPartialRehearsalMs": 2
     },
     {
       "sequence": 13,
@@ -685,7 +684,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 2
+      "priorPartialRehearsalMs": 2
     },
     {
       "sequence": 14,
@@ -899,7 +898,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 9
+      "priorPartialRehearsalMs": 9
     },
     {
       "sequence": 15,
@@ -1001,7 +1000,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 2
+      "priorPartialRehearsalMs": 2
     },
     {
       "sequence": 16,
@@ -1119,7 +1118,7 @@
           "state": "matches-predecessor"
         }
       ],
-      "rehearsalMs": 3
+      "priorPartialRehearsalMs": 3
     },
     {
       "sequence": 17,
