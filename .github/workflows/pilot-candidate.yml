@@ -49,7 +49,7 @@ jobs:
         run: |
           npx --no-install tsc --noEmit
           npm run lint
-          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 npm run build
           npx --no-install playwright install --with-deps chromium
           ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3239 > "$RUNNER_TEMP/pilot-web.log" 2>&1 &
           app_pid=$!
