@@ -21,6 +21,8 @@ export function WorkspaceBootstrapProvider({ children }: { children: React.React
 function AccountBootstrapProvider({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
   const userId = auth.user?.id, businessId = auth.user?.businessId;
+  const { refreshSession } = auth;
+  const verifyScope = auth.user?.source === "supabase";
   const cacheKey = userId && businessId ? `bootstrap:${userId}:${businessId}` : "";
   // Render the last known workspace for this account at once; the request below refreshes it.
   const [data, setData] = useState<Bootstrap | null>(() => {
@@ -45,6 +47,11 @@ function AccountBootstrapProvider({ children }: { children: React.ReactNode }) {
           throw Error(body.error || "Workspace unavailable");
         }
         if (!live) return;
+        if (verifyScope && (body.user?.id !== userId || body.business?.id !== businessId)) {
+          setData(null);
+          void refreshSession();
+          throw Error("The active workspace changed. Reopen the workspace to continue.");
+        }
         writeCache(cacheKey, body);
         const key = `threadflo:active-entity:${userId}:${businessId}`;
         setData((current) => {
@@ -59,7 +66,7 @@ function AccountBootstrapProvider({ children }: { children: React.ReactNode }) {
       })
       .catch((reason) => { if (live) setError(reason instanceof Error ? reason.message : "Workspace unavailable"); });
     return () => { live = false; };
-  }, [auth.status, userId, businessId, attempt, cacheKey]);
+  }, [auth.status, userId, businessId, attempt, cacheKey, refreshSession, verifyScope]);
   const value = useMemo<Value>(() => ({
     data,
     loading: auth.status === "authenticated" && !data && !error,

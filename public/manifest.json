@@ -1,7 +1,7 @@
 {
   "name": "threadflo",
   "short_name": "threadflo",
-  "description": "Product passport operating system for textile businesses",
+  "description": "Manage purchases, inventory, production, sales, and product records for your business.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -25,5 +25,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "/"
 }

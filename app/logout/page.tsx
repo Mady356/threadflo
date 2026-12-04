@@ -1,22 +1,18 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 
 export default function LogoutPage() {
-  const router = useRouter();
+  const started = useRef(false);
   const { signOut } = useAuth();
 
   useEffect(() => {
-    signOut().finally(() => {
-      router.replace("/login");
-      if (typeof window !== "undefined") {
-        window.history.replaceState(null, "", "/login");
-      }
-    });
-  }, [router, signOut]);
+    if (started.current) return;
+    started.current = true;
+    void signOut().finally(() => window.location.replace("/login"));
+  }, [signOut]);
 
   return (
     <main className="grid min-h-screen place-items-center bg-paper px-4">

@@ -15,6 +15,11 @@ export function MoreSettings() {
           detail="Item codes and retained aliases"
           href="/more/naming-logic"
         />
+        <DirectoryRecord
+          name="Install threadflo"
+          detail="Add to your home screen or desktop"
+          href="/more/settings/install"
+        />
       </div>
     </MoreSurface>
   );

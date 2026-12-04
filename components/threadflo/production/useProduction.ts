@@ -1,4 +1,5 @@
 "use client";
+import { beginRefreshActivity } from "@/lib/pwa-refresh";
 import { useStoreRecordRefresh } from "@/lib/use-store-record-refresh";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Job, Command, Stock } from "@/lib/production/workspace";
@@ -247,6 +248,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
     async (body: { entity: string; command: Command }) => {
       if (lock.current) return null;
       lock.current = true;
+      const endActivity = beginRefreshActivity();
       setBusy(true);
       setError("");
       setStatus("Saving…");
@@ -299,6 +301,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         return null;
       } finally {
         lock.current = false;
+        endActivity();
         if (version === generation.current) setBusy(false);
       }
     },

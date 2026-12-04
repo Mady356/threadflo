@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { HomeHeader } from "./foundation";
 import { Row, Sheet } from "./ui";
+import { useAuth } from "@/lib/auth";
 import { useOSAccess } from "@/components/os/useOSAccess";
 import { canReadMaster } from "@/lib/threadflo/access";
 import { HelpReport } from "@/components/observability/HelpReport";
@@ -10,6 +11,7 @@ import "./more.css";
 
 /** Masters and task pickers use the same operational records. */
 export function More() {
+  const { signOut } = useAuth();
   const access = useOSAccess(),
     [account, setAccount] = useState(false);
   const groups = [
@@ -106,7 +108,7 @@ export function More() {
               <Row title="Threadflo Bridge" href="/more/settings/bridge" />
             ) : null}
             <HelpReport presentation="row" />
-            <Row title="Log out" href="/logout" />
+            <Row title="Log out" onClick={() => void signOut().finally(() => window.location.replace("/login"))} />
           </div>
         </Sheet>
       ) : null}
