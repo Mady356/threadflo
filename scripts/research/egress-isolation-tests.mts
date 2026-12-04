@@ -16,22 +16,46 @@ import { buildBundles, checkContainer, systemBin } from "./local-release.mts";
 const mode = process.argv[2];
 const listen = (s: TcpServer | ReturnType<typeof createTlsServer>) => new Promise<number>((r) => s.listen(0, "127.0.0.1", () => r((s.address() as AddressInfo).port)));
 const limits = { maxBytes: 1 << 20, timeoutMs: 5000 };
-const liveEnv = { NODE_ENV: "production", RESEARCH_LIVE_MODE: "authorized", RESEARCH_LIVE_AUTHORIZATION_REF: "synthetic-isolation-test" };
+const fixtureHost = "collector-fixture.invalid";
 
 /** A fake proxy that resolves the allowed name to a local TLS server (test-only; production never overrides resolution). */
-async function fakeTunnel(allow: string[], target: number, decisions: EgressDecision[]) {
-  const proxy = createEgressProxy({ allow, resolve: async () => [{ address: "93.184.216.34", family: 4 }], log: (d) => decisions.push(d),
+async function fakeTunnel(target: number) {
+  const proxy = createEgressProxy({ allow: [fixtureHost], resolve: async () => [{ address: "93.184.216.34", family: 4 }],
     connectTo: () => connect({ host: "127.0.0.1", port: target }) });
   return { proxy, port: await listen(proxy) };
 }
 
-// Child mode: the transport through the tunnel, with the test CA trusted via NODE_EXTRA_CA_CERTS by the parent.
+// This child can only request a reserved hostname through a loopback fixture proxy.
 if (mode === "--child-transport") {
-  const [, , , proxyPort] = process.argv;
-  Object.assign(process.env, liveEnv, { RESEARCH_EGRESS_PROXY: `http://127.0.0.1:${proxyPort}`, RESEARCH_EGRESS_PROXY_REQUIRED: "1" });
-  const r = await pinnedHttpsTransport({ method: "GET", url: "https://www.zohoapis.in/books/v3/organizations" }, limits);
+  const proxyPort = process.argv[3];
+  delete process.env.RESEARCH_EGRESS_PROXY;
+  if (proxyPort !== undefined) {
+    const port = Number(proxyPort);
+    assert(Number.isInteger(port) && port > 0 && port <= 65535);
+    process.env.RESEARCH_EGRESS_PROXY = `http://127.0.0.1:${port}`;
+  }
+  const r = await pinnedHttpsTransport({ method: "GET", url: `https://${fixtureHost}/fixture` }, limits);
   console.log(JSON.stringify({ status: r.status, body: Buffer.from(r.bytes).toString() }));
   process.exit(0);
+}
+
+function transportFixture({ port, ca, ci = false, nodeEnv = "production" }: {
+  port?: number; ca?: string; ci?: boolean; nodeEnv?: "production" | "development";
+} = {}) {
+  const args = ["--import", "tsx", "scripts/research/egress-isolation-tests.mts", "--child-transport"];
+  if (port !== undefined) args.push(String(port));
+  // Model the isolated collector with only synthetic settings. The acceptance runner keeps its CI environment.
+  const env = {
+    PATH: process.env.PATH,
+    NODE_ENV: nodeEnv,
+    NODE_EXTRA_CA_CERTS: ca,
+    CI: ci ? "true" : undefined,
+    RESEARCH_LIVE_MODE: "authorized",
+    RESEARCH_LIVE_AUTHORIZATION_REF: "synthetic-isolation-test",
+  };
+  return new Promise<{ status: number; stdout: string; stderr: string }>((resolve) =>
+    execFile(process.execPath, args, { env, encoding: "utf8", timeout: 20_000 },
+      (error, stdout, stderr) => resolve({ status: error ? (typeof error.code === "number" ? error.code : 1) : 0, stdout, stderr })));
 }
 
 let passed = 0;
@@ -75,45 +99,54 @@ try {
   pass("E02 operational, internal, metadata, IP-literal, wrong-port, other-provider and rebinding destinations are refused");
 
   // E03 TLS through the tunnel: certificate and hostname are verified; trusted CA succeeds
-  execFileSync(systemBin("openssl"), ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=www.zohoapis.in",
-    "-addext", "subjectAltName=DNS:www.zohoapis.in", "-keyout", join(work, "key.pem"), "-out", join(work, "cert.pem")], { stdio: "ignore" });
+  execFileSync(systemBin("openssl"), ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", `/CN=${fixtureHost}`,
+    "-addext", `subjectAltName=DNS:${fixtureHost}`, "-keyout", join(work, "key.pem"), "-out", join(work, "cert.pem")], { stdio: "ignore" });
   execFileSync(systemBin("openssl"), ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-subj", "/CN=wrong.example",
     "-addext", "subjectAltName=DNS:wrong.example", "-keyout", join(work, "wkey.pem"), "-out", join(work, "wcert.pem")], { stdio: "ignore" });
   const tls = createTlsServer({ key: readFileSync(join(work, "key.pem")), cert: readFileSync(join(work, "cert.pem")) }, (req, res) => res.end(`ok ${req.url}`));
   const tlsPort = await listen(tls);
   const wrong = createTlsServer({ key: readFileSync(join(work, "wkey.pem")), cert: readFileSync(join(work, "wcert.pem")) }, (_q, res) => res.end("impostor"));
   const wrongPort = await listen(wrong);
-  const d3: EgressDecision[] = [];
-  const good = await fakeTunnel(["www.zohoapis.in"], tlsPort, d3);
-  const bad = await fakeTunnel(["www.zohoapis.in"], wrongPort, d3);
-  // Async: the in-process proxy must keep serving while the child runs.
-  const child = (proxyPort: number, ca: string) => new Promise<{ status: number; stdout: string; stderr: string }>((resolve) =>
-    execFile(process.execPath, ["--import", "tsx", "scripts/research/egress-isolation-tests.mts", "--child-transport", String(proxyPort)],
-      { env: { ...process.env, NODE_EXTRA_CA_CERTS: ca }, encoding: "utf8", timeout: 20_000 },
-      (e, stdout, stderr) => resolve({ status: e ? (typeof e.code === "number" ? e.code : 1) : 0, stdout, stderr })));
-  const ok = await child(good.port, join(work, "cert.pem"));
-  assert.equal(ok.status, 0, ok.stderr);
-  assert.deepEqual(JSON.parse(ok.stdout.trim().split("\n").at(-1)!), { status: 200, body: "ok /books/v3/organizations" });
-  const untrusted = await child(good.port, join(work, "wcert.pem"));
-  assert.notEqual(untrusted.status, 0, "untrusted certificate must fail");
-  const impostor = await child(bad.port, join(work, "wcert.pem"));
-  assert.notEqual(impostor.status, 0, "certificate for another hostname must fail");
-  assert.match(impostor.stderr, /altnames|hostname|ERR_TLS_CERT_ALTNAME_INVALID/i);
-  good.proxy.close(); bad.proxy.close(); tls.close(); wrong.close();
-  pass("E03 the collector transport tunnels through the proxy and still verifies the provider certificate and hostname");
+  const good = await fakeTunnel(tlsPort);
+  const bad = await fakeTunnel(wrongPort);
+  let proxyConnections = 0;
+  good.proxy.on("connection", () => { proxyConnections++; });
+  const ca = join(work, "cert.pem");
+  const wrongCa = join(work, "wcert.pem");
+  try {
+    const blocked = await transportFixture({ port: good.port, ca, ci: true });
+    assert.notEqual(blocked.status, 0);
+    assert.match(blocked.stderr, /CI builds are fixture-only/);
+    assert.equal(proxyConnections, 0, "CI must deny before connecting to the proxy");
+
+    const ok = await transportFixture({ port: good.port, ca });
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.deepEqual(JSON.parse(ok.stdout.trim()), { status: 200, body: "ok /fixture" });
+    assert.equal(proxyConnections, 1, "the trusted request must traverse the proxy");
+    const untrusted = await transportFixture({ port: good.port, ca: wrongCa });
+    assert.notEqual(untrusted.status, 0, "untrusted certificate must fail");
+    assert.match(untrusted.stderr, /SELF_SIGNED_CERT|UNABLE_TO_VERIFY_LEAF_SIGNATURE/i);
+    const impostor = await transportFixture({ port: bad.port, ca: wrongCa });
+    assert.notEqual(impostor.status, 0, "certificate for another hostname must fail");
+    assert.match(impostor.stderr, /ERR_TLS_CERT_ALTNAME_INVALID/);
+  } finally {
+    good.proxy.close(); bad.proxy.close(); tls.close(); wrong.close();
+  }
+  pass("E03 CI denies before dialing; the isolated tunnel checks the certificate and hostname");
 
   // E04 the transport fails closed without the proxy, and when the proxy refuses
-  const keys = [...Object.keys(liveEnv), "RESEARCH_EGRESS_PROXY", "RESEARCH_EGRESS_PROXY_REQUIRED"];
-  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
-  Object.assign(process.env, liveEnv, { RESEARCH_EGRESS_PROXY_REQUIRED: "1" });
-  delete process.env.RESEARCH_EGRESS_PROXY;
-  await assert.rejects(pinnedHttpsTransport({ method: "GET", url: "https://www.zohoapis.in/x" }, limits), /egress proxy is required/);
+  const missingProxy = await transportFixture();
+  assert.notEqual(missingProxy.status, 0);
+  assert.match(missingProxy.stderr, /egress proxy is required/);
   const refuser = createEgressProxy({ allow: [], log: () => {} });
-  process.env.RESEARCH_EGRESS_PROXY = `http://127.0.0.1:${await listen(refuser)}`;
-  await assert.rejects(pinnedHttpsTransport({ method: "GET", url: "https://www.zohoapis.in/x" }, limits), /refused this destination/);
-  refuser.close();
-  for (const k of keys) if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k];
-  await assert.rejects(pinnedHttpsTransport({ method: "GET", url: "https://www.zohoapis.in/x" }, limits), /isolated production runtime/, "development still never egresses");
+  try {
+    const refused = await transportFixture({ port: await listen(refuser) });
+    assert.notEqual(refused.status, 0);
+    assert.match(refused.stderr, /refused this destination/);
+  } finally { refuser.close(); }
+  const development = await transportFixture({ nodeEnv: "development" });
+  assert.notEqual(development.status, 0);
+  assert.match(development.stderr, /isolated production runtime/);
   pass("E04 the collector transport refuses without the required proxy, on proxy refusal, and outside production");
 
   // E05 runtime-configuration checks reject drift

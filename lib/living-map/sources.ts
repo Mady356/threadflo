@@ -4,36 +4,26 @@ import {
   assessInsight, assessProposal, buildAssessmentRow, ENGAGEMENT_EVENTS, type Decision,
 } from "@/lib/living-map/measurement";
 import {
-  auditKey, computeMetric, metricsForNode, windowFor, type CountRow, type ExtractionRow, type InsightRow,
-  type MetricInputs, type MetricResult, type OpsEventRow, type ProposalRow, type SourceCoverage, type Window,
+  auditKey, auditWitnessKey, computeMetric, metricsForNode, windowFor, type CountRow, type ExtractionRow, type InsightRow,
+  type MetricInputs, type MetricResult, type OpsEventRow, type ProposalRow, type Window,
 } from "@/lib/living-map/metrics";
+import { InvalidMetricScope, parseMetricBusinessId, readMetricRows } from "@/lib/living-map/metric-reads";
 import { isUuid, workflowFor } from "@/lib/observability/model";
+
+export { ROW_LIMIT } from "@/lib/living-map/metric-reads";
 
 /**
  * Service-role reads for the operator APIs. Every query names its columns, is
  * bounded by a window and a row limit, and never selects free text, payloads,
  * stacks or document contents. Callers must already have passed the operator check.
  */
-export const ROW_LIMIT = 10_000;
-const AUDIT_CHUNK = 200;
+const AUDIT_CHUNK = 100;
 
 type Db = ReturnType<typeof createSupabaseAdminClient>;
 type Scope = { window: Window; businessId: string | null };
 
 function admin(): Db | null {
   return hasSupabaseAdminClient() ? createSupabaseAdminClient() : null;
-}
-
-async function bounded<T>(table: string, run: (limit: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<{ rows: T[]; coverage: SourceCoverage }> {
-  try {
-    const { data, error } = await run(ROW_LIMIT + 1);
-    if (error || !Array.isArray(data)) return { rows: [], coverage: { table, rowsLoaded: 0, rowLimit: ROW_LIMIT, truncated: false, available: false } };
-    const truncated = data.length > ROW_LIMIT;
-    const rows = (truncated ? data.slice(0, ROW_LIMIT) : data) as T[];
-    return { rows, coverage: { table, rowsLoaded: rows.length, rowLimit: ROW_LIMIT, truncated, available: true } };
-  } catch {
-    return { rows: [], coverage: { table, rowsLoaded: 0, rowLimit: ROW_LIMIT, truncated: false, available: false } };
-  }
 }
 
 function eventNamesFor(nodes: GraphNode[]) {
@@ -47,92 +37,119 @@ function eventNamesFor(nodes: GraphNode[]) {
   return Array.from(names);
 }
 
-/** Load only the sources the requested metrics need. */
+type SourceQuery = ReturnType<ReturnType<Db["from"]>["select"]>;
+
+function readRows<T>(db: Db, table: string, columns: string, filter: (query: SourceQuery) => SourceQuery,
+  options?: { key?: string; rowLimit?: number; signal?: AbortSignal }) {
+  const key = options?.key ?? "id";
+  return readMetricRows<T>(table, ({ after, limit, count, head, signal }) => {
+    let query = filter(db.from(table).select(columns, { count, head }));
+    if (after !== null) query = query.gt(key, after);
+    return (head ? query : query.order(key)).limit(limit).abortSignal(signal).retry(false);
+  }, options);
+}
+
+/** Load only the sources the requested metrics need. Null deliberately selects the operator-wide view. */
 export async function loadMetricInputs(nodes: GraphNode[], scope: Scope, db: Db | null = admin()): Promise<MetricInputs> {
+  const businessId = scope.businessId === null ? undefined : parseMetricBusinessId(scope.businessId);
   const inputs: MetricInputs = { window: scope.window, sources: {} };
   if (!db) return inputs;
   const needed = new Set(nodes.flatMap((node) => metricsForNode(node.id).flatMap((metric) => metric.sources)));
-  // Supabase builder generics are too deep to thread through a helper.
-  const own = (query: any) => (scope.businessId ? query.eq("business_id", scope.businessId) : query);
+  const own = (query: SourceQuery) => businessId === undefined ? query : query.eq("business_id", businessId);
   const { from, to } = scope.window;
-
+  const within = (query: SourceQuery, column: string) => own(query).gte(column, from).lte(column, to);
   const tasks: Promise<void>[] = [];
   if (needed.has("ops_events")) {
     const names = eventNamesFor(nodes);
-    tasks.push(bounded<OpsEventRow>("ops_events", (limit) => own(db.from("ops_events")
-      .select("name, status, business_id, operation_id, entity_id, metadata, occurred_at")
-      .in("name", names.length ? names : ["none"]).gte("occurred_at", from).lte("occurred_at", to))
-      .order("occurred_at", { ascending: false }).limit(limit)).then(({ rows, coverage }) => { inputs.opsEvents = rows; inputs.sources.ops_events = coverage; }));
+    tasks.push(readRows<OpsEventRow>(db, "ops_events", "id, name, status, business_id, operation_id, entity_id, metadata, occurred_at",
+      query => within(query, "occurred_at").in("name", names.length ? names : ["none"]))
+      .then(({ rows, coverage }) => { inputs.opsEvents = rows; inputs.sources.ops_events = coverage; }));
   }
   if (needed.has("intelligence_insights")) {
     const rules = nodes.flatMap((node) => node.telemetry?.insightRules || []);
-    tasks.push(bounded<InsightRow>("intelligence_insights", (limit) => own(db.from("intelligence_insights")
-      .select("id, business_id, rule, rule_version, occurrence, status, first_detected_at")
-      .in("rule", rules.length ? rules : ["none"]).gte("first_detected_at", from).lte("first_detected_at", to))
-      .order("first_detected_at", { ascending: false }).limit(limit)).then(({ rows, coverage }) => { inputs.insights = rows; inputs.sources.intelligence_insights = coverage; }));
+    tasks.push(readRows<InsightRow>(db, "intelligence_insights", "id, business_id, rule, rule_version, occurrence, status, first_detected_at",
+      query => within(query, "first_detected_at").in("rule", rules.length ? rules : ["none"]))
+      .then(({ rows, coverage }) => { inputs.insights = rows; inputs.sources.intelligence_insights = coverage; }));
   }
   if (needed.has("intelligence_proposals")) {
     const caps = nodes.flatMap((node) => node.telemetry?.proposalCapabilities || []);
-    tasks.push(bounded<ProposalRow>("intelligence_proposals", (limit) => own(db.from("intelligence_proposals")
-      .select("id, business_id, capability, status, operation_id, created_at")
-      .in("capability", caps.length ? caps : ["none"]).gte("created_at", from).lte("created_at", to))
-      .order("created_at", { ascending: false }).limit(limit)).then(({ rows, coverage }) => { inputs.proposals = rows; inputs.sources.intelligence_proposals = coverage; }));
+    tasks.push(readRows<ProposalRow>(db, "intelligence_proposals", "id, business_id, capability, status, operation_id, created_at",
+      query => within(query, "created_at").in("capability", caps.length ? caps : ["none"]))
+      .then(({ rows, coverage }) => { inputs.proposals = rows; inputs.sources.intelligence_proposals = coverage; }));
   }
   if (needed.has("document_extractions")) {
-    tasks.push(bounded<ExtractionRow>("document_extractions", (limit) => own(db.from("document_extractions")
-      .select("business_id, status, model, prompt_version, created_at").gte("created_at", from).lte("created_at", to))
-      .order("created_at", { ascending: false }).limit(limit)).then(({ rows, coverage }) => { inputs.extractions = rows; inputs.sources.document_extractions = coverage; }));
+    tasks.push(readRows<ExtractionRow>(db, "document_extractions", "id, business_id, status, model, prompt_version, created_at",
+      query => within(query, "created_at"))
+      .then(({ rows, coverage }) => { inputs.extractions = rows; inputs.sources.document_extractions = coverage; }));
   }
   if (needed.has("visual_human_corrections")) {
-    tasks.push(bounded<CountRow>("visual_human_corrections", (limit) => own(db.from("visual_human_corrections")
-      .select("business_id").gte("created_at", from).lte("created_at", to)).limit(limit))
+    tasks.push(readRows<CountRow>(db, "visual_human_corrections", "id, business_id", query => within(query, "created_at"))
       .then(({ rows, coverage }) => { inputs.corrections = rows; inputs.sources.visual_human_corrections = coverage; }));
   }
   if (needed.has("living_map_outcome_assessments")) {
     const ids = nodes.map((node) => node.id);
-    tasks.push(bounded<CountRow & { node_id: string }>("living_map_outcome_assessments", (limit) => own(db.from("living_map_outcome_assessments")
-      .select("business_id, node_id").in("node_id", ids).gte("assessed_at", from).lte("assessed_at", to)).limit(limit))
+    tasks.push(readRows<CountRow & { node_id: string }>(db, "living_map_outcome_assessments", "id, business_id, node_id",
+      query => within(query, "assessed_at").in("node_id", ids))
       .then(({ rows, coverage }) => { inputs.assessments = rows; inputs.sources.living_map_outcome_assessments = coverage; }));
   }
   await Promise.all(tasks);
 
   if (needed.has("intelligence_audit")) {
-    const keys = (inputs.proposals || []).filter((row) => row.status === "applied").map(auditKey).filter((key): key is string => Boolean(key && isUuid(key)));
-    const found = new Set<string>();
-    let available = true;
-    for (let i = 0; i < keys.length && available; i += AUDIT_CHUNK) {
-      const { data, error } = await db.from("intelligence_audit").select("operation_id").in("operation_id", keys.slice(i, i + AUDIT_CHUNK));
-      if (error || !Array.isArray(data)) available = false;
-      else for (const row of data) found.add(String(row.operation_id));
+    const proposals = inputs.sources.intelligence_proposals;
+    if (proposals?.available && !proposals.truncated) {
+      const keys = [...new Set((inputs.proposals || []).filter(row => row.status === "applied")
+        .map(auditKey).filter((key): key is string => Boolean(key && isUuid(key))))];
+      const found = new Set<string>();
+      const signal = AbortSignal.timeout(6000);
+      let requests = 0;
+      for (let i = 0; i < keys.length; i += AUDIT_CHUNK) {
+        const { rows, coverage } = await readRows<{ business_id: string; operation_id: string }>(
+          db, "intelligence_audit", "business_id, operation_id",
+          query => own(query).in("operation_id", keys.slice(i, i + AUDIT_CHUNK)),
+          { key: "operation_id", rowLimit: AUDIT_CHUNK, signal },
+        );
+        requests += coverage.requests ?? 0;
+        if (!coverage.available || coverage.truncated) {
+          inputs.sources.intelligence_audit = { ...coverage, rowLimit: keys.length, requests };
+          return inputs;
+        }
+        for (const row of rows) found.add(auditWitnessKey(row.business_id, row.operation_id));
+      }
+      inputs.auditOperations = found;
+      inputs.sources.intelligence_audit = {
+        table: "intelligence_audit", rowsLoaded: found.size, rowLimit: keys.length,
+        truncated: false, available: true, requests,
+        consistency: requests > 1 ? "read_committed_pages" : requests === 1 ? "single_statement" : undefined,
+      };
     }
-    inputs.sources.intelligence_audit = { table: "intelligence_audit", rowsLoaded: found.size, rowLimit: keys.length, truncated: false, available };
-    if (available) inputs.auditOperations = found;
   }
   return inputs;
 }
 
-export async function nodeMetrics(nodeId: string, options: { days?: unknown; businessId?: unknown }, db: Db | null = admin()): Promise<MetricResult[] | null> {
+export async function nodeMetrics(nodeId: string, options: { days?: unknown; businessId?: unknown }, db?: Db | null): Promise<MetricResult[] | null> {
+  const businessId = parseMetricBusinessId(options.businessId) ?? null;
   const node = getNode(nodeId);
   if (!node) return null;
-  const businessId = typeof options.businessId === "string" && isUuid(options.businessId) ? options.businessId : null;
   const window = windowFor(options.days);
   const inputs = await loadMetricInputs([node], { window, businessId }, db);
   return metricsForNode(nodeId).map((metric) => computeMetric(metric, nodeId, inputs));
 }
 
 /** One line per module: graph size, status mix, and module-level failure rate where it is defined. */
-export async function systemOverview(options: { days?: unknown }, db: Db | null = admin()) {
+export async function systemOverview(options: { days?: unknown; businessId?: unknown }, db?: Db | null) {
+  if (options.businessId !== undefined) throw new InvalidMetricScope("This view is global. Omit businessId.");
+  const client = db === undefined ? admin() : db;
   const window = windowFor(options.days);
   const modules = GRAPH_NODES.filter((node) => node.kind === "module");
   const measured = GRAPH_NODES.filter((node) => metricsForNode(node.id).some((metric) => metric.sources.includes("ops_events") && metric.instrumentation === "live" && metric.id.startsWith("workflow.")));
-  const inputs = await loadMetricInputs(measured, { window, businessId: null }, db);
+  const inputs = await loadMetricInputs(measured, { window, businessId: null }, client);
   const failure = (nodeId: string) => {
     const metric = metricsForNode(nodeId).find((candidate) => candidate.id === "workflow.failure_rate");
     return metric ? computeMetric(metric, nodeId, inputs) : null;
   };
   return {
     window,
-    configured: Boolean(db),
+    configured: Boolean(client),
     modules: modules.map((module) => {
       const members = memberIds(module.id).map((id) => getNode(id)).filter((node): node is GraphNode => Boolean(node));
       return {
@@ -167,23 +184,26 @@ export async function nodeIncidents(nodeId: string, db: Db | null = admin()) {
   if (!node || !db) return { available: false as const };
   const workflows = Array.from(new Set(memberIds(nodeId).flatMap((id) => getNode(id)?.telemetry?.opsEvents || []).map((name) => workflowFor(name))));
   const issueModules = ISSUE_MODULES[moduleOf(nodeId) || ""] || [];
+  const names = eventNamesFor([node]);
+  const window = windowFor(30);
   const [signals, issues, versions] = await Promise.all([
     workflows.length
       ? db.from("ops_issue_signals").select("fingerprint, classification, workflow, business_count, occurrence_count, sharing, updated_at")
-        .in("workflow", workflows).order("occurrence_count", { ascending: false }).limit(20)
+        .in("workflow", workflows).order("occurrence_count", { ascending: false }).order("fingerprint").limit(20)
       : Promise.resolve({ data: [], error: null }),
     issueModules.length
-      ? db.from("support_issues").select("status, module").in("module", issueModules).in("status", ["open", "investigating"]).limit(1000)
-      : Promise.resolve({ data: [], error: null }),
-    db.from("ops_events").select("app_version").in("name", eventNamesFor([node]).length ? eventNamesFor([node]) : ["none"])
-      .gte("occurred_at", windowFor(30).from).order("occurred_at", { ascending: false }).limit(1000),
+      ? readRows<{ status: string }>(db, "support_issues", "id, status",
+        query => query.in("module", issueModules).in("status", ["open", "investigating"]))
+      : null,
+    readRows<{ app_version: string | null }>(db, "ops_events", "id, app_version",
+      query => query.in("name", names.length ? names : ["none"]).gte("occurred_at", window.from).lte("occurred_at", window.to)),
   ]);
   const versionCounts = new Map<string, number>();
-  for (const row of (versions.data || []) as { app_version: string | null }[]) {
+  for (const row of versions.rows) {
     const key = row.app_version || "unknown";
     versionCounts.set(key, (versionCounts.get(key) || 0) + 1);
   }
-  const issueRows = (issues.data || []) as { status: string; module: string }[];
+  const issueRows = issues?.rows ?? [];
   return {
     available: true as const,
     signals: signals.error ? null : (signals.data || []).map((row: Record<string, unknown>) => ({
@@ -191,12 +211,13 @@ export async function nodeIncidents(nodeId: string, db: Db | null = admin()) {
       businessCount: Number(row.business_count || 0), occurrenceCount: Number(row.occurrence_count || 0), sharing: String(row.sharing),
       updatedAt: row.updated_at ? String(row.updated_at) : null,
     })),
-    openIssues: issues.error ? null : {
+    openIssues: issues && (!issues.coverage.available || issues.coverage.truncated) ? null : {
       open: issueRows.filter((row) => row.status === "open").length,
       investigating: issueRows.filter((row) => row.status === "investigating").length,
       modules: issueModules,
     },
-    appVersions: versions.error ? null : Array.from(versionCounts.entries()).map(([version, events]) => ({ version, events })),
+    appVersions: !versions.coverage.available || versions.coverage.truncated
+      ? null : Array.from(versionCounts.entries()).map(([version, events]) => ({ version, events })),
   };
 }
 
@@ -235,9 +256,12 @@ export async function assessSubject(input: { subjectKind: unknown; subjectId: un
     if (error || !insight) return { ok: false, status: 404, error: "Unknown subject." };
     const nodeId = nodeForInsightRule(String(insight.rule));
     if (!nodeId) return { ok: false, status: 422, error: "This rule is not on the graph." };
-    const decisions = await db.from("ops_events").select("metadata").eq("business_id", insight.business_id)
-      .eq("name", ENGAGEMENT_EVENTS.decided).eq("entity_id", id).limit(200);
-    const seen = new Set(((decisions.data || []) as { metadata: Record<string, unknown> | null }[])
+    const decisions = await readRows<{ metadata: Record<string, unknown> | null }>(db, "ops_events", "id, metadata",
+      query => query.eq("business_id", insight.business_id).eq("name", ENGAGEMENT_EVENTS.decided).eq("entity_id", id), { rowLimit: 200 });
+    if (!decisions.coverage.available || decisions.coverage.truncated) {
+      return { ok: false, status: 503, error: "Decision evidence is incomplete." };
+    }
+    const seen = new Set(decisions.rows
       .filter((row) => Number(row.metadata?.occurrence) === Number(insight.occurrence))
       .map((row) => String(row.metadata?.decision || "")));
     // Several people can disagree. Only a single recorded decision is attributed to the occurrence.
@@ -245,7 +269,7 @@ export async function assessSubject(input: { subjectKind: unknown; subjectId: un
     built = buildAssessmentRow(assessInsight({
       id: String(insight.id), businessId: String(insight.business_id), rule: String(insight.rule), ruleVersion: String(insight.rule_version),
       occurrence: Number(insight.occurrence), status: String(insight.status),
-    }, nodeId, decisions.error ? null : decision));
+    }, nodeId, decision));
   } else {
     return { ok: false, status: 400, error: "Unknown subject." };
   }
@@ -259,6 +283,6 @@ export async function recentAssessments(nodeId: string, db: Db | null = admin())
   if (!db || !getNode(nodeId)) return null;
   const { data, error } = await db.from("living_map_outcome_assessments")
     .select("id, node_id, subject_kind, subject_id, subject_occurrence, subject_version, operation_id, decision, execution_evidence, outcome, outcome_evidence, causal_status, evidence, limitations, method_version, contract_version, assessed_at")
-    .eq("node_id", nodeId).order("assessed_at", { ascending: false }).limit(100);
+    .eq("node_id", nodeId).order("assessed_at", { ascending: false }).order("id", { ascending: false }).limit(100);
   return error ? null : data;
 }

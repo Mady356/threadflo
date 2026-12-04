@@ -9,7 +9,7 @@ import { nodeIdParam, withOperator } from "../lib/living-map/http";
 import {
   assessInsight, assessProposal, buildAssessmentRow, buildDecisionEvent, buildEngagementEvent, parseEngagementBody, proposalStage,
 } from "../lib/living-map/measurement";
-import { computeMetric, METRIC_DEFINITIONS, metricsForNode, windowFor, type MetricInputs, type OpsEventRow } from "../lib/living-map/metrics";
+import { auditWitnessKey, computeMetric, METRIC_DEFINITIONS, metricsForNode, windowFor, type MetricInputs, type OpsEventRow } from "../lib/living-map/metrics";
 import { assessSubject, loadMetricInputs, nodeMetrics, ROW_LIMIT } from "../lib/living-map/sources";
 import { INSIGHT_RULES } from "../lib/intelligence/insights";
 import { AgentAccessError, agentDecision } from "../lib/observability/agents";
@@ -42,17 +42,28 @@ class FakeDb {
   constructor(public tables: Record<string, Record<string, unknown>[]>) {}
   from(table: string) {
     const db = this;
-    let rows = [...(db.tables[table] || [])];
+    let rows: Record<string, unknown>[] = (db.tables[table] || []).map((row, index) =>
+      ({ id: `00000000-0000-4000-8000-${String(index + 1).padStart(12, "0")}`, ...row }));
     let single = false;
+    let limit: number | undefined;
+    let count = false;
+    let head = false;
     let insertRow: Record<string, unknown> | null = null;
     const builder: any = {
-      select(columns: string) { db.selected[table] = [...(db.selected[table] || []), ...columns.split(",").map((c) => c.trim())]; return builder; },
+      select(columns: string, options?: { count?: string; head?: boolean }) {
+        db.selected[table] = [...(db.selected[table] || []), ...columns.split(",").map(c => c.trim())];
+        count = options?.count === "exact"; head = options?.head === true;
+        return builder;
+      },
       eq(column: string, value: unknown) { rows = rows.filter((row) => row[column] === value); return builder; },
       in(column: string, values: unknown[]) { rows = rows.filter((row) => values.includes(row[column])); return builder; },
       gte(column: string, value: string) { rows = rows.filter((row) => String(row[column]) >= value); return builder; },
       lte(column: string, value: string) { rows = rows.filter((row) => String(row[column]) <= value); return builder; },
-      order() { return builder; },
-      limit(n: number) { rows = rows.slice(0, n); return builder; },
+      gt(column: string, value: string) { rows = rows.filter(row => String(row[column]) > value); return builder; },
+      order(column: string) { rows.sort((a, b) => String(a[column]).localeCompare(String(b[column]))); return builder; },
+      limit(n: number) { limit = n; return builder; },
+      abortSignal() { return builder; },
+      retry() { return builder; },
       maybeSingle() { single = true; return builder; },
       insert(row: Record<string, unknown>) { insertRow = row; return builder; },
       then(resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) {
@@ -63,7 +74,7 @@ class FakeDb {
             list.push(insertRow);
             return resolve({ data: { id: `row-${list.length}`, assessed_at: at(0) }, error: null });
           }
-          return resolve({ data: single ? rows[0] ?? null : rows, error: null });
+          return resolve({ data: single ? rows[0] ?? null : head ? null : rows.slice(0, limit), count: count ? rows.length : null, error: null });
         } catch (error) {
           return reject(error);
         }
@@ -369,7 +380,7 @@ async function main() {
     const acceptance = computeMetric(METRIC_DEFINITIONS.find((m) => m.id === "proposal.acceptance_rate")!, "capability:action.production-due-date", inputsWith({ proposals }, ["intelligence_proposals"]));
     assert.equal(acceptance.numerator, 12);
     assert.equal(acceptance.denominator, 20, "pending and stale proposals have no decision");
-    const audit = new Set(Array.from({ length: 10 }, (_, i) => `op-${i}`));
+    const audit = new Set(Array.from({ length: 10 }, (_, i) => auditWitnessKey(businessA, `op-${i}`)));
     const verified = computeMetric(METRIC_DEFINITIONS.find((m) => m.id === "proposal.verified_execution_rate")!, "capability:action.production-due-date",
       inputsWith({ proposals, auditOperations: audit }, ["intelligence_proposals", "intelligence_audit"]));
     assert.equal(verified.numerator, 10);
