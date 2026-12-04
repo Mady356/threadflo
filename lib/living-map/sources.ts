@@ -258,6 +258,9 @@ export async function assessSubject(input: { subjectKind: unknown; subjectId: un
     if (!nodeId) return { ok: false, status: 422, error: "This rule is not on the graph." };
     const decisions = await readRows<{ metadata: Record<string, unknown> | null }>(db, "ops_events", "id, metadata",
       query => query.eq("business_id", insight.business_id).eq("name", ENGAGEMENT_EVENTS.decided).eq("entity_id", id), { rowLimit: 200 });
+    if (!decisions.coverage.available || decisions.coverage.truncated) {
+      return { ok: false, status: 503, error: "Decision evidence is incomplete." };
+    }
     const seen = new Set(decisions.rows
       .filter((row) => Number(row.metadata?.occurrence) === Number(insight.occurrence))
       .map((row) => String(row.metadata?.decision || "")));

@@ -4,7 +4,7 @@ import { getNode } from "../lib/living-map/graph";
 import { livingMapJson, withMetricQuery } from "../lib/living-map/http";
 import { InvalidMetricScope, ROW_LIMIT } from "../lib/living-map/metric-reads";
 import { windowFor } from "../lib/living-map/metrics";
-import { loadMetricInputs, nodeIncidents, nodeMetrics, systemOverview } from "../lib/living-map/sources";
+import { assessSubject, loadMetricInputs, nodeIncidents, nodeMetrics, systemOverview } from "../lib/living-map/sources";
 import { GET as metricRoute } from "../app/api/internal/living-map/nodes/[id]/metrics/route";
 import { GET as agentRoute } from "../app/api/internal/living-map/nodes/[id]/agent-context/route";
 import { GET as overviewRoute } from "../app/api/internal/living-map/overview/route";
@@ -160,6 +160,20 @@ async function main() {
   assert.equal(incidents.openIssues?.open, 1001);
   assert.equal(incidents.appVersions?.[0].events, 1500);
   console.log("PASS coverage for all metric sources and incident counts, plus business-bound audit witnesses");
+
+  const insightId = uuid(701);
+  const uncountedDecisions = gateway({
+    intelligence_insights: [{
+      id: insightId, business_id: businessA, rule: "jobs-overdue", rule_version: "v1", occurrence: 1, status: "resolved",
+    }],
+    ops_events: [],
+  }, 1000, call => call.table === "ops_events" ? "no_count" : undefined);
+  assert.deepEqual(await assessSubject({ subjectKind: "insight", subjectId: insightId }, uncountedDecisions.db), {
+    ok: false, status: 503, error: "Decision evidence is incomplete.",
+  });
+  assert(uncountedDecisions.calls.every(call => call.method !== "POST"),
+    "An incomplete decision read cannot be frozen in an immutable assessment.");
+  console.log("PASS incomplete decision history cannot create an immutable assessment");
 
   const query = (suffix: string, supportsBusiness: boolean, authorized = true) => withMetricQuery(
     request(suffix), supportsBusiness, async value => livingMapJson(value), async () => authorized ? { id: businessA } : null,
