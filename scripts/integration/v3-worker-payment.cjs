@@ -283,11 +283,13 @@ async function main() {
         }
       }
     }
+    const accountStarted = performance.now();
     await page.goto(account);
     await expect(
       page.getByRole("button", { name: "Record payment", exact: true }),
     ).toBeVisible({ timeout: 45000 });
     await expect(page.locator(".more-worker-balance")).toContainText("₹700");
+    console.log("worker_account_ready_ms", Math.round(performance.now() - accountStarted));
     await expect(
       page.getByText("Pending approval", { exact: true }),
     ).toBeVisible();

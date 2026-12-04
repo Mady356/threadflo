@@ -7,13 +7,13 @@ const { checkInvoiceShare } = require("./purchase-invoice-share.cjs");
 const { checkCapturedPurchase } = require("./v3-captured-purchase.cjs");
 const { Client } = require("pg");
 const { expect: assertions } = require("@playwright/test");
-const { base, openLocalOwner } = require("./v3-local-owner.cjs");
+const { base, openLocalOwner, assertLocalTestBackend } = require("./v3-local-owner.cjs");
 
 const expect = assertions.configure({ timeout: 15000 });
 async function main() {
   const [configPath, out] = process.argv.slice(2);
   const config = JSON.parse(await fs.readFile(configPath));
-  assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
+  assertLocalTestBackend(config);
   const { auth, branch, browser, context } = await openLocalOwner(
     configPath,
     "PurchaseArticles",

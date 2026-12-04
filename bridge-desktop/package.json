@@ -14,7 +14,7 @@
     "test:electron": "npm run build && node tests/native-smoke.cjs"
   },
   "dependencies": { "electron-updater": "6.8.9" },
-  "devDependencies": { "electron": "44.7.0", "electron-builder": "^26.0.0" },
+  "devDependencies": { "electron": "44.12.1", "electron-builder": "^26.0.0" },
   "build": {
     "appId": "in.threadflo.bridge.desktop",
     "productName": "Threadflo Bridge",
