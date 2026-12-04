@@ -42,6 +42,10 @@ jobs:
           npm ci --no-fund --no-audit
           npm audit --audit-level=high
           npm audit --prefix bridge-desktop --audit-level=high
+      - name: Verify Living Map metric coverage and access
+        run: |
+          npm run test:living-map
+          npm run test:living-map-metric-reads
       - name: Build and exercise the production-mode web app
         env:
           PWA_TEST_URL: http://127.0.0.1:3239
