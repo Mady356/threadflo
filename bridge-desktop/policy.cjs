@@ -73,8 +73,21 @@ function validateRequest(method, input = {}) {
     throw Error("Invalid printer edit");
   return input;
 }
-// Only this fixed account-settings page can leave the sandbox, in the system browser.
-function allowedExternalLink(url) {
-  return url === "https://app.threadflo.in/more/settings/bridge/zoho";
+function loopbackHost(host) {
+  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "print.localhost";
+}
+// Only the paired origin's Zoho settings page can leave the sandbox.
+function allowedExternalLink(url, server) {
+  let target, origin;
+  try {
+    target = new URL(url);
+    origin = new URL(server || "https://app.threadflo.in");
+  } catch {
+    return false;
+  }
+  const loopback = loopbackHost(origin.hostname);
+  if (origin.username || origin.password || target.username || target.password) return false;
+  if (origin.protocol !== "https:" && !(origin.protocol === "http:" && loopback)) return false;
+  return target.origin === origin.origin && target.pathname === "/more/settings/bridge/zoho" && !target.search && !target.hash;
 }
 module.exports = { validateRequest, allowedExternalLink };

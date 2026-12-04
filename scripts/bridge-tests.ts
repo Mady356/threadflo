@@ -641,6 +641,46 @@ test("ERP: unreachable Tally retries with backoff, then fails", async () => {
   assert.ok(conn);
 });
 
+test("Tally downtime pauses reads, keeps the printer queue, and does not revive a failed write", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const conn = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Shop", companyGuid: "guid", expectedCompanyGuid: "guid" } });
+  const printer = await withPrinter(ctxA, device);
+  const printed = (await svc.createPrintJob(ctxA, { labels: label(1), printerId: printer.id, idempotencyKey: "during-tally-down" })).job;
+  const read = await svc.readTallyReceipts(ctxA, conn.id);
+  assert.equal((await svc.readTallyReceipts(ctxA, conn.id)).id, read.id, "equivalent pending receipt reads collapse");
+  await svc.heartbeat(device, {
+    printers: [{ systemName: "ZDesigner ZD421-203dpi ZPL", driver: "ZDesigner", status: "online" }],
+    printerStatuses: { "ZDesigner ZD421-203dpi ZPL": "online" },
+    connections: { [conn.id]: { reachable: false, code: "connect_refused" } },
+  }, null);
+  const held = (await store.select<ErpConnectionRow>("erp_connections", { business_id: "biz-a", id: conn.id }))[0];
+  assert.equal(held.status, "needs_attention");
+  assert.equal(held.last_error_code, "tally_not_running");
+  assert.equal(svc.tallyAutomaticHold(held), true);
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: read.id }))[0].status, "paused");
+  const purchase = await svc.postVoucher(ctxA, "purchase", { localId: "p-down", number: "PE/9", date: "2026-10-06", party: { name: "Mill" }, lines: [{ itemName: "Fabric", quantity: 1, unit: "m", rate: 10, taxable: 10, gstPercent: 0 }], cgst: 0, sgst: 0, igst: 0, roundOff: 0, total: 10 });
+  const polled = await svc.poll(device, { waitSeconds: 0 });
+  assert.ok(polled.printJobs.some((job) => job.id === printed.id));
+  assert.ok(polled.syncJobs.some((job) => job.id === purchase.id));
+  assert.ok(!polled.syncJobs.some((job) => job.operation === "get_payments"));
+  const claimed = polled.syncJobs.find((job) => job.id === purchase.id)!;
+  await svc.reportSyncJob(device, purchase.id, { attempt: claimed.attempt, result: { ok: false, code: "timeout", retryable: true } });
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: purchase.id }))[0].status, "failed");
+  await svc.heartbeat(device, {
+    printers: [{ systemName: "ZDesigner ZD421-203dpi ZPL", status: "online" }],
+    printerStatuses: { "ZDesigner ZD421-203dpi ZPL": "online" },
+    connections: { [conn.id]: { reachable: true, code: null } },
+  }, null);
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: read.id }))[0].status, "queued");
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: purchase.id }))[0].status, "failed");
+  const [livePrinter] = await store.select<{ status: string }>("printers", { business_id: "biz-a", id: printer.id });
+  assert.equal(livePrinter.status, "online");
+  await svc.heartbeat(device, { connections: { [conn.id]: { reachable: true, code: "tally_company_mismatch" } } }, null);
+  assert.equal((await store.select<ErpConnectionRow>("erp_connections", { business_id: "biz-a", id: conn.id }))[0].last_error_code, "tally_company_mismatch");
+  assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: purchase.id }))[0].status, "failed");
+});
+
 test("ERP: a job held offline and never run is released, not marked interrupted", async () => {
   fresh();
   const { device } = await pair(ctxA);

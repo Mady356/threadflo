@@ -50,6 +50,12 @@ test("only the fixed Zoho settings URL can open in the system browser", () => {
     url.replace("app.threadflo.in", "app.threadflo.in.evil.test"),
   ])
     assert.equal(allowedExternalLink(unsafe), false);
+  const staging = "https://staging.threadflo.in/more/settings/bridge/zoho";
+  assert.equal(allowedExternalLink(staging, "https://staging.threadflo.in"), true);
+  assert.equal(allowedExternalLink(staging, "https://app.threadflo.in"), false);
+  assert.equal(allowedExternalLink(url, "https://staging.threadflo.in"), false);
+  assert.equal(allowedExternalLink("http://127.0.0.1:3000/more/settings/bridge/zoho", "http://127.0.0.1:3000"), true);
+  assert.equal(allowedExternalLink("http://localhost.evil.com/more/settings/bridge/zoho", "http://localhost.evil.com"), false);
 });
 
 test("desktop queue reads and reviews cannot supply scope or replacement labels", () => {

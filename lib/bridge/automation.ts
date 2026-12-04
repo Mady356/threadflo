@@ -2,7 +2,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getBridgeStore } from "./store";
 import { connectionScope } from "./connection-scope";
 import type { AgentDevice } from "./service";
-import { enqueuePlan, connectorFor } from "./service";
+import { enqueuePlan, connectorFor, tallyAutomaticHold } from "./service";
 import type { ErpConnectionRow } from "./types";
 import { saleVoucher, type ApprovedIdentity } from "./sale-voucher";
 import {pumpFinancial} from "./financial-automation";
@@ -22,6 +22,9 @@ export async function pumpAutomation(device: AgentDevice) {
     if (owner.error || !["owner", "admin"].includes(owner.data?.role)) continue;
     const connector = await connectorFor(c);
     if (!connector) continue;
+    // Tally being down must not mint another failed receipt read every poll.
+    // Staged receipt evidence below is local and still applied.
+    if (!tallyAutomaticHold(c)) {
     const bucket = Math.floor(Date.now() / 300_000);
     await enqueuePlan(c.business_id,c,connector.getPayments(), { idempotencyKey:`auto-receipts:${c.id}:${bucket}`,requestedBy:enabled.approved_by });
     const rows = await s.select<{ id: string; snapshot: Parameters<typeof saleVoucher>[0]; visit_id: string }>("bridge_sale_outbox", { business_id: c.business_id, connection_id:c.id, connection_scope:scope, status:"pending" }, { order:[{column:"created_at"}],limit:5 });
@@ -42,6 +45,7 @@ export async function pumpAutomation(device: AgentDevice) {
     }
     await pumpPurchases({businessId:c.business_id,userId:enabled.approved_by,userName:"Automation",businessName:"Threadflo",role:owner.data?.role,canManage:true,canOperate:true},c,db);
     await pumpFinancial({businessId:c.business_id,userId:enabled.approved_by,userName:"Automation",businessName:"Threadflo",role:owner.data?.role,canManage:true,canOperate:true},c,db);
+    }
     const receipts = await s.select<{id:string}>("bridge_receipt_evidence", {business_id:c.business_id,connection_id:c.id,connection_scope:scope,status:"pending"}, {limit:5,order:[{column:"auto_checked_at"},{column:"created_at"}]});
     for (const e of receipts) {
       const {data,error} = await db.rpc("bridge_auto_apply_receipt",{p_business:c.business_id,p_evidence:e.id});

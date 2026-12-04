@@ -79,6 +79,13 @@ export const ONLINE_WINDOW_MS = 90_000;
 const PRINT_LEASE_SECONDS = 120;
 const SYNC_LEASE_SECONDS = 180;
 const AMBIGUOUS_WRITE_ERRORS = new Set(["timeout", "interrupted", "http_error", "response_incomplete", "response_too_large"]);
+// Availability holds a read. Company mismatch stays held until someone reviews it.
+const TALLY_HOLD_CODES = new Set(["tally_not_running", "tally_no_company", "tally_company_closed", "tally_company_mismatch", "tally_company_unpinned"]);
+const TALLY_RESUME_CODES = new Set(["tally_not_running", "tally_no_company", "tally_company_closed"]);
+
+export function tallyAutomaticHold(connection: { provider: string; status: string; last_error_code: string | null }) {
+  return connection.provider === "tally" && connection.status === "needs_attention" && TALLY_HOLD_CODES.has(connection.last_error_code ?? "");
+}
 
 export class BridgeError extends Error {
   constructor(message: string, readonly status = 400, readonly code = "bad_request") {
@@ -1214,6 +1221,16 @@ export async function enqueuePlan(
     const existing = (await s.select<SyncJobRow>("sync_jobs", { business_id: businessId, idempotency_key: opts.idempotencyKey }, { limit: 1 }))[0];
     if (existing) return existing;
   }
+  if (plan.idempotent && plan.direction !== "push") {
+    const entityType = opts.entityType ?? null;
+    const entityId = opts.entityId ?? null;
+    const scope = connectionScope(connection);
+    const open = await s.select<SyncJobRow>("sync_jobs", {
+      business_id: businessId, connection_id: connection.id, operation: plan.operation, status: ["queued", "running"],
+    }, { limit: 20 });
+    const same = open.find((job) => job.entity_type === entityType && job.entity_id === entityId && job.connection_scope === scope && job.direction === plan.direction);
+    if (same) return same;
+  }
   const unsupported = plan.instruction.transport === "unsupported";
   if (!unsupported && !connection.device_id) {
     throw new BridgeError(`Choose which computer runs ${connection.display_name} first.`, 409, "no_device");
@@ -1570,6 +1587,54 @@ export function agentConfig(device: BridgeDeviceRow, settings: BridgeSettings, c
   };
 }
 
+function reportedTally(raw: unknown) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const row = raw as Record<string, unknown>;
+  if (typeof row.reachable !== "boolean") return null;
+  return { reachable: row.reachable, code: typeof row.code === "string" ? row.code.slice(0, 40) : null };
+}
+
+/** Heartbeat probe is independent of print jobs and of failed financial writes. */
+async function applyReportedTally(device: AgentDevice, reported: Record<string, unknown> | undefined) {
+  if (!reported) return;
+  const s = store();
+  const connections = await s.select<ErpConnectionRow>("erp_connections", { business_id: device.business_id, device_id: device.id, provider: "tally", disconnected_at: null });
+  for (const connection of connections) {
+    const probe = reportedTally(reported[connection.id]);
+    if (!probe) continue;
+    const review = probe.code === "tally_company_mismatch" || probe.code === "tally_company_unpinned";
+    const down = !probe.reachable && !review && probe.code !== "timeout" && probe.code !== "http_error";
+    if (review || down) {
+      const code = review ? probe.code! : probe.code === "tally_no_company" || probe.code === "tally_company_closed" ? probe.code : "tally_not_running";
+      await s.update("erp_connections", { business_id: device.business_id, id: connection.id }, {
+        status: "needs_attention", last_error_code: code, last_error_message: friendlyError(code, { system: connection.display_name }).title, last_health_at: nowIso(),
+      });
+      const queued = await s.select<SyncJobRow>("sync_jobs", { business_id: device.business_id, connection_id: connection.id, status: "queued" });
+      for (const job of queued) {
+        if (!job.is_idempotent || job.direction === "push") continue;
+        await s.update("sync_jobs", { business_id: device.business_id, id: job.id, status: "queued" }, {
+          status: "paused", error_code: code, error_message: "Waiting until TallyPrime can answer this read.", lease_expires_at: null,
+        });
+      }
+    } else if (probe.reachable) {
+      // A later financial-write failure can replace the connection error. Resume
+      // still follows the paused read's own code, and never a review hold.
+      if (TALLY_RESUME_CODES.has(connection.last_error_code ?? "")) {
+        await s.update("erp_connections", { business_id: device.business_id, id: connection.id }, {
+          status: connection.config.company ? "connected" : "pending_setup", last_error_code: null, last_error_message: null, last_health_at: nowIso(),
+        });
+      }
+      const paused = await s.select<SyncJobRow>("sync_jobs", { business_id: device.business_id, connection_id: connection.id, status: "paused" });
+      for (const job of paused) {
+        if (!job.is_idempotent || !TALLY_RESUME_CODES.has(job.error_code ?? "")) continue;
+        await s.update("sync_jobs", { business_id: device.business_id, id: job.id, status: "paused" }, {
+          status: "queued", next_attempt_at: nowIso(), error_code: null, error_message: null, error_detail: null, lease_expires_at: null, completed_at: null,
+        });
+      }
+    }
+  }
+}
+
 export async function heartbeat(device: AgentDevice, payload: Record<string, unknown>, ip: string | null) {
   const s = store();
   const now = nowIso();
@@ -1598,6 +1663,7 @@ export async function heartbeat(device: AgentDevice, payload: Record<string, unk
   }
   await s.update("bridge_devices", { business_id: device.business_id, id: device.id }, patch);
   await upsertCapabilities(device, payload.capabilities);
+  if (health.connections) await applyReportedTally(device, health.connections);
 
   // Printer status: what the OS reports, and "offline" for printers that vanished.
   const printers = await s.select<PrinterRow>("printers", { business_id: device.business_id, device_id: device.id, archived_at: null });
@@ -1967,6 +2033,13 @@ export async function reportSyncJob(device: AgentDevice, jobId: string, input: {
 
   // A non-idempotent financial write with an ambiguous transport outcome is
   // never automatically resent, even if a compromised/old agent marks it retryable.
+  if (job.is_idempotent && TALLY_RESUME_CODES.has(outcome.code ?? "")) {
+    await s.update("sync_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "failed", finished_at: now, error_code: outcome.code ?? null, error_detail: outcome.detail ?? null });
+    await s.update("sync_jobs", guard, { status: "paused", lease_expires_at: null, completed_at: null, error_code: outcome.code ?? null, error_message: outcome.summary, error_detail: outcome.detail ?? null });
+    if (connection) await s.update("erp_connections", { business_id: device.business_id, id: connection.id }, { status: "needs_attention", last_error_code: outcome.code ?? "unknown", last_error_message: outcome.summary, ...(job.direction === "check" ? { last_health_at: now } : {}) });
+    return { accepted: true, status: "paused" };
+  }
+
   const ambiguousWrite = !job.is_idempotent && AMBIGUOUS_WRITE_ERRORS.has(outcome.code ?? "");
   const retry = !ambiguousWrite && outcome.retryable === true && job.attempt_count < job.max_attempts;
   await s.update("sync_attempts", { business_id: device.business_id, job_id: jobId, attempt_no: attempt }, { status: "failed", finished_at: now, error_code: outcome.code ?? null, error_detail: outcome.detail ?? null });

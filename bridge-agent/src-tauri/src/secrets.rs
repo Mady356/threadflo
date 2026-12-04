@@ -11,27 +11,34 @@ fn entry(name: &str) -> Result<keyring::Entry> {
     keyring::Entry::new(SERVICE, name).context("opening the system keychain")
 }
 
-pub fn device_secret(device_id: &str) -> Result<Option<String>> {
-    match entry(&format!("device:{device_id}"))?.get_password() {
+fn device_account(scope: Option<&str>, device_id: &str) -> String {
+    match scope {
+        Some(scope) => format!("device:{scope}:{device_id}"),
+        None => format!("device:{device_id}"),
+    }
+}
+
+pub fn device_secret(scope: Option<&str>, device_id: &str) -> Result<Option<String>> {
+    match entry(&device_account(scope, device_id))?.get_password() {
         Ok(s) => Ok(Some(s)),
         Err(keyring::Error::NoEntry) => Ok(None),
         Err(e) => Err(e).context("reading the device secret"),
     }
 }
 
-pub fn store_device_secret(device_id: &str, secret: &str) -> Result<()> {
-    entry(&format!("device:{device_id}"))?.set_password(secret).context("saving the device secret")
+pub fn store_device_secret(scope: Option<&str>, device_id: &str, secret: &str) -> Result<()> {
+    entry(&device_account(scope, device_id))?.set_password(secret).context("saving the device secret")
 }
 
-pub fn forget_device(device_id: &str) {
-    if let Ok(e) = entry(&format!("device:{device_id}")) {
+pub fn forget_device(scope: Option<&str>, device_id: &str) {
+    if let Ok(e) = entry(&device_account(scope, device_id)) {
         let _ = e.delete_credential();
     }
 }
 
-/// 256-bit key for the local queue, created on first run.
-pub fn queue_key() -> Result<[u8; 32]> {
-    let e = entry("queue-key")?;
+/// 256-bit key for this origin's local queue. Production keeps the historical account.
+pub fn queue_key(scope: Option<&str>) -> Result<[u8; 32]> {
+    let e = entry(match scope { Some(scope) => format!("queue-key:{scope}"), None => "queue-key".into() }.as_str())?;
     match e.get_password() {
         Ok(hex) => return decode_hex32(&hex).context("invalid queue key; preserve existing encrypted journal and repair secure storage"),
         Err(keyring::Error::NoEntry) => {},

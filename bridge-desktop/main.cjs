@@ -118,8 +118,12 @@ else {
       },
     });
     window.webContents.setWindowOpenHandler(({ url }) => {
-      if (window.webContents.getURL() === page && allowedExternalLink(url))
-        void shell.openExternal(url).catch(() => {});
+      void request("status", {})
+        .then((status) => {
+          if (window && !window.isDestroyed() && window.webContents.getURL() === page && allowedExternalLink(url, status && status.server))
+            return shell.openExternal(url);
+        })
+        .catch(() => {});
       return { action: "deny" };
     });
     window.webContents.on("will-navigate", (event, url) => {

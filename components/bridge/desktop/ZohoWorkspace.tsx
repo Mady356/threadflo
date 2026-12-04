@@ -6,16 +6,31 @@ import { NativeZohoWorkspace } from "./NativeZohoWorkspace";
 import { ZohoScreen, type Row } from "./ZohoScreen";
 import type { ZohoReviewSession } from "@/lib/bridge/zoho/discovery";
 export { ZohoScreen, type ZohoScreenModel } from "./ZohoScreen";
-export const zohoBrowserUrl =
-  "https://app.threadflo.in/more/settings/bridge/zoho";
+const PRODUCTION_ZOHO = "https://app.threadflo.in/more/settings/bridge/zoho";
+export const zohoBrowserUrl = PRODUCTION_ZOHO;
+
+/** Settings link follows the paired origin. An unparsable server stays on production. */
+export function zohoSettingsUrl(server?: string | null) {
+  try {
+    const url = new URL(server || "https://app.threadflo.in");
+    const host = url.hostname.toLowerCase();
+    const loopback = host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "print.localhost";
+    if (url.username || url.password || (url.protocol !== "https:" && !(url.protocol === "http:" && loopback))) return PRODUCTION_ZOHO;
+    return `${url.origin}/more/settings/bridge/zoho`;
+  } catch {
+    return PRODUCTION_ZOHO;
+  }
+}
 
 /** OAuth stays in the signed-in browser; native management requires an explicit device grant. */
-export function ZohoWorkspace({ back, status, refresh, adapter }: {
+export function ZohoWorkspace({ back, status, refresh, adapter, server }: {
   adapter?: DesktopAdapter;
   back: () => void;
   status?: ZohoStatus | null;
   refresh: () => Promise<void>;
+  server?: string | null;
 }) {
+  const zohoBrowserUrl = zohoSettingsUrl(server);
   const [waiting, setWaiting] = useState(false);
   const [checking, setChecking] = useState(false);
   const [disconnectCompany, setDisconnectCompany] = useState("");
