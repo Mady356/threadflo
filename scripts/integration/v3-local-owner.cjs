@@ -5,7 +5,7 @@ const { chromium } = require("@playwright/test");
 const { createClient } = require("@supabase/supabase-js");
 const { createServerClient } = require("@supabase/ssr");
 const base = process.env.V3_AUTHENTICATED_BASE || "http://127.0.0.1:3218";
-assert(["http://127.0.0.1:3218", "http://127.0.0.1:3224"].includes(base), "An isolated local authenticated app is required");
+assert(["http://127.0.0.1:3218", "http://127.0.0.1:3224", "http://127.0.0.1:3251"].includes(base), "An isolated local authenticated app is required");
 function data(result) {
   if (result.error) throw Error(result.error.message);
   return result.data;
@@ -13,6 +13,7 @@ function data(result) {
 
 function assertLocalTestBackend(config) {
   const databases = new Map([
+    ["http://127.0.0.1:55121", "127.0.0.1:55122"],
     ["http://127.0.0.1:55721", "127.0.0.1:55722"],
     ["http://127.0.0.1:55821", "127.0.0.1:55822"],
   ]);
@@ -51,7 +52,7 @@ async function openLocalOwner(configFile, family, businessName) {
       .limit(1)
       .single(),
   ).id;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
     const context = await browser.newContext({
       viewport: { width: 390, height: 844 },

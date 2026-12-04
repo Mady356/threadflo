@@ -219,10 +219,19 @@ async function main() {
   assert.equal(r4.answer.saveOffer.definition.kind, "unsold");
   assert.equal(Number((await db.query("select count(*) from intelligence_reports where user_id=$1", [owner.userId])).rows[0].count), 0, "saving needs the explicit Save control");
   pass("Ask follow-ups refine persisted query; sources and save offer reuse the same snapshot");
-  const r5 = await q("How are suites sales this month?");
-  assert(r5.answer.choices?.length === 2 && r5.answer.choices[0].refine, "ambiguous category asks with structured choices");
-  const r6 = await q("Category: Suits", { refine: { category: "Suits" } });
+  // Both recorded Suit variants are in the fixed October fixture. A relative
+  // month eventually excludes them and no longer tests the offered choices.
+  const r5 = await q("How are suites sales from 2026-10-01 to 2026-10-12?");
+  assert.deepEqual(r5.answer.choices?.map((choice: { label: string }) => choice.label).sort(), ["Suit", "Suits"]);
+  const suits = r5.answer.choices.find((choice: { label: string }) => choice.label === "Suits");
+  assert.deepEqual(suits.refine, { category: "Suits" });
+  const r6 = await q(suits.question, { refine: suits.refine });
   assert.equal(r6.answer.report.definition.category, "Suits");
+  assert.equal(r6.answer.report.definition.kind, "sales");
+  assert.deepEqual([r6.answer.report.from, r6.answer.report.to], ["2026-10-01", "2026-10-12"]);
+  assert.equal(r6.answer.report.total, 400);
+  assert(r6.answer.report.sources.length > 0);
+  assert(r6.answer.report.sources.every((source: { group: string; amount?: number }) => source.amount === 400));
   const r7 = await q("Which jobs are overdue with my karigars?");
   assert.equal(r7.answer.report.definition.group, "karigar");
   const r8 = await q("What should I pay attention to today?");

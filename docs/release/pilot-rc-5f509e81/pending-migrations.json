@@ -234,7 +234,7 @@
       "sequence": 2,
       "version": "20261127200000",
       "file": "supabase/migrations/20261127200000_bridge_tally_research_reads.sql",
-      "sha256": "e09b31c731d4436bda54f67792dda27883cd4efa64f47916a39934e4abf0158d",
+      "sha256": "6f84a6f072e5d4f8f32c1a19a80bf423755ea1f150704d05d2995547af80400e",
       "disposition": "rehearsed",
       "originalTransactionWrapper": true,
       "workflow": "Bridge Tally research transport",

@@ -1,17 +1,30 @@
 -- Transport-only schema. Login provisioning and scheduler installation are separate trial steps.
 begin;
 
-create role bridge_research_owner nologin noinherit;
-create role bridge_research_runtime nologin noinherit;
-create role bridge_research_cleanup nologin noinherit;
--- Supabase migrations use a CREATEROLE administrator without superuser.
--- Temporarily assume the new NOLOGIN owner to create its schema and objects.
--- Older supautils builds crash when a role-membership command uses a
--- CURRENT_USER role specifier (supabase/postgres#2348). Quote the login's
--- actual role name so the grant and its matching revoke use identifiers.
-do $$ begin
-  if not (select rolsuper from pg_roles where rolname = current_user) then
-    execute format('grant bridge_research_owner to %I with inherit true, set true', current_user);
+-- PostgreSQL 16+ automatically grants ADMIN to the creator of a role, with
+-- the bootstrap superuser as grantor. A non-superuser cannot revoke that row.
+-- Use a disposable NOLOGIN creator so that dropping it removes the automatic
+-- memberships. The migration login only borrows ownership for this transaction.
+do $$
+declare
+  migration_role name := current_user;
+  superuser boolean := (select rolsuper from pg_roles where rolname = migration_role);
+begin
+  if not superuser then
+    create role bridge_research_migration_installer nologin noinherit createrole;
+    execute format('grant bridge_research_migration_installer to %I with inherit false, set true', migration_role);
+    set local role bridge_research_migration_installer;
+  end if;
+
+  create role bridge_research_owner nologin noinherit;
+  create role bridge_research_runtime nologin noinherit;
+  create role bridge_research_cleanup nologin noinherit;
+
+  if not superuser then
+    -- Use identifiers throughout: CURRENT_USER in GRANT/REVOKE crashes the
+    -- role command hook on the original Supabase image (postgres#2348).
+    execute format('grant bridge_research_owner to %I with inherit true, set true', migration_role);
+    execute format('set local role %I', migration_role);
   end if;
 end $$;
 create schema bridge_research authorization bridge_research_owner;
@@ -233,9 +246,18 @@ $$;
 alter function bridge_research.prune() owner to bridge_research_owner;
 revoke all on function bridge_research.prune() from public, anon, authenticated, service_role, bridge_research_runtime;
 grant execute on function bridge_research.prune() to bridge_research_cleanup;
-do $$ begin
-  if not (select rolsuper from pg_roles where rolname = current_user) then
-    execute format('revoke bridge_research_owner from %I granted by %I', current_user, current_user);
+do $$
+declare
+  migration_role name := current_user;
+begin
+  if not (select rolsuper from pg_roles where rolname = migration_role) then
+    set local role bridge_research_migration_installer;
+    execute format('revoke bridge_research_owner from %I granted by bridge_research_migration_installer', migration_role);
+    execute format('set local role %I', migration_role);
+    drop role bridge_research_migration_installer;
+    if pg_has_role(migration_role, 'bridge_research_owner', 'member') then
+      raise exception 'Migration login retains Bridge Research owner membership';
+    end if;
   end if;
 end $$;
 commit;

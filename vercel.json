@@ -6,6 +6,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/threadflo-pilot-rc": false,
       "feature/pwa-pilot-readiness": false,
       "codex/purchase-consolidated-figma": false,
       "codex/post-phase7-release-readiness": false,

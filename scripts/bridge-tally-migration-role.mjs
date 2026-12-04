@@ -1,17 +1,5 @@
-/**
- * Disposable PostgreSQL 17 check for 20261127200000 under a non-superuser
- * CREATEROLE role that can create a schema. Does not edit the migration.
- *
- * Pass requires: the backend stays up, a device insert still works, anon cannot
- * execute bridge_research.queue(text,jsonb), the runtime role can, and the
- * migrator is not a member of bridge_research_owner.
- *
- * On PostgreSQL 17.11 the published SQL fails the membership check. CREATE ROLE
- * leaves an ADMIN membership whose grantor is the bootstrap superuser.
- * REVOKE ... GRANTED BY current_user removes only the INHERIT and SET grant.
- * pg_has_role stays true, inherit and set stay false, and the postmaster stays up.
- * Exit 1 until the release agent corrects that SQL.
- */
+/** Disposable PostgreSQL 17 check for ordinary-role installation and private Bridge privileges. */
+import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -35,7 +23,7 @@ if (init.code !== 0) {
   console.error(init.out);
   process.exit(1);
 }
-const started = run("pg_ctl", ["-D", path.join(dir, "data"), "-l", path.join(dir, "pg.log"), "-o", `-k ${dir} -p ${port}`, "start"]);
+const started = run("pg_ctl", ["-D", path.join(dir, "data"), "-l", path.join(dir, "pg.log"), "-o", `-k ${dir} -p ${port} -c listen_addresses=''`, "start"]);
 if (started.code !== 0) {
   console.error(started.out);
   process.exit(1);
@@ -89,25 +77,50 @@ try {
       insert into public.bridge_devices(id, business_id) values ('22222222-2222-4222-8222-222222222222', '11111111-1111-4111-8111-111111111111');
       select count(*)::text as devices from public.bridge_devices;
     `, "bridge_migrator");
-    const check = psql(`
-      select format(
-        'RESULT member=%s anon=%s runtime=%s devices=%s self_grant=%s',
-        pg_has_role('bridge_migrator', 'bridge_research_owner', 'member'),
-        has_function_privilege('anon', 'bridge_research.queue(text,jsonb)', 'execute'),
-        has_function_privilege('bridge_research_runtime', 'bridge_research.queue(text,jsonb)', 'execute'),
-        (select count(*) from public.bridge_devices),
-        current_setting('createrole_self_grant')
+    assert.equal(registered.code, 0, registered.out);
+    const check = run("psql", ["-h", dir, "-p", String(port), "-U", "postgres", "-d", "bridge_role", "-At", "-v", "ON_ERROR_STOP=1", "-c", `
+      select json_build_object(
+        'member', pg_has_role('bridge_migrator', 'bridge_research_owner', 'MEMBER'),
+        'inherits', pg_has_role('bridge_migrator', 'bridge_research_owner', 'USAGE'),
+        'canSet', pg_has_role('bridge_migrator', 'bridge_research_owner', 'SET'),
+        'memberships', (select coalesce(json_agg(json_build_object(
+          'role', roleid::regrole::text, 'member', member::regrole::text,
+          'grantor', grantor::regrole::text, 'admin', admin_option,
+          'inherit', inherit_option, 'set', set_option
+        )), '[]') from pg_auth_members
+        where roleid in ('bridge_research_owner'::regrole, 'bridge_research_runtime'::regrole, 'bridge_research_cleanup'::regrole)),
+        'installer', to_regrole('bridge_research_migration_installer')::text,
+        'clientQueue', (select bool_or(has_function_privilege(r, 'bridge_research.queue(text,jsonb)', 'EXECUTE'))
+          from unnest(array['anon', 'authenticated', 'service_role']) as roles(r)),
+        'clientSchema', (select bool_or(has_schema_privilege(r, 'bridge_research', 'USAGE'))
+          from unnest(array['anon', 'authenticated', 'service_role']) as roles(r)),
+        'runtimeQueue', has_function_privilege('bridge_research_runtime', 'bridge_research.queue(text,jsonb)', 'EXECUTE'),
+        'runtimePrune', has_function_privilege('bridge_research_runtime', 'bridge_research.prune()', 'EXECUTE'),
+        'cleanupQueue', has_function_privilege('bridge_research_cleanup', 'bridge_research.queue(text,jsonb)', 'EXECUTE'),
+        'cleanupPrune', has_function_privilege('bridge_research_cleanup', 'bridge_research.prune()', 'EXECUTE'),
+        'ownerOperationalWrite', has_table_privilege('bridge_research_owner', 'public.bridge_devices', 'INSERT,UPDATE,DELETE')
+          or has_table_privilege('bridge_research_owner', 'public.erp_connections', 'INSERT,UPDATE,DELETE'),
+        'devices', (select count(*) from public.bridge_devices)
       );
-      select format('MEMBER role=%s member=%s grantor=%s admin=%s inherit=%s setopt=%s', roleid::regrole, member::regrole, grantor::regrole, admin_option, inherit_option, set_option)
-      from pg_auth_members where roleid = 'bridge_research_owner'::regrole;
-    `);
-    console.log(registered.out);
-    console.log(check.out);
-    if (registered.code !== 0 || check.code !== 0 || !check.out.includes("RESULT member=false anon=false runtime=true devices=1")) failed = true;
+    `]);
+    assert.equal(check.code, 0, check.out);
+    const privileges = JSON.parse(check.out);
+    console.log(JSON.stringify(privileges));
+    assert.deepEqual(privileges, {
+      member: false, inherits: false, canSet: false, memberships: [], installer: null,
+      clientQueue: false, clientSchema: false, runtimeQueue: true, runtimePrune: false,
+      cleanupQueue: false, cleanupPrune: true, ownerOperationalWrite: false, devices: 1,
+    });
+    const assume = psql("set role bridge_research_owner", "bridge_migrator");
+    assert.notEqual(assume.code, 0);
+    assert.match(assume.out, /permission denied to set role/);
+    const administer = psql("grant bridge_research_owner to bridge_migrator", "bridge_migrator");
+    assert.notEqual(administer.code, 0);
+    assert.match(administer.out, /ADMIN option/);
   }
 } finally {
   run("pg_ctl", ["-D", path.join(dir, "data"), "stop", "-m", "fast"]);
   rmSync(dir, { recursive: true, force: true });
 }
 if (failed) process.exit(1);
-console.log("PASS non-superuser migration role: backend stayed up, device insert still works, research queue is not client-executable");
+console.log("PASS ordinary migration login cannot assume or administer the owner; runtime, cleanup and client privileges remain separated");
