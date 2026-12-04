@@ -1,5 +1,7 @@
 # Engineering knowledge foundation
 
+This document records the original findings and interface. Phase 2 verifies local fixes for TF-C01 and TF-C02 and extends the repository interface. [Phase 2 findings and verification](engineering-knowledge-phase-2.md).
+
 ## Technical health closure
 
 GitHub identified `ae85860f2f7cf79b160bfa3bd55adf735b8d3bf9` as the published pilot candidate on December 3, 2026 Pacific. `5b21577e` is the previously tested software source. `066d20df` adds its release and migration evidence. `024016d7` updates dependency pins and adds pilot CI, and `ae85860f` raises the CI build heap after the first job ran out of memory. PRs #64 and #65 are integrated. Tally SQL, accounting repair, PWA and Bridge runtime code and the Intelligence fixture retain their independent local witnesses from the integrated candidate. The post-integrated edits in the three Vision modules are type-only Sharp imports. The candidate job completed successfully, including locked dependencies, production-mode web smoke, fresh operational migration replay and Intelligence DB. This is exact CI evidence, scoped to these tests. [Exact candidate run](https://github.com/Mady356/threadflo/actions/runs/47282981378) · [Prior failed run](https://github.com/Mady356/threadflo/actions/runs/47281964669) · [Integrated release report](../release/pilot-rc-5f509e81/final-integrated-report.md).

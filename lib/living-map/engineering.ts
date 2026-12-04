@@ -1,6 +1,6 @@
 import { GRAPH_NODES, GRAPH_VERSION, nodeNeighbourhood, validateGraph } from "./graph";
 
-export const ENGINEERING_SCHEMA_VERSION = 1;
+export const ENGINEERING_SCHEMA_VERSION = 2;
 const SHA = /^[0-9a-f]{40}$/;
 const SLUG = /^[a-z][a-z0-9-]+$/;
 const FINDING_ID = /^TF-[A-Z]?\d{2}$/;
@@ -29,12 +29,14 @@ export type Requirement = {
 type EvidenceBase = { id: string; revision: string; scope: string; reference: string };
 export type EngineeringEvidence =
   | (EvidenceBase & { layer: "intended"; method: "repository_contract" | "owner_decision"; watches: readonly string[] })
-  | (EvidenceBase & { layer: "verified"; method: "independent_fixture" | "release_team_fixture"; result: "pass" | "fail"; watches: readonly string[] })
+  | (EvidenceBase & { layer: "verified"; method: "independent_fixture" | "release_team_fixture" | "github_actions"; result: "pass" | "fail"; watches: readonly string[]; testPaths: readonly string[] })
   | (EvidenceBase & { layer: "deployed"; method: "hosting_metadata" | "database_catalog"; environment: string; observedAt: string });
 
 export type EngineeringCapability = {
   id: string;
   nodeIds: readonly string[];
+  coverage?: "partial" | "unmapped";
+  dependencies?: readonly string[];
   owner: string;
   critical: boolean;
   requirements: readonly Requirement[];
@@ -49,6 +51,7 @@ export type EngineeringCapability = {
 
 export type EngineeringTask = {
   id: string;
+  baseCommit: string;
   capabilityId: string;
   owner: string;
   scope: string;
@@ -56,6 +59,7 @@ export type EngineeringTask = {
   exclusions: readonly string[];
   dependencies: readonly string[];
   findings: readonly string[];
+  assumptions: Readonly<Record<string, string>>;
 };
 
 export type EngineeringReleaseEvidence = {
@@ -75,23 +79,46 @@ export type EngineeringHandoff = {
   exclusions: readonly string[];
   dependencies: readonly string[];
   findings: readonly string[];
+  assumptions: Readonly<Record<string, string>>;
+  reviewEvidence?: string;
   tests: readonly { command: string; result: "pass" | "fail" | "blocked"; evidence: string }[];
   evidence: readonly string[];
   remainingRisks: readonly string[];
-  status: "planned" | "in_progress" | "ready_for_review" | "blocked";
+  status: "planned" | "in_progress" | "ready_for_review" | "accepted" | "blocked";
 };
+
+export type DiagnosticTask = {
+  taskId: string;
+  objective: string;
+  permittedSources: readonly { kind: "repository" | "synthetic_artifact"; reference: string }[];
+  findings: readonly string[];
+  hypotheses: readonly { statement: string; state: "supported" | "unverified" | "rejected" }[];
+  reproduction: readonly { revision: string; method: "synthetic_fixture"; result: "pass" | "fail"; reference: string }[];
+  recommendedVerification: readonly string[];
+  diagnosis: { conclusion: string; limitations: readonly string[] };
+  review: "pending_human_review";
+};
+
+export const diagnosticDenials = {
+  productionAccess: false, readTenantRecords: false, providerAccess: false, writeCode: false,
+  mutateRecords: false, deploy: false, callModel: false,
+} as const;
 
 export type Freshness =
   | { state: "current" }
   | { state: "stale"; changedPaths: readonly string[] }
-  | { state: "unavailable"; reason: "revision_unavailable" };
+  | { state: "unavailable"; reason: "revision_or_footprint_unavailable" };
+
+export function engineeringEvidencePaths(record: Exclude<EngineeringEvidence, { layer: "deployed" }>) {
+  return [...new Set(record.layer === "verified" ? [...record.watches, ...record.testPaths, "package-lock.json"] : record.watches)];
+}
 
 export function assessFreshness(
   record: Exclude<EngineeringEvidence, { layer: "deployed" }>,
   changedSince: (revision: string, paths: readonly string[]) => readonly string[] | null,
 ): Freshness {
-  const changedPaths = changedSince(record.revision, record.watches);
-  if (!changedPaths) return { state: "unavailable", reason: "revision_unavailable" };
+  const changedPaths = changedSince(record.revision, engineeringEvidencePaths(record));
+  if (!changedPaths) return { state: "unavailable", reason: "revision_or_footprint_unavailable" };
   return changedPaths.length ? { state: "stale", changedPaths } : { state: "current" };
 }
 
@@ -108,10 +135,13 @@ function webReference(value: string) {
   } catch { return false; }
 }
 
-function referenceExists(reference: string, hasPath: (path: string) => boolean) {
-  if (webReference(reference)) return true;
+function trackedReferenceExists(reference: string, hasPath: (path: string) => boolean) {
   const file = reference.split("#")[0];
   return isRepositoryPath(file) && hasPath(file);
+}
+
+function referenceExists(reference: string, hasPath: (path: string) => boolean) {
+  return webReference(reference) || trackedReferenceExists(reference, hasPath);
 }
 
 export function validateEngineeringRegistry(
@@ -127,6 +157,7 @@ export function validateEngineeringRegistry(
     if (!referenceExists(reference, hasPath)) record("invalid_reference", reference);
   };
   const nodeIds = new Set(GRAPH_NODES.map(node => node.id));
+  const capabilityIds = new Set(capabilities.map(item => item.id));
   const ids = new Set<string>(), invariantIds = new Set<string>(), evidenceIds = new Set<string>();
   const findingIds = new Set<string>(), taskIds = new Set(tasks.map(task => task.id));
   for (const finding of findings) {
@@ -148,7 +179,10 @@ export function validateEngineeringRegistry(
     if (!item.owner.trim()) record("missing_owner", item.id);
     if (!item.invariants.length || !item.requirements.length || !item.source.length
       || !Object.values(item.authority).every(value => value.trim())) record("missing_contract", item.id);
-    if (!item.nodeIds.length || item.nodeIds.some(id => !nodeIds.has(id))) record("unknown_capability_node", item.id);
+    if ((item.coverage === "unmapped") !== (item.nodeIds.length === 0) || item.nodeIds.some(id => !nodeIds.has(id))) {
+      record("unknown_capability_node", item.id);
+    }
+    if (item.dependencies?.some(id => id === item.id || !capabilityIds.has(id))) record("invalid_capability_dependency", item.id);
     if (item.critical && !item.tests.length) record("critical_capability_without_tests", item.id);
     item.source.forEach(checkPath);
     for (const invariant of item.invariants) {
@@ -176,17 +210,23 @@ export function validateEngineeringRegistry(
       if (evidence.layer === "deployed") {
         if (!evidence.environment.trim() || !Number.isFinite(Date.parse(evidence.observedAt))) record("invalid_deployment_observation", evidence.id);
       } else {
-        if (!evidence.watches.length) record("missing_evidence_dependencies", evidence.id);
-        evidence.watches.forEach(checkPath);
+        if (!evidence.watches.length || (evidence.layer === "verified" && !evidence.testPaths.length)) {
+          record("missing_evidence_dependencies", evidence.id);
+        }
+        engineeringEvidencePaths(evidence).forEach(checkPath);
       }
     }
   }
   if (taskIds.size !== tasks.length) record("duplicate_task", "Engineering tasks must be unique");
   for (const task of tasks) {
-    if (!TASK_ID.test(task.id) || !ids.has(task.capabilityId) || !task.owner.trim() || !task.scope.trim() || !task.exclusions.length) {
+    if (!TASK_ID.test(task.id) || !SHA.test(task.baseCommit) || !ids.has(task.capabilityId)
+      || !task.owner.trim() || !task.scope.trim() || !task.exclusions.length) {
       record("invalid_task", task.id);
     }
-    if (task.dependencies.some(id => !taskIds.has(id) || id === task.id)) record("invalid_task_dependency", task.id);
+    if (new Set(task.dependencies).size !== task.dependencies.length || task.dependencies.some(id => !taskIds.has(id) || id === task.id)) {
+      record("invalid_task_dependency", task.id);
+    }
+    if (Object.entries(task.assumptions).some(([key, value]) => !SLUG.test(key) || !value.trim())) record("invalid_task_assumption", task.id);
     task.findings.forEach(checkFinding);
     task.ownedPaths.forEach(checkPath);
   }
@@ -201,12 +241,20 @@ export function validateEngineeringHandoff(
   handoff: EngineeringHandoff, task: EngineeringTask, hasPath: (path: string) => boolean,
 ): string[] {
   const problems: string[] = [];
-  if (handoff.taskId !== task.id || !SHA.test(handoff.baseCommit)) problems.push("Invalid task or base commit.");
-  if (!handoff.owner.trim() || !handoff.scope.trim() || !handoff.exclusions.length) problems.push("Missing owner, scope or exclusions.");
+  const sameSet = (first: readonly string[], second: readonly string[]) =>
+    first.length === second.length && new Set(first).size === first.length && first.every(item => second.includes(item));
+  if (handoff.taskId !== task.id || handoff.baseCommit !== task.baseCommit) problems.push("Invalid task or base commit.");
+  if (handoff.owner !== task.owner || handoff.scope !== task.scope || !sameSet(handoff.exclusions, task.exclusions)) {
+    problems.push("Handoff contradicts the task owner, scope or exclusions.");
+  }
+  if (!sameSet(Object.keys(handoff.assumptions), Object.keys(task.assumptions))
+    || Object.entries(handoff.assumptions).some(([key, value]) => task.assumptions[key] !== value)) {
+    problems.push("Handoff contradicts the task assumptions.");
+  }
   if (handoff.ownedPaths.some(path => !isRepositoryPath(path) || !hasPath(path) || !task.ownedPaths.includes(path))) {
     problems.push("File ownership falls outside the reviewed task.");
   }
-  if (handoff.dependencies.some(id => !task.dependencies.includes(id))
+  if (!sameSet(handoff.dependencies, task.dependencies)
     || handoff.findings.some(id => !task.findings.includes(id))) {
     problems.push("A dependency or finding is outside the reviewed task.");
   }
@@ -215,7 +263,21 @@ export function validateEngineeringHandoff(
   if (!references.length || references.some(reference => !referenceExists(reference, hasPath))) {
     problems.push("Required evidence reference is absent or unsupported.");
   }
+  if (handoff.status === "accepted" && (!handoff.reviewEvidence || !referenceExists(handoff.reviewEvidence, hasPath))) {
+    problems.push("Accepted handoff needs a human review reference.");
+  }
   return problems;
+}
+
+export function validateDiagnosticTask(diagnostic: DiagnosticTask, task: EngineeringTask, hasPath: (path: string) => boolean) {
+  return diagnostic.taskId === task.id && diagnostic.review === "pending_human_review"
+    && Boolean(diagnostic.objective.trim() && diagnostic.diagnosis.conclusion.trim())
+    && diagnostic.findings.every(id => task.findings.includes(id))
+    && diagnostic.permittedSources.length > 0
+    && diagnostic.permittedSources.every(source => trackedReferenceExists(source.reference, hasPath))
+    && diagnostic.reproduction.length > 0
+    && diagnostic.reproduction.every(witness => SHA.test(witness.revision) && trackedReferenceExists(witness.reference, hasPath))
+    && diagnostic.recommendedVerification.length > 0 && diagnostic.diagnosis.limitations.length > 0;
 }
 
 function verificationLane<T>(records: T[]) {
@@ -239,8 +301,11 @@ export function buildEngineeringContext(input: {
   const nodeIds = new Set(capabilities.flatMap(item => item.nodeIds));
   const selected = nodeNeighbourhood(input.subject);
   if (selected) nodeIds.add(selected.node.id);
-  if (!nodeIds.size) return null;
-  const coverage = capabilities.length ? "registered" : "graph_only";
+  if (!nodeIds.size && !capabilities.length) return null;
+  const coverage = capabilities.length
+    ? capabilities.every(item => item.coverage === "unmapped") ? "unmapped"
+      : capabilities.some(item => item.coverage === "partial") ? "partial" : "registered"
+    : "graph_only";
   const scope = [...nodeIds].map(id => nodeNeighbourhood(id)!);
   const evidence = capabilities.flatMap(item => item.evidence);
   const intended = evidence.flatMap(item => item.layer === "intended" ? [{ ...item, freshness: input.freshness(item) }] : []);
@@ -262,10 +327,14 @@ export function buildEngineeringContext(input: {
         method: "living_map_registry" as const,
         workingTreeGraphModified: input.graphDirty,
         nodes: scope,
-        capabilities: capabilities.map(({ id, owner, authority, invariants, source, limitations }) =>
-          ({ id, owner, authority, invariants, source, limitations })),
+        capabilities: capabilities.map(({ id, owner, authority, invariants, source, limitations, coverage, dependencies }) =>
+          ({ id, owner, authority, invariants, source, limitations, coverage: coverage ?? "registered", dependencies: dependencies ?? [] })),
       },
-      verified: verificationLane(verified),
+      verified: {
+        state: verified.length ? verified.some(record => record.freshness.state === "current")
+          ? "current_evidence" : "historical_only" : "not_verified",
+        records: verified,
+      },
       deployed: verificationLane(evidence.filter(item => item.layer === "deployed")),
     },
     findings: input.findings.filter(item => findingIds.has(item.id))

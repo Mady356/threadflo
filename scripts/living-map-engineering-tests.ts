@@ -3,17 +3,20 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import packageJson from "../package.json";
 import {
-  assessFreshness, buildEngineeringContext, validateEngineeringHandoff,
+  assessFreshness, buildEngineeringContext, diagnosticDenials, validateDiagnosticTask, validateEngineeringHandoff,
   validateEngineeringRegistry, type EngineeringCapability, type EngineeringEvidence,
 } from "../lib/living-map/engineering";
 import {
-  ENGINEERING_CAPABILITIES, ENGINEERING_FINDINGS, ENGINEERING_RELEASE_EVIDENCE, ENGINEERING_TASKS, INVESTIGATION_HANDOFF,
+  ENGINEERING_CAPABILITIES, ENGINEERING_DIAGNOSTICS, ENGINEERING_FINDINGS, ENGINEERING_HANDOFFS,
+  ENGINEERING_RELEASE_EVIDENCE, ENGINEERING_TASKS, INVESTIGATION_HANDOFF,
 } from "../lib/living-map/engineering-registry";
+import { affectedEngineering, analyzeCoordination, pathsOverlap, taskCycles } from "../lib/living-map/engineering-coordination";
 import { boundaryViolations, repositoryAt } from "./living-map-context";
 
 const paths = (path: string) => path !== "missing.ts";
-const scriptNames = new Set(["test:living-map", "test:living-map-db", "test:observability", "test:observability-db", "test:smart-capture"]);
+const scriptNames = new Set(Object.keys(packageJson.scripts));
 assert.deepEqual(validateEngineeringRegistry(ENGINEERING_CAPABILITIES, ENGINEERING_TASKS, ENGINEERING_FINDINGS, paths, scriptNames), []);
 const base = ENGINEERING_CAPABILITIES[0];
 const broken: EngineeringCapability = {
@@ -33,13 +36,15 @@ try {
   git("init", "-q");
   writeFileSync(join(fixture, "watched.ts"), "before");
   writeFileSync(join(fixture, "unrelated.ts"), "before");
+  writeFileSync(join(fixture, "fixture-test.ts"), "test");
+  writeFileSync(join(fixture, "package-lock.json"), "{}");
   git("add", ".");
   git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "fixture");
 
   const repo = repositoryAt(fixture);
   const record = {
     id: "fixture-test", layer: "verified", method: "independent_fixture", result: "pass", revision: repo.revision,
-    scope: "One source path", reference: "watched.ts", watches: ["watched.ts"],
+    scope: "One source path", reference: "watched.ts", watches: ["watched.ts"], testPaths: ["fixture-test.ts"],
   } satisfies EngineeringEvidence;
   assert.equal(repo.hasPath("watched.ts"), true);
   assert.equal(repo.hasPath("../not-a-repo-file"), false);
@@ -47,14 +52,22 @@ try {
   assert.equal(repo.hasPath("not-tracked.ts"), false);
   writeFileSync(join(fixture, "unrelated.ts"), "after");
   assert.deepEqual(assessFreshness(record, repo.changedSince), { state: "current" });
+  writeFileSync(join(fixture, "fixture-test.ts"), "changed test");
+  assert.deepEqual(assessFreshness(record, repo.changedSince), { state: "stale", changedPaths: ["fixture-test.ts"] });
+  writeFileSync(join(fixture, "fixture-test.ts"), "test");
+  writeFileSync(join(fixture, "package-lock.json"), "{ }");
+  assert.deepEqual(assessFreshness(record, repo.changedSince), { state: "stale", changedPaths: ["package-lock.json"] });
+  writeFileSync(join(fixture, "package-lock.json"), "{}");
+  assert.equal(assessFreshness({ ...record, testPaths: ["not-tracked.ts"] }, repo.changedSince).state, "unavailable");
   writeFileSync(join(fixture, "watched.ts"), "dirty");
   assert.deepEqual(assessFreshness(record, repo.changedSince), { state: "stale", changedPaths: ["watched.ts"] });
   git("add", "watched.ts");
+  writeFileSync(join(fixture, "watched.ts"), "before");
   assert.deepEqual(assessFreshness(record, repo.changedSince), { state: "stale", changedPaths: ["watched.ts"] });
   git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "relevant change");
   assert.equal(assessFreshness(record, repositoryAt(fixture).changedSince).state, "stale");
   assert.deepEqual(assessFreshness({ ...record, revision: "a".repeat(40) }, repo.changedSince), {
-    state: "unavailable", reason: "revision_unavailable",
+    state: "unavailable", reason: "revision_or_footprint_unavailable",
   });
 } finally { rmSync(fixture, { recursive: true, force: true }); }
 console.log("PASS evidence scoped to source revision, including dirty, staged, committed and missing history");
@@ -96,3 +109,59 @@ assert(validateEngineeringHandoff({
   ...INVESTIGATION_HANDOFF, ownedPaths: ["lib/unknown.ts"], evidence: ["https://example.invalid/unreviewed"], remainingRisks: [],
 }, ENGINEERING_TASKS[0], paths).length >= 3);
 console.log("PASS standardized handoff and invalid ownership/evidence controls");
+
+const partiallyMapped = buildEngineeringContext({ ...contextInputs, subject: "inventory-integrity" });
+assert.equal(partiallyMapped?.coverage, "partial");
+assert.equal(buildEngineeringContext({ ...contextInputs, subject: "connect-canonical" })?.coverage, "unmapped");
+assert.equal(buildEngineeringContext({
+  ...contextInputs, subject: "ENG-001", freshness: () => ({ state: "stale" as const, changedPaths: ["lib/living-map/sources.ts"] }),
+})?.evidence.verified.state, "historical_only");
+
+const [first, second, third] = ENGINEERING_TASKS;
+const [firstHandoff, secondHandoff, thirdHandoff] = ENGINEERING_HANDOFFS;
+const contradictions = validateEngineeringHandoff({
+  ...thirdHandoff, baseCommit: "a".repeat(40), owner: "wrong owner", scope: "wide scope", exclusions: [],
+  assumptions: {}, dependencies: [], status: "accepted",
+}, third, paths);
+assert.equal(contradictions.length, 5);
+const invalidDependency = validateEngineeringRegistry(
+  ENGINEERING_CAPABILITIES, [{ ...first, dependencies: [first.id, "ENG-999", "ENG-999"] }],
+  ENGINEERING_FINDINGS, paths, scriptNames,
+);
+assert(invalidDependency.some(problem => problem.code === "invalid_task_dependency"));
+assert(taskCycles([{ ...first, dependencies: [second.id] }, { ...second, dependencies: [first.id] }]).length);
+assert.deepEqual(taskCycles(ENGINEERING_TASKS), []);
+
+assert.equal(pathsOverlap("lib/bridge", "lib/bridge/service.ts"), true);
+assert.equal(pathsOverlap("lib/bridge", "lib/bridged"), false);
+const coordination = analyzeCoordination(
+  [{ ...first, ownedPaths: ["lib/bridge"] },
+   { ...second, ownedPaths: ["lib/bridge/service.ts"], assumptions: { "evidence-environment": "hosted" } }, third],
+  ENGINEERING_HANDOFFS, [first.id, second.id, third.id],
+);
+assert.deepEqual(coordination.overlaps, [{ tasks: [first.id, second.id], paths: ["lib/bridge", "lib/bridge/service.ts"] }]);
+assert.equal(coordination.conflictingAssumptions[0]?.key, "evidence-environment");
+assert.deepEqual(coordination.unresolvedDependencies, [{ task: third.id, dependency: second.id }]);
+assert.equal(analyzeCoordination(ENGINEERING_TASKS,
+  [firstHandoff, { ...secondHandoff, status: "accepted" }, thirdHandoff], [third.id]).unresolvedDependencies.length, 1);
+assert.equal(analyzeCoordination(ENGINEERING_TASKS,
+  [firstHandoff, { ...secondHandoff, status: "accepted", reviewEvidence: "docs/approved.md" }, thirdHandoff], [third.id])
+  .unresolvedDependencies.length, 0);
+
+const impact = affectedEngineering(ENGINEERING_CAPABILITIES, ["scripts/inventory-integrity-tests.ts"]);
+const inventory = impact.capabilities.find(item => item.id === "inventory-integrity");
+assert(inventory?.invalidatedEvidence.includes("inventory-integrity-witness"));
+assert(inventory?.findings.includes("TF-05"));
+assert(inventory?.tests.some(test => "script" in test && test.script === "test:inventory"));
+assert(impact.capabilities.some(item => item.id === "operational-transactions" && item.match === "declared_dependant"));
+for (const [i, diagnostic] of ENGINEERING_DIAGNOSTICS.entries()) {
+  assert(validateDiagnosticTask(diagnostic, ENGINEERING_TASKS[i], paths));
+}
+assert.equal(validateDiagnosticTask({ ...ENGINEERING_DIAGNOSTICS[0],
+  permittedSources: [{ kind: "repository", reference: "../credentials" }],
+}, first, paths), false);
+assert.equal(validateDiagnosticTask({ ...ENGINEERING_DIAGNOSTICS[0],
+  permittedSources: [{ kind: "synthetic_artifact", reference: "https://github.com/Mady356/threadflo/issues/1" }],
+}, first, paths), false);
+assert(Object.values(diagnosticDenials).every(value => value === false));
+console.log("PASS partial and unmapped coverage, stale-only evidence, dependency cycles, overlap and contradictory assumptions, evidence impact and diagnostic denials");

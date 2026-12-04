@@ -300,27 +300,29 @@
     {
       "id": "TF-C01",
       "severity": "P2",
-      "status": "unresolved",
+      "status": "resolved",
       "owner": "Observability and Living Map",
-      "summary": "A synthetic 1,000-row gateway cap yields a complete 0% failure rate for 500 failures among 1,500 matching events.",
-      "action": "Prove result coverage via bounded complete aggregation or pagination, otherwise return insufficient data.",
-      "acceptance": "A clipped result is never complete. Verify empty windows, full coverage and managed cap behavior.",
+      "summary": "The local 1,000-row gateway reproduction now reports 500 failures among 1,500 matching events. Incomplete reads withhold the metric.",
+      "action": "Measure concurrent scoped and global query cost on protected staging before deployment acceptance.",
+      "acceptance": "Local SDK and PostgREST 1,000-row cap verified. A separate hosted cost and traffic gate remains.",
       "evidence": [
         "docs/architecture/engineering-knowledge-foundation.md#investigation-eng-001",
-        "lib/living-map/sources.ts"
+        "lib/living-map/sources.ts",
+        "docs/architecture/engineering-knowledge-phase-2.md#investigation-eng-001"
       ]
     },
     {
       "id": "TF-C02",
       "severity": "P2",
-      "status": "unresolved",
+      "status": "resolved",
       "owner": "Observability and Living Map",
-      "summary": "Malformed operator business input omits the business scope instead of rejecting it.",
-      "action": "Reject an explicit malformed scope and preserve intentional scoped/global behavior.",
-      "acceptance": "Scoped, omitted, invalid and denied route scenarios with no silent widening.",
+      "summary": "Internal metric routes and services validate explicit scope. Omission retains the intentional global operator view.",
+      "action": "Preserve route and service scope regression coverage.",
+      "acceptance": "Local scoped, global, malformed and unauthorized cases passed.",
       "evidence": [
         "docs/architecture/engineering-knowledge-foundation.md#investigation-eng-001",
-        "lib/living-map/sources.ts"
+        "lib/living-map/sources.ts",
+        "docs/architecture/engineering-knowledge-phase-2.md#investigation-eng-001"
       ]
     },
     {

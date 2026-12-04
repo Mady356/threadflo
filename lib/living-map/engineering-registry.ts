@@ -1,11 +1,13 @@
 import backlog from "../../docs/architecture/engineering-backlog.json";
-import type { EngineeringCapability, EngineeringHandoff, EngineeringReleaseEvidence, EngineeringTask, Finding } from "./engineering";
+import type { DiagnosticTask, EngineeringCapability, EngineeringHandoff, EngineeringReleaseEvidence, EngineeringTask, Finding } from "./engineering";
 
+const metricsRevision = "e18a9eb5efe8765016c3748ed797c737222e3ce6";
 const candidate = "ae85860f2f7cf79b160bfa3bd55adf735b8d3bf9";
 const priorSoftware = "5b21577e3bfffb8b09be6617404118fc124f0548";
 const production = "12b1b97dd1343a275cb4ce44cc80c397bffe25cc";
 const decisions = "https://docs.google.com/document/d/1BdZkSM-xQZrUFpFvNwiVzhQPin08TTl4g0dyTlxqffo/edit";
 const releaseReport = "docs/release/pilot-rc-5f509e81/final-integrated-report.md";
+const phase2 = "docs/architecture/engineering-knowledge-phase-2.md";
 const example = "docs/architecture/engineering-knowledge-foundation.md";
 
 export const ENGINEERING_FINDINGS: readonly Finding[] = backlog.findings;
@@ -17,7 +19,7 @@ export const ENGINEERING_RELEASE_EVIDENCE: EngineeringReleaseEvidence = {
   reference: "https://github.com/Mady356/threadflo/actions/runs/47282981378",
 };
 
-export const ENGINEERING_CAPABILITIES = [
+export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
   {
     id: "observability",
     nodeIds: ["module:observability", "infra:ops-events", "infra:outcome-assessments"],
@@ -36,10 +38,11 @@ export const ENGINEERING_CAPABILITIES = [
       transaction: "Diagnostic emission is outside business commit. Outcome assessment is separate, immutable and idempotent.",
       authorization: "The hosted operator guard is required for Living Map reads. This repository interface has no hosted permissions.",
     },
-    source: ["lib/living-map/sources.ts", "lib/living-map/metrics.ts", "lib/living-map/http.ts", "lib/observability/model.ts", "supabase/config.toml"],
-    limitations: ["No incident, business or tenant records in this export.", "Current gateway-cap and invalid-scope findings are documented. Hosted incidence is unmeasured."],
+    source: ["lib/living-map/sources.ts", "lib/living-map/metric-reads.ts", "lib/living-map/metrics.ts", "lib/living-map/http.ts", "lib/observability/model.ts", "supabase/config.toml"],
+    limitations: ["No incident, business or tenant records in this export.", "Covered by local fixtures. Managed performance and historical hosted incidence are unmeasured."],
     tests: [
       { script: "test:living-map", paths: ["scripts/living-map-tests.ts"] },
+      { script: "test:living-map-metric-reads", paths: ["scripts/living-map-metric-reads-tests.ts"] },
       { script: "test:living-map-db", paths: ["scripts/living-map-db-tests.ts"] },
       { script: "test:observability", paths: ["scripts/observability-tests.ts"] },
       { script: "test:observability-db", paths: ["scripts/observability-db-tests.ts"] },
@@ -51,8 +54,17 @@ export const ENGINEERING_CAPABILITIES = [
         watches: ["docs/architecture/living-map-phase1.md", "lib/living-map/metrics.ts"] },
       { id: "capped-gateway-witness", layer: "verified", revision: candidate, method: "independent_fixture", result: "fail",
         scope: "Synthetic capped Supabase client response returned a complete zero rate and malformed scope omitted the filter.",
-        reference: example + "#investigation-eng-001",
+        reference: example + "#investigation-eng-001", testPaths: ["scripts/living-map-tests.ts"],
         watches: ["lib/living-map/sources.ts", "lib/living-map/metrics.ts", "supabase/config.toml", "package-lock.json"] },
+      { id: "bounded-metric-reads-and-scope", layer: "verified", revision: metricsRevision,
+        method: "independent_fixture", result: "pass",
+        scope: "Synthetic SDK read and scope regression. Multi-page count agreement does not establish a shared database snapshot.",
+        reference: phase2 + "#investigation-eng-001",
+        testPaths: ["scripts/living-map-metric-reads-tests.ts", "scripts/living-map-tests.ts"],
+        watches: ["lib/living-map/metric-reads.ts", "lib/living-map/sources.ts", "lib/living-map/metrics.ts", "lib/living-map/agent-context.ts",
+          "lib/living-map/http.ts", "lib/living-map/graph.ts", "lib/living-map/measurement.ts", "lib/observability/access.ts",
+          "lib/observability/model.ts", "lib/supabase/admin.ts", "app/api/internal/living-map/nodes/[id]/metrics/route.ts",
+          "app/api/internal/living-map/nodes/[id]/agent-context/route.ts", "app/api/internal/living-map/overview/route.ts", "supabase/config.toml"] },
       { id: "production-ops-schema-observation", layer: "deployed", revision: production, method: "database_catalog", environment: "production",
         observedAt: "2026-12-03",
         scope: "Date-granularity observation of existing ops event, support issue and assessment tables at the then-serving revision. No operator route, coverage or traffic proof.",
@@ -87,7 +99,7 @@ export const ENGINEERING_CAPABILITIES = [
         scope: "Invoice ingest, original identity and user review.", reference: "docs/invoice-ingestion.md", watches: ["docs/invoice-ingestion.md"] },
       { id: "invoice-camera-pdf-fixture", layer: "verified", revision: priorSoftware, method: "release_team_fixture", result: "pass",
         scope: "Local camera and native-text PDF fixture through Auth, Storage and worker. No operational stock before confirmation.",
-        reference: releaseReport,
+        reference: releaseReport, testPaths: ["scripts/integration/v3-purchase-article-states.cjs"],
         watches: ["lib/server/invoice-ingestion.ts", "lib/server/invoice-worker.ts", "lib/server/invoice-confirm.ts", "package-lock.json"] },
     ],
   },
@@ -144,35 +156,261 @@ export const ENGINEERING_CAPABILITIES = [
     evidence: [
       { id: "same-account-business-switch", layer: "verified", revision: priorSoftware, method: "release_team_fixture", result: "pass",
         scope: "Connected synthetic account switch and protected bootstrap/RSC exclusion. Does not cover every operational route.",
-        reference: releaseReport, watches: ["app/api/team/active/route.ts", "lib/workspace-bootstrap.tsx", "lib/auth.tsx", "public/sw.js", "package-lock.json"] },
+        reference: releaseReport, testPaths: ["scripts/integration/final-business-switch.cjs"], watches: ["app/api/team/active/route.ts", "lib/workspace-bootstrap.tsx", "lib/auth.tsx", "public/sw.js", "package-lock.json"] },
     ],
   },
-] satisfies readonly EngineeringCapability[];
-
-export const ENGINEERING_TASKS = [
   {
-    id: "ENG-001", capabilityId: "observability", owner: "Observability and Living Map",
-    scope: "Read-only investigation of incomplete metrics and invalid business scope.",
-    ownedPaths: ["lib/living-map/sources.ts", "lib/living-map/metrics.ts", "scripts/living-map-tests.ts"],
-    exclusions: ["No merchant rows, hosted queries, API changes, remediation or production traffic in this investigation."],
-    dependencies: [], findings: ["TF-C01", "TF-C02"],
+    id: "operational-transactions", nodeIds: ["infra:operational-commit","workflow:purchase.inward","workflow:purchase.return"], coverage: "partial",
+    owner: "Operational platform", critical: true, dependencies: ["authz","inventory-integrity"],
+    requirements: [{ authority: "repository_contract", revision: candidate, summary: "Native operational writes use protected commit functions and a scoped request identity.", reference: "supabase/migrations/019_operational_commit.sql" }],
+    invariants: [{ id: "operational-replay-keeps-one-commit", text: "The same authorized replay identity returns the durable outcome without reposting. A mismatched fingerprint is rejected." }],
+    authority: {
+      data: "Operational database owns the posting and mutation log.",
+      transaction: "Guarded commands bind stock, native records and audit to their domain commit boundary.",
+      authorization: "Server-side actor, business and branch checks precede privileged RPC use.",
+    },
+    source: ["lib/server/operational/mutations.ts","lib/operational/commit.ts","supabase/migrations/019_operational_commit.sql","lib/server/operational/authz.ts"],
+    tests: [{ script: "test:integration:operational", paths: ["scripts/integration-operational-regression-tests.ts"] }],
+    findings: ["TF-09","TF-12","TF-15"],
+    limitations: ["Prior integrated operational suite exercised the native transaction contract. It does not attest every newer path."],
+    evidence: [{ id: "operational-transactions-witness", layer: "verified", revision: priorSoftware,
+      method: "release_team_fixture", result: "pass",
+      scope: "Prior integrated operational suite exercised the native transaction contract. It does not attest every newer path.", reference: releaseReport,
+      testPaths: ["scripts/integration-operational-regression-tests.ts"], watches: ["lib/server/operational/mutations.ts","lib/operational/commit.ts","supabase/migrations/019_operational_commit.sql","lib/server/operational/authz.ts"] }],
   },
-] satisfies readonly EngineeringTask[];
+  {
+    id: "inventory-integrity", nodeIds: ["module:inventory","entity:inventory-movement","workflow:inventory.godown-transfer"], coverage: "partial",
+    owner: "Inventory and operational data", critical: true, dependencies: ["authz"],
+    requirements: [{ authority: "repository_contract", revision: candidate, summary: "Stock custody changes must conserve quantity for authorized transfers and keep movements reconcilable.", reference: "supabase/migrations/019_operational_commit.sql" }],
+    invariants: [{ id: "stock-transfer-conserves-custody", text: "Receipts, issues, job returns and transfers must not double count stock or cross business custody." }],
+    authority: {
+      data: "Native custody and authoritative inventory movements own the current balance and audit.",
+      transaction: "Posting captures stock and movement effects together. Retrying cannot add a second movement.",
+      authorization: "Operational actor/branch guards and restricted database ACLs protect write helpers.",
+    },
+    source: ["lib/inventory/domain.ts","supabase/migrations/015_fix_stock_delta_move.sql","supabase/migrations/20261124064921_production_stock_security_remediation.sql","lib/server/operational/mutations.ts"],
+    tests: [{ script: "test:inventory", paths: ["scripts/inventory-integrity-tests.ts"] }, { script: "test:security:stock-db", paths: ["scripts/production-stock-security-tests.ts"] }],
+    findings: ["TF-05","TF-12","TF-14"],
+    limitations: ["Local synthetic receipts, issue/receive without double counting, transfers and sale returns. Installed cross-tenant SQL permission evidence is separate."],
+    evidence: [{ id: "inventory-integrity-witness", layer: "verified", revision: candidate,
+      method: "independent_fixture", result: "pass",
+      scope: "Local synthetic receipts, issue/receive without double counting, transfers and sale returns. Installed cross-tenant SQL permission evidence is separate.", reference: phase2 + "#investigation-eng-002",
+      testPaths: ["scripts/inventory-integrity-tests.ts"], watches: ["lib/inventory/domain.ts","supabase/migrations/015_fix_stock_delta_move.sql","supabase/migrations/20261124064921_production_stock_security_remediation.sql","lib/server/operational/mutations.ts"] }],
+  },
+  {
+    id: "sales-payments", nodeIds: ["module:sales","workflow:sales.sale","workflow:sales.return","entity:sale"], coverage: "partial",
+    owner: "Sales and Money", critical: true, dependencies: ["authz","inventory-integrity","operational-transactions"],
+    requirements: [{ authority: "repository_contract", revision: candidate, summary: "Sales and tender state follow recorded cash/credit and custody outcomes at authorized branch scope.", reference: "lib/server/sales-workspace.ts" }],
+    invariants: [{ id: "sale-cash-does-not-duplicate-on-replay", text: "A retry returns the original outcome and must not duplicate paid amounts, invoices or stock changes." }],
+    authority: {
+      data: "Sales database owns visits, sales entries and native payments. Provider acknowledgements are separate.",
+      transaction: "Sale, payment and return effects use guarded RPCs and revision checks.",
+      authorization: "Acting business and branch are resolved on the server before native writes.",
+    },
+    source: ["lib/server/sales-workspace.ts","supabase/migrations/20261128195100_sales_payment_accounting_calendar.sql","lib/server/operational/mutations.ts"],
+    tests: [{ script: "test:sales:connected", paths: ["scripts/sales-connected-tests.ts"] }, { script: "test:sales-refunds", paths: ["scripts/sales-refund-tests.ts"] }],
+    findings: ["TF-10","TF-12","TF-15"],
+    limitations: ["Connected synthetic sales suite covered local functional boundaries. Native hosted replay, processor and hardware accepted outcomes remain separate."],
+    evidence: [{ id: "sales-payments-witness", layer: "verified", revision: priorSoftware,
+      method: "release_team_fixture", result: "pass",
+      scope: "Connected synthetic sales suite covered local functional boundaries. Native hosted replay, processor and hardware accepted outcomes remain separate.", reference: releaseReport,
+      testPaths: ["scripts/sales-connected-tests.ts"], watches: ["lib/server/sales-workspace.ts","supabase/migrations/20261128195100_sales_payment_accounting_calendar.sql","lib/server/operational/mutations.ts"] }],
+  },
+  {
+    id: "accounting-outbox", nodeIds: ["module:accounting","integration:accounting.sync","entity:accounting-sync-event"], coverage: "partial",
+    owner: "Accounting and integration operations", critical: true, dependencies: ["operational-transactions","authz"],
+    requirements: [{ authority: "repository_contract", revision: candidate, summary: "Native accounting enqueue and source writes share a transaction. External receipt uncertainty stays explicit.", reference: "supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql" }],
+    invariants: [{ id: "one-open-outbox-per-source", text: "Concurrent postings for an eligible source produce one open outbox job; rolling back the source rolls back its enqueue." }],
+    authority: {
+      data: "Native accounting and outbox own posting and delivery phases. Providers own acknowledged external results.",
+      transaction: "Open-event deduplication is transaction-bound. Terminal or ambiguous remote writes require reconciliation.",
+      authorization: "Service roles may deliver scoped jobs, and provider connection/owner approval gates source use.",
+    },
+    source: ["supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql","lib/integrations/accounting/repository.ts","lib/server/operational/accounting-source.ts"],
+    tests: [{ script: "test:accounting", paths: ["scripts/accounting-integration-tests.ts"] }],
+    findings: ["TF-09","TF-10","TF-D05"],
+    limitations: ["Independent historical synthetic upgrade and concurrent/rollback evidence. Accounting fixtures exercise service logic without external providers."],
+    evidence: [{ id: "accounting-outbox-witness", layer: "verified", revision: priorSoftware,
+      method: "release_team_fixture", result: "pass",
+      scope: "Independent historical synthetic upgrade and concurrent/rollback evidence. Accounting fixtures exercise service logic without external providers.", reference: releaseReport,
+      testPaths: ["scripts/release/final-operational-rehearsal.mts"], watches: ["supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql","lib/integrations/accounting/repository.ts","lib/server/operational/accounting-source.ts"] }],
+  },
+  {
+    id: "production-custody", nodeIds: ["module:production","workflow:production.job-issue","workflow:production.job-receive","workflow:production.workspace","entity:production-job"], coverage: "partial",
+    owner: "Production and custody", critical: true, dependencies: ["inventory-integrity","operational-transactions","authz"],
+    requirements: [{ authority: "repository_contract", revision: candidate, summary: "Worker custody, quantity approval and payments stay distinct from draft state.", reference: "lib/server/production-workspace.ts" }],
+    invariants: [{ id: "production-custody-and-payment-are-separated", text: "Worker payment must not move stock; partial receipt, approval and custody transitions must preserve current revision." }],
+    authority: {
+      data: "Production jobs and events own order/worker state; inventory movements own custody.",
+      transaction: "Revision-checked commands and guarded movement RPCs commit approved job effects.",
+      authorization: "Business, branch, job and worker scope are checked before reads and actions.",
+    },
+    source: ["lib/server/production-workspace.ts","lib/production/workspace.ts","supabase/migrations/20261122052428_production_incremental_receipts.sql","supabase/migrations/20261130021151_production_worker_advances.sql"],
+    tests: [{ script: "test:production", paths: ["scripts/production-workspace-tests.ts"] }, { script: "test:production:workers", paths: ["scripts/production-worker-directory-tests.ts"] }],
+    findings: ["TF-12","TF-D03"],
+    limitations: ["Synthetic production workspace cases are available. Worker balance under hosted cold and concurrent load is unverified."],
+    evidence: [{ id: "production-custody-witness", layer: "verified", revision: priorSoftware,
+      method: "release_team_fixture", result: "pass",
+      scope: "Synthetic production workspace cases are available. Worker balance under hosted cold and concurrent load is unverified.", reference: releaseReport,
+      testPaths: ["scripts/production-workspace-tests.ts"], watches: ["lib/server/production-workspace.ts","lib/production/workspace.ts","supabase/migrations/20261122052428_production_incremental_receipts.sql","supabase/migrations/20261130021151_production_worker_advances.sql"] }],
+  },
+  {
+    id: "connect-canonical", nodeIds: [], coverage: "unmapped",
+    owner: "Connect and Canonical Data", critical: true, dependencies: ["authz"],
+    requirements: [{ authority: "repository_contract", revision: candidate, summary: "Provider collection and canonical projection retain source scope, consent and provenance.", reference: "docs/architecture/connect-infrastructure/06-downstream-delivery.md" }],
+    invariants: [{ id: "projection-never-authorizes-collection", text: "A projected record or selected business ID is not permission to collect provider data or broaden the scope." }],
+    authority: {
+      data: "Connect owns admitted source evidence and its consent. Canonical entities are downstream projections.",
+      transaction: "Projection uses its own transactional delivery identity and refuses duplicates across scope.",
+      authorization: "Account, business, dataset and provider grants are restricted; recheck before collection or downstream use.",
+    },
+    source: ["lib/canonical/connect-delivery.ts","lib/canonical/persistence/002_transactions.sql","lib/research/connections.ts","lib/research/migrations/019_connect_enforcement.sql"],
+    tests: [{ script: "test:research:connect-enforcement", paths: ["scripts/research/connect-enforcement-tests.mts"] }, { script: "test:canonical", paths: ["scripts/canonical/architecture-verification.ts"] }],
+    findings: ["TF-07","TF-08","TF-16"],
+    limitations: ["The integrated report records deterministic research and canonical checks. Live scope, installed environment, and a dedicated graph node remain open."],
+    evidence: [{ id: "connect-canonical-witness", layer: "verified", revision: priorSoftware,
+      method: "release_team_fixture", result: "pass",
+      scope: "The integrated report records deterministic research and canonical checks. Live scope, installed environment, and a dedicated graph node remain open.", reference: releaseReport,
+      testPaths: ["scripts/canonical/architecture-verification.ts","scripts/research/research-tests.mts"], watches: ["lib/canonical/connect-delivery.ts","lib/canonical/persistence/002_transactions.sql","lib/research/connections.ts","lib/research/migrations/019_connect_enforcement.sql"] }],
+  },
+  {
+    id: "bridge-execution", nodeIds: ["module:bridge","workflow:bridge.erp-sync","workflow:bridge.printing"], coverage: "partial",
+    owner: "Bridge runtime and device owners", critical: true, dependencies: ["authz","accounting-outbox"],
+    requirements: [{ authority: "repository_contract", revision: candidate, summary: "Tally availability gating must preserve printing and keep uncertain writes held.", reference: "docs/release/bridge/runtime-and-regressions.md" }],
+    invariants: [{ id: "bridge-outage-preserves-print-and-uncertain-writes", text: "When Tally is down, hold reads, keep printing available and do not retry an uncertain financial or print outcome blindly." }],
+    authority: {
+      data: "Bridge owns device queue and local attempts. Native financial records and provider acknowledgements have their own authority.",
+      transaction: "Lease/recovery and origin-bound device work happen outside the native operational commit.",
+      authorization: "Device and installation origin, company identity, provider and operator scope are independently checked.",
+    },
+    source: ["lib/bridge/service.ts","lib/bridge/automation.ts","bridge-agent/src-tauri/src/config.rs","bridge-agent/src-tauri/src/worker.rs","bridge-desktop/policy.cjs"],
+    tests: [{ script: "test:bridge", paths: ["scripts/bridge-tests.ts","scripts/bridge-shop-db-tests.mjs"] }],
+    findings: ["TF-17","TF-C03","TF-F01","TF-D05"],
+    limitations: ["Exact code synthetic service and SQL suite passed Tally outage, printing independence and no blind replay. Windows signing and physical devices remain open."],
+    evidence: [{ id: "bridge-execution-witness", layer: "verified", revision: candidate,
+      method: "independent_fixture", result: "pass",
+      scope: "Exact code synthetic service and SQL suite passed Tally outage, printing independence and no blind replay. Windows signing and physical devices remain open.", reference: phase2 + "#investigation-eng-003",
+      testPaths: ["scripts/tsconfig.bridge-tests.json", "scripts/bridge-tests.ts", "scripts/bridge-test-runner.cjs", "scripts/bridge-migration-tests.mjs",
+        "scripts/bridge-bootstrap-tests.cjs", "scripts/bridge-shop-db-tests.mjs", "scripts/bridge-shop-orchestration-tests.cjs"],
+      watches: ["lib/bridge", "supabase/migrations/053_threadflo_bridge.sql", "supabase/migrations/058_bridge_identity_baseline.sql",
+        "supabase/migrations/075_bridge_shop_import.sql", "supabase/migrations/20261127073827_bridge_desktop_print_review.sql",
+        "supabase/migrations/20261130021225_bridge_shop_historical_ranges.sql"] }],
+  },
+  {
+    id: "release-migrations", nodeIds: [], coverage: "unmapped",
+    owner: "Release engineering and DB/Storage operators", critical: true, dependencies: ["operational-transactions","bridge-execution"],
+    requirements: [{ authority: "repository_contract", revision: candidate, summary: "Freeze an exact migration manifest and build; require isolated rehearsals, data recovery and writer-pause evidence.", reference: "docs/release/pilot-rc-5f509e81/release-plan.md" }],
+    invariants: [{ id: "release-migrations-and-ledger-commit-together", text: "DDL and the ledger must commit together, and a rollback cannot lose protected state before approved cutover." }],
+    authority: {
+      data: "Release engineering owns build/manifest provenance; production data and Storage remain operator-owned.",
+      transaction: "The managed upgrade runs with an approved migrator. Extra Storage and writer boundaries do not share the SQL transaction.",
+      authorization: "Founder and operators approve the target, exact roles, backup and writer pause before any production work.",
+    },
+    source: [".github/workflows/pilot-candidate.yml",".github/workflows/bridge-windows.yml","scripts/release/final-operational-rehearsal.mts","docs/release/pilot-rc-5f509e81/pending-migrations.json"],
+    tests: [{ script: "test:intelligence:v4:db", paths: ["scripts/intelligence-v4-tests.ts"] }],
+    findings: ["TF-02","TF-06","TF-15","TF-D01","TF-D04","TF-F01"],
+    limitations: ["Exact Linux CI attests source, migrations and fixture tests. There is no dedicated release registry node. Protected staging and full production recovery remain open."],
+    evidence: [{ id: "release-migrations-witness", layer: "verified", revision: candidate,
+      method: "github_actions", result: "pass",
+      scope: "Exact Linux CI attests source, migrations and fixture tests. There is no dedicated release registry node. Protected staging and full production recovery remain open.", reference: ENGINEERING_RELEASE_EVIDENCE.reference,
+      testPaths: [".github/workflows/pilot-candidate.yml","scripts/release/final-operational-rehearsal.mts","scripts/intelligence-v4-tests.ts"], watches: [".github/workflows/pilot-candidate.yml",".github/workflows/bridge-windows.yml","docs/release/pilot-rc-5f509e81/pending-migrations.json"] }],
+  },
+];
 
-export const INVESTIGATION_HANDOFF: EngineeringHandoff = {
-  taskId: "ENG-001",
-  baseCommit: candidate,
-  owner: "Observability and Living Map",
-  scope: "Trace the completeness and tenant scope of the Living Map failure-rate read path.",
-  ownedPaths: [],
-  exclusions: ["Read-only synthetic fixture. No hosted queries, merchant data, runtime edits or remediation."],
-  dependencies: [],
-  findings: ["TF-C01", "TF-C02"],
-  tests: [
-    { command: "npm run test:living-map", result: "pass", evidence: example + "#test-evidence" },
-    { command: "Synthetic Supabase client capped at 1,000 rows", result: "fail", evidence: example + "#investigation-eng-001" },
-  ],
-  evidence: [example + "#investigation-eng-001"],
-  remainingRisks: ["Hosted cap and traffic incidence unverified.", "A fix requires preserving intentional operator-wide aggregation and the staged gateway coverage contract."],
-  status: "ready_for_review",
-};
+export const ENGINEERING_TASKS: readonly EngineeringTask[] = [
+  {
+    id: "ENG-001", baseCommit: metricsRevision, capabilityId: "observability", owner: "Observability and Living Map",
+    scope: "Trace completeness and business scope from the gateway to the operator metric.",
+    ownedPaths: [], exclusions: ["Read-only synthetic fixtures. No deployed traffic, merchant data, or runtime edits during the investigation."],
+    dependencies: [], findings: ["TF-C01", "TF-C02"],
+    assumptions: { "evidence-environment": "synthetic", "operator-scope": "explicit-or-global", "snapshot-contract": "separate-read-committed-statements" },
+  },
+  {
+    id: "ENG-002", baseCommit: candidate, capabilityId: "inventory-integrity", owner: "Inventory and operational data",
+    scope: "Trace stock conservation through transfers, issue and receipt, and sales returns.",
+    ownedPaths: [], exclusions: ["Read-only review of synthetic fixtures. No hosted reads, merchant stock or operational mutations."],
+    dependencies: [], findings: ["TF-05", "TF-12"],
+    assumptions: { "evidence-environment": "synthetic", "custody-authority": "native-inventory-movement" },
+  },
+  {
+    id: "ENG-003", baseCommit: candidate, capabilityId: "bridge-execution", owner: "Bridge runtime and device owners",
+    scope: "Trace Tally outage, print separation and reconciliation of an uncertain financial write.",
+    ownedPaths: [], exclusions: ["Read-only synthetic verification. No physical print, Tally connection, credential use or provider write."],
+    // Confirmation of unchanged custody in a later combined exercise needs an accepted inventory witness.
+    dependencies: ["ENG-002"], findings: ["TF-17", "TF-F01"],
+    assumptions: { "evidence-environment": "synthetic", "provider-replay": "hold-uncertain-outcome" },
+  },
+];
+
+const reports = [
+  { taskId: "ENG-001", command: "npm run test:living-map-metric-reads", risk: "Separate database snapshots. Managed gateway cost and concurrent same-cardinality changes are unverified." },
+  { taskId: "ENG-002", command: "npm run test:inventory", risk: "Domain fixture coverage. Protected schema ACLs and managed cutover require their own evidence." },
+  { taskId: "ENG-003", command: "npm run test:bridge", risk: "Synthetic runtime coverage. Real Windows signing, printing and Tally recovery remain separate. Combined custody evidence is pending human review." },
+];
+
+export const ENGINEERING_HANDOFFS: readonly EngineeringHandoff[] = ENGINEERING_TASKS.map(task => {
+  const report = reports.find(item => item.taskId === task.id)!;
+  const reference = phase2 + "#investigation-" + task.id.toLowerCase();
+  return {
+    taskId: task.id, baseCommit: task.baseCommit, owner: task.owner, scope: task.scope, ownedPaths: task.ownedPaths,
+    exclusions: task.exclusions, dependencies: task.dependencies, findings: task.findings, assumptions: task.assumptions,
+    tests: [{ command: report.command, result: "pass", evidence: reference }],
+    evidence: [reference], remainingRisks: [report.risk], status: "ready_for_review",
+  };
+});
+
+export const INVESTIGATION_HANDOFF = ENGINEERING_HANDOFFS[0];
+
+export const ENGINEERING_DIAGNOSTICS: readonly DiagnosticTask[] = [
+  {
+    taskId: "ENG-001", objective: "Determine when a clipped or incorrectly scoped metric could appear complete.",
+    permittedSources: [
+      { kind: "repository", reference: "lib/living-map/sources.ts" },
+      { kind: "synthetic_artifact", reference: phase2 + "#investigation-eng-001" },
+    ],
+    findings: ["TF-C01", "TF-C02"],
+    hypotheses: [
+      { statement: "A gateway cap can hide rows before the metric’s denominator is calculated.", state: "supported" },
+      { statement: "Matching counts establish a shared snapshot across reads.", state: "rejected" },
+    ],
+    reproduction: [{ revision: metricsRevision, method: "synthetic_fixture", result: "pass", reference: phase2 + "#investigation-eng-001" }],
+    recommendedVerification: ["npm run test:living-map-metric-reads", "Repeat the scoped and global latency probe on authorized managed staging."],
+    diagnosis: {
+      conclusion: "Stable keyset reads compare coverage and discard incomplete inputs. Invalid scopes are rejected before reads.",
+      limitations: ["Synthetic gateway and PostgreSQL evidence. Concurrent edits preserving cardinality are not observed as a snapshot."],
+    },
+    review: "pending_human_review",
+  },
+  {
+    taskId: "ENG-002", objective: "Check transfer and return invariants without touching actual stock.",
+    permittedSources: [
+      { kind: "repository", reference: "supabase/migrations/019_operational_commit.sql" },
+      { kind: "synthetic_artifact", reference: phase2 + "#investigation-eng-002" },
+    ],
+    findings: ["TF-05", "TF-12"],
+    hypotheses: [{ statement: "Receiving a job a second time would appear as doubled stock in the custody harness.", state: "supported" }],
+    reproduction: [{ revision: candidate, method: "synthetic_fixture", result: "pass", reference: phase2 + "#investigation-eng-002" }],
+    recommendedVerification: ["npm run test:inventory", "Run test:security:stock-db on an authorized isolated schema for direct ACL and scope evidence."],
+    diagnosis: {
+      conclusion: "The native custody fixture preserved quantity and avoided double counting through issue, receipt and return.",
+      limitations: ["Domain evidence does not establish current hosted ACLs, concurrent SQL failure behavior or permission to post."],
+    },
+    review: "pending_human_review",
+  },
+  {
+    taskId: "ENG-003", objective: "Check that a Tally outage does not suppress printing or cause blind financial replay.",
+    permittedSources: [
+      { kind: "repository", reference: "lib/bridge/service.ts" },
+      { kind: "synthetic_artifact", reference: phase2 + "#investigation-eng-003" },
+    ],
+    findings: ["TF-17", "TF-F01"],
+    hypotheses: [{ statement: "Read holds preserve printing while an uncertain accounting outcome remains fenced.", state: "supported" }],
+    reproduction: [{ revision: candidate, method: "synthetic_fixture", result: "pass", reference: phase2 + "#investigation-eng-003" }],
+    recommendedVerification: ["npm run test:bridge", "Use only a signed fixture installer, isolated company and approved devices for later physical acceptance."],
+    diagnosis: {
+      conclusion: "The synthetic Bridge suite passed independent printing, read holds and uncertain-write reconciliation.",
+      limitations: ["No actual Windows installation, printer, financial write, or Tally outcome was exercised."],
+    },
+    review: "pending_human_review",
+  },
+];
