@@ -163,5 +163,11 @@ assert.equal(validateDiagnosticTask({ ...ENGINEERING_DIAGNOSTICS[0],
 assert.equal(validateDiagnosticTask({ ...ENGINEERING_DIAGNOSTICS[0],
   permittedSources: [{ kind: "synthetic_artifact", reference: "https://github.com/Mady356/threadflo/issues/1" }],
 }, first, paths), false);
+assert(validateDiagnosticTask({ ...ENGINEERING_DIAGNOSTICS[0],
+  review: { status: "accepted", evidence: "docs/reviewed.md" },
+}, first, paths));
+assert.equal(validateDiagnosticTask({ ...ENGINEERING_DIAGNOSTICS[0],
+  review: { status: "accepted", evidence: "../unreviewed" },
+}, first, paths), false);
 assert(Object.values(diagnosticDenials).every(value => value === false));
 console.log("PASS partial and unmapped coverage, stale-only evidence, dependency cycles, overlap and contradictory assumptions, evidence impact and diagnostic denials");

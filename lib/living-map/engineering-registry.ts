@@ -1,7 +1,7 @@
 import backlog from "../../docs/architecture/engineering-backlog.json";
 import type { DiagnosticTask, EngineeringCapability, EngineeringHandoff, EngineeringReleaseEvidence, EngineeringTask, Finding } from "./engineering";
 
-const metricsRevision = "e18a9eb5efe8765016c3748ed797c737222e3ce6";
+const metricsRevision = "174056f4590374cf2c5ebe34a744f99846fdb4a2";
 const candidate = "ae85860f2f7cf79b160bfa3bd55adf735b8d3bf9";
 const priorSoftware = "5b21577e3bfffb8b09be6617404118fc124f0548";
 const production = "12b1b97dd1343a275cb4ce44cc80c397bffe25cc";
@@ -379,7 +379,7 @@ export const ENGINEERING_DIAGNOSTICS: readonly DiagnosticTask[] = [
       conclusion: "Stable keyset reads compare coverage and discard incomplete inputs. Invalid scopes are rejected before reads.",
       limitations: ["Synthetic gateway and PostgreSQL evidence. Concurrent edits preserving cardinality are not observed as a snapshot."],
     },
-    review: "pending_human_review",
+    review: { status: "pending_human_review" },
   },
   {
     taskId: "ENG-002", objective: "Check transfer and return invariants without touching actual stock.",
@@ -395,7 +395,7 @@ export const ENGINEERING_DIAGNOSTICS: readonly DiagnosticTask[] = [
       conclusion: "The native custody fixture preserved quantity and avoided double counting through issue, receipt and return.",
       limitations: ["Domain evidence does not establish current hosted ACLs, concurrent SQL failure behavior or permission to post."],
     },
-    review: "pending_human_review",
+    review: { status: "pending_human_review" },
   },
   {
     taskId: "ENG-003", objective: "Check that a Tally outage does not suppress printing or cause blind financial replay.",
@@ -411,6 +411,6 @@ export const ENGINEERING_DIAGNOSTICS: readonly DiagnosticTask[] = [
       conclusion: "The synthetic Bridge suite passed independent printing, read holds and uncertain-write reconciliation.",
       limitations: ["No actual Windows installation, printer, financial write, or Tally outcome was exercised."],
     },
-    review: "pending_human_review",
+    review: { status: "pending_human_review" },
   },
 ];

@@ -96,7 +96,8 @@ export type DiagnosticTask = {
   reproduction: readonly { revision: string; method: "synthetic_fixture"; result: "pass" | "fail"; reference: string }[];
   recommendedVerification: readonly string[];
   diagnosis: { conclusion: string; limitations: readonly string[] };
-  review: "pending_human_review";
+  review: { status: "pending_human_review" }
+    | { status: "accepted" | "changes_requested"; evidence: string };
 };
 
 export const diagnosticDenials = {
@@ -270,7 +271,9 @@ export function validateEngineeringHandoff(
 }
 
 export function validateDiagnosticTask(diagnostic: DiagnosticTask, task: EngineeringTask, hasPath: (path: string) => boolean) {
-  return diagnostic.taskId === task.id && diagnostic.review === "pending_human_review"
+  const { review } = diagnostic;
+  return diagnostic.taskId === task.id
+    && (review.status === "pending_human_review" || referenceExists(review.evidence, hasPath))
     && Boolean(diagnostic.objective.trim() && diagnostic.diagnosis.conclusion.trim())
     && diagnostic.findings.every(id => task.findings.includes(id))
     && diagnostic.permittedSources.length > 0
