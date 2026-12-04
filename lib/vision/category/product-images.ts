@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 import { prepareInvoiceImage } from "@/lib/intelligence/image-quality";
 import type { DocumentResult } from "@/lib/research/contract";
 import { MAX_FILE_BYTES } from "@/lib/vision/contracts";
@@ -72,7 +72,7 @@ export async function admitProductImage(source: ProductImageSource, doc: Documen
     const actual = doc.checksum.algorithm === "sha256" ? sha256 : createHash("md5").update(doc.bytes).digest("hex");
     if (actual !== doc.checksum.value.toLowerCase()) return { ok: false, reason: "checksum_mismatch" };
   }
-  let meta: sharp.Metadata;
+  let meta: Metadata;
   try { meta = await sharp(Buffer.from(doc.bytes)).metadata(); } catch { return { ok: false, reason: "undecodable" }; }
   if (meta.format !== MEDIA[doc.mediaType as keyof typeof MEDIA] || !meta.width || !meta.height) return { ok: false, reason: "content_type_mismatch" };
 

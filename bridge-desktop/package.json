@@ -5,6 +5,7 @@
   "description": "Threadflo's installed printing and ERP companion",
   "author": "Threadflo",
   "main": "main.cjs",
+  "engines": { "node": ">=22" },
   "scripts": {
     "build": "node build.mjs",
     "start": "npm run build && electron .",
@@ -15,6 +16,7 @@
   },
   "dependencies": { "electron-updater": "6.8.9" },
   "devDependencies": { "electron": "44.12.1", "electron-builder": "^26.0.0" },
+  "overrides": { "tar": "8.1.2" },
   "build": {
     "appId": "in.threadflo.bridge.desktop",
     "productName": "Threadflo Bridge",

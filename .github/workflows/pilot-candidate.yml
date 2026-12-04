@@ -1,0 +1,87 @@
+name: Pilot candidate checks
+
+on:
+  push:
+    branches: [codex/threadflo-pilot-rc]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pilot-candidate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      RESEARCH_LIVE_MODE: disabled
+      SATVASEEKR_APP_ENV: development
+      NEXT_PUBLIC_SATVASEEKR_APP_ENV: development
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Record exact source and release inputs
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node -e 'const d = require("./vercel.json").git.deploymentEnabled; if (d.main !== false || d["codex/threadflo-pilot-rc"] !== false) process.exit(1)'
+          {
+            echo "Candidate commit: $GITHUB_SHA"
+            echo '```'
+            sha256sum package-lock.json bridge-desktop/package-lock.json docs/release/pilot-rc-5f509e81/pending-migrations.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Check locked dependencies
+        run: |
+          npm ci --no-fund --no-audit
+          npm audit --audit-level=high
+          npm audit --prefix bridge-desktop --audit-level=high
+      - name: Build and exercise the production-mode web app
+        env:
+          PWA_TEST_URL: http://127.0.0.1:3239
+          PWA_TEST_OUTPUT: ${{ runner.temp }}/pwa-candidate
+        run: |
+          npx --no-install tsc --noEmit
+          npm run lint
+          npm run build
+          npx --no-install playwright install --with-deps chromium
+          ./node_modules/.bin/next start --hostname 127.0.0.1 --port 3239 > "$RUNNER_TEMP/pilot-web.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-connrefused "$PWA_TEST_URL/login" -o /dev/null
+          curl --fail --silent --show-error "$PWA_TEST_URL/_next/image?url=%2Ficons%2Ficon-192.png&w=128&q=75" -o "$RUNNER_TEMP/pilot-image.png"
+          node -e 'require("sharp")(process.argv[1]).metadata().then(m => { if (m.width !== 128 || m.height !== 128) process.exitCode = 1; })' "$RUNNER_TEMP/pilot-image.png"
+          node scripts/pwa-pilot-browser-tests.cjs
+          npm run test:smart-capture
+          npm run test:screen-performance
+      - name: Replay the operational schema and Intelligence on disposable PostgreSQL
+        env:
+          POSTGRES_IMAGE: public.ecr.aws/supabase/postgres@sha256:965e2dfb5a23a0d6541b6106541e777b303656ebabd4e878746b189d550c0a66
+        run: |
+          password=$(openssl rand -hex 18)
+          echo "::add-mask::$password"
+          container=$(docker run -d --rm --publish 127.0.0.1::5432 --shm-size 128m --env "POSTGRES_PASSWORD=$password" "$POSTGRES_IMAGE")
+          trap 'docker stop "$container" >/dev/null' EXIT
+          db_exec() {
+            docker exec -i "$container" bash -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; exec "$@"' _ "$@"
+          }
+          for attempt in {1..40}; do
+            if db_exec psql -h 127.0.0.1 -w -X -U supabase_admin -d postgres -Atqc 'select 1' >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          db_exec createdb -h 127.0.0.1 -w -U supabase_admin -T template0 -O postgres threadflo_final_fresh
+          address=$(docker port "$container" 5432/tcp)
+          db_base="postgresql://postgres:$password@$address"
+          THREADFLO_FINAL_DATABASE_URL="$db_base/threadflo_final_fresh" node --import tsx scripts/release/final-operational-rehearsal.mts fresh "$RUNNER_TEMP"
+          db_exec createdb -h 127.0.0.1 -w -U supabase_admin -T threadflo_final_fresh -O postgres threadflo_intelligence_20261001
+          export THREADFLO_INTELLIGENCE_TEST_DATABASE_URL="$db_base/threadflo_intelligence_20261001"
+          export THREADFLO_PRODUCTION_TEST_DATABASE_URL="$THREADFLO_INTELLIGENCE_TEST_DATABASE_URL"
+          INTELLIGENCE_TEST_PROVIDER=deterministic npm run test:intelligence:v4:db
