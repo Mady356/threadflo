@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "candidate": "ae85860f2f7cf79b160bfa3bd55adf735b8d3bf9",
+  "supersedesForThisCandidate": [
+    "5f509e81b560ebc9a0b97d23929ddd07420cbdbb",
+    "197ecc42d35f79d8d11883e69de6a6c3d6869413",
+    "066d20df56f5543b042406286ecf00d9519076cd"
+  ],
+  "findings": [
+    {
+      "id": "TF-01",
+      "severity": "P1",
+      "status": "resolved",
+      "owner": "Web dependencies",
+      "summary": "Known affected Next and Sharp pins updated to 15.5.29 and 0.35.6. Both exact candidate dependency CI and independent npm audit showed no high or critical findings.",
+      "action": "Keep the patched manifest and lockfile paired.",
+      "acceptance": "Verify high-severity audit plus production-built optimizer and affected image/capture regressions.",
+      "evidence": [
+        "package-lock.json",
+        "https://github.com/Mady356/threadflo/actions/runs/47282981378"
+      ]
+    },
+    {
+      "id": "TF-02",
+      "severity": "P1",
+      "status": "unresolved",
+      "owner": "Release engineering",
+      "summary": "Dedicated protected operational staging is an open release prerequisite.",
+      "action": "Provision an owner-approved isolated backend with independent data, Auth and Storage.",
+      "acceptance": "Run exact protected staging browser, role and migration acceptance.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/release-plan.md"
+      ]
+    },
+    {
+      "id": "TF-03",
+      "severity": "P1",
+      "status": "resolved",
+      "owner": "Database and Bridge",
+      "summary": "Current same-image local paths completed without the old Supautils crash.",
+      "action": "Preserve the managed-image migration proof.",
+      "acceptance": "Ordinary-role install with the hook loaded and an unchanged server start time.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md"
+      ]
+    },
+    {
+      "id": "TF-04",
+      "severity": "P1",
+      "status": "partial",
+      "owner": "Purchase",
+      "summary": "Broader real-Auth synthetic Purchase passed. Hosted and physical workflow proof remains open.",
+      "action": "Repeat the exact affected workflows in protected staging with private originals.",
+      "acceptance": "Acceptance covers upload, review, replay, signed Storage and documented mobile behavior.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md"
+      ]
+    },
+    {
+      "id": "TF-05",
+      "severity": "P1",
+      "status": "resolved",
+      "owner": "Inventory and Security",
+      "summary": "Production metadata readback denied the historical stock helper and view grants to both client roles.",
+      "action": "Keep exact privilege readback in rollout controls.",
+      "acceptance": "No effective API execution or direct read on named stock objects.",
+      "evidence": [
+        "docs/security/production-closeout-readonly.sql",
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md"
+      ]
+    },
+    {
+      "id": "TF-06",
+      "severity": "P1",
+      "status": "resolved",
+      "owner": "Release engineering",
+      "summary": "Exact hosted candidate workflow passed the locked build, PWA smoke, 208 migrations and Intelligence DB. Prior attempt exhausted Node heap. Branch protection and staged release remain separate.",
+      "action": "Retain the completed exact-SHA job witness and required checks before release.",
+      "acceptance": "Live GitHub result for pinned build plus isolated rehearsal and trusted artifacts.",
+      "evidence": [
+        ".github/workflows/pilot-candidate.yml",
+        "https://github.com/Mady356/threadflo/actions/runs/47282981378"
+      ]
+    },
+    {
+      "id": "TF-07",
+      "severity": "P1",
+      "status": "unresolved",
+      "owner": "Canonical and Intelligence",
+      "summary": "Canonical reporting has synthetic evidence while product wiring and approved activation remain pending.",
+      "action": "Bound actual report and projection scope before any approved admission.",
+      "acceptance": "Exercised tenant/provider scope, exact source evidence and complete/unknown handling.",
+      "evidence": [
+        "docs/architecture/persistent-intelligence-pipeline/06-limitations.md"
+      ]
+    },
+    {
+      "id": "TF-08",
+      "severity": "P1",
+      "status": "unresolved",
+      "owner": "Provider integrations",
+      "summary": "Provider-specific approvals, limits and devices still need attestation.",
+      "action": "Keep each authorized connector and dataset independently fenced.",
+      "acceptance": "Positive and denied scope, revocation, retry and reconciliation evidence for each enabled provider.",
+      "evidence": [
+        "docs/architecture/connect-infrastructure/13-live-access-handoff.md"
+      ]
+    },
+    {
+      "id": "TF-09",
+      "severity": "P1",
+      "status": "partial",
+      "owner": "Operational accounting",
+      "summary": "Transactional enqueue and open-event dedupe passed locally. Existing external delivery paths remain distinct and production still lacks the repair.",
+      "action": "Confirm managed preflight and delivery/receipt ownership before enabling writes.",
+      "acceptance": "Duplicate drift refusal, atomic rollback/replay, one scoped event and safe reconciliation of uncertain external writes.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
+        "supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql"
+      ]
+    },
+    {
+      "id": "TF-10",
+      "severity": "P2",
+      "status": "unresolved",
+      "owner": "Reporting and accounting",
+      "summary": "Known whole-business reads and update paths need bounded tradeoffs.",
+      "action": "Measure representative query scope before changing reads.",
+      "acceptance": "Document query plan, scope, coverage and p95 without a changed financial interpretation.",
+      "evidence": [
+        "lib/integrations/accounting/repository.ts"
+      ]
+    },
+    {
+      "id": "TF-11",
+      "severity": "P2",
+      "status": "partial",
+      "owner": "PWA and access",
+      "summary": "PR #64 is integrated. Connected local business and account switching passed, including old branch denial.",
+      "action": "Finish exact protected staging and physical installed acceptance, including actual signed Storage responses.",
+      "acceptance": "Same-account and shared-profile auth, scoped drafts, update/rollback and iOS/Android acceptance.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
+        "docs/release/pwa/device-checklist.md"
+      ]
+    },
+    {
+      "id": "TF-12",
+      "severity": "P2",
+      "status": "unresolved",
+      "owner": "Operational architecture",
+      "summary": "Parallel role adapters and broad shared state still raise maintenance risk.",
+      "action": "Consolidate one scope-compatible path at a time after measurement.",
+      "acceptance": "Equivalent actor/branch denial and bounded read behavior across affected callers.",
+      "evidence": [
+        "lib/server/operational/route-guard.ts",
+        "lib/server/operational/authz.ts"
+      ]
+    },
+    {
+      "id": "TF-13",
+      "severity": "P2",
+      "status": "partial",
+      "owner": "Observability and Living Map",
+      "summary": "Existing operator graph is the extension point. Exact deployment and runtime worker coverage are incomplete.",
+      "action": "Extend evidence linkage and fix metric coverage in a separate reviewed change.",
+      "acceptance": "Scoped immutable evidence with available, stale and insufficient states.",
+      "evidence": [
+        "docs/architecture/living-map-phase1.md",
+        "docs/architecture/engineering-knowledge-foundation.md#investigation-eng-001"
+      ]
+    },
+    {
+      "id": "TF-14",
+      "severity": "P1",
+      "status": "revalidate",
+      "owner": "Product operations and Vision",
+      "summary": "Broad product and category behavior remains fixture-only. Candidate includes three compatibility edits after the previous software pin.",
+      "action": "Select provider-approved category fixtures and verify relevant image behavior.",
+      "acceptance": "Reviewed variants, units, custody and image encoding on the appropriate cohort.",
+      "evidence": [
+        "docs/architecture/product-operations-generalization/README.md",
+        "lib/vision/category/product-images.ts"
+      ]
+    },
+    {
+      "id": "TF-15",
+      "severity": "P1",
+      "status": "unresolved",
+      "owner": "Production cutover",
+      "summary": "Local restore evidence exists. Hosted production DB/Storage recovery, writer freeze and authorization remain outstanding.",
+      "action": "Review dependency ordering, exact target shapes and named RPO/RTO ownership.",
+      "acceptance": "Approved recoverable backup and separate Storage/Auth readback, reviewed write freeze and exact readiness evidence.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/release-plan.md",
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md"
+      ]
+    },
+    {
+      "id": "TF-16",
+      "severity": "P2",
+      "status": "unresolved",
+      "owner": "Connect and Canonical",
+      "summary": "The privileged projector selector still needs explicit scoped admission proof.",
+      "action": "Bind delivery scope to authorization and keep raw provider material out of runtime reports.",
+      "acceptance": "Foreign, missing and revoked scopes denied, idempotent projection and provenance retained.",
+      "evidence": [
+        "lib/canonical/connect-delivery.ts"
+      ]
+    },
+    {
+      "id": "TF-17",
+      "severity": "P2",
+      "status": "partial",
+      "owner": "Bridge release",
+      "summary": "PR #65 integrated and service fixtures passed. Exact Windows/device acceptance is a separate release task.",
+      "action": "Verify signed Windows installer, upgrade, printer and disposable Tally acceptance.",
+      "acceptance": "Artifact digest/signature plus physical print, reconnect, queue fencing and uncertain-outcome recovery.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
+        "https://github.com/Mady356/threadflo/actions/runs/47282002390"
+      ]
+    },
+    {
+      "id": "TF-18",
+      "severity": "P2",
+      "status": "revalidate",
+      "owner": "Vision and model execution",
+      "summary": "Prior audit observed deprecated default model metadata. Configured hosted model remains unverified.",
+      "action": "Attest explicit supported model or disable the affected feature.",
+      "acceptance": "Model/version, quality, failure-to-manual and data-handling proof.",
+      "evidence": [
+        "lib/server/vision-provider.ts"
+      ]
+    },
+    {
+      "id": "TF-D01",
+      "severity": "P1",
+      "status": "resolved",
+      "owner": "Database and Bridge",
+      "summary": "Independent same-image install and rollback found zero owner, runtime or cleanup memberships for the ordinary migrator.",
+      "action": "Keep exact managed upgrade and prior-installed state reconciliation as release controls.",
+      "acceptance": "Effective role witness and scoped runtime and cleanup ACLs, with exact history.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
+        "docs/release/pilot-rc-5f509e81/integrated-migration-verdict.json"
+      ]
+    },
+    {
+      "id": "TF-D02",
+      "severity": "P2",
+      "status": "resolved",
+      "owner": "Intelligence fixtures",
+      "summary": "Fixed-range clarification passed the unmodified independent DB suite on the prior software and the latest exact-SHA hosted pilot candidate run.",
+      "action": "Keep deterministic branch-calendar acceptance in exact release CI.",
+      "acceptance": "Selected offered Suits option, stated date window, correct amount and source line.",
+      "evidence": [
+        "scripts/intelligence-v4-tests.ts",
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
+        "https://github.com/Mady356/threadflo/actions/runs/47282981378"
+      ]
+    },
+    {
+      "id": "TF-D03",
+      "severity": "P2",
+      "status": "revalidate",
+      "owner": "Production workspace",
+      "summary": "Local production-build balance passed once. Hosted startup and concurrency are still unknown.",
+      "action": "Measure cold, warm and concurrent navigation with explicit route/DB/render boundaries.",
+      "acceptance": "Agreed deadline and exact payable/replay/stock invariants in protected staging.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md"
+      ]
+    },
+    {
+      "id": "TF-D04",
+      "severity": "P2",
+      "status": "resolved",
+      "owner": "Release provenance",
+      "summary": "The manifest distinguishes historical comparison and tested migration source. The exact newer CI run records its own app SHA and manifest digest.",
+      "action": "Carry software, migration and hosted build identities explicitly through release.",
+      "acceptance": "Verify exact immutable source, manifest checksum and tested artifact without inferring status from branch tip.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/pending-migrations.json",
+        "https://github.com/Mady356/threadflo/actions/runs/47282981378"
+      ]
+    },
+    {
+      "id": "TF-D05",
+      "severity": "P1",
+      "status": "unresolved",
+      "owner": "Zoho account owner",
+      "summary": "No independent evidence of exposed disposable credential revocation was recorded.",
+      "action": "Obtain redacted owner revocation proof before affected provider activation.",
+      "acceptance": "Exact retired client/grant class, timestamp and scoped trial authorizer.",
+      "evidence": [
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md"
+      ]
+    },
+    {
+      "id": "TF-C01",
+      "severity": "P2",
+      "status": "unresolved",
+      "owner": "Observability and Living Map",
+      "summary": "A synthetic 1,000-row gateway cap yields a complete 0% failure rate for 500 failures among 1,500 matching events.",
+      "action": "Prove result coverage via bounded complete aggregation or pagination, otherwise return insufficient data.",
+      "acceptance": "A clipped result is never complete. Verify empty windows, full coverage and managed cap behavior.",
+      "evidence": [
+        "docs/architecture/engineering-knowledge-foundation.md#investigation-eng-001",
+        "lib/living-map/sources.ts"
+      ]
+    },
+    {
+      "id": "TF-C02",
+      "severity": "P2",
+      "status": "unresolved",
+      "owner": "Observability and Living Map",
+      "summary": "Malformed operator business input omits the business scope instead of rejecting it.",
+      "action": "Reject an explicit malformed scope and preserve intentional scoped/global behavior.",
+      "acceptance": "Scoped, omitted, invalid and denied route scenarios with no silent widening.",
+      "evidence": [
+        "docs/architecture/engineering-knowledge-foundation.md#investigation-eng-001",
+        "lib/living-map/sources.ts"
+      ]
+    },
+    {
+      "id": "TF-C03",
+      "severity": "P1",
+      "status": "resolved",
+      "owner": "Bridge source dependencies",
+      "summary": "Final Bridge source uses a patched Electron pin. Actual installed artifacts retain their separate acceptance gate.",
+      "action": "Confirm bundled runtime version in the signed artifact.",
+      "acceptance": "Exact runtime version, Win installer signature and upgrade acceptance.",
+      "evidence": [
+        "bridge-desktop/package-lock.json",
+        "https://github.com/Mady356/threadflo/actions/runs/47282002390"
+      ]
+    },
+    {
+      "id": "TF-F01",
+      "severity": "P1",
+      "status": "partial",
+      "owner": "Bridge packaging",
+      "summary": "Refreshed packaging lock selects tar 8.1.2 and independent and hosted audits reported no high or critical findings. Approved signed installation and upgrade remain separate.",
+      "action": "Finish the Windows build and signing/recovery witness before distribution.",
+      "acceptance": "No affected tar path, successful exact installer build, signed clean installation and upgrade.",
+      "evidence": [
+        "bridge-desktop/package-lock.json",
+        "https://github.com/Mady356/threadflo/actions/runs/47282002390"
+      ]
+    }
+  ]
+}
