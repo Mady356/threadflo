@@ -36,6 +36,7 @@ import {
 } from "../lib/integrations/accounting/repository";
 import { AccountingService } from "../lib/integrations/accounting/service";
 import { processAccountingOutbox } from "../lib/integrations/accounting/sync-engine";
+import { ZohoBooksConnector } from "../lib/integrations/accounting/providers/zoho-books/connector";
 import { decideRemoteWrite, externalReference, PROCESSING_STALE_MS } from "../lib/integrations/accounting/idempotency";
 import { reportFromCache } from "../lib/integrations/accounting/reports";
 import { TallyPrimeConnector, tallyVoucherXml } from "../lib/integrations/accounting/providers/tally-prime/connector";
@@ -422,21 +423,24 @@ async function main() {
     });
     const actualFetch = globalThis.fetch;
     let posts = 0;
+    let responseLost = true;
     globalThis.fetch = async (input, init) => {
       const request = new Request(input, init);
       const url = new URL(request.url);
       assert.equal(url.origin, "https://www.zohoapis.in");
       assert.equal(url.pathname, "/books/v3/invoices");
       assert.equal(url.searchParams.get("organization_id"), "fixture-org");
+      const reference = responseLost ? "SATVASEEKR-SALE-uncertain-sale" : "SATVASEEKR-SALE-known-sale";
       if (request.method === "GET") {
-        assert.equal(url.searchParams.get("reference_number"), "SATVASEEKR-SALE-uncertain-sale");
+        assert.equal(url.searchParams.get("reference_number"), reference);
         return Response.json({ invoices: [] });
       }
       assert.equal(request.method, "POST");
       const payload = await request.json();
-      assert.equal(payload.reference_number, "SATVASEEKR-SALE-uncertain-sale");
+      assert.equal(payload.reference_number, reference);
       posts += 1;
-      throw new Error("Synthetic lost response after POST");
+      if (responseLost) throw new Error("Synthetic lost response after POST");
+      return Response.json({ invoice: { invoice_id: "known-remote-invoice" } });
     };
     try {
       assert.deepEqual(await processAccountingOutbox(1, businessId), { processed: 1, synced: 0, failed: 1 });
@@ -445,6 +449,22 @@ async function main() {
       assert.equal((await listRecentSyncEvents(businessId))[0]?.status, "requires_review");
       assert.deepEqual(listSyncAttemptsForTests(event.id).map(attempt => [attempt.attempt_number, attempt.status, attempt.uncertain]),
         [[1, "requires_review", true]]);
+      responseLost = false;
+      const disconnectedStore = new ZohoBooksConnector(connection, {
+        getLink: async (type) => type === "customer"
+          ? { remoteId: "fixture-contact", remoteType: "contact_customer" }
+          : null,
+        upsertLink: async () => { throw new Error("Synthetic local link failure"); },
+        getTaxRemoteId: async () => null,
+        getLocationRemoteId: async () => null,
+        updateConnectionTokens: async () => { assert.fail("fixture must not refresh tokens"); },
+      });
+      const review = await disconnectedStore.syncSalesInvoice({
+        id: "known-sale", customerId: "customer", invoiceDate: "2026-12-04", reference: "fixture", lines: [],
+      });
+      assert.equal(review.status, "requires_review");
+      assert.equal(review.remoteEntityId, "known-remote-invoice");
+      assert.equal(posts, 2);
     } finally {
       globalThis.fetch = actualFetch;
     }
