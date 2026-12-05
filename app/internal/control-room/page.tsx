@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireOperatorUser } from "@/lib/observability/access";
+import { requireEngineeringFounder } from "@/lib/observability/engineering-goals";
 import { pwaEnvironment } from "@/lib/pwa-release";
 import { ControlRoom } from "./control-room";
 
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  if (!await requireOperatorUser()) notFound();
-  return <ControlRoom environment={pwaEnvironment} />;
+  const operator = await requireOperatorUser();
+  if (!operator) notFound();
+  return <ControlRoom environment={pwaEnvironment} engineeringGoals={Boolean(await requireEngineeringFounder(operator))} />;
 }

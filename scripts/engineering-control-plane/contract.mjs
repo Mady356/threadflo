@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import demonstration from "./demo-goal.json" with { type: "json" };
 
-export const demo = JSON.parse(readFileSync(new URL("./demo-goal.json", import.meta.url), "utf8"));
+export const demo = demonstration;
 export const hash = (input) => createHash("sha256").update(input).digest("hex");
 export const json = (input) => JSON.stringify(input);
 export const agentId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

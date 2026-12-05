@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
+import { existsSync, lstatSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { agentId, fixtureDigest, goalId, hash, json, normalizeCases, outputSchema, parseProposal, verifyFixture } from "./contract.mjs";
 import { codexTurn, localEnvironment } from "./codex.mjs";
-import { Store } from "./store.mjs";
+import { openState, privateDirectory } from "./local-state.mjs";
 
 const contextScript = "scripts/living-map-context.ts";
 const recoveryScript = "scripts/recovery-conformance.ts";
@@ -16,34 +16,6 @@ const repositoryEnv = {
 const git = (cwd, ...args) => execFileSync("/usr/bin/git", ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", ...args], {
   cwd, env: repositoryEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 45_000, maxBuffer: 1_048_576,
 });
-
-function privateDirectory(path) {
-  if (!existsSync(path)) mkdirSync(path, { mode: 0o700 });
-  const stat = lstatSync(path);
-  if (!stat.isDirectory() || stat.uid !== process.getuid() || (stat.mode & 0o077) !== 0) throw new Error("State directories must be private and owned by this operator");
-  return realpathSync(path);
-}
-
-function openState(directory) {
-  if (!isAbsolute(directory) || resolve(directory) === sep) throw new Error("State directory must be an absolute, dedicated path");
-  const normalized = resolve(directory);
-  const parent = realpathSync(dirname(normalized));
-  const path = join(parent, basename(normalized));
-  if (path.split(sep).some(part => [".git", ".codex"].includes(part))) throw new Error("State must use a dedicated directory");
-  let repositoryParent = false;
-  try { repositoryParent = git(parent, "rev-parse", "--is-inside-work-tree").trim() === "true"; }
-  catch (error) { if (error.status !== 128) throw error; }
-  if (repositoryParent) throw new Error("State must be outside source worktrees");
-  const root = privateDirectory(path);
-  const database = join(root, "state.sqlite");
-  for (const file of [database, database + "-shm", database + "-wal"]) {
-    const stat = lstatSync(file, { throwIfNoEntry: false });
-    if (stat && (!stat.isFile() || stat.nlink !== 1 || stat.uid !== process.getuid() || (stat.mode & 0o077) !== 0)) {
-      throw new Error("State database must use private regular local files");
-    }
-  }
-  return { root, store: new Store(database) };
-}
 
 function prepareCheckout(source, directory, spec) {
   const repo = realpathSync(source);

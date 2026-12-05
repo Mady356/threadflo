@@ -131,7 +131,13 @@ export function codexTurn({ directory, schema, thread, prompt, timeout, poll, pr
     child.once("close", code => {
       finished = true;
       clearTimeout(timer);
-      clearTimeout(forceKill);
+      if (forceKill) {
+        clearTimeout(forceKill);
+        // The CLI can close its pipes before children in the same group exit.
+        try { process.kill(-child.pid, "SIGKILL"); } catch (error) {
+          if (error.code !== "ESRCH") reason = "process_control_failed";
+        }
+      }
       clearInterval(tick);
       if (!reason && wire.trim()) {
         try { receive(wire); } catch { reason = "invalid_event_stream"; }

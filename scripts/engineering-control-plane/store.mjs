@@ -14,7 +14,7 @@ export class Store {
   constructor(filename) {
     this.db = new DatabaseSync(filename);
     this.db.exec(`
-      PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000;
+      PRAGMA busy_timeout=3000; PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;
       CREATE TABLE IF NOT EXISTS goals (
         id TEXT PRIMARY KEY, spec TEXT NOT NULL, digest TEXT NOT NULL, status TEXT NOT NULL,
         fence INTEGER NOT NULL DEFAULT 0, pid INTEGER, deadline INTEGER, control TEXT, reason TEXT
@@ -125,6 +125,12 @@ export class Store {
     return goal;
   }
 
+  ownedAttempt(id, fence, attempt, states) {
+    const row = this.one("SELECT * FROM attempts WHERE id=? AND goal=? AND fence=?", attempt, id, fence);
+    if (!row || !states.includes(row.status)) throw new Error("Execution attempt has lost ownership");
+    return row;
+  }
+
   begin(id, fence, budget, now = Date.now()) {
     return this.transaction(() => {
       const goal = this.owned(id, fence);
@@ -142,7 +148,11 @@ export class Store {
   progress(id, fence, attempt, kind, details = {}) {
     return this.transaction(() => {
       this.owned(id, fence);
+      if (attempt !== null) this.ownedAttempt(id, fence, attempt, ["executing", "verifying"]);
       if (kind === "process.started") this.write("UPDATE attempts SET child=? WHERE id=? AND fence=?", details.pid, attempt, fence);
+      if (kind === "turn.completed") {
+        this.write("UPDATE attempts SET tokens=max(tokens,?) WHERE id=? AND fence=?", details.input + details.output, attempt, fence);
+      }
       if (kind === "thread.started") {
         const saved = this.one("SELECT thread FROM sessions WHERE goal=?", id);
         if (saved && saved.thread !== details.thread) throw new Error("Unexpected Codex session");
@@ -155,6 +165,7 @@ export class Store {
   verifying(id, fence, attempt, tokens) {
     this.transaction(() => {
       this.owned(id, fence);
+      this.ownedAttempt(id, fence, attempt, ["executing"]);
       this.write("UPDATE goals SET status='verifying' WHERE id=?", id);
       this.write("UPDATE attempts SET child=NULL,status='verifying',tokens=? WHERE id=? AND fence=?", tokens, attempt, fence);
     });
@@ -163,18 +174,23 @@ export class Store {
   verified(id, fence, attempt, digest, result, artifact = null) {
     return this.transaction(() => {
       const goal = this.owned(id, fence);
+      this.ownedAttempt(id, fence, attempt, ["verifying"]);
       if (goal.control) return false;
       if (result.passed !== Boolean(artifact)) throw new Error("Completion requires passing evidence and a reviewable artifact");
       this.write("INSERT INTO evidence VALUES(?,?,?)", attempt, json(result), digest);
       this.write("UPDATE attempts SET status=? WHERE id=? AND fence=?", result.passed ? "passed" : "verification_failed", attempt, fence);
       this.event(id, attempt, "verification.recorded", result);
       if (artifact) {
-        this.write("INSERT INTO artifacts VALUES(?,?,?)", attempt, artifact.name, artifact.sha256);
+        this.recordArtifact(attempt, artifact);
         this.write("UPDATE goals SET status='completed',pid=NULL,reason='verified' WHERE id=?", id);
         this.event(id, attempt, "goal.completed");
       }
       return true;
     });
+  }
+
+  recordArtifact(attempt, artifact) {
+    this.write("INSERT INTO artifacts VALUES(?,?,?)", attempt, artifact.name, artifact.sha256);
   }
 
   stop(id, fence, status, reason) {

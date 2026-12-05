@@ -154,7 +154,7 @@ function Release({ repository }: { repository: Snapshot["repository"] }) {
   </section>;
 }
 
-export function ControlRoom({ environment }: { environment: string }) {
+export function ControlRoom({ environment, engineeringGoals }: { environment: string; engineeringGoals?: boolean }) {
   const [days, setDays] = useState<Days>(7);
   const [section, setSection] = useState<Section>("Findings");
   const [severity, setSeverity] = useState("");
@@ -250,7 +250,10 @@ export function ControlRoom({ environment }: { environment: string }) {
     <div className={styles.frame}>
       <div className={styles.masthead}>
         <p><strong>Threadflo</strong> <span>/ Internal tools</span></p>
-        <Link href="/internal/ops" prefetch={false}>Operations Review</Link>
+        <nav className={styles.controls} aria-label="Internal tools">
+          {engineeringGoals && <Link href="/internal/control-room/goals" prefetch={false}>Engineering Goals</Link>}
+          <Link href="/internal/ops" prefetch={false}>Operations Review</Link>
+        </nav>
       </div>
       <header className={styles.header}>
         <div>
