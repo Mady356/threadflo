@@ -202,6 +202,41 @@ test("permission guidance distinguishes HTTP targets, folders and unknown transp
   assert.match(friendlyError("tally_company_unpinned").body, /company/);
 });
 
+test("desktop Tally setup waits for the assigned device to verify the exact target", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  const { device: otherDevice } = await pair(ctxA);
+  const company = "Threadflo Bridge QA";
+  const companyGuid = "fixture-guid";
+  const connection = await svc.createErpConnection(ctxA, {
+    provider: "tally", deviceId: device.id, config: { company, companyGuid },
+  }, { waitForTallyTarget: true });
+
+  const job = await svc.testErpConnection(ctxA, connection.id);
+  assert.equal(job.status, "paused");
+  assert.equal(job.error_code, "tally_target_pending");
+  assert.equal(job.attempt_count, 0);
+  assert.equal(await store.count("sync_jobs", { business_id: ctxA.businessId, connection_id: connection.id }), 1);
+  assert.equal((await svc.poll(device, { waitSeconds: 0 })).syncJobs.length, 0);
+
+  const beforeConfig = await svc.heartbeat(device, {}, null);
+  assert.equal(beforeConfig.config.erpTargets[0].companyGuid, companyGuid);
+  const verified = { connections: { [connection.id]: { reachable: true, company, companyGuid, code: null } } };
+  await svc.heartbeat(otherDevice, verified, null);
+  await svc.heartbeat(device, { connections: { [connection.id]: { reachable: true, company, companyGuid: "wrong-guid", code: null } } }, null);
+  await svc.heartbeat(device, { connections: { [connection.id]: { reachable: true, company, companyGuid, code: "tally_company_mismatch" } } }, null);
+  assert.equal((await svc.poll(device, { waitSeconds: 0 })).syncJobs.length, 0);
+
+  await Promise.all([svc.heartbeat(device, verified, null), svc.heartbeat(device, verified, null)]);
+  const work = await svc.poll(device, { waitSeconds: 0 });
+  assert.deepEqual(work.syncJobs.map((entry) => [entry.id, entry.attempt]), [[job.id, 1]]);
+  const result = { ok: true, body: `<COMPANY NAME="${company}"><GUID>${companyGuid}</GUID></COMPANY>` };
+  await svc.reportSyncJob(device, job.id, { attempt: 1, result });
+  const [completed] = await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, id: job.id });
+  assert.equal(completed.status, "completed");
+  assert.equal(await store.count("sync_attempts", { business_id: ctxA.businessId, job_id: job.id }), 1);
+});
+
 test("HTTP permission failure retains diagnostics and reaches connection and job views", async () => {
   fresh();
   const { device } = await pair(ctxA);

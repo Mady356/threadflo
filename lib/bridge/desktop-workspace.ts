@@ -620,7 +620,7 @@ export async function desktopWorkspace(
           mode: "bridge_local_http",
           deviceId: device.id,
           config: { host: "127.0.0.1", port: 9000, company, companyGuid },
-        })
+        }, { waitForTallyTarget: true })
       ).id,
       status: "checking",
     };

@@ -82,6 +82,7 @@ const AMBIGUOUS_WRITE_ERRORS = new Set(["timeout", "interrupted", "http_error", 
 // Availability holds a read. Company mismatch stays held until someone reviews it.
 const TALLY_HOLD_CODES = new Set(["tally_not_running", "tally_no_company", "tally_company_closed", "tally_company_mismatch", "tally_company_unpinned"]);
 const TALLY_RESUME_CODES = new Set(["tally_not_running", "tally_no_company", "tally_company_closed"]);
+const TALLY_TARGET_PENDING = "tally_target_pending";
 
 export function tallyAutomaticHold(connection: { provider: string; status: string; last_error_code: string | null }) {
   return connection.provider === "tally" && connection.status === "needs_attention" && TALLY_HOLD_CODES.has(connection.last_error_code ?? "");
@@ -1099,7 +1100,11 @@ export async function connectorFor(connection: ErpConnectionRow) {
   });
 }
 
-export async function createErpConnection(ctx: BridgeContext, input: { provider?: unknown; mode?: unknown; deviceId?: unknown; config?: unknown; secret?: unknown; makePrimary?: unknown }) {
+export async function createErpConnection(
+  ctx: BridgeContext,
+  input: { provider?: unknown; mode?: unknown; deviceId?: unknown; config?: unknown; secret?: unknown; makePrimary?: unknown },
+  options: { waitForTallyTarget?: boolean } = {},
+) {
   requireManage(ctx);
   const entry = catalogEntry(String(input.provider ?? ""));
   if (!entry || entry.availability === "none") throw new BridgeError("Choose the software you use.");
@@ -1132,7 +1137,7 @@ export async function createErpConnection(ctx: BridgeContext, input: { provider?
   const caps = capabilitiesFor(entry.id, { mode, config, mappings: {} });
   await s.insert("erp_capabilities", Object.entries(caps).map(([capability, supported]) => ({ connection_id: connection.id, business_id: ctx.businessId, capability, supported })));
   await recordEvent(ctx.businessId, { kind: "erp_added", title: `${entry.name} added${makePrimary ? " as your primary system" : ""}`, tone: "neutral", actor_user_id: ctx.userId || null, ref_type: "erp_connection", ref_id: connection.id, audit: true });
-  if (deviceId) await testErpConnection(ctx, connection.id).catch(() => undefined);
+  if (deviceId) await testErpConnection(ctx, connection.id, options).catch(() => undefined);
   return connection;
 }
 
@@ -1211,7 +1216,7 @@ export async function enqueuePlan(
   businessId: string,
   connection: ErpConnectionRow,
   plan: ConnectorPlan,
-  opts: { requestedBy?: string | null; entityType?: string; entityId?: string; idempotencyKey?: string; maxAttempts?: number } = {},
+  opts: { requestedBy?: string | null; entityType?: string; entityId?: string; idempotencyKey?: string; maxAttempts?: number; waitForTallyTarget?: boolean } = {},
 ) {
   const s = store();
   if (plan.instruction.transport === "local_http" && !isPrivateHost(plan.instruction.host)) {
@@ -1226,9 +1231,11 @@ export async function enqueuePlan(
     const entityId = opts.entityId ?? null;
     const scope = connectionScope(connection);
     const open = await s.select<SyncJobRow>("sync_jobs", {
-      business_id: businessId, connection_id: connection.id, operation: plan.operation, status: ["queued", "running"],
+      business_id: businessId, connection_id: connection.id, operation: plan.operation,
+      status: plan.operation === "health_check" ? ["queued", "running", "paused"] : ["queued", "running"],
     }, { limit: 20 });
-    const same = open.find((job) => job.entity_type === entityType && job.entity_id === entityId && job.connection_scope === scope && job.direction === plan.direction);
+    const same = open.find((job) => (job.status !== "paused" || job.error_code === TALLY_TARGET_PENDING)
+      && job.entity_type === entityType && job.entity_id === entityId && job.connection_scope === scope && job.direction === plan.direction);
     if (same) return same;
   }
   const unsupported = plan.instruction.transport === "unsupported";
@@ -1236,6 +1243,9 @@ export async function enqueuePlan(
     throw new BridgeError(`Choose which computer runs ${connection.display_name} first.`, 409, "no_device");
   }
   const settings = await getSettings(businessId);
+  const waitForTallyTarget = opts.waitForTallyTarget === true && connection.provider === "tally"
+    && plan.operation === "health_check" && plan.direction === "check" && plan.idempotent
+    && plan.instruction.transport === "local_http" && !!plan.instruction.expectedCompanyGuid;
   const jobData = {
     business_id: businessId,
     connection_id: connection.id,
@@ -1249,9 +1259,9 @@ export async function enqueuePlan(
     request: plan.instruction,
     connection_scope: connectionScope(connection),
     is_idempotent: plan.idempotent,
-    status: unsupported ? "failed" : "queued",
-    error_code: unsupported ? "not_supported" : null,
-    error_message: unsupported ? (plan.instruction as { reason: string }).reason : null,
+    status: unsupported ? "failed" : waitForTallyTarget ? "paused" : "queued",
+    error_code: unsupported ? "not_supported" : waitForTallyTarget ? TALLY_TARGET_PENDING : null,
+    error_message: unsupported ? (plan.instruction as { reason: string }).reason : waitForTallyTarget ? "Waiting for Bridge to verify the selected Tally company." : null,
     completed_at: unsupported ? nowIso() : null,
     max_attempts: opts.maxAttempts ?? (plan.direction === "check" ? 1 : settings.retryFailedJobs + 1),
     idempotency_key: opts.idempotencyKey ?? null,
@@ -1273,12 +1283,12 @@ async function activeConnection(businessId: string, id: string) {
   return c;
 }
 
-export async function testErpConnection(ctx: BridgeContext, id: string) {
+export async function testErpConnection(ctx: BridgeContext, id: string, options: { waitForTallyTarget?: boolean } = {}) {
   requireOperate(ctx);
   const connection = await activeConnection(ctx.businessId, id);
   const connector = await connectorFor(connection);
   if (!connector) throw new BridgeError(`${connection.display_name} is managed in Threadflo settings.`, 409, "not_bridge");
-  const job = await enqueuePlan(ctx.businessId, connection, connector.healthCheck(), { requestedBy: ctx.userId || null });
+  const job = await enqueuePlan(ctx.businessId, connection, connector.healthCheck(), { requestedBy: ctx.userId || null, ...options });
   if (job.status === "queued") await store().update("erp_connections", { business_id: ctx.businessId, id }, { status: connection.status === "connected" ? "connected" : "checking" });
   return job;
 }
@@ -1591,7 +1601,12 @@ function reportedTally(raw: unknown) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const row = raw as Record<string, unknown>;
   if (typeof row.reachable !== "boolean") return null;
-  return { reachable: row.reachable, code: typeof row.code === "string" ? row.code.slice(0, 40) : null };
+  return {
+    reachable: row.reachable,
+    code: typeof row.code === "string" ? row.code.slice(0, 40) : null,
+    company: str(row.company, 120),
+    companyGuid: str(row.companyGuid, 100),
+  };
 }
 
 /** Heartbeat probe is independent of print jobs and of failed financial writes. */
@@ -1626,8 +1641,15 @@ async function applyReportedTally(device: AgentDevice, reported: Record<string, 
       }
       const paused = await s.select<SyncJobRow>("sync_jobs", { business_id: device.business_id, connection_id: connection.id, status: "paused" });
       for (const job of paused) {
-        if (!job.is_idempotent || !TALLY_RESUME_CODES.has(job.error_code ?? "")) continue;
-        await s.update("sync_jobs", { business_id: device.business_id, id: job.id, status: "paused" }, {
+        if (!job.is_idempotent || job.direction === "push") continue;
+        if (job.error_code === TALLY_TARGET_PENDING) {
+          // The engine probes with its previously received config. Its first
+          // matching heartbeat confirms the new target is installed locally.
+          const guid = connection.config.companyGuid ?? connection.config.expectedCompanyGuid;
+          if (probe.code || !guid || probe.company !== connection.config.company || probe.companyGuid !== guid
+            || job.operation !== "health_check" || job.device_id !== device.id || job.connection_scope !== connectionScope(connection)) continue;
+        } else if (!TALLY_RESUME_CODES.has(job.error_code ?? "")) continue;
+        await s.update("sync_jobs", { business_id: device.business_id, id: job.id, status: "paused", error_code: job.error_code }, {
           status: "queued", next_attempt_at: nowIso(), error_code: null, error_message: null, error_detail: null, lease_expires_at: null, completed_at: null,
         });
       }
