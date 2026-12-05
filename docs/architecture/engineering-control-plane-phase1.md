@@ -61,6 +61,19 @@ The real CLI produced two turns in one session. The controller removed the dupli
 
 Local negative controls verified that the real tool-disabled Codex session could not read an unrelated synthetic marker. Separate deterministic tests exercised cancellation of a real local child process, conflicting ownership across two database connections, restart and stale-fence handling, exact-digest approval and rejection of forbidden tool events and unexpected proposal fields. The existing Living Map engineering and Control Room API suites passed. These controls cover the local profile and its tested adapter version.
 
+### Review replay
+
+The December 5 review replay used Node 22.22.0 and Codex CLI 0.169.0-alpha.11.1. It created one session, recorded a deliberate verification failure after three cases, resumed that session, verified all four cases, and completed in 18.043 seconds. Codex reported 36,143 input and 647 output tokens, totaling 36,790. Dollar cost was unavailable through the signed-in ChatGPT CLI. The replay patch matched the recorded SHA-256 and passed a separate `git apply --check` on the pinned checkout. The sanitized replay uses a placeholder for the native session ID. [Replay events and usage](engineering-control-plane-phase1-evidence.json)
+
+| Test command | Review result |
+| --- | --- |
+| `node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test scripts/engineering-control-plane/control-plane.test.mjs` | 4 passed. Exercises the profile and output boundaries, fixture verifier, SQLite reopen and conflicting claims, and process interruption. |
+| `node --import tsx scripts/living-map-engineering-tests.ts` | All 7 check groups passed. |
+| `npm run test:control-room` | All 3 check groups passed. |
+| `git diff --check 462c31ba` | Passed. |
+
+The replay uses a real model and a deterministic verifier. The dropped case was injected by the demonstration, and the interruption and restart cases in the test suite use a controlled child or an exited process fixture. The result is ready for an independent human reviewer. A founder-facing HTTP write path, web identity at the approval boundary, and a supervised worker remain design work. The current operator can run the CLI, inspect status and retrieve the verified patch locally.
+
 ## Control Room extension proposal
 
 Keep the existing System Overview, Findings, Capabilities, Release and Investigations views. A proposed **Engineering Goals** entry would open a list and a focused evidence inspector in the established Control Room layout. This is a design and interaction contract for a later phase.

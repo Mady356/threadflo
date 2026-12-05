@@ -135,6 +135,42 @@
     "fileSha256": "26bba1e3870d25bb6b5ffe85db97297fe7350868fa40d67e5c3ba872470dba59",
     "applyCheck": "passed"
   },
+  "reviewReplay": {
+    "completedAtUtc": "2026-12-05T19:12:14.759Z",
+    "implementationCommit": "84a88dacf4146ec8a4b86251d4b29421f1e8b812",
+    "codexCli": "0.169.0-alpha.11.1",
+    "nodeVersion": "22.22.0",
+    "wallMs": 18043,
+    "state": "completed",
+    "session": "session-1",
+    "resumedSameSession": true,
+    "attempts": [
+      {
+        "turn": 1,
+        "dispatch": "exec",
+        "progress": ["thread.started", "turn.started", "proposal.received", "turn.completed", "exercise.case_removed", "verification.recorded"],
+        "inputTokens": 11855,
+        "outputTokens": 211,
+        "outcome": "verification_failed",
+        "casesChecked": 3,
+        "missingCase": ["duplicate_delivery", "fenced", 1, "reject"]
+      },
+      {
+        "turn": 2,
+        "dispatch": "exec resume",
+        "progress": ["thread.started", "turn.started", "proposal.received", "turn.completed", "verification.recorded", "goal.completed"],
+        "inputTokens": 24288,
+        "outputTokens": 436,
+        "outcome": "passed",
+        "casesChecked": 4,
+        "missingCase": null
+      }
+    ],
+    "reportedTokens": 36790,
+    "dollarCost": null,
+    "patchMatchesInitialEvidence": true,
+    "applyCheck": "passed"
+  },
   "checks": [
     {
       "name": "real Codex synthetic unrelated-file probe",
