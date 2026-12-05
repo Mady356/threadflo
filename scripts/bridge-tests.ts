@@ -500,6 +500,54 @@ test("agent claims, fencing tokens and completion", async () => {
   assert.equal(overview.activity[0].title, "10 product labels sent to OS print queue");
 });
 
+test("a Bridge claim failure still delivers the other queue's committed claim", async () => {
+  for (const failedLane of ["print", "sync"] as const) {
+    fresh();
+    const { device } = await pair(ctxA);
+    await withPrinter(ctxA, device);
+    const { job: print } = await svc.createPrintJob(ctxA, { labels: label(2) });
+    const connection = await svc.createErpConnection(ctxA, { provider: "tally", deviceId: device.id, config: { company: "Fixture" } });
+    const [sync] = await store.select<SyncJobRow>("sync_jobs", { business_id: ctxA.businessId, connection_id: connection.id });
+    assert(sync, "fixture has a real queued Bridge read");
+
+    const claimPrint = store.claimPrintJobs.bind(store);
+    const claimSync = store.claimSyncJobs.bind(store);
+    let signalClaim!: () => void;
+    const committed = new Promise<void>(resolve => { signalClaim = resolve; });
+    const throwAfterOtherClaim = async () => {
+      await committed;
+      throw new Error(`${failedLane} claim failed after the other claim committed`);
+    };
+    store.claimPrintJobs = failedLane === "print" ? throwAfterOtherClaim
+      : (...args) => claimPrint(...args).finally(signalClaim);
+    store.claimSyncJobs = failedLane === "sync" ? throwAfterOtherClaim
+      : (...args) => claimSync(...args).finally(signalClaim);
+
+    try {
+      const partial = await svc.poll(device, { waitSeconds: 0 });
+      assert.deepEqual(partial.printJobs.map(job => [job.id, job.attempt]), failedLane === "sync" ? [[print.id, 1]] : []);
+      assert.deepEqual(partial.syncJobs.map(job => [job.id, job.attempt]), failedLane === "print" ? [[sync.id, 1]] : []);
+    } finally {
+      store.claimPrintJobs = claimPrint;
+      store.claimSyncJobs = claimSync;
+    }
+
+    const recovered = await svc.poll(device, { waitSeconds: 0 });
+    assert.deepEqual(recovered.printJobs.map(job => [job.id, job.attempt]), failedLane === "print" ? [[print.id, 1]] : []);
+    assert.deepEqual(recovered.syncJobs.map(job => [job.id, job.attempt]), failedLane === "sync" ? [[sync.id, 1]] : []);
+    assert.deepEqual(await svc.poll(device, { waitSeconds: 0 }), { printJobs: [], syncJobs: [], discoverPrinters: false });
+  }
+});
+
+test("Bridge poll still fails when neither queue can provide a claim", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  store.claimSyncJobs = async () => { throw new Error("sync claim unavailable"); };
+  await assert.rejects(svc.poll(device, { waitSeconds: 0 }), /sync claim unavailable/);
+  store.claimPrintJobs = async () => { throw new Error("print claim unavailable"); };
+  await assert.rejects(svc.poll(device, { waitSeconds: 0 }), /print claim unavailable/);
+});
+
 test("cancel during printing tells the agent to stop", async () => {
   fresh();
   const { device } = await pair(ctxA);

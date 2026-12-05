@@ -97,7 +97,7 @@
     "seed:palki-demo": "tsx scripts/seed-palki-demo.ts",
     "backend:smoke": "tsx scripts/backend-smoke.ts",
     "ocr:smoke": "tsx scripts/ocr-smoke.ts",
-    "test:accounting": "ACCOUNTING_USE_MEMORY=1 esbuild scripts/accounting-integration-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.accounting-test.bundle.cjs && ACCOUNTING_USE_MEMORY=1 node scripts/.accounting-test.bundle.cjs",
+    "test:accounting": "ACCOUNTING_USE_MEMORY=1 esbuild scripts/accounting-integration-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.accounting-test.bundle.cjs && ACCOUNTING_USE_MEMORY=1 node scripts/.accounting-test.bundle.cjs && node --import tsx scripts/accounting-claim-db-tests.mts",
     "test:owner": "esbuild scripts/owner-analytics-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.owner-test.bundle.cjs && node scripts/.owner-test.bundle.cjs",
     "test:demo-oracle": "esbuild scripts/validate-demo-oracle.ts --bundle --platform=node --alias:@=. --loader:.json=json --outfile=scripts/.demo-oracle.bundle.cjs && node scripts/.demo-oracle.bundle.cjs",
     "test:inventory": "esbuild scripts/inventory-integrity-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.inventory-test.bundle.cjs && node scripts/.inventory-test.bundle.cjs",

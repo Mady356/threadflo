@@ -126,11 +126,12 @@ export type ConnectionTestResult = {
 
 export type SyncResult = {
   ok: boolean;
-  status: AccountingSyncStatus;
+  status: Extract<AccountingSyncStatus, "synced" | "failed" | "requires_review" | "dead_letter">;
   remoteEntityId?: string | null;
   remoteEntityType?: AccountingRemoteEntityType | null;
   message?: string;
   requiresReview?: boolean;
+  uncertain?: boolean;
 };
 
 export type RemoteChangeResult = {

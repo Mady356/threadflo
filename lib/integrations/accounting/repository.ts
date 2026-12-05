@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
-import { PROCESSING_STALE_MS } from "./idempotency";
+import { isFinancialPosting, PROCESSING_STALE_MS } from "./idempotency";
 import type {
   AccountingConnection,
   AccountingConnectionStatus,
@@ -351,64 +351,29 @@ export async function enqueueSyncEvent(input: {
   return data as AccountingSyncEvent;
 }
 
-export async function recordSyncAttempt(input: {
-  eventId: string;
-  businessId: string;
-  attemptNumber: number;
-  status: string;
-  error?: string | null;
-  remoteEntityId?: string | null;
-  uncertain?: boolean;
-}) {
-  const row: SyncAttempt = {
-    id: randomUUID(),
-    event_id: input.eventId,
-    business_id: input.businessId,
-    attempt_number: input.attemptNumber,
-    status: input.status,
-    error: input.error ?? null,
-    remote_entity_id: input.remoteEntityId ?? null,
-    uncertain: Boolean(input.uncertain),
-    started_at: nowIso(),
-    finished_at: nowIso(),
-  };
-  if (isMemoryBackend()) {
-    memory.attempts.push(row);
-    return;
-  }
-  const admin = createSupabaseAdminClient();
-  const { error } = await admin.from("accounting_sync_attempts").insert({
-    event_id: input.eventId,
-    business_id: input.businessId,
-    attempt_number: input.attemptNumber,
-    status: input.status,
-    error: input.error ?? null,
-    remote_entity_id: input.remoteEntityId ?? null,
-    uncertain: Boolean(input.uncertain),
-    finished_at: nowIso(),
-  });
-  if (error && error.code !== "42P01") throw error;
-}
-
 export function listSyncAttemptsForTests(eventId: string) {
   return memory.attempts.filter((attempt) => attempt.event_id === eventId);
 }
 
-function recoverStaleProcessing(businessId?: string) {
+async function recoverStaleProcessing(businessId?: string) {
   const cutoff = Date.now() - PROCESSING_STALE_MS;
   for (const event of memory.events) {
     if (businessId && event.business_id !== businessId) continue;
     if (event.status !== "processing" || !event.started_at) continue;
-    if (Date.parse(event.started_at) > cutoff) continue;
-    event.status = "failed";
-    event.last_error = "Worker stopped before acknowledgement. Reconcile the remote document before creating another.";
-    event.next_attempt_at = nowIso();
+    if (Date.parse(event.started_at) >= cutoff) continue;
+    await completeSyncEvent(event, {
+      status: isFinancialPosting(event.event_type) ? "requires_review" : "failed",
+      remote_entity_id: event.remote_entity_id,
+      last_error: "Worker stopped before acknowledgement. Reconcile any remote financial document before retrying.",
+      next_attempt_at: nowIso(),
+      uncertain: true,
+    });
   }
 }
 
 export async function claimPendingSyncEvents(limit = 10, businessId?: string): Promise<AccountingSyncEvent[]> {
   if (isMemoryBackend()) {
-    recoverStaleProcessing(businessId);
+    await recoverStaleProcessing(businessId);
     const now = Date.now();
     const claimed = memory.events
       .filter((e) => (e.status === "pending" || e.status === "failed") && Date.parse(e.next_attempt_at) <= now)
@@ -419,22 +384,15 @@ export async function claimPendingSyncEvents(limit = 10, businessId?: string): P
       event.started_at = nowIso();
       event.attempt_count += 1;
     }
-    return claimed;
+    return claimed.map(event => ({ ...event }));
   }
 
   const admin = createSupabaseAdminClient();
   const staleBefore = new Date(Date.now() - PROCESSING_STALE_MS).toISOString();
-  let recovery = admin
-    .from("accounting_sync_events")
-    .update({
-      status: "failed",
-      last_error: "Worker stopped before acknowledgement. Reconcile the remote document before creating another.",
-      next_attempt_at: nowIso(),
-    })
-    .eq("status", "processing")
-    .lt("started_at", staleBefore);
-  if (businessId) recovery = recovery.eq("business_id", businessId);
-  const { error: recoveryError } = await recovery;
+  const { error: recoveryError } = await admin.rpc("recover_stale_accounting_sync_attempts", {
+    p_started_before: staleBefore,
+    p_business_id: businessId ?? null,
+  });
   if (recoveryError) throw recoveryError;
 
   let query = admin
@@ -458,6 +416,9 @@ export async function claimPendingSyncEvents(limit = 10, businessId?: string): P
         attempt_count: row.attempt_count + 1,
       })
       .eq("id", row.id)
+      .eq("business_id", row.business_id)
+      .eq("attempt_count", row.attempt_count)
+      .lte("next_attempt_at", nowIso())
       .in("status", ["pending", "failed"])
       .select("*")
       .maybeSingle();
@@ -467,20 +428,21 @@ export async function claimPendingSyncEvents(limit = 10, businessId?: string): P
 }
 
 export async function completeSyncEvent(
-  eventId: string,
+  claim: Pick<AccountingSyncEvent, "id" | "business_id" | "attempt_count">,
   result: {
-    status: AccountingSyncStatus;
+    status: Extract<AccountingSyncStatus, "synced" | "failed" | "requires_review" | "dead_letter">;
     remote_entity_id?: string | null;
     last_error?: string | null;
     next_attempt_at?: string | null;
     uncertain?: boolean;
   },
-) {
+): Promise<boolean> {
   if (isMemoryBackend()) {
-    const row = memory.events.find((e) => e.id === eventId);
-    if (!row) return;
+    const row = memory.events.find(event => event.id === claim.id && event.business_id === claim.business_id
+      && event.attempt_count === claim.attempt_count && event.status === "processing");
+    if (!row) return false;
     row.status = result.status;
-    row.remote_entity_id = result.remote_entity_id ?? row.remote_entity_id;
+    row.remote_entity_id = result.remote_entity_id ?? null;
     row.last_error = result.last_error ?? null;
     row.completed_at = result.status === "synced" || result.status === "requires_review" || result.status === "dead_letter"
       ? nowIso()
@@ -488,7 +450,7 @@ export async function completeSyncEvent(
     if (result.next_attempt_at) row.next_attempt_at = result.next_attempt_at;
     memory.attempts.push({
       id: randomUUID(),
-      event_id: eventId,
+      event_id: claim.id,
       business_id: row.business_id,
       attempt_number: row.attempt_count,
       status: result.status,
@@ -498,37 +460,21 @@ export async function completeSyncEvent(
       started_at: row.started_at || nowIso(),
       finished_at: nowIso(),
     });
-    return;
+    return true;
   }
   const admin = createSupabaseAdminClient();
-  await admin
-    .from("accounting_sync_events")
-    .update({
-      status: result.status,
-      remote_entity_id: result.remote_entity_id ?? null,
-      last_error: result.last_error ?? null,
-      next_attempt_at: result.next_attempt_at ?? nowIso(),
-      completed_at: result.status === "synced" || result.status === "requires_review" || result.status === "dead_letter"
-        ? nowIso()
-        : null,
-    })
-    .eq("id", eventId);
-  const { data: event } = await admin
-    .from("accounting_sync_events")
-    .select("business_id, attempt_count")
-    .eq("id", eventId)
-    .maybeSingle();
-  if (event?.business_id) {
-    await recordSyncAttempt({
-      eventId,
-      businessId: event.business_id,
-      attemptNumber: event.attempt_count || 1,
-      status: result.status,
-      error: result.last_error,
-      remoteEntityId: result.remote_entity_id,
-      uncertain: result.uncertain,
-    });
-  }
+  const { data: completed, error } = await admin.rpc("complete_accounting_sync_attempt", {
+    p_event_id: claim.id,
+    p_business_id: claim.business_id,
+    p_attempt_number: claim.attempt_count,
+    p_status: result.status,
+    p_remote_entity_id: result.remote_entity_id ?? null,
+    p_error: result.last_error ?? null,
+    p_next_attempt_at: result.next_attempt_at ?? null,
+    p_uncertain: Boolean(result.uncertain),
+  });
+  if (error) throw error;
+  return completed === true;
 }
 
 export async function releaseAwaitingEvents(businessId: string, connectionId: string) {

@@ -1711,10 +1711,19 @@ export async function poll(device: AgentDevice, opts: { waitSeconds?: number; ma
   const deadline = Date.now() + Math.min(20, Math.max(0, opts.waitSeconds ?? 0)) * 1000;
   const limit = Math.min(10, Math.max(1, opts.maxJobs ?? 5));
   for (;;) {
-    const [prints, claimedSyncs] = await Promise.all([
+    const [printClaim, syncClaim] = await Promise.allSettled([
       s.claimPrintJobs(device.business_id, device.id, limit, PRINT_LEASE_SECONDS),
       s.claimSyncJobs(device.business_id, device.id, limit, SYNC_LEASE_SECONDS),
     ]);
+    const prints = printClaim.status === "fulfilled" ? printClaim.value : [];
+    const claimedSyncs = syncClaim.status === "fulfilled" ? syncClaim.value : [];
+    const claimFailure = printClaim.status === "rejected" ? printClaim
+      : syncClaim.status === "rejected" ? syncClaim : null;
+    if (claimFailure && !prints.length && !claimedSyncs.length) throw claimFailure.reason;
+    if (claimFailure) {
+      // The other queue has already committed its lease. Deliver that work in this poll.
+      console.warn("[bridge-poll] Queue claim failed", { queue: printClaim.status === "rejected" ? "print" : "sync" });
+    }
     const fresh = (await s.select<BridgeDeviceRow>("bridge_devices", { business_id: device.business_id, id: device.id }, { limit: 1 }))[0];
     if (!fresh || fresh.revoked_at) throw new BridgeError("This computer was removed from Bridge.", 401, "device_revoked");
     const connections = claimedSyncs.length ? await s.select<ErpConnectionRow>("erp_connections", { business_id: device.business_id, disconnected_at: null }) : [];

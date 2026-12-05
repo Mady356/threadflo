@@ -54,6 +54,12 @@ export type ZohoLinkStore = {
  * Requires an existing connection row with organization selected.
  */
 export class ZohoBooksConnector implements AccountingConnector {
+  private unconfirmedPost(expectedId: string): SyncResult {
+    return {
+      ok: false, status: "requires_review", requiresReview: true, uncertain: true,
+      message: `Zoho did not return ${expectedId}. Reconcile the remote document before retrying.`,
+    };
+  }
   readonly provider = "zoho_books";
   private client = new ZohoBooksClient({
     onLog: (entry) => {
@@ -438,7 +444,7 @@ export class ZohoBooksConnector implements AccountingConnector {
       }),
     );
     const remoteId = created.invoice?.invoice_id;
-    if (!remoteId) return { ok: false, status: "failed", message: "Zoho did not return invoice_id" };
+    if (!remoteId) return this.unconfirmedPost("invoice_id");
     await this.store.upsertLink({
       localType: "sales_invoice",
       localId: invoice.id,
@@ -505,7 +511,7 @@ export class ZohoBooksConnector implements AccountingConnector {
       }),
     );
     const remoteId = created.bill?.bill_id;
-    if (!remoteId) return { ok: false, status: "failed", message: "Zoho did not return bill_id" };
+    if (!remoteId) return this.unconfirmedPost("bill_id");
     await this.store.upsertLink({
       localType: "purchase_entry",
       localId: purchase.id,
@@ -555,7 +561,7 @@ export class ZohoBooksConnector implements AccountingConnector {
       }),
     );
     const remoteId = created.creditnote?.creditnote_id;
-    if (!remoteId) return { ok: false, status: "failed", message: "Zoho did not return creditnote_id" };
+    if (!remoteId) return this.unconfirmedPost("creditnote_id");
     await this.store.upsertLink({
       localType: "sales_return",
       localId: ret.id,
@@ -605,7 +611,7 @@ export class ZohoBooksConnector implements AccountingConnector {
       }),
     );
     const remoteId = created.purchasereturn?.purchasereturn_id || created.purchase_return?.purchase_return_id;
-    if (!remoteId) return { ok: false, status: "failed", message: "Zoho did not return purchase return id" };
+    if (!remoteId) return this.unconfirmedPost("purchase return id");
     await this.store.upsertLink({
       localType: "purchase_return",
       localId: ret.id,

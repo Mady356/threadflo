@@ -32,7 +32,7 @@ for (const entry of manifest.pending) {
 await db.connect();
 const one = async (sql: string, args: unknown[] = []) => (await db.query(sql,args)).rows[0];
 const count = async () => Number((await one('select count(*) n from supabase_migrations.schema_migrations')).n);
-async function apply(fault: boolean) {
+async function apply(failAfter?: number) {
   await db.query('begin');
   let name: string | undefined;
   try {
@@ -42,8 +42,8 @@ async function apply(fault: boolean) {
       const sql = raw[i].replace(/^(\s*(?:--[^\n]*\n\s*)*)begin;\s*$/im,'$1').replace(/^commit;\s*$/im,'');
       await db.query(sql);
       await db.query('insert into supabase_migrations.schema_migrations(version, name, statements) values ($1,$2,$3)',[version(f),f.split('/').at(-1).replace(/^\d+_|\.sql$/g,''),[raw[i]]]);
-      if(!fault) attempted.push({path:f,version:version(f),sha256:digest(raw[i])});
-      if (fault && i===7) await db.query('select 1/0');
+      if (failAfter === undefined) attempted.push({path:f,version:version(f),sha256:digest(raw[i])});
+      if (failAfter === i + 1) await db.query('select 1/0');
     }
     await db.query('commit');
   } catch(e) {
@@ -58,7 +58,7 @@ async function freshInstall(){
   const platform = PLATFORM.replace('create domain extensions.vector as real[];', '').replace('create function extensions.vector_dims(real[]) returns integer language sql immutable as $$ select array_length($1, 1) $$;', '');
   await db.query(platform);
   await db.query('create schema supabase_migrations; create table supabase_migrations.schema_migrations(version text primary key, statements text[], name text)');
-  await apply(false);
+  await apply();
   assert.equal(await count(), manifest.candidateChainFiles);
 }
 async function upgrade(){
@@ -76,12 +76,15 @@ async function upgrade(){
   const before = await publicRows(db);
   assert.equal(Object.keys(before).length,306);
   const columns = Object.fromEntries(Object.entries(before).map(([name,state])=>[name,state.columns]));
-  await assert.rejects(apply(true),/division by zero/);
-  assert.equal(await count(),104);
-  assert.deepEqual(await publicRows(db,columns),before);
-  assert.equal((await one("select to_regnamespace('bridge_research') research, to_regrole('bridge_research_owner') owner")).owner,null);
-  console.log('PASS rollback after file 8, all 306 original table witnesses and 104 ledger rows');
-  await apply(false);
+  for (const failAfter of [8, paths.length]) {
+    await assert.rejects(apply(failAfter),/division by zero/);
+    assert.equal(await count(),104);
+    assert.deepEqual(await publicRows(db,columns),before);
+    assert.equal((await one("select to_regrole('bridge_research_owner') owner")).owner,null);
+    assert.equal((await one("select to_regprocedure('public.recover_stale_accounting_sync_attempts(timestamptz,uuid)') routine")).routine,null);
+    console.log(`PASS rollback after file ${failAfter}, all 306 original table witnesses and 104 ledger rows`);
+  }
+  await apply();
   assert.equal(await count(), manifest.production.ledgerRows + manifest.pending.length);
   const after = await publicRows(db,columns);
   assert.deepEqual(Object.fromEntries(Object.keys(before).map(n=>[n,after[n]])),before);
@@ -102,7 +105,40 @@ async function upgrade(){
     assert.equal(newEvent.payload_snapshot.amount,500);
     assert.equal((await one('select count(*) n from accounting_sync_events where business_id=$1',[scope.auth_business_id])).n,'2');
   } finally { await db.query('rollback'); }
-  console.log('PASS 17-file upgrade, 121 ledger rows, 306 original tables, original accounting job state, no replay and new enqueue idempotency');
+  console.log(`PASS ${paths.length}-file upgrade, ${await count()} ledger rows, 306 original tables, original accounting job state, no replay and new enqueue idempotency`);
+
+  const race = randomUUID();
+  await db.query(`insert into public.accounting_sync_events
+    (id,business_id,event_type,entity_type,entity_id,status,attempt_count,started_at)
+    values($1,$2,'ITEM_UPSERT','item',$3,'processing',1,now())`,
+  [race,scope.auth_business_id,randomUUID()]);
+  const complete = "select public.complete_accounting_sync_attempt($1,$2,1,'synced',$3,null,null,false) accepted";
+  const peer = new pg.Client({ connectionString: target.toString() });
+  await peer.connect();
+  try {
+    const pid = (await peer.query('select pg_backend_pid() pid')).rows[0].pid;
+    await db.query('begin');
+    assert.equal((await one(complete,[race,scope.auth_business_id,'winning-reference'])).accepted,true);
+    const competing = peer.query(complete,[race,scope.auth_business_id,'losing-reference']);
+    try {
+      let blocked = false;
+      for (let i=0;i<40&&!blocked;i++) {
+        blocked = (await one('select pg_backend_pid() = any(pg_blocking_pids($1)) blocked',[pid])).blocked;
+        if (!blocked) await new Promise(resolve=>setTimeout(resolve,25));
+      }
+      assert(blocked,'the competing transaction must wait for the current claim');
+    } finally {
+      await db.query('commit');
+    }
+    assert.equal((await competing).rows[0].accepted,false);
+    assert.deepEqual((await db.query(
+      'select attempt_number, status, remote_entity_id from public.accounting_sync_attempts where event_id=$1',[race],
+    )).rows,[{ attempt_number:1,status:'synced',remote_entity_id:'winning-reference' }]);
+  } finally {
+    await db.query('rollback');
+    await peer.end();
+  }
+  console.log('PASS two PostgreSQL sessions race one accounting completion and only the winning history commits');
 }
 try {
   const identity = await one("select current_user, current_setting('server_version') version, current_setting('session_preload_libraries') preload, rolsuper,rolcreaterole from pg_roles where rolname=current_user");
@@ -135,6 +171,16 @@ try {
     from pg_proc p where pronamespace='public'::regnamespace and proname in ('item_design_directory','purchase_create_supplier','purchase_return_piece_page') order by signature`)).rows;
   assert(routines.length>=3);
   for(const fn of ['item_design_directory','purchase_create_supplier','purchase_return_piece_page']) assert(routines.some(r=>r.signature.startsWith(fn+'(')&&r.service_execute&&!r.client_execute));
+  for (const signature of [
+    'public.complete_accounting_sync_attempt(uuid,uuid,integer,text,text,text,timestamptz,boolean)',
+    'public.recover_stale_accounting_sync_attempts(timestamptz,uuid)',
+  ]) {
+    const grants = await one(`select
+      has_function_privilege('anon',$1,'EXECUTE') anonymous,
+      has_function_privilege('authenticated',$1,'EXECUTE') client,
+      has_function_privilege('service_role',$1,'EXECUTE') service`, [signature]);
+    assert.deepEqual(grants, { anonymous: false, client: false, service: true });
+  }
   console.log('PASS private Bridge roles, gated schemas and operational RPC contract');
   console.log(`PASS ${mode} using ${paths.length} files and ${await count()} ledger entries`);
   await writeFile(output + '/' + mode + '-verified.json', JSON.stringify({identity,mode,versions:attempted,authorization,routines,ledgerRows:await count()},null,2)+'\n');
