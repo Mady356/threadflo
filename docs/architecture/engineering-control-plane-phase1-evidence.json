@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "evidenceScope": "local_posix_synthetic_fixture",
+  "codexCli": "0.169.0-alpha.11.1",
+  "integration": "codex_exec_and_explicit_resume_jsonl",
+  "pilot": "621489132bd0aa7e1841e19a71ccb6779d9ecf2c",
+  "engineeringIntegration": "840c16dc833ad0b23ad2335c10e10804bf58a751",
+  "baseline": "462c31ba7ae16f1e938b6f55265b2f52d6ea84a0",
+  "goal": "recovery-negative-controls",
+  "goalDigest": "1e1634fa121dcca35fda2323637efbea7702869f351516f02b42a123be87bd0b",
+  "state": "completed",
+  "events": [
+    {
+      "type": "goal.submitted",
+      "attempt": null
+    },
+    {
+      "type": "approval.recorded",
+      "attempt": null
+    },
+    {
+      "type": "dispatch.claimed",
+      "attempt": null
+    },
+    {
+      "type": "context.loaded",
+      "attempt": null
+    },
+    {
+      "type": "attempt.started",
+      "attempt": 1
+    },
+    {
+      "type": "process.started",
+      "attempt": 1
+    },
+    {
+      "type": "thread.started",
+      "attempt": 1
+    },
+    {
+      "type": "turn.started",
+      "attempt": 1
+    },
+    {
+      "type": "proposal.received",
+      "attempt": 1
+    },
+    {
+      "type": "turn.completed",
+      "attempt": 1
+    },
+    {
+      "type": "plan.validated",
+      "attempt": 1
+    },
+    {
+      "type": "exercise.case_removed",
+      "attempt": 1
+    },
+    {
+      "type": "verification.recorded",
+      "attempt": 1
+    },
+    {
+      "type": "attempt.started",
+      "attempt": 2
+    },
+    {
+      "type": "process.started",
+      "attempt": 2
+    },
+    {
+      "type": "thread.started",
+      "attempt": 2
+    },
+    {
+      "type": "turn.started",
+      "attempt": 2
+    },
+    {
+      "type": "proposal.received",
+      "attempt": 2
+    },
+    {
+      "type": "turn.completed",
+      "attempt": 2
+    },
+    {
+      "type": "plan.validated",
+      "attempt": 2
+    },
+    {
+      "type": "verification.recorded",
+      "attempt": 2
+    },
+    {
+      "type": "goal.completed",
+      "attempt": 2
+    }
+  ],
+  "resumedSameSession": true,
+  "attempts": [
+    {
+      "turn": 1,
+      "state": "verification_failed",
+      "reportedTokens": 12062,
+      "fixtureDigest": "59e480efd14cd491df78ec82d5d98c58d4f127b1485591b420259f17de4b701b",
+      "verification": {
+        "passed": false,
+        "missing": [
+          "[\"duplicate_delivery\",\"fenced\",1,\"reject\"]"
+        ],
+        "wrong": [],
+        "checked": 3
+      }
+    },
+    {
+      "turn": 2,
+      "state": "passed",
+      "reportedTokens": 24711,
+      "fixtureDigest": "54c40888cbbcb4c5f2058f2f077b08a0da824b464d2409ca76286729cc82471f",
+      "verification": {
+        "passed": true,
+        "missing": [],
+        "wrong": [],
+        "checked": 4
+      }
+    }
+  ],
+  "wallMs": 17632,
+  "artifact": {
+    "path": "scripts/fixtures/recovery-conformance-cases.json",
+    "patchSha256": "27d097bd68f3e4fc17d4d81f89fbe620914a927aef512b086ee448518bda6158",
+    "fileSha256": "26bba1e3870d25bb6b5ffe85db97297fe7350868fa40d67e5c3ba872470dba59",
+    "applyCheck": "passed"
+  },
+  "checks": [
+    {
+      "name": "real Codex synthetic unrelated-file probe",
+      "result": "passed",
+      "scope": "tool-disabled profile"
+    },
+    {
+      "name": "approval digest, denied authority, concurrent claims, crash recovery, cancellation and forbidden tool event",
+      "result": "passed",
+      "scope": "deterministic local negative controls"
+    },
+    {
+      "name": "Living Map engineering context and Control Room API fixtures",
+      "result": "passed",
+      "scope": "existing local suites"
+    }
+  ]
+}
