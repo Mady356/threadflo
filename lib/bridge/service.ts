@@ -321,6 +321,7 @@ function syncJobView(job: SyncJobRow, w: World, connections: Map<string, ErpConn
   const connection = job.connection_id ? connections.get(job.connection_id) : undefined;
   const device = job.device_id ? w.deviceById.get(job.device_id) : undefined;
   const ambiguousWrite = !job.is_idempotent && AMBIGUOUS_WRITE_ERRORS.has(job.error_code ?? "");
+  const waitingForTally = job.error_code === TALLY_TARGET_PENDING;
   const baseError = job.status === "failed" ? friendlyError(job.error_code, { system: connection?.display_name, device: device?.name, mode: connection?.connection_mode }) : null;
   const error = ambiguousWrite && baseError
     ? { ...baseError, body: `${connection?.display_name ?? "The accounting system"} may already contain this voucher. Read it back by its stable Threadflo identity before any retry.`, action: "Reconcile in Tally" }
@@ -338,9 +339,9 @@ function syncJobView(job: SyncJobRow, w: World, connections: Map<string, ErpConn
     error,
     technical: [job.error_message, job.error_detail].filter(Boolean).join("\n\n") || null,
     progress: null,
-    canRetry: (job.status === "failed" && !ambiguousWrite && job.error_code !== "reconciliation_conflict") || job.status === "cancelled",
+    canRetry: (job.status === "failed" && !ambiguousWrite && job.error_code !== "reconciliation_conflict") || (job.status === "cancelled" && !waitingForTally),
     canPause: job.status === "queued",
-    canResume: job.status === "paused",
+    canResume: job.status === "paused" && !waitingForTally,
     canCancel: ["queued", "paused", "failed"].includes(job.status),
     remaining: null,
     connectionName: connection?.display_name ?? null,
@@ -1328,6 +1329,10 @@ export async function syncJobAction(ctx: BridgeContext, id: string, action: stri
     if (!rows[0]) throw new BridgeError("This job changed while you were looking at it. Refresh and try again.", 409, "conflict");
     return rows[0];
   };
+  if (action === "resume" || action === "retry") {
+    const waiting = await s.count("sync_jobs", { business_id: ctx.businessId, id, error_code: TALLY_TARGET_PENDING });
+    if (waiting) throw new BridgeError("Wait for Bridge to verify the selected Tally company.", 409, TALLY_TARGET_PENDING);
+  }
   switch (action) {
     case "reconcile": {
       const job = (await s.select<SyncJobRow>("sync_jobs", { business_id: ctx.businessId, id }, { limit: 1 }))[0];

@@ -216,6 +216,8 @@ test("desktop Tally setup waits for the assigned device to verify the exact targ
   assert.equal(job.status, "paused");
   assert.equal(job.error_code, "tally_target_pending");
   assert.equal(job.attempt_count, 0);
+  assert.equal((await svc.listJobs(ctxA)).find((entry) => entry.id === job.id)?.canResume, false);
+  await assert.rejects(svc.syncJobAction(ctxA, job.id, "resume"), /Wait for Bridge/);
   assert.equal(await store.count("sync_jobs", { business_id: ctxA.businessId, connection_id: connection.id }), 1);
   assert.equal((await svc.poll(device, { waitSeconds: 0 })).syncJobs.length, 0);
 
