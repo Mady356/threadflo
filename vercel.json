@@ -7,6 +7,7 @@
     "deploymentEnabled": {
       "main": false,
       "codex/threadflo-pilot-rc": false,
+      "codex/threadflo-release-evidence-d265cbbf": false,
       "codex/engineering-knowledge-foundation": false,
       "feature/pwa-pilot-readiness": false,
       "codex/purchase-consolidated-figma": false,
