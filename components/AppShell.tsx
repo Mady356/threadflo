@@ -17,7 +17,7 @@ export function AppShell({ children, environment, releaseId }: {
 }) {
   const pathname = usePathname();
   // The page and API verify operator access on the server without merchant-session bootstrap.
-  if (pathname === "/internal/control-room" || pathname === "/internal/control-room/goals") return children;
+  if (pathname === "/internal/control-room" || pathname === "/internal/control-room/goals" || pathname === "/internal/control-room/goals/plans") return children;
 
   return <>
     <PerformanceDiagnostics />

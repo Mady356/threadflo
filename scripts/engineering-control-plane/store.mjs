@@ -22,6 +22,9 @@ export class Store {
       CREATE TABLE IF NOT EXISTS tasks (
         goal TEXT PRIMARY KEY REFERENCES goals(id), repository TEXT NOT NULL, path TEXT NOT NULL, report TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS execution_paths (
+        goal TEXT NOT NULL REFERENCES goals(id), path TEXT NOT NULL, PRIMARY KEY(goal,path)
+      );
       CREATE TABLE IF NOT EXISTS approvals (
         goal TEXT PRIMARY KEY REFERENCES goals(id), digest TEXT NOT NULL, reference TEXT NOT NULL, at INTEGER NOT NULL
       );
@@ -108,7 +111,10 @@ export class Store {
       if (!["queued", "paused"].includes(goal.status)) throw new Error(`Cannot dispatch a ${goal.status} goal`);
       const approval = this.one("SELECT digest FROM approvals WHERE goal=?", id);
       if (approval?.digest !== goal.digest) throw new Error("Goal has no matching approval");
-      const conflict = this.one(`SELECT other.goal FROM tasks current JOIN tasks other ON current.repository=other.repository
+      const conflict = this.one(`WITH paths AS (
+        SELECT goal,repository,path FROM tasks WHERE path<>''
+        UNION ALL SELECT p.goal,t.repository,p.path FROM execution_paths p JOIN tasks t ON t.goal=p.goal
+      ) SELECT other.goal FROM paths current JOIN paths other ON current.repository=other.repository
         AND current.path=other.path AND current.goal<>other.goal JOIN goals g ON g.id=other.goal
         WHERE current.goal=? AND g.status IN ('planning','executing','verifying')`, id);
       if (conflict) throw new Error(`Task path owned by active goal ${conflict.goal}`);

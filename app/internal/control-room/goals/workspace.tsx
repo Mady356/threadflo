@@ -137,7 +137,7 @@ export function EngineeringGoals() {
   const action = (name: string, title: string) => <button type="button" className={common.close} disabled={busy} onClick={() => void send(name)}>{title}</button>;
   return <main className={common.room}>
     <div className={common.frame}>
-      <div className={common.masthead}><strong>Threadflo / Internal Tools</strong><Link href="/internal/control-room" prefetch={false}>Control Room</Link></div>
+      <div className={common.masthead}><strong>Threadflo / Internal Tools</strong><span><Link href="/internal/control-room/goals/plans" prefetch={false}>Policy goals</Link>{" · "}<Link href="/internal/control-room" prefetch={false}>Control Room</Link></span></div>
       <header className={common.header}>
         <div><h1>Engineering Goals</h1>
           <p className={common.meta}>{state?.worker.online && state.worker.isolated ? "Local worker online · isolated verifier ready" : "Local worker unavailable"}</p></div>

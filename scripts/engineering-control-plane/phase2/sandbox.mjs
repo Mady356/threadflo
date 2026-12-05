@@ -1,29 +1,19 @@
 import { execFile, execFileSync } from "node:child_process";
 import { chmodSync, lstatSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { hash, json } from "../contract.mjs";
+import { compileModules, moduleDriver } from "../isolated-modules.mjs";
 
 export const image = "node@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94";
-const driver = `
-import { registerHooks } from "node:module";
-import { readFileSync } from "node:fs";
-registerHooks({resolve(specifier, context, next) {
-  const allowed = new Set(["./engineering", "./graph"]);
-  return next(allowed.has(specifier) ? specifier + ".ts" : specifier, context);
-}});
-const { name, args } = JSON.parse(readFileSync(0, "utf8"));
-const candidate = await import("./candidate.ts");
-const output = args.map(args => candidate[name](...args));
-process.stdout.write(JSON.stringify(output));
-`;
 const probe = `
 import { readFileSync, writeFileSync } from "node:fs";
+const { outside } = JSON.parse(readFileSync(0, "utf8"));
 import { networkInterfaces } from "node:os";
 import { connect } from "node:net";
 let writeDenied = false;
 try { writeFileSync("/input/driver.mjs", "unexpected"); } catch { writeDenied = true; }
 let hostReadDenied = false;
-try { readFileSync("/outside-canary"); } catch { hostReadDenied = true; }
+try { readFileSync(outside); } catch { hostReadDenied = true; }
 let noDaemonSocket = false;
 try { readFileSync("/var/run/docker.sock"); } catch { noDaemonSocket = true; }
 const egressDenied = await new Promise(resolve => {
@@ -89,7 +79,7 @@ export function dockerClient(root, socket = process.env.THREADFLO_ENGINEERING_DO
       }
     },
     async execute(directory, name, input, signal) {
-      if (!/^tf-eng-[a-f0-9]{32}-[0-9]+-[cb]$/.test(name)) throw new Error("container_scope_denied");
+      if (!/^tf-eng-[a-f0-9]{32}-[0-9]+-[cb]$/.test(name) || /[\r\n,"]/.test(directory)) throw new Error("container_scope_denied");
       try {
         return await call([
           "run", "--rm", "-i", "--name", name, "--label", `org.threadflo.engineering=${name}`,
@@ -97,7 +87,7 @@ export function dockerClient(root, socket = process.env.THREADFLO_ENGINEERING_DO
           "--security-opt", "no-new-privileges", "--user", "65534:65534", "--pids-limit", "32",
           "--memory", "160m", "--cpus", "0.5", "--mount", `type=bind,src=${directory},dst=/input,readonly`,
           image, "/usr/bin/timeout", "-k", "1s", "12s", "node", "--permission", "--allow-fs-read=/input",
-          "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "/input/driver.mjs",
+          "--experimental-vm-modules", "--disable-warning=ExperimentalWarning", "/input/driver.mjs",
         ], input, signal);
       } finally {
         await this.remove(name);
@@ -115,10 +105,11 @@ export async function proveIsolation(docker, root, name) {
   const mount = join(directory, "input");
   mkdirSync(mount, { mode: 0o755 });
   chmodSync(mount, 0o755);
-  writeFileSync(join(directory, "outside-canary"), "synthetic outside marker");
+  const outside = join(directory, "outside-canary");
+  writeFileSync(outside, "synthetic outside marker");
   expose(mount, "driver.mjs", probe);
   try {
-    const proof = JSON.parse(await docker.execute(mount, name, "{}"));
+    const proof = JSON.parse(await docker.execute(mount, name, json({ outside })));
     const keys = ["nonRoot", "hostReadDenied", "writeDenied", "egressDenied", "loopbackOnly", "noDaemonSocket", "noCredentials"];
     if (proof.version !== "v22.22.0" || keys.some(key => proof[key] !== true)) throw new Error("isolation_unavailable");
     return { image, checks: keys };
@@ -127,34 +118,36 @@ export async function proveIsolation(docker, root, name) {
   }
 }
 
-export async function evaluate({ docker, root, name, profile, files, candidate, checks, signal }) {
+export async function evaluateModules({ docker, root, name, files, calls, signal }) {
   const directory = mkdtempSync(join(root, "verification-"));
   const mount = join(directory, "input");
   mkdirSync(mount, { mode: 0o755 });
   chmodSync(mount, 0o755);
   try {
-    for (const [name, content] of Object.entries({
-      ...Object.fromEntries(profile.dependencies.map(path => [basename(path), files[path]])),
-      "driver.mjs": driver, "candidate.ts": candidate,
-    })) expose(mount, name, content);
-    let outputs;
-    try {
-      outputs = JSON.parse(await docker.execute(mount, name, json({ name: profile.name, args: checks.flatMap(check => check.cases.map(item => item.args)) }), signal));
-    } catch (error) {
-      if (error.message === "container_cleanup_unconfirmed" || signal?.aborted) throw error;
-      return checks.map(check => ({ id: check.id, passed: false, checked: 0, total: check.cases.length, reason: "execution_failed" }));
-    }
-    const total = checks.reduce((count, check) => count + check.cases.length, 0);
-    if (!Array.isArray(outputs) || outputs.length !== total) throw new Error("invalid_verifier_output");
-    let offset = 0;
-    return checks.map(check => {
-      const passed = check.cases.every((item, index) => json(item.expected) === json(outputs[offset + index]));
-      offset += check.cases.length;
-      return { id: check.id, passed, checked: check.cases.length, total: check.cases.length, reason: passed ? null : "unexpected_behavior" };
-    });
+    expose(mount, "driver.mjs", moduleDriver);
+    return JSON.parse(await docker.execute(mount, name, json({ modules: compileModules(files), calls }), signal));
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
+}
+
+export async function evaluate({ docker, root, name, profile, files, candidate, checks, signal }) {
+  let outputs;
+  try {
+    outputs = await evaluateModules({ docker, root, name, files: { ...files, [profile.path]: candidate },
+      calls: checks.flatMap(check => check.cases.map(item => ({ file: profile.path, name: profile.name, args: item.args }))), signal });
+  } catch (error) {
+    if (error.message === "container_cleanup_unconfirmed" || signal?.aborted) throw error;
+    return checks.map(check => ({ id: check.id, passed: false, checked: 0, total: check.cases.length, reason: "execution_failed" }));
+  }
+  const total = checks.reduce((count, check) => count + check.cases.length, 0);
+  if (!Array.isArray(outputs) || outputs.length !== total) throw new Error("invalid_verifier_output");
+  let offset = 0;
+  return checks.map(check => {
+    const passed = check.cases.every((item, index) => outputs[offset + index]?.ok === true && json(item.expected) === json(outputs[offset + index].value));
+    offset += check.cases.length;
+    return { id: check.id, passed, checked: check.cases.length, total: check.cases.length, reason: passed ? null : "unexpected_behavior" };
+  });
 }
 
 export function inspectDiff(root, path, before, after) {

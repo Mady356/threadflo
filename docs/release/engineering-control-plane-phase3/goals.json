@@ -1,0 +1,30 @@
+{
+  "defect": {
+    "policy": "repair",
+    "objective": "Keep impossible workflow failure rates out of the Control Room display. Investigate the current percentage formatter, render non-finite or out-of-range rates as Rate unavailable, and preserve the existing formatting of valid rates including tiny positive rates.",
+    "instructions": ["Keep the Control Room response shape and display layout intact. Use the existing percentage precision for valid values."],
+    "paths": ["app/internal/control-room/control-room-model.ts"],
+    "checks": [
+      { "file": "app/internal/control-room/control-room-model.ts", "name": "formatRate", "args": [-0.15], "expected": "Rate unavailable" },
+      { "file": "app/internal/control-room/control-room-model.ts", "name": "formatRate", "args": [1.2], "expected": "Rate unavailable" },
+      { "file": "app/internal/control-room/control-room-model.ts", "name": "formatRate", "args": [0], "expected": "0%" },
+      { "file": "app/internal/control-room/control-room-model.ts", "name": "formatRate", "args": [0.0005], "expected": "<0.1%" },
+      { "file": "app/internal/control-room/control-room-model.ts", "name": "formatRate", "args": [0.25], "expected": "25%" }
+    ]
+  },
+  "feature": {
+    "policy": "internal",
+    "objective": "Expose a reusable typed releaseEvidenceState(repository) helper in release-evidence-state.ts and consume it from the existing Control Room release evidence label. Treat a missing or malformed build or evidence SHA as unavailable. Preserve the distinction between a different revision, unverified alignment, exact pass and exact failure, and retain the corresponding existing display text.",
+    "instructions": ["Use states unavailable, different_revision, unverified, passed, and failed. Keep the existing visible label for each state. Evidence SHAs are 40 lowercase hexadecimal characters, as for existing Control Room links."],
+    "paths": ["app/internal/control-room/control-room-model.ts", "app/internal/control-room/release-evidence-state.ts"],
+    "checks": [
+      { "file": "app/internal/control-room/release-evidence-state.ts", "name": "releaseEvidenceState", "args": [{"revision":"invalid","release":{"sourceRevision":"invalid","alignment":"exact_revision","result":"pass"}}], "expected": "unavailable" },
+      { "file": "app/internal/control-room/release-evidence-state.ts", "name": "releaseEvidenceState", "args": [{"revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release":{"sourceRevision":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","alignment":"exact_revision","result":"pass"}}], "expected": "different_revision" },
+      { "file": "app/internal/control-room/release-evidence-state.ts", "name": "releaseEvidenceState", "args": [{"revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release":{"sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","alignment":"unverified","result":"pass"}}], "expected": "unverified" },
+      { "file": "app/internal/control-room/release-evidence-state.ts", "name": "releaseEvidenceState", "args": [{"revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release":{"sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","alignment":"exact_revision","result":"pass"}}], "expected": "passed" },
+      { "file": "app/internal/control-room/release-evidence-state.ts", "name": "releaseEvidenceState", "args": [{"revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release":{"sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","alignment":"exact_revision","result":"fail"}}], "expected": "failed" },
+      { "file": "app/internal/control-room/control-room-model.ts", "name": "releaseEvidenceLabel", "args": [{"revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release":{"sourceRevision":null,"alignment":"exact_revision","result":"pass"}}], "expected": "Build revision unavailable" },
+      { "file": "app/internal/control-room/control-room-model.ts", "name": "releaseEvidenceLabel", "args": [{"revision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release":{"sourceRevision":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","alignment":"exact_revision","result":"pass"}}], "expected": "Passed on another revision" }
+    ]
+  }
+}
