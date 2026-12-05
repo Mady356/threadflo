@@ -1,7 +1,8 @@
 {
   "schemaVersion": 1,
-  "candidate": "ae85860f2f7cf79b160bfa3bd55adf735b8d3bf9",
+  "candidate": "d265cbbfb3efe9b21b9862539422238dcb1b06d8",
   "supersedesForThisCandidate": [
+    "ae85860f2f7cf79b160bfa3bd55adf735b8d3bf9",
     "5f509e81b560ebc9a0b97d23929ddd07420cbdbb",
     "197ecc42d35f79d8d11883e69de6a6c3d6869413",
     "066d20df56f5543b042406286ecf00d9519076cd"
@@ -49,11 +50,12 @@
       "severity": "P1",
       "status": "partial",
       "owner": "Purchase",
-      "summary": "Broader real-Auth synthetic Purchase passed. Hosted and physical workflow proof remains open.",
+      "summary": "Broader real-Auth synthetic Purchase and full-schema invoice worker recovery passed. Hosted and physical workflow proof remains open.",
       "action": "Repeat the exact affected workflows in protected staging with private originals.",
       "acceptance": "Acceptance covers upload, review, replay, signed Storage and documented mobile behavior.",
       "evidence": [
-        "docs/release/pilot-rc-5f509e81/final-integrated-report.md"
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
+        "docs/architecture/engineering-shared-infrastructure-phase-4.md#shared-recovery-conformance"
       ]
     },
     {
@@ -74,12 +76,13 @@
       "severity": "P1",
       "status": "resolved",
       "owner": "Release engineering",
-      "summary": "Exact hosted candidate workflow passed the locked build, PWA smoke, 208 migrations and Intelligence DB. Prior attempt exhausted Node heap. Branch protection and staged release remain separate.",
+      "summary": "Exact integrated Linux candidate CI passed the locked build, PWA smoke, Living Map regression, 208 migrations and Intelligence DB. Windows acceptance and release protection retain separate evidence.",
       "action": "Retain the completed exact-SHA job witness and required checks before release.",
       "acceptance": "Live GitHub result for pinned build plus isolated rehearsal and trusted artifacts.",
       "evidence": [
         ".github/workflows/pilot-candidate.yml",
-        "https://github.com/Mady356/threadflo/actions/runs/47282981378"
+        "https://github.com/Mady356/threadflo/actions/runs/47282981378",
+        "https://github.com/Mady356/threadflo/actions/runs/47456523455"
       ]
     },
     {
@@ -111,12 +114,13 @@
       "severity": "P1",
       "status": "partial",
       "owner": "Operational accounting",
-      "summary": "Transactional enqueue and open-event dedupe passed locally. Existing external delivery paths remain distinct and production still lacks the repair.",
+      "summary": "Transactional enqueue, open-event dedupe, fenced completion and holds for uncertain financial writes passed in isolated fixtures. Managed rollout evidence remains open.",
       "action": "Confirm managed preflight and delivery/receipt ownership before enabling writes.",
       "acceptance": "Duplicate drift refusal, atomic rollback/replay, one scoped event and safe reconciliation of uncertain external writes.",
       "evidence": [
         "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
-        "supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql"
+        "supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql",
+        "docs/architecture/engineering-shared-infrastructure-phase-4.md#investigation-eng-005"
       ]
     },
     {
@@ -124,11 +128,13 @@
       "severity": "P2",
       "status": "unresolved",
       "owner": "Reporting and accounting",
-      "summary": "Known whole-business reads and update paths need bounded tradeoffs.",
-      "action": "Measure representative query scope before changing reads.",
+      "summary": "Synthetic query plans measured growth in scoped reports and worker balances, plus a same-checkpoint synchronization contention hypothesis. Bounded Purchase and Accounting fixtures remained stable at the tested sizes.",
+      "action": "Measure query selectivity and lock waits through authorized fixtures before changing indexes, worker behavior or endpoint queries.",
       "acceptance": "Document query plan, scope, coverage and p95 without a changed financial interpretation.",
       "evidence": [
-        "lib/integrations/accounting/repository.ts"
+        "lib/integrations/accounting/repository.ts",
+        "docs/architecture/engineering-technical-health-phase-3.md#bottleneck-priorities",
+        "docs/architecture/threadflo-performance-phase-3.json"
       ]
     },
     {
@@ -147,14 +153,16 @@
     {
       "id": "TF-12",
       "severity": "P2",
-      "status": "unresolved",
+      "status": "partial",
       "owner": "Operational architecture",
-      "summary": "Parallel role adapters and broad shared state still raise maintenance risk.",
-      "action": "Consolidate one scope-compatible path at a time after measurement.",
+      "summary": "Sales and Production share branch and actor-grant retrieval while retaining their own policy. Broader role adapter and shared-state risks remain open.",
+      "action": "Verify the shared loader against an approved representative PostgREST and browser fixture. Assess remaining adapters individually.",
       "acceptance": "Equivalent actor/branch denial and bounded read behavior across affected callers.",
       "evidence": [
         "lib/server/operational/route-guard.ts",
-        "lib/server/operational/authz.ts"
+        "lib/server/operational/authz.ts",
+        "docs/architecture/engineering-technical-health-phase-3.md#shared-infrastructure-candidates",
+        "docs/architecture/engineering-shared-infrastructure-phase-4.md#investigation-eng-004"
       ]
     },
     {
@@ -162,12 +170,13 @@
       "severity": "P2",
       "status": "partial",
       "owner": "Observability and Living Map",
-      "summary": "Existing operator graph is the extension point. Exact deployment and runtime worker coverage are incomplete.",
-      "action": "Extend evidence linkage and fix metric coverage in a separate reviewed change.",
+      "summary": "The read-only global operator service separates repository evidence from scoped runtime observations. Hosted deployment and full worker or provider coverage remain unverified.",
+      "action": "Obtain founder design approval and separate authorized evidence for runtime coverage and latency.",
       "acceptance": "Scoped immutable evidence with available, stale and insufficient states.",
       "evidence": [
         "docs/architecture/living-map-phase1.md",
-        "docs/architecture/engineering-knowledge-foundation.md#investigation-eng-001"
+        "docs/architecture/engineering-knowledge-foundation.md#investigation-eng-001",
+        "docs/architecture/engineering-shared-infrastructure-phase-4.md#investigation-eng-006"
       ]
     },
     {
@@ -213,12 +222,13 @@
       "severity": "P2",
       "status": "partial",
       "owner": "Bridge release",
-      "summary": "PR #65 integrated and service fixtures passed. Exact Windows/device acceptance is a separate release task.",
+      "summary": "PR #65 integrated. Service and overlapping PostgreSQL claim fixtures cover partial delivery, safe lease recovery and holds for uncertain effects. Windows and physical acceptance remain open.",
       "action": "Verify signed Windows installer, upgrade, printer and disposable Tally acceptance.",
       "acceptance": "Artifact digest/signature plus physical print, reconnect, queue fencing and uncertain-outcome recovery.",
       "evidence": [
         "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
-        "https://github.com/Mady356/threadflo/actions/runs/47282002390"
+        "https://github.com/Mady356/threadflo/actions/runs/47282002390",
+        "docs/architecture/engineering-shared-infrastructure-phase-4.md#shared-recovery-conformance"
       ]
     },
     {
@@ -265,11 +275,12 @@
       "severity": "P2",
       "status": "revalidate",
       "owner": "Production workspace",
-      "summary": "Local production-build balance passed once. Hosted startup and concurrency are still unknown.",
-      "action": "Measure cold, warm and concurrent navigation with explicit route/DB/render boundaries.",
+      "summary": "Local acceptance distinguished financial UI readiness from full browser load. Hosted cold, warm and concurrent worker balance timings remain unverified.",
+      "action": "Measure initial navigation, document readiness and financial controls through the protected stage with the approved fixture.",
       "acceptance": "Agreed deadline and exact payable/replay/stock invariants in protected staging.",
       "evidence": [
-        "docs/release/pilot-rc-5f509e81/final-integrated-report.md"
+        "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
+        "docs/architecture/engineering-technical-health-phase-3.md#bottleneck-priorities"
       ]
     },
     {
@@ -308,7 +319,8 @@
       "evidence": [
         "docs/architecture/engineering-knowledge-foundation.md#investigation-eng-001",
         "lib/living-map/sources.ts",
-        "docs/architecture/engineering-knowledge-phase-2.md#investigation-eng-001"
+        "docs/architecture/engineering-knowledge-phase-2.md#investigation-eng-001",
+        "docs/architecture/engineering-technical-health-phase-3.md#investigation-eng-001"
       ]
     },
     {

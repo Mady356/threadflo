@@ -4,8 +4,8 @@ import {
   assessInsight, assessProposal, buildAssessmentRow, ENGAGEMENT_EVENTS, type Decision,
 } from "@/lib/living-map/measurement";
 import {
-  auditKey, auditWitnessKey, computeMetric, metricsForNode, windowFor, type CountRow, type ExtractionRow, type InsightRow,
-  type MetricInputs, type MetricResult, type OpsEventRow, type ProposalRow, type Window,
+  auditKey, auditWitnessKey, computeMetric, metricsForNode, windowFor, workflowFailureMetric, type CountRow, type ExtractionRow, type InsightRow,
+  type MetricInputs, type MetricResult, type OpsEventRow, type ProposalRow, type Window, type WorkflowFailureEvent,
 } from "@/lib/living-map/metrics";
 import { InvalidMetricScope, parseMetricBusinessId, readMetricRows } from "@/lib/living-map/metric-reads";
 import { isUuid, workflowFor } from "@/lib/observability/model";
@@ -40,13 +40,34 @@ function eventNamesFor(nodes: GraphNode[]) {
 type SourceQuery = ReturnType<ReturnType<Db["from"]>["select"]>;
 
 function readRows<T>(db: Db, table: string, columns: string, filter: (query: SourceQuery) => SourceQuery,
-  options?: { key?: string; rowLimit?: number; signal?: AbortSignal }) {
+  options?: Parameters<typeof readMetricRows>[2]) {
   const key = options?.key ?? "id";
   return readMetricRows<T>(table, ({ after, limit, count, head, signal }) => {
     let query = filter(db.from(table).select(columns, { count, head }));
     if (after !== null) query = query.gt(key, after);
     return (head ? query : query.order(key)).limit(limit).abortSignal(signal).retry(false);
   }, options);
+}
+
+/** Bounded global failure-rate read for the Control Room. The detail endpoints keep their broader evidence. */
+export async function boundedWorkflowFailures(window: Window, db: Db, signal: AbortSignal) {
+  const modules = GRAPH_NODES.filter(node => node.kind === "module");
+  const measured = GRAPH_NODES.filter(node => metricsForNode(node.id).some(metric => metric.id === "workflow.failure_rate"));
+  const names = [...new Set(measured.flatMap(node => [
+    ...(node.telemetry?.outcomes?.success ?? []), ...(node.telemetry?.outcomes?.failure ?? []),
+  ]))];
+  const { rows, coverage } = await readRows<WorkflowFailureEvent>(db, "ops_events", "id, name, business_id, occurred_at",
+    query => query.gte("occurred_at", window.from).lte("occurred_at", window.to).in("name", names),
+    { rowLimit: 500, signal, singleStatement: true });
+  const inputs: MetricInputs = { window, sources: { ops_events: coverage } };
+  const results = modules.flatMap(module => memberIds(module.id).flatMap(id => {
+    const node = getNode(id);
+    const metric = node && workflowFailureMetric(node, inputs, rows);
+    if (!metric) return [];
+    const { nodeId, state, reason, value, numerator, denominator, sampleSize } = metric;
+    return [{ moduleId: module.id, nodeId, state, reason, value, numerator, denominator, sampleSize }];
+  }));
+  return { results, coverage };
 }
 
 /** Load only the sources the requested metrics need. Null deliberately selects the operator-wide view. */

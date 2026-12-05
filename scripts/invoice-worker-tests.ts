@@ -5,16 +5,55 @@ import {enqueueGarment,claimCapture,claimGarment,garmentRPC,publishGarment,local
 import {executeInvoice} from '../lib/server/invoice-worker';
 import {runOwnedGarment} from '../lib/server/garment-worker';
 import {invoiceFixture} from './fixtures/invoice';
+import {assertRecovery} from './recovery-conformance';
 import {mergeTransport} from '../lib/smart-capture/invoice-review';
 const pause=(ms:number)=>new Promise(r=>setTimeout(r,ms));
-async function fixture(businessName=`invoice-${randomUUID()}`){
- const db=localGarmentDB()!;assert.ok(db,'Explicit isolated local DB required');const business=queueBusinessId(businessName),user=randomUUID(),asset=randomUUID(),capture=randomUUID(),key=randomUUID(),manifest=[{id:asset,pageId:randomUUID(),version:1,sha256:'test-sha',scan:null}];
- await db.query('insert into businesses(id) values($1) on conflict do nothing',[business]);
- await db.query('insert into capture_assets(id,business_id,status,version,metadata,capture_method) values($1,$2,$3,1,$4,$5)',[asset,business,'stored',JSON.stringify({original:{sha256:'test-sha'},derivatives:[]}),'camera_still']);
+async function fixture(businessName = `invoice-${randomUUID()}`) {
+ const db = localGarmentDB();
+ assert.ok(db,'Explicit isolated local DB required');
+ const business = queueBusinessId(businessName);
+ const [user, asset, capture, key, pageId, entity] = Array.from({length:6}, () => randomUUID());
+ const manifest = [{id:asset,pageId,version:1,sha256:'test-sha',scan:null}];
+ const metadata = JSON.stringify({original:{sha256:'test-sha'},derivatives:[]});
+ const {rows:[{canonical}]} = await db.query("select to_regclass('public.company_entities') is not null as canonical");
+ if (canonical) {
+  await db.query('insert into businesses(id,name) values($1,$2) on conflict do nothing',[business,businessName]);
+  await db.query('insert into auth.users(id) values($1)',[user]);
+  await db.query('insert into company_entities(id,name) values($1,$2)',[entity,businessName]);
+  await db.query(`insert into capture_assets
+   (id,business_id,user_id,entity_id,mode,target_id,target_type,page_id,capture_method,original_path,expected_size,expected_mime,status,metadata)
+   values($1,$2,$3,$4,'invoice',$5,'draft',$6,'camera_still',$7,1,'image/jpeg','stored',$8)`,
+   [asset,business,user,entity,key,pageId,`fixture/${asset}.jpg`,metadata]);
+ } else {
+  await db.query('insert into businesses(id) values($1) on conflict do nothing',[business]);
+  await db.query("insert into capture_assets(id,business_id,status,version,metadata,capture_method) values($1,$2,'stored',1,$3,'camera_still')",
+   [asset,business,metadata]);
+ }
  await garmentRPC('set_capture_selection',{p_business:business,p_user:user,p_target:key,p_revision:0,p_manifest:manifest});
- await db.query('insert into capture_runs(id,business_id,user_id,mode,asset_ids,asset_manifest,selection_key,selection_revision,reread_scope) values($1,$2,$3,$4,$5,$6,$7,1,$8)',[capture,business,user,'invoice',[asset],JSON.stringify(manifest),key,'all']);
- const job=await enqueueGarment({businessId:businessName,captureRunId:capture,key:randomUUID(),payload:{kind:'invoice',businessId:businessName,userId:user,manifest,scope:'all'}});
- return {job,business,businessName,user,key,manifest,asset,capture};
+ if (canonical) {
+  await db.query(`insert into capture_runs
+   (id,business_id,user_id,entity_id,mode,asset_ids,asset_manifest,selection_key,selection_revision,reread_scope,input_key)
+   values($1,$2,$3,$4,'invoice',$5,$6,$7,1,'all',$7)`,[capture,business,user,entity,[asset],JSON.stringify(manifest),key]);
+ } else {
+  await db.query(`insert into capture_runs
+   (id,business_id,user_id,mode,asset_ids,asset_manifest,selection_key,selection_revision,reread_scope)
+   values($1,$2,$3,'invoice',$4,$5,$6,1,'all')`,[capture,business,user,[asset],JSON.stringify(manifest),key]);
+ }
+ const job = await enqueueGarment({businessId:businessName,captureRunId:capture,key:randomUUID(),payload:{kind:'invoice',businessId:businessName,userId:user,manifest,scope:'all'}});
+ return {job,business,businessName,user,key,manifest,asset,capture,canonical};
+}
+
+async function queueGarmentForCapacity(f: Awaited<ReturnType<typeof fixture>>) {
+ const image = randomUUID();
+ if (!f.canonical) {
+  return (await enqueueGarment({businessId:f.businessName,imageId:image,key:randomUUID(),payload:{kind:'visual'}})).id;
+ }
+ await localGarmentDB()!.query(`insert into visual_product_images
+  (id,business_id,original_object_path,original_sha256,mime_type,width,height) values($1,$2,$3,$4,'image/jpeg',1,1)`,
+  [image,f.business,`fixture/${image}.jpg`,image]);
+ return garmentRPC<string>('enqueue_garment_job',{
+  p_id:randomUUID(),p_business:f.business,p_image:image,p_capture:null,p_key:randomUUID(),p_input:{kind:'visual'},
+ });
 }
 async function main(){
  const first=await fixture();assert.equal(await claimGarment('wrong-kind',60,first.job.id),null);
@@ -23,7 +62,11 @@ async function main(){
  // Synchronize on the database claim, not a guessed process-startup delay.
  const started=Date.now();while((await getGarmentJob(first.job.id))!.status==='queued'){assert(Date.now()-started<30000,'Child worker did not claim');await pause(50);}
  await pause(2100);for(let i=0;i<5;i++){assert.equal(await claimCapture('observer','invoice',2,first.job.id),null);assert.equal((await getGarmentJob(first.job.id))!.attempts,1);await pause(200);}
- const outputs=await Promise.all(results);assert.equal(outputs.filter(s=>s.includes('"claimed":true')).length,1);assert.equal((await getGarmentJob(first.job.id))!.status,'needs_review');
+ const outputs=await Promise.all(results);
+ const claimedWorkers=outputs.filter(s=>s.includes('"claimed":true')).length;
+ assert.equal(claimedWorkers,1);
+ assertRecovery('duplicate_delivery',claimedWorkers===1?'fenced':null,claimedWorkers-1);
+ assert.equal((await getGarmentJob(first.job.id))!.status,'needs_review');
  const persisted=(await localGarmentDB()!.query('select result from capture_runs where id=$1',[first.capture])).rows[0].result;assert.equal(persisted.total,invoiceFixture.totals.grand_total);assert.equal(persisted.line_items.length,1);
  console.log('PASS independent invoice workers, heartbeat, read-only observation, persisted result after request process is absent');
  const checkpoint=await fixture(),claim=await claimCapture('checkpoint','invoice',60,checkpoint.job.id);assert.ok(claim);let calls=0,fail=true;
@@ -31,10 +74,56 @@ async function main(){
  assert.ok((await getGarmentJob(claim.id))!.output.invoice);await garmentRPC('retry_garment_job',{p_business:checkpoint.business,p_id:claim.id});await pause(2100);
  const retried=await claimCapture('checkpoint-retry','invoice',60,claim.id);assert.ok(retried);await runOwnedGarment(retried,ctx=>executeInvoice(retried,ctx,async()=>{throw Error('sources not needed for compatible extraction checkpoint');},async()=>{calls++;throw Error('must not repeat');}));assert.equal(calls,1);assert.equal((await getGarmentJob(claim.id))!.status,'needs_review');
  console.log('PASS extraction checkpoint reused after mapping failure, no duplicate provider call or lines');
+ assertRecovery('partial_execution',(await getGarmentJob(claim.id))!.status==='needs_review'?'recovered':null,calls-1);
+
+ const expired = await fixture();
+ const expiredClaim = await claimCapture('expired-owner','invoice',60,expired.job.id);
+ assert.ok(expiredClaim);
+ const extracted = structuredClone(invoiceFixture);
+ assert.equal(await publishGarment(expiredClaim,'fixture-extraction-saved',{output:{invoice:extracted,source:'images'}}),true);
+ const db = localGarmentDB()!;
+ await db.query("update visual_pipeline_runs set lease_until=clock_timestamp()-interval '1 second' where id=$1",[expiredClaim.id]);
+ assert.equal(await claimCapture('expiry-observer','invoice',60,expiredClaim.id),null);
+ const deferred = await getGarmentJob(expiredClaim.id);
+ assert.equal(deferred?.status,'queued');
+ assert.equal(deferred.error,'worker_interrupted');
+ assert.equal(deferred.attempts,1);
+ assert.deepEqual(deferred.output.invoice,extracted);
+ assert.equal(await claimCapture('before-backoff','invoice',60,expiredClaim.id),null);
+
+ await db.query("update visual_pipeline_runs set next_attempt_at=clock_timestamp()-interval '1 second' where id=$1",[expiredClaim.id]);
+ const newOwner = await claimCapture('replacement-owner','invoice',60,expiredClaim.id);
+ assert.ok(newOwner);
+ assert.equal(newOwner.attempts,2);
+ assert.notEqual(newOwner.claim_token,expiredClaim.claim_token);
+ const accepted = await publishGarment(expiredClaim,'late-owner-publish',{status:'needs_review',output:{result:{total:1}}});
+ assert.equal(accepted,false);
+ assert.deepEqual((await getGarmentJob(newOwner.id))?.output.invoice,extracted);
+ assertRecovery('replaced_claim',accepted?null:'fenced',Number(accepted));
+
+ let extractions = 0;
+ await runOwnedGarment(newOwner,ctx=>executeInvoice(newOwner,ctx,async()=>{
+  throw Error('replacement must reuse the checkpoint');
+ },async()=>{
+  extractions++;
+  throw Error('replacement must not call the provider');
+ }));
+ const finished = await getGarmentJob(newOwner.id);
+ const result = (await db.query('select result from capture_runs where id=$1',[expired.capture])).rows[0].result;
+ assert.equal(finished?.status,'needs_review');
+ assert.deepEqual(finished.attempt_history.filter(entry=>entry.event==='interrupted').map(entry=>entry.attempt),[1]);
+ assert.equal(result.total,invoiceFixture.totals.grand_total);
+ assert.equal(result.line_items.length,1);
+ assertRecovery('expired_claim',finished.status==='needs_review'?'recovered':null,extractions);
+ console.log('PASS expired invoice claim backs off, fences the former owner, and reuses the saved extraction without another provider call');
+
  const stale=await fixture(),old=await claimCapture('old','invoice',60,stale.job.id);assert.ok(old);await garmentRPC('set_capture_selection',{p_business:stale.business,p_user:stale.user,p_target:stale.key,p_revision:1,p_manifest:[]});assert.equal(await publishGarment(old,'late',{status:'needs_review',output:{result:{total:1}}}),false);assert.equal((await getGarmentJob(old.id))!.error,'sources_changed');
  const crop=await fixture(),cropClaim=await claimCapture('crop','invoice',60,crop.job.id);assert.ok(cropClaim);await localGarmentDB()!.query('update capture_assets set metadata=$2 where id=$1',[crop.asset,JSON.stringify({original:{sha256:'test-sha'},derivatives:[{purpose:'document_scan',derivative_id:'new-crop'}]})]);assert.equal(await publishGarment(cropClaim,'old-transform',{output:{result:{}}}),false);
  console.log('PASS retake/selection revision and transform changes reject late publication');
- const capacity=await fixture(),a=await enqueueGarment({businessId:capacity.businessName,imageId:randomUUID(),key:randomUUID(),payload:{kind:'visual'}}),b=await enqueueGarment({businessId:capacity.businessName,imageId:randomUUID(),key:randomUUID(),payload:{kind:'visual'}});assert.ok(await claimGarment('garment-a',60,a.id));assert.ok(await claimGarment('garment-b',60,b.id));assert.ok(await claimCapture('invoice-lane','invoice',60,capacity.job.id));
+ const capacity=await fixture(),a=await queueGarmentForCapacity(capacity),b=await queueGarmentForCapacity(capacity);
+ assert.ok(await claimGarment('garment-a',60,a));
+ assert.ok(await claimGarment('garment-b',60,b));
+ assert.ok(await claimCapture('invoice-lane','invoice',60,capacity.job.id));
  assert.equal((await localGarmentDB()!.query('select claim_capture_run($1,$2,0) as value',[capacity.business,capacity.capture])).rows[0].value,false);
  console.log('PASS invoice lane is not blocked by two garment jobs; legacy request executor cannot claim');
  assert.deepEqual(mergeTransport({lr_no:'USER-EDIT',vehicle:'A',party:'human'},{lr_no:'OLD',vehicle:'A'},{lr_no:'MODEL',vehicle:'B'}),{patch:{vehicle:'B'},conflicts:['lr_no']});

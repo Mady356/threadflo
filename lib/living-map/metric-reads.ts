@@ -14,7 +14,7 @@ type ReadPage = (options: {
 export async function readMetricRows<T>(
   table: string,
   run: ReadPage,
-  { key = "id", rowLimit = ROW_LIMIT, signal = AbortSignal.timeout(READ_TIMEOUT_MS) } = {},
+  { key = "id", rowLimit = ROW_LIMIT, signal = AbortSignal.timeout(READ_TIMEOUT_MS), singleStatement = false } = {},
 ): Promise<{ rows: T[]; coverage: SourceCoverage }> {
   const rows: T[] = [];
   const coverage: SourceCoverage = { table, rowsLoaded: 0, rowLimit, truncated: false, available: true, requests: 0 };
@@ -23,7 +23,7 @@ export async function readMetricRows<T>(
     coverage: { ...coverage, reason, available, truncated: available },
   });
   const pageSize = Math.min(rowLimit, PAGE_SIZE);
-  const maxPages = Math.max(2, Math.ceil(rowLimit / pageSize));
+  const maxPages = singleStatement ? 1 : Math.max(2, Math.ceil(rowLimit / pageSize));
   let after: string | null = null;
   let expected = 0;
   try {
@@ -39,7 +39,10 @@ export async function readMetricRows<T>(
           return incomplete("count_unavailable", false);
         }
         expected = response.count;
-        if (expected > rowLimit) return incomplete("row_limit_reached");
+        if (expected > rowLimit) {
+          if (singleStatement) coverage.rowsLoaded = Math.min(response.data.length, limit);
+          return incomplete("row_limit_reached");
+        }
       }
       if (response.data.length > limit || rows.length + response.data.length > expected
         || (response.data.length === 0 && rows.length < expected)) return incomplete("incomplete_pages");
@@ -52,6 +55,7 @@ export async function readMetricRows<T>(
         rows.push(row as T);
       }
       coverage.rowsLoaded = rows.length;
+      if (singleStatement && rows.length !== expected) return incomplete("incomplete_pages");
       if (rows.length !== expected) continue;
       if (first) return { rows, coverage: { ...coverage, consistency: "single_statement" } };
 

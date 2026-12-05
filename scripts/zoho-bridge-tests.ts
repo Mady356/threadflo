@@ -32,6 +32,7 @@ import { receiptProof } from "../lib/bridge/zoho/receipts";
 import { assertOAuthContext } from "../lib/integrations/accounting/providers/zoho-books/oauth-state";
 import { cloudOwner } from "../lib/bridge/zoho/service";
 import { cloudJobFailure } from "../lib/bridge/zoho/worker";
+import { assertRecovery } from "./recovery-conformance";
 const id = (n: number) =>
   `99000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const mappings: ZohoMappings = [
@@ -317,9 +318,11 @@ async function transportCases() {
       executeCloudPlan(m.api, s, plan),
       (e) => e instanceof CloudReview && e.uncertain,
     );
-    await executeCloudPlan(m.api, s, plan);
+    const verified = await executeCloudPlan(m.api, s, plan);
+    assert.ok(verified);
     assert.equal(m.creates, 1);
     assert.equal(m.activations, 1);
+    assertRecovery("lost_acknowledgement", verified ? "recovered" : null, m.creates - 1);
   }
   {
     const m = simulatedApi(plan),
@@ -336,7 +339,11 @@ async function transportCases() {
       s = new MemoryOperations();
     const { planHash } = await import("../lib/bridge/zoho/transport");
     await s.begin(plan.key, planHash(plan));
-    await assert.rejects(executeCloudPlan(m.api, s, plan), /unknown outcome/);
+    await assert.rejects(executeCloudPlan(m.api, s, plan), (error) => {
+      assert.match(String(error), /unknown outcome/);
+      assertRecovery("ambiguous_external_outcome", cloudJobFailure(error).status === "uncertain" ? "held" : null, m.creates);
+      return true;
+    });
     assert.equal(m.creates, 0);
   }
   {
