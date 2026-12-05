@@ -43,6 +43,7 @@ export function EngineeringPlans() {
   const retry = useRef<{ fingerprint: string; key: string } | null>(null);
   const goal = state?.selected?.id === id ? state.selected : null;
   const polling = Boolean(goal && active.includes(goal.status));
+  const invalidate = useCallback(() => { request.current++; }, []);
 
   const load = useCallback(async (goalId: string | null) => {
     const sequence = ++request.current;
@@ -64,8 +65,8 @@ export function EngineeringPlans() {
 
   useEffect(() => {
     void load(id);
-    return () => { request.current++; };
-  }, [id, load]);
+    return invalidate;
+  }, [id, invalidate, load]);
 
   useEffect(() => {
     if (!polling || busy) return;
@@ -89,7 +90,7 @@ export function EngineeringPlans() {
     retry.current = { fingerprint, key };
     setBusy(true);
     setMessage("");
-    request.current++;
+    invalidate();
     try {
       const result = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...body, key }) });
