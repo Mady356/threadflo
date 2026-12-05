@@ -1,6 +1,6 @@
 # Managed Threadflo staging setup
 
-Use this runbook for candidate `27569c75142942b79640be73b5c37470689d1197`. The proposed address is `https://staging.threadflo.in`. It becomes an acceptance URL after the owner authorizes the destination, the project is seeded, and access checks pass.
+Use this runbook for candidate `621489132bd0aa7e1841e19a71ccb6779d9ecf2c`. The proposed address is `https://staging.threadflo.in`. It becomes an acceptance URL after the owner authorizes the destination, the project is seeded, and access checks pass.
 
 ## Owner decision and monthly cost
 
@@ -22,7 +22,7 @@ Both active Supabase Free slots are occupied by serving production and the share
 
 ## Deployment handoff and secure Bridge access
 
-1. Bind the operator session to the new project ref and verify it differs from both existing projects. For hosted upgrade acceptance, prepare a managed-compatible baseline using the verified synthetic 104-entry predecessor. Transfer only the approved synthetic application schema/data and migration history onto disposable staging, preserving that project's platform-managed Auth and Storage schemas, ownership, credentials and roles. Re-create the fixture Auth users using the Auth APIs and run the staged identity/data mapping for their own businesses. Create the required private Storage buckets and restore fixture bytes via the Storage API. Rehearse the managed-compatible restore and verify baseline permissions before running the [18-file manifest](https://github.com/Mady356/threadflo/blob/27569c75142942b79640be73b5c37470689d1197/docs/release/pilot-rc-5f509e81/pending-migrations.json). The target evidence is a synthetic 122-entry ledger, expected private grants, and verified private originals. [Database restore guidance](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) · [Storage recovery](https://supabase.com/docs/guides/platform/backups)
+1. Bind the operator session to the new project ref and verify it differs from both existing projects. For hosted upgrade acceptance, prepare a managed-compatible baseline using the verified synthetic 104-entry predecessor. Transfer only the approved synthetic application schema/data and migration history onto disposable staging, preserving that project's platform-managed Auth and Storage schemas, ownership, credentials and roles. Re-create the fixture Auth users using the Auth APIs and run the staged identity/data mapping for their own businesses. Create the required private Storage buckets and restore fixture bytes via the Storage API. Rehearse the managed-compatible restore and verify baseline permissions before running the [18-file manifest](https://github.com/Mady356/threadflo/blob/621489132bd0aa7e1841e19a71ccb6779d9ecf2c/docs/release/pilot-rc-5f509e81/pending-migrations.json). The target evidence is a synthetic 122-entry ledger, expected private grants, and verified private originals. [Database restore guidance](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) · [Storage recovery](https://supabase.com/docs/guides/platform/backups)
 2. Serve the exact Next.js build on the approved Linux host, bound to `127.0.0.1`. Put a TLS reverse proxy on a dedicated WireGuard address. Open the WireGuard UDP port and restrict management to the approved path. Bind HTTPS and private DNS to WireGuard. Use separate Mac, VM, Android and iPhone peers with individual keys, issue a normal TLS certificate with the owner's DNS-01 authorization, and resolve the staging hostname to the private address. Verify HTTPS denial without a peer. Forward the canonical Host and `X-Forwarded-Proto: https` to Next.js and preserve app upload limits and request streaming. The staging app is behind this WireGuard edge. The managed project API uses its usual HTTPS endpoint with staging Auth, RLS and private Storage. [WireGuard setup](https://www.wireguard.com/quickstart/) · [ACME DNS-01](https://letsencrypt.org/docs/challenge-types/#dns-01-challenge)
 3. Build and run the exact candidate with Node.js 22 and locked dependencies. Keep the values below scoped to the staging host. Check which Supabase ref is in the resulting browser build. Confirm both Auth users can sign in and use only their assigned business. Verify anonymous and cross-tenant denial, private invoice upload/retrieval, and the hosted worker timings before asking for device time.
 
@@ -44,8 +44,8 @@ Fetch the candidate using the operator's authenticated repository access. Load t
 ```bash
 git clone --branch codex/threadflo-pilot-rc https://github.com/Mady356/threadflo.git threadflo-staging
 cd threadflo-staging
-git checkout --detach 27569c75142942b79640be73b5c37470689d1197
-test "$(git rev-parse HEAD)" = 27569c75142942b79640be73b5c37470689d1197
+git checkout --detach 621489132bd0aa7e1841e19a71ccb6779d9ecf2c
+test "$(git rev-parse HEAD)" = 621489132bd0aa7e1841e19a71ccb6779d9ecf2c
 npm ci --no-fund --no-audit
 npm run build
 npm run start -- --hostname 127.0.0.1 --port 3251
