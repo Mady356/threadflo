@@ -30,3 +30,8 @@ export function decideRemoteWrite(input: {
 
 export const ACCOUNTING_MAX_ATTEMPTS = 8;
 export const PROCESSING_STALE_MS = 15 * 60 * 1000;
+
+export function isFinancialPosting(eventType: string) {
+  return eventType === "SALES_INVOICE_POST" || eventType === "PURCHASE_BILL_POST"
+    || eventType === "SALES_RETURN_POST" || eventType === "PURCHASE_RETURN_POST";
+}

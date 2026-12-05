@@ -167,7 +167,7 @@
     }
   },
   "historicalChainFiles": 191,
-  "candidateChainFiles": 208,
+  "candidateChainFiles": 209,
   "proposedAtomicForwardVersions": [
     "20261127073827",
     "20261127200000",
@@ -185,7 +185,8 @@
     "20261130021151",
     "20261130021225",
     "20261130021446",
-    "20261202104727"
+    "20261202104727",
+    "20261205014020"
   ],
   "heldVersions": [],
   "compatibility": {
@@ -1132,13 +1133,25 @@
       "dependencies": "businesses, business_groups, accounting_connections, accounting_sync_events, accounting_transactions, auth.users",
       "risk": "The DDL validates existing provider and job state values, open job uniqueness and primary connection uniqueness. Duplicates abort the transaction. No backfill, replay, provider connection or deletion.",
       "hostedComparison": []
+    },
+    {
+      "sequence": 18,
+      "version": "20261205014020",
+      "file": "supabase/migrations/20261205014020_accounting_sync_attempt_fences.sql",
+      "sha256": "61b0f964bcc357cb59ada1741b54c7c79664b91f3a5560ebe0b51a3ec69c54ad",
+      "disposition": "rehearsed",
+      "originalTransactionWrapper": true,
+      "workflow": "Atomic accounting attempt completion and stale financial review",
+      "dependencies": "accounting_sync_events, accounting_sync_attempts, service_role",
+      "risk": "Installs two service-only routines. The migration does not change existing attempts, replay provider writes or change tenant data.",
+      "hostedComparison": []
     }
   ],
   "rehearsedImage": "public.ecr.aws/supabase/postgres:17.6.1.095",
   "rehearsedRole": "postgres (CREATEROLE, NOSUPERUSER)",
   "rehearsedLedgerRows": {
     "before": 104,
-    "after": 121,
-    "fresh": 208
+    "after": 122,
+    "fresh": 209
   }
 }

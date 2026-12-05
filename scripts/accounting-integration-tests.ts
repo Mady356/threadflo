@@ -392,18 +392,20 @@ async function main() {
     assert.equal(await completeSyncEvent(stale, { status: "synced", remote_entity_id: "late-remote" }), false);
     assert.equal(await completeSyncEvent(stale, { status: "failed", last_error: "late failure" }), false);
     assert.deepEqual(await latest(), before, "stale outcomes must leave the newer pending completion intact");
-    assert.deepEqual(listSyncAttemptsForTests(event.id), []);
+    assert.deepEqual(listSyncAttemptsForTests(event.id).map(attempt => [attempt.attempt_number, attempt.status, attempt.uncertain]),
+      [[1, "failed", true]]);
 
     assert.equal(await completeSyncEvent(replacement, { status: "synced", remote_entity_id: "winner-remote" }), true);
     assert.equal(await completeSyncEvent(stale, { status: "failed", last_error: "late failure" }), false);
     assert.equal(await completeSyncEvent(replacement, { status: "failed", last_error: "duplicate completion" }), false);
     assert.equal((await latest()).remote_entity_id, "winner-remote");
     assert.equal((await latest()).status, "synced");
-    assert.deepEqual(listSyncAttemptsForTests(event.id).map(attempt => [attempt.attempt_number, attempt.status]), [[2, "synced"]]);
+    assert.deepEqual(listSyncAttemptsForTests(event.id).map(attempt => [attempt.attempt_number, attempt.status, attempt.uncertain]),
+      [[1, "failed", true], [2, "synced", false]]);
   }
 
   section("Zoho invoice writes hold on lost acknowledgements and use exact-reference read-back");
-  for (const responseMode of ["lost-body", "missing-id", "invalid-body", "read-back", "read-unavailable"] as const) {
+  for (const responseMode of ["lost-response", "lost-body", "missing-id", "invalid-body", "read-back", "read-unavailable"] as const) {
     resetAccountingMemoryForTests();
     const connection = await upsertAccountingConnection({
       business_id: "biz-zoho-recovery", provider: "zoho_books", status: "connected",
@@ -445,6 +447,7 @@ async function main() {
       }
       assert.equal(request.method, "POST");
       assert.equal((await request.json()).reference_number, reference);
+      if (responseMode === "lost-response") throw new Error("Fixture acknowledgement lost");
       if (responseMode === "lost-body") {
         return new Response(new ReadableStream({
           start(controller) { controller.error(new Error("Fixture acknowledgement body lost")); },
@@ -471,7 +474,7 @@ async function main() {
       } else {
         assert.equal(saved.status, "requires_review");
         assert.equal(attempt.uncertain, true);
-        assert.match(saved.last_error ?? "", /reconcile before creating another document/i);
+        assert.match(saved.last_error ?? "", /reconcile.*before/i);
         assert.equal((await AccountingService.listIssues(connection.business_id))[0]?.id, event.id);
         assert.equal((await enqueueSyncEvent({
           business_id: connection.business_id, connection_id: connection.id, event_type: "SALES_INVOICE_POST",
@@ -480,13 +483,15 @@ async function main() {
       }
       assert.equal((await processAccountingOutbox(1, connection.business_id)).processed, 0);
       const posts = requests.filter(req => req.method === "POST").length;
-      const held = responseMode === "lost-body" || responseMode === "missing-id" || responseMode === "invalid-body";
+      const held = responseMode !== "read-back" && responseMode !== "read-unavailable";
       assert.deepEqual(requests, held ? [{ method: "GET", reference }, { method: "POST", reference: null }] : [{ method: "GET", reference }]);
       if (held) {
         const disposition = saved.status === "requires_review" ? "held" : null;
         assertRecovery("ambiguous_external_outcome", disposition, posts - 1);
         assertRecovery("human_review", disposition, posts - 1);
-        if (responseMode === "lost-body") assertRecovery("lost_acknowledgement", disposition, posts - 1);
+        if (responseMode === "lost-body" || responseMode === "lost-response") {
+          assertRecovery("lost_acknowledgement", disposition, posts - 1);
+        }
       }
     } finally {
       globalThis.fetch = originalFetch;

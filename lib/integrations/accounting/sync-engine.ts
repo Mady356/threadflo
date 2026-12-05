@@ -1,6 +1,6 @@
 import type { AccountingConnector } from "./connector";
 import { isAccountingError } from "./errors";
-import { ACCOUNTING_MAX_ATTEMPTS } from "./idempotency";
+import { ACCOUNTING_MAX_ATTEMPTS, isFinancialPosting } from "./idempotency";
 import { gstLocalKey, nextAttemptAt } from "./mappings";
 import {
   completeSyncEvent,
@@ -150,14 +150,29 @@ export async function processAccountingOutbox(limit = 10, businessId?: string): 
 
   for (const event of events) {
     const started = Date.now();
+    const finish = async (outcome: Parameters<typeof completeSyncEvent>[1], maxAttempts = 1) => {
+      // Retry only the same fenced database operation after a connector returns an outcome.
+      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        try {
+          return await completeSyncEvent(event, outcome);
+        } catch {
+          // The original claim stays fenced if the acknowledgement was lost.
+        }
+      }
+      // Stale-attempt recovery will hold financial writes for review.
+      console.error("[accounting-sync] Could not persist attempt", {
+        sync_event_id: event.id, attempt: event.attempt_count, result: outcome.status,
+      });
+      return false;
+    };
     try {
       if (!event.connection_id) {
-        if (await completeSyncEvent(event, { status: "failed", last_error: "No accounting connection" })) failed += 1;
+        if (await finish({ status: "failed", last_error: "No accounting connection" })) failed += 1;
         continue;
       }
       const connection = await getAccountingConnection(event.business_id);
       if (!connection || connection.id !== event.connection_id || connection.status !== "connected") {
-        if (await completeSyncEvent(event, {
+        if (await finish({
           status: "failed",
           last_error: "Accounting connection not ready",
           next_attempt_at: nextAttemptAt(event.attempt_count),
@@ -166,36 +181,20 @@ export async function processAccountingOutbox(limit = 10, businessId?: string): 
       }
       const connector = createConnectorForConnection(connection);
       if (!connector) {
-        if (await completeSyncEvent(event, { status: "failed", last_error: "Unknown provider" })) failed += 1;
+        if (await finish({ status: "failed", last_error: "Unknown provider" })) failed += 1;
         continue;
       }
 
       const result = await processEvent(event, connector);
-      const outcome = {
+      const completed = await finish({
         status: result.status,
         remote_entity_id: result.remoteEntityId,
         last_error: result.ok ? null : result.message || null,
+        uncertain: result.uncertain,
         next_attempt_at: result.ok || result.status === "requires_review"
           ? undefined
           : nextAttemptAt(event.attempt_count),
-      };
-      let completed: boolean;
-      try {
-        completed = await completeSyncEvent(event, outcome);
-      } catch {
-        // The provider already returned its result. Only retry saving that same
-        // fenced outcome, even if the first write committed before its response was lost.
-        try {
-          completed = await completeSyncEvent(event, outcome);
-        } catch {
-          console.warn("[accounting-sync] Could not persist the provider outcome", {
-            sync_event_id: event.id,
-            attempt: event.attempt_count,
-            result: outcome.status,
-          });
-          continue;
-        }
-      }
+      }, 2);
       if (!completed) continue;
 
       if (result.ok && result.status === "synced") {
@@ -219,24 +218,27 @@ export async function processAccountingOutbox(limit = 10, businessId?: string): 
         duration_ms: Date.now() - started,
       });
     } catch (error) {
-      const uncertain = isAccountingError(error) && error.code === "write_uncertain";
-      const retryable = !uncertain && (!isAccountingError(error) || error.retryable);
+      const providerError = isAccountingError(error) ? error : null;
+      const financial = isFinancialPosting(event.event_type);
+      const retryable = providerError?.retryable ?? true;
+      const uncertain = providerError
+        ? ["write_uncertain", "network_error", "provider_5xx"].includes(providerError.code)
+        : financial;
       const message = uncertain
         ? `${error instanceof Error ? error.message : "Sync failed"}. Remote success is uncertain; reconcile before creating another document.`
         : error instanceof Error ? error.message : "Sync failed";
       const exhausted = event.attempt_count >= ACCOUNTING_MAX_ATTEMPTS;
-      const status = isAccountingError(error) && error.code === "tax_mapping_missing"
+      const needsReview = (uncertain && financial) || providerError?.code === "tax_mapping_missing" || !retryable;
+      const status = needsReview
         ? "requires_review"
-        : !retryable
-          ? "requires_review"
-          : exhausted
-            ? "dead_letter"
-            : "failed";
-      const completed = await completeSyncEvent(event, {
+        : exhausted
+          ? "dead_letter"
+          : "failed";
+      const completed = await finish({
         status,
         last_error: message,
         uncertain,
-        next_attempt_at: retryable && !exhausted ? nextAttemptAt(event.attempt_count) : undefined,
+        next_attempt_at: status === "failed" ? nextAttemptAt(event.attempt_count) : undefined,
       });
       if (!completed) continue;
       failed += 1;
