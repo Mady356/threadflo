@@ -4,7 +4,7 @@ on:
   push:
     branches: [codex/threadflo-pilot-rc]
   pull_request:
-    branches: [main, codex/threadflo-pilot-rc]
+    branches: [main, codex/threadflo-pilot-rc, codex/continuous-technical-health]
     paths:
       - '.github/workflows/pilot-candidate.yml'
       - 'app/api/internal/living-map/**'
@@ -51,6 +51,8 @@ jobs:
         run: |
           node --import tsx scripts/living-map-engineering-tests.ts
           npm run --silent engineering:context -- health "$BASE_SHA"
+          npm run test:branch-facts
+          npm run test:control-room
 
   candidate:
     if: github.event_name == 'push'

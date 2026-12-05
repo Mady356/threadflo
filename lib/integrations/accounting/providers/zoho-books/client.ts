@@ -87,10 +87,14 @@ export class ZohoBooksClient {
       }
 
       const durationMs = Date.now() - started;
-      const text = await response.text();
       let json: Record<string, unknown> = {};
       try {
-        json = text ? JSON.parse(text) as Record<string, unknown> : {};
+        const text = await response.text();
+        const parsed: unknown = text ? JSON.parse(text) : {};
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("Expected a Zoho response object");
+        }
+        json = parsed as Record<string, unknown>;
       } catch {
         throw new AccountingError("Zoho returned an unreadable response", { code: method === "GET" ? "invalid_response" : "write_uncertain", retryable: method === "GET" });
       }

@@ -171,14 +171,31 @@ export async function processAccountingOutbox(limit = 10, businessId?: string): 
       }
 
       const result = await processEvent(event, connector);
-      const completed = await completeSyncEvent(event, {
+      const outcome = {
         status: result.status,
         remote_entity_id: result.remoteEntityId,
         last_error: result.ok ? null : result.message || null,
         next_attempt_at: result.ok || result.status === "requires_review"
           ? undefined
           : nextAttemptAt(event.attempt_count),
-      });
+      };
+      let completed: boolean;
+      try {
+        completed = await completeSyncEvent(event, outcome);
+      } catch {
+        // The provider already returned its result. Only retry saving that same
+        // fenced outcome, even if the first write committed before its response was lost.
+        try {
+          completed = await completeSyncEvent(event, outcome);
+        } catch {
+          console.warn("[accounting-sync] Could not persist the provider outcome", {
+            sync_event_id: event.id,
+            attempt: event.attempt_count,
+            result: outcome.status,
+          });
+          continue;
+        }
+      }
       if (!completed) continue;
 
       if (result.ok && result.status === "synced") {
@@ -202,8 +219,8 @@ export async function processAccountingOutbox(limit = 10, businessId?: string): 
         duration_ms: Date.now() - started,
       });
     } catch (error) {
-      const retryable = isAccountingError(error) ? error.retryable : true;
-      const uncertain = isAccountingError(error) && (error.code === "network_error" || error.code === "provider_5xx");
+      const uncertain = isAccountingError(error) && error.code === "write_uncertain";
+      const retryable = !uncertain && (!isAccountingError(error) || error.retryable);
       const message = uncertain
         ? `${error instanceof Error ? error.message : "Sync failed"}. Remote success is uncertain; reconcile before creating another document.`
         : error instanceof Error ? error.message : "Sync failed";

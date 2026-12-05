@@ -5,6 +5,7 @@ import {actualVariantFacts} from '@/lib/threadflo/catalogue-filters';
 import {pieceMatchesRequested} from '@/lib/threadflo/sales-variant';
 import {receiptSellingPrice,knownSellingPrice} from '@/lib/threadflo/sales-pricing';
 import { AuthError } from "./auth";
+import { loadBranchFacts, uuidPattern as UUID } from "./operational/branch-facts";
 import {
   requireOperationalActor,
   assertOperationRole,
@@ -32,8 +33,7 @@ import {validHandoverConfirmation} from '@/lib/threadflo/sales-handover';
 import {salesReturnDocuments} from './sales-return-documents';
 import {salesExchangeLinks} from './sales-exchange-links';
 
-export const UUID =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export { UUID };
 export const adminRole = (role: string) =>
   ["owner", "admin", "manager"].includes(role);
 export async function salesActor(write = false) {
@@ -59,29 +59,19 @@ export async function salesActor(write = false) {
   return actor;
 }
 export async function allowedEntities(actor: OperationalActor) {
-  const db = salesDatabase();
-  const { data, error } = await db
-    .from("company_entities")
-    .select("id")
-    .eq("business_group_id", actor.businessGroupId);
-  if (error) throw new AuthError("Could not verify location access", 503);
-  if (adminRole(actor.role)) return (data || []).map((e) => e.id as string);
-  const { data: grants, error: grantError } = await db
-    .from("entity_access")
-    .select("company_entity_id,permissions")
-    .eq("user_id", actor.userId);
-  if (grantError) throw new AuthError("Could not verify location access", 503);
-  return (data || [])
-    .filter((e) =>
-      grants?.some(
-        (g) =>
-          g.company_entity_id === e.id &&
-          g.permissions?.view === true &&
-          g.permissions?.sales_entry !== false &&
-          g.permissions?.browse_sale_products !== false,
-      ),
-    )
-    .map((e) => e.id as string);
+  const privileged = adminRole(actor.role);
+  const { groupEntities, grants } = await loadBranchFacts(actor, {
+    includeGrants: !privileged,
+    local: salesLocalDB(),
+    unavailableMessage: "Could not verify location access",
+  });
+  if (privileged) return groupEntities;
+  return groupEntities.filter((id) => grants.some((grant) =>
+    grant.company_entity_id === id &&
+    grant.permissions?.view === true &&
+    grant.permissions?.sales_entry !== false &&
+    grant.permissions?.browse_sale_products !== false,
+  ));
 }
 export async function requireVisit(actor: OperationalActor, id: string) {
   if (!UUID.test(id)) throw new AuthError("Invalid visit identifier", 400);

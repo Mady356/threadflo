@@ -38,7 +38,7 @@ export function engineeringHealth(input: HealthInputs) {
   const findings = input.findings.map(({ id, severity, status, owner, summary, action, acceptance, evidence }) =>
     ({ id, severity, status, owner, summary, action, acceptance, evidence }));
   const coordination = analyzeCoordination(input.tasks, input.handoffs, input.tasks.map(task => task.id));
-  const capabilityHealth = input.capabilities.map(({ id, owner, critical, coverage, nodeIds, limitations }) => {
+  const capabilityHealth = input.capabilities.map(({ id, owner, critical, coverage, nodeIds, invariants, limitations }) => {
     const records = verification.filter(record => record.capability === id);
     const current = records.filter(record => record.freshness.state === "current");
     const verificationState = current.some(record => record.result === "fail") ? "current_failure"
@@ -46,7 +46,7 @@ export function engineeringHealth(input: HealthInputs) {
       : !records.length ? "missing"
       : records.some(record => record.freshness.state === "stale") ? "stale"
       : "history_unavailable";
-    return { id, owner, critical, graphCoverage: coverage ?? "registered", nodeIds, verification: verificationState, limitations };
+    return { id, owner, critical, graphCoverage: coverage ?? "registered", nodeIds, invariants, verification: verificationState, limitations };
   });
 
   return {
@@ -77,7 +77,9 @@ export function engineeringHealth(input: HealthInputs) {
       access: "read_only_repository_snapshot",
       capabilityHealth,
       findings,
-      investigations: input.diagnostics.map(({ taskId, objective, findings, reproduction, review }) => ({ taskId, objective, findings, reproduction, review })),
+      investigations: input.diagnostics.map(({ taskId, objective, findings, hypotheses, reproduction, recommendedVerification, diagnosis, review }) => ({
+        taskId, objective, findings, hypotheses, reproduction, recommendedVerification, diagnosis, review,
+      })),
       metricCoverage: {
         status: "requires_operator_runtime_read",
         endpoint: "/api/internal/living-map/nodes/{id}/metrics",

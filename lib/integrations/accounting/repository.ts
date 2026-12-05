@@ -387,12 +387,18 @@ export async function recordSyncAttempt(input: {
     uncertain: Boolean(input.uncertain),
     finished_at: nowIso(),
   });
-  if (error && error.code !== "42P01") throw error;
+  if (error) throw error;
 }
 
 export function listSyncAttemptsForTests(eventId: string) {
   return memory.attempts.filter((attempt) => attempt.event_id === eventId);
 }
+
+const financialWriteEvents: AccountingEventType[] = [
+  "SALES_INVOICE_POST", "PURCHASE_BILL_POST", "SALES_RETURN_POST", "PURCHASE_RETURN_POST",
+];
+const masterDataEvents: AccountingEventType[] = ["CUSTOMER_UPSERT", "SUPPLIER_UPSERT", "ITEM_UPSERT"];
+const lostWorkerMessage = "Worker stopped before acknowledgement. Reconcile the remote document before creating another.";
 
 function recoverStaleProcessing(businessId?: string) {
   const cutoff = Date.now() - PROCESSING_STALE_MS;
@@ -400,9 +406,14 @@ function recoverStaleProcessing(businessId?: string) {
     if (businessId && event.business_id !== businessId) continue;
     if (event.status !== "processing" || !event.started_at) continue;
     if (Date.parse(event.started_at) > cutoff) continue;
-    event.status = "failed";
-    event.last_error = "Worker stopped before acknowledgement. Reconcile the remote document before creating another.";
-    event.next_attempt_at = nowIso();
+    if (financialWriteEvents.includes(event.event_type)) {
+      event.status = "requires_review";
+      event.completed_at = nowIso();
+    } else {
+      event.status = "failed";
+      event.next_attempt_at = nowIso();
+    }
+    event.last_error = lostWorkerMessage;
   }
 }
 
@@ -424,17 +435,23 @@ export async function claimPendingSyncEvents(limit = 10, businessId?: string): P
 
   const admin = createSupabaseAdminClient();
   const staleBefore = new Date(Date.now() - PROCESSING_STALE_MS).toISOString();
-  let recovery = admin
-    .from("accounting_sync_events")
-    .update({
-      status: "failed",
-      last_error: "Worker stopped before acknowledgement. Reconcile the remote document before creating another.",
-      next_attempt_at: nowIso(),
-    })
-    .eq("status", "processing")
-    .lt("started_at", staleBefore);
-  if (businessId) recovery = recovery.eq("business_id", businessId);
-  const { error: recoveryError } = await recovery;
+  // An expired financial lease cannot establish whether the provider accepted a write.
+  const recover = (eventTypes: AccountingEventType[], update: Record<string, string>) => {
+    const query = admin
+      .from("accounting_sync_events")
+      .update({ ...update, last_error: lostWorkerMessage })
+      .eq("status", "processing")
+      .in("event_type", eventTypes)
+      .lt("started_at", staleBefore);
+    return businessId ? query.eq("business_id", businessId) : query;
+  };
+  const { error: reviewError } = await recover(financialWriteEvents, {
+    status: "requires_review", completed_at: nowIso(),
+  });
+  if (reviewError) throw reviewError;
+  const { error: recoveryError } = await recover(masterDataEvents, {
+    status: "failed", next_attempt_at: nowIso(),
+  });
   if (recoveryError) throw recoveryError;
 
   let query = admin
@@ -525,15 +542,24 @@ export async function completeSyncEvent(
   if (error) throw error;
   if (!completed) return false;
 
-  await recordSyncAttempt({
-    eventId: claim.id,
-    businessId: claim.business_id,
-    attemptNumber: claim.attempt_count,
-    status: result.status,
-    error: result.last_error,
-    remoteEntityId: result.remote_entity_id,
-    uncertain: result.uncertain,
-  });
+  try {
+    await recordSyncAttempt({
+      eventId: claim.id,
+      businessId: claim.business_id,
+      attemptNumber: claim.attempt_count,
+      status: result.status,
+      error: result.last_error,
+      remoteEntityId: result.remote_entity_id,
+      uncertain: result.uncertain,
+    });
+  } catch {
+    // History is supplemental. The winning event outcome and its identity are already durable.
+    console.warn("[accounting-sync] Attempt history write failed", {
+      sync_event_id: claim.id,
+      attempt: claim.attempt_count,
+      result: result.status,
+    });
+  }
   return true;
 }
 

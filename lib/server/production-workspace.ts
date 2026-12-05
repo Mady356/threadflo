@@ -2,13 +2,13 @@ import { assertDraftVisible, visibleProductionJob } from "./store-record-visibil
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { Pool } from "pg";
 import { AuthError } from "./auth";
+import { loadBranchFacts, uuidPattern as UUID, type BranchGrantFact } from "./operational/branch-facts";
 import {
   requireOperationalActor,
   hashPayload,
   type OperationalActor,
 } from "./operational/authz";
 import { workerPartyTypes } from "@/lib/production/workers";
-import { UUID } from "./sales-workspace";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { reviewedOutputIdentities, verifyOutputIdentityReview } from "./production-output-identities";
 import { canAccessFunction, type FunctionKey } from "@/lib/function-access";
@@ -68,7 +68,7 @@ type ProductionAccessContext = {
   currentEntity: string;
   groupEntities: string[];
   permittedEntities: string[];
-  grants: any[];
+  grants: BranchGrantFact[];
 };
 
 const permissionFor = (action: string): FunctionKey =>
@@ -109,16 +109,16 @@ export async function productionAccess(
   action = "read",
 ): Promise<ProductionAccessContext> {
   assertProductionRole(a, action);
-  const [entityRows, grants] = await Promise.all([
-    productionRows("company_entities", { business_group_id: a.businessGroupId }),
-    productionRows("entity_access", { user_id: a.userId }),
-  ]);
-  const groupEntities = entityRows.map((row) => row.id as string);
+  const { groupEntities, grants } = await loadBranchFacts(a, {
+    includeGrants: true,
+    local: productionLocalDB(),
+    unavailableMessage: "Production storage is unavailable. Verify the Production workspace migration.",
+  });
   const permittedEntities = ["owner", "admin", "manager"].includes(a.role)
     ? groupEntities
     : grants.filter((grant) =>
-        grant.permissions?.view === true && groupEntities.includes(grant.company_entity_id)
-      ).map((grant) => grant.company_entity_id as string);
+        grant.permissions?.view === true
+      ).map((grant) => grant.company_entity_id);
   const context = { actor: a, currentEntity: entity, groupEntities, permittedEntities, grants };
   assertProductionEntity(context, entity, action);
   if (["worker_advance", "allocate_worker_advance", "payment"].includes(action) &&

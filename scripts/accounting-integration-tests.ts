@@ -39,6 +39,8 @@ import { decideRemoteWrite, externalReference, PROCESSING_STALE_MS } from "../li
 import { reportFromCache } from "../lib/integrations/accounting/reports";
 import { TallyPrimeConnector, tallyVoucherXml } from "../lib/integrations/accounting/providers/tally-prime/connector";
 import { listRecentSyncEvents } from "../lib/integrations/accounting/repository";
+import { processAccountingOutbox } from "../lib/integrations/accounting/sync-engine";
+import { assertRecovery } from "./recovery-conformance";
 
 process.env.ZOHO_TOKEN_ENCRYPTION_KEY = Buffer.from(createHash("sha256").update("test-key").digest()).toString("base64");
 // Keep repository on in-memory backend — never write fixture ids like "biz-1" to staging UUIDs.
@@ -340,28 +342,29 @@ async function main() {
     assert.equal(claimed.length, 0);
   }
 
-  section("stale processing is claimed again");
+  section("expired master-data processing is claimed again");
   {
     resetAccountingMemoryForTests();
     await enqueueSyncEvent({
       business_id: "biz-1",
       connection_id: "c1",
-      event_type: "SALES_INVOICE_POST",
-      entity_type: "sales_invoice",
-      entity_id: "sale-2",
+      event_type: "CUSTOMER_UPSERT",
+      entity_type: "customer",
+      entity_id: "customer-2",
     });
     const first = await claimPendingSyncEvents(1);
     assert.equal(first.length, 1);
     const second = await claimAfterWorkerTimeout(1);
     assert.equal(second[0]?.id, first[0].id);
     assert.equal(second[0]?.status, "processing");
+    assertRecovery("expired_claim", second[0]?.id === first[0].id ? "recovered" : null, second.length - 1);
   }
 
   section("scoped worker cannot reclaim another business's stale event");
   {
     resetAccountingMemoryForTests();
     for (const business of ["biz-1", "biz-2"]) {
-      await enqueueSyncEvent({ business_id: business, connection_id: "c1", event_type: "SALES_INVOICE_POST", entity_type: "sales_invoice", entity_id: "sale-scoped" });
+      await enqueueSyncEvent({ business_id: business, connection_id: "c1", event_type: "CUSTOMER_UPSERT", entity_type: "customer", entity_id: "customer-scoped" });
     }
     assert.equal((await claimPendingSyncEvents(10)).length, 2);
     const before = { ...(await listRecentSyncEvents("biz-2"))[0] };
@@ -376,8 +379,8 @@ async function main() {
   {
     resetAccountingMemoryForTests();
     const event = await enqueueSyncEvent({
-      business_id: "biz-1", connection_id: "c1", event_type: "SALES_INVOICE_POST",
-      entity_type: "sales_invoice", entity_id: "stale-completion-fixture",
+      business_id: "biz-1", connection_id: "c1", event_type: "CUSTOMER_UPSERT",
+      entity_type: "customer", entity_id: "stale-completion-fixture",
     });
     const [stale] = await claimPendingSyncEvents(1, "biz-1");
     const [replacement] = await claimAfterWorkerTimeout(1, "biz-1");
@@ -397,6 +400,97 @@ async function main() {
     assert.equal((await latest()).remote_entity_id, "winner-remote");
     assert.equal((await latest()).status, "synced");
     assert.deepEqual(listSyncAttemptsForTests(event.id).map(attempt => [attempt.attempt_number, attempt.status]), [[2, "synced"]]);
+  }
+
+  section("Zoho invoice writes hold on lost acknowledgements and use exact-reference read-back");
+  for (const responseMode of ["lost-body", "missing-id", "invalid-body", "read-back", "read-unavailable"] as const) {
+    resetAccountingMemoryForTests();
+    const connection = await upsertAccountingConnection({
+      business_id: "biz-zoho-recovery", provider: "zoho_books", status: "connected",
+      api_domain: "https://www.zohoapis.com", provider_organization_id: "fixture-org",
+      access_token_ciphertext: encryptSecret("synthetic-token"),
+      access_token_expires_at: new Date(Date.now() + 3_600_000).toISOString(),
+    });
+    await upsertEntityLink({
+      business_id: connection.business_id, connection_id: connection.id, local_entity_type: "customer",
+      local_entity_id: "fixture-customer", remote_entity_type: "contact_customer", remote_entity_id: "fixture-remote-customer",
+    });
+    const invoice = {
+      id: "fixture-invoice", customerId: "fixture-customer", invoiceDate: "2026-11-30",
+      reference: "fixture-reference", lines: [],
+    };
+    const event = await enqueueSyncEvent({
+      business_id: connection.business_id, connection_id: connection.id, event_type: "SALES_INVOICE_POST",
+      entity_type: "sales_invoice", entity_id: invoice.id, payload_snapshot: invoice,
+    });
+    const reference = `SATVASEEKR-SALE-${invoice.id}`;
+    const originalFetch = globalThis.fetch;
+    const requests: Array<{ method: string; reference: string | null }> = [];
+    globalThis.fetch = async (input, init) => {
+      const request = new Request(input, init);
+      const url = new URL(request.url);
+      requests.push({ method: request.method, reference: url.searchParams.get("reference_number") });
+      // All I/O is intercepted. The fixture refuses even an unexpected Zoho request.
+      if (url.origin !== "https://www.zohoapis.com" || url.pathname !== "/books/v3/invoices"
+          || url.searchParams.get("organization_id") !== "fixture-org") {
+        throw new Error("Unexpected fixture provider request");
+      }
+      if (request.method === "GET") {
+        if (responseMode === "read-unavailable") return new Response("Unreadable fixture response");
+        const invoices = responseMode === "read-back"
+          ? [{ invoice_id: "different-ref", reference_number: `${reference}-other` },
+             { invoice_id: "reconciled-fixture", reference_number: reference }]
+          : [];
+        return Response.json({ code: 0, invoices });
+      }
+      assert.equal(request.method, "POST");
+      assert.equal((await request.json()).reference_number, reference);
+      if (responseMode === "lost-body") {
+        return new Response(new ReadableStream({
+          start(controller) { controller.error(new Error("Fixture acknowledgement body lost")); },
+        }));
+      }
+      return responseMode === "invalid-body" ? Response.json(null) : Response.json({ code: 0, invoice: {} });
+    };
+
+    try {
+      assert.equal((await processAccountingOutbox(1, connection.business_id)).processed, 1);
+      const [saved] = await listRecentSyncEvents(connection.business_id);
+      const [attempt] = listSyncAttemptsForTests(event.id);
+      if (responseMode === "read-back") {
+        assert.equal(saved.status, "synced");
+        assert.equal(saved.remote_entity_id, "reconciled-fixture");
+        assertRecovery("reconciliation", saved.remote_entity_id === "reconciled-fixture" ? "reconciled" : null,
+          requests.filter(req => req.method === "POST").length);
+      } else if (responseMode === "read-unavailable") {
+        assert.equal(saved.status, "failed");
+        assert.ok(Date.parse(saved.next_attempt_at) > Date.now());
+        assert.equal(attempt.uncertain, false);
+        assertRecovery("retryable_failure", saved.status === "failed" ? "deferred" : null,
+          requests.filter(req => req.method === "POST").length);
+      } else {
+        assert.equal(saved.status, "requires_review");
+        assert.equal(attempt.uncertain, true);
+        assert.match(saved.last_error ?? "", /reconcile before creating another document/i);
+        assert.equal((await AccountingService.listIssues(connection.business_id))[0]?.id, event.id);
+        assert.equal((await enqueueSyncEvent({
+          business_id: connection.business_id, connection_id: connection.id, event_type: "SALES_INVOICE_POST",
+          entity_type: "sales_invoice", entity_id: invoice.id, payload_snapshot: invoice,
+        })).id, event.id, "duplicate enqueue cannot replace a held write");
+      }
+      assert.equal((await processAccountingOutbox(1, connection.business_id)).processed, 0);
+      const posts = requests.filter(req => req.method === "POST").length;
+      const held = responseMode === "lost-body" || responseMode === "missing-id" || responseMode === "invalid-body";
+      assert.deepEqual(requests, held ? [{ method: "GET", reference }, { method: "POST", reference: null }] : [{ method: "GET", reference }]);
+      if (held) {
+        const disposition = saved.status === "requires_review" ? "held" : null;
+        assertRecovery("ambiguous_external_outcome", disposition, posts - 1);
+        assertRecovery("human_review", disposition, posts - 1);
+        if (responseMode === "lost-body") assertRecovery("lost_acknowledgement", disposition, posts - 1);
+      }
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   }
 
   console.log("\nAll accounting integration tests passed.\n");

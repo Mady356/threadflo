@@ -46,6 +46,7 @@ if (checks) suites.push(
   ['operational-accounting', 'npm', ['run', 'test:accounting']],
   ['operational-zoho', 'npm', ['run', 'test:zoho']],
   ['operational-bridge', 'npm', ['run', 'test:bridge']],
+  ['bridge-claim-postgres', 'npm', ['run', 'test:bridge:claim-postgres']],
   ['operational-integration', 'npm', ['run', 'test:integration:operational']],
 );
 const results = [];
