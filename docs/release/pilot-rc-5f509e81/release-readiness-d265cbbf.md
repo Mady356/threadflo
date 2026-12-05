@@ -1,5 +1,7 @@
 # Threadflo consolidated release report
 
+The [current release report](release-reliability-pr67.md) records the integrated PR #67 fixes, the 18-file manifest and the retained installer path.
+
 December 4, 2026 Pacific. **GO for independent audit and isolated synthetic acceptance. NO-GO for production cutover and merchant distribution.**
 
 Release source `d265cbbfb3efe9b21b9862539422238dcb1b06d8` on `codex/threadflo-pilot-rc`. The evidence branch is a child of the release source and carries this report and its deployment hold. The Windows installer continues to identify the tested release source. Production `main` was verified at `12b1b97dd1343a275cb4ce44cc80c397bffe25cc`.
