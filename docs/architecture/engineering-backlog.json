@@ -114,13 +114,14 @@
       "severity": "P1",
       "status": "partial",
       "owner": "Operational accounting",
-      "summary": "Transactional enqueue, open-event dedupe, fenced completion and holds for uncertain financial writes passed in isolated fixtures. Managed rollout evidence remains open.",
+      "summary": "The integrated candidate preserves pilot Accounting bytes. Isolated replay confirmed atomic completion and attempt history, stale claim holds, and reconciliation without duplicate provider writes.",
       "action": "Confirm managed preflight and delivery/receipt ownership before enabling writes.",
       "acceptance": "Duplicate drift refusal, atomic rollback/replay, one scoped event and safe reconciliation of uncertain external writes.",
       "evidence": [
         "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
         "supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql",
-        "docs/architecture/engineering-shared-infrastructure-phase-4.md#investigation-eng-005"
+        "docs/architecture/engineering-shared-infrastructure-phase-4.md#investigation-eng-005",
+        "docs/architecture/engineering-integration-readiness.md#migration-and-verification-evidence"
       ]
     },
     {
@@ -155,14 +156,15 @@
       "severity": "P2",
       "status": "partial",
       "owner": "Operational architecture",
-      "summary": "Sales and Production share branch and actor-grant retrieval while retaining their own policy. Broader role adapter and shared-state risks remain open.",
-      "action": "Verify the shared loader against an approved representative PostgREST and browser fixture. Assess remaining adapters individually.",
+      "summary": "Sales and Production share bounded branch and actor-grant retrieval while retaining their own policy. Single-statement grant reads prevent mixed permission pages.",
+      "action": "Measure representative PostgREST cost and verify browser workspace switching. Revisit capacity if valid workspaces exceed 1,000 facts.",
       "acceptance": "Equivalent actor/branch denial and bounded read behavior across affected callers.",
       "evidence": [
         "lib/server/operational/route-guard.ts",
         "lib/server/operational/authz.ts",
         "docs/architecture/engineering-technical-health-phase-3.md#shared-infrastructure-candidates",
-        "docs/architecture/engineering-shared-infrastructure-phase-4.md#investigation-eng-004"
+        "docs/architecture/engineering-shared-infrastructure-phase-4.md#investigation-eng-004",
+        "docs/architecture/engineering-integration-readiness.md#authorization-review"
       ]
     },
     {
@@ -170,13 +172,14 @@
       "severity": "P2",
       "status": "partial",
       "owner": "Observability and Living Map",
-      "summary": "The read-only global operator service separates repository evidence from scoped runtime observations. Hosted deployment and full worker or provider coverage remain unverified.",
-      "action": "Obtain founder design approval and separate authorized evidence for runtime coverage and latency.",
+      "summary": "The global operator service uses five reads, excludes operational payloads, and withholds rates after incomplete coverage. Exact counts still scan some wide windows.",
+      "action": "Obtain founder design approval. Verify managed cardinalities, query cost and freshness before introducing periodic reads.",
       "acceptance": "Scoped immutable evidence with available, stale and insufficient states.",
       "evidence": [
         "docs/architecture/living-map-phase1.md",
         "docs/architecture/engineering-knowledge-foundation.md#investigation-eng-001",
-        "docs/architecture/engineering-shared-infrastructure-phase-4.md#investigation-eng-006"
+        "docs/architecture/engineering-shared-infrastructure-phase-4.md#investigation-eng-006",
+        "docs/architecture/engineering-integration-readiness.md#control-room-query-review"
       ]
     },
     {
@@ -222,13 +225,14 @@
       "severity": "P2",
       "status": "partial",
       "owner": "Bridge release",
-      "summary": "PR #65 integrated. Service and overlapping PostgreSQL claim fixtures cover partial delivery, safe lease recovery and holds for uncertain effects. Windows and physical acceptance remain open.",
+      "summary": "Service and PostgreSQL fixtures cover partial queue delivery, safe leases and the assigned-device Tally identity gate. Full Windows upgrade and live voucher acceptance remain open.",
       "action": "Verify signed Windows installer, upgrade, printer and disposable Tally acceptance.",
       "acceptance": "Artifact digest/signature plus physical print, reconnect, queue fencing and uncertain-outcome recovery.",
       "evidence": [
         "docs/release/pilot-rc-5f509e81/final-integrated-report.md",
         "https://github.com/Mady356/threadflo/actions/runs/47282002390",
-        "docs/architecture/engineering-shared-infrastructure-phase-4.md#shared-recovery-conformance"
+        "docs/architecture/engineering-shared-infrastructure-phase-4.md#shared-recovery-conformance",
+        "docs/architecture/engineering-integration-readiness.md#migration-and-verification-evidence"
       ]
     },
     {

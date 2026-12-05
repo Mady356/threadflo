@@ -1,5 +1,7 @@
 # Phase 4 shared infrastructure and Internal Control Room
 
+This document records the work in the original Phase 4 draft. The [integration readiness report](engineering-integration-readiness.md) records the final authorization read bounds, Control Room budget and authoritative pilot Accounting behavior.
+
 Phase 4 starts at draft [PR #67](https://github.com/Mady356/threadflo/pull/67) revision `40756015ddc98e7cd3b223fe9aaa0ee5fc44b84a`. The pilot reference at the start of this review was `d265cbbfb3efe9b21b9862539422238dcb1b06d8`. Phase 4 uses a separate branch and leaves release decisions with release engineering.
 
 ## Phase 3 closure

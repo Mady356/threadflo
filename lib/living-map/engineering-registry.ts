@@ -7,6 +7,9 @@ const phase3 = "docs/architecture/engineering-technical-health-phase-3.md";
 const phase4 = "docs/architecture/engineering-shared-infrastructure-phase-4.md";
 const phase4Implementation = "278585e474929e28e756e9df7d634a250f8184ce";
 const phase4Accounting = "1513af78dfbb388e3d8f4e778a0e58ac1a26130f";
+const integration = "docs/architecture/engineering-integration-readiness.md";
+const integrationRevision = "a88c5fb7379eab08cf25570454c8f442d2b94ae7";
+const pilotRevision = "621489132bd0aa7e1841e19a71ccb6779d9ecf2c";
 const candidate = "ae85860f2f7cf79b160bfa3bd55adf735b8d3bf9";
 const priorSoftware = "5b21577e3bfffb8b09be6617404118fc124f0548";
 const production = "12b1b97dd1343a275cb4ce44cc80c397bffe25cc";
@@ -17,11 +20,11 @@ const example = "docs/architecture/engineering-knowledge-foundation.md";
 
 export const ENGINEERING_FINDINGS: readonly Finding[] = backlog.findings;
 export const ENGINEERING_RELEASE_EVIDENCE: EngineeringReleaseEvidence = {
-  revision: phase3Baseline,
+  revision: pilotRevision,
   method: "github_actions",
-  scope: "Exact Linux pilot candidate CI covered locked dependencies, Living Map tests, production-mode PWA smoke, fresh operational migrations and Intelligence DB. Deployment, Windows custody and physical acceptance are separate.",
+  scope: "Exact Linux pilot CI covered locked dependencies, Living Map tests, the production-mode PWA, fresh operational replay and Intelligence DB. Managed rollout and physical acceptance require separate evidence.",
   result: "pass",
-  reference: "https://github.com/Mady356/threadflo/actions/runs/47456523455",
+  reference: "https://github.com/Mady356/threadflo/actions/runs/47506081401",
 };
 
 export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
@@ -77,12 +80,13 @@ export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
         observedAt: "2026-12-03",
         scope: "Date-granularity observation of existing ops event, support issue and assessment tables at the then-serving revision. No operator route, coverage or traffic proof.",
         reference: example + "#source-and-release-evidence" },
-      { id: "control-room-evidence-contract", layer: "verified", revision: phase4Implementation,
+      { id: "control-room-evidence-contract", layer: "verified", revision: integrationRevision,
         method: "independent_fixture", result: "pass",
-        scope: "Synthetic operator authorization, sanitized aggregates, clipped coverage, and exact versus historical repository evidence.",
-        reference: phase4 + "#investigation-eng-006", testPaths: ["scripts/control-room-tests.ts", "scripts/living-map-metric-reads-tests.ts"],
+        scope: "Synthetic operator access, sanitized aggregates, five-request budget, clipped coverage and repository provenance. PostgreSQL query plans document longer-window cost.",
+        reference: integration + "#control-room-query-review",
+        testPaths: ["scripts/control-room-tests.ts", "scripts/living-map-metric-reads-tests.ts", "scripts/performance/control-room-query-probe.mts"],
         watches: ["lib/living-map/control-room.ts", "lib/living-map/control-room-sources.ts", "lib/living-map/engineering-health.ts",
-          "lib/living-map/http.ts", "lib/living-map/sources.ts", "lib/living-map/metric-reads.ts", "lib/observability/access.ts",
+          "lib/living-map/http.ts", "lib/living-map/sources.ts", "lib/living-map/metric-reads.ts", "lib/living-map/metrics.ts", "lib/observability/access.ts",
           "app/api/internal/living-map/control-room/route.ts"] },
     ],
   },
@@ -142,8 +146,8 @@ export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
     evidence: [
       { id: "invoice-retry-contract", layer: "intended", revision: candidate, method: "repository_contract",
         scope: "Invoice worker processing and durable retries.", reference: "docs/invoice-ingestion.md", watches: ["docs/invoice-ingestion.md", "lib/server/invoice-worker.ts"] },
-      { id: "invoice-expired-claim-checkpoint", layer: "verified", revision: phase4Accounting,
-        method: "independent_fixture", result: "pass", reference: phase4 + "#investigation-eng-005",
+      { id: "invoice-expired-claim-checkpoint", layer: "verified", revision: integrationRevision,
+        method: "independent_fixture", result: "pass", reference: integration + "#migration-and-verification-evidence",
         scope: "Full operational schema on disposable PostgreSQL 17. Separate workers, stale claim fencing and checkpoint recovery with one fixture extraction.",
         testPaths: ["scripts/invoice-worker-tests.ts", "scripts/integration-operational-regression-tests.ts", "scripts/recovery-conformance.ts"],
         watches: ["lib/server/invoice-worker.ts", "lib/server/invoice-dispatch.ts", "lib/server/invoice-ingestion.ts", "supabase/migrations"] },
@@ -179,9 +183,9 @@ export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
       { id: "same-account-business-switch", layer: "verified", revision: priorSoftware, method: "release_team_fixture", result: "pass",
         scope: "Connected synthetic account switch and protected bootstrap/RSC exclusion. Does not cover every operational route.",
         reference: releaseReport, testPaths: ["scripts/integration/final-business-switch.cjs"], watches: ["app/api/team/active/route.ts", "lib/workspace-bootstrap.tsx", "lib/auth.tsx", "public/sw.js", "package-lock.json"] },
-      { id: "shared-branch-facts-scope", layer: "verified", revision: phase4Implementation, method: "independent_fixture", result: "pass",
-        scope: "Synthetic SDK and disposable PostgreSQL role, scope, workspace and incomplete-read matrix with independent workspace policies.",
-        reference: phase4 + "#investigation-eng-004", testPaths: ["scripts/branch-facts-tests.ts"],
+      { id: "shared-branch-facts-scope", layer: "verified", revision: integrationRevision, method: "independent_fixture", result: "pass",
+        scope: "SDK and PostgreSQL fixtures verify independent roles, tenant and workspace scope, revocation and single-statement fact limits.",
+        reference: integration + "#authorization-review", testPaths: ["scripts/branch-facts-tests.ts"],
         watches: ["lib/server/operational/branch-facts.ts", "lib/server/operational/authz.ts", "lib/server/sales-workspace.ts",
           "lib/server/production-workspace.ts"] },
     ],
@@ -263,8 +267,8 @@ export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
       method: "release_team_fixture", result: "pass",
       scope: "Independent historical synthetic upgrade and concurrent/rollback evidence. Accounting fixtures exercise service logic without external providers.", reference: releaseReport,
       testPaths: ["scripts/release/final-operational-rehearsal.mts"], watches: ["supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql","lib/integrations/accounting/repository.ts","lib/server/operational/accounting-source.ts"] },
-      { id: "accounting-claim-uncertainty-witness", layer: "verified", revision: phase4Accounting,
-        method: "independent_fixture", result: "pass", reference: phase4 + "#accounting-pilot-reconciliation",
+      { id: "accounting-claim-uncertainty-witness", layer: "verified", revision: integrationRevision,
+        method: "independent_fixture", result: "pass", reference: integration + "#migration-and-verification-evidence",
         scope: "Isolated PostgreSQL and fixture providers exercise claim fencing, atomic history rollback, review holds, remote identity retention and read-back without a new create.",
         testPaths: ["scripts/accounting-claim-db-tests.mts", "scripts/accounting-integration-tests.ts", "scripts/zoho-bridge-tests.ts", "scripts/recovery-conformance.ts"],
         watches: ["supabase/migrations/20261205014020_accounting_sync_attempt_fences.sql", "lib/integrations/accounting/idempotency.ts",
@@ -331,9 +335,9 @@ export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
       watches: ["lib/bridge", "supabase/migrations/053_threadflo_bridge.sql", "supabase/migrations/058_bridge_identity_baseline.sql",
         "supabase/migrations/075_bridge_shop_import.sql", "supabase/migrations/20261127073827_bridge_desktop_print_review.sql",
         "supabase/migrations/20261130021225_bridge_shop_historical_ranges.sql"] },
-      { id: "bridge-overlap-and-response-loss", layer: "verified", revision: phase4Implementation,
-        method: "independent_fixture", result: "pass", reference: phase4 + "#investigation-eng-005",
-        scope: "Concurrent PostgreSQL 17 claim sessions and both directions of partial service delivery. Safe leases recover and uncertain effects remain held.",
+      { id: "bridge-overlap-and-response-loss", layer: "verified", revision: integrationRevision,
+        method: "independent_fixture", result: "pass", reference: integration + "#migration-and-verification-evidence",
+        scope: "Concurrent PostgreSQL 17 claim sessions, partial service delivery and exact initial Tally device identity. Safe leases recover and uncertain effects remain held.",
         testPaths: ["scripts/bridge-tests.ts", "scripts/bridge-claim-concurrency-pg-tests.mts", "scripts/recovery-conformance.ts"],
         watches: ["lib/bridge", "supabase/migrations/053_threadflo_bridge.sql"] }],
   },
@@ -356,9 +360,15 @@ export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
       scope: "Exact Linux CI attests source, migrations and fixture tests. There is no dedicated release registry node. Protected staging and full production recovery remain open.", reference: "https://github.com/Mady356/threadflo/actions/runs/47282981378",
       testPaths: [".github/workflows/pilot-candidate.yml","scripts/release/final-operational-rehearsal.mts","scripts/intelligence-v4-tests.ts"], watches: [".github/workflows/pilot-candidate.yml",".github/workflows/bridge-windows.yml","docs/release/pilot-rc-5f509e81/pending-migrations.json"] },
       { id: "integrated-pilot-linux-witness", layer: "verified", revision: phase3Baseline,
-        method: "github_actions", result: "pass", scope: ENGINEERING_RELEASE_EVIDENCE.scope,
-        reference: ENGINEERING_RELEASE_EVIDENCE.reference,
+        method: "github_actions", result: "pass",
+        scope: "Historical Linux pilot CI including build, fresh operational replay and Intelligence DB.",
+        reference: "https://github.com/Mady356/threadflo/actions/runs/47456523455",
         testPaths: [".github/workflows/pilot-candidate.yml", "scripts/living-map-metric-reads-tests.ts", "scripts/intelligence-v4-tests.ts"],
+        watches: ["docs/release/pilot-rc-5f509e81/pending-migrations.json", "supabase/migrations"] },
+      { id: "engineering-integration-migration-rehearsal", layer: "verified", revision: integrationRevision,
+        method: "independent_fixture", result: "pass", reference: integration + "#migration-and-verification-evidence",
+        scope: "Pinned Supabase PostgreSQL 17.6 passed 209 fresh files and the 18-file synthetic predecessor upgrade, including two rollback points and service-only Accounting functions.",
+        testPaths: ["scripts/release/final-operational-rehearsal.mts"],
         watches: ["docs/release/pilot-rc-5f509e81/pending-migrations.json", "supabase/migrations"] }],
 
   },
@@ -388,21 +398,21 @@ export const ENGINEERING_TASKS: readonly EngineeringTask[] = [
     assumptions: { "evidence-environment": "synthetic", "provider-replay": "hold-uncertain-outcome" },
   },
   {
-    id: "ENG-004", baseCommit: phase4Implementation, capabilityId: "authz", owner: "Operational access",
+    id: "ENG-004", baseCommit: integrationRevision, capabilityId: "authz", owner: "Operational access",
     scope: "Verify branch facts fail closed while Sales and Production preserve independent policy.",
     ownedPaths: [], exclusions: ["Repository and isolated synthetic fixtures. No merchant records or hosted authorization changes."],
     dependencies: [], findings: ["TF-12"],
     assumptions: { "evidence-environment": "synthetic", "tenant-scope": "active-business-and-actor" },
   },
   {
-    id: "ENG-005", baseCommit: phase4Accounting, capabilityId: "accounting-outbox", owner: "Accounting and integration operations",
+    id: "ENG-005", baseCommit: integrationRevision, capabilityId: "accounting-outbox", owner: "Accounting and integration operations",
     scope: "Verify recovery across Accounting, Bridge and invoice processing without duplicating external or physical effects.",
     ownedPaths: [], exclusions: ["No provider requests, actual financial posting, production access or physical printing."],
     dependencies: [], findings: ["TF-04", "TF-09", "TF-17"],
     assumptions: { "evidence-environment": "synthetic", "provider-replay": "hold-uncertain-outcome" },
   },
   {
-    id: "ENG-006", baseCommit: phase4Implementation, capabilityId: "observability", owner: "Observability and Living Map",
+    id: "ENG-006", baseCommit: integrationRevision, capabilityId: "observability", owner: "Observability and Living Map",
     scope: "Check privacy, source coverage and revision provenance in operator health evidence.",
     ownedPaths: [], exclusions: ["No hosted source reads, raw merchant data, or deployment actions."],
     dependencies: [], findings: ["TF-13", "TF-C01", "TF-C02"],
@@ -414,9 +424,9 @@ const reports = [
   { taskId: "ENG-001", report: phase2, command: "npm run test:living-map-metric-reads", risk: "Separate database snapshots. Managed gateway cost and concurrent same-cardinality changes are unverified." },
   { taskId: "ENG-002", report: phase2, command: "npm run test:inventory", risk: "Domain fixture coverage. Protected schema ACLs and managed cutover require their own evidence." },
   { taskId: "ENG-003", report: phase2, command: "npm run test:bridge", risk: "Synthetic runtime coverage. Real Windows signing, printing and Tally recovery remain separate. Combined custody evidence is pending human review." },
-  { taskId: "ENG-004", report: phase4, command: "npm run test:branch-facts", risk: "Production-like PostgREST cost, shared snapshot semantics and browser workspace switching remain unverified for this loader." },
+  { taskId: "ENG-004", report: phase4, command: "npm run test:branch-facts -- --postgres", risk: "Branch and grant queries are separate statements. Managed PostgREST cost and a browser workspace switch remain to verify." },
   { taskId: "ENG-005", report: phase4, command: "npm run test:accounting && npm run test:zoho && npm run test:bridge && npm run test:bridge:claim-postgres && npm run test:integration:operational", risk: "When local persistence remains unavailable before commit, financial lease recovery may lack a confirmed remote ID. Hosted provider reconciliation and physical effects require independent acceptance." },
-  { taskId: "ENG-006", report: phase4, command: "npm run test:control-room", risk: "Provider health, full worker health and hosted monitoring coverage are unverified." },
+  { taskId: "ENG-006", report: phase4, command: "npm run test:control-room", risk: "Wide exact counts can scan many rows. Provider health, full worker health and managed coverage are unverified." },
 ];
 
 export const ENGINEERING_HANDOFFS: readonly EngineeringHandoff[] = ENGINEERING_TASKS.map(task => {
@@ -497,11 +507,12 @@ export const ENGINEERING_DIAGNOSTICS: readonly DiagnosticTask[] = [
     hypotheses: [
       { statement: "An incomplete branch page or an unexpected actor can be refused without sharing the workspaces' permission policy.", state: "supported" },
     ],
-    reproduction: [{ revision: phase4Implementation, method: "synthetic_fixture", result: "pass", reference: phase4 + "#investigation-eng-004" }],
+    reproduction: [{ revision: phase4Implementation, method: "synthetic_fixture", result: "pass", reference: phase4 + "#investigation-eng-004" },
+      { revision: integrationRevision, method: "synthetic_fixture", result: "pass", reference: integration + "#authorization-review" }],
     recommendedVerification: ["npm run test:branch-facts", "Repeat in an approved representative PostgREST and authenticated browser fixture."],
     diagnosis: {
-      conclusion: "SDK and PostgreSQL fixtures preserve branch denials, policy differences and fail-closed scope checks.",
-      limitations: ["The isolated adapter exercises do not measure a managed gateway or a shared multi-query snapshot."],
+      conclusion: "SDK and PostgreSQL fixtures preserve branch denials and reject partial fact sets. A subsequent request sees a committed same-count revocation.",
+      limitations: ["The two fact statements do not share a snapshot. Managed gateway performance remains unmeasured."],
     },
     review: { status: "pending_human_review" },
   },
@@ -517,7 +528,8 @@ export const ENGINEERING_DIAGNOSTICS: readonly DiagnosticTask[] = [
       { statement: "Financial lease expiry is sufficient evidence to retry a write.", state: "rejected" },
     ],
     reproduction: [{ revision: phase4Implementation, method: "synthetic_fixture", result: "pass", reference: phase4 + "#investigation-eng-005" },
-      { revision: phase4Accounting, method: "synthetic_fixture", result: "pass", reference: phase4 + "#accounting-pilot-reconciliation" }],
+      { revision: phase4Accounting, method: "synthetic_fixture", result: "pass", reference: phase4 + "#accounting-pilot-reconciliation" },
+      { revision: integrationRevision, method: "synthetic_fixture", result: "pass", reference: integration + "#migration-and-verification-evidence" }],
     recommendedVerification: [
       "npm run test:accounting", "npm run test:bridge:claim-postgres", "npm run test:integration:operational",
       "Review approved operator reconciliation and signed physical-device evidence before rollout.",
@@ -539,11 +551,12 @@ export const ENGINEERING_DIAGNOSTICS: readonly DiagnosticTask[] = [
       { statement: "Explicit coverage suppresses false zero failure rates.", state: "supported" },
       { statement: "A recent heartbeat or absence of failure events is sufficient to establish execution or provider health.", state: "rejected" },
     ],
-    reproduction: [{ revision: phase4Implementation, method: "synthetic_fixture", result: "pass", reference: phase4 + "#investigation-eng-006" }],
+    reproduction: [{ revision: phase4Implementation, method: "synthetic_fixture", result: "pass", reference: phase4 + "#investigation-eng-006" },
+      { revision: integrationRevision, method: "synthetic_fixture", result: "pass", reference: integration + "#control-room-query-review" }],
     recommendedVerification: ["npm run test:control-room", "Review access, coverage and latency in an approved non-production operator environment."],
     diagnosis: {
-      conclusion: "The operator response preserves source boundaries and withholds claims when coverage or provenance is insufficient.",
-      limitations: ["No authorized hosted coverage, latency or provider proof was collected."],
+      conclusion: "The operator response stays within five requests and withholds rates when coverage or provenance is insufficient.",
+      limitations: ["Long-window exact counts use sequential scans in the SQL fixture. Hosted latency and provider proof remain unmeasured."],
     },
     review: { status: "pending_human_review" },
   },
