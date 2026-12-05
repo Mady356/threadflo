@@ -219,7 +219,7 @@ export async function processAccountingOutbox(limit = 10, businessId?: string): 
       const financial = isFinancialPosting(event.event_type);
       const retryable = providerError?.retryable ?? true;
       const uncertain = providerError
-        ? providerError.code === "network_error" || providerError.code === "provider_5xx"
+        ? ["write_uncertain", "network_error", "provider_5xx"].includes(providerError.code)
         : financial;
       const message = uncertain
         ? `${error instanceof Error ? error.message : "Sync failed"}. Remote success is uncertain; reconcile before creating another document.`

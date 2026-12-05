@@ -36,7 +36,6 @@ import {
 } from "../lib/integrations/accounting/repository";
 import { AccountingService } from "../lib/integrations/accounting/service";
 import { processAccountingOutbox } from "../lib/integrations/accounting/sync-engine";
-import { ZohoBooksConnector } from "../lib/integrations/accounting/providers/zoho-books/connector";
 import { decideRemoteWrite, externalReference, PROCESSING_STALE_MS } from "../lib/integrations/accounting/idempotency";
 import { reportFromCache } from "../lib/integrations/accounting/reports";
 import { TallyPrimeConnector, tallyVoucherXml } from "../lib/integrations/accounting/providers/tally-prime/connector";
@@ -407,17 +406,37 @@ async function main() {
     const businessId = "biz-financial";
     const connection = await upsertAccountingConnection({
       business_id: businessId, provider: "zoho_books", status: "connected",
+      provider_organization_id: "fixture-org", api_domain: "https://www.zohoapis.in",
+      access_token_ciphertext: encryptSecret("fixture-token"),
+      access_token_expires_at: new Date(Date.now() + 600_000).toISOString(),
+    });
+    await upsertEntityLink({
+      connection_id: connection.id, business_id: businessId,
+      local_entity_type: "customer", local_entity_id: "customer",
+      remote_entity_type: "contact_customer", remote_entity_id: "fixture-contact",
     });
     const event = await enqueueSyncEvent({
       business_id: businessId, connection_id: connection.id, event_type: "SALES_INVOICE_POST",
       entity_type: "sales_invoice", entity_id: "uncertain-sale",
       payload_snapshot: { id: "uncertain-sale", customerId: "customer", lines: [] },
     });
-    const actual = ZohoBooksConnector.prototype.syncSalesInvoice;
+    const actualFetch = globalThis.fetch;
     let posts = 0;
-    ZohoBooksConnector.prototype.syncSalesInvoice = async () => {
+    globalThis.fetch = async (input, init) => {
+      const request = new Request(input, init);
+      const url = new URL(request.url);
+      assert.equal(url.origin, "https://www.zohoapis.in");
+      assert.equal(url.pathname, "/books/v3/invoices");
+      assert.equal(url.searchParams.get("organization_id"), "fixture-org");
+      if (request.method === "GET") {
+        assert.equal(url.searchParams.get("reference_number"), "SATVASEEKR-SALE-uncertain-sale");
+        return Response.json({ invoices: [] });
+      }
+      assert.equal(request.method, "POST");
+      const payload = await request.json();
+      assert.equal(payload.reference_number, "SATVASEEKR-SALE-uncertain-sale");
       posts += 1;
-      throw new AccountingError("Synthetic lost response after POST", { code: "network_error", retryable: true });
+      throw new Error("Synthetic lost response after POST");
     };
     try {
       assert.deepEqual(await processAccountingOutbox(1, businessId), { processed: 1, synced: 0, failed: 1 });
@@ -427,7 +446,7 @@ async function main() {
       assert.deepEqual(listSyncAttemptsForTests(event.id).map(attempt => [attempt.attempt_number, attempt.status, attempt.uncertain]),
         [[1, "requires_review", true]]);
     } finally {
-      ZohoBooksConnector.prototype.syncSalesInvoice = actual;
+      globalThis.fetch = actualFetch;
     }
   }
 
