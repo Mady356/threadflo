@@ -229,7 +229,7 @@ export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
       authorization: "Service roles may deliver scoped jobs, and provider connection/owner approval gates source use.",
     },
     source: ["supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql","lib/integrations/accounting/repository.ts","lib/server/operational/accounting-source.ts"],
-    tests: [{ script: "test:accounting", paths: ["scripts/accounting-integration-tests.ts"] }],
+    tests: [{ script: "test:accounting", paths: ["scripts/accounting-integration-tests.ts", "scripts/accounting-claim-db-tests.mts"] }],
     findings: ["TF-09","TF-10","TF-D05"],
     limitations: ["Independent historical synthetic upgrade and concurrent/rollback evidence. Accounting fixtures exercise service logic without external providers."],
     evidence: [{ id: "accounting-outbox-witness", layer: "verified", revision: priorSoftware,

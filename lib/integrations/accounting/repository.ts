@@ -419,7 +419,7 @@ export async function claimPendingSyncEvents(limit = 10, businessId?: string): P
       event.started_at = nowIso();
       event.attempt_count += 1;
     }
-    return claimed;
+    return claimed.map(event => ({ ...event }));
   }
 
   const admin = createSupabaseAdminClient();
@@ -458,6 +458,8 @@ export async function claimPendingSyncEvents(limit = 10, businessId?: string): P
         attempt_count: row.attempt_count + 1,
       })
       .eq("id", row.id)
+      .eq("business_id", row.business_id)
+      .eq("attempt_count", row.attempt_count)
       .in("status", ["pending", "failed"])
       .select("*")
       .maybeSingle();
@@ -467,7 +469,7 @@ export async function claimPendingSyncEvents(limit = 10, businessId?: string): P
 }
 
 export async function completeSyncEvent(
-  eventId: string,
+  claim: Pick<AccountingSyncEvent, "id" | "business_id" | "attempt_count">,
   result: {
     status: AccountingSyncStatus;
     remote_entity_id?: string | null;
@@ -475,10 +477,11 @@ export async function completeSyncEvent(
     next_attempt_at?: string | null;
     uncertain?: boolean;
   },
-) {
+): Promise<boolean> {
   if (isMemoryBackend()) {
-    const row = memory.events.find((e) => e.id === eventId);
-    if (!row) return;
+    const row = memory.events.find(event => event.id === claim.id && event.business_id === claim.business_id
+      && event.attempt_count === claim.attempt_count && event.status === "processing");
+    if (!row) return false;
     row.status = result.status;
     row.remote_entity_id = result.remote_entity_id ?? row.remote_entity_id;
     row.last_error = result.last_error ?? null;
@@ -488,7 +491,7 @@ export async function completeSyncEvent(
     if (result.next_attempt_at) row.next_attempt_at = result.next_attempt_at;
     memory.attempts.push({
       id: randomUUID(),
-      event_id: eventId,
+      event_id: claim.id,
       business_id: row.business_id,
       attempt_number: row.attempt_count,
       status: result.status,
@@ -498,10 +501,11 @@ export async function completeSyncEvent(
       started_at: row.started_at || nowIso(),
       finished_at: nowIso(),
     });
-    return;
+    return true;
   }
   const admin = createSupabaseAdminClient();
-  await admin
+  // Reject late results atomically. A separate read can race the next claim.
+  const { data: completed, error } = await admin
     .from("accounting_sync_events")
     .update({
       status: result.status,
@@ -512,23 +516,25 @@ export async function completeSyncEvent(
         ? nowIso()
         : null,
     })
-    .eq("id", eventId);
-  const { data: event } = await admin
-    .from("accounting_sync_events")
-    .select("business_id, attempt_count")
-    .eq("id", eventId)
+    .eq("id", claim.id)
+    .eq("business_id", claim.business_id)
+    .eq("attempt_count", claim.attempt_count)
+    .eq("status", "processing")
+    .select("id")
     .maybeSingle();
-  if (event?.business_id) {
-    await recordSyncAttempt({
-      eventId,
-      businessId: event.business_id,
-      attemptNumber: event.attempt_count || 1,
-      status: result.status,
-      error: result.last_error,
-      remoteEntityId: result.remote_entity_id,
-      uncertain: result.uncertain,
-    });
-  }
+  if (error) throw error;
+  if (!completed) return false;
+
+  await recordSyncAttempt({
+    eventId: claim.id,
+    businessId: claim.business_id,
+    attemptNumber: claim.attempt_count,
+    status: result.status,
+    error: result.last_error,
+    remoteEntityId: result.remote_entity_id,
+    uncertain: result.uncertain,
+  });
+  return true;
 }
 
 export async function releaseAwaitingEvents(businessId: string, connectionId: string) {

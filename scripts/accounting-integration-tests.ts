@@ -27,6 +27,7 @@ import { eventTypeForEntity, gstLocalKey, nextAttemptAt } from "../lib/integrati
 import {
   enqueueSyncEvent,
   getEntityLink,
+  listSyncAttemptsForTests,
   resetAccountingMemoryForTests,
   upsertAccountingConnection,
   upsertEntityLink,
@@ -34,7 +35,7 @@ import {
   completeSyncEvent,
 } from "../lib/integrations/accounting/repository";
 import { AccountingService } from "../lib/integrations/accounting/service";
-import { decideRemoteWrite, externalReference } from "../lib/integrations/accounting/idempotency";
+import { decideRemoteWrite, externalReference, PROCESSING_STALE_MS } from "../lib/integrations/accounting/idempotency";
 import { reportFromCache } from "../lib/integrations/accounting/reports";
 import { TallyPrimeConnector, tallyVoucherXml } from "../lib/integrations/accounting/providers/tally-prime/connector";
 import { listRecentSyncEvents } from "../lib/integrations/accounting/repository";
@@ -42,6 +43,16 @@ import { listRecentSyncEvents } from "../lib/integrations/accounting/repository"
 process.env.ZOHO_TOKEN_ENCRYPTION_KEY = Buffer.from(createHash("sha256").update("test-key").digest()).toString("base64");
 // Keep repository on in-memory backend — never write fixture ids like "biz-1" to staging UUIDs.
 process.env.ACCOUNTING_USE_MEMORY = "1";
+
+async function claimAfterWorkerTimeout(limit: number, businessId?: string) {
+  const now = Date.now;
+  Date.now = () => now() + PROCESSING_STALE_MS + 1_000;
+  try {
+    return await claimPendingSyncEvents(limit, businessId);
+  } finally {
+    Date.now = now;
+  }
+}
 
 function section(name: string) {
   console.log(`\n✓ ${name}`);
@@ -205,7 +216,7 @@ async function main() {
 
     const claimed = await claimPendingSyncEvents(5);
     assert.equal(claimed.length, 1);
-    await completeSyncEvent(claimed[0].id, { status: "failed", last_error: "Zoho down" });
+    assert.equal(await completeSyncEvent(claimed[0], { status: "failed", last_error: "Zoho down" }), true);
   }
 
   section("AccountingService sanitize never exposes tokens");
@@ -341,9 +352,7 @@ async function main() {
     });
     const first = await claimPendingSyncEvents(1);
     assert.equal(first.length, 1);
-    first[0].status = "processing";
-    first[0].started_at = new Date(Date.now() - 20 * 60 * 1000).toISOString();
-    const second = await claimPendingSyncEvents(1);
+    const second = await claimAfterWorkerTimeout(1);
     assert.equal(second[0]?.id, first[0].id);
     assert.equal(second[0]?.status, "processing");
   }
@@ -354,14 +363,40 @@ async function main() {
     for (const business of ["biz-1", "biz-2"]) {
       await enqueueSyncEvent({ business_id: business, connection_id: "c1", event_type: "SALES_INVOICE_POST", entity_type: "sales_invoice", entity_id: "sale-scoped" });
     }
-    const claimed = await claimPendingSyncEvents(10);
-    claimed.forEach((event) => { event.started_at = new Date(Date.now() - 20 * 60 * 1000).toISOString(); });
-    const other = claimed.find((event) => event.business_id === "biz-2")!;
-    const before = { ...other };
-    const retried = await claimPendingSyncEvents(10, "biz-1");
+    assert.equal((await claimPendingSyncEvents(10)).length, 2);
+    const before = { ...(await listRecentSyncEvents("biz-2"))[0] };
+    const retried = await claimAfterWorkerTimeout(10, "biz-1");
     assert.equal(retried.length, 1);
     assert.equal(retried[0].business_id, "biz-1");
-    assert.deepEqual(other, before);
+    assert.deepEqual((await listRecentSyncEvents("biz-2"))[0], before);
+  }
+
+
+  section("late accounting results cannot complete another worker's claim");
+  {
+    resetAccountingMemoryForTests();
+    const event = await enqueueSyncEvent({
+      business_id: "biz-1", connection_id: "c1", event_type: "SALES_INVOICE_POST",
+      entity_type: "sales_invoice", entity_id: "stale-completion-fixture",
+    });
+    const [stale] = await claimPendingSyncEvents(1, "biz-1");
+    const [replacement] = await claimAfterWorkerTimeout(1, "biz-1");
+    assert.equal(stale.attempt_count, 1, "the original worker holds a claim snapshot");
+    assert.equal(replacement.attempt_count, 2);
+    const latest = () => listRecentSyncEvents("biz-1").then(rows => ({ ...rows[0] }));
+    const before = await latest();
+
+    assert.equal(await completeSyncEvent(stale, { status: "synced", remote_entity_id: "late-remote" }), false);
+    assert.equal(await completeSyncEvent(stale, { status: "failed", last_error: "late failure" }), false);
+    assert.deepEqual(await latest(), before, "stale outcomes must leave the newer pending completion intact");
+    assert.deepEqual(listSyncAttemptsForTests(event.id), []);
+
+    assert.equal(await completeSyncEvent(replacement, { status: "synced", remote_entity_id: "winner-remote" }), true);
+    assert.equal(await completeSyncEvent(stale, { status: "failed", last_error: "late failure" }), false);
+    assert.equal(await completeSyncEvent(replacement, { status: "failed", last_error: "duplicate completion" }), false);
+    assert.equal((await latest()).remote_entity_id, "winner-remote");
+    assert.equal((await latest()).status, "synced");
+    assert.deepEqual(listSyncAttemptsForTests(event.id).map(attempt => [attempt.attempt_number, attempt.status]), [[2, "synced"]]);
   }
 
   console.log("\nAll accounting integration tests passed.\n");

@@ -152,32 +152,26 @@ export async function processAccountingOutbox(limit = 10, businessId?: string): 
     const started = Date.now();
     try {
       if (!event.connection_id) {
-        await completeSyncEvent(event.id, {
-          status: "failed",
-          last_error: "No accounting connection",
-        });
-        failed += 1;
+        if (await completeSyncEvent(event, { status: "failed", last_error: "No accounting connection" })) failed += 1;
         continue;
       }
       const connection = await getAccountingConnection(event.business_id);
       if (!connection || connection.id !== event.connection_id || connection.status !== "connected") {
-        await completeSyncEvent(event.id, {
+        if (await completeSyncEvent(event, {
           status: "failed",
           last_error: "Accounting connection not ready",
           next_attempt_at: nextAttemptAt(event.attempt_count),
-        });
-        failed += 1;
+        })) failed += 1;
         continue;
       }
       const connector = createConnectorForConnection(connection);
       if (!connector) {
-        await completeSyncEvent(event.id, { status: "failed", last_error: "Unknown provider" });
-        failed += 1;
+        if (await completeSyncEvent(event, { status: "failed", last_error: "Unknown provider" })) failed += 1;
         continue;
       }
 
       const result = await processEvent(event, connector);
-      await completeSyncEvent(event.id, {
+      const completed = await completeSyncEvent(event, {
         status: result.status,
         remote_entity_id: result.remoteEntityId,
         last_error: result.ok ? null : result.message || null,
@@ -185,6 +179,7 @@ export async function processAccountingOutbox(limit = 10, businessId?: string): 
           ? undefined
           : nextAttemptAt(event.attempt_count),
       });
+      if (!completed) continue;
 
       if (result.ok && result.status === "synced") {
         synced += 1;
@@ -220,12 +215,13 @@ export async function processAccountingOutbox(limit = 10, businessId?: string): 
           : exhausted
             ? "dead_letter"
             : "failed";
-      await completeSyncEvent(event.id, {
+      const completed = await completeSyncEvent(event, {
         status,
         last_error: message,
         uncertain,
         next_attempt_at: retryable && !exhausted ? nextAttemptAt(event.attempt_count) : undefined,
       });
+      if (!completed) continue;
       failed += 1;
       console.info("[accounting-sync]", {
         business_id: event.business_id,
