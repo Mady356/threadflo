@@ -1,0 +1,31 @@
+-- Private, disposable benchmark schema. These are simplified query shapes from
+-- the repository contracts. No application migrations, real identities, or providers.
+create table purchases (id integer primary key, business integer not null, branch integer not null, amount integer not null);
+create index purchase_scope on purchases (business, branch, id desc);
+create table inventory (id integer primary key, business integer not null, branch integer not null, purchase_id integer not null, units integer not null);
+create index inventory_purchase on inventory (business, branch, purchase_id);
+create table invoice (id integer primary key, business integer not null, paid integer not null default 0);
+create table receipt (business integer, command integer, invoice_id integer not null, amount integer not null, primary key (business, command));
+create table journal (business integer, command integer, invoice_id integer not null, primary key (business, command));
+create table jobs (id integer primary key, business integer not null, worker integer not null, state integer not null);
+create index jobs_scope on jobs (business, worker, id desc);
+create table advances (id integer primary key, business integer not null, worker integer not null, cents integer not null, approved boolean not null);
+create index advances_approved on advances (business, worker) where approved;
+create table outbox (id integer primary key, business integer not null, status integer not null);
+create index outbox_open on outbox (business, id desc) where status in (1,2);
+create table attempt (id integer primary key, outbox_id integer not null, status integer not null);
+create index attempt_latest on attempt (outbox_id, id desc);
+create table report_sales (id integer primary key, business integer not null, day integer not null, branch integer not null, cents integer not null);
+create index report_period on report_sales (business, day);
+create table staging_event (id integer primary key, business integer not null, external_id integer not null, revision integer not null);
+create index staged_scope on staging_event (business, id);
+create table projected (business integer, external_id integer, revision integer not null, primary key (business, external_id));
+create table queue (id integer primary key, state integer not null, lease integer);
+create index queue_ready on queue (id) where state=0;
+create table sync_inbox (id integer primary key, business integer not null, connection integer not null, amount integer not null);
+create index sync_range on sync_inbox (business, connection, id);
+create table imported (business integer, connection integer, external_id integer, primary key (business, connection, external_id));
+create table checkpoints (business integer, connection integer, cursor_id integer not null, primary key (business, connection));
+create table ops_events (id integer primary key, business integer not null, day integer not null, failure boolean not null);
+create index ops_business_time on ops_events (business, day desc);
+create index ops_time on ops_events (day desc);

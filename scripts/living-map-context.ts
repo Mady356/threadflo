@@ -9,6 +9,7 @@ import {
   validateEngineeringRegistry, type EngineeringCapability,
 } from "../lib/living-map/engineering";
 import { affectedEngineering, analyzeCoordination, taskCycles } from "../lib/living-map/engineering-coordination";
+import { engineeringHealth, type ReleaseAlignment } from "../lib/living-map/engineering-health";
 import {
   ENGINEERING_CAPABILITIES, ENGINEERING_DIAGNOSTICS, ENGINEERING_FINDINGS, ENGINEERING_HANDOFFS, ENGINEERING_RELEASE_EVIDENCE, ENGINEERING_TASKS,
 } from "../lib/living-map/engineering-registry";
@@ -17,10 +18,12 @@ import packageManifest from "../package.json";
 const allowedImports = {
   "lib/living-map/engineering.ts": ["./graph"],
   "lib/living-map/engineering-coordination.ts": ["./engineering"],
+  "lib/living-map/engineering-health.ts": ["./engineering", "./engineering-coordination"],
   "lib/living-map/engineering-registry.ts": ["./engineering", "../../docs/architecture/engineering-backlog.json"],
   "scripts/living-map-context.ts": [
     "node:child_process", "node:fs", "node:path", "node:url", "typescript", "../lib/living-map/graph",
-    "../lib/living-map/engineering", "../lib/living-map/engineering-coordination", "../lib/living-map/engineering-registry", "../package.json",
+    "../lib/living-map/engineering", "../lib/living-map/engineering-coordination", "../lib/living-map/engineering-health",
+    "../lib/living-map/engineering-registry", "../package.json",
   ],
 };
 
@@ -45,8 +48,36 @@ export function repositoryAt(root: string) {
     const parts = path.split("/");
     return parts.slice(0, -1).map((_, index) => parts.slice(0, index + 1).join("/"));
   }));
+  const revision = git(root, ["rev-parse", "--verify", "HEAD"]).trim();
+  const exists = (sha: string) => {
+    if (!/^[a-f0-9]{40}$/.test(sha)) return false;
+    try { git(root, ["cat-file", "-e", sha + "^{commit}"]); return true; }
+    catch { return false; }
+  };
+  function changes(base: string, paths: readonly string[] = []) {
+    const diff = ["--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z", base, "--", ...paths];
+    return [...new Set([git(root, ["diff", ...diff]), git(root, ["diff", "--cached", ...diff])]
+      .flatMap(value => value.split("\0").filter(Boolean)))].sort();
+  }
   return {
-    revision: git(root, ["rev-parse", "--verify", "HEAD"]).trim(),
+    revision,
+    changes(base: string) {
+      if (!exists(base)) return null;
+      try { return changes(base); } catch { return null; }
+    },
+    releaseAlignment(release: string): ReleaseAlignment {
+      if (!exists(release)) return "history_unavailable";
+      try {
+        if (release === revision) return changes(revision).length ? "working_tree_changed" : "exact_revision";
+        git(root, ["merge-base", "--is-ancestor", release, revision]);
+        return "ancestor_revision";
+      } catch (error) {
+        if ((error as { status?: number }).status !== 1 || git(root, ["rev-parse", "--is-shallow-repository"]).trim() === "true") {
+          return "history_unavailable";
+        }
+        return "different_history";
+      }
+    },
     hasPath(path: string) {
       if (!isRepositoryPath(path) || (!tracked.has(path) && !directories.has(path))) return false;
       try { return realpathSync(join(root, path)) === join(root, path); }
@@ -57,9 +88,7 @@ export function repositoryAt(root: string) {
       try {
         const historic = git(root, ["ls-tree", "-r", "--name-only", "-z", revision, "--", ...paths]).split("\0").filter(Boolean);
         if (paths.some(path => !historic.some(file => file === path || file.startsWith(path + "/")))) return null;
-        const diff = ["--no-ext-diff", "--no-textconv", "--name-only", "-z", revision, "--", ...paths];
-        return [...new Set([git(root, ["diff", ...diff]), git(root, ["diff", "--cached", ...diff])]
-          .flatMap(value => value.split("\0").filter(Boolean)))].sort();
+        return changes(revision, paths);
       } catch { return null; }
     },
   };
@@ -67,6 +96,40 @@ export function repositoryAt(root: string) {
 
 function encoded(value: unknown) {
   process.stdout.write(JSON.stringify(value, null, 2) + "\n");
+}
+
+function contractProblems(root: string, source: ReturnType<typeof repositoryAt>) {
+  const problems = validateEngineeringRegistry(
+    ENGINEERING_CAPABILITIES, ENGINEERING_TASKS, ENGINEERING_FINDINGS, source.hasPath, new Set(Object.keys(packageManifest.scripts)),
+    ENGINEERING_RELEASE_EVIDENCE,
+  );
+  for (const detail of taskCycles(ENGINEERING_TASKS)) problems.push({ code: "cyclic_task_dependency", detail });
+  for (const handoff of ENGINEERING_HANDOFFS) {
+    const task = ENGINEERING_TASKS.find(candidate => candidate.id === handoff.taskId);
+    if (!task) problems.push({ code: "invalid_handoff", detail: handoff.taskId });
+    else for (const detail of validateEngineeringHandoff(handoff, task, source.hasPath)) {
+      problems.push({ code: "invalid_handoff", detail: `${task.id}: ${detail}` });
+    }
+  }
+  if (new Set(ENGINEERING_HANDOFFS.map(handoff => handoff.taskId)).size !== ENGINEERING_HANDOFFS.length) {
+    problems.push({ code: "duplicate_handoff", detail: "A task has more than one current handoff." });
+  }
+  for (const diagnostic of ENGINEERING_DIAGNOSTICS) {
+    const task = ENGINEERING_TASKS.find(candidate => candidate.id === diagnostic.taskId);
+    if (!task || !validateDiagnosticTask(diagnostic, task, source.hasPath)) {
+      problems.push({ code: "invalid_diagnostic", detail: diagnostic.taskId });
+    }
+  }
+  for (const [path, allowed] of Object.entries(allowedImports)) {
+    if (!source.hasPath(path)) {
+      problems.push({ code: "missing_boundary_file", detail: path });
+    } else {
+      for (const specifier of boundaryViolations(readFileSync(join(root, path), "utf8"), allowed)) {
+        problems.push({ code: "forbidden_import", detail: `${path}: ${specifier}` });
+      }
+    }
+  }
+  return problems;
 }
 
 function main(args: string[]) {
@@ -84,39 +147,22 @@ function main(args: string[]) {
       });
       return;
     }
-    const problems = validateEngineeringRegistry(
-      ENGINEERING_CAPABILITIES, ENGINEERING_TASKS, ENGINEERING_FINDINGS, source.hasPath, new Set(Object.keys(packageManifest.scripts)),
-      ENGINEERING_RELEASE_EVIDENCE,
-    );
-    for (const detail of taskCycles(ENGINEERING_TASKS)) problems.push({ code: "cyclic_task_dependency", detail });
-    for (const handoff of ENGINEERING_HANDOFFS) {
-      const task = ENGINEERING_TASKS.find(candidate => candidate.id === handoff.taskId);
-      if (!task) problems.push({ code: "invalid_handoff", detail: handoff.taskId });
-      else for (const detail of validateEngineeringHandoff(handoff, task, source.hasPath)) {
-        problems.push({ code: "invalid_handoff", detail: `${task.id}: ${detail}` });
-      }
-    }
-    if (new Set(ENGINEERING_HANDOFFS.map(handoff => handoff.taskId)).size !== ENGINEERING_HANDOFFS.length) {
-      problems.push({ code: "duplicate_handoff", detail: "A task has more than one current handoff." });
-    }
-    for (const diagnostic of ENGINEERING_DIAGNOSTICS) {
-      const task = ENGINEERING_TASKS.find(candidate => candidate.id === diagnostic.taskId);
-      if (!task || !validateDiagnosticTask(diagnostic, task, source.hasPath)) {
-        problems.push({ code: "invalid_diagnostic", detail: diagnostic.taskId });
-      }
-    }
-    for (const [path, allowed] of Object.entries(allowedImports)) {
-      if (!source.hasPath(path)) {
-        problems.push({ code: "missing_boundary_file", detail: path });
-      } else {
-        for (const specifier of boundaryViolations(readFileSync(join(root, path), "utf8"), allowed)) {
-          problems.push({ code: "forbidden_import", detail: `${path}: ${specifier}` });
-        }
-      }
-    }
+    const problems = contractProblems(root, source);
     const freshness = capabilities.flatMap(({ evidence }) => evidence)
       .flatMap(record => record.layer === "deployed" ? [] : [{ id: record.id, ...assessFreshness(record, source.changedSince) }]);
     encoded({ revision: source.revision, problems, freshness });
+    if (problems.length) process.exitCode = 1;
+    return;
+  }
+  if (command === "health" && rest.length === 0) {
+    const base = subject ?? source.revision;
+    const problems = contractProblems(root, source);
+    encoded(engineeringHealth({
+      revision: source.revision, change: { base, paths: source.changes(base) }, problems, capabilities,
+      findings: ENGINEERING_FINDINGS, tasks: ENGINEERING_TASKS, handoffs: ENGINEERING_HANDOFFS, diagnostics: ENGINEERING_DIAGNOSTICS,
+      release: ENGINEERING_RELEASE_EVIDENCE, releaseAlignment: source.releaseAlignment(ENGINEERING_RELEASE_EVIDENCE.revision),
+      changedSince: source.changedSince,
+    }));
     if (problems.length) process.exitCode = 1;
     return;
   }
@@ -155,7 +201,7 @@ function main(args: string[]) {
     }
     return;
   }
-  throw new Error("Usage: living-map-context <list | check | context ID | handoff ID | diagnostic ID | coordinate [IDs] | impact path...>");
+  throw new Error("Usage: living-map-context <list | check | health [BASE_SHA] | context ID | handoff ID | diagnostic ID | coordinate [IDs] | impact path...>");
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

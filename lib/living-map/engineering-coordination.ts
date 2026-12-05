@@ -58,7 +58,7 @@ export function affectedEngineering(capabilities: readonly EngineeringCapability
     proposedPaths: paths,
     capabilities: capabilities.filter(item => affected.has(item.id)).map(item => ({
       id: item.id, owner: item.owner, match: known.includes(item) ? "declared_path" : "declared_dependant",
-      findings: item.findings, tests: item.tests,
+      findings: item.findings, invariants: item.invariants, tests: item.tests,
       invalidatedEvidence: item.evidence
         .filter(record => record.layer !== "deployed" && engineeringEvidencePaths(record)
           .some(reference => paths.some(path => pathsOverlap(path, reference))))
