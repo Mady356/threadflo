@@ -1,6 +1,10 @@
 import { assessFreshness, type DiagnosticTask, type EngineeringCapability, type EngineeringEvidence,
   type EngineeringHandoff, type EngineeringReleaseEvidence, type EngineeringTask, type Finding } from "./engineering";
 import { affectedEngineering, analyzeCoordination } from "./engineering-coordination";
+import type { MetricResult } from "./metrics";
+
+export type OperatorMetricCoverage = Pick<MetricResult, "id" | "nodeId" | "window" | "state" | "reason" | "coverage" | "metricsVersion">;
+const runtimeCoverage: readonly OperatorMetricCoverage[] = [];
 
 export type ReleaseAlignment = "exact_revision" | "working_tree_changed" | "ancestor_revision" | "different_history" | "history_unavailable";
 export type ChangeEvidence = {
@@ -73,13 +77,13 @@ export function engineeringHealth(input: HealthInputs) {
       access: "read_only_repository_snapshot",
       capabilityHealth,
       findings,
-      investigations: input.diagnostics.map(({ taskId, objective, review }) => ({ taskId, objective, review })),
+      investigations: input.diagnostics.map(({ taskId, objective, findings, reproduction, review }) => ({ taskId, objective, findings, reproduction, review })),
       metricCoverage: {
         status: "requires_operator_runtime_read",
         endpoint: "/api/internal/living-map/nodes/{id}/metrics",
         contract: "lib/living-map/metrics.ts",
         // No aggregate or coverage can be inferred from static repository metadata.
-        snapshots: [],
+        snapshots: runtimeCoverage,
       },
       benchmarks: [{ id: "synthetic-postgres", reference: "docs/architecture/threadflo-performance-phase-3.json", scope: "local_synthetic" }],
       outstandingApprovals: ["TF-02", "TF-15", "TF-17", "TF-D05", "TF-F01"]

@@ -1,0 +1,1095 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "a2a7f3ed47d65965cce9d255bf58a9305d338418",
+  "method": "disposable_postgres_query_shapes",
+  "postgres": "17.11 (Homebrew)",
+  "node": "v22.22.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "logicalCpuCount": 10,
+  "clientPeakRssMiB": 84.625,
+  "profiles": [
+    {
+      "generatedRowsPerSourceTable": 5000,
+      "businesses": 4,
+      "datasetBytes": 6799360,
+      "workloads": [
+        {
+          "id": "purchase_inventory",
+          "source": "supabase/migrations/019_operational_commit.sql",
+          "firstConnectionMs": 5.209,
+          "firstMs": 1.182,
+          "firstUnits": 50,
+          "plan": {
+            "executionMs": 0.037,
+            "planningMs": 0.02,
+            "sharedHit": 157,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "Nested Loop",
+              "Limit",
+              "Index Scan",
+              "Aggregate",
+              "Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 50
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.248,
+                "p95": 0.342,
+                "p99": 0.748,
+                "max": 0.748
+              },
+              "operationsPerSecond": 3833.253,
+              "rowsOrEffectsPerSecond": 191662.674
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.299,
+                "p95": 0.656,
+                "p99": 0.836,
+                "max": 0.836
+              },
+              "operationsPerSecond": 11594.203,
+              "rowsOrEffectsPerSecond": 579710.145
+            }
+          ]
+        },
+        {
+          "id": "sales_payment_posting",
+          "source": "supabase/migrations/20261128195100_sales_payment_accounting_calendar.sql",
+          "firstConnectionMs": 1.407,
+          "firstMs": 0.804,
+          "firstUnits": 1,
+          "plan": {
+            "executionMs": 0.095,
+            "planningMs": 0.028,
+            "sharedHit": 22,
+            "sharedRead": 2,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "ModifyTable",
+              "ModifyTable",
+              "Index Scan",
+              "ModifyTable",
+              "Nested Loop",
+              "CTE Scan",
+              "Index Scan",
+              "CTE Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 1
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.176,
+                "p95": 0.228,
+                "p99": 0.452,
+                "max": 0.452
+              },
+              "operationsPerSecond": 5249.086,
+              "rowsOrEffectsPerSecond": 5249.086
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.316,
+                "p95": 0.446,
+                "p99": 0.572,
+                "max": 0.572
+              },
+              "operationsPerSecond": 12490.566,
+              "rowsOrEffectsPerSecond": 12490.566
+            }
+          ]
+        },
+        {
+          "id": "production_workspace",
+          "source": "lib/server/production-workspace.ts",
+          "firstConnectionMs": 2.547,
+          "firstMs": 0.678,
+          "firstUnits": 50,
+          "plan": {
+            "executionMs": 0.021,
+            "planningMs": 0.023,
+            "sharedHit": 45,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "Nested Loop",
+              "Aggregate",
+              "Bitmap Heap Scan",
+              "Bitmap Index Scan",
+              "Limit",
+              "Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 104
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.157,
+                "p95": 0.202,
+                "p99": 0.375,
+                "max": 0.375
+              },
+              "operationsPerSecond": 5971.449,
+              "rowsOrEffectsPerSecond": 298572.436
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.209,
+                "p95": 0.4,
+                "p99": 0.467,
+                "max": 0.467
+              },
+              "operationsPerSecond": 16725.324,
+              "rowsOrEffectsPerSecond": 836266.189
+            }
+          ]
+        },
+        {
+          "id": "accounting_reconciliation",
+          "source": "lib/integrations/accounting/repository.ts",
+          "firstConnectionMs": 1.344,
+          "firstMs": 0.585,
+          "firstUnits": 50,
+          "plan": {
+            "executionMs": 0.028,
+            "planningMs": 0.021,
+            "sharedHit": 155,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "Nested Loop",
+              "Limit",
+              "Index Scan",
+              "Limit",
+              "Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 50
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.161,
+                "p95": 0.181,
+                "p99": 0.345,
+                "max": 0.345
+              },
+              "operationsPerSecond": 5945.893,
+              "rowsOrEffectsPerSecond": 297294.634
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.201,
+                "p95": 0.417,
+                "p99": 0.461,
+                "max": 0.461
+              },
+              "operationsPerSecond": 16774.126,
+              "rowsOrEffectsPerSecond": 838706.296
+            }
+          ]
+        },
+        {
+          "id": "intelligence_report",
+          "source": "supabase/migrations/029_intelligence_workspace.sql",
+          "firstConnectionMs": 1.145,
+          "firstMs": 0.511,
+          "firstUnits": 8,
+          "plan": {
+            "executionMs": 0.034,
+            "planningMs": 0.013,
+            "sharedHit": 19,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "Aggregate",
+              "Bitmap Heap Scan",
+              "Bitmap Index Scan"
+            ],
+            "peakNodeKiB": 24,
+            "maxOutputRows": 321
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.12,
+                "p95": 0.149,
+                "p99": 0.252,
+                "max": 0.252
+              },
+              "operationsPerSecond": 7936.705,
+              "rowsOrEffectsPerSecond": 63493.638
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.137,
+                "p95": 0.258,
+                "p99": 0.322,
+                "max": 0.322
+              },
+              "operationsPerSecond": 25361.271,
+              "rowsOrEffectsPerSecond": 202890.17
+            }
+          ]
+        },
+        {
+          "id": "canonical_projection",
+          "source": "lib/canonical/connect-delivery.ts",
+          "firstConnectionMs": 0.951,
+          "firstMs": 0.68,
+          "firstUnits": 25,
+          "plan": {
+            "executionMs": 0.077,
+            "planningMs": 0.019,
+            "sharedHit": 104,
+            "sharedRead": 1,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "ModifyTable",
+              "Subquery Scan",
+              "Limit",
+              "Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 25
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.152,
+                "p95": 0.197,
+                "p99": 0.299,
+                "max": 0.299
+              },
+              "operationsPerSecond": 6239.722,
+              "rowsOrEffectsPerSecond": 155837.057
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.205,
+                "p95": 0.468,
+                "p99": 0.574,
+                "max": 0.574
+              },
+              "operationsPerSecond": 15741.58,
+              "rowsOrEffectsPerSecond": 393145.959
+            }
+          ]
+        },
+        {
+          "id": "background_worker_claim",
+          "source": "lib/server/invoice-worker.ts",
+          "firstConnectionMs": 1.06,
+          "firstMs": 0.714,
+          "firstUnits": 25,
+          "plan": {
+            "executionMs": 0.051,
+            "planningMs": 0.027,
+            "sharedHit": 300,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "ModifyTable",
+              "Limit",
+              "LockRows",
+              "Index Scan",
+              "Nested Loop",
+              "CTE Scan",
+              "Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 25
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.328,
+                "p95": 0.419,
+                "p99": 0.458,
+                "max": 0.458
+              },
+              "operationsPerSecond": 2938.431,
+              "rowsOrEffectsPerSecond": 73460.764
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.447,
+                "p95": 0.726,
+                "p99": 0.888,
+                "max": 0.888
+              },
+              "operationsPerSecond": 8059.235,
+              "rowsOrEffectsPerSecond": 201480.885
+            }
+          ]
+        },
+        {
+          "id": "integration_sync",
+          "source": "lib/research/connections.ts",
+          "firstConnectionMs": 1.21,
+          "firstMs": 0.814,
+          "firstUnits": 25,
+          "plan": {
+            "executionMs": 0.103,
+            "planningMs": 0.038,
+            "sharedHit": 118,
+            "sharedRead": 1,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "ModifyTable",
+              "LockRows",
+              "Seq Scan",
+              "Limit",
+              "Nested Loop",
+              "Index Scan",
+              "CTE Scan",
+              "ModifyTable",
+              "CTE Scan",
+              "Aggregate",
+              "CTE Scan",
+              "Aggregate",
+              "CTE Scan",
+              "CTE Scan",
+              "Result",
+              "Seq Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 100
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.355,
+                "p95": 0.521,
+                "p99": 0.56,
+                "max": 0.56
+              },
+              "operationsPerSecond": 2661.669,
+              "rowsOrEffectsPerSecond": 66541.719
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 1.066,
+                "p95": 1.623,
+                "p99": 1.659,
+                "max": 1.659
+              },
+              "operationsPerSecond": 3613.682,
+              "rowsOrEffectsPerSecond": 90342.055
+            }
+          ]
+        },
+        {
+          "id": "observability_coverage",
+          "source": "lib/living-map/metric-reads.ts",
+          "firstConnectionMs": 1.106,
+          "firstMs": 1.4,
+          "firstUnits": 1250,
+          "plan": {
+            "executionMs": 0.064,
+            "planningMs": 0.014,
+            "sharedHit": 32,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "Aggregate",
+              "Bitmap Heap Scan",
+              "Bitmap Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 1250
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.842,
+                "p95": 1.077,
+                "p99": 1.176,
+                "max": 1.176
+              },
+              "operationsPerSecond": 1160.356,
+              "rowsOrEffectsPerSecond": 1450445.514
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 1.121,
+                "p95": 1.755,
+                "p99": 1.795,
+                "max": 1.795
+              },
+              "operationsPerSecond": 3181.726,
+              "rowsOrEffectsPerSecond": 3977157.751
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "generatedRowsPerSourceTable": 120000,
+      "businesses": 4,
+      "datasetBytes": 134193152,
+      "workloads": [
+        {
+          "id": "purchase_inventory",
+          "source": "supabase/migrations/019_operational_commit.sql",
+          "firstConnectionMs": 2.875,
+          "firstMs": 0.893,
+          "firstUnits": 50,
+          "plan": {
+            "executionMs": 0.041,
+            "planningMs": 0.023,
+            "sharedHit": 208,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "Nested Loop",
+              "Limit",
+              "Index Scan",
+              "Aggregate",
+              "Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 50
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.223,
+                "p95": 0.268,
+                "p99": 0.742,
+                "max": 0.742
+              },
+              "operationsPerSecond": 4193.715,
+              "rowsOrEffectsPerSecond": 209685.741
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.326,
+                "p95": 0.661,
+                "p99": 0.79,
+                "max": 0.79
+              },
+              "operationsPerSecond": 10563.962,
+              "rowsOrEffectsPerSecond": 528198.121
+            }
+          ]
+        },
+        {
+          "id": "sales_payment_posting",
+          "source": "supabase/migrations/20261128195100_sales_payment_accounting_calendar.sql",
+          "firstConnectionMs": 1.17,
+          "firstMs": 4.219,
+          "firstUnits": 1,
+          "plan": {
+            "executionMs": 0.104,
+            "planningMs": 0.046,
+            "sharedHit": 22,
+            "sharedRead": 2,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "ModifyTable",
+              "ModifyTable",
+              "Index Scan",
+              "ModifyTable",
+              "Nested Loop",
+              "CTE Scan",
+              "Index Scan",
+              "CTE Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 1
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.179,
+                "p95": 0.252,
+                "p99": 0.44,
+                "max": 0.44
+              },
+              "operationsPerSecond": 5170.993,
+              "rowsOrEffectsPerSecond": 5170.993
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.208,
+                "p95": 0.381,
+                "p99": 0.434,
+                "max": 0.434
+              },
+              "operationsPerSecond": 17297.918,
+              "rowsOrEffectsPerSecond": 17297.918
+            }
+          ]
+        },
+        {
+          "id": "production_workspace",
+          "source": "lib/server/production-workspace.ts",
+          "firstConnectionMs": 1.244,
+          "firstMs": 1.364,
+          "firstUnits": 50,
+          "plan": {
+            "executionMs": 0.224,
+            "planningMs": 0.018,
+            "sharedHit": 780,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "Nested Loop",
+              "Aggregate",
+              "Bitmap Heap Scan",
+              "Bitmap Index Scan",
+              "Limit",
+              "Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 2500
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.357,
+                "p95": 0.416,
+                "p99": 0.864,
+                "max": 0.864
+              },
+              "operationsPerSecond": 2597.002,
+              "rowsOrEffectsPerSecond": 129850.104
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.421,
+                "p95": 0.924,
+                "p99": 1.02,
+                "max": 1.02
+              },
+              "operationsPerSecond": 8150.374,
+              "rowsOrEffectsPerSecond": 407518.72
+            }
+          ]
+        },
+        {
+          "id": "accounting_reconciliation",
+          "source": "lib/integrations/accounting/repository.ts",
+          "firstConnectionMs": 1.209,
+          "firstMs": 0.635,
+          "firstUnits": 50,
+          "plan": {
+            "executionMs": 0.03,
+            "planningMs": 0.022,
+            "sharedHit": 156,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "Nested Loop",
+              "Limit",
+              "Index Scan",
+              "Limit",
+              "Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 50
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.196,
+                "p95": 0.228,
+                "p99": 0.355,
+                "max": 0.355
+              },
+              "operationsPerSecond": 5012.557,
+              "rowsOrEffectsPerSecond": 250627.854
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.245,
+                "p95": 0.405,
+                "p99": 0.448,
+                "max": 0.448
+              },
+              "operationsPerSecond": 13665.673,
+              "rowsOrEffectsPerSecond": 683283.67
+            }
+          ]
+        },
+        {
+          "id": "intelligence_report",
+          "source": "supabase/migrations/029_intelligence_workspace.sql",
+          "firstConnectionMs": 1.203,
+          "firstMs": 1.562,
+          "firstUnits": 8,
+          "plan": {
+            "executionMs": 0.631,
+            "planningMs": 0.01,
+            "sharedHit": 445,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "Aggregate",
+              "Bitmap Heap Scan",
+              "Bitmap Index Scan"
+            ],
+            "peakNodeKiB": 24,
+            "maxOutputRows": 7500
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.711,
+                "p95": 0.746,
+                "p99": 1.05,
+                "max": 1.05
+              },
+              "operationsPerSecond": 1382.277,
+              "rowsOrEffectsPerSecond": 11058.22
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.773,
+                "p95": 1.117,
+                "p99": 1.24,
+                "max": 1.24
+              },
+              "operationsPerSecond": 4849.759,
+              "rowsOrEffectsPerSecond": 38798.07
+            }
+          ]
+        },
+        {
+          "id": "canonical_projection",
+          "source": "lib/canonical/connect-delivery.ts",
+          "firstConnectionMs": 1.293,
+          "firstMs": 2.101,
+          "firstUnits": 25,
+          "plan": {
+            "executionMs": 0.08,
+            "planningMs": 0.019,
+            "sharedHit": 104,
+            "sharedRead": 1,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "ModifyTable",
+              "Subquery Scan",
+              "Limit",
+              "Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 25
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.218,
+                "p95": 0.311,
+                "p99": 2.747,
+                "max": 2.747
+              },
+              "operationsPerSecond": 3279.909,
+              "rowsOrEffectsPerSecond": 81915.736
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.271,
+                "p95": 0.429,
+                "p99": 0.466,
+                "max": 0.466
+              },
+              "operationsPerSecond": 13026.664,
+              "rowsOrEffectsPerSecond": 325340.932
+            }
+          ]
+        },
+        {
+          "id": "background_worker_claim",
+          "source": "lib/server/invoice-worker.ts",
+          "firstConnectionMs": 1.353,
+          "firstMs": 0.663,
+          "firstUnits": 25,
+          "plan": {
+            "executionMs": 0.049,
+            "planningMs": 0.027,
+            "sharedHit": 275,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "ModifyTable",
+              "Limit",
+              "LockRows",
+              "Index Scan",
+              "Nested Loop",
+              "CTE Scan",
+              "Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 25
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.244,
+                "p95": 0.283,
+                "p99": 0.357,
+                "max": 0.357
+              },
+              "operationsPerSecond": 4070.522,
+              "rowsOrEffectsPerSecond": 101763.045
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.435,
+                "p95": 0.804,
+                "p99": 0.864,
+                "max": 0.864
+              },
+              "operationsPerSecond": 8575.257,
+              "rowsOrEffectsPerSecond": 214381.436
+            }
+          ]
+        },
+        {
+          "id": "integration_sync",
+          "source": "lib/research/connections.ts",
+          "firstConnectionMs": 1.412,
+          "firstMs": 3.197,
+          "firstUnits": 25,
+          "plan": {
+            "executionMs": 0.1,
+            "planningMs": 0.034,
+            "sharedHit": 118,
+            "sharedRead": 1,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "ModifyTable",
+              "LockRows",
+              "Seq Scan",
+              "Limit",
+              "Nested Loop",
+              "Index Scan",
+              "CTE Scan",
+              "ModifyTable",
+              "CTE Scan",
+              "Aggregate",
+              "CTE Scan",
+              "Aggregate",
+              "CTE Scan",
+              "CTE Scan",
+              "Result",
+              "Seq Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 100
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 0.42,
+                "p95": 0.555,
+                "p99": 0.587,
+                "max": 0.587
+              },
+              "operationsPerSecond": 2346.196,
+              "rowsOrEffectsPerSecond": 58654.897
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 0,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 1.195,
+                "p95": 1.73,
+                "p99": 1.874,
+                "max": 1.874
+              },
+              "operationsPerSecond": 3323.973,
+              "rowsOrEffectsPerSecond": 83099.326
+            }
+          ]
+        },
+        {
+          "id": "observability_coverage",
+          "source": "lib/living-map/metric-reads.ts",
+          "firstConnectionMs": 1.383,
+          "firstMs": 2.668,
+          "firstUnits": 0,
+          "plan": {
+            "executionMs": 1.358,
+            "planningMs": 0.012,
+            "sharedHit": 686,
+            "sharedRead": 0,
+            "tempRead": 0,
+            "tempWritten": 0,
+            "nodes": [
+              "Aggregate",
+              "Bitmap Heap Scan",
+              "Bitmap Index Scan"
+            ],
+            "peakNodeKiB": 0,
+            "maxOutputRows": 30000
+          },
+          "warm": [
+            {
+              "concurrency": 1,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 40,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 1.408,
+                "p95": 1.486,
+                "p99": 1.87,
+                "max": 1.87
+              },
+              "operationsPerSecond": 703.938,
+              "rowsOrEffectsPerSecond": 0
+            },
+            {
+              "concurrency": 4,
+              "samples": 40,
+              "completed": 40,
+              "failed": 0,
+              "expectedZeroUnitOperations": 40,
+              "errorCounts": {},
+              "latencyMs": {
+                "p50": 1.47,
+                "p95": 1.962,
+                "p99": 2.137,
+                "max": 2.137
+              },
+              "operationsPerSecond": 2553.572,
+              "rowsOrEffectsPerSecond": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

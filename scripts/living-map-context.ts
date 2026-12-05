@@ -18,7 +18,7 @@ import packageManifest from "../package.json";
 const allowedImports = {
   "lib/living-map/engineering.ts": ["./graph"],
   "lib/living-map/engineering-coordination.ts": ["./engineering"],
-  "lib/living-map/engineering-health.ts": ["./engineering", "./engineering-coordination"],
+  "lib/living-map/engineering-health.ts": ["./engineering", "./engineering-coordination", "./metrics"],
   "lib/living-map/engineering-registry.ts": ["./engineering", "../../docs/architecture/engineering-backlog.json"],
   "scripts/living-map-context.ts": [
     "node:child_process", "node:fs", "node:path", "node:url", "typescript", "../lib/living-map/graph",
