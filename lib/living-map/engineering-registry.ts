@@ -6,6 +6,7 @@ const phase3Baseline = "d265cbbfb3efe9b21b9862539422238dcb1b06d8";
 const phase3 = "docs/architecture/engineering-technical-health-phase-3.md";
 const phase4 = "docs/architecture/engineering-shared-infrastructure-phase-4.md";
 const phase4Implementation = "278585e474929e28e756e9df7d634a250f8184ce";
+const phase4Accounting = "1513af78dfbb388e3d8f4e778a0e58ac1a26130f";
 const candidate = "ae85860f2f7cf79b160bfa3bd55adf735b8d3bf9";
 const priorSoftware = "5b21577e3bfffb8b09be6617404118fc124f0548";
 const production = "12b1b97dd1343a275cb4ce44cc80c397bffe25cc";
@@ -141,7 +142,7 @@ export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
     evidence: [
       { id: "invoice-retry-contract", layer: "intended", revision: candidate, method: "repository_contract",
         scope: "Invoice worker processing and durable retries.", reference: "docs/invoice-ingestion.md", watches: ["docs/invoice-ingestion.md", "lib/server/invoice-worker.ts"] },
-      { id: "invoice-expired-claim-checkpoint", layer: "verified", revision: phase4Implementation,
+      { id: "invoice-expired-claim-checkpoint", layer: "verified", revision: phase4Accounting,
         method: "independent_fixture", result: "pass", reference: phase4 + "#investigation-eng-005",
         scope: "Full operational schema on disposable PostgreSQL 17. Separate workers, stale claim fencing and checkpoint recovery with one fixture extraction.",
         testPaths: ["scripts/invoice-worker-tests.ts", "scripts/integration-operational-regression-tests.ts", "scripts/recovery-conformance.ts"],
@@ -252,7 +253,8 @@ export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
       transaction: "Open-event deduplication is transaction-bound. Terminal or ambiguous remote writes require reconciliation.",
       authorization: "Service roles may deliver scoped jobs, and provider connection/owner approval gates source use.",
     },
-    source: ["supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql","lib/integrations/accounting/repository.ts",
+    source: ["supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql",
+      "supabase/migrations/20261205014020_accounting_sync_attempt_fences.sql", "lib/integrations/accounting/repository.ts",
       "lib/integrations/accounting/sync-engine.ts", "lib/integrations/accounting/providers/zoho-books", "lib/server/operational/accounting-source.ts"],
     tests: [{ script: "test:accounting", paths: ["scripts/accounting-integration-tests.ts", "scripts/accounting-claim-db-tests.mts"] }],
     findings: ["TF-09","TF-10","TF-D05"],
@@ -261,11 +263,12 @@ export const ENGINEERING_CAPABILITIES: readonly EngineeringCapability[] = [
       method: "release_team_fixture", result: "pass",
       scope: "Independent historical synthetic upgrade and concurrent/rollback evidence. Accounting fixtures exercise service logic without external providers.", reference: releaseReport,
       testPaths: ["scripts/release/final-operational-rehearsal.mts"], watches: ["supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql","lib/integrations/accounting/repository.ts","lib/server/operational/accounting-source.ts"] },
-      { id: "accounting-claim-uncertainty-witness", layer: "verified", revision: phase4Implementation,
-        method: "independent_fixture", result: "pass", reference: phase4 + "#investigation-eng-005",
-        scope: "Isolated PostgreSQL and fixture providers exercise claim fencing, durable outcomes after history failure, review holds and read-back without a new create.",
+      { id: "accounting-claim-uncertainty-witness", layer: "verified", revision: phase4Accounting,
+        method: "independent_fixture", result: "pass", reference: phase4 + "#accounting-pilot-reconciliation",
+        scope: "Isolated PostgreSQL and fixture providers exercise claim fencing, atomic history rollback, review holds, remote identity retention and read-back without a new create.",
         testPaths: ["scripts/accounting-claim-db-tests.mts", "scripts/accounting-integration-tests.ts", "scripts/zoho-bridge-tests.ts", "scripts/recovery-conformance.ts"],
-        watches: ["lib/integrations/accounting/repository.ts", "lib/integrations/accounting/sync-engine.ts", "lib/integrations/accounting/providers/zoho-books"] }],
+        watches: ["supabase/migrations/20261205014020_accounting_sync_attempt_fences.sql", "lib/integrations/accounting/idempotency.ts",
+          "lib/integrations/accounting/repository.ts", "lib/integrations/accounting/sync-engine.ts", "lib/integrations/accounting/providers/zoho-books"] }],
   },
   {
     id: "production-custody", nodeIds: ["module:production","workflow:production.job-issue","workflow:production.job-receive","workflow:production.workspace","entity:production-job"], coverage: "partial",
@@ -392,7 +395,7 @@ export const ENGINEERING_TASKS: readonly EngineeringTask[] = [
     assumptions: { "evidence-environment": "synthetic", "tenant-scope": "active-business-and-actor" },
   },
   {
-    id: "ENG-005", baseCommit: phase4Implementation, capabilityId: "accounting-outbox", owner: "Accounting and integration operations",
+    id: "ENG-005", baseCommit: phase4Accounting, capabilityId: "accounting-outbox", owner: "Accounting and integration operations",
     scope: "Verify recovery across Accounting, Bridge and invoice processing without duplicating external or physical effects.",
     ownedPaths: [], exclusions: ["No provider requests, actual financial posting, production access or physical printing."],
     dependencies: [], findings: ["TF-04", "TF-09", "TF-17"],
@@ -412,7 +415,7 @@ const reports = [
   { taskId: "ENG-002", report: phase2, command: "npm run test:inventory", risk: "Domain fixture coverage. Protected schema ACLs and managed cutover require their own evidence." },
   { taskId: "ENG-003", report: phase2, command: "npm run test:bridge", risk: "Synthetic runtime coverage. Real Windows signing, printing and Tally recovery remain separate. Combined custody evidence is pending human review." },
   { taskId: "ENG-004", report: phase4, command: "npm run test:branch-facts", risk: "Production-like PostgREST cost, shared snapshot semantics and browser workspace switching remain unverified for this loader." },
-  { taskId: "ENG-005", report: phase4, command: "npm run test:accounting && npm run test:zoho && npm run test:bridge && npm run test:bridge:claim-postgres && npm run test:integration:operational", risk: "Attempt history can have gaps. Hosted provider reconciliation, signed Windows and physical effects require independent acceptance." },
+  { taskId: "ENG-005", report: phase4, command: "npm run test:accounting && npm run test:zoho && npm run test:bridge && npm run test:bridge:claim-postgres && npm run test:integration:operational", risk: "When local persistence remains unavailable before commit, financial lease recovery may lack a confirmed remote ID. Hosted provider reconciliation and physical effects require independent acceptance." },
   { taskId: "ENG-006", report: phase4, command: "npm run test:control-room", risk: "Provider health, full worker health and hosted monitoring coverage are unverified." },
 ];
 
@@ -513,14 +516,15 @@ export const ENGINEERING_DIAGNOSTICS: readonly DiagnosticTask[] = [
       { statement: "Fenced completion and stable reconciliation identity preserve recoverability when history or acknowledgements fail.", state: "supported" },
       { statement: "Financial lease expiry is sufficient evidence to retry a write.", state: "rejected" },
     ],
-    reproduction: [{ revision: phase4Implementation, method: "synthetic_fixture", result: "pass", reference: phase4 + "#investigation-eng-005" }],
+    reproduction: [{ revision: phase4Implementation, method: "synthetic_fixture", result: "pass", reference: phase4 + "#investigation-eng-005" },
+      { revision: phase4Accounting, method: "synthetic_fixture", result: "pass", reference: phase4 + "#accounting-pilot-reconciliation" }],
     recommendedVerification: [
       "npm run test:accounting", "npm run test:bridge:claim-postgres", "npm run test:integration:operational",
       "Review approved operator reconciliation and signed physical-device evidence before rollout.",
     ],
     diagnosis: {
-      conclusion: "Fixtures fenced old attempts, recovered safe work, retained committed results and held uncertain financial or physical effects.",
-      limitations: ["History is supplemental. The fixtures establish neither provider-side consistency nor actual device behavior."],
+      conclusion: "Fixtures fenced old attempts, verified atomic Accounting completion and history, recovered safe work and held uncertain effects.",
+      limitations: ["A prolonged local write outage can leave unresolved remote identity for reconciliation. Provider-side consistency and actual device behavior remain unverified."],
     },
     review: { status: "pending_human_review" },
   },
