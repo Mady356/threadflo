@@ -3,6 +3,25 @@ name: Pilot candidate checks
 on:
   push:
     branches: [codex/threadflo-pilot-rc]
+  pull_request:
+    branches: [main, codex/threadflo-pilot-rc]
+    paths:
+      - '.github/workflows/pilot-candidate.yml'
+      - 'app/api/internal/living-map/**'
+      - 'docs/architecture/**'
+      - 'lib/living-map/**'
+      - 'lib/observability/**'
+      - 'lib/operational/**'
+      - 'lib/server/**'
+      - 'lib/inventory/**'
+      - 'lib/integrations/accounting/**'
+      - 'lib/canonical/**'
+      - 'lib/research/**'
+      - 'lib/bridge/**'
+      - 'supabase/migrations/**'
+      - 'scripts/living-map-*.ts'
+      - 'scripts/performance/**'
+      - 'package*.json'
 
 permissions:
   contents: read
@@ -12,7 +31,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  repository-health:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Verify repository health controls
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          node --import tsx scripts/living-map-engineering-tests.ts
+          npm run --silent engineering:context -- health "$BASE_SHA"
+
   candidate:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -23,6 +64,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -42,6 +84,8 @@ jobs:
           npm ci --no-fund --no-audit
           npm audit --audit-level=high
           npm audit --prefix bridge-desktop --audit-level=high
+      - name: Record repository health after dependency checks
+        run: npm run --silent engineering:context -- health
       - name: Verify Living Map metric coverage and access
         run: |
           npm run test:living-map
