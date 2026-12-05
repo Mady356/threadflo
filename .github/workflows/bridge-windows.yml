@@ -93,8 +93,8 @@ jobs:
           $commit = (git rev-parse HEAD).Trim()
           if ($commit -ne $env:GITHUB_SHA) { throw 'Installer checkout does not match the workflow SHA.' }
           $desktop = Get-Content -Raw bridge-desktop/package.json | ConvertFrom-Json
-          $lock = Get-Content -Raw bridge-desktop/package-lock.json | ConvertFrom-Json
-          $electron = $lock.packages.'node_modules/electron'.version
+          $lock = Get-Content -Raw bridge-desktop/package-lock.json | ConvertFrom-Json -AsHashtable
+          $electron = $lock['packages']['node_modules/electron']['version']
           $installedElectron = node -p "require('./bridge-desktop/node_modules/electron/package.json').version"
           if ($LASTEXITCODE -ne 0 -or $installedElectron -ne $electron -or $desktop.devDependencies.electron -ne $electron) { throw 'Electron version does not match the exact pin.' }
           $cargo = cargo metadata --locked --offline --no-deps --format-version 1 --manifest-path bridge-agent/src-tauri/Cargo.toml
