@@ -1,0 +1,5 @@
+PASS camera prompt
+PASS camera granted
+PASS camera denied
+PASS camera unsupported
+PASS camera busy
