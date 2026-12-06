@@ -63,15 +63,30 @@ export function taskCycles(tasks: readonly EngineeringTask[]) {
   return cycles.sort();
 }
 
+type TaskReadiness = {
+  task: string;
+  status: "ready" | "blocked";
+  blockers: (
+    | { reason: "dependency_cycle" }
+    | { reason: "missing_reviewed_handoff"; dependency: string }
+  )[];
+};
+
 export function analyzeCoordination(
   tasks: readonly EngineeringTask[], handoffs: readonly EngineeringHandoff[], selected: readonly string[],
 ) {
   const requested = tasks.filter(task => selected.includes(task.id));
   const reviewed = new Set(handoffs.filter(handoff => handoff.status === "accepted" && handoff.reviewEvidence).map(handoff => handoff.taskId));
+  const cycleMembers = new Set(taskCycles(tasks));
+  const dependencies = requested.map(task => ({
+    task: task.id,
+    unresolved: task.dependencies.filter(id => !reviewed.has(id)),
+  }));
+
   return {
     tasks: requested.map(task => task.id),
-    unresolvedDependencies: requested.flatMap(task => task.dependencies.filter(id => !reviewed.has(id))
-      .map(dependency => ({ task: task.id, dependency }))),
+    unresolvedDependencies: dependencies.flatMap(({ task, unresolved }) =>
+      unresolved.map(dependency => ({ task, dependency }))),
     overlaps: requested.flatMap((left, index) => requested.slice(index + 1).flatMap(right =>
       left.ownedPaths.flatMap(path => right.ownedPaths.filter(other => pathsOverlap(path, other))
         .map(other => ({ tasks: [left.id, right.id], paths: [path, other] }))))),
@@ -79,6 +94,14 @@ export function analyzeCoordination(
       Object.entries(left.assumptions).flatMap(([key, value]) =>
         right.assumptions[key] !== undefined && right.assumptions[key] !== value
           ? [{ tasks: [left.id, right.id], key, values: [value, right.assumptions[key]] }] : []))),
+    readiness: dependencies.map<TaskReadiness>(({ task, unresolved }) => {
+      const blockers: TaskReadiness["blockers"] = [];
+      if (cycleMembers.has(task)) blockers.push({ reason: "dependency_cycle" });
+      for (const dependency of unresolved) {
+        blockers.push({ reason: "missing_reviewed_handoff", dependency });
+      }
+      return { task, status: blockers.length ? "blocked" : "ready", blockers };
+    }),
   };
 }
 
