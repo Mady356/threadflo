@@ -134,7 +134,7 @@ export function FollowUpEvidence({ record }: { record: FollowUp }) {
       <p>Checked revision <code>{receipt.revision}</code></p>
       {integration.status === "stale" && integration.currentRevision && <p>Current integration revision <code>{integration.currentRevision}</code></p>}
       <details><summary>Integration receipt</summary>
-        <p>Verified at {formatTime(receipt.observedAt)} · {label(receipt.environment)}</p>
+        <p>Checked at {formatTime(receipt.observedAt)} · {label(receipt.environment)}</p>
         <p>Approved baseline <code>{receipt.subject.source}</code></p>
         <p>Contract <code>{receipt.subject.contract}</code></p>
         <p>Reviewed artifact <code>{receipt.subject.artifact}</code> · {label(receipt.subject.review)}</p>
