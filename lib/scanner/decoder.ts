@@ -19,7 +19,10 @@ type DetectorConstructor = {
   getSupportedFormats?(): Promise<string[]>;
 };
 
+export class UnsupportedLabelDecoder extends Error {}
 export async function softwareDecoder(): Promise<FrameDecoder> {
+  if (!document.createElement("canvas").getContext("2d"))
+    throw new UnsupportedLabelDecoder("Canvas decoding unavailable");
   const {
     BrowserMultiFormatReader,
     BarcodeFormat,

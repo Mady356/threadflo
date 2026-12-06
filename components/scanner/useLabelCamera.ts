@@ -1,6 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createFrameDecoder, type FrameDecoder } from "@/lib/scanner/decoder";
+import {
+  createFrameDecoder,
+  UnsupportedLabelDecoder,
+  type FrameDecoder,
+} from "@/lib/scanner/decoder";
 
 type CameraState =
   "idle" | "starting" | "active" | "denied" | "unsupported" | "interrupted";
@@ -57,10 +61,15 @@ export function useLabelCamera(
       let decode: FrameDecoder;
       try {
         decode = await createFrameDecoder();
-      } catch {
+      } catch (error) {
         if (id === session.current) {
           stop();
-          setState("interrupted");
+          resume.current = false;
+          setState(
+            error instanceof UnsupportedLabelDecoder
+              ? "unsupported"
+              : "interrupted",
+          );
         }
         return;
       }
@@ -104,7 +113,13 @@ export function useLabelCamera(
                 if (performance.now() - emptySince > 350) previous = "";
               }
             }
-          } catch {
+          } catch (error) {
+            if (error instanceof UnsupportedLabelDecoder) {
+              stop();
+              resume.current = false;
+              setState("unsupported");
+              return;
+            }
             interrupted();
             return;
           }

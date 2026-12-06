@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
-import type { MasterSearchResult } from "@/lib/master-search";
 import {
   lookupLabel,
   type Resolution,
@@ -53,8 +52,10 @@ type Props = {
   autoLookup?: boolean;
   context?: string;
   resolve?: (code: string, signal: AbortSignal) => Promise<ScanPanel>;
-  onScanValue?: (value: string, signal: AbortSignal) => Promise<boolean>;
-  onResolved?: (result: MasterSearchResult) => void;
+  onScanValue?: (
+    value: string,
+    signal: AbortSignal,
+  ) => Promise<boolean | ScanPanel>;
   sale?: {
     lines: { id: string; name: string; detail: string }[];
     count: string;
@@ -152,7 +153,7 @@ function ScannerSession({
   const controller = useRef<AbortController | null>(null),
     dialog = useRef<HTMLDialogElement>(null);
   const read = useRef<(v: string) => void>(() => {}),
-    returnTo = useRef("");
+    sourceResult = useRef<ScanPanel | null>(null);
   const camera = useLabelCamera(
     !viewingSale,
     Boolean(
@@ -173,6 +174,7 @@ function ScannerSession({
     setCode(value);
     setPanel(null);
     setColour("");
+    sourceResult.current = null;
   }
   function close() {
     cancel();
@@ -222,6 +224,7 @@ function ScannerSession({
     if (resolve) return resolve(input, signal);
     if (onScanValue) {
       const ok = await onScanValue(input, signal);
+      if (typeof ok === "object") return ok;
       if (!ok)
         return {
           kind: "ineligible",
@@ -269,6 +272,7 @@ function ScannerSession({
     try {
       const next = await run(task.signal);
       if (task.signal.aborted || controller.current !== task) return false;
+      if (next.kind === "choice") sourceResult.current = next;
       setPanel(next);
       if (next.kind !== "added") setLast({ title: next.title, detail: input });
       if (next.kind === "added") {
@@ -279,12 +283,17 @@ function ScannerSession({
       }
       if (next.recordPath) {
         const origin = new URL(window.location.href);
+        if (workflow === "find" && origin.pathname !== "/scan") {
+          const caller = origin.pathname + origin.search;
+          origin.pathname = "/scan";
+          origin.search = "";
+          origin.searchParams.set("backTo", caller);
+        }
         origin.searchParams.set("scanLabel", input);
         origin.searchParams.delete("code");
         window.history.replaceState(window.history.state, "", origin);
-        returnTo.current = origin.pathname + origin.search;
         const target = new URL(next.recordPath, origin);
-        target.searchParams.set("fromScanner", returnTo.current);
+        target.searchParams.set("fromScanner", origin.pathname + origin.search);
         camera.stop();
         if (target.pathname === origin.pathname)
           window.location.assign(target.pathname + target.search);
@@ -467,7 +476,8 @@ function ScannerSession({
       return;
     }
     if (selecting) {
-      void find(code);
+      if (sourceResult.current) setPanel(sourceResult.current);
+      else void find(code);
       return;
     }
     close();

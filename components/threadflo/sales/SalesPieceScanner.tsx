@@ -11,6 +11,7 @@ import {
   loadSelectedSalePiece,
 } from "@/lib/threadflo/sales-piece-source";
 import type { VoucherLine } from "@/lib/threadflo/voucher-config";
+import { ScannerDraftSaveUnconfirmed } from "@/lib/threadflo/sales-visit-recovery";
 import type { RetailPiece } from "@/lib/threadflo/retail-workflow";
 
 type Props = {
@@ -198,6 +199,13 @@ export function SalesPieceScanner(props: Props) {
             try {
               await latest.current.add(record.productId, fresh, colour, signal);
             } catch (e) {
+              if (!(e instanceof ScannerDraftSaveUnconfirmed))
+                return denied(
+                  record,
+                  e instanceof Error
+                    ? e.message
+                    : "Review the current draft and selected stock.",
+                );
               return recovery(
                 fresh,
                 e instanceof Error

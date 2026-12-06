@@ -553,11 +553,10 @@ export function TransferWorkspace({
         selected.find(row=>row.stock.id===line.stockId)?.stock.barcode,
         data.stocks.find(stock=>stock.id===line.custodyId || stock.id===line.stockId)?.barcode,
       ].some(label=>sameLabel(label,value)));
-      if(matches.length>1)throw Error("Several outstanding pieces share this code. Select the exact transfer line.");
+      if(matches.length>1)return {kind:"ambiguous" as const,title:"Several outstanding pieces match",detail:"Select the exact transfer line."};
       const line=matches[0];
       if (!line) {
-        setError("This barcode is not an outstanding piece on this transfer.");
-        return false;
+        return {kind:"ineligible" as const,title:"No outstanding piece on this transfer",detail:value};
       }
       setVerified((old) => (old.includes(line.id) ? old : [...old, line.id]));
       setArrivals((old) => ({ ...old, [line.id]: "1" }));
@@ -581,11 +580,10 @@ export function TransferWorkspace({
       (row: TransferStock["stock"]) =>
         sameLabel(row.barcode,value) || sameLabel(row.sku,value),
     );
-    if(matches?.length>1)throw Error("Several lots share this code. Choose the exact stock from the source list.");
+    if(matches?.length>1)return {kind:"ambiguous" as const,title:"Several lots share this code",detail:"Choose the exact stock from the source list."};
     const stock=matches?.[0];
     if (!stock) {
-      setError("No matching available stock at the selected source.");
-      return false;
+      return {kind:"ineligible" as const,title:"Unavailable at the selected source",detail:value};
     }
     if (selected.some((row) => row.stock.id === stock.id)) return true;
     const product = body.products?.find(

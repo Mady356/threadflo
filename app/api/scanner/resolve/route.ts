@@ -140,7 +140,12 @@ export async function GET(request: Request) {
       visible.push(row);
     }
     const result = resolveCandidates(visible);
-    if (production && result.kind === "match" && result.record.kind !== "job") {
+    if (
+      production &&
+      url.searchParams.get("related") === "1" &&
+      result.kind === "match" &&
+      result.record.kind !== "job"
+    ) {
       try {
         const args = {
           p_group: actor.businessGroupId,

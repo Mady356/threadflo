@@ -320,8 +320,7 @@ export function JobIssueComposer({
   }
   async function scanned(code: string,signal: AbortSignal) {
     if (!picker || !job.source) {
-      setError("Choose the source location first");
-      return false;
+      return {kind:"ineligible" as const,title:"Choose the source location first",detail:code};
     }
     const b = await orderJSON(
       `/api/production/stock/search?${new URLSearchParams({ entity, location: job.source, q: code })}`,
@@ -331,10 +330,7 @@ export function JobIssueComposer({
       [s.barcode, s.sku, s.metadata.receiptOutputReference].some(label=>sameLabel(label,code)),
     );
     if (!matches.length) {
-      setError(
-        "Code not available at this source. Check its location, condition and remaining quantity.",
-      );
-      return false;
+      return {kind:"ineligible" as const,title:"Unavailable at this source",detail:code,meta:"Check its location, condition and remaining quantity."};
     }
     setProducts((current) =>
       Array.from(

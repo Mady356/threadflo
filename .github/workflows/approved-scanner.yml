@@ -51,7 +51,7 @@ jobs:
           curl --retry 25 --retry-connrefused --retry-delay 2 -fsS "$SCANNER_TEST_BASE/login" -o /dev/null
           SCANNER_TEST_OUT="$RUNNER_TEMP/lookup" node scripts/scanner-lookup-browser-tests.cjs || failed=1
           SCANNER_SALES_OUTPUT="$RUNNER_TEMP/sales" node scripts/scanner-sales-browser-tests.cjs || failed=1
-          node --import tsx scripts/scanner-camera-browser-tests.cjs || failed=1
+          SCANNER_CAMERA_OUTPUT="$RUNNER_TEMP/camera" node --import tsx scripts/scanner-camera-browser-tests.cjs || failed=1
           CHROMIUM_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")" PRODUCTION_TEST_BASE="$SCANNER_TEST_BASE" PRODUCTION_ISSUE_OUT="$RUNNER_TEMP/issues" node --import tsx scripts/production-issue-browser-tests.cjs || failed=1
           exit "$failed"
       - name: Build production application
@@ -65,6 +65,7 @@ jobs:
           path: |
             ${{ runner.temp }}/lookup
             ${{ runner.temp }}/sales
+            ${{ runner.temp }}/camera
             ${{ runner.temp }}/issues
           if-no-files-found: ignore
           retention-days: 7

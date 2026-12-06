@@ -30,11 +30,30 @@ export default function ScannedItem({
     setResult(null);
     setError("");
     void lookupLabel(workflow, entity, code, controller.signal)
-      .then((next) => {
+      .then(async (next) => {
         if (controller.signal.aborted) return;
         if (next.kind !== "match" || next.record.id !== id)
           throw Error("This label changed. Scan it again.");
         setResult(next);
+        if (workflow === "production") {
+          try {
+            const detail = await lookupLabel(
+              workflow,
+              entity,
+              code,
+              controller.signal,
+              "",
+              true,
+            );
+            if (controller.signal.aborted) return;
+            if (detail.kind !== "match" || detail.record.id !== id)
+              throw Error("Item changed");
+            setResult(detail);
+          } catch {
+            if (!controller.signal.aborted)
+              setResult({ ...next, jobsUnavailable: true });
+          }
+        }
       })
       .catch((e) => {
         if (!controller.signal.aborted) setError(e.message);
@@ -48,13 +67,18 @@ export default function ScannedItem({
       "?" +
       new URLSearchParams({ entity, scanLabel: code });
     if (from) {
-      const dest = new URL(from, window.location.origin);
-      if (
-        dest.origin === window.location.origin &&
-        dest.searchParams.has("scanLabel")
-      ) {
-        router.replace(dest.pathname + dest.search);
-        return;
+      try {
+        const dest = new URL(from, window.location.origin);
+        if (
+          dest.origin === window.location.origin &&
+          ["/production", "/scan"].includes(dest.pathname) &&
+          dest.searchParams.has("scanLabel")
+        ) {
+          router.replace(dest.pathname + dest.search);
+          return;
+        }
+      } catch {
+        /* Fall back to the scanner for this workflow. */
       }
     }
     router.replace(fallback);
@@ -130,6 +154,8 @@ export default function ScannedItem({
                       Retry related work
                     </Button>
                   </div>
+                ) : !result?.jobs ? (
+                  <p role="status">Loading related work…</p>
                 ) : (
                   <div className="label-last">
                     <strong>No linked production work</strong>

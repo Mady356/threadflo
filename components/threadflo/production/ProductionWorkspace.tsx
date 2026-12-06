@@ -2004,31 +2004,6 @@ export function ProductionWorkspace({
             }
             return true;
           }}
-          onResolved={(result) => {
-            if (!job && !sheet) setQuery(result.title);
-            else if (
-              sheet === "items" &&
-              job &&
-              result.type === "product_passport"
-            ) {
-              const matches = data.stocks.filter(
-                (s) =>
-                  s.product_id === result.id &&
-                  s.location_id === job.source &&
-                  s.status === "in_stock" &&
-                  s.quantity > 0 &&
-                  !s.metadata.condition &&
-                  !s.metadata.reservation,
-              );
-              if (matches.length === 1) addStock(matches[0]);
-              else
-                setNotice(
-                  "Choose the exact stock identity and quantity from the matching results.",
-                );
-              setSearch(result.title);
-            } else setSearch(result.title);
-            setScan(false);
-          }}
         />
       ) : null}
       {sheet==='receive' && job?.receiptWorkflowVersion===2 && entry==="receive" && params.get("job")===job.id && params.get("order") && params.get("change")

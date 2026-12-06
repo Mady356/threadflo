@@ -255,6 +255,7 @@ try {
               code,
               entity,
               location: workflow === "sales" ? a.location : "",
+              related: workflow === "production" ? "1" : "",
             }),
           {
             headers: {

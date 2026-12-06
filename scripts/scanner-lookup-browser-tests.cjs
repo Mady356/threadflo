@@ -99,7 +99,7 @@ async function main() {
       const records = [product, lot, { ...piece, status: pieceStatus }, nextPiece];
       const record = key === "RETRY-CODE" ? product : records.find(row => row.code === key);
       return route.fulfill({ json: record ? { kind: "match", record,
-        jobs: query.workflow === "production" && record.id === piece.id ? jobRefs : [],
+        ...(query.related==="1" ? {jobs:record.id===piece.id?jobRefs:[]} : {}),
       } : { kind: "unknown" } });
     });
 

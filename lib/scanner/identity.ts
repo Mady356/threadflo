@@ -76,10 +76,17 @@ export async function lookupLabel(
   code: string,
   signal: AbortSignal,
   location = "",
+  includeRelated = false,
 ): Promise<Resolution> {
   const response = await fetch(
     "/api/scanner/resolve?" +
-      new URLSearchParams({ workflow, entity, location, code }),
+      new URLSearchParams({
+        workflow,
+        entity,
+        location,
+        code,
+        ...(includeRelated ? { related: "1" } : {}),
+      }),
     { signal, cache: "no-store" },
   );
   if (!response.ok)

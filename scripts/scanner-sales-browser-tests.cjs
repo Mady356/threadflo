@@ -373,6 +373,12 @@ async function main() {
       name: /^(select|choose).*?(piece|stock)/i,
     });
     await chooseStock.click();
+    await expect(
+      scanner.getByRole("heading", { name: "Choose a piece" }),
+    ).toBeVisible();
+    await capture("sales-stock-selection-390");
+    await action("Back to label").click();
+    await chooseStock.click();
     const exactStock = page.getByText(stocks[1].barcode, { exact: true });
     const selectSecond = page
       .getByRole("button", { name: new RegExp(stocks[1].barcode) })
@@ -413,6 +419,7 @@ async function main() {
       scanner.getByRole("heading", { name: "Current sale" }),
     ).toBeVisible();
     await expect(scanner).toContainText(stocks[1].barcode);
+    await capture("sales-saved-destination-390");
     await action("Scan another item").click();
     await expect(field).toBeVisible();
     await page.reload();

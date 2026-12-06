@@ -7,7 +7,7 @@ import {
   type VisitRecord,
 } from "@/lib/threadflo/sales-visit";
 import {salesVisitForDisplay} from '@/lib/threadflo/sales-visit-display';
-import {assertVisitSource,validVisitRecovery,retainedConfirmationVisit} from '@/lib/threadflo/sales-visit-recovery';
+import {ScannerDraftSaveUnconfirmed,assertVisitSource,validVisitRecovery,retainedConfirmationVisit} from '@/lib/threadflo/sales-visit-recovery';
 export function useSalesVisit(initial: SalesVisit, scope: string) {
   const key = `threadflo:sales:v3:${scope}:${initial.id}`;
   const [visit, setVisit] = useState(initial),
@@ -380,7 +380,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       catch (e) {
         const message=(e instanceof Error ? e.message+" " : "")+"Check the saved draft before retrying.";
         setError(message);
-        throw Error(message);
+        throw new ScannerDraftSaveUnconfirmed(message);
       }
     },
     async checkScannerSave(stockId:string,retry:boolean):Promise<"saved"|"retryable"|"unconfirmed"> {
@@ -405,7 +405,11 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       if(knownFailure.current || !current.current.document.lines.some(line=>line.stockId===stockId))return "unconfirmed";
       if(!retry)return "retryable";
       await persist(current.current);
-      return "saved";
+      const verified=await fetch(`/api/sales/visits?id=${initial.id}`,{cache:"no-store"});
+      if(!verified.ok)return "unconfirmed";
+      const body=await verified.json();
+      assertVisitSource(body,initial.id,String(initial.document.h.company_entity_id));
+      return salesVisitForDisplay(body).document.lines.some(line=>line.stockId===stockId)?"saved":"unconfirmed";
     },
     reconcile,
     // A successfully rechecked stock conflict may dismiss only a definitive

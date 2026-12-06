@@ -186,7 +186,7 @@ export function SoldPiecePicker({
           onScanValue={async (value) => {
             setQuery(value);
             const matches=lines.filter(line=>sameLabel(line.snapshot.stockBarcode,value));
-            if(matches.length>1)throw Error("Several sold pieces match. Select the original line.");
+            if(matches.length>1)return {kind:"ambiguous" as const,title:"Several sold pieces match",detail:"Select the exact original line."};
             const match=matches[0];
             if (match && !locked)
               setMarked((old) =>

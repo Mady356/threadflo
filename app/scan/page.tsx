@@ -11,7 +11,24 @@ export default function ScanPage() {
       workflow="find"
       initialCode={params.get("scanLabel") || deep}
       autoLookup={Boolean(deep && !params.has("scanLabel"))}
-      onClose={() => router.push("/more")}
+      onClose={() => {
+        const caller = params.get("backTo");
+        if (caller?.startsWith("/") && !caller.startsWith("//")) {
+          try {
+            const from = new URL(caller, window.location.origin);
+            if (
+              from.origin === window.location.origin &&
+              !from.pathname.startsWith("/scan")
+            ) {
+              router.replace(from.pathname + from.search);
+              return;
+            }
+          } catch {
+            /* Invalid return paths use the workspace destination. */
+          }
+        }
+        router.replace("/more");
+      }}
     />
   );
 }
