@@ -58,7 +58,14 @@ The $0 phone session can use NetBird Free, the existing Mac, and the same synthe
 
 Use Chrome on Android and Safari on iPhone. Open the HTTPS origin in the browser, sign in to staging, install to the Home Screen, and repeat sign-in and offline recovery in the installed app. Open **Find Product or Item** at `/scan`. For the existing **Fictional Atelier A / Main Godown** staging fixture, type `FIC-A-01` in Sales for **Fictional saree A** and `TFQANOMATCH12` for the unknown-code case. The authorized Sales API returned one matching product with one saleable unit for the first code and zero for the second. The former test label, `FICBARA0001`, belongs to a legacy stock lot. The pieces endpoint found it, but the exact Sales scanner path accepts a serialized piece or a catalogue code, so that lot label could not add an item. Mark the on-device manual lookup pending until the founder retries with the verified item code. Use an actual serialized staging fixture for permanent-label acceptance. Upload the synthetic invoice, open its PDF, verify the attachment in the native share sheet and cancel, then download and reopen the file. Verify physical labels and documents on a Windows machine whose own queues reach the assigned printers. Confirm reachability from that Windows machine before the hardware session.
 
-The founder reported difficulty keeping track of scan progress and repeated camera permission prompts when opening the camera. Review scan progress, success and error feedback, and permission behavior in a later scanner design pass.
+### Barcode scanner follow-ups
+
+- [ ] Make a recognized label open its linked record. In Sales, show the matched item or piece and make the next action clear so the operator can continue from the match.
+- [ ] Make manual barcode and item-code lookup case-insensitive while keeping exact identity matching.
+- [ ] Accept the full value printed on the label. If a short item code is also supported, label it clearly on the tag and next to the entry field.
+- [ ] Redesign the barcode camera screens across workflows. Make scan progress and the last result easy to track. Investigate the repeated iPhone camera permission prompts and verify the revised flow in Safari and the installed web app.
+
+The synthetic store has no recorded purchase or sale invoice to exercise Threadflo’s in-app share action. The direct synthetic PDF is available for the iPhone share sheet and Files checks. In-app sharing still requires a saved synthetic invoice fixture.
 
 ## Remaining approvals and production cutover
 
