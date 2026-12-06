@@ -1892,7 +1892,7 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
       {pieceLineId&&visit.document.lines.find(l=>l.id===pieceLineId)?<PiecePicker key={pieceLineId} line={visit.document.lines.find(l=>l.id===pieceLineId)!} entity={String(visit.document.h.company_entity_id)} location={loc} existing={visit.document.lines} initialPiece={scannedPiece} onSelect={resolvePiece} onScan={()=>{pieceScanIntent.current=pieceLineId;setPieceLineId(null);setScannedPiece(undefined);setScan(true);}} onClose={()=>{setPieceLineId(null);setScannedPiece(undefined);}}/>:null}
       {scan ? <SalesPieceScanner key={visit.id+":"+loc} entity={String(visit.document.h.company_entity_id)} location={loc}
         lines={visit.document.lines} target={visit.document.lines.find(l=>l.id===pieceScanIntent.current)}
-        add={addScannedStock} close={()=>{const target=pieceScanIntent.current;pieceScanIntent.current=null;setScan(false);if(target)setPieceLineId(target);}}/> : null}
+        savedLines={state.record?.document.document.lines || []} checkSaved={state.checkScannerSave} add={addScannedStock} close={()=>{const target=pieceScanIntent.current;pieceScanIntent.current=null;setScan(false);if(target)setPieceLineId(target);}}/> : null}
     </section>
   );
 }

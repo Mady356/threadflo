@@ -1,4 +1,5 @@
 "use client";
+import { sameLabel } from "@/lib/scanner/identity";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { JobIssueSurface } from "./JobIssueSurface";
@@ -317,7 +318,7 @@ export function JobIssueComposer({
     });
     setPicker(null);
   }
-  async function scanned(code: string) {
+  async function scanned(code: string,signal: AbortSignal) {
     if (!picker || !job.source) {
       setError("Choose the source location first");
       return false;
@@ -325,8 +326,9 @@ export function JobIssueComposer({
     const b = await orderJSON(
       `/api/production/stock/search?${new URLSearchParams({ entity, location: job.source, q: code })}`,
     );
+    signal.throwIfAborted();
     const matches = b.stocks.filter((s: Stock) =>
-      [s.barcode, s.sku, s.metadata.receiptOutputReference].includes(code),
+      [s.barcode, s.sku, s.metadata.receiptOutputReference].some(label=>sameLabel(label,code)),
     );
     if (!matches.length) {
       setError(

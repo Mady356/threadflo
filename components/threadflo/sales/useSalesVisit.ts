@@ -378,10 +378,34 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       if (!snapshot) throw Error("Check the current draft save before adding another label.");
       try { await persist(snapshot); }
       catch (e) {
-        const message="Check saved result before retrying. The current draft and operation are retained.";
+        const message=(e instanceof Error ? e.message+" " : "")+"Check the saved draft before retrying.";
         setError(message);
         throw Error(message);
       }
+    },
+    async checkScannerSave(stockId:string,retry:boolean):Promise<"saved"|"retryable"|"unconfirmed"> {
+      await queue.current.catch(()=>undefined);
+      const operation=pending.current;
+      if(denied.current || corruptPending.current || lock.current) return "unconfirmed";
+      if(operation) {
+        const original=operation.document as SalesVisit;
+        if(operation.action!=="save" || !original.document.lines.some(line=>line.stockId===stockId))return "unconfirmed";
+        if(await reconcile())return current.current.document.lines.some(line=>line.stockId===stockId)?"saved":"unconfirmed";
+        if(reconciliationRead.current!=="not_found")return "unconfirmed";
+        if(!retry)return "retryable";
+        if(await command("save"))return current.current.document.lines.some(line=>line.stockId===stockId)?"saved":"unconfirmed";
+        return "unconfirmed";
+      }
+      const response=await fetch(`/api/sales/visits?id=${initial.id}`,{cache:"no-store"});
+      if(response.ok) {
+        const body=await response.json();
+        assertVisitSource(body,initial.id,String(initial.document.h.company_entity_id));
+        if(salesVisitForDisplay(body).document.lines.some(line=>line.stockId===stockId)){setRecord(body);return "saved";}
+      } else if(response.status!==404)return "unconfirmed";
+      if(knownFailure.current || !current.current.document.lines.some(line=>line.stockId===stockId))return "unconfirmed";
+      if(!retry)return "retryable";
+      await persist(current.current);
+      return "saved";
     },
     reconcile,
     // A successfully rechecked stock conflict may dismiss only a definitive

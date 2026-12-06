@@ -1213,14 +1213,15 @@ function PurchaseReturnFlow() {
               <PrimaryActionBar flow><Button variant="primary" disabled={!scanMatch} onClick={() => { if (!scanMatch) return; if (!allocations[scanMatch.id]?.length) select(scanMatch); setSearch(""); setScan(false); }}>Use matched item</Button><Button onClick={() => setScan(false)}>Back to return</Button></PrimaryActionBar>
             </ProductionFlow>
           )}
-          onScanValue={async (code) => {
+          onScanValue={async (code,signal) => {
             setScanMatch(null);
             try {
               const response = await fetch(
                   `/api/purchase-invoices/reversal?id=${encodeURIComponent(purchase)}&code=${encodeURIComponent(code)}`,
-                  { cache: "no-store" },
+                  { cache: "no-store",signal },
                 ),
                 body = await response.json();
+              signal.throwIfAborted();
               if (!response.ok) throw Error(body.error);
               const matches = (body.scanItemIds || [])
                 .map((id: string) => plan?.items.find((item) => item.id === id))

@@ -1,4 +1,5 @@
 "use client";
+import { sameLabel } from "@/lib/scanner/identity";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -403,7 +404,8 @@ export function TransferWorkspace({
       setDocument(current);
       setSelected(
         current.lines.flatMap((line) => {
-          const stock = body.stocks?.find(
+          signal.throwIfAborted();
+    const matches = body.stocks?.filter(
             (stock: TransferStock["stock"]) =>
               stock.id ===
               (current.status === "draft" ? line.stockId : line.custodyId),
@@ -542,22 +544,18 @@ export function TransferWorkspace({
     };
     await operation.submit(request);
   }
-  async function scanValue(value: string) {
+  async function scanValue(value: string, signal:AbortSignal) {
     if (!document) {
       setQuery(value);
       return true;
     }
     if (view === "arrival") {
-      const line = document.lines.find(
-        (line) =>
-          line.received < line.quantity &&
-          (selected.find((row) => row.stock.id === line.stockId)?.stock
-            .barcode === value ||
-            data.stocks.find(
-              (stock) =>
-                stock.id === line.custodyId || stock.id === line.stockId,
-            )?.barcode === value),
-      );
+      const matches = document.lines.filter(line => line.received < line.quantity && [
+        selected.find(row=>row.stock.id===line.stockId)?.stock.barcode,
+        data.stocks.find(stock=>stock.id===line.custodyId || stock.id===line.stockId)?.barcode,
+      ].some(label=>sameLabel(label,value)));
+      if(matches.length>1)throw Error("Several outstanding pieces share this code. Select the exact transfer line.");
+      const line=matches[0];
       if (!line) {
         setError("This barcode is not an outstanding piece on this transfer.");
         return false;
@@ -575,14 +573,17 @@ export function TransferWorkspace({
         offset: "0",
       }),
       response = await fetch(`/api/production/stock/search?${params}`, {
-        cache: "no-store",
+        signal, cache: "no-store",
       }),
       body = await response.json();
     if (!response.ok) throw Error(body.error || "Inventory unavailable");
-    const stock = body.stocks?.find(
+    signal.throwIfAborted();
+    const matches = body.stocks?.filter(
       (row: TransferStock["stock"]) =>
-        row.barcode === value || row.sku === value,
+        sameLabel(row.barcode,value) || sameLabel(row.sku,value),
     );
+    if(matches?.length>1)throw Error("Several lots share this code. Choose the exact stock from the source list.");
+    const stock=matches?.[0];
     if (!stock) {
       setError("No matching available stock at the selected source.");
       return false;

@@ -24,6 +24,7 @@ returns jsonb language sql stable security invoker set search_path='' as $$
    select p.id,p.title,p.sku,p.item_master_id,p.metadata,to_jsonb(p) as fields,
      coalesce(nullif(p.metadata->>'business_product_code',''),nullif(to_jsonb(p)->>'business_product_code',''),p.sku) as item_code
    from public.products p where p.business_group_id=p_group and exists(select from branch)
+   and (p_location is null or exists(select from places))
    and (p.current_entity_id=p_entity or exists(select from stock u where u.product_id=p.id))
  ), master as (
    select * from public.scanner_optional_masters(p_group,array(select distinct item_master_id from items where item_master_id is not null),array(select id from places))
