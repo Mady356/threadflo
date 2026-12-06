@@ -33,6 +33,9 @@ function WorkflowRates({ value }: { value: NonNullable<Snapshot["runtime"]["metr
       {input.source} · {input.recordsRead} of at most {input.rowLimit} records read
       {input.truncated ? " · Coverage clipped" : ""}
       {input.reason ? ` · ${describeReason(input.reason)}` : ""}
+      {input.consistency === "read_committed_pages"
+        ? " · Paginated reads use a separate database snapshot for each page. Records can change between pages."
+        : ""}
     </p>)}
     {value.results.length === 0 ? <p>No workflow rates are available for this window.</p> : (
       <ul className={styles.detailRows}>
