@@ -19,15 +19,38 @@ function retryableCorrection(goal, phase) {
     correctionRetryReasons.includes(goal.reason);
 }
 
-function retryableCheckRepair(goal, phase, events, tasks) {
+function checkRepairTimeRemaining(goal, phase, events, tasks) {
   if (goal.status !== "failed" || phase.stage !== "implementation" || !phase.approved || phase.approved !== phase.plan_hash ||
-      !correctionRetryReasons.includes(goal.reason) || !tasks.length || tasks.some(task => task.status !== "complete")) return false;
-  const execution = events.slice(events.findLastIndex(event => event.kind === "dispatch.claimed") + 1);
-  const latestRequest = events.findLast(event => event.kind === "verification.requested");
+      !tasks.length || tasks.some(task => task.status !== "complete")) return 0;
+  const approval = events.findLastIndex(event => event.kind === "plan.approved" && event.details.digest === phase.approved);
+  if (approval === -1) return 0;
+  const approvedEvents = events.slice(approval + 1);
+  const claim = approvedEvents.findLastIndex(event => event.kind === "dispatch.claimed");
+  if (claim === -1) return 0;
+  const execution = approvedEvents.slice(claim + 1);
+  const latestRequest = approvedEvents.findLast(event => event.kind === "verification.requested");
   const retryInterruptedAtStartup = !execution.some(event => event.kind === "workspace.isolated") &&
     latestRequest?.details.reason === "retry_check_repair" && latestRequest.details.source === goal.spec.baseline;
-  return retryInterruptedAtStartup || (execution.findLast(event => event.kind === "model.session")?.details.stage === "correction" &&
-    execution.some(event => event.kind === "acceptance.check" && event.details.passed === false));
+  const failedCheckRepair = execution.findLast(event => event.kind === "model.session")?.details.stage === "correction" &&
+    execution.some(event => event.kind === "acceptance.check" && event.details.passed === false);
+  const expiredBeforeClaim = goal.reason === "budget_exhausted" && goal.deadline <= approvedEvents[claim].at && retryInterruptedAtStartup;
+  if (!expiredBeforeClaim &&
+      (!correctionRetryReasons.includes(goal.reason) || !(retryInterruptedAtStartup || failedCheckRepair))) return 0;
+
+  // Charge the approved wall allowance for every dispatch. Intervals explicitly parked
+  // between claims do not consume the allowance, even when the supervisor was offline.
+  let elapsed = 0;
+  let activeSince = null;
+  for (const event of approvedEvents) {
+    if (event.kind === "dispatch.claimed") {
+      if (activeSince === null) activeSince = event.at;
+    } else if (activeSince !== null &&
+        ["goal.stopped", "dispatch.recovered", "goal.completed", "review.recorded"].includes(event.kind)) {
+      elapsed += Math.max(0, event.at - activeSince);
+      activeSince = null;
+    }
+  }
+  return activeSince === null ? Math.max(0, goal.spec.budget.wallMs - elapsed) : 0;
 }
 
 export class WorkspaceStore extends PlanStore {
@@ -226,10 +249,14 @@ export class WorkspaceStore extends PlanStore {
             && phase.approved === phase.plan_hash && phase.approved && this.all("SELECT status FROM workspace_tasks WHERE goal=?", id)
               .every(task => task.status === "complete");
           const correctionRetry = retryableCorrection(goal, phase);
-          const checkRepairRetry = goal.status === "failed" && retryableCheckRepair(goal, phase, this.status(id).events,
-            this.all("SELECT status FROM workspace_tasks WHERE goal=?", id));
+          const repairWallMs = goal.status === "failed" ? checkRepairTimeRemaining(goal, phase, this.status(id).events,
+            this.all("SELECT status FROM workspace_tasks WHERE goal=?", id)) : 0;
+          const checkRepairRetry = repairWallMs > 0;
           if (goal.status !== "paused" && !retry && !correctionRetry && !checkRepairRetry) throw new Error("invalid_transition");
-          if (checkRepairRetry) this.event(id, null, "verification.requested", { reason: "retry_check_repair", source: goal.spec.baseline });
+          if (checkRepairRetry) {
+            this.write("UPDATE goals SET deadline=? WHERE id=?", Date.now() + repairWallMs, id);
+            this.event(id, null, "verification.requested", { reason: "retry_check_repair", source: goal.spec.baseline, remainingWallMs: repairWallMs });
+          }
           if (retry && !correctionRetry && !checkRepairRetry) {
             this.write("UPDATE workspace_goals SET stage='review_handoff' WHERE goal=?", id);
             this.write("UPDATE goals SET deadline=NULL WHERE id=?", id);
@@ -440,7 +467,7 @@ export class WorkspaceStore extends PlanStore {
       review: phase.review, artifact: phase.pending_hash, latestChecks, deliveryApproved: !!phase.delivery_auth, delivery: phase.delivery,
       destination: selection?.destination ?? null,
       correctionRetry: Boolean(retryableCorrection(goal, phase)),
-      checkRepairRetry: retryableCheckRepair(goal, phase, events, obligations),
+      checkRepairRetry: checkRepairTimeRemaining(goal, phase, events, obligations) > 0,
       deliveryFailure: phase.delivery_auth && delivery?.kind === "delivery.failed" ? delivery.details.reason : null,
       ci: ci?.artifact === phase.pending_hash && ci?.candidate === phase.delivery?.candidate ? ci : null,
       publication: this.deliveryEvent(id, ["delivery.published"])?.details?.artifact === phase.pending_hash &&

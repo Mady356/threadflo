@@ -130,6 +130,22 @@ test("a linked goal preserves origin and handoff through restart, delivery and c
   store.stop(id, interrupted.fence, "failed", "workspace_execution_unavailable");
   assert.equal(store.linkedWork(key, pin).goals[0].checkRepairRetry, true);
   command(store, id, "resume", packet);
+  const startedWithExpiredDeadline = store.claim(id);
+  // Fixture for a retry dispatched after the original deadline while the verifier was down.
+  const priorDeadline = Date.now() - 10_000;
+  store.write("UPDATE goals SET deadline=? WHERE id=?", priorDeadline, id);
+  store.stop(id, startedWithExpiredDeadline.fence, "failed", "budget_exhausted");
+  assert.equal(store.viewWorkspace(id).checkRepairRetry, true);
+  const dispatches = store.status(id).events.filter(event => event.kind === "dispatch.claimed");
+  const firstImplementation = dispatches[1];
+  store.write("UPDATE events SET at=? WHERE id=?", firstImplementation.at - 2 * resumed.spec.budget.wallMs, firstImplementation.id);
+  assert.equal(store.viewWorkspace(id).checkRepairRetry, false);
+  assert.throws(() => command(store, id, "resume", packet), /invalid_transition/);
+  store.write("UPDATE events SET at=? WHERE id=?", firstImplementation.at - 10_000, firstImplementation.id);
+  command(store, id, "resume", packet);
+  const retryReceipt = store.status(id).events.findLast(event => event.kind === "verification.requested");
+  assert(retryReceipt?.details.remainingWallMs > 0);
+  assert(retryReceipt?.details.remainingWallMs <= resumed.spec.budget.wallMs - 10_000);
   const repaired = store.claim(id);
   const review = store.begin(id, repaired.fence, repaired.spec.budget)!;
   store.verifying(id, repaired.fence, review.id, 60);
