@@ -17,7 +17,9 @@ import { Reports, ReportView } from "./Reports";
 import { HistoryDrawer } from "./HistoryDrawer";
 import { AttentionCards, InsightCard, type Insight } from "./InsightCards";
 import { DocumentAnswer, type DocumentAnswerData } from "./DocumentAnswer";
+import { CUSTOMER_REPLY_TASK, type ProductEvidence, type prepareCustomerReply } from "@/lib/intelligence/product-evidence";
 import "./intelligence.css";
+import "./creative.css";
 type Chat = {
   context?: { recordLabel?: string; attachment?: {id:string;kind:string;label:string;state?:string;documentKind?:string;status?:string;due?:string|null} };
   id: string;
@@ -41,6 +43,7 @@ type Candidate = {
   status?: string;
   due?: string | null;
   detail?: string;
+  profileId?: string;
 };
 type Proposal = {
   basis?: { kind: string; page?: number | null; amount?: number };
@@ -66,6 +69,8 @@ type Run = {
   status: string;
   answer?: {
     text: string;
+    customerReply?: ReturnType<typeof prepareCustomerReply>;
+    productEvidence?: ProductEvidence;
     provider?: string;
     proposalId?: string;
     report?: ReportResult;
@@ -90,6 +95,13 @@ type Detail = {
   proposals: Proposal[];
   next: string | null;
 };
+function CopyReply({ text }: { text: string }) {
+  const [status,setStatus] = useState("");
+  return <><button type="button" className="in-pill" onClick={async () => {
+    try { await navigator.clipboard.writeText(text); setStatus("Reply copied."); }
+    catch { setStatus("Select the prepared text to copy it."); }
+  }}>Copy reply</button><span role="status">{status}</span></>;
+}
 function ProposalCard({
   proposal: p,
   canApprove,
@@ -403,7 +415,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     if(!id||!kind)return;
     let active=true;
     void api<{record:Candidate}>({view:'record',entity,kind,id}).then(({record})=>{
-      if(active){setAttached(record);setQuestion(old=>old||`Review this ${kind}`);}
+      if(active){setAttached({...record,profileId:query.get("profile") || undefined});setQuestion(old=>old||(kind === "product" ? CUSTOMER_REPLY_TASK : `Review this ${kind}`));}
     }).catch(e=>{if(active)setError(e.message);});
     return()=>{active=false;};
   },[entity]);
@@ -596,7 +608,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
       },
       abort.current.signal,
     );
-    if(attached?.kind && attached.kind !== "purchase") chat=await api<Detail>({}, {action:"attach",id:chat.chat.id,recordId:attached.id,kind:attached.kind});
+    if(attached?.kind && attached.kind !== "purchase") chat=await api<Detail>({}, {action:"attach",id:chat.chat.id,recordId:attached.id,kind:attached.kind,profileId:attached.profileId});
     if (live.current) {
       setDetail(chat);
       window.history.replaceState(null, "", `/intelligence?chat=${encodeURIComponent(chat.chat.id)}`);
@@ -796,6 +808,14 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
         </button>
       </header>
       <nav className="in-tabs in-experience-tabs" aria-label="Intelligence sections">{(["Ask","Explore","Map"] as const).map(t=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>changeTab(t)}>{t}</button>)}</nav>
+      {tab === "Ask" && (attached?.kind === "product" || detail?.chat.context?.attachment?.kind === "product") && (() => {
+        const selected = attached?.kind === "product" ? attached : detail?.chat.context?.attachment;
+        if (!selected) return null;
+        const profileId = "profileId" in selected && typeof selected.profileId === "string" ? selected.profileId : undefined;
+        return <div className="in-actions"><button type="button" onClick={() => setQuestion(CUSTOMER_REPLY_TASK)}>Prepare customer reply</button>
+          {canApprove && process.env.NEXT_PUBLIC_THREADFLO_CREATIVE_LOCAL === "1" && <Link href={`/intelligence/creative?${new URLSearchParams({branch:entity,product:selected.id,...(profileId ? {profile:profileId} : {})})}`}>Create creative project</Link>}
+        </div>;
+      })()}
       {detail && tab === "Ask" && <button className="in-thread-menu" aria-label="Conversation options" onClick={() => { setTitle(detail.chat.title); setManage(true); }}><span>{detail.chat.title}</span><MoreHorizontal size={18}/></button>}
       {tab==="Ask" && canApprove ? (
               <button
@@ -874,12 +894,28 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
                   <div className="in-turn" key={run.id}>
                     <div className="in-question">{run.question}</div>
                     <div className="in-answer">
-                      <p>
+                      {!run.answer?.customerReply && <p>
                         {run.answer?.text ||
                           (run.status === "running"
                             ? "Reading authorised records…"
                             : "Response interrupted. Check saved proposals before continuing.")}
-                      </p>
+                      </p>}
+                      {run.answer?.customerReply && <div className="in-product-reply">
+                        <strong>Prepared customer reply</strong>
+                        <p>{run.answer.customerReply.text || "No reviewed facts support a reply for this product."}</p>
+                        {run.answer.customerReply.text && <CopyReply text={run.answer.customerReply.text} />}
+                        <details><summary>Sources and missing information</summary>
+                          {run.answer.productEvidence?.profile && <p>Passport revision {run.answer.productEvidence.profile.revision} · {run.answer.productEvidence.profile.scope.scope}</p>}
+                          {run.answer.customerReply.facts.map(fact => {
+                            const source = run.answer?.productEvidence?.fields.find(field => field.reviewed?.id === fact.observationId)?.reviewed;
+                            return <p key={fact.observationId}>{fact.text}<br /><small>Observation {fact.observationId}
+                              {source?.reviewedAt ? ` · Reviewed ${new Date(source.reviewedAt).toLocaleDateString()}` : ""}
+                              {source?.refs.length ? ` · ${source.refs.map(ref => ref.id).join(", ")}` : ""}</small></p>;
+                          })}
+                          {run.answer.productEvidence && <Link href={`/products/${run.answer.productEvidence.product.id}/passport`}>Open source passport</Link>}
+                          {run.answer.customerReply.missing.map(item => <p key={item}>{item}</p>)}
+                        </details>
+                      </div>}
                       {run.answer?.provider && (
                         <small className="in-muted">
                           {run.answer.provider}

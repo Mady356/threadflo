@@ -13,6 +13,9 @@ export type Capability = {
   enabled: boolean;
   /** Planner intent(s) that select this capability. */
   intents: string[];
+  /** Context and explicit staff action can select a capability without planner authority. */
+  contextual?: true;
+  owner?: string;
   /** All domains are required. "business" means any authorised branch member. */
   domains: string[];
   input: string;
@@ -48,6 +51,26 @@ const report = (kind: string, title: string, domains: string[], sources: string[
   ...extra,
 });
 export const CAPABILITIES: Capability[] = [
+  {
+    id: "product.customer_reply", title: "Prepare a reviewed product reply", mode: "read", enabled: true,
+    intents: [], contextual: true, owner: "Staff using Ask", domains: ["business", "view_product_passport"],
+    input: "An authorised selected product, optional exact profile, and the explicit staff reply task",
+    sources: ["products", "clothing_profiles"],
+    prerequisites: ["Current business and branch access", "Product passport access", "Reviewed scoped facts"],
+    result: "A deterministic staff reply and missing or conflicting information",
+    evidence: "Product, profile revision, review and observation references",
+    effects: "Retained in the private Ask run. Staff copy the prepared text.",
+  },
+  {
+    id: "creative.compose", title: "Compose and export creative files", mode: "apply", enabled: false,
+    intents: [], contextual: true, owner: "Creative project worker", domains: ["business", "view_product_passport"],
+    input: "Authorised product, approved references and exact copy, explicit export preset",
+    sources: ["Product passport", "Creative project artifacts"],
+    prerequisites: ["Local creative workspace", "Manager access", "Candidate approval", "FFmpeg worker"],
+    result: "PNG and MP4 files", evidence: "Artifact checksums and decoded format, dimensions and duration",
+    effects: "Private project, review and artifacts",
+    blocker: "Available in the isolated local workspace when configured.",
+  },
   report("sales", "Sales summary and comparisons", ["sales"], ["sale_entries", "sales_visits", "sales_visit_lines"]),
   report("purchases", "Purchase register", ["purchase"], ["purchase_invoice_receipts", "purchase_entries"]),
   report("suppliers", "Recorded value by supplier", ["purchase"], ["purchase_invoice_receipts", "purchase_entries"]),

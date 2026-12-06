@@ -122,8 +122,9 @@ pass("findings state contribution without causation; newer stock never becomes a
 
 // Registry invariants
 for (const cap of CAPABILITIES) {
-  if (cap.enabled) assert(cap.intents.length && cap.domains.length && cap.effects, `${cap.id} documents intents, domains and effects`);
-  else assert(cap.blocker, `${cap.id} documents its blocker`);
+  if (cap.enabled) assert((cap.intents.length || cap.contextual) && cap.domains.length && cap.effects, `${cap.id} documents triggers, domains and effects`);
+  if (cap.contextual) assert(cap.intents.length === 0 && cap.owner, `${cap.id} is owned and cannot be selected by the planner`);
+  if (!cap.enabled) assert(cap.blocker, `${cap.id} documents its blocker`);
 }
 for (const intent of ["report", "report_explain", "report_sources", "save_report", "attention", "document", "job_due_date", "job_lookup", "purchase_read", "delivery_proposal"])
   assert(capabilityFor(intent), `planner intent ${intent} maps to an enabled capability`);
