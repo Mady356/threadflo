@@ -8,19 +8,59 @@ export function pathsOverlap(first: string, second: string) {
 
 export function taskCycles(tasks: readonly EngineeringTask[]) {
   const tasksById = new Map(tasks.map(task => [task.id, task]));
-  const visited = new Set<string>();
-  const visiting = new Set<string>();
-  const cycles = new Set<string>();
-  function visit(id: string) {
-    if (visiting.has(id)) { cycles.add(id); return; }
-    if (visited.has(id) || !tasksById.has(id)) return;
-    visiting.add(id);
-    tasksById.get(id)!.dependencies.forEach(visit);
-    visiting.delete(id);
-    visited.add(id);
+  const dependantsById = new Map<string, string[]>();
+  for (const id of tasksById.keys()) dependantsById.set(id, []);
+  for (const [id, task] of tasksById) {
+    for (const dependency of task.dependencies) {
+      dependantsById.get(dependency)?.push(id);
+    }
   }
-  for (const task of tasks) visit(task.id);
-  return [...cycles].sort();
+
+  // Record finish order for the first pass of Kosaraju's algorithm.
+  const visited = new Set<string>();
+  const finished: string[] = [];
+  for (const [id, task] of tasksById) {
+    if (visited.has(id)) continue;
+    visited.add(id);
+    const stack = [{ id, dependencies: task.dependencies[Symbol.iterator]() }];
+    while (stack.length) {
+      const frame = stack[stack.length - 1]!;
+      const next = frame.dependencies.next();
+      if (next.done) {
+        finished.push(frame.id);
+        stack.pop();
+        continue;
+      }
+      const dependency = next.value;
+      const dependencyTask = tasksById.get(dependency);
+      if (!dependencyTask || visited.has(dependency)) continue;
+      visited.add(dependency);
+      stack.push({ id: dependency, dependencies: dependencyTask.dependencies[Symbol.iterator]() });
+    }
+  }
+
+  // Walk the reversed edges in decreasing finish order to find strongly connected components.
+  visited.clear();
+  const cycles: string[] = [];
+  for (const id of finished.reverse()) {
+    if (visited.has(id)) continue;
+    visited.add(id);
+    const component: string[] = [];
+    const stack = [id];
+    while (stack.length) {
+      const member = stack.pop()!;
+      component.push(member);
+      for (const dependant of dependantsById.get(member)!) {
+        if (visited.has(dependant)) continue;
+        visited.add(dependant);
+        stack.push(dependant);
+      }
+    }
+    if (component.length > 1 || tasksById.get(id)!.dependencies.includes(id)) {
+      for (const member of component) cycles.push(member);
+    }
+  }
+  return cycles.sort();
 }
 
 export function analyzeCoordination(

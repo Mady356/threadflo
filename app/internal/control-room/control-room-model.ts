@@ -1,4 +1,5 @@
 import type { loadControlRoom } from "@/lib/living-map/control-room";
+import { releaseEvidenceState } from "./release-evidence-state";
 
 export type Snapshot = Awaited<ReturnType<typeof loadControlRoom>>;
 export type ObservationState = "available" | "insufficient" | "stale" | "unavailable";
@@ -36,11 +37,22 @@ const timestamp = new Intl.DateTimeFormat("en-GB", {
 const percentage = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
 
 export function formatTime(input: string) {
+  const parts = /^(\d{4}|[+-]\d{6})-(\d{2})-(\d{2})T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)$/i.exec(input);
+  if (!parts) return "Time unavailable";
+
+  const year = Number(parts[1]);
+  const month = Number(parts[2]);
+  const day = Number(parts[3]);
+  const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (day < 1 || day > (daysInMonth[month - 1] ?? 0)) return "Time unavailable";
+
   const value = new Date(input);
   return Number.isNaN(value.valueOf()) ? "Time unavailable" : `${timestamp.format(value)} UTC`;
 }
 
 export function formatRate(value: number) {
+  if (!Number.isFinite(value) || value < 0 || value > 1) return "Rate unavailable";
   if (value > 0 && value < 0.001) return "<0.1%";
   return percentage.format(value);
 }
@@ -87,9 +99,16 @@ export function observations(runtime: Snapshot["runtime"]) {
 }
 
 export function releaseEvidenceLabel(repository: Snapshot["repository"]) {
-  const { release, revision } = repository;
-  if (!revision) return "Build revision unavailable";
-  if (release.sourceRevision !== revision) return release.result === "pass" ? "Passed on another revision" : "Failed on another revision";
-  if (release.alignment !== "exact_revision") return "Revision alignment unverified";
-  return release.result === "pass" ? "Passed on this revision" : "Failed on this revision";
+  switch (releaseEvidenceState(repository)) {
+    case "unavailable":
+      return "Build revision unavailable";
+    case "different_revision":
+      return repository.release.result === "pass" ? "Passed on another revision" : "Failed on another revision";
+    case "unverified":
+      return "Revision alignment unverified";
+    case "passed":
+      return "Passed on this revision";
+    case "failed":
+      return "Failed on this revision";
+  }
 }
