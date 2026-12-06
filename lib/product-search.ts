@@ -450,11 +450,12 @@ export function searchProductPassports(
 }
 
 export function resolveProductByCode(products: T.Product[], code: string): T.Product | null {
-  const normalized = normalizeProductCode(code);
+  const normalized = code.toLowerCase();
   if (!normalized) return null;
-  return products.find((product) => {
+  const matches=products.filter((product) => {
     const codes = getProductLabelCodes(product);
     return [product.id, product.barcode, product.palki_sku, product.business_product_code, product.barcode_value, product.supplier_item_code, product.supplier_code, product.designer_code, product.category_code, product.design_number, product.piece_serial, codes.productCode, codes.shortCode, codes.legacyBarcode, codes.barcodeValue]
-      .some((value) => normalizeProductCode(value) === normalized);
-  }) || null;
+      .some((value) => typeof value === "string" && value.toLowerCase() === normalized);
+  });
+  return matches.length===1 ? matches[0] : null;
 }

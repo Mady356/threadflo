@@ -1,0 +1,49 @@
+name: Approved scanner checks
+on:
+  pull_request:
+    branches: [codex/threadflo-pilot-rc]
+    paths:
+      - 'components/scanner/**'
+      - 'components/os/ProductCodeScannerDialog.tsx'
+      - 'components/threadflo/sales/SalesPieceScanner.tsx'
+      - 'app/scan/**'
+      - 'app/api/scanner/**'
+      - 'lib/scanner/**'
+      - 'supabase/migrations/*scanner_label_lookup.sql'
+      - 'scripts/scanner-*'
+      - '.github/workflows/approved-scanner.yml'
+permissions:
+  contents: read
+jobs:
+  scanner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      SATVASEEKR_APP_ENV: development
+      NEXT_PUBLIC_SATVASEEKR_APP_ENV: development
+      SCANNER_TEST_BASE: http://127.0.0.1:3198
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '22'}
+      - run: npm ci --no-audit --no-fund
+      - run: npx --no-install tsc --noEmit --incremental false
+      - run: npm run lint
+      - run: npm run build
+      - name: Check printed identities and organization scope in PostgreSQL
+        run: |
+          export PATH="$(pg_config --bindir):$PATH"
+          node --import tsx scripts/scanner-resolution-db-tests.mts
+      - name: Check lookup, sales, software camera and invoice capture
+        run: |
+          npm run test:smart-capture
+          npx playwright install --with-deps chromium
+          ./node_modules/.bin/next dev -H 127.0.0.1 -p 3198 > "$RUNNER_TEMP/scanner.log" 2>&1 &
+          scanner_pid=$!
+          trap 'kill "$scanner_pid" || true' EXIT
+          curl --retry 25 --retry-connrefused --retry-delay 2 -fsS "$SCANNER_TEST_BASE/login" -o /dev/null
+          SCANNER_TEST_OUT="$RUNNER_TEMP/lookup" node scripts/scanner-lookup-browser-tests.cjs
+          SCANNER_SALES_OUTPUT="$RUNNER_TEMP/sales" node scripts/scanner-sales-browser-tests.cjs
+          node --import tsx scripts/scanner-camera-browser-tests.cjs

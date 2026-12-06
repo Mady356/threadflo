@@ -1,348 +1,136 @@
 "use client";
-
-import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Barcode, Camera, CameraOff, Loader2, X } from "lucide-react";
-import { buildProductScanPath, getProductScanTab } from "@/lib/product-labels";
-import type { useOSStore } from "@/lib/os-store";
-import { OSStoreContext, requestStoreLoad, storeReady } from "@/lib/os-store-provider";
-import { resolveProductByCode } from "@/lib/product-search";
-import { buildMasterSearchIndex, resolveMasterRecordByCode, type MasterSearchData, type MasterSearchResult } from "@/lib/master-search";
-import { FUNCTION_KEYS } from "@/lib/function-access";
-import { appRoleForPerson, getFunctionAccessForPerson } from "@/lib/person-layout";
+import { ChevronLeft } from "lucide-react";
+import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
+import type { MasterSearchResult } from "@/lib/master-search";
+import { lookupLabel, type Resolution, type ScanWorkflow } from "@/lib/scanner/identity";
+import { useLabelCamera } from "../scanner/useLabelCamera";
+import { Button } from "../threadflo/ui";
+import "../scanner/scanner.css";
 
-type DetectedBarcode = { rawValue: string };
-type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => {
-  detect: (source: CanvasImageSource) => Promise<DetectedBarcode[]>;
+export type ScanAction = { label: string; accessibleLabel?: string; run: (signal:AbortSignal)=>Promise<ScanPanel>; secondary?:boolean };
+export type ScanPanel = {
+  kind: "match"|"choice"|"selection"|"added"|"duplicate"|"ineligible"|"ambiguous"|"unknown"|"failure"|"suggestion"|"opening";
+  title:string; eyebrow?:string; detail?:string; meta?:string; actions?:ScanAction[]; recordPath?:string;
+  colour?:{value:string;set:(value:string)=>void};
+};
+type Props = {
+  open:boolean; onClose:()=>void; title?:string; manualPlaceholder?:string; workflow?:ScanWorkflow; entity?:string;
+  initialCode?:string; autoLookup?:boolean; context?:string; resolve?:(code:string,signal:AbortSignal)=>Promise<ScanPanel>;
+  onScanValue?:(value:string,signal:AbortSignal)=>Promise<boolean>; onResolved?:(result:MasterSearchResult)=>void;
+  keepScanning?:boolean; reviewOnly?:boolean;
+  renderPresentation?:(controls:{cameraArea:ReactNode;cameraIdle:boolean;startCamera:()=>Promise<void>;status:string;
+    manualCode:string;setManualCode:(v:string)=>void;lookup:()=>Promise<boolean>})=>ReactNode;
 };
 
-type WindowWithBarcodeDetector = Window & {
-  BarcodeDetector?: BarcodeDetectorConstructor & {
-    getSupportedFormats?: () => Promise<string[]>;
-  };
-};
-
-const requestedFormats = ["qr_code", "code_128", "code_39", "code_93", "ean_13", "ean_8", "upc_a", "upc_e"];
-
-export function ProductCodeScannerDialog({
-  open,
-  onClose,
-  onResolved,
-  onScanValue,
-  keepScanning = false,
-  title = "Scan product label",
-  manualPlaceholder = "Type product, barcode, or supplier item code",
-  reviewOnly = false,
-  renderPresentation,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onResolved?: (result: MasterSearchResult) => void;
-  onScanValue?: (value: string) => Promise<boolean>;
-  keepScanning?: boolean;
-  title?: string;
-  manualPlaceholder?: string;
-  /** Purchase can review an authorised match before adding it to a return. */
-  reviewOnly?: boolean;
-  renderPresentation?: (controls: {
-    cameraArea: ReactNode; cameraIdle: boolean; startCamera: () => Promise<void>;
-    status: string; manualCode: string;
-    setManualCode: (value: string) => void; lookup: () => Promise<boolean>;
-  }) => ReactNode;
-}) {
-  const router = useRouter();
-  const store = useContext(OSStoreContext) as ReturnType<typeof useOSStore> | null;
-  // Custom scanners resolve exact authorised identities through their own API.
-  // Loading the global catalogue here would suspend and reset the active receipt.
-  if (!store && !onScanValue) {
-    if (typeof window === "undefined") throw new Error("Product lookup is client-only");
-    requestStoreLoad(); throw storeReady;
+const titles={find:"Find product or item",production:"Scan for Production",sales:"Scan for Sales"};
+const instructions={find:"Scan a product or stock label to open its matching record.",production:"Scan an item label to open that item. Job slips open their matching job.",sales:"Find an item or piece for this sale. You’ll confirm before it is added."};
+export function resolutionPanel(result:Exclude<Resolution,{kind:"match"}>,input:string,resolve:(s:string,signal:AbortSignal)=>Promise<ScanPanel>):ScanPanel {
+  if(result.kind==="suggestion")return {kind:"suggestion",title:"Did you mean?",detail:result.name,meta:result.code,
+    actions:[{label:"Use code",run:signal=>resolve(result.code,signal)}]};
+  return result.kind==="ambiguous" ? {kind:"ambiguous",title:"Several records match",detail:"Check the full printed code or choose the record in the catalogue."}
+    : {kind:"unknown",title:"Code not found",detail:input,meta:"Check the full label or enter the item code."};
+}
+export function ProductCodeScannerDialog(props:Props) {
+  return props.open ? <ScannerSession {...props}/> : null;
+}
+function ScannerSession({onClose,onScanValue,workflow="find",initialCode="",autoLookup=false,context,entity:requestedEntity,resolve,
+    keepScanning,reviewOnly,renderPresentation,title,manualPlaceholder}:Props) {
+  const router=useRouter(),bootstrap=useWorkspaceBootstrap(),entity=requestedEntity || bootstrap.data?.activeEntityId || "";
+  const custom=Boolean(onScanValue), heading=custom ? title || "Scan item label" : titles[workflow];
+  const [code,setCode]=useState(initialCode),[panel,setPanel]=useState<ScanPanel|null>(null);
+  const [last,setLast]=useState(initialCode ? {title:"Last label",detail:initialCode}:null as {title:string;detail:string}|null);
+  const [pending,setPending]=useState(""),[typing,setTyping]=useState(false);
+  const [colour,setColour]=useState(""),[labelCount,setLabelCount]=useState(0);
+  const controller=useRef<AbortController|null>(null),dialog=useRef<HTMLDialogElement>(null);
+  const read=useRef<(v:string)=>void>(()=>{}), returnTo=useRef("");
+  const camera=useLabelCamera(true,Boolean(pending || typing || panel && panel.kind!=="added"),value=>read.current(value));
+  function cancel() {controller.current?.abort();controller.current=null;setPending("");}
+  function edit(value:string) {cancel();setCode(value);setPanel(null);setColour("");}
+  function close() {cancel();camera.stop();onClose();}
+  useEffect(()=>{const node=dialog.current;if(node && !node.open)node.showModal();return()=>{controller.current?.abort();node?.close();};},[]);
+  useEffect(()=>()=>{controller.current?.abort();},[entity,workflow]);
+  async function lookup(input:string,signal:AbortSignal):Promise<ScanPanel>{
+    if(resolve)return resolve(input,signal);
+    if(onScanValue){
+      const ok=await onScanValue(input,signal);
+      if(!ok)return {kind:"ineligible",title:"Label unavailable for this operation",detail:"Check the original record and selected stock."};
+      if(!signal.aborted && !keepScanning && !reviewOnly)onClose();
+      return {kind:reviewOnly?"match":"added",title:reviewOnly?"Match found":"Label selected",detail:input};
+    }
+    if(!entity)throw Error("Could not check the code. Reopen the workspace and try again.");
+    const result=await lookupLabel(workflow,entity,input,signal);
+    if(result.kind!=="match")return resolutionPanel(result,input,lookup);
+    const r=result.record;
+    const path=r.kind==="job" ? "/production?"+new URLSearchParams({entity,job:r.id}) :
+      "/scan/item/"+encodeURIComponent(r.id)+"?"+new URLSearchParams({workflow,entity,code:input});
+    return {kind:"opening",title:r.kind==="job"?"Opening job…":"Opening item…",detail:r.name,recordPath:path};
   }
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const frameRef = useRef<number | null>(null);
-  const detectorRef = useRef<InstanceType<BarcodeDetectorConstructor> | null>(null);
-  const scanningRef = useRef(false);
-  const cameraGeneration = useRef(0);
-  const handlingRef = useRef(false);
-  const lastCameraCode = useRef("");
-  const scanCallback = useRef(onScanValue);
-  scanCallback.current = onScanValue;
-  const [scanCount, setScanCount] = useState(0);
-  const [manualCode, setManualCode] = useState("");
-  const [status, setStatus] = useState("Point the camera at a QR code or barcode label.");
-  const [cameraState, setCameraState] = useState<"idle" | "starting" | "active" | "unsupported" | "error">("idle");
-
-  const data = useMemo(() => ({
-    jobs: store?.jobs || [],
-    qcRecords: store?.qcRecords || [],
-    saleLines: store?.saleLines || [],
-    saleEntries: store?.saleEntries || [],
-    interactions: store?.interactions || [],
-    purchases: store?.purchases || [],
-    purchaseLines: store?.purchaseLines || [],
-  }), [store]);
-  const masterData: MasterSearchData = useMemo(() => ({ products: store?.products || [], itemMasters: store?.itemMasters || [], productVersions: store?.productVersions || [], inventoryUnits: store?.inventoryUnits || [], parties: store?.parties || [], customerPassports: store?.customerPassports || [], purchases: store?.purchases || [], purchaseLines: store?.purchaseLines || [], jobs: store?.jobs || [], jobIssueSlips: store?.jobIssueSlips || [], locations: store?.locations || [], personProfiles: store?.personProfiles || [] }), [store?.products, store?.itemMasters, store?.productVersions, store?.inventoryUnits, store?.parties, store?.customerPassports, store?.purchases, store?.purchaseLines, store?.jobs, store?.jobIssueSlips, store?.locations, store?.personProfiles]);
-  const person = store?.personForUser(store.activeUser.id);
-  const permissionRecord = store?.entityAccess.find((entry) => entry.user_id === store.activeUser.id && entry.company_entity_id === store.activeEntityId);
-  const functionAccess = useMemo(() => person ? getFunctionAccessForPerson(person, permissionRecord) : [], [permissionRecord, person]);
-  const grants = useMemo(() => FUNCTION_KEYS.map((function_key) => ({ function_key, allowed: functionAccess.includes(function_key) })), [functionAccess]);
-  const role = person ? appRoleForPerson(person) : "viewer";
-
-  const stopCamera = useCallback(() => {
-    cameraGeneration.current++;
-    if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
-    frameRef.current = null;
-    scanningRef.current = false;
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    detectorRef.current = null;
-    if (videoRef.current) videoRef.current.srcObject = null;
-  }, []);
-
-  const scanDataForProduct = (productId: string) => ({
-    currentVersion: store?.getCurrentProductVersion(productId),
-    ...data,
-  });
-
-  const pathForScanValue = (rawValue: string) => {
-    const value = rawValue.trim();
-    if (!value) return null;
-    try {
-      const url = new URL(value, window.location.origin);
-      const match = url.pathname.match(/^\/products\/([^/?#]+)/);
-      if (match) {
-        const productId = decodeURIComponent(match[1]);
-        const product = store?.products.find((item) => item.id === productId);
-        if (!product) return null;
-        const params = new URLSearchParams(url.search);
-        if (!params.get("source")) params.set("source", "scan");
-        if (!params.get("tab")) params.set("tab", getProductScanTab(product, scanDataForProduct(product.id)));
-        return `${url.pathname}?${params.toString()}`;
+  async function perform(input:string,run:(signal:AbortSignal)=>Promise<ScanPanel>,message:string) {
+    if(!input || controller.current)return false;
+    const task=new AbortController();controller.current=task;setPending(message);setTyping(false);
+    try{
+      const next=await run(task.signal);
+      if(task.signal.aborted || controller.current!==task)return false;
+      setPanel(next);
+      if(next.kind==="added"){setLast({title:"Added",detail:next.detail || input});setLabelCount(n=>n+1);navigator.vibrate?.(40);}
+      if(next.recordPath){
+        const origin=new URL(window.location.href);
+        origin.searchParams.set("scanLabel",input);origin.searchParams.delete("code");
+        window.history.replaceState(window.history.state,"",origin);
+        returnTo.current=origin.pathname+origin.search;
+        const target=new URL(next.recordPath,origin);target.searchParams.set("fromScanner",returnTo.current);
+        camera.stop();
+        if(target.pathname===origin.pathname)window.location.assign(target.pathname+target.search);
+        else router.push(target.pathname+target.search);
       }
-    } catch {
-      // Not a URL; treat the scan as a product code.
-    }
-    const product = resolveProductByCode(store?.products || [], value);
-    if (product) return buildProductScanPath(product, scanDataForProduct(product.id));
-    return resolveMasterRecordByCode(masterData, value, role, grants)?.href || null;
-  };
-
-  const openScannedValue = async (rawValue: string) => {
-    const value = rawValue.trim();
-    if (handlingRef.current || !value) return false;
-    handlingRef.current = true;
-    try {
-      if (scanCallback.current) {
-        const added = await scanCallback.current(value);
-        if (!added) { setStatus(`No item added for “${value}”. Check stock or search the catalogue.`); return false; }
-        if (reviewOnly) {
-          setStatus("Match found. Review the item before continuing.");
-        } else if (keepScanning) {
-          setScanCount((count) => count + 1);
-          setStatus(`Added ${value}. Move the label away before scanning it again.`);
-          setManualCode("");
-          navigator.vibrate?.(60);
-        } else { stopCamera(); onClose(); }
-        return true;
-      }
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "The scanned value could not be looked up.");
-      return false;
-    } finally {
-      handlingRef.current = false;
-    }
-    const path = pathForScanValue(rawValue);
-    if (!path) {
-      setStatus(`No Product Passport or Item Master found for "${rawValue}".`);
-      return false;
-    }
-    stopCamera();
-    onClose();
-    if (onResolved) {
-      const idMatch = path.match(/^\/(?:products|inventory\/items)\/([^/?#]+)/);
-      const record = resolveMasterRecordByCode(masterData, rawValue, role, grants) || (idMatch ? buildMasterSearchIndex(masterData, role, grants).find((entry) => entry.id === decodeURIComponent(idMatch[1])) : null);
-      if (record) {
-        onResolved(record);
-        return true;
-      }
-    }
-    router.push(path);
-    return true;
-  };
-
-  const scanFrame = async () => {
-    if (!open || !detectorRef.current || !videoRef.current || scanningRef.current) return;
-    const video = videoRef.current;
-    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-      scanningRef.current = true;
-      try {
-        const results = await detectorRef.current.detect(video);
-        const found = results.find((item) => item.rawValue);
-        if (!found) lastCameraCode.current = "";
-        if (found && (!(keepScanning || reviewOnly) || lastCameraCode.current !== found.rawValue)) {
-          lastCameraCode.current = found.rawValue;
-          if (await openScannedValue(found.rawValue) && !keepScanning && !reviewOnly) return;
-        }
-      } catch {
-        setStatus("Camera is active, but this frame could not be read. Keep the label steady.");
-      } finally {
-        scanningRef.current = false;
-      }
-    }
-    frameRef.current = requestAnimationFrame(scanFrame);
-  };
-
-  const startCamera = async () => {
-    const generation = ++cameraGeneration.current;
-    const browserWindow = window as WindowWithBarcodeDetector;
-    if (!browserWindow.BarcodeDetector) {
-      setCameraState("unsupported");
-      setStatus("Camera scanning is not supported in this browser. Enter the product code manually below.");
-      return;
-    }
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraState("unsupported");
-      setStatus("Camera access is not available in this browser. Enter the product code manually below.");
-      return;
-    }
-    setCameraState("starting");
-    try {
-      const supportedFormats = browserWindow.BarcodeDetector.getSupportedFormats ? await browserWindow.BarcodeDetector.getSupportedFormats() : requestedFormats;
-      if (generation !== cameraGeneration.current) return;
-      const formats = requestedFormats.filter((format) => supportedFormats.includes(format));
-      detectorRef.current = new browserWindow.BarcodeDetector({ formats: formats.length ? formats : undefined });
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
-        audio: false,
-      });
-      if (generation !== cameraGeneration.current) { stream.getTracks().forEach((track) => track.stop()); return; }
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-      if (generation !== cameraGeneration.current) return;
-      setCameraState("active");
-      setStatus("Scanning for QR code or barcode...");
-      frameRef.current = requestAnimationFrame(scanFrame);
-    } catch (error) {
-      if (generation !== cameraGeneration.current) return;
-      stopCamera();
-      setCameraState("error");
-      setStatus(error instanceof Error ? error.message : "Camera could not be started. Enter the product code manually below.");
-    }
-  };
-
-  useEffect(() => {
-    if (!open) {
-      stopCamera();
-      setCameraState("idle");
-      setStatus("Point the camera at a QR code or barcode label.");
-      setManualCode("");
-      setScanCount(0);
-      lastCameraCode.current = "";
-    }
-    return () => {
-      if (!open) return;
-      stopCamera();
-    };
-  }, [open, stopCamera]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        stopCamera();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose, open, stopCamera]);
-
-  const renderCameraArea = () => {
-    if (cameraState === "idle") {
-      return (
-        <div className="flex min-h-56 flex-col items-center justify-center gap-3 p-6 text-center text-white">
-          <Camera size={32} />
-          <p className="max-w-sm text-sm font-medium">Use the device camera to scan a product QR code or barcode.</p>
-          <button
-            type="button"
-            onClick={startCamera}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-card px-4 text-sm font-medium text-ink"
-          >
-            <Camera size={16} />
-            Start camera
-          </button>
-        </div>
-      );
-    }
-    if (cameraState === "unsupported" || cameraState === "error") {
-      return (
-        <div className="flex min-h-56 flex-col items-center justify-center gap-3 p-6 text-center text-white">
-          <CameraOff size={32} />
-          <p className="max-w-sm text-sm font-medium">{status}</p>
-        </div>
-      );
-    }
-    return (
-      <div className="relative min-h-56">
-        <video ref={videoRef} className="h-72 w-full bg-ink object-cover" playsInline muted />
-        {cameraState === "starting" && (
-          <div className="absolute inset-0 grid place-items-center bg-ink/70 text-white">
-            <div className="flex items-center gap-2 text-sm font-medium"><Loader2 className="animate-spin" size={18} />Starting camera...</div>
-          </div>
-        )}
-        <div className="pointer-events-none absolute inset-8 rounded-2xl border-2 border-white/75" />
-      </div>
-    );
-  };
-
-  if (!open) return null;
-  if (renderPresentation) return renderPresentation({
-    cameraArea: renderCameraArea(), cameraIdle: cameraState === "idle", startCamera, status, manualCode, setManualCode,
-    lookup: () => openScannedValue(manualCode),
-  });
-
-  return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/35 p-4 md:items-center">
-      <section role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-xl rounded-2xl bg-card p-4 shadow-soft ring-1 ring-border">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">Product lookup</p>
-            <h2 className="mt-1 text-xl font-semibold text-ink">{title}</h2>
-          </div>
-          <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-xl bg-surface text-ink ring-1 ring-border/70" aria-label="Close scanner">
-            <X size={17} />
-          </button>
-        </div>
-
-        <div className="mt-4 overflow-hidden rounded-xl bg-ink ring-1 ring-border">
-          {renderCameraArea()}
-        </div>
-
-        <p role="status" className="mt-3 rounded-xl bg-sageSoft px-3 py-2 text-sm font-medium text-ink">{keepScanning ? `${scanCount} added · ` : ""}{status}</p>
-
-        <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
-          <label className="flex min-h-10 items-center gap-3 rounded-xl bg-surface px-3.5">
-            <Barcode size={16} className="text-muted" />
-            <input
-              value={manualCode}
-              onChange={(event) => setManualCode(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") void openScannedValue(manualCode);
-              }}
-              placeholder={manualPlaceholder}
-              className="w-full bg-transparent text-sm font-medium text-ink outline-none placeholder:text-muted/70"
-            />
-          </label>
-          <button type="button" onClick={() => void openScannedValue(manualCode)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-sage px-4 text-sm font-medium text-white">
-            <Camera size={16} />
-            {keepScanning ? "Add item" : "Open"}
-          </button>
-        </div>
-      </section>
+      return !["unknown","failure","ineligible","ambiguous"].includes(next.kind);
+    }catch(e){
+      if(task.signal.aborted || controller.current!==task)return false;
+      setPanel({kind:"failure",title:"Could not check the code",detail:e instanceof Error?e.message:"Check your connection and try again."});return false;
+    }finally{if(controller.current===task){controller.current=null;setPending("");}}
+  }
+  function find(value:string) {
+    if(!controller.current){setCode(value);setPanel(null);setColour("");}
+    return perform(value,signal=>lookup(value,signal),"Looking up code…");
+  }
+  read.current=value=>{void find(value);};
+  const initialRequest=useRef(false);
+  useEffect(()=>{if(autoLookup && entity && initialCode && !initialRequest.current){initialRequest.current=true;read.current(initialCode);}},[autoLookup,entity,initialCode]);
+  const paused=Boolean(typing || pending || panel && panel.kind!=="added");
+  const state=camera.state;
+  const cameraTitle=state==="denied"?"Camera permission denied":state==="unsupported"?"Camera scanning unavailable":state==="interrupted"?"Camera interrupted":state==="starting"?"Starting camera…":state==="active"?"Camera active":"Camera off · example label";
+  const cameraText=state==="denied"?"Allow camera access in your browser settings, then try again.":state==="unsupported"?"This device cannot use the camera scanner. Enter the printed code below.":state==="interrupted"?"Check that the camera is available, then try again.":"Scan the barcode or type the full label";
+  const cameraArea=<section className={"label-camera"+(paused?" label-camera-paused":"")} aria-label="Label camera">
+    <video ref={camera.video} autoPlay muted playsInline hidden={paused || state!=="active"}/>
+    {paused ? <><span>Camera paused</span><span>Finish this result or scan another label</span></> : <>
+      <span>{cameraTitle}</span>
+      {state==="idle" && <div className="label-example"><strong>Fictional saree A</strong><small>Item code FIC-A-01</small><img src="/approved/scanner/example-code.svg" alt="Example barcode"/><b>FICBARA0001</b></div>}
+      {state==="active" ? <div className="label-target" aria-hidden="true"/> : <span>{cameraText}</span>}
+      {["idle","denied","interrupted"].includes(state) && <Button variant="primary" onClick={()=>void camera.start()}>{state==="idle"?"Enable camera":"Try camera again"}</Button>}
+    </>}
+  </section>;
+  const status=pending || [panel?.title,panel?.detail].filter(Boolean).join(" · ") || "Point the camera at a QR code or barcode label.";
+  if(renderPresentation)return renderPresentation({cameraArea,cameraIdle:state==="idle",startCamera:camera.start,status,manualCode:code,setManualCode:edit,lookup:()=>find(code)});
+  const selecting=panel?.kind==="selection";
+  return <dialog ref={dialog} className="label-scanner" aria-label={heading} onCancel={e=>{e.preventDefault();if(pending==="Adding…")return;close();}}>
+    <header><button type="button" aria-label="Close scanner" onClick={close} disabled={pending==="Adding…"}><ChevronLeft size={20}/></button><h1>{selecting?"Choose a piece":heading}</h1></header>
+    <div className="label-body">
+      <p>{context || (custom ? manualPlaceholder || "Scan a label for this operation." : instructions[workflow])}</p>
+      <div hidden={selecting}>{cameraArea}</div>
+      {pending && <div role="status" className="label-result"><strong>{pending}</strong><span>{code}</span></div>}
+      {panel && !pending && <section className="label-result" aria-live="polite">
+        {panel.eyebrow && <small>{panel.eyebrow}</small>}<h2>{panel.title}</h2>
+        {panel.detail && <span>{panel.detail}</span>}{panel.meta && <span>{panel.meta}</span>}
+        {panel.colour && <label>Piece colour<input aria-label="Piece colour" value={colour} onChange={e=>{setColour(e.target.value);panel.colour?.set(e.target.value);}}/></label>}
+        {panel.actions?.map(a=><Button key={a.accessibleLabel || a.label} aria-label={a.accessibleLabel} variant={a.secondary?"secondary":"primary"} onClick={()=>void perform(code,a.run,a.label==="Add to sale"?"Adding…":"Looking up code…")}>{a.label}</Button>)}
+        {panel.kind==="failure" && <Button onClick={()=>void find(code)}>Try again</Button>}
+        {["match","choice","duplicate","ineligible","selection","added"].includes(panel.kind) && <Button onClick={()=>edit("")}>Scan another label</Button>}
+      </section>}
+      {(!panel || pending) && <div className="label-last" role="status"><strong>{last?.title || "No code checked yet"}</strong><small>{last?.detail || "The last code and its result stay here."}</small></div>}
+      {keepScanning && custom && labelCount>0 && <small>{labelCount} selected</small>}
     </div>
-  );
+    <form onSubmit={e=>{e.preventDefault();void find(code);}} className="label-entry"><div><label>Label or item code<input value={code} placeholder={manualPlaceholder || "Enter the printed code"} onFocus={()=>setTyping(true)} onBlur={()=>setTyping(false)} onChange={e=>edit(e.target.value)} disabled={pending==="Adding…"} autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="search"/></label><Button type="submit" disabled={!code || Boolean(pending)}>Find</Button></div><small>Full code under the bars, or item code.<br/>Uppercase and lowercase both work.</small></form>
+  </dialog>;
 }

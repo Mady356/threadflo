@@ -209,18 +209,9 @@ export function ProductionRecords({
       ) : (
         <p role="alert">Choose a Production record category.</p>
       )}
-      {scan ? (
-        <Scanner
-          open
-          onClose={() => setScan(false)}
-          title="Find recorded issue"
-          onScanValue={async (value) => {
-            setQuery(value);
-            setOffset(0);
-            setScan(false);
-            return true;
-          }}
-        />
+      {scan || params.has("scanLabel") ? (
+        <Scanner open workflow="production" entity={entity} initialCode={params.get("scanLabel") || ""}
+          onClose={() => {setScan(false);if(params.has("scanLabel")){const url=new URL(window.location.href);url.searchParams.delete("scanLabel");router.replace(url.pathname+url.search);}}}/>
       ) : null}
     </ProductionTask>
   );

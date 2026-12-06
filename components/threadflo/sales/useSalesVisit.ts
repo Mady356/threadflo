@@ -139,6 +139,7 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
       current.current = next;
       setVisit(next);
       setStatus(cache(next) ? "Saved on this device" : "Could not save");
+      return next;
     },
     [cache],
   );
@@ -372,6 +373,16 @@ export function useSalesVisit(initial: SalesVisit, scope: string) {
     update,
     command,
     resumeLater,
+    saveScannerChange: async (change:(draft:SalesVisit)=>void) => {
+      const snapshot=update(change);
+      if (!snapshot) throw Error("Check the current draft save before adding another label.");
+      try { await persist(snapshot); }
+      catch (e) {
+        const message="Check saved result before retrying. The current draft and operation are retained.";
+        setError(message);
+        throw Error(message);
+      }
+    },
     reconcile,
     // A successfully rechecked stock conflict may dismiss only a definitive
     // rejection. Never erase the identity or error of an ambiguous write.

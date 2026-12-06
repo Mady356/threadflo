@@ -1,0 +1,39 @@
+"use client";
+import { use, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+import { lookupLabel, type Resolution } from "@/lib/scanner/identity";
+import { Button } from "@/components/threadflo/ui";
+import "@/components/scanner/scanner.css";
+
+export default function ScannedItem({params}:{params:Promise<{id:string}>}){
+  const {id}=use(params),query=useSearchParams(),router=useRouter();
+  const workflow=query.get("workflow")==="production"?"production":"find",entity=query.get("entity") || "",code=query.get("code") || "";
+  const [result,setResult]=useState<Extract<Resolution,{kind:"match"}>|null>(null),[error,setError]=useState(""),[attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    const controller=new AbortController();setResult(null);setError("");
+    void lookupLabel(workflow,entity,code,controller.signal).then(next=>{
+      if(controller.signal.aborted)return;
+      if(next.kind!=="match" || next.record.id!==id)throw Error("This label changed. Scan it again.");
+      setResult(next);
+    }).catch(e=>{if(!controller.signal.aborted)setError(e.message);});
+    return()=>controller.abort();
+  },[id,workflow,entity,code,attempt]);
+  const from=query.get("fromScanner");
+  function back(){
+    const fallback=(workflow==="production"?"/production":"/scan")+"?"+new URLSearchParams({entity,scanLabel:code});
+    if(from){
+      const dest=new URL(from,window.location.origin);
+      if(dest.origin===window.location.origin && dest.searchParams.has("scanLabel")){router.replace(dest.pathname+dest.search);return;}
+    }
+    router.replace(fallback);
+  }
+  const r=result?.record;
+  return <main className="scan-record"><header><button aria-label="Back" onClick={back}><ChevronLeft size={20}/></button><h1>Item details</h1></header>
+    <div className="label-body">{error?<section className="label-result" role="alert"><h2>Could not open item</h2><p>{error}</p><Button onClick={()=>setAttempt(n=>n+1)}>Try again</Button></section>:!r?<p role="status">Opening item…</p>:<>
+      <h2>{r.name}</h2><div className="label-last"><strong>{r.kind==="piece"?"Piece":r.kind==="lot"?"Stock lot label":"Item"} · {r.code}</strong><span>Item code · {r.itemCode}</span>{r.location && <span>{r.location}</span>}{r.status && <small>{r.status.replaceAll("_"," ")}</small>}</div>
+      {workflow==="production" && <><h3>Production work</h3>{result?.jobs?.length ? result.jobs.map(j=><Link className="label-result" key={j.id} href={"/production?"+new URLSearchParams({entity,job:j.id,fromScanner:"/scan/item/"+encodeURIComponent(id)+"?"+query.toString()})}><strong>{j.reference}</strong><span>{j.status}</span></Link>) : <div className="label-last"><strong>No linked production work</strong><small>No jobs or recorded issues are linked to this item.</small></div>}</>}
+      <Link className="label-result" href={(r.kind==="master"?"/inventory/items/":"/products/")+encodeURIComponent(r.productId)}>View full item record</Link>
+    </>}</div><footer><Button onClick={back}>Back to scanner</Button></footer></main>;
+}

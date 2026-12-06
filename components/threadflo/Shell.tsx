@@ -58,7 +58,7 @@ export function ThreadfloShell({ children, environment }: { children: React.Reac
     };
   }, [auth.status, pathname, router]);
   const showTabs=/^\/(purchase|production|sales|products|more|intelligence)(\/|$)/.test(pathname)||pathname==="/";
-  const migrated = showTabs || pathname.startsWith("/more/") || pathname.startsWith("/r/") || pathname.startsWith("/intelligence/") || pathname === "/search" || ["/purchase/purchase-entry","/purchase/purchase-returns","/production/job-issue","/production/job-receive","/production/godown-transfer","/sales/record-sale","/sales/sales-returns"].includes(pathname);
+  const migrated = showTabs || pathname.startsWith("/more/") || pathname.startsWith("/r/") || pathname.startsWith("/intelligence/") || pathname === "/search" || pathname === "/scan" || /^\/scan\/item\/[^/]+$/.test(pathname) || ["/purchase/purchase-entry","/purchase/purchase-returns","/production/job-issue","/production/job-receive","/production/godown-transfer","/sales/record-sale","/sales/sales-returns"].includes(pathname);
   if (legacyDestination) return <div className="tf-app"><div className="tf-loading" role="status">Opening threadflo…</div></div>;
   // Printable documents retain their document layout and existing access checks.
   // No operational page may fall back to the previous app shell.

@@ -1,0 +1,256 @@
+{
+  "result": "PASS",
+  "fixture": "intercepted loopback APIs",
+  "lookups": [
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "fic-a-01"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "fic-a-01"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "fic-a-01"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FIC-A-01"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FIC-A-01"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FIC-A-01"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FIC-A-O1"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FIC-A-01"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FIC-A-01"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FIC-A-01"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FICBARA0001"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FICBARA0001"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FICBARA0001"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "OTHER-ORG-05"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "Shared-code"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "RETRY-CODE"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "RETRY-CODE"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "RETRY-CODE"
+    },
+    {
+      "workflow": "find",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "RETRY-CODE"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FICBARA0001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FICBARA0001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "FICBARA0001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-001"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-002"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-002"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-002"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "JI-501"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SLOW-LABEL"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-002"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-002"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SER-FIXTURE-002"
+    },
+    {
+      "workflow": "production",
+      "entity": "75000000-0000-4000-8000-000000000001",
+      "location": "",
+      "code": "SLOW-LABEL"
+    }
+  ],
+  "screenshots": [
+    "find-entry-375",
+    "find-entry-390",
+    "find-entry-1440",
+    "explicit-suggestion-390",
+    "general-stock-lot-390",
+    "unknown-code-390",
+    "ambiguous-label-390",
+    "lookup-failure-390",
+    "production-unlinked-lot-390",
+    "production-piece-linked-jobs-390"
+  ],
+  "mutations": [],
+  "unrelatedApiReads": [
+    "/api/item-naming"
+  ]
+}

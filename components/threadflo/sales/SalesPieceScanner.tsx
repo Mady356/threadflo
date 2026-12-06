@@ -1,195 +1,68 @@
 "use client";
-
-import type { ComponentProps } from "react";
-import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
+import { useRef } from "react";
+import { ProductCodeScannerDialog, resolutionPanel, type ScanPanel } from "@/components/os/ProductCodeScannerDialog";
+import { lookupLabel, type ScanRecord } from "@/lib/scanner/identity";
+import { loadSalePieces } from "@/lib/threadflo/sales-piece-source";
+import type { VoucherLine } from "@/lib/threadflo/voucher-config";
 import type { RetailPiece } from "@/lib/threadflo/retail-workflow";
-import type { CatalogueItem } from "./useSalesCatalogue";
-import { Code128Svg } from "@/components/os/ProductPassportLabel";
-import { Button, EditableField } from "../ui";
-import { FullScreenTask } from "../FullScreenTask";
 
-const Scanner = dynamic(() =>
-  import("@/components/os/ProductCodeScannerDialog").then(
-    (m) => m.ProductCodeScannerDialog,
-  ),
-);
-
-export type SalesLabelMatch = {
-  value: string;
-  item: CatalogueItem;
-  piece?: RetailPiece & { productId: string };
+type Props = {
+  entity:string; location:string; lines:VoucherLine[]; target?:VoucherLine; close:()=>void;
+  add:(productId:string,piece:RetailPiece,colour:string,signal:AbortSignal)=>Promise<void>;
 };
-
-function matchText({ item, piece }: SalesLabelMatch) {
-  return [
-    piece?.barcode,
-    item.line.code || item.line.name,
-    piece?.size && "Size " + piece.size,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-export function SalesPieceScanner({
-  find,
-  add,
-  close,
-}: {
-  find: (value: string) => Promise<SalesLabelMatch | null>;
-  add: (match: SalesLabelMatch) => boolean;
-  close: () => void;
-}) {
-  const [match, setMatch] = useState<SalesLabelMatch | null>(null);
-  const [notice, setNotice] = useState("");
-  const [busy, setBusy] = useState(false);
-  const generation = useRef(0),
-    committing = useRef(false);
-  useEffect(
-    () => () => {
-      generation.current++;
-    },
-    [],
-  );
-  function clear() {
-    generation.current++;
-    setMatch(null);
-    setNotice("");
+const denied=(record:ScanRecord,reason:string):ScanPanel=>({kind:"ineligible",eyebrow:"Not available for this sale",title:record.name,detail:record.code,meta:reason});
+export function SalesPieceScanner(props:Props) {
+  const latest=useRef(props);latest.current=props;
+  const {entity,location,target,lines}=props;
+  const duplicate=(piece:RetailPiece)=>piece.serialized && latest.current.lines.some(l=>l.stockId===piece.id || Boolean(piece.barcode) && l.stockBarcode===piece.barcode);
+  const already=(p:RetailPiece):ScanPanel=>({kind:"duplicate",title:"Already in sale",detail:p.barcode || p.id,meta:"The draft quantity is unchanged."});
+  const load=(productId:string,signal:AbortSignal,barcode?:string)=>loadSalePieces(target || {pid:productId},entity,location,{signal,barcode});
+  function confirm(record:ScanRecord,piece:RetailPiece):ScanPanel {
+    if(duplicate(piece))return already(piece);
+    let colour="";
+    return {kind:"match",eyebrow:piece.serialized?"Piece found":"Stock lot selected",title:record.name,
+      detail:[piece.serialized?"Piece":"Stock lot",piece.barcode || piece.id,piece.size && "Size "+piece.size].filter(Boolean).join(" · "),
+      meta:["Item code · "+record.itemCode,record.location && "Available · "+record.location].filter(Boolean).join(" · "),
+      colour:piece.serialized && !piece.colour ? {value:"",set:v=>{colour=v.trim();}} : undefined,
+      actions:[{label:"Add to sale",run:async signal=>{
+        if(duplicate(piece))return already(piece);
+        const found=await lookupLabel("sales",entity,record.code,signal,location);
+        if(found.kind!=="match" || found.record.id!==record.id || found.record.productId!==record.productId)
+          return denied(record,"This label changed. Check the item again.");
+        const page=await load(record.productId,signal,piece.barcode || undefined);
+        const fresh=page.pieces.find(p=>p.id===piece.id);
+        if(!fresh || fresh.revision!==piece.revision || fresh.serialized!==piece.serialized || fresh.barcode!==piece.barcode)
+          return denied(record,"Stock changed. Select the physical stock again.");
+        if(duplicate(fresh))return already(fresh);
+        if(fresh.serialized && !fresh.colour && !colour)throw Error("Enter the colour on the physical piece before adding.");
+        signal.throwIfAborted();
+        await latest.current.add(record.productId,fresh,colour,signal);
+        return {kind:"added",title:"Added",detail:[record.name,fresh.barcode || fresh.id].join(" · ")};
+      }}]};
   }
-  async function review(value: string) {
-    if (committing.current) return false;
-    clear();
-    const version = generation.current;
-    const found = await find(value);
-    if (version !== generation.current || !found) return false;
-    setMatch(found);
-    return true;
-  }
-  async function confirm() {
-    if (!match || committing.current) return;
-    committing.current = true;
-    setBusy(true);
-    const version = ++generation.current;
-    try {
-      const fresh = await find(match.value);
-      if (version !== generation.current) return;
-      if (
-        !fresh ||
-        fresh.item.product.id !== match.item.product.id ||
-        fresh.piece?.id !== match.piece?.id ||
-        fresh.piece?.revision !== match.piece?.revision
-      )
-        throw Error("This label changed. Find the piece again.");
-      if (!add(fresh))
-        throw Error("Review this item in the catalogue before adding it.");
-      setNotice("Added " + matchText(fresh));
-    } catch (error) {
-      if (version === generation.current)
-        setNotice(
-          error instanceof Error
-            ? error.message
-            : "Could not add the piece. Find it again.",
-        );
-    } finally {
-      committing.current = false;
-      if (version === generation.current) {
-        setMatch(null);
-        setBusy(false);
-      }
+  async function resolve(code:string,signal:AbortSignal):Promise<ScanPanel> {
+    const result=await lookupLabel("sales",entity,code,signal,location);
+    if(result.kind!=="match")return resolutionPanel(result,code,resolve);
+    const record=result.record;
+    if(target && record.productId!==target.pid)return denied(record,"Choose stock for the selected cart item.");
+    if(record.kind==="job" || record.kind==="master")return denied(record,"Choose a saleable catalogue variant.");
+    if(record.reason && !target?.sourceSalesOrderId)return denied(record,record.reason);
+    if(record.kind==="piece") {
+      const rows=await load(record.productId,signal,record.code);
+      const piece=rows.pieces.find(p=>p.id===record.id && p.serialized);
+      return piece ? confirm(record,piece) : denied(record,record.reason || "This piece is unavailable at the selected selling location.");
     }
+    return {kind:"choice",eyebrow:record.kind==="lot"?"Stock lot found":"Item found",title:record.name,
+      detail:record.code,meta:"Select the physical stock for this sale.",actions:[{label:"Choose stock",run:async signal=>{
+        const page=await load(record.productId,signal);
+        if(!page.pieces.length)return denied(record,"No eligible stock at the selected selling location.");
+        const pieces=page.pieces.filter(p=>!duplicate(p));
+        return {kind:"selection",title:record.name,detail:"From label "+record.code,
+          meta:pieces.length?"Select the physical stock you’re selling. Nothing has been added yet.":"All available pieces are already in sale.",
+          actions:pieces.map(p=>({label:(p.serialized?"Select this piece":"Select this lot")+" · "+(p.barcode || p.id),
+            run:async()=>confirm(record,p)}))};
+      }}]};
   }
-  const render: NonNullable<
-    ComponentProps<typeof Scanner>["renderPresentation"]
-  > = ({
-    cameraArea,
-    cameraIdle,
-    startCamera,
-    status,
-    manualCode,
-    setManualCode,
-    lookup,
-  }) => (
-    <FullScreenTask
-      title="Scan piece"
-      context="Use the permanent label on the piece"
-      onBack={close}
-      node="2956:28109"
-      className="sales-piece-scanner"
-      footer={
-        <Button variant="primary" onClick={close}>
-          Done scanning
-        </Button>
-      }
-    >
-      <section className="sales-scanner-card">
-        <h2>Camera</h2>
-        {cameraIdle ? (
-          <>
-            {match?.piece?.barcode && /^[ -~]+$/.test(match.piece.barcode) ? (
-              <figure className="sales-scanner-matched-label">
-                <figcaption>Matched label</figcaption>
-                <Code128Svg value={match.piece.barcode} height={40} />
-              </figure>
-            ) : <small>Camera preview</small>}
-            <Button
-              className="sales-scanner-camera-start"
-              onClick={() => void startCamera()}
-            >
-              Start camera
-            </Button>
-          </>
-        ) : (
-          cameraArea
-        )}
-      </section>
-      <p className="sales-scanner-notice" role="status">
-        {match ? "Matched " + matchText(match) : notice || status}
-      </p>
-      <section className="sales-scanner-card">
-        <EditableField label="Type permanent ID instead">
-          <input
-            aria-label="Type permanent ID instead"
-            autoComplete="off"
-            value={match?.value ?? manualCode}
-            disabled={busy}
-            onChange={(event) => {
-              clear();
-              setManualCode(event.target.value);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                if (match) void confirm();
-                else void lookup();
-              }
-            }}
-          />
-        </EditableField>
-        <Button
-          disabled={busy || (!match && !manualCode.trim())}
-          onClick={() => (match ? void confirm() : void lookup())}
-        >
-          {busy
-            ? "Checking…"
-            : match
-              ? match.piece
-                ? "Add piece"
-                : "Add item"
-              : "Find label"}
-        </Button>
-      </section>
-      <button className="sales-scanner-back" onClick={close}>
-        Back to catalogue
-      </button>
-    </FullScreenTask>
-  );
-  return (
-    <Scanner
-      open
-      reviewOnly
-      onClose={close}
-      onScanValue={review}
-      renderPresentation={render}
-    />
-  );
+  return <ProductCodeScannerDialog open workflow="sales" entity={entity} resolve={resolve} onClose={props.close}
+    context={"Current sale · "+lines.reduce((n,l)=>n+Number(l.qty || 0),0)+" pieces"}/>;
 }

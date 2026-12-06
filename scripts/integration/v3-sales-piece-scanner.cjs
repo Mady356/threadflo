@@ -37,66 +37,74 @@ exports.verify = async function ({
   assert.equal(piece.id, original.id);
   assert.equal(piece.serialized, true);
   assert.equal(piece.colour, "Navy");
-  const gotoSales = () => page.goto(base + "/sales?visit=" + visit);
-  await gotoSales();
-  const enter = page.getByRole("button", {
-    name: "Scan sales item",
-    exact: true,
-  });
-  await enter.click();
-  const scanner = page.getByRole("dialog", { name: "Scan piece", exact: true });
-  const field = scanner.getByLabel("Type permanent ID instead", {
-    exact: true,
-  });
-  const action = (name) => scanner.getByRole("button", { name, exact: true });
+  const product = (await db.query(
+    "select title from products where id=$1", [original.product_id],
+  )).rows[0];
+  assert(product?.title);
+  assert(piece.size, "The purchased variant has a recorded size");
+  const saved = async () => (
+    await db.query(
+      "select document from sales_visits where id=$1 and company_entity_id=$2",
+      [visit, branch],
+    )
+  ).rows[0]?.document?.document?.lines || [];
+  await page.goto(base + "/sales?visit=" + visit);
+  const enter = page.getByRole("button", { name: "Scan sales item", exact: true });
+  const scanner = page.getByRole("dialog", { name: "Scan for Sales", exact: true });
+  const field = scanner.getByRole("textbox", { name: "Label or item code", exact: true });
+  const action = name => scanner.getByRole("button", { name, exact: true });
+  const add = action("Add to sale");
   const cartBar = page.getByRole("button", { name: /View cart/i });
-  const status = scanner.locator(".sales-scanner-notice");
-  const find = async (value) => {
+  const find = async value => {
     await field.fill(value);
-    await action("Find label").click();
+    await action("Find").click();
   };
-  await find("UNMATCHED-" + randomUUID());
-  await expect(status).toContainText("No item added");
+  await enter.click();
+  const unknown = "UNMATCHED-" + randomUUID();
+  await find(unknown);
+  await expect(scanner).toContainText(/code not found|unknown code/i);
+  await expect(field).toHaveValue(unknown);
+  await expect(add).toHaveCount(0);
   await find(original.barcode);
-  await expect(status).toContainText("Matched " + original.barcode);
-  await expect(status).toContainText("CK18-NV-L");
-  await expect(status).toContainText("Size " + piece.size);
-  await expect(scanner.getByRole("img", {name:"Barcode " + original.barcode,exact:true})).toBeVisible();
-  await expect(action("Start camera")).toBeVisible();
+  await expect(add).toBeEnabled();
+  await expect(scanner).toContainText(product.title);
+  await expect(scanner).toContainText(original.barcode);
+  await expect(scanner).toContainText("CK18-NV-L");
+  await expect(scanner).toContainText(new RegExp("size[\\s:·]+" + piece.size + "\\b", "i"));
+  await expect(scanner).toContainText(/camera paused/i);
   await capture(
-    "2956:28109",
-    "Verified permanent label on a posted Purchase piece",
-    action("Add piece"),
+    "3022:1507",
+    "Eligible permanent piece from a posted Purchase, reviewed before adding",
+    add,
   );
-  await action("Back to catalogue").click();
+  await action("Close scanner").click();
+  await expect(scanner).toHaveCount(0);
   await expect(cartBar).toHaveCount(0);
+  assert.deepEqual(await saved(), []);
+
   await enter.click();
   await find(original.barcode);
-  await expect(action("Add piece")).toBeVisible();
+  await expect(add).toBeEnabled();
   await field.fill(before[1].barcode);
-  await expect(action("Add piece")).toHaveCount(0);
+  await expect(add).toHaveCount(0);
+  assert.deepEqual(await saved(), []);
   await find(original.barcode);
-  await action("Add piece").click();
-  await expect(status).toContainText("Added " + original.barcode);
+  await add.click();
+  await expect(scanner).toContainText(/added to sale/i);
+  await expect(scanner).toContainText(original.barcode);
   await find(original.barcode);
-  await expect(status).toContainText("already in the cart");
-  await action("Done scanning").click();
+  await expect(scanner).toContainText(/already in (?:this |the )?sale/i);
+  await expect(add).toHaveCount(0);
+  await action("Close scanner").click();
   await expect(cartBar.first()).toBeVisible();
-  const saved = async () =>
-    (
-      await db.query(
-        "select document from sales_visits where id=$1 and company_entity_id=$2",
-        [visit, branch],
-      )
-    ).rows[0]?.document?.document?.lines || [];
-  await expect
-    .poll(async () => (await saved()).map((line) => line.stockId), {
-      timeout: 30000,
-    })
-    .toEqual([original.id]);
-  assert.equal((await saved())[0].stockBarcode, original.barcode);
+  const persistedLines = async () => (await saved()).map(line => ({
+    stock: line.stockId, barcode: line.stockBarcode, product: line.pid, quantity: Number(line.qty),
+  }));
+  const expected = [{ stock: original.id, barcode: original.barcode, product: original.product_id, quantity: 1 }];
+  await expect.poll(persistedLines, { timeout: 30000 }).toEqual(expected);
   await page.reload();
   await expect(cartBar.first()).toBeVisible();
+  assert.deepEqual(await persistedLines(), expected);
   assert.deepEqual(await rows(), before);
   console.log(
     "PASS reviewed and added one original purchased barcode to a saved Sales cart. Changing labels and cancellation cleared the review, duplicate add was refused, and original stock was unchanged.",
