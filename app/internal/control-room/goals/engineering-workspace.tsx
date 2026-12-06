@@ -30,7 +30,7 @@ type Goal = { id: string; digest: string; fence: number; objective: string; sour
   baselineUpdate: { approved: string; current: string; ref: string } | null;
   latestChecks: { artifact: string; verification?: { key: string }; checks: Check[] } | null;
   candidates: { digest: string; source: string; review: { result: string } }[];
-  accounting: Accounting; correctionRetry: boolean; destination: string | null; deliveryFailure: string | null;
+  accounting: Accounting; correctionRetry: boolean; checkRepairRetry: boolean; destination: string | null; deliveryFailure: string | null;
   publication: { url: string; number: number } | null;
   ci: { state: string; failures: string[]; url: string } | null; artifact: string | null; deliveryApproved: boolean;
   delivery: { candidate: string; branch: string; destination: string } | null; events: Activity[];
@@ -264,7 +264,8 @@ export function EngineeringWorkspace({ initialId, initialOrigin, observationDays
               {active.includes(goal.status) && button("pause", "Pause")}
               {goal.status === "paused" && goal.stage !== "handoff" && button("resume", "Resume")}
               {goal.correctionRetry && !goal.baselineUpdate && button("resume", "Retry requested correction")}
-              {goal.status === "failed" && ["model_tool_denied", "model_protocol_rejected", "model_turn_incomplete", "workspace_execution_unavailable"].includes(goal.reason ?? "")
+              {goal.checkRepairRetry && !goal.baselineUpdate && button("resume", "Retry failed-check repair")}
+              {goal.status === "failed" && !goal.checkRepairRetry && ["model_tool_denied", "model_protocol_rejected", "model_turn_incomplete", "workspace_execution_unavailable"].includes(goal.reason ?? "")
                 && goal.tasks.length > 0 && goal.tasks.every(task => task.status === "complete") && button("resume", "Retry verification")}
               {[...active, "paused", "planned"].includes(goal.status) && button("cancel", "Cancel")}
             </div>

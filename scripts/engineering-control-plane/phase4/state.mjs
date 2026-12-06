@@ -19,6 +19,14 @@ function retryableCorrection(goal, phase) {
     correctionRetryReasons.includes(goal.reason);
 }
 
+function retryableCheckRepair(goal, phase, events, tasks) {
+  if (goal.status !== "failed" || phase.stage !== "implementation" || !phase.approved || phase.approved !== phase.plan_hash ||
+      !correctionRetryReasons.includes(goal.reason) || !tasks.length || tasks.some(task => task.status !== "complete")) return false;
+  const execution = events.slice(events.findLastIndex(event => event.kind === "dispatch.claimed") + 1);
+  return execution.findLast(event => event.kind === "model.session")?.details.stage === "correction" &&
+    execution.some(event => event.kind === "acceptance.check" && event.details.passed === false);
+}
+
 export class WorkspaceStore extends PlanStore {
   constructor(filename) {
     super(filename);
@@ -215,8 +223,11 @@ export class WorkspaceStore extends PlanStore {
             && phase.approved === phase.plan_hash && phase.approved && this.all("SELECT status FROM workspace_tasks WHERE goal=?", id)
               .every(task => task.status === "complete");
           const correctionRetry = retryableCorrection(goal, phase);
-          if (goal.status !== "paused" && !retry && !correctionRetry) throw new Error("invalid_transition");
-          if (retry && !correctionRetry) {
+          const checkRepairRetry = goal.status === "failed" && retryableCheckRepair(goal, phase, this.status(id).events,
+            this.all("SELECT status FROM workspace_tasks WHERE goal=?", id));
+          if (goal.status !== "paused" && !retry && !correctionRetry && !checkRepairRetry) throw new Error("invalid_transition");
+          if (checkRepairRetry) this.event(id, null, "verification.requested", { reason: "retry_check_repair", source: goal.spec.baseline });
+          if (retry && !correctionRetry && !checkRepairRetry) {
             this.write("UPDATE workspace_goals SET stage='review_handoff' WHERE goal=?", id);
             this.write("UPDATE goals SET deadline=NULL WHERE id=?", id);
           }
@@ -426,6 +437,7 @@ export class WorkspaceStore extends PlanStore {
       review: phase.review, artifact: phase.pending_hash, latestChecks, deliveryApproved: !!phase.delivery_auth, delivery: phase.delivery,
       destination: selection?.destination ?? null,
       correctionRetry: Boolean(retryableCorrection(goal, phase)),
+      checkRepairRetry: retryableCheckRepair(goal, phase, events, obligations),
       deliveryFailure: phase.delivery_auth && delivery?.kind === "delivery.failed" ? delivery.details.reason : null,
       ci: ci?.artifact === phase.pending_hash && ci?.candidate === phase.delivery?.candidate ? ci : null,
       publication: this.deliveryEvent(id, ["delivery.published"])?.details?.artifact === phase.pending_hash &&

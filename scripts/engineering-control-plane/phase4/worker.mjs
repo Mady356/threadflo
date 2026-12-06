@@ -66,7 +66,9 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
   };
 
   async function runModel(stage, context, options = {}) {
-    const attempt = store.begin(id, fence, spec.budget);
+    // Reviews are tool-free and correction turns delegate all checks to the controller.
+    const reservePerTurn = stage === "review" ? 24_000 : stage === "correction" ? 55_000 : spec.budget.reservePerTurn;
+    const attempt = store.begin(id, fence, { ...spec.budget, reservePerTurn: Math.min(spec.budget.reservePerTurn, reservePerTurn) });
     if (!attempt) throw new Error("budget_exhausted");
     if (options.task) store.taskStart(id, fence, attempt.id, options.task);
     const data = { source, objective: spec.objective, stage, notes: store.workspace(id).notes, ...context };
@@ -180,10 +182,14 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
     let result = await accept();
     if (!result) return;
     if (!result.passed && !shouldStop()) {
-      const area = workspace({ repo, root: local, revision: source, reads: phase.plan.reads, writes: phase.plan.tasks.flatMap(task => task.writes),
-        prior: edits, runCheck: runner.run });
-      const correction = await runModel("correction", { result, acceptedPlan: phase.plan }, { handle: area.handle, tools: toolsFor("edit"),
-        instructions: "Independent verification identified the listed failures. Correct the approved implementation using its existing scope. Preserve all approved checks." });
+      const failures = result.checks.filter(check => !check.passed).map(check => ({ check: check.check, output: check.summary }));
+      const writes = phase.plan.tasks.flatMap(task => task.writes);
+      const implicated = writes.filter(path => failures.some(check => check.output?.includes(path)));
+      const repairPaths = implicated.length ? implicated : writes;
+      const area = workspace({ repo, root: local, revision: source, reads: phase.plan.reads, writes: repairPaths, prior: edits });
+      const correction = await runModel("correction", { failures, repairPaths }, { handle: area.handle,
+        tools: toolsFor("edit").filter(tool => tool.name !== "workspace_check"),
+        instructions: "Fix only these verifier failures in the listed paths. Inspect the affected file once if needed, then edit the smallest necessary section. Finish after the edit. The controller runs every check and holds delivery until verification and review pass." });
       const changed = area.artifact();
       if (candidate.sha256 !== changed.sha256) {
         edits = area.edits;
@@ -193,7 +199,7 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
           store.ownedAttempt(id, fence, correction.attempt, ["verifying"]);
           if (store.owned(id, fence).control) throw new Error("model_interrupted");
         });
-        if (!store.correctionHandoff(id, fence, correction.attempt, edits, phase.plan.tasks.flatMap(task => task.writes), changed.sha256)) {
+        if (!store.correctionHandoff(id, fence, correction.attempt, edits, repairPaths, changed.sha256)) {
           shouldStop(); return;
         }
         result = await accept();

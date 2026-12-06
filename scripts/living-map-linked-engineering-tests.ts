@@ -117,14 +117,21 @@ test("a linked goal preserves origin and handoff through restart, delivery and c
   assert.deepEqual(store.origin(id)?.captured, packet);
   command(store, id, "resume", packet);
   const resumed = store.claim(id);
-  const review = store.begin(id, resumed.fence, resumed.spec.budget)!;
+  const failedRepair = store.begin(id, resumed.fence, resumed.spec.budget)!;
   store.progress(id, resumed.fence, null, "acceptance.check", { check: "types", passed: false });
-  store.progress(id, resumed.fence, review.id, "model.session", { stage: "correction" });
+  store.progress(id, resumed.fence, failedRepair.id, "model.session", { stage: "correction" });
   assert.equal(store.linkedWork(key, pin).goals[0].correction, "Repairing required checks: types");
-  store.verifying(id, resumed.fence, review.id, 60);
+  store.stop(id, resumed.fence, "failed", "model_token_budget");
+  assert.equal(store.viewWorkspace(id).checkRepairRetry, true);
+  command(store, id, "resume", packet);
+  assert.equal(store.viewWorkspace(id).stage, "implementation");
+  assert.equal(store.viewWorkspace(id).approved, planDigest);
+  const repaired = store.claim(id);
+  const review = store.begin(id, repaired.fence, repaired.spec.budget)!;
+  store.verifying(id, repaired.fence, review.id, 60);
   const patch = "synthetic isolated fixture patch", artifact = hash(patch);
-  const verification = verifierIdentity(resumed.spec, artifact, {});
-  assert(store.settle(id, resumed.fence, review.id, {
+  const verification = verifierIdentity(repaired.spec, artifact, {});
+  assert(store.settle(id, repaired.fence, review.id, {
     passed: true, source: pin.baseline, artifact, verification, checks: [{ check: "types", passed: true }],
   }, { result: "ready", finding: "Synthetic review record" }, { patch, name: "fixture.patch", sha256: artifact }));
   command(store, id, "authorize_delivery", packet, { patch: artifact });
