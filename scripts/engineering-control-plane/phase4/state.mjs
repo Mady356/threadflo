@@ -365,7 +365,7 @@ export class WorkspaceStore extends PlanStore {
       review: phase.review, artifact: phase.pending_hash, latestChecks, deliveryApproved: !!phase.delivery_auth, delivery: phase.delivery,
       destination: selection?.destination ?? null,
       correctionRetry: Boolean(retryableCorrection(goal, phase)),
-      deliveryFailure: delivery?.kind === "delivery.failed" ? delivery.details.reason : null,
+      deliveryFailure: phase.delivery_auth && delivery?.kind === "delivery.failed" ? delivery.details.reason : null,
       ci: ci?.artifact === phase.pending_hash ? ci : null,
       publication: this.deliveryEvent(id, ["delivery.published"])?.details?.artifact === phase.pending_hash
         ? this.deliveryEvent(id, ["delivery.published"]).details : null,

@@ -22,7 +22,11 @@ The prior Phase 4 discovery runs consumed 171,611 and 155,990 reported tokens be
 
 Use a clean check-out with full Git history, the repository's configured origin, Node 22.22.0, Docker with Buildx, and a signed-in local Codex CLI with app-server support. The exercised Codex CLI reports `0.169.0-alpha.11.1`. Install host application dependencies with `npm ci --ignore-scripts`. Use the existing local authentication flow with an approved non-production auth fixture or local Supabase, with the same synthetic or approved local user in the operator list and founder list. [Local authentication settings](../../architecture/engineering-control-plane-phase2.md#run-locally)
 
-From the reviewed Engineering v1 checkout, configure the same absolute, private state directory and reviewed baseline in both processes. A full SHA stays pinned. An operator-managed local integration ref additionally detects advances. Update it explicitly after a human reviews the new source. The repository must contain the approved cumulative source.
+From the reviewed Engineering v1 checkout, configure the same absolute, private state directory and reviewed baseline in both processes. A full SHA stays pinned. An operator-managed local integration ref additionally detects advances. Update it explicitly after a human reviews the new source. The repository must contain the approved cumulative source. For a first checkout, create the local ref from the explicitly approved commit if it does not already exist.
+
+```sh
+git branch codex/engineering-v1-integration ce7df1d839aa9ca095b8abe910b9e87f6c937922
+```
 
 ```sh
 export SATVASEEKR_APP_ENV=development
@@ -59,4 +63,32 @@ node scripts/engineering-control-plane/phase4/github-delivery.mjs publish "$goal
 node scripts/engineering-control-plane/phase4/github-delivery.mjs observe-ci "$goal_id"
 ```
 
-The founder first authorizes the exact external destination and current artifact in the browser. Retrying the publisher reuses an existing matching head and open draft. It refuses divergent refs and stale policy or baseline. CI observation requires the exact published head. A failed run projects the failing steps into the same goal. The founder can request bounded repair, which requires a new delivery approval for the changed artifact. The CI observer is invoked explicitly. A real isolated publisher credential and deployment-attested review repository are required for live external delivery.
+The founder first authorizes the exact external destination and current artifact in the browser. Retrying the publisher reuses an existing matching head and open draft. It refuses divergent refs and stale policy or baseline. CI observation requires the exact published head. A failed run projects the failing steps into the same goal. The founder can request bounded repair, which requires a new delivery approval for the changed artifact. The GitHub workflow checks out and asserts the PR head SHA before testing. The CI observer is invoked explicitly. A real isolated publisher credential and deployment-attested review repository are required for live external delivery.
+
+
+## Live cumulative goal
+
+On the combined source, a stale but previously reviewed handoff could incorrectly satisfy a dependency after the prerequisite left the task registry. The founder submitted that unresolved behavior in the local browser. Codex discovered the relevant source, proposed a scoped two-task contract and received approval for the exact plan. The first candidate passed all seven trusted and supplementary checks and received a usable independent ready verdict.
+
+The founder's Request changes finding asked for explicit coverage of a registered prerequisite with an accepted handoff that lacked review evidence. The goal retained the first artifact, the approved plan and model usage. One retry addressed a real per-turn token limit caused by redundant model-side checks. A second retry followed a durable handoff bug in the controller. The workflow now leaves verification to the controller and has a deterministic test for retrying and committing the corrected handoff. Both handoffs survived a real supervisor restart after the browser paused the goal. The resumed goal reran independent verification and returned a second bound ready verdict. The independent cumulative witness failed on the approved baseline and passed on the corrected source.
+
+The browser separately authorized local delivery. An injected missing-image configuration produced a visible delivery failure. After restoration, Retry delivery created local review commit `2d3eaba5630471bb3d3b35d6b397a2a5a8b0eafa` with the cumulative source as its parent.
+
+The live candidate is separate from the initial two-patch integration. Its exact bytes and receipts are provided for review. [Live candidate patch](cumulative-candidate.patch) · [Independent cumulative witness](cumulative-witness.ts) · [Sanitized receipts](execution.json)
+
+## Review commands
+
+Run these commands from the reviewed checkout. Apply the live patch and install the cumulative witness as a supplementary fixture only in a disposable checkout at the cumulative source; the witness is expected to fail on that source before the fix. The original readiness and conflict-order witnesses run directly on Engineering v1.
+
+```sh
+node --disable-warning=ExperimentalWarning --test scripts/engineering-control-plane/control-plane.test.mjs scripts/engineering-control-plane/phase2/phase2.test.mjs scripts/engineering-control-plane/phase3/phase3.test.mjs scripts/engineering-control-plane/phase4/phase4.test.mjs
+node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit --incremental false
+npm run test:control-room
+npm run test:living-map
+npm run test:engineering-context
+npm run test:living-map-metric-reads
+node --import tsx --test docs/release/engineering-v1/readiness-witness.ts docs/release/engineering-v1/conflict-order-witness.ts scripts/engineering-workspace-fixtures/*.test.ts
+npm run build
+```
+
+The deterministic suites include reviewer outage and human fallback, stale and wrong-revision CI, publisher policy refusal, idempotent draft publication and correction recovery. The external API cases use fixtures. The production compilation uses a non-production loopback authentication configuration. No merchant or provider data was used.

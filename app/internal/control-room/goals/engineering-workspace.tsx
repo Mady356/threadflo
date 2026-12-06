@@ -29,7 +29,7 @@ type Goal = { id: string; digest: string; fence: number; objective: string; sour
   accounting: Accounting; correctionRetry: boolean; destination: string | null; deliveryFailure: string | null;
   publication: { url: string; number: number } | null;
   ci: { state: string; failures: string[]; url: string } | null; artifact: string | null; deliveryApproved: boolean;
-  delivery: { candidate: string; branch: string } | null; events: Activity[];
+  delivery: { candidate: string; branch: string; destination: string } | null; events: Activity[];
 };
 type Overview = { baseline: string | null; selected: Goal | null; online: boolean; goals: { id: string; status: string; objective: string }[] };
 
@@ -219,7 +219,10 @@ export function EngineeringWorkspace() {
               </div>}
               {goal.deliveryApproved && !goal.delivery && !goal.deliveryFailure && <p>Review branch preparation approved.</p>}
               {goal.deliveryFailure && <p>Delivery stopped · {pretty(goal.deliveryFailure)} {goal.deliveryFailure === "revalidation_required"
-                ? button("revalidate", "Revalidate exact patch") : button("retry_delivery", "Retry delivery")}</p>}
+                ? button("revalidate", "Revalidate exact patch")
+                : goal.delivery && goal.delivery.destination !== "local-review"
+                  ? " · Retry from the separate publisher."
+                  : button("retry_delivery", "Retry delivery")}</p>}
               {goal.publication && <p><a href={goal.publication.url}>Draft review #{goal.publication.number}</a></p>}
               {goal.ci && <div><p>Candidate CI · {pretty(goal.ci.state)}</p>
                 {goal.ci.url && <a href={goal.ci.url}>Check run evidence</a>}

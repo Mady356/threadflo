@@ -246,4 +246,10 @@ test("publication requires a signed current policy, checks destination before pu
       event: "pull_request", status: "completed", conclusion: "failure" }] }, target, delivery);
   assert.deepEqual(ci.failures, ["Engineering Context"]);
   assert.equal(ci.candidate, candidate);
+  const otherRun = { id: 46, head_sha: source, path: ".github/workflows/engineering-control-plane.yml",
+    event: "pull_request", status: "completed", conclusion: "success" };
+  assert.equal((await observeCandidateCI(async () => ({ workflow_runs: [otherRun] }), target, delivery)).state, "pending");
+  await assert.rejects(() => observeCandidateCI(async path => path.endsWith("/jobs")
+    ? { jobs: [{ head_sha: source }] }
+    : { workflow_runs: [{ ...otherRun, head_sha: candidate }] }, target, delivery), /ci_candidate_mismatch/);
 });
