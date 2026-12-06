@@ -9,6 +9,8 @@ const publicEvents = new Set(["dispatch.claimed", "dispatch.recovered", "control
   "plan.approved", "task.started", "task.handoff", "workspace.tool", "workspace.isolated", "model.session", "model.usage",
   "acceptance.check", "review.recorded", "publication.approved", "delivery.recorded", "goal.stopped", "goal.completed"]);
 
+export const reviewRetryReasons = ["model_tool_denied", "model_protocol_rejected", "model_turn_incomplete", "workspace_execution_unavailable"];
+
 export class WorkspaceStore extends PlanStore {
   constructor(filename) {
     super(filename);
@@ -100,7 +102,14 @@ export class WorkspaceStore extends PlanStore {
           this.write("UPDATE workspace_goals SET delivery_auth=? WHERE goal=?", json(receipt), id);
           this.event(id, null, "publication.approved", { destination: receipt.destination, patch: receipt.patch });
         } else if (command.action === "resume") {
-          if (goal.status !== "paused") throw new Error("invalid_transition");
+          const retry = goal.status === "failed" && reviewRetryReasons.includes(goal.reason)
+            && phase.approved === phase.plan_hash && phase.approved && this.all("SELECT status FROM workspace_tasks WHERE goal=?", id)
+              .every(task => task.status === "complete");
+          if (goal.status !== "paused" && !retry) throw new Error("invalid_transition");
+          if (retry) {
+            this.write("UPDATE workspace_goals SET stage='review_handoff' WHERE goal=?", id);
+            this.write("UPDATE goals SET deadline=NULL WHERE id=?", id);
+          }
           this.write("UPDATE goals SET status='queued',reason=NULL WHERE id=?", id);
           this.event(id, null, "control.requested", { action: "resume" });
         } else {
@@ -172,6 +181,25 @@ export class WorkspaceStore extends PlanStore {
       this.write("UPDATE goals SET status=?,pid=NULL,reason=? WHERE id=?", state, reason, id);
       this.event(id, attempt, "review.recorded", review);
       if (state === "completed") this.event(id, attempt, "goal.completed");
+      return true;
+    });
+  }
+
+  holdForHuman(id, fence, verdict, artifact) {
+    return this.transaction(() => {
+      const goal = this.owned(id, fence);
+      if (goal.control) return false;
+      if (!verdict.passed || verdict.source !== goal.spec.baseline || verdict.artifact !== artifact.sha256 ||
+        hash(artifact.patch) !== artifact.sha256 || !verdict.checks.length ||
+        verdict.checks.some(check => !check.passed || check.candidate !== artifact.sha256)) throw new Error("artifact_integrity_failed");
+      this.write("UPDATE attempts SET status='review_interrupted',child=NULL WHERE goal=? AND fence=? AND status IN ('executing','verifying')", id, fence);
+      const outcome = { result: "human_review", finding: "The independent review session did not complete. Inspect the exact patch and passing checks before making a decision." };
+      const attempt = Number(this.write("INSERT INTO attempts(goal,fence,created,status,tokens) VALUES(?,?,?,'human_review',0)",
+        id, fence, Date.now()).lastInsertRowid);
+      this.write("INSERT INTO evidence VALUES(?,?,?)", attempt, json(verdict), artifact.sha256);
+      this.write("UPDATE workspace_goals SET pending_patch=?,pending_hash=?,review=? WHERE goal=?", artifact.patch, artifact.sha256, json(outcome), id);
+      this.write("UPDATE goals SET status='human_review',reason='review_decision_required',pid=NULL WHERE id=?", id);
+      this.event(id, attempt, "review.recorded", outcome);
       return true;
     });
   }

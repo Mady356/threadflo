@@ -1,0 +1,132 @@
+diff --git a/lib/living-map/engineering-coordination.ts b/lib/living-map/engineering-coordination.ts
+--- a/lib/living-map/engineering-coordination.ts
++++ b/lib/living-map/engineering-coordination.ts
+@@ -63,18 +63,36 @@
+   return cycles.sort();
+ }
+ 
++function compareStrings(first: string, second: string) {
++  if (first < second) return -1;
++  if (first > second) return 1;
++  return 0;
++}
++
+ export function analyzeCoordination(
+   tasks: readonly EngineeringTask[], handoffs: readonly EngineeringHandoff[], selected: readonly string[],
+ ) {
+   const requested = tasks.filter(task => selected.includes(task.id));
+   const reviewed = new Set(handoffs.filter(handoff => handoff.status === "accepted" && handoff.reviewEvidence).map(handoff => handoff.taskId));
++  const overlaps = requested.flatMap((left, index) => requested.slice(index + 1).flatMap(right =>
++    left.ownedPaths.flatMap(path => right.ownedPaths.filter(other => pathsOverlap(path, other))
++      .map<{ tasks: [string, string]; paths: [string, string] }>(other => {
++        const order = compareStrings(left.id, right.id) || compareStrings(path, other);
++        return order <= 0
++          ? { tasks: [left.id, right.id], paths: [path, other] }
++          : { tasks: [right.id, left.id], paths: [other, path] };
++      }))));
++  overlaps.sort((first, second) =>
++    compareStrings(first.tasks[0], second.tasks[0])
++    || compareStrings(first.tasks[1], second.tasks[1])
++    || compareStrings(first.paths[0], second.paths[0])
++    || compareStrings(first.paths[1], second.paths[1]));
++
+   return {
+     tasks: requested.map(task => task.id),
+     unresolvedDependencies: requested.flatMap(task => task.dependencies.filter(id => !reviewed.has(id))
+       .map(dependency => ({ task: task.id, dependency }))),
+-    overlaps: requested.flatMap((left, index) => requested.slice(index + 1).flatMap(right =>
+-      left.ownedPaths.flatMap(path => right.ownedPaths.filter(other => pathsOverlap(path, other))
+-        .map(other => ({ tasks: [left.id, right.id], paths: [path, other] }))))),
++    overlaps,
+     conflictingAssumptions: requested.flatMap((left, index) => requested.slice(index + 1).flatMap(right =>
+       Object.entries(left.assumptions).flatMap(([key, value]) =>
+         right.assumptions[key] !== undefined && right.assumptions[key] !== value
+diff --git a/scripts/engineering-workspace-fixtures/engineering-coordination-order.test.ts b/scripts/engineering-workspace-fixtures/engineering-coordination-order.test.ts
+new file mode 100644
+--- /dev/null
++++ b/scripts/engineering-workspace-fixtures/engineering-coordination-order.test.ts
+@@ -0,0 +1,84 @@
++import { deepStrictEqual } from "node:assert/strict";
++import { test } from "node:test";
++import type { EngineeringHandoff, EngineeringTask } from "../../lib/living-map/engineering";
++import { analyzeCoordination } from "../../lib/living-map/engineering-coordination";
++
++function makeTask(
++  id: string,
++  ownedPaths: string[],
++  dependencies: string[] = [],
++  assumptions: EngineeringTask["assumptions"] = {},
++): EngineeringTask {
++  return {
++    id,
++    baseCommit: "0000000000000000000000000000000000000000",
++    capabilityId: "fixture-capability",
++    owner: "Fixture owner",
++    scope: "Synthetic coordination fixture",
++    ownedPaths,
++    exclusions: [],
++    dependencies,
++    findings: [],
++    assumptions,
++  };
++}
++
++test("coordination reports the same owned-path overlaps in either task order", () => {
++  const alpha = makeTask(
++    "fixture-alpha", ["src/shared/item.ts", "src/shared", "src/cart", "src/shared"],
++    ["fixture-missing"], { contract: "alpha" },
++  );
++  const bravo = makeTask(
++    "fixture-bravo", ["src/shared/item.ts", "src/cartography"],
++    ["fixture-pending"], { contract: "bravo" },
++  );
++  const charlie = makeTask("fixture-charlie", ["src/shared/item.ts", "src/shared/folder"]);
++  const omitted = makeTask("fixture-omitted", ["src"]);
++  const pending = makeTask("fixture-pending", []);
++  const handoffs: EngineeringHandoff[] = [{
++    taskId: pending.id,
++    baseCommit: pending.baseCommit,
++    owner: pending.owner,
++    scope: pending.scope,
++    ownedPaths: pending.ownedPaths,
++    exclusions: pending.exclusions,
++    dependencies: pending.dependencies,
++    findings: pending.findings,
++    assumptions: pending.assumptions,
++    tests: [],
++    evidence: [],
++    remainingRisks: [],
++    status: "ready_for_review",
++  }];
++  const selected = [bravo.id, charlie.id, alpha.id];
++
++  const forward = analyzeCoordination([alpha, bravo, charlie, omitted], handoffs, selected);
++  const reversed = analyzeCoordination([omitted, charlie, bravo, alpha], handoffs, selected);
++
++  deepStrictEqual(reversed.overlaps, forward.overlaps);
++  deepStrictEqual(forward.overlaps, [
++    { tasks: [alpha.id, bravo.id], paths: ["src/shared", "src/shared/item.ts"] },
++    { tasks: [alpha.id, bravo.id], paths: ["src/shared", "src/shared/item.ts"] },
++    { tasks: [alpha.id, bravo.id], paths: ["src/shared/item.ts", "src/shared/item.ts"] },
++    { tasks: [alpha.id, charlie.id], paths: ["src/shared", "src/shared/folder"] },
++    { tasks: [alpha.id, charlie.id], paths: ["src/shared", "src/shared/folder"] },
++    { tasks: [alpha.id, charlie.id], paths: ["src/shared", "src/shared/item.ts"] },
++    { tasks: [alpha.id, charlie.id], paths: ["src/shared", "src/shared/item.ts"] },
++    { tasks: [alpha.id, charlie.id], paths: ["src/shared/item.ts", "src/shared/item.ts"] },
++    { tasks: [bravo.id, charlie.id], paths: ["src/shared/item.ts", "src/shared/item.ts"] },
++  ]);
++
++  const missingDependency = { task: alpha.id, dependency: "fixture-missing" };
++  const pendingDependency = { task: bravo.id, dependency: pending.id };
++  deepStrictEqual(forward.unresolvedDependencies, [missingDependency, pendingDependency]);
++  deepStrictEqual(reversed.unresolvedDependencies, [pendingDependency, missingDependency]);
++
++  deepStrictEqual(forward.tasks, [alpha.id, bravo.id, charlie.id]);
++  deepStrictEqual(reversed.tasks, [charlie.id, bravo.id, alpha.id]);
++  deepStrictEqual(forward.conflictingAssumptions, [
++    { tasks: [alpha.id, bravo.id], key: "contract", values: ["alpha", "bravo"] },
++  ]);
++  deepStrictEqual(reversed.conflictingAssumptions, [
++    { tasks: [bravo.id, alpha.id], key: "contract", values: ["bravo", "alpha"] },
++  ]);
++});

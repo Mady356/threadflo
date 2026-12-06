@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
+import { hash } from "../contract.mjs";
 import { approvedPlan } from "./contracts.mjs";
 import { appServerArgs } from "./app-server.mjs";
 import { deliverLocal } from "./delivery.mjs";
@@ -77,14 +78,18 @@ test("two independent goals share an exclusive write scope and a durable depende
   assert.equal(store.claim(second).status, "planning");
 });
 
-test("disjoint reads can coexist and a third attempt cannot exceed the requested limit", t => {
+test("shared reads coexist while an ancestor write and a third concurrent attempt are blocked", t => {
   const store = new WorkspaceStore(":memory:");
   t.after(() => store.close());
   const a = create(store);
   const b = create(store);
   const c = create(store);
+  store.write("INSERT INTO execution_reads VALUES(?,?)", a, source);
+  store.write("INSERT INTO execution_reads VALUES(?,?)", b, source);
+  store.write("INSERT INTO execution_paths VALUES(?,?)", c, "lib/Living-map");
   store.claim(a, process.pid, Date.now(), 2);
   store.claim(b, process.pid, Date.now(), 2);
+  assert.equal(store.scopeConflict(c).path, source);
   assert.throws(() => store.claim(c, process.pid, Date.now(), 2), /execution_slot_unavailable/);
 });
 
@@ -98,4 +103,26 @@ test("revision invalidates the proposed approval and local delivery is separatel
   assert.throws(() => store.dispatch("founder", { action: "approve", id, digest: old.digest, fence: old.fence,
     planDigest: digest, key: randomUUID() }), /stale_goal/);
   assert.throws(() => deliverLocal(store, "/unused", "/unused", id), /delivery_not_authorized/);
+});
+
+test("evidence recovered from an unavailable reviewer cannot authorize delivery on its own", t => {
+  const store = new WorkspaceStore(":memory:");
+  t.after(() => store.close());
+  const id = create(store);
+  command(store, id, "approve", { planDigest: discovery(store, id) });
+  const goal = store.claim(id);
+  const patch = "declarative fixture patch bytes";
+  const artifact = { patch, sha256: hash(patch), name: "candidate.patch" };
+  const verdict = { source: goal.spec.baseline, artifact: artifact.sha256, passed: true,
+    checks: [{ check: "types", candidate: artifact.sha256, passed: true }] };
+  assert.throws(() => store.holdForHuman(id, goal.fence, { ...verdict, source: "other" }, artifact), /artifact_integrity_failed/);
+  assert(store.holdForHuman(id, goal.fence, verdict, artifact));
+  assert.equal(store.workspaceArtifact(id).verified, false);
+  assert.throws(() => command(store, id, "authorize_delivery", { patch: artifact.sha256 }), /invalid_transition/);
+  assert.throws(() => command(store, id, "resolve", { decision: "accept", patch: "other" }), /invalid_transition/);
+  command(store, id, "resolve", { decision: "accept", patch: artifact.sha256 });
+  assert.equal(store.workspaceArtifact(id).verified, true);
+  assert.equal(store.viewWorkspace(id).deliveryApproved, false);
+  command(store, id, "authorize_delivery", { patch: artifact.sha256 });
+  assert.equal(store.viewWorkspace(id).deliveryApproved, true);
 });

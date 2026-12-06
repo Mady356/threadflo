@@ -34,11 +34,11 @@ tar --no-overwrite-dir -xf /input/approved.tar -C /work/repo
 cd /work/repo
 cmp package-lock.json /opt/threadflo/package-lock.json
 ln -s /opt/threadflo/node_modules node_modules
-export HOME=/tmp NEXT_TELEMETRY_DISABLED=1 GIT_CONFIG_NOSYSTEM=1
+export npm_config_cache=/tmp/threadflo-npm NEXT_TELEMETRY_DISABLED=1 GIT_CONFIG_NOSYSTEM=1
 export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:1 NEXT_PUBLIC_SUPABASE_ANON_KEY=engineering-fixture-anon SUPABASE_SERVICE_ROLE_KEY=engineering-fixture-service
 export SATVASEEKR_APP_ENV=development
 case "$1" in
-  types) exec node --max-old-space-size=2304 node_modules/typescript/bin/tsc --noEmit --incremental false ;;
+  types) exec node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit --incremental false ;;
   lint) shift; exec node node_modules/eslint/bin/eslint.js --max-warnings 0 -- "$@" ;;
   control-room) exec npm run test:control-room ;;
   living-map) exec npm run test:living-map ;;

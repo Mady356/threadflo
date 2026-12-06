@@ -9,8 +9,6 @@ on:
       - 'app/api/internal/engineering/**'
       - 'lib/living-map/**'
       - '.github/workflows/engineering-control-plane.yml'
-  push:
-    branches: [codex/engineering-control-plane-phase4]
 
 permissions:
   contents: read

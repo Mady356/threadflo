@@ -2,6 +2,7 @@ import { execFile, execFileSync } from "node:child_process";
 import { chmodSync, closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
 import { hash } from "../contract.mjs";
 import { containsPrivateMaterial } from "../phase2/profiles.mjs";
@@ -139,6 +140,14 @@ export function workspace({ repo, root, reads = null, writes = [], prior = {}, r
 
 const exec = promisify(execFile);
 const checkScript = fileURLToPath(new URL("native-check.sh", import.meta.url));
+let heavyCheck = false;
+async function reserveHeavy(signal) {
+  while (heavyCheck) await sleep(150, undefined, { signal });
+  signal?.throwIfAborted();
+  heavyCheck = true;
+  return () => { heavyCheck = false; };
+}
+
 const environment = { PATH: "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin" };
 export function nativeRunner({ repo, root, id, fence, image, socket = process.env.THREADFLO_ENGINEERING_DOCKER_SOCKET }) {
   if (!/^sha256:[a-f0-9]{64}$/.test(image ?? "")) throw new Error("workspace_image_unavailable");
@@ -147,7 +156,7 @@ export function nativeRunner({ repo, root, id, fence, image, socket = process.en
   const name = containerName(id, fence, "b");
   let archive;
   const docker = (options, ...args) => exec("docker", ["--config", root, "--host", "unix://" + daemon, ...args],
-    { env: environment, encoding: "utf8", maxBuffer: 1024 * 1024, timeout: 300_000, killSignal: "SIGKILL", ...options });
+    { env: environment, encoding: "utf8", maxBuffer: 1024 * 1024, timeout: 390_000, killSignal: "SIGKILL", ...options });
 
   async function cleanup() {
     try {
@@ -178,6 +187,8 @@ export function nativeRunner({ repo, root, id, fence, image, socket = process.en
 
   async function run(check, edits = {}, signal) {
     if (check !== "isolation" && check !== "candidate-test" && !Object.hasOwn(nativeChecks, check)) throw new Error("workspace_check_denied");
+    const heavy = ["types", "build"].includes(check);
+    let release = () => {};
     const runDir = mkdtempSync(join(root, "witness-"));
     const mount = join(runDir, "input");
     const changes = join(runDir, "changes");
@@ -187,6 +198,7 @@ export function nativeRunner({ repo, root, id, fence, image, socket = process.en
     const outside = join(runDir, "canary");
     let archiveMount = [];
     try {
+      if (heavy) release = await reserveHeavy(signal);
       writeFileSync(outside, "private host canary", { mode: 0o600 });
       writeFileSync(join(mount, "canary-path"), outside, { mode: 0o444 });
       writeFileSync(join(mount, "check.sh"), readFileSync(checkScript), { mode: 0o444 });
@@ -209,10 +221,10 @@ export function nativeRunner({ repo, root, id, fence, image, socket = process.en
       }
       const outcome = await docker({ signal }, "run", "--rm", "--pull=never", "--name", name, "--label", "org.threadflo.engineering=" + name,
         "--network=none", "--ipc=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65534:65534",
-        "--pids-limit=150", "--cpus=2", check === "build" ? "--memory=5200m" : "--memory=3000m",
+        "--pids-limit=150", heavy ? "--cpus=4" : "--cpus=2", heavy ? "--memory=5200m" : "--memory=1800m",
         "--tmpfs=/work:rw,nosuid,nodev,size=2300m,mode=1777",
         "--tmpfs=/tmp:rw,nosuid,nodev,size=128m,mode=1777", "--mount", "type=bind,src=" + mount + ",dst=/input,readonly",
-        ...archiveMount, "--workdir=/work", "--entrypoint=/usr/bin/timeout", image, "-k", "2s", "260s",
+        ...archiveMount, "--workdir=/work", "--entrypoint=/usr/bin/timeout", image, "-k", "2s", heavy ? "360s" : "180s",
         "/bin/sh", "/input/check.sh", check, ...(check === "lint" || check === "candidate-test" ? paths : []));
       const output = outcome.stdout.slice(-12_000);
       return { passed: true, output: containsPrivateMaterial(output) ? "Output withheld by local policy" : output };
@@ -221,8 +233,10 @@ export function nativeRunner({ repo, root, id, fence, image, socket = process.en
       const output = ((error.stdout ?? "") + "\n" + (error.stderr ?? "")).slice(-12_000);
       return { passed: false, output: !output.trim() || containsPrivateMaterial(output) ? "Offline check failed" : output };
     } finally {
-      await cleanup();
-      rmSync(runDir, { recursive: true, force: true });
+      try {
+        await cleanup();
+        rmSync(runDir, { recursive: true, force: true });
+      } finally { release(); }
     }
   }
   return { run, cleanup, close() { if (archive) rmSync(dirname(archive), { recursive: true, force: true }); } };

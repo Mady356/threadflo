@@ -40,3 +40,36 @@ Submit the objective, review the displayed paths and checks, then approve the ex
 The runnable policy covers internal Control Room and Living Map source plus isolated regression fixtures. Broader paths, dependency changes, live providers, hosted migrations and merchant records require separate authority. The Brain context is a reviewed policy excerpt alongside a pinned Living Map snapshot. The Linux workspace has no approved browser image. Browser acceptance of the founder UI uses a separate synthetic local application and auth gateway. The live Codex protocol is experimental in the pinned CLI version.
 
 The application has no separately provisioned GitHub publishing credential. The delivery adapter prepares a local review branch only. It verifies the approved repository, base, exact artifact, approved scope, candidate tree and trusted acceptance record. To enable remote publication, provision an independent credential and enforce a verified destination-specific no-deployment policy before any external ref is created. CI for this draft is credential-free and separate from goal delivery. Candidate-authored tests supplement independent regression checks. Interactive or security-sensitive behavior still requires purpose-built trusted acceptance and review.
+
+## Verification commands and observed recovery
+
+```sh
+node --disable-warning=ExperimentalWarning --test scripts/engineering-control-plane/control-plane.test.mjs scripts/engineering-control-plane/phase2/phase2.test.mjs scripts/engineering-control-plane/phase3/phase3.test.mjs scripts/engineering-control-plane/phase4/phase4.test.mjs
+node --disable-warning=ExperimentalWarning scripts/engineering-control-plane/phase2/isolation-check.mjs "$PWD"
+node --disable-warning=ExperimentalWarning scripts/engineering-control-plane/phase3/isolation-check.mjs
+npm run test:engineering-context
+npm run test:control-room
+npm run test:living-map
+npm run test:living-map-metric-reads
+./node_modules/.bin/tsc --noEmit --incremental false
+./node_modules/.bin/next build
+```
+
+The local production build used the synthetic loopback fixture and retained existing lint warnings. The browser checked founder intake, exact contract approval, scope conflicts, pause and resume, mobile layout, ordinary-operator rejection and wrong-origin rejection.
+
+The initial discovery run hit its per-turn token cap, and the supervisor was restarted. Batching related file reads let both goals propose valid contracts within the same cap. TypeScript's default Linux heap was insufficient. The supervisor now serializes TypeScript and production builds and gives those checks an explicit bounded memory budget. The readiness goal resumed from both saved handoffs under the same approved contract. The app-server review stopped at the tool gate, and the tool-disabled Codex CLI sessions returned no usable review verdict. The worker preserved the passing evidence and placed both exact artifacts in human review. The founder explicitly approved both digests before local delivery.
+
+The [independently authored readiness witness](readiness-witness.ts) was copied into the offline verifier separately from the model's produced test. It failed against the pinned baseline and passed against the exact generated readiness source. Its cases cover a cycle through an unselected task, a self-cycle, an accepted handoff lacking review evidence, a ready task, and selection-order invariance.
+
+## Live engineering and local delivery
+
+Both goals were submitted as natural-language objectives through the local Control Room. Codex searched the pinned snapshot, proposed two dependent tasks per goal, made actual scoped edits and ran repository commands through the offline workspace. The controller independently reran TypeScript, ESLint, Control Room and Living Map checks on each exact candidate, plus the candidate-authored regression. Both check sets passed.
+
+The second goal displayed a write-scope conflict on `lib/living-map/engineering-coordination.ts` while the first held its lease. It claimed that path after release. Each goal retained both task handoffs when the supervisor restarted. The branches deliberately share the original base and remain separate for review.
+
+| Goal | Passing checks | Reported tokens | Wall time through local delivery | Local candidate |
+| --- | ---: | ---: | ---: | --- |
+| Explain ready and blocked Living Map tasks | 5 of 5 | 477,669 | 23m 45s | `3a9f61f8bb7eb8eb0ee523c489c196249f520c86` |
+| Stabilize the order of overlapping ownership rows | 5 of 5 | 447,466 | 23m 19s | `48497feb54b640f6596c145c35462f0987b24600` |
+
+Wall time includes queueing, approvals, paused verification and human review. Reported tokens include recorded unsuccessful attempts. The CLI did not report currency cost. After explicit founder approval the local delivery adapter checked the source, artifact digest and candidate tree. Both local commits have the pinned integration commit as their only parent. [Sanitized execution evidence](execution.json) · [Readiness patch](readiness.patch) · [Conflict-order patch](conflictOrder.patch)

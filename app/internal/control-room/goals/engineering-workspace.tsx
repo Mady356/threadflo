@@ -155,6 +155,8 @@ export function EngineeringWorkspace() {
             <div className={common.controls}>
               {active.includes(goal.status) && button("pause", "Pause")}
               {goal.status === "paused" && button("resume", "Resume")}
+              {goal.status === "failed" && ["model_tool_denied", "model_protocol_rejected", "model_turn_incomplete", "workspace_execution_unavailable"].includes(goal.reason ?? "")
+                && goal.tasks.length > 0 && goal.tasks.every(task => task.status === "complete") && button("resume", "Retry verification")}
               {[...active, "paused", "planned"].includes(goal.status) && button("cancel", "Cancel")}
             </div>
             {[...active, "paused", "planned"].includes(goal.status) && <form key={goal.notes.length} onSubmit={event => submit(event, "note")}>

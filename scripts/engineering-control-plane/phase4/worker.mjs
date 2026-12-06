@@ -1,8 +1,9 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { activeStates, hash, json } from "../contract.mjs";
+import { activeStates, json } from "../contract.mjs";
+import { codexTurn } from "../codex.mjs";
 import { openState } from "../local-state.mjs";
 import { alive } from "../store.mjs";
 import { dockerClient, containerName } from "../phase2/sandbox.mjs";
@@ -41,7 +42,7 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
   const shouldStop = () => {
     const reason = poll();
     if (!reason) return false;
-    store.stop(id, fence, "failed", reason);
+    store.stop(id, fence, reason === "pause" ? "paused" : "failed", reason);
     return true;
   };
 
@@ -50,10 +51,9 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
     if (!attempt) throw new Error("budget_exhausted");
     if (options.task) store.taskStart(id, fence, attempt.id, options.task);
     const data = { source, objective: spec.objective, stage, notes: store.workspace(id).notes, ...context };
-    const returned = await invoke({ directory: local, tools: options.tools ?? [], handle: options.handle, outputSchema: options.outputSchema,
-      prompt: [safety, options.instructions, json(data)].join("\n\n"), signal: abort.signal,
-      timeout: Math.min(spec.budget.turnMs, Math.max(deadline - Date.now(), 1)),
-      onEvent(kind, details) {
+    const prompt = [safety, options.instructions, json(data)].join("\n\n");
+    const timeout = Math.min(spec.budget.turnMs, Math.max(deadline - Date.now(), 1));
+    function onEvent(kind, details) {
         if (kind === "model.process") store.progress(id, fence, attempt.id, "process.started", { pid: details.pid });
         else {
           if (kind === "model.usage") {
@@ -63,7 +63,21 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
           }
           store.progress(id, fence, attempt.id, kind, { stage, ...(options.task ? { task: options.task.id } : {}), ...details });
         }
+    }
+    let returned;
+    if (stage === "review") {
+      const schema = join(local, "review-" + attempt.id + ".json");
+      writeFileSync(schema, json(options.outputSchema), { flag: "wx", mode: 0o600 });
+      let usage;
+      const review = await codexTurn({ directory: local, schema, prompt, timeout, poll, progress(kind, data) {
+        if (kind === "process.started") onEvent("model.process", data);
+        else if (kind === "thread.started") onEvent("model.session", {});
+        else if (kind === "turn.completed") { usage = data; onEvent("model.usage", data); }
       } });
+      if (!usage) throw new Error("model_turn_incomplete");
+      returned = { answer: review.finalText, usage };
+    } else returned = await invoke({ directory: local, tools: options.tools ?? [], handle: options.handle,
+      outputSchema: options.outputSchema, prompt, signal: abort.signal, timeout, onEvent });
     store.verifying(id, fence, attempt.id, returned.usage.input + returned.usage.output);
     return { attempt: attempt.id, answer: returned.answer };
   }
@@ -91,7 +105,7 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
       if (!store.discoveredWorkspace(id, fence, planning.attempt, plan)) shouldStop();
       return;
     }
-    if (phase.stage !== "implementation" || phase.approved !== contractDigest(spec, phase.plan)) throw new Error("approval_mismatch");
+    if (!["implementation", "review_handoff"].includes(phase.stage) || phase.approved !== contractDigest(spec, phase.plan)) throw new Error("approval_mismatch");
     let edits = phase.edits;
     for (const task of phase.plan.tasks) {
       if (shouldStop()) return;
@@ -103,12 +117,23 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
       edits = area.edits;
       if (!store.handoff(id, fence, result.attempt, task, edits)) { shouldStop(); return; }
     }
+    if (shouldStop()) return;
+    store.transaction(() => {
+      const owned = store.owned(id, fence);
+      if (!owned.control) store.write("UPDATE goals SET status='verifying' WHERE id=?", id);
+    });
     let candidate = workspace({ repo, root: local, prior: edits }).artifact();
     async function accept() {
       const results = [];
       const acceptedChecks = [...phase.plan.checks, ...(Object.keys(edits).some(fixturePath) ? ["candidate-test"] : [])];
+      const prior = new Map(store.status(id).events.filter(event => event.kind === "acceptance.check" &&
+        event.details.candidate === candidate.sha256).map(event => [event.details.check, event.details]));
+      if (acceptedChecks.every(check => prior.get(check)?.passed)) {
+        return { passed: true, checks: acceptedChecks.map(check => prior.get(check)), artifact: candidate.sha256, source };
+      }
       for (const check of acceptedChecks) {
         if (shouldStop()) return null;
+        if (prior.get(check)?.passed) { results.push(prior.get(check)); continue; }
         const started = Date.now();
         const verdict = await runner.run(check, edits, abort.signal);
         const detail = { check, candidateAuthored: check === "candidate-test", passed: verdict.passed, elapsedMs: Date.now() - started, candidate: candidate.sha256,
@@ -117,6 +142,15 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
         results.push(detail);
       }
       return { passed: results.every(result => result.passed), checks: results, artifact: candidate.sha256, source };
+    }
+    if (phase.stage === "review_handoff") {
+      const previous = new Map(store.status(id).events.filter(event => event.kind === "acceptance.check" &&
+        event.details.candidate === candidate.sha256).map(event => [event.details.check, event.details]));
+      const needed = [...phase.plan.checks, ...(Object.keys(edits).some(fixturePath) ? ["candidate-test"] : [])];
+      if (!needed.every(check => previous.get(check)?.passed)) throw new Error("workspace_review_evidence_unavailable");
+      const result = { passed: true, checks: needed.map(check => previous.get(check)), artifact: candidate.sha256, source };
+      if (!store.holdForHuman(id, fence, result, candidate)) shouldStop();
+      return;
     }
     let result = await accept();
     if (!result) return;
@@ -146,12 +180,22 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
       if (!store.settle(id, fence, reservation.id, result, { result: "human_review", finding: "The independent acceptance checks failed." }, candidate)) shouldStop();
       return;
     }
-    const independent = await runModel("review", { plan: phase.plan, result, diff: candidate.patch }, { outputSchema: reviewSchema,
-      instructions: "Independently review this exact candidate. Check scope, acceptance behavior, regressions, and limits of the available evidence. Return human_review for any material gap or remaining decision." });
-    if (!store.settle(id, fence, independent.attempt, result, readReview(independent.answer), candidate)) shouldStop();
+    let independent;
+    let review;
+    try {
+      independent = await runModel("review", { plan: phase.plan, result, diff: candidate.patch }, { outputSchema: reviewSchema,
+        instructions: "Independently review this exact candidate. Check scope, acceptance behavior, regressions, and limits of the available evidence. Return human_review for any material gap or remaining decision." });
+      review = readReview(independent.answer);
+    } catch {
+      const reason = poll();
+      if (reason === "cancel" || reason === "pause") { shouldStop(); return; }
+      if (!store.holdForHuman(id, fence, result, candidate)) shouldStop();
+      return;
+    }
+    if (!store.settle(id, fence, independent.attempt, result, review, candidate)) shouldStop();
   } catch (error) {
     const reason = poll() ?? (publicErrors.has(error.message) ? error.message : "workspace_execution_unavailable");
-    store.stop(id, fence, "failed", reason);
+    store.stop(id, fence, reason === "pause" ? "paused" : "failed", reason);
   } finally {
     clearInterval(interval);
     runner?.close();
