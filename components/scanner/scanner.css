@@ -108,6 +108,12 @@ dialog.label-scanner {
   justify-content: flex-end;
   text-shadow: 0 1px 3px black;
 }
+.label-camera-ready {
+  min-height: 162px;
+}
+.label-camera:has(video:not([hidden])) {
+  justify-content: space-between;
+}
 .label-target {
   position: absolute;
   inset: 28% 13%;
@@ -148,14 +154,14 @@ dialog.label-scanner {
   background: white;
   color: #1a1a2e;
   padding: 12px;
-  width: 77%;
+  width: min(244px, 100%);
   border-radius: 4px;
   gap: 2px;
 }
 .label-example img {
-  width: 158px;
+  width: 200px;
   max-width: 100%;
-  height: 45px;
+  height: 38px;
 }
 .label-example strong,
 .label-example b {

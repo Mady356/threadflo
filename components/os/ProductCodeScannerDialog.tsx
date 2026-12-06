@@ -154,7 +154,7 @@ function ScannerSession({
   const read = useRef<(v: string) => void>(() => {}),
     returnTo = useRef("");
   const camera = useLabelCamera(
-    true,
+    !viewingSale,
     Boolean(
       viewingSale ||
       pending ||
@@ -337,24 +337,51 @@ function ScannerSession({
     return () => clearTimeout(start);
   }, [autoLookup, entity, initialCode]);
   const paused = Boolean(
-    typing || pending || (panel && panel.kind !== "added"),
+    typing ||
+    pending ||
+    (panel && panel.kind !== "added" && panel.kind !== "duplicate"),
   );
   const state = camera.state;
+  const nextLabel =
+    state === "active" &&
+    (panel?.kind === "added" || panel?.kind === "duplicate");
+  const initialResult =
+    state === "denied"
+      ? {
+          title: "Manual entry still works",
+          detail: "Your code and current work are kept.",
+        }
+      : state === "unsupported"
+        ? {
+            title: "Manual entry is ready",
+            detail: "Enter the printed code below to continue.",
+          }
+        : state === "active"
+          ? {
+              title: "Ready to read a label",
+              detail: "The full printed code is accepted.",
+            }
+          : {
+              title: "No code checked yet",
+              detail: "The last code and its result stay here.",
+            };
   const cameraTitle =
     state === "denied"
-      ? "Camera permission denied"
+      ? "Camera access is off"
       : state === "unsupported"
-        ? "Camera scanning unavailable"
+        ? "Live scanning unavailable"
         : state === "interrupted"
           ? "Camera interrupted"
           : state === "starting"
             ? "Starting camera…"
             : state === "active"
-              ? "Camera active"
+              ? nextLabel
+                ? "Ready for the next label"
+                : "Camera on · scanning automatically"
               : "Camera off · example label";
   const cameraText =
     state === "denied"
-      ? "Allow camera access in your browser settings, then try again."
+      ? "Allow camera access for Threadflo in browser or device settings, then try again."
       : state === "unsupported"
         ? "This device cannot use the camera scanner. Enter the printed code below."
         : state === "interrupted"
@@ -362,7 +389,14 @@ function ScannerSession({
           : "Scan the barcode or type the full label";
   const cameraArea = (
     <section
-      className={"label-camera" + (paused ? " label-camera-paused" : "")}
+      className={
+        "label-camera" +
+        (paused
+          ? " label-camera-paused"
+          : nextLabel
+            ? " label-camera-ready"
+            : "")
+      }
       aria-label="Label camera"
     >
       <video
@@ -370,7 +404,7 @@ function ScannerSession({
         autoPlay
         muted
         playsInline
-        hidden={paused || state !== "active"}
+        hidden={paused || (state !== "active" && state !== "starting")}
       />
       {paused ? (
         <>
@@ -392,7 +426,14 @@ function ScannerSession({
             </div>
           )}
           {state === "active" ? (
-            <div className="label-target" aria-hidden="true" />
+            <>
+              <div className="label-target" aria-hidden="true" />
+              <span>
+                {nextLabel
+                  ? "Move the previous label out of view"
+                  : "Hold the barcode inside the view"}
+              </span>
+            </>
           ) : (
             <span>{cameraText}</span>
           )}
@@ -606,10 +647,8 @@ function ScannerSession({
             )}
             {(!panel || pending) && (
               <div className="label-last" role="status">
-                <strong>{last?.title || "No code checked yet"}</strong>
-                <small>
-                  {last?.detail || "The last code and its result stay here."}
-                </small>
+                <strong>{last?.title || initialResult.title}</strong>
+                <small>{last?.detail || initialResult.detail}</small>
               </div>
             )}
             {keepScanning && custom && labelCount > 0 && (
@@ -633,7 +672,12 @@ function ScannerSession({
                   Label or item code
                   <input
                     value={code}
-                    placeholder={manualPlaceholder || "Enter the printed code"}
+                    placeholder={
+                      manualPlaceholder ||
+                      (panel?.kind === "added"
+                        ? "Enter next code"
+                        : "Enter the printed code")
+                    }
                     onFocus={() => setTyping(true)}
                     onBlur={() => setTyping(false)}
                     onChange={(e) => edit(e.target.value)}

@@ -404,8 +404,7 @@ export function TransferWorkspace({
       setDocument(current);
       setSelected(
         current.lines.flatMap((line) => {
-          signal.throwIfAborted();
-    const matches = body.stocks?.filter(
+          const stock = body.stocks?.find(
             (stock: TransferStock["stock"]) =>
               stock.id ===
               (current.status === "draft" ? line.stockId : line.custodyId),

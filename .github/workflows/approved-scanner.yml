@@ -28,27 +28,35 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with: {node-version: '22'}
-      - run: npm ci --no-audit --no-fund
+      - id: install
+        run: npm ci --no-audit --no-fund
       - run: npx --no-install tsc --noEmit --incremental false
       - run: npm run lint
-      - run: NODE_OPTIONS=--max-old-space-size=4096 npm run build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - name: Check printed identities and organization scope in PostgreSQL
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           export PATH="$(pg_config --bindir):$PATH"
           SCANNER_TEST_HTTP=1 node --import tsx scripts/scanner-resolution-db-tests.mts
       - name: Check lookup, sales, software camera and invoice capture
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
-          npm run test:smart-capture
-          npm run test:retail
+          failed=0
+          npm run test:smart-capture || failed=1
+          npm run test:retail || failed=1
           npx playwright install --with-deps chromium
           ./node_modules/.bin/next dev -H 127.0.0.1 -p 3198 > "$RUNNER_TEMP/scanner.log" 2>&1 &
           scanner_pid=$!
           trap 'kill "$scanner_pid" || true' EXIT
           curl --retry 25 --retry-connrefused --retry-delay 2 -fsS "$SCANNER_TEST_BASE/login" -o /dev/null
-          SCANNER_TEST_OUT="$RUNNER_TEMP/lookup" node scripts/scanner-lookup-browser-tests.cjs
-          SCANNER_SALES_OUTPUT="$RUNNER_TEMP/sales" node scripts/scanner-sales-browser-tests.cjs
-          node --import tsx scripts/scanner-camera-browser-tests.cjs
-          CHROMIUM_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")" PRODUCTION_TEST_BASE="$SCANNER_TEST_BASE" PRODUCTION_ISSUE_OUT="$RUNNER_TEMP/issues" node --import tsx scripts/production-issue-browser-tests.cjs
+          SCANNER_TEST_OUT="$RUNNER_TEMP/lookup" node scripts/scanner-lookup-browser-tests.cjs || failed=1
+          SCANNER_SALES_OUTPUT="$RUNNER_TEMP/sales" node scripts/scanner-sales-browser-tests.cjs || failed=1
+          node --import tsx scripts/scanner-camera-browser-tests.cjs || failed=1
+          CHROMIUM_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")" PRODUCTION_TEST_BASE="$SCANNER_TEST_BASE" PRODUCTION_ISSUE_OUT="$RUNNER_TEMP/issues" node --import tsx scripts/production-issue-browser-tests.cjs || failed=1
+          exit "$failed"
+      - name: Build production application
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: NODE_OPTIONS=--max-old-space-size=4096 npm run build
       - name: Save rendered scanner evidence
         if: always()
         uses: actions/upload-artifact@v4

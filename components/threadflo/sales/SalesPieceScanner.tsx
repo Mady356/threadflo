@@ -166,6 +166,8 @@ export function SalesPieceScanner(props: Props) {
                 record,
                 "This label changed. Check the item again.",
               );
+            if (found.record.reason && !target?.sourceSalesOrderId)
+              return denied(found.record, found.record.reason);
             const fresh = await loadSelectedSalePiece(
               {
                 ...target,
@@ -299,7 +301,7 @@ export function SalesPieceScanner(props: Props) {
                                 location,
                                 {
                                   signal,
-                                  after: page.next,
+                                  after: page.next || undefined,
                                   snapshot: page.snapshot,
                                   fulfilmentRevision: page.fulfilmentRevision,
                                 },

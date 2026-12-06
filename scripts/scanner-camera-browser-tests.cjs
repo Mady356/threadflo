@@ -122,12 +122,12 @@ const barcode = getCode128Bars("FICBARA0001");
         ).toBeVisible();
       else if (mode === "unsupported")
         await expect(
-          page.getByText("Camera scanning unavailable", { exact: true }),
+          page.getByText("Live scanning unavailable", { exact: true }),
         ).toBeVisible();
       else {
         if (mode === "denied") {
           await expect(
-            page.getByText("Camera permission denied", { exact: true }),
+            page.getByText("Camera access is off", { exact: true }),
           ).toBeVisible();
           await page.evaluate(
             () => (window.cameraFixture.permission = "granted"),
@@ -135,7 +135,7 @@ const barcode = getCode128Bars("FICBARA0001");
           await page.getByRole("button", { name: "Try camera again" }).click();
         }
         await expect(
-          page.getByText("Camera active", { exact: true }),
+          page.getByText("Camera on · scanning automatically", { exact: true }),
         ).toBeVisible({ timeout: 25000 });
         if (mode === "prompt") {
           const hit = page.waitForRequest(
@@ -165,7 +165,9 @@ const barcode = getCode128Bars("FICBARA0001");
             .poll(() => page.evaluate(() => window.cameraFixture.requests))
             .toBe(2);
           await expect(
-            page.getByText("Camera active", { exact: true }),
+            page.getByText("Camera on · scanning automatically", {
+              exact: true,
+            }),
           ).toBeVisible();
         }
       }
