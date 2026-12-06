@@ -39,16 +39,32 @@ type Goal = { id: string; digest: string; fence: number; objective: string; sour
 };
 type Overview = { baseline: string | null; selected: Goal | null; online: boolean; goals: { id: string; status: string; objective: string }[] };
 
-type Retry = { fingerprint: string; key: string };
+type CommandResult = { response: Response; payload: { id: string; error?: string } };
+type CommandAttempt = { key: string; pending: Promise<CommandResult> | null };
+
+function sendCommand(commands: Map<string, CommandAttempt>, body: Record<string, unknown>) {
+  const fingerprint = JSON.stringify(body);
+  const command = commands.get(fingerprint) ?? { key: crypto.randomUUID(), pending: null };
+  commands.set(fingerprint, command);
+  command.pending ??= (async () => {
+    const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...body, key: command.key }) });
+    const payload = await response.json();
+    if (response.status >= 500) throw new Error("command_outcome_uncertain");
+    commands.delete(fingerprint);
+    return { response, payload };
+  })().finally(() => { command.pending = null; });
+  return command.pending;
+}
 
 export function EngineeringWorkspace() {
   const location = workspaceLocation(useSearchParams());
-  const retry = useRef<Retry | null>(null);
-  return <WorkspaceScreen key={location.href} location={location} retry={retry} />;
+  const [commands] = useState(() => new Map<string, CommandAttempt>());
+  return <WorkspaceScreen key={location.href} location={location} commands={commands} />;
 }
 
-function WorkspaceScreen({ location, retry }: {
-  location: ReturnType<typeof workspaceLocation>; retry: { current: Retry | null };
+function WorkspaceScreen({ location, commands }: {
+  location: ReturnType<typeof workspaceLocation>; commands: Map<string, CommandAttempt>;
 }) {
   const { id, origin: initialOrigin, days: observationDays } = location;
   const linkedIntake = initialOrigin !== null;
@@ -113,18 +129,11 @@ function WorkspaceScreen({ location, retry }: {
     sending.current = true;
     const body = { action, ...values, ...(action !== "submit" && goal
       ? { id: goal.id, digest: goal.digest, fence: goal.fence, planDigest: goal.planDigest, patch: goal.artifact } : {}) };
-    const fingerprint = JSON.stringify(body);
-    const key = retry.current?.fingerprint === fingerprint ? retry.current.key : crypto.randomUUID();
-    retry.current = { fingerprint, key };
     invalidate();
     setBusy(true);
     setMessage("");
     try {
-      const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...body, key }) });
-      const payload = await response.json();
-      if (response.status >= 500) throw new Error("command_outcome_uncertain");
-      retry.current = null;
+      const { response, payload } = await sendCommand(commands, body);
       if (!screenStillOpen()) return;
       if (!response.ok) {
         await load(id);
