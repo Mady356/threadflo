@@ -118,6 +118,9 @@ test("a linked goal preserves origin and handoff through restart, delivery and c
   command(store, id, "resume", packet);
   const resumed = store.claim(id);
   const review = store.begin(id, resumed.fence, resumed.spec.budget)!;
+  store.progress(id, resumed.fence, null, "acceptance.check", { check: "types", passed: false });
+  store.progress(id, resumed.fence, review.id, "model.session", { stage: "correction" });
+  assert.equal(store.linkedWork(key, pin).goals[0].correction, "Repairing required checks: types");
   store.verifying(id, resumed.fence, review.id, 60);
   const patch = "synthetic isolated fixture patch", artifact = hash(patch);
   const verification = verifierIdentity(resumed.spec, artifact, {});

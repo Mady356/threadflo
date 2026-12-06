@@ -22,7 +22,7 @@ type Accounting = { activeMs: number; queueMs: number; approvalMs: number; model
 type Activity = { kind: string; at: number; details: Record<string, string | number | boolean | undefined> };
 type Goal = { id: string; digest: string; fence: number; objective: string; source: string; priority: string; status: string; reason: string | null;
   stage: string; origin: { captured: CapturedOrigin; reviewed: CapturedOrigin } | null;
-  currentOrigin: RepositoryOrigin | null; followUp: FollowUp | null;
+  currentOrigin: RepositoryOrigin | null; followUp: FollowUp | null; correction: string | null;
   plan: Plan | null; planDigest: string | null; notes: string[]; tasks: { id: string; status: string; handoff?: { paths: string[]; digest: string } }[];
   budget: { turns: number; reportedTokens: number; wallMs: number }; attempts: number; usage: number;
   review: { finding: string; result: string; limitations?: string[] } | null;
@@ -273,6 +273,7 @@ export function EngineeringWorkspace({ initialId, initialOrigin, observationDays
               <button className={common.close} disabled={busy}>Add instruction</button>
             </form>}
             {goal.notes.length > 0 && <ul>{goal.notes.map((note, index) => <li key={index}>{note}</li>)}</ul>}
+            {goal.correction && <p role="status">{goal.correction}</p>}
             {goal.latestChecks && <details open><summary>Exact-candidate verification</summary>
               <p><code>{goal.latestChecks.artifact}</code></p>
               <ul>{goal.latestChecks.checks.map(check => <li key={check.check}>{pretty(check.check)} · {pretty(check.lane ?? "historical check")} · {check.passed ? "Passed" : "Failed"}

@@ -398,13 +398,22 @@ export class WorkspaceStore extends PlanStore {
     const currentChecks = goal.status === "verifying" ? events.slice(events.findLastIndex(event =>
       ["dispatch.claimed", "correction.recorded"].includes(event.kind)) + 1)
       .filter(event => event.kind === "acceptance.check").map(event => event.details) : [];
+    const latestDispatch = events.findLastIndex(event => event.kind === "dispatch.claimed");
+    const runningEvents = events.slice(latestDispatch + 1);
+    const modelStage = runningEvents.findLast(event => event.kind === "model.session")?.details.stage;
+    const fixingChecks = goal.status === "executing" && modelStage === "correction" && phase.stage !== "correction";
+    const correction = phase.stage === "correction" ? this.pendingCorrection(id).finding : fixingChecks
+      ? "Repairing required checks: " + [...new Set(runningEvents.filter(event =>
+        event.kind === "acceptance.check" && !event.details.passed).map(event => event.details.check))].join(", ")
+      : null;
     const latestCheck = currentChecks.at(-1);
     const latestChecks = this.latestEvidence(id, phase.pending_hash)?.result ?? (latestCheck ? {
       artifact: latestCheck.candidate, verification: { key: latestCheck.verification },
       checks: currentChecks.filter(check => check.verification === latestCheck.verification),
     } : null);
     return { id, digest: goal.digest, fence: goal.fence, objective: goal.spec.objective, source: goal.spec.baseline,
-      stage: phase.stage, priority: goal.spec.priority, status: conflict ? "blocked" : goal.status,
+      stage: fixingChecks ? "correction" : phase.stage, correction,
+      priority: goal.spec.priority, status: conflict ? "blocked" : goal.status,
       updatedAt: events.at(-1)?.at ?? null, origin: this.origin(id),
       reason: conflict ? "conflicting_workspace_scope" : goal.reason, blockedBy: conflict ? {
         id: conflict.goal, path: conflict.path, objective: this.get(conflict.goal).spec.objective,
@@ -440,7 +449,7 @@ export class WorkspaceStore extends PlanStore {
         artifact: view.artifact ?? view.latestChecks?.artifact ?? null, checks: view.latestChecks?.checks?.map(check => ({ check: check.check, passed: check.passed })) ?? [],
         review: view.review, delivery: view.delivery, deliveryApproved: view.deliveryApproved, deliveryFailure: view.deliveryFailure, ci: view.ci,
         publication: view.publication, captured: originReceipt(view.origin.captured), reviewedDigest: view.origin.reviewed.digest,
-        correction: view.stage === "correction" ? this.pendingCorrection(goal).finding : null,
+        correction: view.correction,
         followUp: followUpFor(view),
       };
     }) };
