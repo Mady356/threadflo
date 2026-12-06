@@ -8,13 +8,16 @@ const disabled = ["shell_tool", "shell_snapshot", "apps", "plugins", "hooks", "g
   "computer_use", "browser_use", "browser_use_external", "in_app_browser", "skill_search", "skill_mcp_dependency_install"];
 const allowedItems = new Set(["userMessage", "agentMessage", "reasoning", "dynamicToolCall", "plan", "contextCompaction"]);
 
+const safeEvent = value => typeof value === "string" && /^[a-zA-Z][a-zA-Z_/.-]{0,75}$/.test(value) ? value : "unrecognized";
+
 export function appServerArgs() {
   return ["app-server", "--listen", "stdio://", "--strict-config", ...disabled.flatMap(name => ["--disable", name]),
     "-c", 'web_search="disabled"', "-c", "mcp_servers={}", "-c", "notify=[]",
     "-c", "project_doc_max_bytes=0", "-c", 'model_provider="openai"'];
 }
 
-export async function modelTurn({ directory, prompt, tools = [], handle, outputSchema, onEvent = () => {}, signal, timeout = 180_000 }) {
+export async function modelTurn({ directory, prompt, tools = [], handle, outputSchema, onEvent = () => {}, signal, timeout = 180_000, readOnlyReview = false }) {
+  if (readOnlyReview && tools.length) throw new Error("review_tools_denied");
   if (!localEnvironment.HOME) throw new Error("codex_home_unavailable");
   for (const name of ["AGENTS.md", "AGENTS.override.md"]) {
     const file = lstatSync(join(localEnvironment.HOME, ".codex", name), { throwIfNoEntry: false });
@@ -80,6 +83,7 @@ export async function modelTurn({ directory, prompt, tools = [], handle, outputS
     if (id !== undefined && method) {
       if (method !== "item/tool/call" || params.threadId !== threadId || params.turnId !== turnId
           || params.namespace !== null || !allowed.has(params.tool)) {
+        onEvent("model.denied", { event: safeEvent(method), boundary: "server_request" });
         send({ id, error: { code: -32601, message: "Tool denied by local policy" } });
         throw new Error("model_tool_denied");
       }
@@ -91,10 +95,12 @@ export async function modelTurn({ directory, prompt, tools = [], handle, outputS
     }
     if (params?.threadId !== threadId) return;
     if (method === "turn/started") turnId = params.turn.id;
-    if (["item/started", "item/completed"].includes(method) && !allowedItems.has(params.item?.type)) {
+    if (["item/started", "item/completed"].includes(method) &&
+        (!allowedItems.has(params.item?.type) || (readOnlyReview && params.item?.type === "dynamicToolCall"))) {
+      onEvent("model.denied", { event: safeEvent(params.item?.type), boundary: "turn_item" });
       throw new Error("model_tool_denied");
     }
-    if (method === "item/completed" && params.item.type === "agentMessage") answer = params.item.text;
+    if (method === "item/completed" && params.turnId === turnId && params.item.type === "agentMessage") answer = params.item.text;
     if (method === "thread/tokenUsage/updated" && params.turnId === turnId) {
       const { inputTokens: input, outputTokens: output } = params.tokenUsage.total;
       if ([input, output].every(value => Number.isSafeInteger(value) && value >= 0)) {

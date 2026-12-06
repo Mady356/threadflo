@@ -2,12 +2,19 @@ name: Engineering control plane
 
 on:
   pull_request:
-    branches: [codex/engineering-control-plane-phase3]
+    branches: [codex/engineering-control-plane-phase3, codex/engineering-control-plane-phase4, codex/engineering-v1, codex/engineering-v1-integration]
     paths:
       - 'scripts/engineering-control-plane/**'
       - 'app/internal/control-room/**'
       - 'app/api/internal/engineering/**'
       - 'lib/living-map/**'
+      - 'scripts/engineering-workspace-fixtures/**'
+      - 'scripts/living-map*.ts'
+      - 'scripts/control-room-tests.ts'
+      - 'docs/release/engineering-*/**'
+      - 'lib/observability/engineering-*.ts'
+      - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/engineering-control-plane.yml'
 
 permissions:
@@ -24,6 +31,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22.22.0'
@@ -33,3 +42,6 @@ jobs:
       - run: node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit --incremental false
       - run: npm run test:control-room
       - run: npm run test:living-map
+      - run: npm run test:engineering-context
+      - run: node --import tsx --test docs/release/engineering-v1/readiness-witness.ts docs/release/engineering-v1/conflict-order-witness.ts
+      - run: node --import tsx --test scripts/engineering-workspace-fixtures/*.test.ts

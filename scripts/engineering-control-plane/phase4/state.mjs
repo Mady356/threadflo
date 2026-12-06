@@ -5,20 +5,32 @@ import { PlanStore } from "../phase3/state.mjs";
 import { contractDigest, intake, priorities } from "./contracts.mjs";
 
 const done = ["completed", "failed", "cancelled", "integrated", "human_review"];
-const publicEvents = new Set(["dispatch.claimed", "dispatch.recovered", "control.requested", "founder.note", "plan.revised", "plan.proposed",
+const publicEvents = new Set(["goal.submitted", "contract.replanned", "verification.requested", "delivery.published", "review.started", "review.unavailable", "model.denied", "correction.requested", "correction.recorded", "delivery.failed", "delivery.retry", "ci.observed", "dispatch.claimed", "dispatch.recovered", "control.requested", "founder.note", "plan.revised", "plan.proposed",
   "plan.approved", "task.started", "task.handoff", "workspace.tool", "workspace.isolated", "model.session", "model.usage",
   "acceptance.check", "review.recorded", "publication.approved", "delivery.recorded", "goal.stopped", "goal.completed"]);
 
 export const reviewRetryReasons = ["model_tool_denied", "model_protocol_rejected", "model_turn_incomplete", "workspace_execution_unavailable"];
 
+const correctionRetryReasons = [...reviewRetryReasons, "model_token_budget", "model_interrupted", "model_tool_budget"];
+
+function retryableCorrection(goal, phase) {
+  return goal.status === "failed" && phase.stage === "correction" && phase.approved && phase.approved === phase.plan_hash &&
+    correctionRetryReasons.includes(goal.reason);
+}
+
 export class WorkspaceStore extends PlanStore {
   constructor(filename) {
     super(filename);
     this.db.exec(`
+      CREATE TABLE IF NOT EXISTS workspace_supervisor (id INTEGER PRIMARY KEY CHECK(id=1), pid INTEGER NOT NULL, observed INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS workspace_goals (
         goal TEXT PRIMARY KEY REFERENCES goals(id), priority INTEGER NOT NULL, stage TEXT NOT NULL DEFAULT 'discovery',
         plan TEXT, plan_hash TEXT, approved TEXT, notes TEXT NOT NULL DEFAULT '[]', edits TEXT NOT NULL DEFAULT '{}',
         pending_patch TEXT, pending_hash TEXT, review TEXT, delivery_auth TEXT, delivery TEXT
+      );
+      CREATE TABLE IF NOT EXISTS workspace_candidates (
+        goal TEXT NOT NULL REFERENCES workspace_goals(goal), digest TEXT NOT NULL, verification_key TEXT NOT NULL, patch TEXT NOT NULL,
+        source TEXT NOT NULL, review TEXT NOT NULL, PRIMARY KEY(goal,digest,verification_key)
       );
       CREATE TABLE IF NOT EXISTS workspace_tasks (
         goal TEXT NOT NULL REFERENCES workspace_goals(goal), id TEXT NOT NULL, status TEXT NOT NULL, fence INTEGER,
@@ -31,6 +43,14 @@ export class WorkspaceStore extends PlanStore {
     `);
   }
 
+  pulseWorkspace(pid = process.pid, now = Date.now()) {
+    this.write("INSERT INTO workspace_supervisor VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET pid=excluded.pid,observed=excluded.observed", pid, now);
+  }
+
+  disconnectWorkspace(pid = process.pid) {
+    this.write("DELETE FROM workspace_supervisor WHERE id=1 AND pid=?", pid);
+  }
+
   workspace(id) {
     const row = this.one("SELECT * FROM workspace_goals WHERE goal=?", id);
     if (!row) throw new Error("unknown_goal");
@@ -38,8 +58,8 @@ export class WorkspaceStore extends PlanStore {
       review: row.review && JSON.parse(row.review), delivery: row.delivery && JSON.parse(row.delivery) };
   }
 
-  dispatch(actor, command) {
-    if (!agentId.test(command?.key ?? "") || !["submit", "approve", "cancel", "pause", "resume", "note", "revise", "resolve", "authorize_delivery"].includes(command.action)) throw new Error("invalid_command");
+  dispatch(actor, command, selection) {
+    if (!agentId.test(command?.key ?? "") || !["submit", "approve", "cancel", "pause", "resume", "note", "revise", "replan", "resolve", "request_changes", "authorize_delivery", "retry_delivery", "revalidate", "repair_ci"].includes(command.action)) throw new Error("invalid_command");
     const payload = hash(json(command));
     return this.transaction(() => {
       const prior = this.one("SELECT payload,goal FROM workspace_commands WHERE actor=? AND key=?", actor, command.key);
@@ -50,7 +70,7 @@ export class WorkspaceStore extends PlanStore {
       const id = command.action === "submit" ? randomUUID() : command.id;
       if (!agentId.test(id ?? "")) throw new Error("invalid_command");
       if (command.action === "submit") {
-        const spec = intake(command.objective, command.priority);
+        const spec = intake(command.objective, command.priority, selection);
         const digest = hash(json(spec));
         this.write("INSERT INTO goals(id,spec,digest,status) VALUES(?,?,?,'queued')", id, json(spec), digest);
         this.write("INSERT INTO tasks VALUES(?,?,?,?)", id, spec.repository, "", "Founder discovery");
@@ -61,7 +81,24 @@ export class WorkspaceStore extends PlanStore {
         const phase = this.workspace(id);
         const goal = this.get(id);
         if (command.digest !== goal.digest || command.fence !== goal.fence) throw new Error("stale_goal");
-        if (command.action === "approve") {
+        if (selection && !["replan", "cancel", "pause"].includes(command.action) &&
+            (goal.spec.baseline !== selection.baseline || goal.spec.repository !== selection.repository || (goal.spec.ref ?? goal.spec.baseline) !== selection.ref)) {
+          throw new Error("baseline_advanced");
+        }
+        if (command.action === "replan") {
+          if (!selection || activeStates.includes(goal.status) || goal.status === "cancelled" || this.publishing(id)) throw new Error("invalid_transition");
+          const objective = command.objective?.trim() || goal.spec.objective;
+          const spec = intake(objective, goal.spec.priority, selection);
+          if (phase.plan && goal.spec.baseline === spec.baseline && objective === goal.spec.objective) throw new Error("replan_requires_change");
+          const digest = hash(json(spec));
+          this.write("DELETE FROM execution_reads WHERE goal=?", id);
+          this.write("DELETE FROM execution_paths WHERE goal=?", id);
+          this.write("DELETE FROM workspace_tasks WHERE goal=?", id);
+          this.write("UPDATE workspace_goals SET stage='discovery',plan=NULL,plan_hash=NULL,approved=NULL,edits='{}',pending_patch=NULL,pending_hash=NULL,review=NULL,delivery_auth=NULL,delivery=NULL WHERE goal=?", id);
+          this.write("UPDATE goals SET spec=?,digest=?,status='queued',deadline=NULL,reason=NULL,fence=fence+1 WHERE id=?", json(spec), digest, id);
+          this.write("UPDATE approvals SET digest=?,at=? WHERE goal=?", digest, Date.now(), id);
+          this.event(id, null, "contract.replanned", { previous: goal.spec.baseline, source: spec.baseline, previousPlan: phase.plan_hash });
+        } else if (command.action === "approve") {
           if (goal.status !== "planned" || !phase.plan_hash || phase.plan_hash !== command.planDigest) throw new Error("stale_goal");
           for (const path of phase.plan.reads) this.write("INSERT INTO execution_reads VALUES(?,?)", id, path);
           for (const task of phase.plan.tasks) {
@@ -73,7 +110,7 @@ export class WorkspaceStore extends PlanStore {
           this.event(id, null, "plan.approved", { digest: phase.plan_hash });
         } else if (command.action === "revise") {
           if (!["planned", "failed"].includes(goal.status) || phase.approved || !["discovery", "approval"].includes(phase.stage)) throw new Error("invalid_transition");
-          const spec = intake(command.objective, goal.spec.priority);
+          const spec = intake(command.objective, goal.spec.priority, selection ?? { repository: goal.spec.repository, baseline: goal.spec.baseline, ref: goal.spec.ref ?? goal.spec.baseline });
           const digest = hash(json(spec));
           this.write("UPDATE goals SET spec=?,digest=?,status='queued',deadline=NULL,reason=NULL WHERE id=?", json(spec), digest, id);
           this.write("UPDATE approvals SET digest=?,at=? WHERE goal=?", digest, Date.now(), id);
@@ -88,25 +125,49 @@ export class WorkspaceStore extends PlanStore {
           if (goal.status !== "human_review" || command.patch !== phase.pending_hash || !["accept", "reject"].includes(command.decision)) throw new Error("invalid_transition");
           if (command.decision === "reject") this.write("UPDATE goals SET status='failed',reason='human_rejected' WHERE id=?", id);
           else {
-            const e = this.one(`SELECT a.id,e.result FROM attempts a JOIN evidence e ON e.attempt=a.id
-              WHERE a.goal=? ORDER BY a.id DESC LIMIT 1`, id);
-            if (!e || !JSON.parse(e.result).passed || hash(phase.pending_patch) !== phase.pending_hash) throw new Error("artifact_unavailable");
+            const e = this.latestEvidence(id, phase.pending_hash);
+            if (!e?.result.passed || hash(phase.pending_patch) !== phase.pending_hash) throw new Error("artifact_unavailable");
             this.recordArtifact(e.id, { patch: phase.pending_patch, sha256: phase.pending_hash, name: "candidate.patch" });
             this.write("UPDATE goals SET status='completed',reason='human_review_accepted' WHERE id=?", id);
           }
           this.event(id, null, "review.recorded", { decision: command.decision });
+        } else if (["request_changes", "repair_ci"].includes(command.action)) {
+          if (!["human_review", "completed"].includes(goal.status) || !phase.pending_hash || command.patch !== phase.pending_hash ||
+              this.publishing(id)) throw new Error("invalid_transition");
+          let finding = command.text;
+          if (command.action === "repair_ci") {
+            const ci = this.deliveryEvent(id, ["ci.observed"])?.details;
+            if (!ci || ci.candidate !== phase.delivery?.candidate || ci.artifact !== phase.pending_hash || ci.state !== "failure") throw new Error("ci_feedback_unavailable");
+            finding = "Address the engineering checks reported by GitHub: " + ci.failures.join(", ");
+          }
+          this.queueCorrection(id, goal, phase, { finding, requestedBy: command.action === "repair_ci" ? "github_ci" : "founder" });
         } else if (command.action === "authorize_delivery") {
           if (goal.status !== "completed" || phase.delivery_auth || !phase.pending_hash || command.patch !== phase.pending_hash) throw new Error("invalid_transition");
+          const destination = command.destination ?? "local-review";
+          if (destination !== "local-review" && (!selection?.destination || destination !== selection.destination)) throw new Error("destination_unavailable");
+          const accepted = this.latestEvidence(id, phase.pending_hash);
+          if (!accepted?.result?.verification?.key) throw new Error("revalidation_required");
           const receipt = { repository: goal.spec.repository, source: goal.spec.baseline, patch: phase.pending_hash,
-            plan: phase.approved, destination: "local-review", at: Date.now() };
+            plan: phase.approved, verification: accepted.result.verification.key, destination, at: Date.now() };
           this.write("UPDATE workspace_goals SET delivery_auth=? WHERE goal=?", json(receipt), id);
           this.event(id, null, "publication.approved", { destination: receipt.destination, patch: receipt.patch });
+        } else if (command.action === "revalidate") {
+          if (!["completed", "human_review"].includes(goal.status) || !phase.approved || !phase.pending_hash ||
+              command.patch !== phase.pending_hash || this.publishing(id)) throw new Error("invalid_transition");
+          this.event(id, null, "verification.requested", { artifact: phase.pending_hash, source: goal.spec.baseline });
+          this.write("UPDATE workspace_goals SET stage='implementation',pending_patch=NULL,pending_hash=NULL,review=NULL,delivery_auth=NULL,delivery=NULL WHERE goal=?", id);
+          this.write("UPDATE goals SET status='queued',reason='verification_requested',deadline=NULL WHERE id=?", id);
+        } else if (command.action === "retry_delivery") {
+          if (goal.status !== "completed" || !phase.delivery_auth || command.patch !== phase.pending_hash ||
+              this.deliveryEvent(id, ["delivery.failed", "delivery.retry"])?.kind !== "delivery.failed") throw new Error("invalid_transition");
+          this.event(id, null, "delivery.retry", { patch: phase.pending_hash });
         } else if (command.action === "resume") {
           const retry = goal.status === "failed" && reviewRetryReasons.includes(goal.reason)
             && phase.approved === phase.plan_hash && phase.approved && this.all("SELECT status FROM workspace_tasks WHERE goal=?", id)
               .every(task => task.status === "complete");
-          if (goal.status !== "paused" && !retry) throw new Error("invalid_transition");
-          if (retry) {
+          const correctionRetry = retryableCorrection(goal, phase);
+          if (goal.status !== "paused" && !retry && !correctionRetry) throw new Error("invalid_transition");
+          if (retry && !correctionRetry) {
             this.write("UPDATE workspace_goals SET stage='review_handoff' WHERE goal=?", id);
             this.write("UPDATE goals SET deadline=NULL WHERE id=?", id);
           }
@@ -122,6 +183,71 @@ export class WorkspaceStore extends PlanStore {
       }
       this.write("INSERT INTO workspace_commands VALUES(?,?,?,?)", actor, command.key, payload, id);
       return id;
+    });
+  }
+
+  latestEvidence(id, artifact) {
+    const entry = this.one(`SELECT a.id,e.result FROM attempts a JOIN evidence e ON e.attempt=a.id
+      WHERE a.goal=? AND e.fixture_digest=? ORDER BY a.id DESC LIMIT 1`, id, artifact);
+    return entry && { ...entry, result: JSON.parse(entry.result) };
+  }
+
+  deliveryEvent(id, kinds = ["delivery.failed", "delivery.retry", "delivery.recorded", "delivery.published", "publication.approved"]) {
+    const event = this.one(`SELECT kind,details FROM events WHERE goal=? AND kind IN (${kinds.map(() => "?").join(",")}) ORDER BY id DESC LIMIT 1`, id, ...kinds);
+    return event && { kind: event.kind, details: JSON.parse(event.details) };
+  }
+
+  publishing(id) {
+    return this.deliveryEvent(id, ["publication.started", "delivery.failed", "delivery.published"])?.kind === "publication.started";
+  }
+
+  rememberCandidate(id, goal, verdict, review, artifact) {
+    this.write("INSERT OR IGNORE INTO workspace_candidates VALUES(?,?,?,?,?,?)", id, artifact.sha256,
+      verdict.verification?.key ?? "legacy", artifact.patch, goal.spec.baseline, json(review));
+  }
+
+  queueCorrection(id, goal, phase, { finding, requestedBy, paths = phase.plan.tasks.flatMap(task => task.writes) }) {
+    if (typeof finding !== "string" || !finding.trim() || finding.length > 1600 || containsPrivateMaterial(finding)) throw new Error("invalid_finding");
+    const { count } = this.one("SELECT COUNT(*) count FROM events WHERE goal=? AND kind='correction.requested'", id);
+    if (count >= 2) throw new Error("correction_budget_exhausted");
+    // The old evidence and patch remain in the audit trail. Only the latest artifact can be delivered.
+    for (const task of phase.plan.tasks) {
+      if (task.writes.some(path => paths.includes(path))) this.write("UPDATE workspace_tasks SET status='correction_pending' WHERE goal=? AND id=?", id, task.id);
+    }
+    this.event(id, null, "correction.requested", { finding: finding.trim(), requestedBy, paths, source: goal.spec.baseline, artifact: phase.pending_hash });
+    this.write("UPDATE workspace_goals SET stage='correction',pending_patch=NULL,pending_hash=NULL,review=NULL,delivery_auth=NULL,delivery=NULL WHERE goal=?", id);
+    this.write("UPDATE goals SET status='queued',reason='changes_requested',pid=NULL,deadline=NULL WHERE id=?", id);
+  }
+
+  pendingCorrection(id) {
+    const entry = this.deliveryEvent(id, ["correction.requested"]);
+    if (!entry) throw new Error("correction_missing");
+    return entry.details;
+  }
+
+  correctionHandoff(id, fence, attempt, edits, paths, artifact) {
+    return this.transaction(() => {
+      const goal = this.owned(id, fence);
+      this.ownedAttempt(id, fence, attempt, ["verifying"]);
+      if (goal.control) return false;
+      const phase = this.workspace(id);
+      for (const task of phase.plan.tasks) {
+        if (!task.writes.some(path => paths.includes(path))) continue;
+        const taskPaths = task.writes.filter(path => Object.hasOwn(edits, path));
+        const handoff = { paths: taskPaths, digest: hash(json(taskPaths.map(path => [path, hash(edits[path])]))) };
+        this.write("UPDATE workspace_tasks SET status='complete',fence=?,handoff=? WHERE goal=? AND id=?", fence, json(handoff), id, task.id);
+        this.event(id, attempt, "task.handoff", { task: task.id, ...handoff });
+      }
+      this.write("UPDATE workspace_goals SET edits=?,stage='implementation' WHERE goal=?", json(edits), id);
+      this.write("UPDATE attempts SET status='edit_recorded' WHERE id=?", attempt);
+      this.event(id, attempt, "correction.recorded", { artifact, paths, source: goal.spec.baseline });
+      return true;
+    });
+  }
+
+  deliveryFailure(id, authority, reason) {
+    this.transaction(() => {
+      if (this.workspace(id).delivery_auth === authority) this.event(id, null, "delivery.failed", { reason });
     });
   }
 
@@ -171,7 +297,8 @@ export class WorkspaceStore extends PlanStore {
       const goal = this.owned(id, fence);
       this.ownedAttempt(id, fence, attempt, ["verifying"]);
       if (goal.control) return false;
-      if (artifact.sha256 !== hash(artifact.patch)) throw new Error("artifact_integrity_failed");
+      if (artifact.sha256 !== hash(artifact.patch) || verdict.source !== goal.spec.baseline || verdict.artifact !== artifact.sha256) throw new Error("artifact_integrity_failed");
+      this.rememberCandidate(id, goal, verdict, review, artifact);
       this.write("INSERT INTO evidence VALUES(?,?,?)", attempt, json(verdict), artifact.sha256);
       this.write("UPDATE workspace_goals SET pending_patch=?,pending_hash=?,review=? WHERE goal=?", artifact.patch, artifact.sha256, json(review), id);
       const state = !verdict.passed ? "failed" : review.result === "ready" ? "completed" : "human_review";
@@ -181,6 +308,10 @@ export class WorkspaceStore extends PlanStore {
       this.write("UPDATE goals SET status=?,pid=NULL,reason=? WHERE id=?", state, reason, id);
       this.event(id, attempt, "review.recorded", review);
       if (state === "completed") this.event(id, attempt, "goal.completed");
+      if (verdict.passed && review.result === "changes_requested") {
+        const count = this.one("SELECT COUNT(*) count FROM events WHERE goal=? AND kind='correction.requested'", id).count;
+        if (count < 2) this.queueCorrection(id, goal, this.workspace(id), { finding: review.finding, paths: review.paths, requestedBy: "independent_reviewer" });
+      }
       return true;
     });
   }
@@ -194,6 +325,7 @@ export class WorkspaceStore extends PlanStore {
         verdict.checks.some(check => !check.passed || check.candidate !== artifact.sha256)) throw new Error("artifact_integrity_failed");
       this.write("UPDATE attempts SET status='review_interrupted',child=NULL WHERE goal=? AND fence=? AND status IN ('executing','verifying')", id, fence);
       const outcome = { result: "human_review", finding: "The independent review session did not complete. Inspect the exact patch and passing checks before making a decision." };
+      this.rememberCandidate(id, goal, verdict, outcome, artifact);
       const attempt = Number(this.write("INSERT INTO attempts(goal,fence,created,status,tokens) VALUES(?,?,?,'human_review',0)",
         id, fence, Date.now()).lastInsertRowid);
       this.write("INSERT INTO evidence VALUES(?,?,?)", attempt, json(verdict), artifact.sha256);
@@ -204,28 +336,51 @@ export class WorkspaceStore extends PlanStore {
     });
   }
 
-  viewWorkspace(id) {
+  viewWorkspace(id, selection) {
     const phase = this.workspace(id);
     const { goal, attempts, events, evidence } = this.status(id);
     const obligations = this.all("SELECT id,status,handoff FROM workspace_tasks WHERE goal=? ORDER BY rowid", id);
     const conflict = goal.status === "queued" ? this.scopeConflict(id) : null;
+    const changedBase = selection && (selection.baseline !== goal.spec.baseline || selection.ref !== (goal.spec.ref ?? goal.spec.baseline));
+    const delivery = this.deliveryEvent(id);
+    const ci = this.deliveryEvent(id, ["ci.observed"])?.details;
+    const currentChecks = goal.status === "verifying" ? events.slice(events.findLastIndex(event =>
+      ["dispatch.claimed", "correction.recorded"].includes(event.kind)) + 1)
+      .filter(event => event.kind === "acceptance.check").map(event => event.details) : [];
+    const latestCheck = currentChecks.at(-1);
+    const latestChecks = this.latestEvidence(id, phase.pending_hash)?.result ?? (latestCheck ? {
+      artifact: latestCheck.candidate, verification: { key: latestCheck.verification },
+      checks: currentChecks.filter(check => check.verification === latestCheck.verification),
+    } : null);
     return { id, digest: goal.digest, fence: goal.fence, objective: goal.spec.objective, source: goal.spec.baseline,
       stage: phase.stage, priority: goal.spec.priority, status: conflict ? "blocked" : goal.status,
-      reason: conflict ? "conflicting_workspace_scope" : goal.reason, blockedBy: conflict?.goal ?? null,
+      reason: conflict ? "conflicting_workspace_scope" : goal.reason, blockedBy: conflict ? {
+        id: conflict.goal, path: conflict.path, objective: this.get(conflict.goal).spec.objective,
+      } : null,
+      baselineUpdate: changedBase ? { approved: goal.spec.baseline, current: selection.baseline, ref: selection.ref } : null,
       plan: phase.plan, planDigest: phase.plan_hash, notes: phase.notes, approved: phase.approved,
       tasks: obligations.map(task => ({ ...task, status: task.status === "executing" && !activeStates.includes(goal.status) ? "interrupted" : task.status,
         handoff: task.handoff ? JSON.parse(task.handoff) : null })),
       budget: goal.spec.budget, attempts: attempts.length, usage: attempts.reduce((sum, attempt) => sum + attempt.tokens, 0),
-      review: phase.review, artifact: phase.pending_hash, deliveryApproved: !!phase.delivery_auth, delivery: phase.delivery,
+      review: phase.review, artifact: phase.pending_hash, latestChecks, deliveryApproved: !!phase.delivery_auth, delivery: phase.delivery,
+      destination: selection?.destination ?? null,
+      correctionRetry: Boolean(retryableCorrection(goal, phase)),
+      deliveryFailure: delivery?.kind === "delivery.failed" ? delivery.details.reason : null,
+      ci: ci?.artifact === phase.pending_hash ? ci : null,
+      publication: this.deliveryEvent(id, ["delivery.published"])?.details?.artifact === phase.pending_hash
+        ? this.deliveryEvent(id, ["delivery.published"]).details : null,
+      accounting: operationalAccounting(events, attempts),
+      candidates: this.all("SELECT digest,source,review FROM workspace_candidates WHERE goal=? ORDER BY rowid DESC", id)
+        .map(candidate => ({ ...candidate, review: JSON.parse(candidate.review) })),
       evidence: evidence.map(row => row.result), events: events.filter(item => publicEvents.has(item.kind)).slice(-110)
         .map(({ kind, at, details }) => ({ kind, at, details })) };
   }
 
-  overviewWorkspace(id) {
+  overviewWorkspace(id, selection) {
     const list = this.all(`SELECT g.id,g.status,json_extract(g.spec,'$.objective') objective,w.priority FROM goals g
       JOIN workspace_goals w ON w.goal=g.id ORDER BY g.rowid DESC LIMIT 60`);
-    const pulse = this.one("SELECT observed FROM v2_worker WHERE id=1");
-    return { goals: list, selected: id ? this.viewWorkspace(id) : null, online: Boolean(pulse && Date.now() - pulse.observed < 20_000) };
+    const pulse = this.one("SELECT observed FROM workspace_supervisor WHERE id=1");
+    return { goals: list, selected: id ? this.viewWorkspace(id, selection) : null, baseline: selection?.baseline ?? null, online: Boolean(pulse && Date.now() - pulse.observed < 20_000) };
   }
 
   workspaceArtifact(id) {
@@ -235,4 +390,35 @@ export class WorkspaceStore extends PlanStore {
     return { source: goal.spec.baseline, patch: phase.pending_patch, sha256: phase.pending_hash,
       verified: ["completed", "integrated"].includes(goal.status) };
   }
+}
+
+function operationalAccounting(events, attempts) {
+  const timing = { activeMs: 0, queueMs: 0, approvalMs: 0, modelReviewMs: 0, humanReviewMs: 0, deliveryMs: 0 };
+  let stage = "queueMs";
+  let previous = events[0]?.at ?? Date.now();
+  let retryCount = 0;
+  const usage = new Map();
+  for (const event of events) {
+    if (stage) timing[stage] += Math.max(0, event.at - previous);
+    previous = event.at;
+    if (event.kind === "model.usage") usage.set(event.attempt, event.details);
+    if (["plan.revised", "contract.replanned"].includes(event.kind)) retryCount++;
+    if (["goal.submitted", "plan.revised", "contract.replanned", "plan.approved", "correction.requested", "verification.requested"].includes(event.kind) ||
+        (event.kind === "control.requested" && event.details.action === "resume")) stage = "queueMs";
+    if (event.kind === "dispatch.claimed") stage = "activeMs";
+    if (event.kind === "plan.proposed") stage = "approvalMs";
+    if (event.kind === "review.started") stage = "modelReviewMs";
+    if (event.kind === "review.recorded") stage = event.details.result === "human_review" ? "humanReviewMs" : null;
+    if (["publication.approved", "publication.started"].includes(event.kind)) stage = "deliveryMs";
+    if (["goal.stopped", "goal.completed", "delivery.recorded", "delivery.published", "delivery.failed"].includes(event.kind)) stage = null;
+  }
+  if (stage) timing[stage] += Math.max(0, Date.now() - previous);
+  const observed = [...usage.values()].reduce((sum, value) => ({
+    input: sum.input + value.input, output: sum.output + value.output,
+  }), { input: 0, output: 0 });
+  const reserved = attempts.reduce((sum, attempt) => {
+    const last = usage.get(attempt.id);
+    return sum + Math.max(0, attempt.tokens - (last ? last.input + last.output : 0));
+  }, 0);
+  return { ...timing, observed, reserved, cost: null, discoveryRetries: retryCount };
 }

@@ -1,6 +1,10 @@
-ARG DEPENDENCY_IMAGE
-FROM ${DEPENDENCY_IMAGE} AS dependencies
-FROM node@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
-COPY --from=dependencies /suite/node_modules /opt/threadflo/node_modules
-COPY --from=dependencies /suite/package-lock.json /opt/threadflo/package-lock.json
+FROM node@sha256:20a424ecd1d2064a44e12fe287bf3dae443aab31dc5e0c0cb6c74bef9c78911c
+ARG LOCK_SHA256
+ARG MANIFEST_SHA256
+LABEL org.threadflo.lock=$LOCK_SHA256 org.threadflo.manifest=$MANIFEST_SHA256
+WORKDIR /opt/threadflo
+COPY package.json package-lock.json ./
+RUN printf '%s  %s\n%s  %s\n' "$LOCK_SHA256" package-lock.json "$MANIFEST_SHA256" package.json | sha256sum -c - \
+ && npm ci --ignore-scripts --no-audit --no-fund --registry=https://registry.npmjs.org \
+ && npm cache clean --force
 WORKDIR /work

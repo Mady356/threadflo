@@ -33,6 +33,7 @@ tar --no-overwrite-dir -xf /baseline.tar -C /work/repo
 tar --no-overwrite-dir -xf /input/approved.tar -C /work/repo
 cd /work/repo
 cmp package-lock.json /opt/threadflo/package-lock.json
+cmp package.json /opt/threadflo/package.json
 ln -s /opt/threadflo/node_modules node_modules
 export npm_config_cache=/tmp/threadflo-npm NEXT_TELEMETRY_DISABLED=1 GIT_CONFIG_NOSYSTEM=1
 export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:1 NEXT_PUBLIC_SUPABASE_ANON_KEY=engineering-fixture-anon SUPABASE_SERVICE_ROLE_KEY=engineering-fixture-service
@@ -43,6 +44,22 @@ case "$1" in
   control-room) exec npm run test:control-room ;;
   living-map) exec npm run test:living-map ;;
   metrics) exec npm run test:living-map-metric-reads ;;
+  engineering-context)
+    baseline=$(cat /input/revision)
+    git init -q
+    git index-pack --stdin < /source.pack > /dev/null
+    printf '%s\n' "$baseline" > .git/shallow
+    git update-ref refs/heads/workspace "$baseline"
+    git symbolic-ref HEAD refs/heads/workspace
+    git read-tree HEAD
+    test "$(git rev-parse HEAD)" = "$baseline"
+    exec npm run test:engineering-context
+    ;;
+  coordination-witness)
+    mkdir -m 700 .engineering-acceptance
+    cp /input/readiness-witness.ts /input/conflict-order-witness.ts .engineering-acceptance/
+    exec node --import tsx --test .engineering-acceptance/*.ts
+    ;;
   candidate-test) shift; exec node --import tsx --test "$@" ;;
   build) exec node node_modules/next/dist/bin/next build ;;
   *) exit 64 ;;

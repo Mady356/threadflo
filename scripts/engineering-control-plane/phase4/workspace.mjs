@@ -1,5 +1,5 @@
 import { execFile, execFileSync } from "node:child_process";
-import { chmodSync, closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -8,11 +8,12 @@ import { hash } from "../contract.mjs";
 import { containsPrivateMaterial } from "../phase2/profiles.mjs";
 import { containerName, inspectDiff } from "../phase2/sandbox.mjs";
 
-import { canRead, canWrite, fixturePath, lockfileDigest, nativeChecks, origin, source } from "./workspace-policy.mjs";
-export { canRead, canWrite, fixturePath, lockfileDigest, nativeChecks, origin, source };
+import { canRead, canWrite, fixturePath, nativeChecks, origin, source } from "./workspace-policy.mjs";
+export { canRead, canWrite, fixturePath, nativeChecks, origin, source };
 
-const gitEnv = { PATH: "/usr/bin:/bin", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_ALLOW_PROTOCOL: "", GIT_TERMINAL_PROMPT: "0" };
-const safeGit = ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "core.attributesFile=/dev/null"];
+import { git, gitEnv, safeGit, repository } from "./baseline.mjs";
+export { git, repository };
+
 const readRoots = ["app/internal/control-room", "lib/living-map", "scripts/control-room-tests.ts",
   "scripts/living-map-tests.ts", "scripts/living-map-engineering-tests.ts", "scripts/engineering-workspace-fixtures", "docs/architecture"];
 
@@ -33,36 +34,24 @@ const writeTools = [
 ];
 export const toolsFor = stage => stage === "edit" ? [...readTools, ...writeTools] : readTools;
 
-export function git(root, ...args) {
-  return execFileSync("/usr/bin/git", [...safeGit, ...args], { cwd: root, env: gitEnv, encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"], timeout: args[0] === "worktree" ? 45_000 : 8_000, maxBuffer: 4_194_304 });
-}
-
-export function repository(directory) {
-  const root = realpathSync(directory);
-  if (git(root, "rev-parse", "--show-toplevel").trim() !== root || git(root, "remote", "get-url", "origin").trim() !== origin
-    || git(root, "rev-parse", "--verify", source + "^{commit}").trim() !== source) throw new Error("workspace_source_unavailable");
-  return root;
-}
-
-export function blob(repo, path, { nullable = false } = {}) {
-  const row = git(repo, "ls-tree", source, "--", path).trim();
+export function blob(repo, path, { nullable = false, revision = source } = {}) {
+  const row = git(repo, "ls-tree", revision, "--", path).trim();
   if (!row && nullable) return null;
   if (!/^100644 blob [a-f0-9]{40}\t/.test(row) || row.split("\t")[1] !== path) throw new Error("workspace_path_denied");
-  const value = git(repo, "show", source + ":" + path);
+  const value = git(repo, "show", revision + ":" + path);
   if (containsPrivateMaterial(value)) throw new Error("workspace_content_denied");
   return value;
 }
 
-export function workspace({ repo, root, reads = null, writes = [], prior = {}, runCheck }) {
+export function workspace({ repo, root, reads = null, writes = [], prior = {}, runCheck, revision = source }) {
   const edits = { ...prior };
   const allowedRead = path => canRead(path) && (reads === null || reads.includes(path) || writes.includes(path));
-  const current = path => Object.hasOwn(edits, path) ? edits[path] : blob(repo, path, { nullable: writes.includes(path) });
+  const current = path => Object.hasOwn(edits, path) ? edits[path] : blob(repo, path, { nullable: writes.includes(path), revision });
   function artifact() {
-    const paths = Object.keys(edits).filter(path => edits[path] !== blob(repo, path, { nullable: true })).sort();
+    const paths = Object.keys(edits).filter(path => edits[path] !== blob(repo, path, { nullable: true, revision })).sort();
     if (!paths.length) throw new Error("workspace_no_changes");
     const patch = paths.map(path => {
-      const before = blob(repo, path, { nullable: true });
+      const before = blob(repo, path, { nullable: true, revision });
       const diff = inspectDiff(root, path, before ?? "", edits[path]).patch;
       const header = "diff --git a/" + path + " b/" + path + "\n";
       return before === null ? header + "new file mode 100644\n--- /dev/null\n" + diff.slice(diff.indexOf("\n") + 1) : header + diff;
@@ -78,7 +67,7 @@ export function workspace({ repo, root, reads = null, writes = [], prior = {}, r
       if (command === "workspace_list" || command === "workspace_search") {
         if (path !== "root" && !canRead(path)) return result("Directory outside scope", false);
         const prefix = path === "root" ? readRoots : [path];
-        const paths = git(repo, "ls-tree", "-r", "--name-only", source, "--", ...prefix).trim().split("\n")
+        const paths = git(repo, "ls-tree", "-r", "--name-only", revision, "--", ...prefix).trim().split("\n")
           .filter(allowedRead).slice(0, 450);
         if (command === "workspace_list") return result([...new Set([...paths, ...Object.keys(edits).filter(p => path === "root" || p.startsWith(path + "/"))])].join("\n"));
         if (typeof input.query !== "string" || !input.query.trim() || input.query.length > 110 || /[\n\r\0]/.test(input.query)) return result("Invalid search", false);
@@ -140,6 +129,7 @@ export function workspace({ repo, root, reads = null, writes = [], prior = {}, r
 
 const exec = promisify(execFile);
 const checkScript = fileURLToPath(new URL("native-check.sh", import.meta.url));
+const acceptanceRoot = join(dirname(checkScript), "../../../docs/release/engineering-v1");
 let heavyCheck = false;
 async function reserveHeavy(signal) {
   while (heavyCheck) await sleep(150, undefined, { signal });
@@ -149,12 +139,24 @@ async function reserveHeavy(signal) {
 }
 
 const environment = { PATH: "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin" };
-export function nativeRunner({ repo, root, id, fence, image, socket = process.env.THREADFLO_ENGINEERING_DOCKER_SOCKET }) {
+export function nativeRunner({ repo, root, id, fence, image, revision = source, socket = process.env.THREADFLO_ENGINEERING_DOCKER_SOCKET }) {
   if (!/^sha256:[a-f0-9]{64}$/.test(image ?? "")) throw new Error("workspace_image_unavailable");
   const daemon = socket || (process.platform === "darwin" ? join(process.env.HOME || "/", ".docker/run/docker.sock") : "/var/run/docker.sock");
   if (!daemon.startsWith("/") || /[\r\n,"]/.test(daemon) || /[\r\n,"]/.test(root)) throw new Error("workspace_isolation_failed");
   const name = containerName(id, fence, "b");
   let archive;
+  let pack;
+  const lockDigest = hash(git(repo, "show", revision + ":package-lock.json"));
+  const manifestDigest = hash(git(repo, "show", revision + ":package.json"));
+  const trusted = Object.fromEntries([
+    ["check.sh", checkScript], ...["readiness-witness.ts", "conflict-order-witness.ts"].map(file => [file, join(acceptanceRoot, file)]),
+  ].map(([file, path]) => [file, readFileSync(path)]));
+  const recipeFiles = ["workspace.mjs", "workspace-policy.mjs", "contracts.mjs", "worker.mjs", "prepare-image.mjs", "Workspace.Dockerfile"];
+  const recipe = hash(JSON.stringify([
+    ...Object.entries(trusted).map(([file, bytes]) => [file, hash(bytes)]),
+    ...recipeFiles.map(file => [file, hash(readFileSync(join(dirname(checkScript), file)))]),
+  ]));
+
   const docker = (options, ...args) => exec("docker", ["--config", root, "--host", "unix://" + daemon, ...args],
     { env: environment, encoding: "utf8", maxBuffer: 1024 * 1024, timeout: 390_000, killSignal: "SIGKILL", ...options });
 
@@ -172,17 +174,47 @@ export function nativeRunner({ repo, root, id, fence, image, socket = process.en
 
   function baselineArchive() {
     if (archive) return archive;
-    if (hash(git(repo, "show", source + ":package-lock.json")) !== lockfileDigest) throw new Error("workspace_lock_mismatch");
     const directory = mkdtempSync(join(root, "baseline-"));
     archive = join(directory, "source.tar");
     const fd = openSync(archive, "wx", 0o644);
     try {
-      execFileSync("/usr/bin/git", [...safeGit, "archive", "--format=tar", source], {
+      execFileSync("/usr/bin/git", [...safeGit, "archive", "--format=tar", revision], {
         cwd: repo, env: gitEnv, stdio: ["ignore", fd, "pipe"], timeout: 45_000,
       });
     } finally { closeSync(fd); }
     chmodSync(archive, 0o444);
     return archive;
+  }
+
+  function gitSnapshot() {
+    if (pack) return pack;
+    const directory = dirname(baselineArchive());
+    pack = join(directory, "source.pack");
+    const tree = git(repo, "rev-parse", revision + "^{tree}").trim();
+    const objects = git(repo, "ls-tree", "-r", "-t", revision).split("\n").flatMap(row => {
+      const match = /^[0-9]+ (?:tree|blob) ([a-f0-9]{40})\t/.exec(row);
+      return match ? [match[1]] : [];
+    });
+    const fd = openSync(pack, "wx", 0o444);
+    try {
+      execFileSync("/usr/bin/git", [...safeGit, "pack-objects", "--stdout"], {
+        cwd: repo, env: gitEnv, input: [revision, tree, ...new Set(objects)].join("\n") + "\n",
+        stdio: ["pipe", fd, "pipe"], timeout: 120_000,
+      });
+    } catch (error) {
+      rmSync(pack, { force: true });
+      pack = undefined;
+      throw error;
+    } finally { closeSync(fd); }
+    return pack;
+  }
+
+  async function identity(signal) {
+    const data = await docker({ timeout: 8_000, signal }, "image", "inspect", image, "--format", "{{json .Config.Labels}}");
+    const labels = JSON.parse(data.stdout);
+    if (labels?.["org.threadflo.lock"] !== lockDigest || labels?.["org.threadflo.manifest"] !== manifestDigest)
+      throw new Error("workspace_lock_mismatch");
+    return { image, lock: lockDigest, manifest: manifestDigest, recipe };
   }
 
   async function run(check, edits = {}, signal) {
@@ -201,7 +233,7 @@ export function nativeRunner({ repo, root, id, fence, image, socket = process.en
       if (heavy) release = await reserveHeavy(signal);
       writeFileSync(outside, "private host canary", { mode: 0o600 });
       writeFileSync(join(mount, "canary-path"), outside, { mode: 0o444 });
-      writeFileSync(join(mount, "check.sh"), readFileSync(checkScript), { mode: 0o444 });
+      writeFileSync(join(mount, "check.sh"), trusted["check.sh"], { mode: 0o444 });
       let paths = Object.keys(edits);
       if (paths.some(path => !canWrite(path))) throw new Error("workspace_path_denied");
       if (check === "lint" && !paths.length) return { passed: true, output: "No changed files to lint" };
@@ -218,6 +250,15 @@ export function nativeRunner({ repo, root, id, fence, image, socket = process.en
         execFileSync("/usr/bin/tar", ["--format", "ustar", "-cf", tar, "-C", changes, "--", "."], { env: { COPYFILE_DISABLE: "1" } });
         chmodSync(tar, 0o444);
         archiveMount = ["--mount", "type=bind,src=" + baselineArchive() + ",dst=/baseline.tar,readonly"];
+        if (check === "engineering-context") {
+          writeFileSync(join(mount, "revision"), revision + "\n", { mode: 0o444 });
+          archiveMount.push("--mount", "type=bind,src=" + gitSnapshot() + ",dst=/source.pack,readonly");
+        }
+        if (check === "coordination-witness") {
+          for (const filename of ["readiness-witness.ts", "conflict-order-witness.ts"]) {
+            writeFileSync(join(mount, filename), trusted[filename], { mode: 0o444 });
+          }
+        }
       }
       const outcome = await docker({ signal }, "run", "--rm", "--pull=never", "--name", name, "--label", "org.threadflo.engineering=" + name,
         "--network=none", "--ipc=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges", "--user=65534:65534",
@@ -239,5 +280,5 @@ export function nativeRunner({ repo, root, id, fence, image, socket = process.en
       } finally { release(); }
     }
   }
-  return { run, cleanup, close() { if (archive) rmSync(dirname(archive), { recursive: true, force: true }); } };
+  return { run, identity, cleanup, close() { if (archive) rmSync(dirname(archive), { recursive: true, force: true }); } };
 }

@@ -1,22 +1,27 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { agentId, hash, json } from "../contract.mjs";
-import { canWrite, git, origin, source } from "./workspace.mjs";
+import { canWrite, git, origin } from "./workspace.mjs";
 
-export function deliverLocal(store, root, repo, id) {
+export function deliverLocal(store, root, repo, id, { selection, inputs } = {}) {
   if (!agentId.test(id)) throw new Error("invalid_goal");
   const goal = store.get(id);
   const phase = store.workspace(id);
+  const source = goal.spec.baseline;
   const authority = phase.delivery_auth && JSON.parse(phase.delivery_auth);
-  if (goal.status !== "completed" || !authority || authority.destination !== "local-review" || authority.repository !== origin
-      || goal.spec.baseline !== source || authority.source !== source || authority.plan !== phase.approved
+  if (goal.status !== "completed" || !authority || authority.repository !== origin
+      || authority.source !== source || authority.plan !== phase.approved
       || authority.patch !== phase.pending_hash) throw new Error("delivery_not_authorized");
+  if (!selection || selection.baseline !== source || selection.ref !== (goal.spec.ref ?? source)) throw new Error("baseline_advanced");
   if (phase.delivery) return phase.delivery;
   const patch = store.workspaceArtifact(id);
-  const independent = store.status(id).evidence.find(item => item.result.passed && item.result.source === source && item.result.artifact === patch.sha256);
-  if (!patch.verified || hash(patch.patch) !== authority.patch || !independent) throw new Error("delivery_invalid_evidence");
+  const independent = store.latestEvidence(id, patch.sha256)?.result;
+  const verification = independent?.verification;
+  if (!patch.verified || hash(patch.patch) !== authority.patch || !independent?.passed || independent.source !== source ||
+      verification?.key !== authority.verification) throw new Error("delivery_invalid_evidence");
+  if (!inputs || ["image", "lock", "manifest", "recipe"].some(key => inputs[key] !== verification.inputs[key])) throw new Error("revalidation_required");
   const scopes = new Set(phase.plan.tasks.flatMap(task => task.writes));
-  const branch = "codex/engineering-review/" + id;
+  const branch = "codex/engineering-review/" + id + "-" + patch.sha256.slice(0, 12);
   const temporary = mkdtempSync(join(root, "delivery-"));
   const checkout = join(temporary, "checkout");
   try {
@@ -42,7 +47,7 @@ export function deliverLocal(store, root, repo, id) {
       prior = git(checkout, "rev-parse", "HEAD").trim();
       git(repo, "update-ref", "refs/heads/" + branch, prior, "0".repeat(40));
     }
-    const receipt = { source, sha256: patch.sha256, candidate: prior, tree, branch, files: files.map(([, path]) => path) };
+    const receipt = { source, destination: authority.destination, verification: authority.verification, sha256: patch.sha256, candidate: prior, tree, branch, files: files.map(([, path]) => path) };
     store.transaction(() => {
       const refreshed = store.workspace(id);
       if (refreshed.delivery_auth !== phase.delivery_auth) throw new Error("delivery_not_authorized");
