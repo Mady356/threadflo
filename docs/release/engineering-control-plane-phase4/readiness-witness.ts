@@ -3,13 +3,23 @@ import { test } from "node:test";
 import { analyzeCoordination } from "@/lib/living-map/engineering-coordination";
 import type { EngineeringHandoff, EngineeringTask } from "@/lib/living-map/engineering";
 
-const task = (id: string, dependencies: string[]) => ({
-  id, dependencies, ownedPaths: [], assumptions: {},
-}) as EngineeringTask;
+const shared = {
+  baseCommit: "0000000000000000000000000000000000000000",
+  owner: "Fixture owner",
+  scope: "Synthetic readiness witness",
+  ownedPaths: [],
+  exclusions: [],
+  findings: [],
+  assumptions: {},
+};
 
-const reviewed = (taskId: string, reviewEvidence: string) => ({
-  taskId, status: "accepted", reviewEvidence,
-}) as EngineeringHandoff;
+const task = (id: string, dependencies: string[]): EngineeringTask => ({
+  ...shared, id, dependencies, capabilityId: "fixture-capability",
+});
+
+const reviewed = (taskId: string, reviewEvidence: string): EngineeringHandoff => ({
+  ...shared, taskId, status: "accepted", reviewEvidence, dependencies: [], tests: [], evidence: [], remainingRisks: [],
+});
 
 type Blocker = { reason: string; dependency?: string };
 type Readiness = { task: string; status: string; blockers: Blocker[] }[];

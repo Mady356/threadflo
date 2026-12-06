@@ -6,15 +6,16 @@
   "independentReadinessWitness": {
     "baseline": {
       "passed": false,
-      "elapsedMs": 11212,
+      "elapsedMs": 41054,
       "assertionWitness": true
     },
     "candidate": {
       "passed": true,
-      "elapsedMs": 6358,
+      "elapsedMs": 51026,
       "assertionWitness": true
     },
-    "candidateSourceHash": "306d698338c89774979e9910dcdf7b79927b615af65c3d2ee950fa8e1984123e"
+    "candidateSourceHash": "306d698338c89774979e9910dcdf7b79927b615af65c3d2ee950fa8e1984123e",
+    "fixtureSha256": "97b5502215966c01f4d80ef88883966928548a118729dcceaeb97cb48c797384"
   },
   "browser": {
     "founderIntake": 200,
