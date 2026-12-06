@@ -126,6 +126,10 @@ test("a linked goal preserves origin and handoff through restart, delivery and c
   command(store, id, "resume", packet);
   assert.equal(store.viewWorkspace(id).stage, "implementation");
   assert.equal(store.viewWorkspace(id).approved, planDigest);
+  const interrupted = store.claim(id);
+  store.stop(id, interrupted.fence, "failed", "workspace_execution_unavailable");
+  assert.equal(store.viewWorkspace(id).checkRepairRetry, true);
+  command(store, id, "resume", packet);
   const repaired = store.claim(id);
   const review = store.begin(id, repaired.fence, repaired.spec.budget)!;
   store.verifying(id, repaired.fence, review.id, 60);

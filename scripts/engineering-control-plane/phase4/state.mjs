@@ -23,8 +23,11 @@ function retryableCheckRepair(goal, phase, events, tasks) {
   if (goal.status !== "failed" || phase.stage !== "implementation" || !phase.approved || phase.approved !== phase.plan_hash ||
       !correctionRetryReasons.includes(goal.reason) || !tasks.length || tasks.some(task => task.status !== "complete")) return false;
   const execution = events.slice(events.findLastIndex(event => event.kind === "dispatch.claimed") + 1);
-  return execution.findLast(event => event.kind === "model.session")?.details.stage === "correction" &&
-    execution.some(event => event.kind === "acceptance.check" && event.details.passed === false);
+  const latestRequest = events.findLast(event => event.kind === "verification.requested");
+  const retryInterruptedAtStartup = !execution.some(event => event.kind === "workspace.isolated") &&
+    latestRequest?.details.reason === "retry_check_repair" && latestRequest.details.source === goal.spec.baseline;
+  return retryInterruptedAtStartup || (execution.findLast(event => event.kind === "model.session")?.details.stage === "correction" &&
+    execution.some(event => event.kind === "acceptance.check" && event.details.passed === false));
 }
 
 export class WorkspaceStore extends PlanStore {
