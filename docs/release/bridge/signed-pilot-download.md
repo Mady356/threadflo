@@ -1,0 +1,24 @@
+# Signed Windows Bridge pilot distribution
+
+The checksum-verified Windows x64 0.5.1 installer built from `d265cbbf` remains an internal test installer. Its Authenticode status is `NotSigned` and its SHA-256 is `48125747e5b710e76f8cc00a19d702280add9e2d2b15c26bf8c5d0910c0fcd31`. Preserve this internal file for VM checks. It is never entered in the merchant release configuration.
+
+## Choose a publisher
+
+The founder approves the legal organization name, validation contact, signer and budget before enrollment. Use a vendor-protected key. Give the release operator only signing access, record who authorized each build and keep signing credentials out of builds and artifacts.
+
+| Publicly trusted option | Published cost on December 6, 2026 |
+| --- | --- |
+| Certum Standard in the Cloud | From €209 at the storefront. Confirm term, India business validation and checkout tax. [Certum storefront](https://shop.certum.eu/buy-a-code-signing-certyficate) |
+| SSL.com organization validation with eSigner | $129 for a one-year certificate, plus $20/month for 20 cloud signatures, or $180 with annual cloud billing. $309 for a year with annual billing before taxes. The alternative YubiKey costs $379 plus the certificate and applicable shipping and taxes. [Certificate](https://www.ssl.com/products/software-integrity/code-signing/ov/) · [eSigner price](https://www.ssl.com/guide/esigner-pricing-for-code-signing/) |
+| Microsoft Artifact Signing | Public Trust organization validation excludes India on the current eligibility list. Revisit if the founder has an eligible legal entity. [Microsoft eligibility](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart) |
+
+## Sign, verify and publish
+
+1. On a disposable Windows x64 build host, check out the approved exact application SHA and record the Bridge, Electron and native engine versions. Use the pinned lockfiles and the existing Windows build procedure. Sign the native release engine before NSIS packages it. Use SHA-256 and the signing provider's RFC 3161 timestamp service. Use the provider's supported Windows signing integration with the existing `electron-builder.signed.cjs` configuration to sign the packaged desktop, uninstaller and installer. Set `THREADFLO_BRIDGE_SIGNED_RELEASE=true` and `THREADFLO_BRIDGE_PUBLISHER` to the certificate publisher required by the update policy. Package with `--publish never` during acceptance. [Microsoft SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool)
+2. On a clean Windows profile with normal trust and SmartScreen settings, install, open the pairing screen, verify the installed desktop and engine, and exercise uninstall and restart. Rehearse a separate upgrade from the last supported signed build whenever one exists. Compare device association, starting and recovered queue counts and each pending job's final receipt. Verify no second successful write on retry.
+3. Run `bridge-desktop/verify-windows-release.ps1` against the installer and installed payloads with the approved certificate subject and thumbprint. The verifier requires a trusted timestamp on all four files and produces the release JSON. A signed file receives a new checksum. Record its size, digest, timestamp, publisher, source SHA and acceptance run.
+4. In the isolated test project first, provision a private `bridge-releases` Supabase Storage bucket without client grants or public access. Upload the verified installer once with overwrite disabled. Its immutable key is `windows-x64/<version>/<sha256>/Threadflo-Bridge-Setup-<version>-x64.exe`. Verify the uploaded bytes against the approved digest by downloading from the target project. Confirm that public and direct authenticated-user Storage requests cannot read it.
+5. Set the server-only `THREADFLO_BRIDGE_WINDOWS_RELEASE` JSON on the intended deployment after distribution approval. Use the authenticated Bridge business IDs of the approved pilot, as returned by the same account context used for device management. Owners and admins can download through **More → Settings → Threadflo Bridge**. Anonymous, staff and non-pilot accounts and mismatched versions receive no artifact. The version URL issues a two-minute signed Storage redirect. The app only signs objects in the private release bucket.
+6. Validate the deployed download with one pilot owner and one excluded user. Record status, filename, SHA-256 and Authenticode result. Use the in-app download for pilot updates until the separate signed automatic update feed has its own approval and acceptance. To suspend distribution, remove the configured release and wait for issued URLs to expire. Preserve released objects and evidence. Record separately whether an installed version should remain connected.
+
+Do not install certificates, run a purchase, publish a Windows update feed or expose a customer artifact as part of staging preparation.

@@ -3,6 +3,7 @@ import { BridgePermissionScreen, MobileBridgeSettings } from "@/components/bridg
 import { getBridgePageAccess } from "@/lib/bridge/context";
 import { listDevices } from "@/lib/bridge/service";
 import type { DeviceView } from "@/lib/bridge/types";
+import { windowsBridgeRelease } from "@/lib/bridge/windows-release";
 
 export const dynamic = "force-dynamic";
 
@@ -19,5 +20,7 @@ export default async function Page() {
     backendError = true;
     console.error("[bridge settings] Could not load devices. Verify Bridge migration 053 and service-role configuration.", error);
   }
-  return <MobileBridgeSettings devices={devices} backendError={backendError} />;
+  const release = windowsBridgeRelease(access.context.businessId);
+  const windowsDownload = release ? { version: release.version, downloadPath: release.downloadPath } : null;
+  return <MobileBridgeSettings devices={devices} backendError={backendError} windowsDownload={windowsDownload} />;
 }
