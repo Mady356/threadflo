@@ -27,7 +27,7 @@ function submit(store: WorkspaceStore, packet: CapturedOrigin, idempotencyKey = 
 }
 
 function command(store: WorkspaceStore, id: string, action: string, packet: RepositoryOrigin | null, additional = {}, selection = pin) {
-  const goal = store.get(id);
+  const goal = store.viewWorkspace(id);
   return store.dispatch("founder", { id, key: randomUUID(), action, digest: goal.digest, fence: goal.fence, ...additional }, selection, packet);
 }
 
@@ -64,7 +64,7 @@ test("linked creation replays by idempotency key and unsupported investigations 
   assert.throws(() => store.dispatch("founder", { ...input, objective: "Different scope" }, pin, packet), /idempotency_conflict/);
   assert.throws(() => store.dispatch("founder", { ...input, key: randomUUID() }, pin), /invalid_origin/);
   assert.equal(store.viewWorkspace(id).source, pin.baseline);
-  assert.equal(store.origin(id).captured.revision, source);
+  assert.equal(store.origin(id)?.captured.revision, source);
   const followup = submit(store, packet);
   assert.notEqual(followup.id, id);
   assert.equal(store.linkedWork(key, pin).goals.length, 2);
@@ -73,13 +73,13 @@ test("linked creation replays by idempotency key and unsupported investigations 
 
   const report = repositoryOrigin(originKey("investigation", "ENG-005"), source);
   const out = submit(store, await captureOrigin(selector(report), report)).id;
-  assert.equal(store.workspace(out).stage, "handoff");
-  assert.equal(store.get(out).status, "paused");
+  assert.equal(store.viewWorkspace(out).stage, "handoff");
+  assert.equal(store.viewWorkspace(out).status, "paused");
   assert.equal(store.status(out).approval, undefined);
   assert.throws(() => command(store, out, "resume", report), /scope_unsupported/);
   assert.throws(() => store.claim(out), /no matching approval/);
   const supported = repositoryOrigin(originKey("investigation", "ENG-006"), source);
-  assert.equal(store.get(submit(store, await captureOrigin(selector(supported), supported)).id).status, "queued");
+  assert.equal(store.viewWorkspace(submit(store, await captureOrigin(selector(supported), supported)).id).status, "queued");
 });
 
 test("a linked goal preserves origin and handoff through restart, delivery and correction", async t => {
@@ -95,7 +95,7 @@ test("a linked goal preserves origin and handoff through restart, delivery and c
   store.verifying(id, discovery.fence, step.id, 50);
   assert.throws(() => store.discoveredWorkspace(id, discovery.fence, step.id, parsedPlan("lib/living-map/engineering-coordination.ts")), /scope_unsupported/);
   assert(store.discoveredWorkspace(id, discovery.fence, step.id, parsedPlan()));
-  const planDigest = store.workspace(id).plan_hash;
+  const planDigest = store.viewWorkspace(id).planDigest;
   const updated = { ...packet, revision: "c".repeat(40), digest: "e".repeat(64), summary: "Changed evidence" };
   assert.throws(() => command(store, id, "approve", updated, { planDigest }), /origin_changed/);
   assert.throws(() => command(store, id, "approve", packet, { planDigest }, { ...pin, baseline: "d".repeat(40) }), /baseline_advanced/);
@@ -111,7 +111,7 @@ test("a linked goal preserves origin and handoff through restart, delivery and c
   store = new WorkspaceStore(filename);
   store.recover(id);
   assert.deepEqual(store.viewWorkspace(id).tasks[0].handoff, initial);
-  assert.deepEqual(store.origin(id).captured, packet);
+  assert.deepEqual(store.origin(id)?.captured, packet);
   command(store, id, "resume", packet);
   const resumed = store.claim(id);
   const review = store.begin(id, resumed.fence, resumed.spec.budget)!;
@@ -129,16 +129,16 @@ test("a linked goal preserves origin and handoff through restart, delivery and c
   assert.equal(linked.ci, null);
   assert.equal(linked.followUp?.state, "awaiting_integration");
   assert.equal(linked.followUp?.candidateVerified, true);
-  assert.equal(store.origin(id).captured.recordedStatus, "partial");
+  assert.equal(store.origin(id)?.captured.recordedStatus, "partial");
   command(store, id, "request_changes", packet, { patch: artifact, text: "Account for the existing snapshot limitation." });
   const corrected = store.linkedWork(key, pin).goals[0];
   assert.equal(corrected.artifact, null);
   assert.equal(corrected.deliveryApproved, false);
   assert.equal(corrected.correction, "Account for the existing snapshot limitation.");
-  assert.equal(store.viewWorkspace(id).candidates[0].digest, artifact);
+  assert.equal(store.one("SELECT digest FROM workspace_candidates WHERE goal=?", id)?.digest, artifact);
   command(store, id, "pause", null);
   command(store, id, "revalidate_origin", updated, { originDigest: updated.digest, originRevision: updated.revision });
-  assert.equal(store.origin(id).captured.digest, packet.digest);
-  assert.equal(store.origin(id).reviewed.digest, updated.digest);
+  assert.equal(store.origin(id)?.captured.digest, packet.digest);
+  assert.equal(store.origin(id)?.reviewed.digest, updated.digest);
   assert.equal(store.viewWorkspace(id).approved, null);
 });
