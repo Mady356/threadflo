@@ -70,7 +70,9 @@ exports.verify = async function ({
   await expect(scanner).toContainText(product.title);
   await expect(scanner).toContainText(original.barcode);
   await expect(scanner).toContainText("CK18-NV-L");
-  await expect(scanner).toContainText(new RegExp("size[\\s:·]+" + piece.size + "\\b", "i"));
+  await expect(scanner.getByText(
+    `Piece · ${original.barcode} · Size ${piece.size}`, { exact: true },
+  )).toBeVisible();
   await expect(scanner).toContainText(/camera paused/i);
   await capture(
     "3022:1507",
