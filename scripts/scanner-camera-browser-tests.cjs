@@ -34,11 +34,16 @@ const barcode = getCode128Bars("FICBARA0001");
             "satvaseekr-dev-auth-user",
             JSON.stringify({
               id: "u-owner",
+              email: "scanner-camera@fixture.invalid",
               businessId: store.businessGroup.id,
               source: "development",
               role: "owner",
               name: "Fictional owner",
             }),
+          );
+          localStorage.setItem(
+            "satvaseekr_os_local_data_v1",
+            JSON.stringify(store),
           );
           const qa = (window.cameraFixture = {
             permission: mode === "granted" ? "granted" : "prompt",
@@ -82,13 +87,19 @@ const barcode = getCode128Bars("FICBARA0001");
                       paint();
                       const stream = canvas.captureStream(8);
                       qa.tracks.push(...stream.getTracks());
+                      let showingLabel = false;
+                      const track = stream.getVideoTracks()[0];
                       qa.paint = () => {
-                        paint(true);
-                        stream.getVideoTracks()[0].requestFrame?.();
+                        showingLabel = true;
                       };
-                      setTimeout(() => {
-                        paint();
-                      }, 40);
+                      const frames = setInterval(() => {
+                        if (track.readyState === "ended") {
+                          clearInterval(frames);
+                          return;
+                        }
+                        paint(showingLabel);
+                        track.requestFrame?.();
+                      }, 125);
                       qa.permission = "granted";
                       return stream;
                     },

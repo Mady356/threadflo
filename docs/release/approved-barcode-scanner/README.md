@@ -17,6 +17,18 @@ Contextual scanner callers in Purchase, Production issue/receipt/transfer, Sales
 
 The camera requests a muted inline video stream and uses native detection when supported or a lazily loaded ZXing decoder. The scanner releases capture on close and backgrounding and checks browser permissions when resuming. Primary references are the [ZXing JavaScript library](https://github.com/zxing-js/library) and [BarcodeDetector API](https://developer.mozilla.org/en-US/docs/Web/API/BarcodeDetector).
 
+## State coverage
+
+| Frames | Behavior exercised |
+| --- | --- |
+| A00–A03, R01 | Empty manual input, Find, Sales and Production entries, and responsive layout. Chromium uses 375 × 812, 390 × 844 and a desktop viewport. Physical iOS keyboard behavior remains open. |
+| A04–A06, C01, D01 | Shared camera startup, software decoding, denial, retry, missing capability, busy camera and foreground return. The camera harness supplies a video stream with printed Code 128 pixels. Sales and Production use the same camera component. |
+| B01–B03, B07–B08, D02 | Lowercase item and full printed lot lookup, automatic destination, retained identity and Back. Opening and lookup are transient states. |
+| B04–B06 | An explicit suggestion triggers a new exact lookup. Unknown input, a case collision and a connection failure have separate outcomes. |
+| C02–C04, C08, C12 | Explicit add, duplicate button activation, duplicate label, saved count and continuous scanning. |
+| C05–C07, C09–C11 | Known lot, physical stock selection, confirmation, lost save response, reconciliation and current sale. The saved draft identifies each stock row. |
+| D03–D07 | An unlinked lot opens its item. An item with several jobs opens before optional history loads. Existing job screens handle linked work and exact job slips. |
+
 ## Verification
 
 | Environment and command | Result |
