@@ -4,10 +4,11 @@ import { containsPrivateMaterial } from "../phase2/profiles.mjs";
 import { PlanStore } from "../phase3/state.mjs";
 import { contractDigest, intake, priorities } from "./contracts.mjs";
 import { canWrite, fixturePath } from "./workspace-policy.mjs";
+import { checkedIntegrationReceipt } from "./integration-receipt.mjs";
 
 const done = ["completed", "failed", "cancelled", "integrated", "human_review"];
 const publicEvents = new Set(["goal.submitted", "contract.replanned", "verification.requested", "delivery.published", "review.started", "review.unavailable", "model.denied", "correction.requested", "correction.recorded", "delivery.failed", "delivery.retry", "ci.observed", "dispatch.claimed", "dispatch.recovered", "control.requested", "founder.note", "plan.revised", "plan.proposed",
-  "origin.captured", "origin.revalidated", "plan.approved", "task.started", "task.handoff", "workspace.tool", "workspace.isolated", "model.session", "model.usage",
+  "origin.captured", "origin.revalidated", "integration.checked", "plan.approved", "task.started", "task.handoff", "workspace.tool", "workspace.isolated", "model.session", "model.usage",
   "acceptance.check", "review.recorded", "publication.approved", "delivery.recorded", "goal.stopped", "goal.completed"]);
 
 export const reviewRetryReasons = ["model_tool_denied", "model_protocol_rejected", "model_turn_incomplete", "workspace_execution_unavailable"];
@@ -87,6 +88,10 @@ export class WorkspaceStore extends PlanStore {
         captured TEXT NOT NULL, reviewed TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS workspace_origins_source ON workspace_origins(kind,source_id);
+      CREATE TABLE IF NOT EXISTS workspace_integrations (
+        id TEXT PRIMARY KEY, goal TEXT NOT NULL REFERENCES workspace_goals(goal), revision TEXT NOT NULL, receipt TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS workspace_integrations_goal ON workspace_integrations(goal,revision);
     `);
   }
 
@@ -438,6 +443,75 @@ export class WorkspaceStore extends PlanStore {
     });
   }
 
+  integrationSubject(id) {
+    const goal = this.get(id);
+    const phase = this.workspace(id);
+    const origin = this.origin(id);
+    const delivery = phase.delivery;
+    const authority = phase.delivery_auth && JSON.parse(phase.delivery_auth);
+    const evidence = this.latestEvidence(id, phase.pending_hash)?.result;
+    const scope = phase.plan?.tasks.flatMap(task => task.writes);
+    if (goal.status !== "completed" || !origin || !authority || !delivery || !scope ||
+        contractDigest(goal.spec, phase.plan) !== phase.approved || goal.spec.originDigest !== origin.reviewed.digest ||
+        authority.repository !== goal.spec.repository || authority.plan !== phase.approved ||
+        authority.source !== goal.spec.baseline || authority.patch !== phase.pending_hash ||
+        delivery.source !== authority.source || delivery.sha256 !== authority.patch ||
+        delivery.verification !== authority.verification || delivery.destination !== authority.destination ||
+        !evidence?.passed || evidence.source !== authority.source || evidence.artifact !== authority.patch ||
+        evidence.verification?.key !== authority.verification ||
+        !Array.isArray(delivery.files) || !delivery.files.length || delivery.files.some(path => !canWrite(path) || !scope.includes(path))) {
+      throw new Error("integration_authority_missing");
+    }
+    const checks = [...new Set([...phase.plan.checks, ...(delivery.files.some(fixturePath) ? ["candidate-test"] : [])])];
+    if (json(evidence.verification.inputs?.checks) !== json(checks) || !Array.isArray(evidence.checks) ||
+        evidence.checks.length !== checks.length || checks.some((check, index) => {
+          const result = evidence.checks[index];
+          return result?.check !== check || result.passed !== true || result.source !== authority.source ||
+            result.candidate !== authority.patch || result.verification !== authority.verification;
+        })) throw new Error("integration_authority_missing");
+    const independent = phase.review?.result === "ready" && phase.review.artifact === authority.patch &&
+      phase.review.source === authority.source && phase.review.verification === authority.verification;
+    const humanAccepted = goal.reason === "human_review_accepted" &&
+      this.deliveryEvent(id, ["review.recorded"])?.details.decision === "accept";
+    if (!independent && !humanAccepted) throw new Error("integration_authority_missing");
+    return { goal: id, repository: goal.spec.repository, origin: originReceipt(origin.captured), reviewedOrigin: originReceipt(origin.reviewed),
+      contract: phase.approved, source: delivery.source, artifact: delivery.sha256, candidate: delivery.candidate, candidateTree: delivery.tree,
+      candidateVerifier: authority.verification, review: independent ? "independent_ready" : "founder_accepted", files: delivery.files, checks };
+  }
+
+  integrationHistory(id, revision = null) {
+    return this.all(`SELECT receipt FROM workspace_integrations WHERE goal=? AND (? IS NULL OR revision=?)
+      ORDER BY rowid DESC LIMIT 12`, id, revision, revision).map(row => JSON.parse(row.receipt));
+  }
+
+  recordIntegration(id, packet) {
+    return this.transaction(() => {
+      const receipt = checkedIntegrationReceipt(this.integrationSubject(id), packet);
+      const existing = this.one("SELECT receipt FROM workspace_integrations WHERE id=?", receipt.id);
+      if (existing) {
+        if (existing.receipt !== json(receipt)) throw new Error("integration_receipt_conflict");
+        return receipt;
+      }
+      this.write("INSERT INTO workspace_integrations VALUES(?,?,?,?)", receipt.id, id, receipt.revision, json(receipt));
+      this.event(id, null, "integration.checked", { receipt: receipt.id, artifact: receipt.subject.artifact,
+        revision: receipt.revision, passed: receipt.passed });
+      return receipt;
+    });
+  }
+
+  integrationFor(id, selection) {
+    const history = this.integrationHistory(id);
+    if (!history.length) return null;
+    let current;
+    try { current = this.integrationSubject(id); } catch { return { status: "mismatched", receipt: history[0], history }; }
+    const exact = selection?.baseline && this.integrationHistory(id, selection.baseline)
+      .find(receipt => json(receipt.subject) === json(current));
+    const sameArtifact = history.find(receipt => json(receipt.subject) === json(current));
+    const receipt = exact || sameArtifact || history[0];
+    const status = exact ? exact.passed ? "verified" : "failed" : sameArtifact ? "stale" : "mismatched";
+    return { status, currentRevision: selection?.baseline ?? null, receipt, history };
+  }
+
   viewWorkspace(id, selection) {
     const phase = this.workspace(id);
     const { goal, attempts, events, evidence } = this.status(id);
@@ -484,6 +558,7 @@ export class WorkspaceStore extends PlanStore {
       publication: this.deliveryEvent(id, ["delivery.published"])?.details?.artifact === phase.pending_hash &&
         this.deliveryEvent(id, ["delivery.published"])?.details.candidate === phase.delivery?.candidate
         ? this.deliveryEvent(id, ["delivery.published"]).details : null,
+      integration: this.integrationFor(id, selection),
       accounting: operationalAccounting(events, attempts),
       candidates: this.all("SELECT digest,source,review FROM workspace_candidates WHERE goal=? ORDER BY rowid DESC", id)
         .map(candidate => ({ ...candidate, review: JSON.parse(candidate.review) })),
@@ -573,14 +648,16 @@ export function followUpFor(view) {
   if (!view.origin) return null;
   const linked = view.origin.reviewed;
   return {
-    state: view.status === "completed" ? "awaiting_integration" : view.stage === "handoff" ? "awaiting_authority" : "awaiting_candidate",
+    state: view.integration?.status ?? (view.status === "completed" ? "awaiting_integration" : view.stage === "handoff" ? "awaiting_authority" : "awaiting_candidate"),
     outcome: view.objective, acceptance: linked.acceptance, capabilities: linked.capabilities, nodes: linked.nodes,
     candidateVerified: view.status === "completed" && view.latestChecks?.passed === true,
     candidateSource: view.source, candidateRevision: view.delivery?.candidate ?? null,
     method: "After approved integration, verify the acceptance on the integrated revision. For operational claims use the same authorized scope, representative window and sufficient coverage.",
     environment: "Approved integration checkout or separately approved non-production operator environment",
     scope: linked.nodes.length ? linked.nodes.join(", ") : linked.id,
-    subsequentEvidence: [],
-    limitations: "This workspace has no integration, deployment or comparable outcome evidence for this goal. Candidate checks and review establish only candidate behavior.",
+    integration: view.integration,
+    limitations: view.integration?.status === "verified"
+      ? "Local checks cover the reviewed change on this commit. Deployment and comparable operational outcomes have no evidence here."
+      : "Candidate checks and review establish candidate behavior. Deployment and comparable operational outcomes have no evidence here.",
   };
 }

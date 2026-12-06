@@ -6,19 +6,26 @@ import type { CapturedOrigin, OriginKey, RepositoryOrigin } from "@/lib/observab
 import { EvidenceLink, Fact, Status } from "./evidence";
 import { describeReason, formatTime, label } from "./control-room-model";
 import styles from "./control-room.module.css";
+import { goalHref, intakeHref, workspaceRoute } from "./goals/workspace-location";
 
 const room = "/internal/control-room";
-export const workspaceRoute = room + "/goals";
+
 const endpoint = "/api/internal/engineering/workspace";
 
 export const originHref = (key: OriginKey) => room + "?" + new URLSearchParams({ [key.kind]: key.id });
-export const intakeHref = (key: OriginKey) => workspaceRoute + "?" + new URLSearchParams({ originKind: key.kind, originId: key.id });
-export const goalHref = (id: string) => workspaceRoute + "?" + new URLSearchParams({ id });
+
+type IntegrationReceipt = {
+  id: string; revision: string; observedAt: string; environment: string; passed: boolean;
+  subject: { contract: string; source: string; artifact: string; candidate: string; review: string; files: string[] };
+  verifier: { key: string };
+  checks: { check: string; passed: boolean; summary?: string }[];
+};
 
 export type FollowUp = {
   state: string; outcome: string; acceptance: string[]; capabilities: string[]; nodes: string[];
   candidateVerified: boolean; candidateSource: string; candidateRevision: string | null;
   method: string; environment: string; scope: string; limitations: string;
+  integration: { status: string; currentRevision?: string | null; receipt: IntegrationReceipt; history: IntegrationReceipt[] } | null;
 };
 type LinkedGoal = {
   id: string; objective: string; status: string; stage: string; reason: string | null; updatedAt: number | null;
@@ -107,12 +114,42 @@ export function OriginFacts({ record }: { record: RepositoryOrigin | CapturedOri
   </section>;
 }
 
+const followUpLabels: Record<string, string> = {
+  verified: "Integrated and verified",
+  failed: "Integration checks failed",
+  stale: "Integration evidence is stale",
+  mismatched: "Integration evidence belongs to a different candidate",
+  awaiting_integration: "Awaiting integration",
+  awaiting_authority: "Awaiting scope approval",
+  awaiting_candidate: "Awaiting a verified candidate",
+};
+
 export function FollowUpEvidence({ record }: { record: FollowUp }) {
-  const state = record.state === "awaiting_integration" ? "Awaiting integration"
-    : record.state === "awaiting_authority" ? "Awaiting scope approval" : "Awaiting a verified candidate";
+  const integration = record.integration;
+  const receipt = integration?.receipt;
   return <section aria-label="Follow-up verification">
     <h3>Follow-up verification</h3>
-    <p><strong>{state}</strong>{record.candidateVerified && " · Candidate verified"}</p>
+    <p><strong>{followUpLabels[record.state]}</strong>{record.candidateVerified && " · Candidate verified"}</p>
+    {receipt && integration && <>
+      <p>Checked revision <code>{receipt.revision}</code></p>
+      {integration.status === "stale" && integration.currentRevision && <p>Current integration revision <code>{integration.currentRevision}</code></p>}
+      <details><summary>Integration receipt</summary>
+        <p>Verified at {formatTime(receipt.observedAt)} · {label(receipt.environment)}</p>
+        <p>Approved baseline <code>{receipt.subject.source}</code></p>
+        <p>Contract <code>{receipt.subject.contract}</code></p>
+        <p>Reviewed artifact <code>{receipt.subject.artifact}</code> · {label(receipt.subject.review)}</p>
+        <p>Verifier <code>{receipt.verifier.key}</code></p>
+        <ul>{receipt.checks.map(check => <li key={check.check}>
+          {label(check.check)} · {check.passed ? "Passed" : "Failed"}{check.summary && <p>{check.summary}</p>}
+        </li>)}</ul>
+        <p>Scope {receipt.subject.files.join(", ")}</p>
+        {integration.history.some(item => item.id !== receipt.id) && <details><summary>Earlier verification attempts</summary>
+          <ul>{integration.history.filter(item => item.id !== receipt.id).map(item => <li key={item.id}>
+            {item.passed ? "Passed" : "Failed"} · {formatTime(item.observedAt)} · <code>{item.revision}</code>
+          </li>)}</ul>
+        </details>}
+      </details>
+    </>}
     <p>{record.limitations}</p>
     <details><summary>What would support closure</summary>
       <p>{record.outcome}</p><p>{record.method}</p>
@@ -127,7 +164,10 @@ function nextDecision(goal: LinkedGoal, current: RepositoryOrigin | null) {
   if (!current) return "Review the source when it becomes available.";
   if (goal.reviewedDigest !== current.digest) return "Review the updated source and replan.";
   if (goal.stage === "handoff") return "Ask the owner to approve a policy for the affected subsystem.";
-  if (goal.baselineUpdate) return "Replan on the approved integration baseline.";
+  if (goal.followUp?.state === "verified") return "Inspect the integrated result and its local checks.";
+  if (goal.followUp?.state === "stale") return "Verify the result on the current integration revision.";
+  if (goal.followUp?.state === "failed") return "Inspect the failed integration checks.";
+  if (goal.baselineUpdate && goal.status !== "completed") return "Replan on the approved integration baseline.";
   if (goal.deliveryFailure) return "Inspect the delivery failure.";
   if (goal.ci?.state === "failure") return "Inspect the exact-head CI failure and request a repair.";
   if (goal.status === "planned") return "Review the proposed contract.";

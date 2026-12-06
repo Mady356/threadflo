@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { captureOrigin, originKey, originSelection, repositoryOrigin, type CapturedOrigin, type RepositoryOrigin } from "../lib/observability/engineering-origin";
 import { hash } from "./engineering-control-plane/contract.mjs";
 import { approvedPlan, verifierIdentity } from "./engineering-control-plane/phase4/contracts.mjs";
-import { WorkspaceStore } from "./engineering-control-plane/phase4/state.mjs";
+import { followUpFor, WorkspaceStore } from "./engineering-control-plane/phase4/state.mjs";
+import { git } from "./engineering-control-plane/phase4/baseline.mjs";
+import { assertIntegratedTree } from "./engineering-control-plane/phase4/verify-integration.mjs";
+import { goalHref, intakeHref, workspaceLocation, workspaceRoute } from "../app/internal/control-room/goals/workspace-location";
 
 const source = "a".repeat(40);
 const pin = { repository: "https://github.com/Mady356/threadflo.git", baseline: "b".repeat(40), ref: "refs/heads/codex/integration" };
@@ -185,4 +188,117 @@ test("a linked goal preserves origin and handoff through restart, delivery and c
   assert.equal(store.origin(id)?.captured.digest, packet.digest);
   assert.equal(store.origin(id)?.reviewed.digest, updated.digest);
   assert.equal(store.viewWorkspace(id).approved, null);
+});
+
+test("goal routes distinguish selection, linked intake and new intake", () => {
+  const first = "cd4db028-8794-442d-9ab9-32c4e557222d";
+  const next = "14c1ab47-9621-4cb1-b4d0-8874ff230cad";
+  const route = (href: string) => workspaceLocation(new URL(href, "http://localhost").searchParams);
+  const history = [goalHref(first), goalHref(next), workspaceRoute, intakeHref(key) + "&days=30"];
+
+  assert.deepEqual(history.map(href => route(href).id), [first, next, null, null]);
+  assert.deepEqual(history.map(href => route(href).origin), [null, null, null, key]);
+  assert.equal(route(history[3]).days, 30);
+  assert.equal(route(history[1]).href, goalHref(next));
+  assert.equal(route(goalHref(first) + "&originKind=finding&originId=TF-13").href, goalHref(first));
+  assert.equal(route(intakeHref(key) + "&id=invalid").href, workspaceRoute);
+  assert.equal(route(goalHref(first) + "&id=" + next).href, workspaceRoute);
+  assert.equal(route(intakeHref({ kind: "investigation", id: "ENG-005" })).origin?.id, "ENG-005");
+});
+
+test("integration is append-only, exact to the current candidate and revision, and replay safe", async t => {
+  const store = new WorkspaceStore(":memory:");
+  t.after(() => store.close());
+  const record = repositoryOrigin(key, source);
+  const packet = await captureOrigin(selector(record), record);
+  const { id } = submit(store, packet);
+  const discovery = store.claim(id);
+  const discoveryAttempt = store.begin(id, discovery.fence, discovery.spec.budget)!;
+  store.verifying(id, discovery.fence, discoveryAttempt.id, 20);
+  const plan = parsedPlan();
+  assert(store.discoveredWorkspace(id, discovery.fence, discoveryAttempt.id, plan));
+  command(store, id, "approve", packet, { planDigest: store.viewWorkspace(id).planDigest });
+  const run = store.claim(id);
+  const attempt = store.begin(id, run.fence, run.spec.budget)!;
+  store.verifying(id, run.fence, attempt.id, 20);
+  const patch = "unchanged reviewed fixture", artifact = hash(patch);
+  const checks: string[] = plan.checks;
+  const inputs = { image: "sha256:" + hash("image"), lock: hash("lock"), manifest: hash("manifest"),
+    recipe: hash("recipe"), checks };
+  const candidateVerifier = verifierIdentity(run.spec, artifact, inputs);
+  const checkList = (revision: string, verification: string, allPassed: boolean) =>
+    checks.map((check, index) => ({ check, source: revision, artifact, verification, elapsedMs: 80, passed: allPassed || index !== 0 }));
+  const reviewed = { result: "ready", source: pin.baseline, artifact, verification: candidateVerifier.key };
+  assert(store.settle(id, run.fence, attempt.id, {
+    passed: true, source: pin.baseline, artifact, verification: candidateVerifier,
+    checks: checkList(pin.baseline, candidateVerifier.key, true).map(check => ({ ...check, candidate: artifact })),
+  }, reviewed, { patch, sha256: artifact, name: "fixture.patch" }));
+  assert.throws(() => store.integrationSubject(id), /integration_authority_missing/);
+  command(store, id, "authorize_delivery", packet, { patch: artifact });
+  const delivery = { source: pin.baseline, destination: "local-review", sha256: artifact, verification: candidateVerifier.key,
+    candidate: "8".repeat(40), tree: "7".repeat(40), files: [writePath] };
+  store.write("UPDATE workspace_goals SET delivery=? WHERE goal=?", JSON.stringify(delivery), id);
+  const subject = store.integrationSubject(id);
+  const integrated = { ...pin, baseline: "9".repeat(40) };
+  const verifier = verifierIdentity({ ...run.spec, baseline: integrated.baseline }, artifact, { ...inputs, integration: hash("protocol") });
+  const receipt = { id: randomUUID(), subject, revision: integrated.baseline, environment: "local_offline",
+    observedAt: new Date().toISOString(), verifier, checks: checkList(integrated.baseline, verifier.key, true) };
+  assert.throws(() => command(store, id, "record_integration", packet, { receipt }), /invalid_command/);
+  assert.throws(() => store.recordIntegration(id, { ...receipt, subject: { ...subject, artifact: hash("wrong") } }), /integration_receipt_mismatch/);
+  assert.throws(() => store.recordIntegration(id, { ...receipt, revision: "0".repeat(40) }), /integration_receipt_mismatch/);
+  assert.throws(() => store.recordIntegration(id, { ...receipt, checks: receipt.checks.slice(1) }), /integration_receipt_mismatch/);
+  assert.throws(() => store.recordIntegration(id, { ...receipt, checks: checkList(pin.baseline, verifier.key, true) }), /integration_receipt_mismatch/);
+  assert.equal(store.integrationHistory(id).length, 0);
+  const failed = { ...receipt, id: randomUUID(), checks: checkList(integrated.baseline, verifier.key, false) };
+  assert.equal(store.recordIntegration(id, failed).passed, false);
+  assert.equal(followUpFor(store.viewWorkspace(id, integrated))?.state, "failed");
+  assert.equal(store.recordIntegration(id, receipt).passed, true);
+  assert.equal(store.recordIntegration(id, receipt).passed, true);
+  assert.equal(store.integrationHistory(id).length, 2);
+  assert.throws(() => store.recordIntegration(id, { ...receipt, checks: failed.checks }), /integration_receipt_conflict/);
+  assert.equal(store.linkedWork(key, integrated).goals[0].followUp?.state, "verified");
+  assert.equal(followUpFor(store.viewWorkspace(id, pin))?.state, "stale");
+  command(store, id, "request_changes", packet, { patch: artifact, text: "Revise the saved candidate." });
+  assert.equal(followUpFor(store.viewWorkspace(id, integrated))?.state, "mismatched");
+  assert.equal(store.integrationHistory(id)[0].subject.candidate, delivery.candidate);
+  assert.equal(store.integrationHistory(id)[1].passed, false);
+  assert.deepEqual(store.origin(id)?.captured, packet);
+});
+
+test("integration accepts intervening work and requires renewed review when reviewed bytes differ", t => {
+  const root = mkdtempSync(join(tmpdir(), "test-integrated-tree-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const run = (...args: string[]) => git(root, ...args).trimEnd();
+  run("init", "-q");
+  run("config", "user.name", "Integration fixture");
+  run("config", "user.email", "fixture@example.invalid");
+  run("config", "commit.gpgsign", "false");
+  mkdirSync(join(root, "app/internal/control-room"), { recursive: true });
+  const target = join(root, writePath);
+  writeFileSync(target, "original\n");
+  run("add", "--", writePath);
+  run("commit", "-qm", "baseline");
+  const source = run("rev-parse", "HEAD");
+  writeFileSync(target, "reviewed\n");
+  run("add", "--", writePath);
+  run("commit", "-qm", "reviewed candidate");
+  const candidate = run("rev-parse", "HEAD");
+  const candidateTree = run("rev-parse", candidate + "^{tree}");
+  const patch = git(root, "diff", source, candidate);
+  const subject = { source, candidate, candidateTree, artifact: hash(patch), files: [writePath] };
+  run("checkout", "-qb", "integration", source);
+  writeFileSync(join(root, "other.txt"), "intervening work\n");
+  run("add", "--", "other.txt");
+  run("commit", "-qm", "intervening work");
+  const unrelated = run("rev-parse", "HEAD");
+  const scratch = () => mkdtempSync(join(root, "receipt-"));
+  assert.throws(() => assertIntegratedTree(root, scratch(), subject, patch, unrelated), /integration_candidate_changed/);
+  run("cherry-pick", candidate);
+  const integrated = run("rev-parse", "HEAD");
+  assertIntegratedTree(root, scratch(), subject, patch, integrated);
+  assert.throws(() => assertIntegratedTree(root, scratch(), { ...subject, artifact: hash("wrong") }, patch, integrated), /integration_candidate_mismatch/);
+  writeFileSync(target, "unreviewed resolution\n");
+  run("add", "--", writePath);
+  run("commit", "-qm", "changed reviewed bytes");
+  assert.throws(() => assertIntegratedTree(root, scratch(), subject, patch, run("rev-parse", "HEAD")), /integration_candidate_changed/);
 });

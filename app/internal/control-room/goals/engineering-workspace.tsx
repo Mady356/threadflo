@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import type { CapturedOrigin, OriginKey, RepositoryOrigin } from "@/lib/observability/engineering-origin";
-import { FollowUpEvidence, OriginFacts, goalHref, originHref, useLinkedEngineering, type FollowUp } from "../linked-engineering";
+import type { CapturedOrigin, RepositoryOrigin } from "@/lib/observability/engineering-origin";
+import { FollowUpEvidence, OriginFacts, originHref, useLinkedEngineering, type FollowUp } from "../linked-engineering";
 import common from "../control-room.module.css";
 import styles from "./workspace.module.css";
 import view from "./plans/plans.module.css";
+import { goalHref, workspaceLocation, workspaceRoute } from "./workspace-location";
 
 const endpoint = "/api/internal/engineering/workspace";
 const active = ["queued", "planning", "executing", "verifying", "blocked"];
@@ -37,12 +39,20 @@ type Goal = { id: string; digest: string; fence: number; objective: string; sour
 };
 type Overview = { baseline: string | null; selected: Goal | null; online: boolean; goals: { id: string; status: string; objective: string }[] };
 
-export function EngineeringWorkspace({ initialId, initialOrigin, observationDays }: {
-  initialId: string | null; initialOrigin: OriginKey | null; observationDays: 1 | 7 | 30;
+type Retry = { fingerprint: string; key: string };
+
+export function EngineeringWorkspace() {
+  const location = workspaceLocation(useSearchParams());
+  const retry = useRef<Retry | null>(null);
+  return <WorkspaceScreen key={location.href} location={location} retry={retry} />;
+}
+
+function WorkspaceScreen({ location, retry }: {
+  location: ReturnType<typeof workspaceLocation>; retry: { current: Retry | null };
 }) {
-  const [id, setId] = useState<string | null>(initialId);
-  const [linkedIntake, setLinkedIntake] = useState(Boolean(initialOrigin && !initialId));
-  const linked = useLinkedEngineering(linkedIntake ? initialOrigin : null);
+  const { id, origin: initialOrigin, days: observationDays } = location;
+  const linkedIntake = initialOrigin !== null;
+  const linked = useLinkedEngineering(initialOrigin);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [message, setMessage] = useState("");
   const [patch, setPatch] = useState("");
@@ -50,7 +60,6 @@ export function EngineeringWorkspace({ initialId, initialOrigin, observationDays
   const [stale, setStale] = useState(false);
   const sending = useRef(false);
   const request = useRef(0);
-  const retry = useRef<{ fingerprint: string; key: string } | null>(null);
   const goal = overview?.selected?.id === id ? overview.selected : null;
   const watching = Boolean(goal && (active.includes(goal.status) || (goal.deliveryApproved && !goal.delivery && !goal.deliveryFailure)));
   const originChanged = Boolean(goal?.origin && goal.currentOrigin && goal.origin.reviewed.digest !== goal.currentOrigin.digest);
@@ -86,7 +95,15 @@ export function EngineeringWorkspace({ initialId, initialOrigin, observationDays
     return () => clearInterval(timer);
   }, [id, watching, busy, load]);
 
-  function select(next: string | null) { setId(next); setLinkedIntake(false); setPatch(""); setMessage(""); }
+  function select(next: string | null) {
+    const href = next ? goalHref(next) : workspaceRoute;
+    if (href !== location.href) window.history.pushState(null, "", href);
+  }
+
+  function screenStillOpen() {
+    return window.location.pathname === workspaceRoute &&
+      workspaceLocation(new URLSearchParams(window.location.search)).href === location.href;
+  }
 
   const canAct = (action: string) => !evidenceBlocked || ["pause", "cancel"].includes(action) ||
     (action === "revalidate_origin" && originChanged && !stale);
@@ -108,6 +125,7 @@ export function EngineeringWorkspace({ initialId, initialOrigin, observationDays
       const payload = await response.json();
       if (response.status >= 500) throw new Error("command_outcome_uncertain");
       retry.current = null;
+      if (!screenStillOpen()) return;
       if (!response.ok) {
         await load(id);
         if (action === "submit" && linkedIntake) void linked.refresh();
@@ -117,7 +135,9 @@ export function EngineeringWorkspace({ initialId, initialOrigin, observationDays
       }
       if (id === payload.id) await load(id);
       else select(payload.id);
-    } catch { setMessage("Command result unknown. Retry the same action to reuse its request key."); }
+    } catch {
+      if (screenStillOpen()) setMessage("Command result unknown. Retry the same action to reuse its request key.");
+    }
     finally { sending.current = false; setBusy(false); }
   }
 
@@ -225,8 +245,8 @@ export function EngineeringWorkspace({ initialId, initialOrigin, observationDays
                 <p className={common.muted}>The current source matches the last reviewed record at <code>{goal.currentOrigin.revision.slice(0, 8)}</code>.</p>}
             </section>}
             {goal.blockedBy && <p>Waiting for <button type="button" className={common.close} onClick={() => select(goal.blockedBy!.id)}>{goal.blockedBy.objective}</button> on <code>{goal.blockedBy.path}</code>.</p>}
-            {goal.baselineUpdate && <div><p>The approved integration source advanced to <code>{goal.baselineUpdate.current}</code>.</p>
-              {!active.includes(goal.status) && button("replan", "Replan on current baseline")}</div>}
+            {goal.baselineUpdate && goal.followUp?.state !== "verified" && <div><p>The approved integration source advanced to <code>{goal.baselineUpdate.current}</code>.</p>
+              {!active.includes(goal.status) && !goal.delivery && button("replan", "Replan on current baseline")}</div>}
             {goal.accounting && <details><summary>Time and model usage</summary>
               <p>Execution {Math.round(goal.accounting.activeMs / 1000)}s · Queue {Math.round(goal.accounting.queueMs / 1000)}s · Approval {Math.round(goal.accounting.approvalMs / 1000)}s</p>
               <p>Model review {Math.round(goal.accounting.modelReviewMs / 1000)}s · Human review {Math.round(goal.accounting.humanReviewMs / 1000)}s · Delivery {Math.round(goal.accounting.deliveryMs / 1000)}s</p>
