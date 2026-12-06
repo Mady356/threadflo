@@ -111,7 +111,8 @@ export function EngineeringWorkspace({ initialId, initialOrigin, observationDays
       if (!response.ok) {
         await load(id);
         if (action === "submit" && linkedIntake) void linked.refresh();
-        setMessage(pretty(payload.error ?? "command_failed"));
+        setMessage(payload.error === "origin_changed" ? "The source record changed. Review the refreshed evidence before submitting again."
+          : pretty(payload.error ?? "command_failed"));
         return;
       }
       if (id === payload.id) await load(id);

@@ -35,6 +35,9 @@ test("server records reject fabricated selectors and preserve source and observa
   const packet = repositoryOrigin(key, source);
   assert.equal(packet.recordedStatus, "partial");
   assert.equal(repositoryOrigin(key, "c".repeat(40)).digest, packet.digest);
+  const request = originSelection({ ...selector(packet), observationDays: 7 });
+  assert.equal(repositoryOrigin(request, source).digest, packet.digest);
+  assert.equal(repositoryOrigin(packet, source).digest, packet.digest);
   assert.throws(() => originSelection({ ...selector(packet), evidence: ["fabricated"] }), /invalid_origin/);
   assert.throws(() => repositoryOrigin(originKey("investigation", "ENG-999"), source), /origin_not_found/);
   await assert.rejects(() => captureOrigin({ ...selector(packet), revision: pin.baseline }, packet), /origin_changed/);

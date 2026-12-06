@@ -68,7 +68,7 @@ export function repositoryOrigin(key: OriginKey, revision: string, now = new Dat
       reference: item.reference, revision, method: item.kind,
     }))];
   const record = {
-    ...key, repository: repositoryUrl,
+    kind: key.kind, id: key.id, repository: repositoryUrl,
     title: finding?.owner ?? investigation!.objective,
     summary: finding?.summary ?? investigation!.diagnosis.conclusion,
     suggestedObjective: finding?.action ?? investigation!.objective,
