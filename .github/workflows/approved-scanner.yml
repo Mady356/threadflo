@@ -30,7 +30,42 @@ jobs:
         with: {node-version: '22'}
       - id: install
         run: npm ci --no-audit --no-fund
+      - name: Prepare Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Verify a posted purchase through an authenticated Sales draft
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          V3_AUTHENTICATED_BASE: http://127.0.0.1:3218
+        run: |
+          set -eu
+          umask 077
+          stack="$RUNNER_TEMP/scanner-supabase"
+          status="$RUNNER_TEMP/scanner-local-status.json"
+          mkdir -p "$stack/supabase" "$RUNNER_TEMP/authenticated-scan"
+          sed -e 's/^project_id = .*/project_id = "threadflo-scanner-ci"/' -e 's/5542/5572/g' -e 's/127.0.0.1:3195/127.0.0.1:3218/g' supabase/config.toml > "$stack/supabase/config.toml"
+          cp -R supabase/migrations "$stack/supabase/migrations"
+          cli() { npx --yes supabase@3.5.0 "$@" --workdir "$stack"; }
+          cleanup() {
+            if [[ -n "${app_pid:-}" ]]; then kill -- "-$app_pid" 2>/dev/null || true; fi
+            cli stop >/dev/null || true
+          }
+          trap cleanup EXIT
+          cli start --exclude realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$RUNNER_TEMP/scanner-stack-start.log"
+          cli status -o json > "$status"
+          setsid node scripts/integration/real-auth-server.mjs 3218 "$status" > "$RUNNER_TEMP/scanner-auth-app.log" 2>&1 &
+          app_pid=$!
+          curl --retry 30 --retry-connrefused --retry-delay 2 -fsS "$V3_AUTHENTICATED_BASE/login" -o /dev/null
+          node scripts/integration/v3-item-directory.cjs "$status" "$RUNNER_TEMP/authenticated-scan" scan
+      - name: Save authenticated scanner render
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: authenticated-scanner
+          path: ${{ runner.temp }}/authenticated-scan
+          if-no-files-found: ignore
+          retention-days: 7
       - run: npx --no-install tsc --noEmit --incremental false
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: npm run lint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - name: Check printed identities and organization scope in PostgreSQL
@@ -45,7 +80,6 @@ jobs:
           failed=0
           npm run test:smart-capture || failed=1
           npm run test:retail || failed=1
-          npx playwright install --with-deps chromium
           ./node_modules/.bin/next dev -H 127.0.0.1 -p 3198 > "$RUNNER_TEMP/scanner.log" 2>&1 &
           scanner_pid=$!
           trap 'kill "$scanner_pid" || true' EXIT
@@ -66,38 +100,6 @@ jobs:
             ${{ runner.temp }}/sales
             ${{ runner.temp }}/camera
             ${{ runner.temp }}/issues
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Verify a posted purchase through an authenticated Sales draft
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        env:
-          V3_AUTHENTICATED_BASE: http://127.0.0.1:3218
-        run: |
-          set -eu
-          umask 077
-          stack="$RUNNER_TEMP/scanner-supabase"
-          status="$RUNNER_TEMP/scanner-local-status.json"
-          mkdir -p "$stack/supabase" "$RUNNER_TEMP/authenticated-scan"
-          sed -e 's/^project_id = .*/project_id = "threadflo-scanner-ci"/' -e 's/5542/5572/g' -e 's/127.0.0.1:3195/127.0.0.1:3218/g' supabase/config.toml > "$stack/supabase/config.toml"
-          cp -R supabase/migrations "$stack/supabase/migrations"
-          cli() { npx --yes supabase@2.81.2 "$@" --workdir "$stack"; }
-          cleanup() {
-            if [[ -n "${app_pid:-}" ]]; then kill -- "-$app_pid" 2>/dev/null || true; fi
-            cli stop >/dev/null || true
-          }
-          trap cleanup EXIT
-          cli start > "$RUNNER_TEMP/scanner-stack-start.log"
-          cli status -o json > "$status"
-          setsid node scripts/integration/real-auth-server.mjs 3218 "$status" > "$RUNNER_TEMP/scanner-auth-app.log" 2>&1 &
-          app_pid=$!
-          curl --retry 30 --retry-connrefused --retry-delay 2 -fsS "$V3_AUTHENTICATED_BASE/login" -o /dev/null
-          node scripts/integration/v3-item-directory.cjs "$status" "$RUNNER_TEMP/authenticated-scan" scan
-      - name: Save authenticated scanner render
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: authenticated-scanner
-          path: ${{ runner.temp }}/authenticated-scan
           if-no-files-found: ignore
           retention-days: 7
       - name: Build production application
