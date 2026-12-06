@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { engineeringResponseHeaders, readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { engineeringGoalId, requireEngineeringFounder } from "@/lib/observability/engineering-goals";
 import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
 import { policyCatalog } from "@/scripts/engineering-control-plane/phase3/policies.mjs";
@@ -7,7 +8,7 @@ import { PlanStore } from "@/scripts/engineering-control-plane/phase3/state.mjs"
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+const headers = engineeringResponseHeaders;
 const response = (value: unknown, status = 200) => NextResponse.json(value, { status, headers });
 const statuses: Record<string, number> = {
   invalid_command: 400, invalid_goal: 400, invalid_check: 400, unknown_goal: 404,
@@ -25,24 +26,6 @@ function withPlans<T>(run: (store: PlanStore) => T) {
   const { store } = openState(directory, PlanStore);
   try { return run(store as PlanStore); }
   finally { store.close(); }
-}
-
-async function command(req: NextRequest) {
-  const reader = req.body?.getReader();
-  if (!reader) throw new Error("invalid_command");
-  const chunks: Uint8Array[] = [];
-  let bytes = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      bytes += value.length;
-      if (bytes > 48_000) { await reader.cancel(); throw new Error("invalid_command"); }
-      chunks.push(value);
-    }
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch { throw new Error("invalid_command"); }
-  finally { reader.releaseLock(); }
 }
 
 export async function GET(req: NextRequest) {
@@ -66,11 +49,11 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const actor = await requireEngineeringFounder();
   if (!actor) return response({ error: "not_found" }, 404);
-  if (req.headers.get("origin") !== actor.origin || !req.headers.get("content-type")?.startsWith("application/json")) {
+  if (!sameOriginEngineeringCommand(req, actor.origin)) {
     return response({ error: "origin_denied" }, 403);
   }
   try {
-    const input = await command(req);
+    const input = await readEngineeringCommand(req, 48_000);
     return response(withPlans(store => store.details(store.send(actor.id, input))));
   } catch (error) { return failure(error); }
 }

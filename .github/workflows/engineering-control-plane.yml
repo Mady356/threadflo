@@ -1,0 +1,36 @@
+name: Engineering control plane
+
+on:
+  pull_request:
+    branches: [codex/engineering-control-plane-phase3]
+    paths:
+      - 'scripts/engineering-control-plane/**'
+      - 'app/internal/control-room/**'
+      - 'app/api/internal/engineering/**'
+      - 'lib/living-map/**'
+      - '.github/workflows/engineering-control-plane.yml'
+  push:
+    branches: [codex/engineering-control-plane-phase4]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engineering-control-plane-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deterministic:
+    name: Deterministic engineering verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node --disable-warning=ExperimentalWarning --test scripts/engineering-control-plane/control-plane.test.mjs scripts/engineering-control-plane/phase2/phase2.test.mjs scripts/engineering-control-plane/phase3/phase3.test.mjs scripts/engineering-control-plane/phase4/phase4.test.mjs
+      - run: npm run test:control-room
+      - run: npm run test:living-map

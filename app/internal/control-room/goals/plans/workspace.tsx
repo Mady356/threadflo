@@ -132,7 +132,7 @@ export function EngineeringPlans() {
   const action = (name: string, text: string) => <button type="button" className={common.close} disabled={busy} onClick={() => void send(name)}>{text}</button>;
   return <main className={common.room + " " + plans.workspace}>
     <div className={common.frame}>
-      <div className={common.masthead}><strong>Threadflo / Internal Tools</strong><Link href="/internal/control-room/goals" prefetch={false}>Restricted goals</Link></div>
+      <div className={common.masthead}><strong>Threadflo / Internal Tools</strong><Link href="/internal/control-room/goals" prefetch={false}>Engineering Goals</Link></div>
       <header className={common.header}>
         <div><h1>Policy goals</h1><p className={common.meta}>Local engineering discovery and verified proposals</p></div>
         <div className={common.controls}>

@@ -8,7 +8,7 @@ export const localEnvironment = Object.fromEntries(
 );
 localEnvironment.PATH = [dirname(process.execPath), "/usr/local/bin", "/opt/homebrew/bin", "/usr/bin", "/bin"].join(":");
 
-function installedCodex() {
+export function installedCodex() {
   const candidates = [
     "/Applications/Codex.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
     ...localEnvironment.PATH.split(":").map(directory => join(directory, "codex")),

@@ -25,6 +25,9 @@ export class Store {
       CREATE TABLE IF NOT EXISTS execution_paths (
         goal TEXT NOT NULL REFERENCES goals(id), path TEXT NOT NULL, PRIMARY KEY(goal,path)
       );
+      CREATE TABLE IF NOT EXISTS execution_reads (
+        goal TEXT NOT NULL REFERENCES goals(id), path TEXT NOT NULL, PRIMARY KEY(goal,path)
+      );
       CREATE TABLE IF NOT EXISTS approvals (
         goal TEXT PRIMARY KEY REFERENCES goals(id), digest TEXT NOT NULL, reference TEXT NOT NULL, at INTEGER NOT NULL
       );
@@ -105,24 +108,32 @@ export class Store {
     });
   }
 
-  claim(id, pid = process.pid, now = Date.now()) {
+  claim(id, pid = process.pid, now = Date.now(), limit = Infinity) {
     return this.transaction(() => {
       const goal = this.get(id);
       if (!["queued", "paused"].includes(goal.status)) throw new Error(`Cannot dispatch a ${goal.status} goal`);
       const approval = this.one("SELECT digest FROM approvals WHERE goal=?", id);
       if (approval?.digest !== goal.digest) throw new Error("Goal has no matching approval");
-      const conflict = this.one(`WITH paths AS (
-        SELECT goal,repository,path FROM tasks WHERE path<>''
-        UNION ALL SELECT p.goal,t.repository,p.path FROM execution_paths p JOIN tasks t ON t.goal=p.goal
-      ) SELECT other.goal FROM paths current JOIN paths other ON current.repository=other.repository
-        AND current.path=other.path AND current.goal<>other.goal JOIN goals g ON g.id=other.goal
-        WHERE current.goal=? AND g.status IN ('planning','executing','verifying')`, id);
+      const count = this.one("SELECT count(*) count FROM goals WHERE status IN ('planning','executing','verifying')").count;
+      if (count >= limit) throw new Error("execution_slot_unavailable");
+      const conflict = this.scopeConflict(id);
       if (conflict) throw new Error(`Task path owned by active goal ${conflict.goal}`);
       const deadline = goal.deadline ?? now + goal.spec.budget.wallMs;
       this.write("UPDATE goals SET pid=?, deadline=?, fence=fence+1, status='planning', control=NULL, reason=NULL WHERE id=?", pid, deadline, id);
       this.event(id, null, "dispatch.claimed", { fence: goal.fence + 1 });
       return this.get(id);
     });
+  }
+
+  scopeConflict(id) {
+    return this.one(`WITH paths AS (
+      SELECT goal,repository,lower(path) path,1 writes FROM tasks WHERE path<>''
+      UNION ALL SELECT p.goal,t.repository,lower(p.path),1 FROM execution_paths p JOIN tasks t ON t.goal=p.goal
+      UNION ALL SELECT p.goal,t.repository,lower(p.path),0 FROM execution_reads p JOIN tasks t ON t.goal=p.goal
+    ) SELECT other.goal,other.path FROM paths current JOIN paths other ON current.repository=other.repository
+      AND current.goal<>other.goal AND (current.writes OR other.writes)
+      AND (current.path=other.path OR instr(current.path,other.path || '/')=1 OR instr(other.path,current.path || '/')=1)
+      JOIN goals g ON g.id=other.goal WHERE current.goal=? AND g.status IN ('planning','executing','verifying') LIMIT 1`, id);
   }
 
   owned(id, fence) {
