@@ -12,8 +12,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ finding?: string; investigation?: string }> }) {
   const operator = await requireOperatorUser();
   if (!operator) notFound();
-  return <ControlRoom environment={pwaEnvironment} engineeringGoals={Boolean(await requireEngineeringFounder(operator))} />;
+  const query = await searchParams;
+  const initial = typeof query.finding === "string" && /^TF-[A-Z]?\d{2}$/.test(query.finding) ? { kind: "finding" as const, id: query.finding }
+    : typeof query.investigation === "string" && /^ENG-\d{3}$/.test(query.investigation) ? { kind: "investigation" as const, id: query.investigation }
+    : null;
+  return <ControlRoom environment={pwaEnvironment} engineeringGoals={Boolean(await requireEngineeringFounder(operator))} initial={initial} />;
 }

@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { engineeringResponseHeaders, readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { engineeringGoalId, requireEngineeringFounder } from "@/lib/observability/engineering-goals";
+import { captureOrigin, currentOrigin, originKey, originSelection, type OriginKey } from "@/lib/observability/engineering-origin";
 import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
 import { currentBaseline } from "@/scripts/engineering-control-plane/phase4/baseline.mjs";
-import { WorkspaceStore } from "@/scripts/engineering-control-plane/phase4/state.mjs";
+import { followUpFor, WorkspaceStore } from "@/scripts/engineering-control-plane/phase4/state.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -13,6 +14,7 @@ const reply = (value: unknown, status = 200) => NextResponse.json(value, { statu
 const errors: Record<string, number> = { invalid_command: 400, invalid_objective: 400, unknown_goal: 404, stale_goal: 409,
   idempotency_conflict: 409, invalid_transition: 409, artifact_unavailable: 409, baseline_advanced: 409,
   baseline_configuration_required: 503, baseline_not_approved: 409, invalid_finding: 400, revalidation_required: 409,
+  invalid_origin: 400, origin_not_found: 404, origin_changed: 409, origin_source_unavailable: 503, scope_unsupported: 409,
   correction_budget_exhausted: 409, replan_requires_change: 409, destination_unavailable: 409, ci_feedback_unavailable: 409 };
 
 function fail(error: unknown) {
@@ -35,6 +37,20 @@ function selection() {
     ? destination : undefined };
 }
 
+function currentRecord(key: OriginKey) {
+  try { return currentOrigin(key); }
+  catch (error) {
+    if (error instanceof Error && ["origin_not_found", "origin_source_unavailable"].includes(error.message)) return null;
+    throw error;
+  }
+}
+
+function goalView(store: WorkspaceStore, id: string, pin: ReturnType<typeof selection>) {
+  const goal = store.viewWorkspace(id, pin);
+  const current = goal.origin ? currentRecord(goal.origin.captured) : null;
+  return { ...goal, currentOrigin: current, followUp: followUpFor(goal) };
+}
+
 export async function GET(req: NextRequest) {
   if (!await requireEngineeringFounder()) return reply({ error: "not_found" }, 404);
   const id = req.nextUrl.searchParams.get("id");
@@ -44,7 +60,20 @@ export async function GET(req: NextRequest) {
       if (!id) return reply({ error: "invalid_command" }, 400);
       return reply(withWorkspace(store => store.workspaceArtifact(id)));
     }
-    return reply(withWorkspace(store => store.overviewWorkspace(id, selection())));
+    const parameters = req.nextUrl.searchParams;
+    const pin = selection();
+    if (parameters.has("originKind") || parameters.has("originId")) {
+      if (id !== null || [...parameters.keys()].sort().join() !== "originId,originKind") throw new Error("invalid_origin");
+      const key = originKey(parameters.get("originKind"), parameters.get("originId"));
+      return reply(withWorkspace(store => ({
+        ...store.linkedWork(key, pin), current: currentRecord(key), baseline: pin.baseline,
+        online: store.overviewWorkspace(null, pin).online,
+      })));
+    }
+    return reply(withWorkspace(store => {
+      const overview = store.overviewWorkspace(null, pin);
+      return { ...overview, selected: id ? goalView(store, id, pin) : null };
+    }));
   } catch (error) { return fail(error); }
 }
 
@@ -56,7 +85,25 @@ export async function POST(req: NextRequest) {
   }
   try {
     const body = await readEngineeringCommand(req);
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("invalid_command");
+    const prior = withWorkspace(store => store.commandReceipt(founder.id, body));
     const pin = selection();
-    return reply(withWorkspace(store => store.viewWorkspace(store.dispatch(founder.id, body, pin), pin)));
+    if (prior) return reply(withWorkspace(store => goalView(store, prior, pin)));
+    let packet = null;
+    if (body.action === "submit" && body.origin !== undefined) {
+      const requested = originSelection(body.origin);
+      packet = await captureOrigin(requested, currentOrigin(requested));
+      const latest = currentOrigin(requested);
+      if (latest.revision !== packet.revision || latest.digest !== packet.digest) throw new Error("origin_changed");
+    } else if (body.action !== "submit" && engineeringGoalId.test(body.id ?? "") && !["pause", "cancel"].includes(body.action)) {
+      const link = withWorkspace(store => store.origin(body.id));
+      if (link) {
+        const latest = currentOrigin(link.captured);
+        packet = body.action === "revalidate_origin" ? await captureOrigin({
+          ...originKey(latest.kind, latest.id), revision: latest.revision, digest: latest.digest,
+        }, latest) : latest;
+      }
+    }
+    return reply(withWorkspace(store => goalView(store, store.dispatch(founder.id, body, pin, packet), pin)));
   } catch (error) { return fail(error); }
 }

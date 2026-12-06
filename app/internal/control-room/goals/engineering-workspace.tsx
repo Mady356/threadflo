@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import type { CapturedOrigin, OriginKey, RepositoryOrigin } from "@/lib/observability/engineering-origin";
+import { FollowUpEvidence, OriginFacts, goalHref, originHref, useLinkedEngineering, type FollowUp } from "../linked-engineering";
 import common from "../control-room.module.css";
 import styles from "./workspace.module.css";
 import view from "./plans/plans.module.css";
@@ -19,7 +21,9 @@ type Accounting = { activeMs: number; queueMs: number; approvalMs: number; model
   observed: { input: number; output: number }; reserved: number; cost: null; discoveryRetries: number };
 type Activity = { kind: string; at: number; details: Record<string, string | number | boolean | undefined> };
 type Goal = { id: string; digest: string; fence: number; objective: string; source: string; priority: string; status: string; reason: string | null;
-  stage: string; plan: Plan | null; planDigest: string | null; notes: string[]; tasks: { id: string; status: string; handoff?: { paths: string[]; digest: string } }[];
+  stage: string; origin: { captured: CapturedOrigin; reviewed: CapturedOrigin } | null;
+  currentOrigin: RepositoryOrigin | null; followUp: FollowUp | null;
+  plan: Plan | null; planDigest: string | null; notes: string[]; tasks: { id: string; status: string; handoff?: { paths: string[]; digest: string } }[];
   budget: { turns: number; reportedTokens: number; wallMs: number }; attempts: number; usage: number;
   review: { finding: string; result: string; limitations?: string[] } | null;
   blockedBy: { objective: string; id: string; path: string } | null;
@@ -33,16 +37,25 @@ type Goal = { id: string; digest: string; fence: number; objective: string; sour
 };
 type Overview = { baseline: string | null; selected: Goal | null; online: boolean; goals: { id: string; status: string; objective: string }[] };
 
-export function EngineeringWorkspace() {
-  const [id, setId] = useState<string | null>(null);
+export function EngineeringWorkspace({ initialId, initialOrigin, observationDays }: {
+  initialId: string | null; initialOrigin: OriginKey | null; observationDays: 1 | 7 | 30;
+}) {
+  const [id, setId] = useState<string | null>(initialId);
+  const [linkedIntake, setLinkedIntake] = useState(Boolean(initialOrigin && !initialId));
+  const linked = useLinkedEngineering(linkedIntake ? initialOrigin : null);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [message, setMessage] = useState("");
   const [patch, setPatch] = useState("");
   const [busy, setBusy] = useState(false);
+  const [stale, setStale] = useState(false);
+  const sending = useRef(false);
   const request = useRef(0);
   const retry = useRef<{ fingerprint: string; key: string } | null>(null);
   const goal = overview?.selected?.id === id ? overview.selected : null;
-  const watching = Boolean(goal && (active.includes(goal.status) || (goal.deliveryApproved && !goal.delivery && !goal.deliveryFailure) || goal.ci?.state === "pending"));
+  const watching = Boolean(goal && (active.includes(goal.status) || (goal.deliveryApproved && !goal.delivery && !goal.deliveryFailure)));
+  const originChanged = Boolean(goal?.origin && goal.currentOrigin && goal.origin.reviewed.digest !== goal.currentOrigin.digest);
+  const originUnavailable = Boolean(goal?.origin && !goal.currentOrigin);
+  const evidenceBlocked = originChanged || originUnavailable || stale;
   const invalidate = useCallback(() => { request.current++; }, []);
 
   const load = useCallback(async (selected: string | null) => {
@@ -53,28 +66,34 @@ export function EngineeringWorkspace() {
       const data = await response.json();
       if (sequence === request.current) {
         setOverview(data);
-        setMessage(text => text === "Local workspace disconnected." ? "" : text);
+        setStale(false);
+        setMessage(text => text === "Local workspace disconnected. Displayed goal status is stale." ? "" : text);
       }
     } catch (error) {
       if (sequence === request.current) {
         if (error instanceof Error && error.message === "not_found") { setOverview(null); setPatch(""); }
         setOverview(previous => previous ? { ...previous, online: false } : previous);
-        setMessage("Local workspace disconnected.");
+        setStale(true);
+        setMessage("Local workspace disconnected. Displayed goal status is stale.");
       }
     }
   }, []);
 
   useEffect(() => { void load(id); return invalidate; }, [id, load, invalidate]);
   useEffect(() => {
-    if (busy) return;
-    const timer = setInterval(() => { if (document.visibilityState === "visible") void load(id); }, watching ? 3600 : 12000);
+    if (busy || !watching) return;
+    const timer = setInterval(() => { if (document.visibilityState === "visible") void load(id); }, 5000);
     return () => clearInterval(timer);
   }, [id, watching, busy, load]);
 
-  function select(next: string | null) { setId(next); setPatch(""); setMessage(""); }
+  function select(next: string | null) { setId(next); setLinkedIntake(false); setPatch(""); setMessage(""); }
+
+  const canAct = (action: string) => !evidenceBlocked || ["pause", "cancel"].includes(action) ||
+    (action === "revalidate_origin" && originChanged && !stale);
 
   async function send(action: string, values: Record<string, unknown> = {}) {
-    if (busy || (action !== "submit" && !goal)) return;
+    if (sending.current || (action !== "submit" && (!goal || !canAct(action)))) return;
+    sending.current = true;
     const body = { action, ...values, ...(action !== "submit" && goal
       ? { id: goal.id, digest: goal.digest, fence: goal.fence, planDigest: goal.planDigest, patch: goal.artifact } : {}) };
     const fingerprint = JSON.stringify(body);
@@ -87,18 +106,34 @@ export function EngineeringWorkspace() {
       const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...body, key }) });
       const payload = await response.json();
+      if (response.status >= 500) throw new Error("command_outcome_uncertain");
       retry.current = null;
-      if (!response.ok) { await load(id); setMessage(pretty(payload.error ?? "command_failed")); return; }
+      if (!response.ok) {
+        await load(id);
+        if (action === "submit" && linkedIntake) void linked.refresh();
+        setMessage(pretty(payload.error ?? "command_failed"));
+        return;
+      }
       if (id === payload.id) await load(id);
       else select(payload.id);
     } catch { setMessage("Command result unknown. Retry the same action to reuse its request key."); }
-    finally { setBusy(false); }
+    finally { sending.current = false; setBusy(false); }
   }
 
   function submit(event: FormEvent<HTMLFormElement>, action: string) {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     void send(action, fields);
+  }
+
+  function submitLinked(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const current = linked.state === "ready" ? linked.value?.current : null;
+    if (!current) return;
+    const data = new FormData(event.currentTarget);
+    void send("submit", { objective: data.get("objective"), priority: "normal",
+      origin: { kind: current.kind, id: current.id, revision: current.revision, digest: current.digest,
+        ...(data.get("observation") ? { observationDays } : {}) } });
   }
 
   async function preview() {
@@ -112,7 +147,7 @@ export function EngineeringWorkspace() {
   }
 
   const button = (action: string, title: string, values?: Record<string, unknown>) =>
-    <button type="button" className={common.close} disabled={busy} onClick={() => void send(action, values)}>{title}</button>;
+    <button type="button" className={common.close} disabled={busy || !canAct(action)} onClick={() => void send(action, values)}>{title}</button>;
   return <main className={common.room + " " + view.workspace}>
     <div className={common.frame}>
       <div className={common.masthead}><strong>Threadflo / Internal Tools</strong><span>
@@ -123,14 +158,44 @@ export function EngineeringWorkspace() {
       <header className={common.header}>
         <div><h1>Engineering Goals</h1><p className={common.meta}>{overview?.online ? "Local supervisor connected" : "Local supervisor disconnected"}</p></div>
         <div className={common.controls}>
-          <button type="button" className={common.close} onClick={() => void load(id)}>Refresh</button>
+          <button type="button" className={common.close} onClick={() => { void load(id); if (linkedIntake) void linked.refresh(); }}>Refresh</button>
           <button type="button" className={common.primary} onClick={() => select(null)}>New goal</button>
         </div>
       </header>
       {message && <p role="status" className={common.message}>{message}</p>}
       <div className={common.columns}>
         <section className={common.worklist} aria-label="Engineering goal">
-          {!id && overview && <form className={common.notice} onSubmit={event => submit(event, "submit")}>
+          {!id && linkedIntake && initialOrigin && <section className={common.notice} aria-label="Linked goal intake">
+            <h2>Create a linked engineering goal</h2>
+            <Link href={originHref(initialOrigin)} prefetch={false}>Back to {initialOrigin.id}</Link>
+            {linked.state !== "ready" && <p role="status">{linked.state === "loading" ? "Reading source evidence…" :
+              "Local engineering workspace unavailable. The source evidence remains in Control Room."}</p>}
+            {linked.state === "ready" && !linked.value?.current && <p role="status">The current source record could not be read. Refresh before creating work.</p>}
+            {linked.state === "ready" && linked.value?.current && (() => {
+              const record = linked.value.current;
+              const supported = record.paths.length > 0;
+              return <>
+                <OriginFacts record={record} />
+                <p>Execution baseline <code>{linked.value.baseline}</code></p>
+                {supported ? <details><summary>Supported implementation scope</summary><ul>
+                  {record.paths.map(path => <li key={path}><code>{path}</code></li>)}
+                </ul><p>Local internal code and isolated fixtures. Managed observations and changes outside these paths require separate approval.</p></details>
+                  : <p>This work needs a policy and owner approval for its subsystem. You can save a linked handoff for review.</p>}
+                {!linked.value.online && supported && <p role="status">Start the local supervisor before scheduling discovery.</p>}
+                {linked.value.goals.length > 0 && <><h3>Existing linked work</h3><ul>{linked.value.goals.map(item => <li key={item.id}>
+                  <Link href={goalHref(item.id)} prefetch={false}>{item.objective}</Link> · {pretty(item.status)}
+                </li>)}</ul></>}
+                <form key={record.digest} onSubmit={submitLinked}>
+                  <label className={styles.field}>Objective<textarea name="objective" required maxLength={850} rows={4} defaultValue={record.suggestedObjective} /></label>
+                  {record.canObserve && <label><input type="checkbox" name="observation" /> Include the current {observationDays}-day aggregate coverage from the operator view</label>}
+                  <p><button className={common.primary} disabled={busy || (supported && !linked.value.online)}>
+                    {supported ? "Start linked read-only discovery" : "Save linked handoff"}
+                  </button></p>
+                </form>
+              </>;
+            })()}
+          </section>}
+          {!id && !linkedIntake && overview && <form className={common.notice} onSubmit={event => submit(event, "submit")}>
             <h2>Describe the outcome</h2>{overview.baseline && <p>Source <code>{overview.baseline}</code></p>}
             <label className={styles.field}>Objective<textarea name="objective" required maxLength={850} rows={4} /></label>
             <label className={styles.field}>Priority<select name="priority"><option value="normal">Normal</option><option value="high">High</option></select></label>
@@ -139,7 +204,25 @@ export function EngineeringWorkspace() {
           {goal && <article className={common.notice}>
             <h2>{goal.objective}</h2>
             <p role="status">{goal.status === "completed" ? "Verified" : pretty(goal.status)}{goal.reason && " · " + pretty(goal.reason)}</p>
-            <p>Source <code>{goal.source}</code></p>
+            <p>Execution baseline <code>{goal.source}</code></p>
+            {goal.origin && <section aria-label="Linked source">
+              <p>Linked to <Link href={originHref(goal.origin.captured)} prefetch={false}>
+                {goal.origin.captured.kind} {goal.origin.captured.id}
+              </Link> · {goal.origin.captured.title}</p>
+              {goal.stage === "handoff" && <p>This handoff is available to the subsystem owner. Execution requires an approved policy for that subsystem.</p>}
+              <details><summary>Original captured evidence</summary><OriginFacts record={goal.origin.captured} /></details>
+              {originUnavailable && <p role="status">Current source evidence is unavailable. Review the captured evidence while restoring access.</p>}
+              {originChanged && goal.currentOrigin && <div>
+                <p role="status">The source record changed. Review it before proceeding with a new contract.</p>
+                <details open><summary>Current source evidence</summary><OriginFacts record={goal.currentOrigin} /></details>
+                {!active.includes(goal.status) && goal.status !== "cancelled" && goal.currentOrigin.paths.length > 0 &&
+                  button("revalidate_origin", "Replan with updated origin", { originDigest: goal.currentOrigin.digest, originRevision: goal.currentOrigin.revision })}
+              </div>}
+              {goal.origin.reviewed.digest !== goal.origin.captured.digest &&
+                <details><summary>Reviewed update to the source</summary><OriginFacts record={goal.origin.reviewed} /></details>}
+              {!originChanged && goal.currentOrigin && goal.currentOrigin.revision !== goal.origin.reviewed.revision &&
+                <p className={common.muted}>The current source matches the last reviewed record at <code>{goal.currentOrigin.revision.slice(0, 8)}</code>.</p>}
+            </section>}
             {goal.blockedBy && <p>Waiting for <button type="button" className={common.close} onClick={() => select(goal.blockedBy!.id)}>{goal.blockedBy.objective}</button> on <code>{goal.blockedBy.path}</code>.</p>}
             {goal.baselineUpdate && <div><p>The approved integration source advanced to <code>{goal.baselineUpdate.current}</code>.</p>
               {!active.includes(goal.status) && button("replan", "Replan on current baseline")}</div>}
@@ -160,7 +243,7 @@ export function EngineeringWorkspace() {
               <details><summary>Systems, read scope and risks</summary><ul>{[...goal.plan.systems, ...goal.plan.reads, ...goal.plan.risks].map(item => <li key={item}>{item}</li>)}</ul></details>
               <details open><summary>Acceptance and mandatory checks</summary><ul>{[...goal.plan.acceptance, ...goal.plan.checks].map(item => <li key={item}>{item}</li>)}</ul></details>
               <p><code>{goal.planDigest}</code></p>
-              {goal.status === "planned" && !goal.baselineUpdate && <>
+              {goal.status === "planned" && !goal.baselineUpdate && !evidenceBlocked && <>
                 {button("approve", "Approve exact contract")}
                 <form onSubmit={event => submit(event, "revise")}>
                   <label className={styles.field}>Revised objective<textarea name="objective" maxLength={850} required defaultValue={goal.objective} /></label>
@@ -178,13 +261,13 @@ export function EngineeringWorkspace() {
             </form>}
             <div className={common.controls}>
               {active.includes(goal.status) && button("pause", "Pause")}
-              {goal.status === "paused" && button("resume", "Resume")}
+              {goal.status === "paused" && goal.stage !== "handoff" && button("resume", "Resume")}
               {goal.correctionRetry && !goal.baselineUpdate && button("resume", "Retry requested correction")}
               {goal.status === "failed" && ["model_tool_denied", "model_protocol_rejected", "model_turn_incomplete", "workspace_execution_unavailable"].includes(goal.reason ?? "")
                 && goal.tasks.length > 0 && goal.tasks.every(task => task.status === "complete") && button("resume", "Retry verification")}
               {[...active, "paused", "planned"].includes(goal.status) && button("cancel", "Cancel")}
             </div>
-            {[...active, "paused", "planned"].includes(goal.status) && <form key={goal.notes.length} onSubmit={event => submit(event, "note")}>
+            {goal.stage !== "handoff" && [...active, "paused", "planned"].includes(goal.status) && <form key={goal.notes.length} onSubmit={event => submit(event, "note")}>
               <label className={styles.field}>Founder instruction<textarea name="text" maxLength={300} required /></label>
               <button className={common.close} disabled={busy}>Add instruction</button>
             </form>}
@@ -204,7 +287,7 @@ export function EngineeringWorkspace() {
               {goal.status === "human_review" && <div className={common.controls}>
                 {button("resolve", "Accept reviewed patch", { decision: "accept" })}{button("resolve", "Reject reviewed patch", { decision: "reject" })}
               </div>}
-              {["human_review", "completed"].includes(goal.status) && !goal.baselineUpdate && <details><summary>Request changes</summary>
+              {["human_review", "completed"].includes(goal.status) && !goal.baselineUpdate && !evidenceBlocked && <details><summary>Request changes</summary>
                 <form onSubmit={event => submit(event, "request_changes")}>
                   <label className={styles.field}>Review finding<textarea name="text" maxLength={1600} required /></label>
                   <button className={common.close} disabled={busy}>Request changes on this candidate</button>
@@ -217,12 +300,16 @@ export function EngineeringWorkspace() {
                 {button("authorize_delivery", "Authorize local review branch")}
                 {goal.destination && button("authorize_delivery", "Authorize draft at " + goal.destination, { destination: goal.destination })}
               </div>}
+              {goal.status === "completed" && !goal.destination && <p className={common.muted}>External review awaits an approved destination and a separate publisher credential.</p>}
               {goal.deliveryApproved && !goal.delivery && !goal.deliveryFailure && <p>Review branch preparation approved.</p>}
               {goal.deliveryFailure && <p>Delivery stopped · {pretty(goal.deliveryFailure)} {goal.deliveryFailure === "revalidation_required"
                 ? button("revalidate", "Revalidate exact patch")
                 : goal.delivery && goal.delivery.destination !== "local-review"
                   ? " · Retry from the separate publisher."
                   : button("retry_delivery", "Retry delivery")}</p>}
+              {goal.delivery && goal.delivery.destination !== "local-review" && !goal.publication && <p>
+                The separate publisher must verify the deployment audit and publish this exact candidate.
+              </p>}
               {goal.publication && <p><a href={goal.publication.url}>Draft review #{goal.publication.number}</a></p>}
               {goal.ci && <div><p>Candidate CI · {pretty(goal.ci.state)}</p>
                 {goal.ci.url && <a href={goal.ci.url}>Check run evidence</a>}
@@ -230,6 +317,7 @@ export function EngineeringWorkspace() {
                 {goal.ci.state === "failure" && !goal.baselineUpdate && button("repair_ci", "Request a repair for these checks")}</div>}
               {goal.delivery && <p>Local review branch <code>{goal.delivery.branch}</code> at <code>{goal.delivery.candidate}</code></p>}
             </section>}
+            {goal.followUp && <FollowUpEvidence record={goal.followUp} />}
             {goal.events.length > 0 && <details><summary>Execution and decisions</summary><ol>{goal.events.map((event, index) => <li key={index}>
               {pretty(event.kind)}{event.details.stage && " · " + event.details.stage}
               {event.details.task && " · " + event.details.task}{event.details.name && " · " + event.details.name}

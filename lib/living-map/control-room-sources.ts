@@ -1,4 +1,4 @@
-import type { Window } from "./metrics";
+import { windowFor, type Window } from "./metrics";
 import { boundedWorkflowFailures } from "./sources";
 import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabase/admin";
 import { OPS_EVENT_NAMES, workflowFor } from "@/lib/observability/model";
@@ -136,6 +136,12 @@ function controlRoomDatabase(): Database | null {
   } catch {
     return null;
   }
+}
+
+/** The founder route attaches one authorized aggregate source on explicit request. */
+export async function readControlRoomMetricObservation(days: 1 | 7 | 30) {
+  const window = windowFor(days);
+  return { window, metric: await workflowMetrics(controlRoomDatabase(), window, AbortSignal.timeout(4_000)) };
 }
 
 /** Public callers must pass the operator check before calling any live source. */

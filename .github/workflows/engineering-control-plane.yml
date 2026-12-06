@@ -45,6 +45,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node --disable-warning=ExperimentalWarning --test scripts/engineering-control-plane/control-plane.test.mjs scripts/engineering-control-plane/phase2/phase2.test.mjs scripts/engineering-control-plane/phase3/phase3.test.mjs scripts/engineering-control-plane/phase4/phase4.test.mjs
       - run: node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit --incremental false
+      - run: node --import tsx --test scripts/living-map-linked-engineering-tests.ts
       - run: npm run test:control-room
       - run: npm run test:living-map
       - run: npm run test:engineering-context

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { SIGN_OUT_SIGNAL } from "@/lib/auth/session-policy";
 import { Evidence, EvidenceLink, Fact, Status } from "./evidence";
+import { LinkedEngineering } from "./linked-engineering";
+import type { OriginKey } from "@/lib/observability/engineering-origin";
 import {
   formatTime, label, observations, releaseEvidenceLabel, stateLabels,
   type EvidenceSelection, type Snapshot,
@@ -154,12 +156,12 @@ function Release({ repository }: { repository: Snapshot["repository"] }) {
   </section>;
 }
 
-export function ControlRoom({ environment, engineeringGoals }: { environment: string; engineeringGoals?: boolean }) {
+export function ControlRoom({ environment, engineeringGoals, initial }: { environment: string; engineeringGoals?: boolean; initial?: OriginKey | null }) {
   const [days, setDays] = useState<Days>(7);
-  const [section, setSection] = useState<Section>("Findings");
+  const [section, setSection] = useState<Section>(initial?.kind === "investigation" ? "Investigations" : "Findings");
   const [severity, setSeverity] = useState("");
   const [findingStatus, setFindingStatus] = useState("");
-  const [selection, setSelection] = useState<EvidenceSelection | null>(null);
+  const [selection, setSelection] = useState<EvidenceSelection | null>(initial ?? null);
   const inspector = useRef<HTMLElement>(null);
   const evidenceTrigger = useRef<HTMLButtonElement | null>(null);
   const { snapshot, state, load } = useSnapshot();
@@ -296,6 +298,9 @@ export function ControlRoom({ environment, engineeringGoals }: { environment: st
               {selection ? <>
                 <button type="button" className={styles.close} aria-label="Close evidence" onClick={closeEvidence}>Close</button>
                 <Evidence snapshot={snapshot} selection={selection} onNavigate={setSelection} />
+                {engineeringGoals && (selection.kind === "finding" || selection.kind === "investigation") &&
+                  <LinkedEngineering key={selection.kind + selection.id} origin={{ kind: selection.kind, id: selection.id }}
+                    days={days} observationStale={state !== "ready"} />}
               </> : <>
                 <h2>Evidence inspection</h2>
                 <p className={styles.muted}>Select a finding or an observation to inspect its source and coverage.</p>

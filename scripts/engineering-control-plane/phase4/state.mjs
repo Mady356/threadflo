@@ -3,10 +3,11 @@ import { activeStates, agentId, hash, json } from "../contract.mjs";
 import { containsPrivateMaterial } from "../phase2/profiles.mjs";
 import { PlanStore } from "../phase3/state.mjs";
 import { contractDigest, intake, priorities } from "./contracts.mjs";
+import { canWrite, fixturePath } from "./workspace-policy.mjs";
 
 const done = ["completed", "failed", "cancelled", "integrated", "human_review"];
 const publicEvents = new Set(["goal.submitted", "contract.replanned", "verification.requested", "delivery.published", "review.started", "review.unavailable", "model.denied", "correction.requested", "correction.recorded", "delivery.failed", "delivery.retry", "ci.observed", "dispatch.claimed", "dispatch.recovered", "control.requested", "founder.note", "plan.revised", "plan.proposed",
-  "plan.approved", "task.started", "task.handoff", "workspace.tool", "workspace.isolated", "model.session", "model.usage",
+  "origin.captured", "origin.revalidated", "plan.approved", "task.started", "task.handoff", "workspace.tool", "workspace.isolated", "model.session", "model.usage",
   "acceptance.check", "review.recorded", "publication.approved", "delivery.recorded", "goal.stopped", "goal.completed"]);
 
 export const reviewRetryReasons = ["model_tool_denied", "model_protocol_rejected", "model_turn_incomplete", "workspace_execution_unavailable"];
@@ -40,6 +41,11 @@ export class WorkspaceStore extends PlanStore {
         actor TEXT NOT NULL, key TEXT NOT NULL, payload TEXT NOT NULL, goal TEXT NOT NULL REFERENCES workspace_goals(goal),
         PRIMARY KEY(actor,key)
       );
+      CREATE TABLE IF NOT EXISTS workspace_origins (
+        goal TEXT PRIMARY KEY REFERENCES workspace_goals(goal), kind TEXT NOT NULL, source_id TEXT NOT NULL,
+        captured TEXT NOT NULL, reviewed TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS workspace_origins_source ON workspace_origins(kind,source_id);
     `);
   }
 
@@ -58,48 +64,90 @@ export class WorkspaceStore extends PlanStore {
       review: row.review && JSON.parse(row.review), delivery: row.delivery && JSON.parse(row.delivery) };
   }
 
-  dispatch(actor, command, selection) {
-    if (!agentId.test(command?.key ?? "") || !["submit", "approve", "cancel", "pause", "resume", "note", "revise", "replan", "resolve", "request_changes", "authorize_delivery", "retry_delivery", "revalidate", "repair_ci"].includes(command.action)) throw new Error("invalid_command");
+  origin(id) {
+    const row = this.one("SELECT captured,reviewed FROM workspace_origins WHERE goal=?", id);
+    return row ? { captured: JSON.parse(row.captured), reviewed: JSON.parse(row.reviewed) } : null;
+  }
+
+  commandReceipt(actor, command) {
+    if (typeof command?.key !== "string" || !agentId.test(command.key)) return null;
+    const prior = this.one("SELECT payload,goal FROM workspace_commands WHERE actor=? AND key=?", actor, command.key);
+    if (!prior) return null;
+    if (prior.payload !== hash(json(command))) throw new Error("idempotency_conflict");
+    if (typeof prior.goal !== "string") throw new Error("unknown_goal");
+    return prior.goal;
+  }
+
+  /**
+   * @param {string} actor
+   * @param {any} command
+   * @param {any} selection
+   * @param {import("../../../lib/observability/engineering-origin").RepositoryOrigin | import("../../../lib/observability/engineering-origin").CapturedOrigin | null} resolvedOrigin
+   */
+  dispatch(actor, command, selection = undefined, resolvedOrigin = null) {
+    if (!agentId.test(command?.key ?? "") || !["submit", "approve", "cancel", "pause", "resume", "note", "revise", "replan", "revalidate_origin", "resolve", "request_changes", "authorize_delivery", "retry_delivery", "revalidate", "repair_ci"].includes(command.action)) throw new Error("invalid_command");
     const payload = hash(json(command));
     return this.transaction(() => {
-      const prior = this.one("SELECT payload,goal FROM workspace_commands WHERE actor=? AND key=?", actor, command.key);
-      if (prior) {
-        if (prior.payload !== payload) throw new Error("idempotency_conflict");
-        return prior.goal;
-      }
+      const prior = this.commandReceipt(actor, command);
+      if (prior) return prior;
       const id = command.action === "submit" ? randomUUID() : command.id;
       if (!agentId.test(id ?? "")) throw new Error("invalid_command");
       if (command.action === "submit") {
         const spec = intake(command.objective, command.priority, selection);
+        const linked = command.origin !== undefined;
+        if (linked && (!resolvedOrigin || !sameOriginReference(command.origin, resolvedOrigin))) throw new Error("invalid_origin");
+        const handoff = linked && !resolvedOrigin.paths.length;
+        if (linked) spec.originDigest = resolvedOrigin.digest;
         const digest = hash(json(spec));
-        this.write("INSERT INTO goals(id,spec,digest,status) VALUES(?,?,?,'queued')", id, json(spec), digest);
-        this.write("INSERT INTO tasks VALUES(?,?,?,?)", id, spec.repository, "", "Founder discovery");
-        this.write("INSERT INTO approvals VALUES(?,?,?,?)", id, digest, "Founder discovery", Date.now());
-        this.write("INSERT INTO workspace_goals(goal,priority) VALUES(?,?)", id, priorities[spec.priority]);
+        this.write("INSERT INTO goals(id,spec,digest,status,reason) VALUES(?,?,?,?,?)", id, json(spec), digest,
+          handoff ? "paused" : "queued", handoff ? "scope_unsupported" : null);
+        this.write("INSERT INTO tasks VALUES(?,?,?,?)", id, spec.repository, "", handoff ? "Founder handoff" : "Founder discovery");
+        if (!handoff) this.write("INSERT INTO approvals VALUES(?,?,?,?)", id, digest, "Founder discovery", Date.now());
+        this.write("INSERT INTO workspace_goals(goal,priority,stage) VALUES(?,?,?)", id, priorities[spec.priority], handoff ? "handoff" : "discovery");
         this.event(id, null, "goal.submitted");
+        if (linked) {
+          const packet = json(resolvedOrigin);
+          this.write("INSERT INTO workspace_origins VALUES(?,?,?,?,?)", id, resolvedOrigin.kind, resolvedOrigin.id, packet, packet);
+          this.event(id, null, "origin.captured", originReceipt(resolvedOrigin));
+        }
       } else {
         const phase = this.workspace(id);
         const goal = this.get(id);
         if (command.digest !== goal.digest || command.fence !== goal.fence) throw new Error("stale_goal");
-        if (selection && !["replan", "cancel", "pause"].includes(command.action) &&
+        if (selection && !["replan", "revalidate_origin", "cancel", "pause"].includes(command.action) &&
             (goal.spec.baseline !== selection.baseline || goal.spec.repository !== selection.repository || (goal.spec.ref ?? goal.spec.baseline) !== selection.ref)) {
           throw new Error("baseline_advanced");
         }
-        if (command.action === "replan") {
+        const linked = this.origin(id);
+        if (phase.stage === "handoff" && !["cancel", "revalidate_origin"].includes(command.action)) throw new Error("scope_unsupported");
+        if (linked && !["pause", "cancel", "revalidate_origin"].includes(command.action) &&
+            (!resolvedOrigin || resolvedOrigin.digest !== linked.reviewed.digest)) throw new Error("origin_changed");
+        if (command.action === "replan" || command.action === "revalidate_origin") {
           if (!selection || activeStates.includes(goal.status) || goal.status === "cancelled" || this.publishing(id)) throw new Error("invalid_transition");
           const objective = command.objective?.trim() || goal.spec.objective;
           const spec = intake(objective, goal.spec.priority, selection);
-          if (phase.plan && goal.spec.baseline === spec.baseline && objective === goal.spec.objective) throw new Error("replan_requires_change");
+          if (command.action === "revalidate_origin") {
+            if (!linked || !resolvedOrigin || command.originDigest !== resolvedOrigin.digest ||
+                command.originRevision !== resolvedOrigin.revision || linked.reviewed.digest === resolvedOrigin.digest ||
+                (linked.captured.kind !== resolvedOrigin.kind || linked.captured.id !== resolvedOrigin.id) || !resolvedOrigin.paths.length) throw new Error("origin_changed");
+            this.write("UPDATE workspace_origins SET reviewed=? WHERE goal=?", json(resolvedOrigin), id);
+            this.event(id, null, "origin.revalidated", { ...originReceipt(resolvedOrigin), previous: linked.reviewed.digest });
+          } else if (phase.plan && goal.spec.baseline === spec.baseline && objective === goal.spec.objective) {
+            throw new Error("replan_requires_change");
+          }
+          if (linked) spec.originDigest = resolvedOrigin.digest;
           const digest = hash(json(spec));
           this.write("DELETE FROM execution_reads WHERE goal=?", id);
           this.write("DELETE FROM execution_paths WHERE goal=?", id);
           this.write("DELETE FROM workspace_tasks WHERE goal=?", id);
           this.write("UPDATE workspace_goals SET stage='discovery',plan=NULL,plan_hash=NULL,approved=NULL,edits='{}',pending_patch=NULL,pending_hash=NULL,review=NULL,delivery_auth=NULL,delivery=NULL WHERE goal=?", id);
           this.write("UPDATE goals SET spec=?,digest=?,status='queued',deadline=NULL,reason=NULL,fence=fence+1 WHERE id=?", json(spec), digest, id);
-          this.write("UPDATE approvals SET digest=?,at=? WHERE goal=?", digest, Date.now(), id);
+          this.write("INSERT INTO approvals VALUES(?,?,?,?) ON CONFLICT(goal) DO UPDATE SET digest=excluded.digest,at=excluded.at",
+            id, digest, "Founder discovery", Date.now());
           this.event(id, null, "contract.replanned", { previous: goal.spec.baseline, source: spec.baseline, previousPlan: phase.plan_hash });
         } else if (command.action === "approve") {
           if (goal.status !== "planned" || !phase.plan_hash || phase.plan_hash !== command.planDigest) throw new Error("stale_goal");
+          if (linked && phase.plan.tasks.some(task => task.writes.some(path => !originCanWrite(linked.reviewed, path)))) throw new Error("scope_unsupported");
           for (const path of phase.plan.reads) this.write("INSERT INTO execution_reads VALUES(?,?)", id, path);
           for (const task of phase.plan.tasks) {
             this.write("INSERT INTO workspace_tasks(goal,id,status) VALUES(?,?,'waiting')", id, task.id);
@@ -111,6 +159,7 @@ export class WorkspaceStore extends PlanStore {
         } else if (command.action === "revise") {
           if (!["planned", "failed"].includes(goal.status) || phase.approved || !["discovery", "approval"].includes(phase.stage)) throw new Error("invalid_transition");
           const spec = intake(command.objective, goal.spec.priority, selection ?? { repository: goal.spec.repository, baseline: goal.spec.baseline, ref: goal.spec.ref ?? goal.spec.baseline });
+          if (linked) spec.originDigest = linked.reviewed.digest;
           const digest = hash(json(spec));
           this.write("UPDATE goals SET spec=?,digest=?,status='queued',deadline=NULL,reason=NULL WHERE id=?", json(spec), digest, id);
           this.write("UPDATE approvals SET digest=?,at=? WHERE goal=?", digest, Date.now(), id);
@@ -256,6 +305,8 @@ export class WorkspaceStore extends PlanStore {
       const goal = this.owned(id, fence);
       this.ownedAttempt(id, fence, attempt, ["verifying"]);
       if (goal.control) return false;
+      const linked = this.origin(id);
+      if (linked && plan.tasks.some(task => task.writes.some(path => !originCanWrite(linked.reviewed, path)))) throw new Error("scope_unsupported");
       const digest = contractDigest(goal.spec, plan);
       this.write("UPDATE workspace_goals SET plan=?,plan_hash=?,stage='approval' WHERE goal=?", json(plan), digest, id);
       this.write("UPDATE attempts SET status='planned' WHERE id=?", attempt);
@@ -354,6 +405,7 @@ export class WorkspaceStore extends PlanStore {
     } : null);
     return { id, digest: goal.digest, fence: goal.fence, objective: goal.spec.objective, source: goal.spec.baseline,
       stage: phase.stage, priority: goal.spec.priority, status: conflict ? "blocked" : goal.status,
+      updatedAt: events.at(-1)?.at ?? null, origin: this.origin(id),
       reason: conflict ? "conflicting_workspace_scope" : goal.reason, blockedBy: conflict ? {
         id: conflict.goal, path: conflict.path, objective: this.get(conflict.goal).spec.objective,
       } : null,
@@ -366,14 +418,32 @@ export class WorkspaceStore extends PlanStore {
       destination: selection?.destination ?? null,
       correctionRetry: Boolean(retryableCorrection(goal, phase)),
       deliveryFailure: phase.delivery_auth && delivery?.kind === "delivery.failed" ? delivery.details.reason : null,
-      ci: ci?.artifact === phase.pending_hash ? ci : null,
-      publication: this.deliveryEvent(id, ["delivery.published"])?.details?.artifact === phase.pending_hash
+      ci: ci?.artifact === phase.pending_hash && ci?.candidate === phase.delivery?.candidate ? ci : null,
+      publication: this.deliveryEvent(id, ["delivery.published"])?.details?.artifact === phase.pending_hash &&
+        this.deliveryEvent(id, ["delivery.published"])?.details.candidate === phase.delivery?.candidate
         ? this.deliveryEvent(id, ["delivery.published"]).details : null,
       accounting: operationalAccounting(events, attempts),
       candidates: this.all("SELECT digest,source,review FROM workspace_candidates WHERE goal=? ORDER BY rowid DESC", id)
         .map(candidate => ({ ...candidate, review: JSON.parse(candidate.review) })),
       evidence: evidence.map(row => row.result), events: events.filter(item => publicEvents.has(item.kind)).slice(-110)
         .map(({ kind, at, details }) => ({ kind, at, details })) };
+  }
+
+  linkedWork(key, selection) {
+    const entries = this.all(`SELECT o.goal FROM workspace_origins o JOIN goals g ON g.id=o.goal
+      WHERE o.kind=? AND o.source_id=? ORDER BY g.rowid DESC LIMIT 9`, key.kind, key.id);
+    return { more: entries.length > 8, goals: entries.slice(0, 8).map(({ goal }) => {
+      const view = this.viewWorkspace(goal, selection);
+      return {
+        id: view.id, objective: view.objective, status: view.status, stage: view.stage, reason: view.reason,
+        updatedAt: view.updatedAt, blockedBy: view.blockedBy, baselineUpdate: view.baselineUpdate, source: view.source,
+        artifact: view.artifact ?? view.latestChecks?.artifact ?? null, checks: view.latestChecks?.checks?.map(check => ({ check: check.check, passed: check.passed })) ?? [],
+        review: view.review, delivery: view.delivery, deliveryApproved: view.deliveryApproved, deliveryFailure: view.deliveryFailure, ci: view.ci,
+        publication: view.publication, captured: originReceipt(view.origin.captured), reviewedDigest: view.origin.reviewed.digest,
+        correction: view.stage === "correction" ? this.pendingCorrection(goal).finding : null,
+        followUp: followUpFor(view),
+      };
+    }) };
   }
 
   overviewWorkspace(id, selection) {
@@ -421,4 +491,33 @@ function operationalAccounting(events, attempts) {
     return sum + Math.max(0, attempt.tokens - (last ? last.input + last.output : 0));
   }, 0);
   return { ...timing, observed, reserved, cost: null, discoveryRetries: retryCount };
+}
+
+
+function sameOriginReference(input, packet) {
+  return input.kind === packet.kind && input.id === packet.id && input.digest === packet.digest && input.revision === packet.revision;
+}
+
+function originReceipt(packet) {
+  return { kind: packet.kind, id: packet.id, revision: packet.revision, digest: packet.digest, capturedAt: packet.capturedAt };
+}
+
+export function originCanWrite(packet, path) {
+  return canWrite(path) && (packet.paths.includes(path) || (packet.paths.length > 0 && fixturePath(path)));
+}
+
+export function followUpFor(view) {
+  if (!view.origin) return null;
+  const linked = view.origin.reviewed;
+  return {
+    state: view.status === "completed" ? "awaiting_integration" : view.stage === "handoff" ? "awaiting_authority" : "awaiting_candidate",
+    outcome: view.objective, acceptance: linked.acceptance, capabilities: linked.capabilities, nodes: linked.nodes,
+    candidateVerified: view.status === "completed" && view.latestChecks?.passed === true,
+    candidateSource: view.source, candidateRevision: view.delivery?.candidate ?? null,
+    method: "After approved integration, verify the acceptance on the integrated revision. For operational claims use the same authorized scope, representative window and sufficient coverage.",
+    environment: "Approved integration checkout or separately approved non-production operator environment",
+    scope: linked.nodes.length ? linked.nodes.join(", ") : linked.id,
+    subsequentEvidence: [],
+    limitations: "This workspace has no integration, deployment or comparable outcome evidence for this goal. Candidate checks and review establish only candidate behavior.",
+  };
 }
