@@ -317,6 +317,7 @@ async function main() {
       });
     }
     await expect(field).toBeVisible();
+    await expect(scanner.getByRole("heading", { level: 1 })).toHaveCSS("font-size", "18px");
     assert(
       Number.parseFloat(
         await field.evaluate((input) => getComputedStyle(input).fontSize),

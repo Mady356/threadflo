@@ -35,7 +35,7 @@ dialog.label-scanner {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: env(safe-area-inset-top) 12px 0;
+  padding: env(safe-area-inset-top) 8px 0;
   min-height: 52px;
   flex: none;
 }
@@ -49,8 +49,9 @@ dialog.label-scanner {
   border: 0;
   color: inherit;
 }
-.label-scanner header h1,
-.scan-record header h1 {
+.label-scanner[open] > header h1,
+.tf-app .scan-record > header h1,
+.scan-record > header h1 {
   font-size: 18px;
   line-height: 25px;
   font-weight: 600;

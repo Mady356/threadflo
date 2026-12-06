@@ -131,12 +131,8 @@ export function SalesPieceScanner(props: Props) {
       ]
         .filter(Boolean)
         .join(" · "),
-      meta: [
-        "Item code · " + record.itemCode,
-        record.location && "Available · " + record.location,
-      ]
-        .filter(Boolean)
-        .join("\n"),
+      itemCode: record.itemCode,
+      meta: record.location && "Available · " + record.location,
       colour:
         piece.serialized && !piece.colour
           ? {

@@ -35,6 +35,7 @@ export type ScanPanel = {
   title: string;
   eyebrow?: string;
   detail?: string;
+  itemCode?: string;
   meta?: string;
   actions?: ScanAction[];
   recordPath?: string;
@@ -592,6 +593,7 @@ function ScannerSession({
                 {panel.eyebrow && <small>{panel.eyebrow}</small>}
                 <h2>{panel.title}</h2>
                 {panel.detail && <span>{panel.detail}</span>}
+                {panel.itemCode && <small className="label-row-meta">Item code · {panel.itemCode}</small>}
                 {panel.meta && <span>{panel.meta}</span>}
                 {panel.colour && (
                   <label>
