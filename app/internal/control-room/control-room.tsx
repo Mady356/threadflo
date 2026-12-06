@@ -264,6 +264,7 @@ export function ControlRoom({ environment, engineeringGoals, initial }: { enviro
       <div className={styles.masthead}>
         <p><strong>Threadflo</strong> <span>/ Internal tools</span></p>
         <nav className={styles.controls} aria-label="Internal tools">
+          <Link href="/internal/control-room/map" prefetch={false}>Living Map</Link>
           {engineeringGoals && <Link href="/internal/control-room/goals" prefetch={false}>Engineering Goals</Link>}
           <Link href="/internal/ops" prefetch={false}>Operations Review</Link>
         </nav>

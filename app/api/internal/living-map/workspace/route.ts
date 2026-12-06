@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+import { componentRegistry, readComponentWork, workspaceOrigin } from "@/lib/living-map/component-workspace-server";
+import { requireOperatorUser } from "@/lib/observability/access";
+import { requireEngineeringFounder } from "@/lib/observability/engineering-goals";
+import { engineeringResponseHeaders as headers } from "@/lib/observability/engineering-http";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+export async function GET() {
+  const operator = await requireOperatorUser();
+  if (!operator) return NextResponse.json({ error: "not_found" }, { status: 404, headers });
+  const founder = await requireEngineeringFounder(operator);
+  const registry = componentRegistry();
+  return NextResponse.json({
+    schemaVersion: 1, registry,
+    notesAllowed: Boolean(founder),
+    author: founder?.id ?? null,
+    work: readComponentWork(founder ? process.env.THREADFLO_ENGINEERING_STATE_DIR : undefined),
+    origins: founder ? [
+      ...registry.findings.map(finding => workspaceOrigin({ kind: "finding", id: finding.id })),
+      ...registry.investigations.map(item => workspaceOrigin({ kind: "investigation", id: item.id })),
+    ] : [],
+  }, { headers });
+}

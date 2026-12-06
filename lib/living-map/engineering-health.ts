@@ -27,6 +27,12 @@ type HealthInputs = {
   changedSince: Parameters<typeof assessFreshness>[1];
 };
 
+export function pendingEngineeringApprovals(findings: readonly Finding[]) {
+  return ["TF-02", "TF-15", "TF-17", "TF-D05", "TF-F01"]
+    .flatMap(id => findings.filter(item => item.id === id && item.status !== "resolved")
+      .map(item => ({ finding: item.id, owner: item.owner, status: "requires_human_review", acceptance: item.acceptance })));
+}
+
 export function engineeringHealth(input: HealthInputs) {
   const verification = input.capabilities.flatMap(capability => capability.evidence
     .filter((record): record is Verified => record.layer === "verified")
@@ -88,9 +94,7 @@ export function engineeringHealth(input: HealthInputs) {
         snapshots: runtimeCoverage,
       },
       benchmarks: [{ id: "synthetic-postgres", reference: "docs/architecture/threadflo-performance-phase-3.json", scope: "local_synthetic" }],
-      outstandingApprovals: ["TF-02", "TF-15", "TF-17", "TF-D05", "TF-F01"]
-        .flatMap(id => findings.filter(item => item.id === id && item.status !== "resolved")
-          .map(item => ({ finding: item.id, owner: item.owner, status: "requires_human_review", acceptance: item.acceptance }))),
+      outstandingApprovals: pendingEngineeringApprovals(input.findings),
     },
   };
 }

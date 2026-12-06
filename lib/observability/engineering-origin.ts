@@ -20,6 +20,10 @@ export type OriginKey = { kind: "finding" | "investigation"; id: string };
 export type OriginSelection = OriginKey & { revision: string; digest: string; observationDays?: 1 | 7 | 30 };
 type Reference = { reference: string; revision: string; method: string; result?: string };
 
+export function supportsOriginExecution(key: OriginKey) {
+  return Boolean(governedPaths[key.id]?.length);
+}
+
 export function originKey(kind: unknown, id: unknown): OriginKey {
   if (typeof id === "string" &&
       ((kind === "finding" && /^TF-[A-Z]?\d{2}$/.test(id)) || (kind === "investigation" && /^ENG-\d{3}$/.test(id)))) return { kind, id };

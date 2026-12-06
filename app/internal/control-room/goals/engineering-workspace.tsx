@@ -9,7 +9,7 @@ import { FollowUpEvidence, OriginFacts, originHref, useLinkedEngineering, type F
 import common from "../control-room.module.css";
 import styles from "./workspace.module.css";
 import view from "./plans/plans.module.css";
-import { goalHref, workspaceLocation, workspaceRoute } from "./workspace-location";
+import { goalHref, newGoalHref, workspaceLocation, workspaceRoute } from "./workspace-location";
 
 const endpoint = "/api/internal/engineering/workspace";
 const active = ["queued", "planning", "executing", "verifying", "blocked"];
@@ -66,7 +66,7 @@ export function EngineeringWorkspace() {
 function WorkspaceScreen({ location, commands }: {
   location: ReturnType<typeof workspaceLocation>; commands: Map<string, CommandAttempt>;
 }) {
-  const { id, origin: initialOrigin, days: observationDays } = location;
+  const { id, origin: initialOrigin, days: observationDays, component } = location;
   const linkedIntake = initialOrigin !== null;
   const linked = useLinkedEngineering(initialOrigin);
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -112,7 +112,7 @@ function WorkspaceScreen({ location, commands }: {
   }, [id, watching, busy, load]);
 
   function select(next: string | null) {
-    const href = next ? goalHref(next) : workspaceRoute;
+    const href = next ? goalHref(next, component) : newGoalHref(component);
     if (href !== location.href) window.history.pushState(null, "", href);
   }
 
@@ -181,6 +181,8 @@ function WorkspaceScreen({ location, commands }: {
   return <main className={common.room + " " + view.workspace}>
     <div className={common.frame}>
       <div className={common.masthead}><strong>Threadflo / Internal Tools</strong><span>
+        {component && <><Link href={"/internal/control-room/map?" + new URLSearchParams({ component, inspector: "work" })}
+          prefetch={false}>Back to component</Link>{" · "}</>}
         <Link href="/internal/control-room" prefetch={false}>Control Room</Link>{" · "}
         <Link href="/internal/control-room/goals?mode=restricted" prefetch={false}>Restricted profiles</Link>{" · "}
         <Link href="/internal/control-room/goals/plans" prefetch={false}>Policy history</Link>
@@ -213,7 +215,7 @@ function WorkspaceScreen({ location, commands }: {
                   : <p>This work needs a policy and owner approval for its subsystem. You can save a linked handoff for review.</p>}
                 {!linked.value.online && supported && <p role="status">Start the local supervisor before scheduling discovery.</p>}
                 {linked.value.goals.length > 0 && <><h3>Existing linked work</h3><ul>{linked.value.goals.map(item => <li key={item.id}>
-                  <Link href={goalHref(item.id)} prefetch={false}>{item.objective}</Link> · {pretty(item.status)}
+                  <Link href={goalHref(item.id, component)} prefetch={false}>{item.objective}</Link> · {pretty(item.status)}
                 </li>)}</ul></>}
                 <form key={record.digest} onSubmit={submitLinked}>
                   <label className={styles.field}>Objective<textarea name="objective" required maxLength={850} rows={4} defaultValue={record.suggestedObjective} /></label>
