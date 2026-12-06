@@ -22,6 +22,7 @@ type Row = { id: string; heading: string; caption?: string; status?: string; att
 
 function useSnapshot() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [snapshotStale, setSnapshotStale] = useState(false);
   const [state, setState] = useState<RequestState>("loading");
   const active = useRef<AbortController | null>(null);
 
@@ -39,6 +40,7 @@ function useSnapshot() {
       if (!current()) return;
       if ([401, 403, 404].includes(response.status) || response.type === "opaqueredirect") {
         setSnapshot(null);
+        setSnapshotStale(false);
         setState("denied");
         return;
       }
@@ -50,9 +52,13 @@ function useSnapshot() {
       }
       if (!current()) return;
       setSnapshot(result);
+      setSnapshotStale(false);
       setState("ready");
     } catch {
-      if (current()) setState("failed");
+      if (current()) {
+        setSnapshotStale(true);
+        setState("failed");
+      }
     }
   }, []);
 
@@ -61,6 +67,7 @@ function useSnapshot() {
     const clear = (next: RequestState) => {
       active.current?.abort();
       setSnapshot(null);
+      setSnapshotStale(false);
       setState(next);
     };
     const signOut = (event: StorageEvent) => {
@@ -81,7 +88,7 @@ function useSnapshot() {
     };
   }, [load]);
 
-  return { snapshot, state, load };
+  return { snapshot, snapshotStale, state, load };
 }
 
 type SelectEvidence = (selection: EvidenceSelection, trigger: HTMLButtonElement) => void;
@@ -109,7 +116,11 @@ function Worklist({ rows, selected, onSelect, empty }: {
   </ul>;
 }
 
-function Overview({ runtime, onSelect }: { runtime: Snapshot["runtime"]; onSelect: SelectEvidence }) {
+function Overview({ runtime, snapshotStale, onSelect }: {
+  runtime: Snapshot["runtime"];
+  snapshotStale: boolean;
+  onSelect: SelectEvidence;
+}) {
   const source = observations(runtime);
   const heartbeat = source.heartbeat.observation.value;
   const values = {
@@ -124,7 +135,7 @@ function Overview({ runtime, onSelect }: { runtime: Snapshot["runtime"]; onSelec
         return <button type="button" key={id} onClick={event => onSelect({ kind: "observation", id }, event.currentTarget)}>
           <span>{title}</span>
           <strong>{values[id]}</strong>
-          <small>{stateLabels[observation.state]} · {id === "integration" ? `${runtime.window.days} days` : "Point in time"}</small>
+          <small>{snapshotStale ? "Stale snapshot" : stateLabels[observation.state]} · {id === "integration" ? `${runtime.window.days} days` : "Point in time"}</small>
         </button>;
       })}
     </div>
@@ -164,7 +175,7 @@ export function ControlRoom({ environment, engineeringGoals, initial }: { enviro
   const [selection, setSelection] = useState<EvidenceSelection | null>(initial ?? null);
   const inspector = useRef<HTMLElement>(null);
   const evidenceTrigger = useRef<HTMLButtonElement | null>(null);
-  const { snapshot, state, load } = useSnapshot();
+  const { snapshot, snapshotStale, state, load } = useSnapshot();
   const denied = state === "denied";
 
   useEffect(() => {
@@ -277,7 +288,7 @@ export function ControlRoom({ environment, engineeringGoals, initial }: { enviro
         {denied && <> <Link href="/login?next=%2Finternal%2Fcontrol-room">Sign in</Link></>}
       </div>}
       {snapshot && <>
-        <Overview runtime={snapshot.runtime} onSelect={select} />
+        <Overview runtime={snapshot.runtime} snapshotStale={snapshotStale} onSelect={select} />
         <div className={styles.columns}>
           <div className={styles.worklist}>
             <div className={styles.sections} role="group" aria-label="Control Room sections">
