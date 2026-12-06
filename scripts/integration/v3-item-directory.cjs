@@ -138,7 +138,7 @@ async function main() {
     "Supply the isolated status and screenshot directory",
   );
   await fs.mkdir(output, { recursive: true });
-  const { auth, branch, browser, context } = await openLocalOwner(configFile, "Catalogue");
+  const { auth, branch, browser, context, signIn } = await openLocalOwner(configFile, "Catalogue");
   const config = JSON.parse(await fs.readFile(configFile));
   assert.equal(new URL(config.DB_URL).host, "127.0.0.1:55722");
   const db = new Client({connectionString: config.DB_URL});
@@ -442,7 +442,7 @@ async function main() {
     if (process.argv[4] === "edit") { await editItems(); assert.deepEqual(errors, []); return; }
     if (process.argv[4] === "scan") {
       await require("./v3-sales-piece-scanner.cjs").verify({
-        base, page, capture, db, context, purchaseId, branch, location,
+        base, page, capture, db, context, purchaseId, branch, location, output, signIn, actor,
       });
       assert.deepEqual(errors, []);
       return;

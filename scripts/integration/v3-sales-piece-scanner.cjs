@@ -10,7 +10,7 @@ exports.verify = async function ({
   context,
   purchaseId,
   branch,
-  location,
+  location, output, signIn, actor,
 }) {
   const rows = async () =>
     (
@@ -21,8 +21,18 @@ exports.verify = async function ({
     ).rows;
   const before = await rows();
   assert.equal(before.length, 4);
-  const original = before[0],
-    visit = randomUUID();
+  const legacy = { id: randomUUID(), productId: randomUUID(), barcode: "FICBARA0001", name: "Fictional saree A" };
+  await db.query("insert into products(id,title,sku,business_group_id,current_entity_id,status,metadata) values($1,$2,'FIC-A-01',$3,$4,'active',$5)",
+    [legacy.productId,legacy.name,actor.businessId,branch,{unit:"pcs"}]);
+  await db.query("insert into inventory_units(id,barcode,product_id,company_entity_id,location_id,quantity,status,sku,metadata) values($1,$2,$3,$4,$5,3,'in_stock','FIC-A-01',$6)",
+    [legacy.id,legacy.barcode,legacy.productId,branch,location.id,{unit:"pcs"}]);
+  const allStock = async () => (await db.query("select id,barcode,product_id,location_id,quantity,status from inventory_units where company_entity_id=$1 order by id",[branch])).rows;
+  const initialStock = await allStock();
+  await require("./scanner-release-database.cjs").upgrade({db, before, purchaseId, branch, location, output});
+  const printed = require("./scanner-release-labels.cjs");
+  const original = await printed.issuedLabel({base,page,context,purchaseId,before,output});
+  assert(original);
+  const visit = randomUUID();
   const authorized = await context.request.get(
     base +
       "/api/sales/pieces?" +
@@ -41,6 +51,7 @@ exports.verify = async function ({
     "select title from products where id=$1", [original.product_id],
   )).rows[0];
   assert(product?.title);
+  await printed.reviewDestinations({base,page,db,actor,branch,location,original,product,legacy,output});
   assert(piece.size, "The purchased variant has a recorded size");
   const saved = async () => (
     await db.query(
@@ -59,6 +70,16 @@ exports.verify = async function ({
     await field.fill(value);
     await action("Find").click();
   };
+  await enter.click();
+  await find(legacy.barcode);
+  await expect(scanner).toContainText("Stock lot found");
+  await action("Choose stock").click();
+  await action("Select " + legacy.barcode).click();
+  await expect(scanner).toContainText("Stock lot selected");
+  await expect(add).toBeEnabled();
+  await action("Close scanner").click();
+  assert.deepEqual(await allStock(), initialStock);
+  assert.deepEqual(await saved(), []);
   await enter.click();
   const unknown = "UNMATCHED-" + randomUUID();
   await find(unknown);
@@ -87,12 +108,28 @@ exports.verify = async function ({
   await enter.click();
   await find(original.barcode);
   await expect(add).toBeEnabled();
-  await field.fill(before[1].barcode);
+  await field.fill(before.find(row => row.id !== original.id).barcode);
   await expect(add).toHaveCount(0);
   assert.deepEqual(await saved(), []);
   await find(original.barcode);
+  let committedResponsesLost = 0;
+  const saves = [];
+  page.on("request", request => {
+    if (new URL(request.url()).pathname === "/api/sales/visits" && request.method() === "POST") saves.push(request.postDataJSON().eventId);
+  });
+  await page.route("**/api/sales/visits", async route => {
+    if (route.request().method() !== "POST" || committedResponsesLost) return route.continue();
+    const committed = await route.fetch({maxRetries:0});
+    assert.equal(committed.status(),200);
+    committedResponsesLost++;
+    await route.abort("connectionreset");
+  });
   await add.click();
-  await expect(scanner).toContainText(/added to sale/i);
+  await expect(action("Check saved result")).toBeVisible();
+  await action("Check saved result").click();
+  await expect(scanner.getByRole("heading",{name:"Added",exact:true})).toBeVisible();
+  assert.equal(committedResponsesLost,1);
+  assert.equal(saves.length,1);
   await expect(scanner).toContainText(original.barcode);
   await find(original.barcode);
   await expect(scanner).toContainText(/already in (?:this |the )?sale/i);
@@ -107,7 +144,24 @@ exports.verify = async function ({
   await page.reload();
   await expect(cartBar.first()).toBeVisible();
   assert.deepEqual(await persistedLines(), expected);
+  const fresh = await context.browser().newContext({viewport:{width:390,height:844}});
+  try {
+    await signIn(fresh);
+    const next = await fresh.newPage();
+    await next.goto(base + "/sales?visit=" + visit);
+    await expect(next.getByRole("button",{name:/View cart/i}).first()).toBeVisible({timeout:30000});
+    await next.getByRole("button",{name:"Scan sales item",exact:true}).click();
+    const dialog = next.getByRole("dialog",{name:"Scan for Sales"});
+    await dialog.getByRole("textbox",{name:"Label or item code"}).fill(original.barcode);
+    await dialog.getByRole("button",{name:"Find",exact:true}).click();
+    await expect(dialog).toContainText(/already in (?:this |the )?sale/i);
+    await next.screenshot({path:require("node:path").join(output,"fresh-session-duplicate.png")});
+  } finally { await fresh.close(); }
+  assert.equal(saves.length,1);
+  assert.deepEqual(await persistedLines(), expected);
+  assert.deepEqual(await allStock(), initialStock);
   assert.deepEqual(await rows(), before);
+  await require("node:fs/promises").writeFile(require("node:path").join(output,"connected-sale.json"),JSON.stringify({purchaseId,visit,barcode:original.barcode,legacyLot:legacy.barcode,committedResponsesLost,saveRequests:saves.length,freshSignIn:true,lines:expected,inventoryRowsUnchanged:initialStock.length},null,2)+"\n");
   console.log(
     "PASS reviewed and added one original purchased barcode to a saved Sales cart. Changing labels and cancellation cleared the review, duplicate add was refused, and original stock was unchanged.",
   );

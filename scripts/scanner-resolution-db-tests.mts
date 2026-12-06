@@ -110,7 +110,7 @@ try {
   }
   const lot = await stock("FICBARA0001", false),
     piece = await stock("TFP-000184", true);
-  const resolve = async (code: string, scope = a, production = true) =>
+  const resolve = async (code: string, scope: { group: string; entity: string; location: string | null } = a, production = true) =>
     resolveCandidates(
       (
         await db.query(
@@ -190,6 +190,15 @@ try {
     "in production",
   );
   assert.equal((await match("TFP-000184", "piece", piece)).id, piece);
+  const branch = randomUUID(), restrictedProduct = randomUUID();
+  await db.query("insert into company_entities(id,name,business_group_id) values($1,'Other branch',$2)", [branch,a.group]);
+  await db.query("insert into products(id,title,sku,business_group_id,current_entity_id,status) values($1,'Other branch item','BRANCH-ONLY-08',$2,$3,'active')", [restrictedProduct,a.group,branch]);
+  assert.equal((await resolve("BRANCH-ONLY-08")).kind,"unknown");
+  assert.equal((await resolve("BRANCH-ONLY-09")).kind,"unknown");
+  assert.equal((await resolve("FIC-A-01",{...a,entity:branch,location:null})).kind,"unknown");
+  await db.query("insert into products(id,title,sku,business_group_id,current_entity_id,status) values($1,'Case collision','fic-a-01',$2,$3,'active')", [randomUUID(),a.group,a.entity]);
+  assert.equal((await resolve("FIC-A-01")).kind,"ambiguous");
+  assert.equal((await resolve("fic-a-01")).kind,"ambiguous");
   await stock("tfp-000184", true);
   assert.equal((await resolve("TFP-000184")).kind, "ambiguous");
   const signature =
