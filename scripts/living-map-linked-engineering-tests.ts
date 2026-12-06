@@ -136,22 +136,33 @@ test("a linked goal preserves origin and handoff through restart, delivery and c
   store.write("UPDATE goals SET deadline=? WHERE id=?", priorDeadline, id);
   store.stop(id, startedWithExpiredDeadline.fence, "failed", "budget_exhausted");
   assert.equal(store.viewWorkspace(id).checkRepairRetry, true);
-  const dispatches = store.status(id).events.filter(event => event.kind === "dispatch.claimed");
+  const dispatches = store.all("SELECT id,at FROM events WHERE goal=? AND kind='dispatch.claimed' ORDER BY id", id);
   const firstImplementation = dispatches[1];
-  store.write("UPDATE events SET at=? WHERE id=?", firstImplementation.at - 2 * resumed.spec.budget.wallMs, firstImplementation.id);
+  const firstAt = Number(firstImplementation.at), firstEvent = Number(firstImplementation.id);
+  store.write("UPDATE events SET at=? WHERE id=?", firstAt - 2 * resumed.spec.budget.wallMs, firstEvent);
   assert.equal(store.viewWorkspace(id).checkRepairRetry, false);
   assert.throws(() => command(store, id, "resume", packet), /invalid_transition/);
-  store.write("UPDATE events SET at=? WHERE id=?", firstImplementation.at - 10_000, firstImplementation.id);
+  store.write("UPDATE events SET at=? WHERE id=?", firstAt - 10_000, firstEvent);
   command(store, id, "resume", packet);
-  const retryReceipt = store.status(id).events.findLast(event => event.kind === "verification.requested");
+  const retryReceipt = store.viewWorkspace(id).events.findLast(event => event.kind === "verification.requested");
   assert(retryReceipt?.details.remainingWallMs > 0);
   assert(retryReceipt?.details.remainingWallMs <= resumed.spec.budget.wallMs - 10_000);
   const repaired = store.claim(id);
-  const review = store.begin(id, repaired.fence, repaired.spec.budget)!;
-  store.verifying(id, repaired.fence, review.id, 60);
   const patch = "synthetic isolated fixture patch", artifact = hash(patch);
-  const verification = verifierIdentity(repaired.spec, artifact, {});
-  assert(store.settle(id, repaired.fence, review.id, {
+  const repair = store.begin(id, repaired.fence, repaired.spec.budget)!;
+  store.verifying(id, repaired.fence, repair.id, 60);
+  assert(store.correctionHandoff(id, repaired.fence, repair.id, { [writePath]: "saved repair" }, [writePath], artifact));
+  store.progress(id, repaired.fence, null, "acceptance.check", { check: "living-map", passed: false, candidate: artifact });
+  store.stop(id, repaired.fence, "failed", "budget_exhausted");
+  assert.equal(store.viewWorkspace(id).checkRepairVerificationOnly, true);
+  command(store, id, "resume", packet);
+  assert.equal(store.viewWorkspace(id).stage, "verification_retry");
+  assert.equal(store.workspace(id).edits[writePath], "saved repair");
+  const rechecked = store.claim(id);
+  const review = store.begin(id, rechecked.fence, rechecked.spec.budget)!;
+  store.verifying(id, rechecked.fence, review.id, 60);
+  const verification = verifierIdentity(rechecked.spec, artifact, {});
+  assert(store.settle(id, rechecked.fence, review.id, {
     passed: true, source: pin.baseline, artifact, verification, checks: [{ check: "types", passed: true }],
   }, { result: "ready", finding: "Synthetic review record" }, { patch, name: "fixture.patch", sha256: artifact }));
   command(store, id, "authorize_delivery", packet, { patch: artifact });

@@ -42,7 +42,15 @@ case "$1" in
   types) exec node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit --incremental false ;;
   lint) shift; exec node node_modules/eslint/bin/eslint.js --max-warnings 0 -- "$@" ;;
   control-room) exec npm run test:control-room ;;
-  living-map) exec npm run test:living-map ;;
+  living-map)
+    # The older approved fixture used fixed dates with the live 30-day window.
+    # Apply the same test-only clock correction only to the exact historical file.
+    fixture=$(sha256sum scripts/living-map-tests.ts)
+    if [ "${fixture%% *}" = "66728909fa72fd92466a1c2aee83ed73bdfe85d6d581b47b85bc856e05f729b9" ]; then
+      git apply --unidiff-zero /input/living-map-fixture-clock.patch
+    fi
+    exec npm run test:living-map
+    ;;
   metrics) exec npm run test:living-map-metric-reads ;;
   engineering-context)
     baseline=$(cat /input/revision)

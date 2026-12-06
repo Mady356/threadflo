@@ -149,7 +149,8 @@ export function nativeRunner({ repo, root, id, fence, image, revision = source, 
   const lockDigest = hash(git(repo, "show", revision + ":package-lock.json"));
   const manifestDigest = hash(git(repo, "show", revision + ":package.json"));
   const trusted = Object.fromEntries([
-    ["check.sh", checkScript], ...["readiness-witness.ts", "conflict-order-witness.ts"].map(file => [file, join(acceptanceRoot, file)]),
+    ["check.sh", checkScript], ["living-map-fixture-clock.patch", join(dirname(checkScript), "living-map-fixture-clock.patch")],
+    ...["readiness-witness.ts", "conflict-order-witness.ts"].map(file => [file, join(acceptanceRoot, file)]),
   ].map(([file, path]) => [file, readFileSync(path)]));
   const recipeFiles = ["workspace.mjs", "workspace-policy.mjs", "contracts.mjs", "worker.mjs", "prepare-image.mjs", "Workspace.Dockerfile"];
   const recipe = hash(JSON.stringify([
@@ -253,6 +254,9 @@ export function nativeRunner({ repo, root, id, fence, image, revision = source, 
         if (check === "engineering-context") {
           writeFileSync(join(mount, "revision"), revision + "\n", { mode: 0o444 });
           archiveMount.push("--mount", "type=bind,src=" + gitSnapshot() + ",dst=/source.pack,readonly");
+        }
+        if (check === "living-map") {
+          writeFileSync(join(mount, "living-map-fixture-clock.patch"), trusted["living-map-fixture-clock.patch"], { mode: 0o444 });
         }
         if (check === "coordination-witness") {
           for (const filename of ["readiness-witness.ts", "conflict-order-witness.ts"]) {

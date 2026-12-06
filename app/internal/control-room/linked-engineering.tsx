@@ -30,7 +30,7 @@ type LinkedGoal = {
   ci: { state: string; candidate: string; failures: string[]; url: string } | null;
   publication: { candidate: string; url: string; number: number } | null;
   captured: { revision: string; digest: string; capturedAt: string }; reviewedDigest: string;
-  correction: string | null; checkRepairRetry: boolean; followUp: FollowUp | null;
+  correction: string | null; checkRepairRetry: boolean; checkRepairVerificationOnly: boolean; followUp: FollowUp | null;
 };
 type Links = { current: RepositoryOrigin | null; baseline: string; online: boolean; goals: LinkedGoal[]; more: boolean };
 type ReadState = "loading" | "ready" | "failed" | "denied";
@@ -135,7 +135,8 @@ function nextDecision(goal: LinkedGoal, current: RepositoryOrigin | null) {
   if (goal.status === "paused") return "Resume the goal when ready.";
   if (goal.status === "completed") return goal.delivery ? "Review integration and follow-up evidence."
     : goal.deliveryApproved ? "Wait for the local delivery receipt." : "Authorize delivery if the candidate is ready.";
-  if (goal.checkRepairRetry) return "Retry the failed-check repair from the goal.";
+  if (goal.checkRepairRetry) return goal.checkRepairVerificationOnly
+    ? "Recheck the saved candidate from the goal." : "Retry the failed-check repair from the goal.";
   if (goal.status === "failed") return "Inspect the stopped goal.";
   if (goal.status === "cancelled") return "Goal cancelled.";
   return goal.blockedBy ? "Review the goal holding this scope." : "Follow discovery and verification.";

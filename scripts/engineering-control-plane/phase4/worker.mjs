@@ -119,7 +119,7 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
       if (!store.discoveredWorkspace(id, fence, planning.attempt, plan)) shouldStop();
       return;
     }
-    if (!["implementation", "review_handoff", "correction"].includes(phase.stage) || phase.approved !== contractDigest(spec, phase.plan)) throw new Error("approval_mismatch");
+    if (!["implementation", "review_handoff", "correction", "verification_retry"].includes(phase.stage) || phase.approved !== contractDigest(spec, phase.plan)) throw new Error("approval_mismatch");
     let edits = phase.edits;
     if (phase.stage === "correction") {
       const previous = workspace({ repo, root: local, revision: source, prior: edits }).artifact();
@@ -181,7 +181,7 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
     }
     let result = await accept();
     if (!result) return;
-    if (!result.passed && !shouldStop()) {
+    if (!result.passed && phase.stage !== "verification_retry" && !shouldStop()) {
       const failures = result.checks.filter(check => !check.passed).map(check => ({ check: check.check, output: check.summary }));
       const writes = phase.plan.tasks.flatMap(task => task.writes);
       const implicated = writes.filter(path => failures.some(check => check.output?.includes(path)));
@@ -207,7 +207,7 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
     }
     if (!result || shouldStop()) return;
     if (!result.passed) {
-      const reservation = store.begin(id, fence, spec.budget);
+      const reservation = store.begin(id, fence, { ...spec.budget, reservePerTurn: 0 });
       if (!reservation) throw new Error("budget_exhausted");
       store.verifying(id, fence, reservation.id, 0);
       if (!store.settle(id, fence, reservation.id, result, { result: "human_review", finding: "The independent acceptance checks failed." }, candidate)) shouldStop();

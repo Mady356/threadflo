@@ -403,9 +403,11 @@ async function main() {
   });
 
   await run("business filter isolates metrics and loaders select no sensitive columns", async () => {
+    // nodeMetrics derives its window at call time.
+    const recent = new Date(Date.now() - 86_400_000).toISOString();
     const opsEvents = [
-      ...Array.from({ length: 25 }, (_, i) => ({ ...event("sale.completed", "success", businessA, `a-${i}`), occurred_at: at(1) })),
-      ...Array.from({ length: 25 }, (_, i) => ({ ...event("sale.failed", "failure", businessB, `b-${i}`), occurred_at: at(1) })),
+      ...Array.from({ length: 25 }, (_, i) => ({ ...event("sale.completed", "success", businessA, `a-${i}`), occurred_at: recent })),
+      ...Array.from({ length: 25 }, (_, i) => ({ ...event("sale.failed", "failure", businessB, `b-${i}`), occurred_at: recent })),
     ];
     const db = new FakeDb({ ops_events: opsEvents as never });
     const all = await nodeMetrics("module:sales", { days: 30 }, db as never);
