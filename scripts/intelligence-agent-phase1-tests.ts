@@ -77,11 +77,17 @@ async function main() {
   assert.equal(replayed.filter(item=>item.id===concurrentBody.runId).length,1);
   assert.match(replayed.find(item=>item.id===concurrentBody.runId)?.answer.customerReply.text,/green/);
   await assert.rejects(chatDetails({...owner,userId:fixtureId(62)},thread),/not found|not available/i);
+  const attachedOnly = randomUUID();
+  await pool.query(`insert into intelligence_threads(id,business_id,user_id,entity_id,domain,title,context)
+    values($1,$2,$3,$4,'business','Product attached without an answer',$5)`,
+    [attachedOnly,owner.businessId,owner.userId,branch,{attachment:{kind:"product",id:product,profileId,label:"Field Cap (synthetic)"}}]);
+  assert.equal((await chatDetails(owner,attachedOnly)).chat.context?.attachment?.id,product);
   await pool.query("insert into entity_access(user_id,company_entity_id,permissions) values($1,$2,'{\"view_product_ledger\":false}')",[owner.userId,branch]);
   try {
     assert.equal((await chatDetails(owner,thread)).runs.length,2);
     await pool.query("update entity_access set permissions='{\"view_product_passport\":false}' where user_id=$1 and company_entity_id=$2",[owner.userId,branch]);
     await assert.rejects(chatDetails(owner,thread),/passport access denied/);
+    await assert.rejects(chatDetails(owner,attachedOnly),/passport access denied/);
   } finally { await pool.query("delete from entity_access where user_id=$1 and company_entity_id=$2",[owner.userId,branch]); }
   console.log("PASS real Ask persistence, replay, cross-actor/tenant/branch denial and fresh passport history checks");
 
@@ -167,6 +173,8 @@ async function main() {
   await reconcileMedia(pool,business,request.id,{operator:owner.userId,providerReference:"fixture verified no submission",disposition:"confirmed_not_submitted",billedMinor:0});
   const returned = {...a,request:{...request,id:randomUUID()},provider:provisional};
   assert.equal((await runChargedMedia(pool,returned)).status,"returned");
+  await assert.rejects(reconcileMedia(pool,business,returned.request.id,{operator:owner.userId,
+    providerReference:"fixture can't be confirmed unsubmitted",disposition:"confirmed_not_submitted",billedMinor:0}), /No unresolved charge/);
   await assert.rejects(runChargedMedia(pool,{...returned,request:{...returned.request,id:randomUUID()}}),/insufficient/);
   await reconcileMedia(pool,business,returned.request.id,{operator:owner.userId,providerReference:"fixture billing",disposition:"billed",billedMinor:24});
   assert.equal((await pool.query("select actual_minor from intelligence_creative.charges where business=$1 and request=$2",[business,returned.request.id])).rows[0].actual_minor,24);

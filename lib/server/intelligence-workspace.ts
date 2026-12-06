@@ -391,6 +391,11 @@ export async function chatDetails(
   before?: string,
 ) {
   const chat = await thread(actor, id);
+  const attachment = chat.context?.attachment;
+  if (attachment?.kind === "product") {
+    const { assertProductContext } = await import("./intelligence-product");
+    await assertProductContext(actor, chat.entity_id, attachment.id, attachment.profileId);
+  }
   // Status polling is read-only. A timed-out response is presented as interrupted,
   // without consuming retries or changing an operation's durable outcome.
   let query = db()

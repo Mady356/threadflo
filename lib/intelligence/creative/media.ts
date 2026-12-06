@@ -129,7 +129,7 @@ export async function reconcileMedia(pool: Pool, business: string, request: stri
   return transaction(pool, async db => {
     await db.query(`select business from ${prefix}.budgets where business=$1 for update`, [business]);
     const result = await db.query(`update ${prefix}.charges set status=$3,actual_minor=$4,reconciliation=$5
-      where business=$1 and request=$2 and (status='uncertain' or (status='returned' and actual_minor is null)
+      where business=$1 and request=$2 and (status='uncertain' or (status='returned' and actual_minor is null and $3='returned')
         or (status='submitting' and submitted_at<now()-interval '2 minutes'))`,
       [business,request,proof.disposition === "billed" ? "returned" : "failed",proof.billedMinor,proof]);
     if (!result.rowCount) throw new CreativeError("No unresolved charge is available for reconciliation.", 409);
