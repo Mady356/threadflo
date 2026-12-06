@@ -82,11 +82,12 @@ export function analyzeCoordination(
   tasks: readonly EngineeringTask[], handoffs: readonly EngineeringHandoff[], selected: readonly string[],
 ) {
   const requested = tasks.filter(task => selected.includes(task.id));
+  const registeredTaskIds = new Set(tasks.map(task => task.id));
   const reviewed = new Set(handoffs.filter(handoff => handoff.status === "accepted" && handoff.reviewEvidence).map(handoff => handoff.taskId));
   const cycleMembers = new Set(taskCycles(tasks));
   const dependencies = requested.map(task => ({
     task: task.id,
-    unresolved: task.dependencies.filter(id => !reviewed.has(id)),
+    unresolved: task.dependencies.filter(id => !registeredTaskIds.has(id) || !reviewed.has(id)),
   }));
 
   const overlaps = requested.flatMap((left, index) => requested.slice(index + 1).flatMap(right =>

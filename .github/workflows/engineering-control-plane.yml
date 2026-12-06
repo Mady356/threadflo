@@ -48,5 +48,5 @@ jobs:
       - run: npm run test:control-room
       - run: npm run test:living-map
       - run: npm run test:engineering-context
-      - run: node --import tsx --test docs/release/engineering-v1/readiness-witness.ts docs/release/engineering-v1/conflict-order-witness.ts
+      - run: node --import tsx --test docs/release/engineering-v1/readiness-witness.ts docs/release/engineering-v1/conflict-order-witness.ts docs/release/engineering-v1/cumulative-witness.ts
       - run: node --import tsx --test scripts/engineering-workspace-fixtures/*.test.ts
