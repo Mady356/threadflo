@@ -72,6 +72,12 @@ type TaskReadiness = {
   )[];
 };
 
+function compareStrings(first: string, second: string) {
+  if (first < second) return -1;
+  if (first > second) return 1;
+  return 0;
+}
+
 export function analyzeCoordination(
   tasks: readonly EngineeringTask[], handoffs: readonly EngineeringHandoff[], selected: readonly string[],
 ) {
@@ -83,13 +89,25 @@ export function analyzeCoordination(
     unresolved: task.dependencies.filter(id => !reviewed.has(id)),
   }));
 
+  const overlaps = requested.flatMap((left, index) => requested.slice(index + 1).flatMap(right =>
+    left.ownedPaths.flatMap(path => right.ownedPaths.filter(other => pathsOverlap(path, other))
+      .map<{ tasks: [string, string]; paths: [string, string] }>(other => {
+        const order = compareStrings(left.id, right.id) || compareStrings(path, other);
+        return order <= 0
+          ? { tasks: [left.id, right.id], paths: [path, other] }
+          : { tasks: [right.id, left.id], paths: [other, path] };
+      }))));
+  overlaps.sort((first, second) =>
+    compareStrings(first.tasks[0], second.tasks[0])
+    || compareStrings(first.tasks[1], second.tasks[1])
+    || compareStrings(first.paths[0], second.paths[0])
+    || compareStrings(first.paths[1], second.paths[1]));
+
   return {
     tasks: requested.map(task => task.id),
     unresolvedDependencies: dependencies.flatMap(({ task, unresolved }) =>
       unresolved.map(dependency => ({ task, dependency }))),
-    overlaps: requested.flatMap((left, index) => requested.slice(index + 1).flatMap(right =>
-      left.ownedPaths.flatMap(path => right.ownedPaths.filter(other => pathsOverlap(path, other))
-        .map(other => ({ tasks: [left.id, right.id], paths: [path, other] }))))),
+    overlaps,
     conflictingAssumptions: requested.flatMap((left, index) => requested.slice(index + 1).flatMap(right =>
       Object.entries(left.assumptions).flatMap(([key, value]) =>
         right.assumptions[key] !== undefined && right.assumptions[key] !== value
