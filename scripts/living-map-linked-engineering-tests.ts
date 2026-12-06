@@ -128,7 +128,7 @@ test("a linked goal preserves origin and handoff through restart, delivery and c
   assert.equal(store.viewWorkspace(id).approved, planDigest);
   const interrupted = store.claim(id);
   store.stop(id, interrupted.fence, "failed", "workspace_execution_unavailable");
-  assert.equal(store.viewWorkspace(id).checkRepairRetry, true);
+  assert.equal(store.linkedWork(key, pin).goals[0].checkRepairRetry, true);
   command(store, id, "resume", packet);
   const repaired = store.claim(id);
   const review = store.begin(id, repaired.fence, repaired.spec.budget)!;

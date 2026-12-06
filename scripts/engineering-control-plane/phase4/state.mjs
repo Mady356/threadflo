@@ -463,6 +463,7 @@ export class WorkspaceStore extends PlanStore {
         updatedAt: view.updatedAt, blockedBy: view.blockedBy, baselineUpdate: view.baselineUpdate, source: view.source,
         artifact: view.artifact ?? view.latestChecks?.artifact ?? null, checks: view.latestChecks?.checks?.map(check => ({ check: check.check, passed: check.passed })) ?? [],
         review: view.review, delivery: view.delivery, deliveryApproved: view.deliveryApproved, deliveryFailure: view.deliveryFailure, ci: view.ci,
+        checkRepairRetry: view.checkRepairRetry,
         publication: view.publication, captured: originReceipt(view.origin.captured), reviewedDigest: view.origin.reviewed.digest,
         correction: view.correction,
         followUp: followUpFor(view),
