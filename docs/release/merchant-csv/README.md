@@ -49,7 +49,19 @@ Rebuild the target-specific release manifest from the approved target snapshot b
 
 The [baseline browser run](evidence/baseline.json) used the reviewed pilot SHA `621489132bd0aa7e1841e19a71ccb6779d9ecf2c`. The item and supplier screens reported success with zero matching PostgreSQL records. The item appeared in the importing tab and disappeared from the fresh session. Sales could retrieve a canonical product omitted from the old product CSV.
 
-The three visual references are [complete](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=3040-39809), [partial](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=3040-39833) and [interrupted](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=3040-39882). The browser uses Threadflo task headers, notice and button tokens, and compact navigation rows. The device status bar in the Figma phone frame is native device chrome. The local screenshots show the app's Local preview marker.
+The [authenticated browser results](evidence/acceptance.json) cover a newly registered synthetic merchant on isolated Supabase. Imported records survived reload and a fresh authenticated browser session. Masters, Purchase and Sales could retrieve them. The test also covered a dropped confirmation response, concurrent and repeated requests, a spreadsheet-safe correction file, tenant and staff access, and unchanged stock and balances during import. An export of 1,009 product rows matched the product IDs in PostgreSQL exactly. The additional catalogue rows were generated through authenticated imports.
+
+The merchant completed email verification and password reset through Mailpit, then configured a branch and godown. The merchant invited a Sales staff member, who accepted with a local test OTP and switched between two businesses. The same merchant journey posted a Purchase and receipt, issued and paid a Sale, processed a return, completed a Production issue and receipt, and signed out. The browser reported zero page errors.
+
+TypeScript, the production build, workspace and onboarding regressions, Sales posting and Production receipt regressions passed. Lint reported zero errors and 181 warnings. A fresh Supabase PostgreSQL 17.6 rehearsal applied all 212 migrations and checked the gated schemas and operational RPC contracts. A native PostgreSQL rollback regression also checked variant and parent identities, retained aliases, leading-zero codes, attributes, price, unit, stock isolation and direct database grants.
+
+The browser screenshots use Threadflo's task headers, notice and button tokens, and compact navigation rows. The local app shows its Local preview marker. The partial result adds a row outcomes disclosure for reviewing individual records. The screenshots are available for founder review.
+
+| State | Browser screenshot | Figma frame |
+| --- | --- | --- |
+| Complete | [390 × 844](evidence/complete.png) | [3040:39809](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=3040-39809) |
+| Partial | [390 × 844](evidence/partial.png) | [3040:39833](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=3040-39833) |
+| Interrupted | [390 × 844](evidence/interrupted.png) | [3040:39882](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=3040-39882) |
 
 Run the browser acceptance script against a disposable local Supabase instance with GoTrue, PostgREST and Mailpit. Set the site URL to `http://127.0.0.1:3271`, allow its auth callback paths, require email confirmation and apply the full migration tree. Hosted email, SMS delivery and IRP registration require separate acceptance. Local staff acceptance uses the reserved NANP test number `12025550104` in the Supabase `auth.sms.test_otp` map and the matching value in `LOCAL_STAFF_TEST_OTP`. The disposable stack uses placeholder SMS provider configuration for the fixed test number. Set `LOCAL_STAFF_TEST_PHONE` to another mapped, reserved 202-555-0100 through 0109 number when repeating the test. [Supabase local auth testing](https://supabase.com/docs/guides/auth/testing-auth-flows)
 
