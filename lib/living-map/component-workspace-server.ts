@@ -86,7 +86,7 @@ function componentHistory(view: ReturnType<WorkspaceStore["viewWorkspace"]>, cha
 }
 
 const recentLimit = 35;
-export function readComponentWork(directory: string | undefined) {
+export function readComponentWork(directory: string | undefined, actor?: string) {
   if (!directory) return { available: false as const, goals: [], more: false };
   try {
     const store = openState(directory, WorkspaceStore).store as WorkspaceStore;
@@ -95,7 +95,7 @@ export function readComponentWork(directory: string | undefined) {
       try { selection = currentBaseline(); } catch { /* Keep historical work visible when the pin is unavailable. */ }
       const rows = store.all(`SELECT o.goal AS id, o.kind, o.source_id AS source FROM workspace_origins o
         JOIN goals g ON g.id=o.goal ORDER BY g.rowid DESC LIMIT ?`, recentLimit + 1) as { id: string; kind: ComponentOrigin["kind"]; source: string }[];
-      const goals = rows.slice(0, recentLimit).map(row => {
+      const goals = rows.slice(0, recentLimit).filter(row => store.canReadKnowledgeHandoff(row.id, actor ?? "")).map(row => {
         const view = store.viewWorkspace(row.id, selection);
         const origin = { kind: row.kind, id: row.source };
         const history = store.all(`SELECT at,kind,details FROM events WHERE goal=?

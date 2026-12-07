@@ -1,3 +1,4 @@
+import type { BrainIndex } from "./brain-index";
 import { createHash } from "node:crypto";
 import { ComponentNotes } from "./component-notes";
 import type { Decision, ScopedSession, SessionActivity } from "./scoped-session";
@@ -9,6 +10,9 @@ export class SharedKnowledge extends ComponentNotes {
   constructor(filename: string) {
     super(filename);
     this.db.exec(`
+      CREATE TABLE IF NOT EXISTS scoped_brain_index (
+        slot INTEGER PRIMARY KEY CHECK(slot=1), record TEXT NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS scoped_sessions (
         id TEXT PRIMARY KEY, updated TEXT NOT NULL, record TEXT NOT NULL
       );
@@ -34,6 +38,16 @@ export class SharedKnowledge extends ComponentNotes {
         PRIMARY KEY(actor,key)
       );
     `);
+  }
+
+  brainIndex() {
+    const row = this.one("SELECT record FROM scoped_brain_index WHERE slot=1");
+    return row ? decode<BrainIndex>(row) : null;
+  }
+
+  saveBrainIndex(index: BrainIndex, previous?: string | null) {
+    if (previous !== undefined && (this.brainIndex()?.observedAt ?? null) !== previous) throw new Error("brain_refresh_conflict");
+    this.write("INSERT INTO scoped_brain_index VALUES(1,?) ON CONFLICT(slot) DO UPDATE SET record=excluded.record", encode(index));
   }
 
   session(id: string) {

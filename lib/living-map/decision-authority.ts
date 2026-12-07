@@ -1,14 +1,13 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
+import { decisionChapter as brain, decisionPrefix as prefix, decisionSection as heading, decisionTab, readDecisionDocument } from "./brain-document";
+import { projectBrainDecisions } from "./brain-index";
 import type { Decision } from "./scoped-session";
 
-const brain = "1BdZkSM-xQZrUFpFvNwiVzhQPin08TTl4g0dyTlxqffo";
-const heading = "Threadflo Control Room decision records";
-const prefix = "THREADFLO_DECISION_V1 ";
 const limit = 4 * 1024 * 1024;
 type Authority = Exclude<Decision["authority"], null>;
-type DocumentRead = { revision: string; lines: string[]; insertAt: number };
+type DocumentRead = { revision: string; lines: string[]; insertAt: number; sectionReady?: boolean };
 type Entry = ReturnType<typeof decisionEntry>;
 type AuthorityStore = {
   read(): Promise<DocumentRead>;
@@ -25,13 +24,13 @@ function decisionEntry(decision: Decision) {
 export function authorityMode() {
   if (process.env.THREADFLO_BRAIN_MODE === "fixture") return "fixture";
   if (process.env.THREADFLO_BRAIN_MODE === "brain" && process.env.THREADFLO_BRAIN_EDITOR_TOKEN &&
-      /^[\w.-]+$/.test(process.env.THREADFLO_BRAIN_TAB ?? "")) return "brain";
+      process.env.THREADFLO_BRAIN_TAB === decisionTab) return "brain";
   return "unconfigured";
 }
 
 function checkEntry(document: DocumentRead, expected: Entry) {
-  if (document.lines.filter(line => line === heading).length !== 1) throw new Error("brain_section_required");
-  const lines = document.lines.slice(document.lines.indexOf(heading) + 1).filter(line => line.startsWith(prefix));
+  if (document.sectionReady === false || document.lines.filter(line => line.trimEnd() === heading).length !== 1) throw new Error("brain_section_required");
+  const lines = document.lines.slice(document.lines.findIndex(line => line.trimEnd() === heading) + 1).filter(line => line.startsWith(prefix));
   const entries = lines.map(line => JSON.parse(line.slice(prefix.length)) as Entry);
   const same = entries.filter(entry => entry.id === expected.id);
   if (same.length === 1 && JSON.stringify(same[0]) === JSON.stringify(expected)) return true;
@@ -69,32 +68,29 @@ async function boundedJson(response: Response) {
   } finally { reader.releaseLock(); }
 }
 
-type Tab = { tabProperties: { tabId: string }; childTabs?: Tab[];
-  documentTab?: { body?: { content: { endIndex?: number; paragraph?: { elements: { textRun?: { content?: string } }[] } }[] } } };
-function tabById(tabs: Tab[], id: string): Tab | undefined {
-  for (const tab of tabs) {
-    if (tab.tabProperties.tabId === id) return tab;
-    const child = tabById(tab.childTabs ?? [], id);
-    if (child) return child;
-  }
+const namespace = "https://docs.googleapis.com/v1/documents/" + brain;
+const documentQuery = "?includeTabsContent=true&suggestionsViewMode=PREVIEW_WITHOUT_SUGGESTIONS";
+function docsRequest(token: string, path: string, options: RequestInit = {}) {
+  return fetch(namespace + path, { ...options, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(6000),
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" } });
+}
+
+export function canRefreshBrainIndex() {
+  return Boolean(process.env.THREADFLO_BRAIN_READ_TOKEN || authorityMode() === "brain");
+}
+
+export async function refreshBrainIndex() {
+  const token = process.env.THREADFLO_BRAIN_READ_TOKEN ?? (authorityMode() === "brain" ? process.env.THREADFLO_BRAIN_EDITOR_TOKEN : undefined);
+  if (!token) throw new Error("brain_connector_unconfigured");
+  const doc = await boundedJson(await docsRequest(token, documentQuery));
+  return projectBrainDecisions(readDecisionDocument(doc), "direct");
 }
 
 function googleDocs(token: string, tabId: string): AuthorityStore {
-  const base = "https://docs.googleapis.com/v1/documents/" + brain;
-  const request = (path: string, options: RequestInit = {}) => fetch(base + path, {
-    ...options, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(6000),
-    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-  });
+  const request = (path: string, options: RequestInit = {}) => docsRequest(token, path, options);
   return {
     async read() {
-      const doc = await boundedJson(await request("?includeTabsContent=true&suggestionsViewMode=PREVIEW_WITHOUT_SUGGESTIONS"));
-      const content = tabById(doc.tabs ?? [], tabId)?.documentTab?.body?.content;
-      const insertAt = (content?.at(-1)?.endIndex ?? 0) - 1;
-      if (doc.documentId !== brain || typeof doc.revisionId !== "string" || !doc.revisionId || !content || insertAt < 1)
-        throw new Error("brain_revision_unavailable");
-      const lines = content.flatMap(item => item.paragraph
-        ? [item.paragraph.elements.map(element => element.textRun?.content ?? "").join("").trimEnd()] : []);
-      return { revision: doc.revisionId, lines, insertAt };
+      return readDecisionDocument(await boundedJson(await request(documentQuery)), tabId);
     },
     async append(before, line) {
       await boundedJson(await request(":batchUpdate", { method: "POST", body: JSON.stringify({
@@ -137,12 +133,19 @@ function connectedAuthority(root: string): { mode: Authority["mode"]; store: Aut
 export async function syncDecision(root: string, decision: Decision): Promise<Authority> {
   const { mode, store, reference } = connectedAuthority(root);
   if (decision.approval?.authority !== mode) throw new Error("brain_authority_mismatch");
+  if (mode === "brain" && (!decision.writeAuthorization ||
+      decision.writeAuthorization.approvedVersion !== decision.approval?.version))
+    throw new Error("brain_write_authorization_required");
   return { mode, reference, revision: await synchronize(store, decision) };
 }
 
 export async function verifyPinnedDecisions(root: string, decisions: Decision[]) {
   if (!decisions.length) return;
-  const { mode, store } = connectedAuthority(root);
+  const mode = authorityMode() === "fixture" ? "fixture" : "brain";
+  const token = process.env.THREADFLO_BRAIN_READ_TOKEN ??
+    (authorityMode() === "brain" ? process.env.THREADFLO_BRAIN_EDITOR_TOKEN : undefined);
+  if (mode === "brain" && !token) throw new Error("brain_connector_unconfigured");
+  const store = mode === "fixture" ? localFixture(root) : googleDocs(token!, decisionTab);
   const document = await store.read();
   for (const decision of decisions) {
     if (decision.authority?.mode !== mode || !checkEntry(document, decisionEntry(decision)) ||

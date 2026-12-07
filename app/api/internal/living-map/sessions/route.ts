@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-goals";
 import { engineeringResponseHeaders as headers, readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
-import { verifyPinnedDecisions } from "@/lib/living-map/decision-authority";
+import { engineeringTransition } from "@/lib/living-map/engineering-transition";
+import { updateBrainIndex, verifySessionDecisions } from "@/lib/living-map/session-decision-verification";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { SharedKnowledge } from "@/lib/living-map/shared-knowledge";
-import { component, id, invalid, object, version } from "@/lib/living-map/scoped-session-schema";
-import { clientPrincipal, contextChanges, handoffNotes, sessionAccess, sessionCommand, sessionFor, sessionView, synchronizeDecision,
+import { component, id, invalid, object, revision, short, version } from "@/lib/living-map/scoped-session-schema";
+import { brainStatus, clientPrincipal, indexedDecisions, contextChanges, handoffNotes, sessionAccess, sessionCommand, sessionFor, sessionView, synchronizeDecision,
   type KnowledgeActor } from "@/lib/living-map/scoped-session-service";
 import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
 import { currentBaseline } from "@/scripts/engineering-control-plane/phase4/baseline.mjs";
@@ -17,7 +18,7 @@ const reply = (value: unknown, status = 200) => NextResponse.json(value, { heade
 const errors: Record<string, number> = {
   invalid_command: 400, invalid_note: 400, not_found: 404, scope_denied: 403, origin_denied: 403, approval_required: 403,
   session_conflict: 409, note_conflict: 409, decision_changed: 409, decision_conflict: 409, idempotency_conflict: 409,
-  invalid_transition: 409, revalidation_required: 409, baseline_not_approved: 409, baseline_configuration_required: 503,
+  invalid_transition: 409, scope_unsupported: 409, brain_refresh_conflict: 409, brain_connector_unconfigured: 503, revalidation_required: 409, baseline_not_approved: 409, baseline_configuration_required: 503,
 };
 function fail(error: unknown) {
   const code = error instanceof Error && Object.hasOwn(errors, error.message) ? error.message : "knowledge_unavailable";
@@ -65,7 +66,10 @@ export async function GET(req: NextRequest) {
       const sessions = (actor.session ? [store.session(actor.session)] : store.sessions(node))
         .flatMap(session => session && sessionAccess(session, actor) && (!node || session.components.includes(node)) ? [session] : []);
       const decisions = sessions.flatMap(session => store.decisions(session.id).slice(0, 12)).slice(0, 40);
-      return reply({ sessions: sessions.map(({ id, title, objective, components, status, updated }) => ({ id, title, objective, components, status, updated })),
+      // A bearer credential pinned to a session cannot browse the component catalog outside that session.
+      const catalogScope = actor.session ? sessions.flatMap(item => item.components) : actor.read;
+      const scope = node ? (catalogScope && !catalogScope.includes(node) ? [] : [node]) : catalogScope;
+      return reply({ brain: brainStatus(store), indexed: indexedDecisions(store, scope), sessions: sessions.map(({ id, title, objective, components, status, updated }) => ({ id, title, objective, components, status, updated })),
         decisions: decisions.map(({ id, sessionId, status, text, components, authority }) => ({ id, sessionId, status, text, components, authority })) });
     });
   } catch (error) { return fail(error); }
@@ -77,10 +81,52 @@ export async function POST(req: NextRequest) {
     if (!actor) return reply({ error: "not_found" }, 404);
     if (!req.headers.get("content-type")?.startsWith("application/json")) return invalid();
     const body = object(await readEngineeringCommand(req, 32 * 1024), ["key", "action", "session", "version", "input"]);
-    const sessionId = id(body.session);
     const key = id(body.key);
+    if (body.action === "refresh_brain" && body.session === undefined) {
+      if (!actor.founder) throw new Error("scope_denied");
+      object(body.input ?? {}, []);
+      return await withLedger(async store => {
+        await updateBrainIndex(store);
+        return reply({ brain: brainStatus(store) });
+      });
+    }
+    const sessionId = id(body.session);
     const registry = componentRegistry();
     return await withLedger(async (store, goals, root) => {
+      if (body.action === "refresh_brain") {
+        if (!actor.founder) throw new Error("scope_denied");
+        object(body.input ?? {}, []);
+        sessionFor(store, actor, sessionId);
+        await updateBrainIndex(store);
+        return reply(sessionView(store, goals, actor, sessionFor(store, actor, sessionId), registry));
+      }
+      if (body.action === "preview_transition" || body.action === "approve_transition") {
+        if (!actor.founder) throw new Error("scope_denied");
+        const session = sessionFor(store, actor, sessionId);
+        const input = object(body.input, ["handoff", "finding", "digest"]);
+        const handoff = id(input.handoff);
+        const finding = short(input.finding, 16);
+        const approval = body.action === "approve_transition";
+        const reviewedDigest = approval ? revision(input.digest) : null;
+        const suppliedVersion = version(body.version);
+        const linked = goals.knowledgeHandoff(handoff);
+        if (!linked || linked.session !== sessionId) throw new Error("scope_unsupported");
+        const command = { action: "submit", key, objective: goals.viewWorkspace(handoff).objective,
+          origin: {}, reviewedDigest, handoff, suppliedVersion };
+        // Origination references come from the governed registry, never a caller-supplied path.
+        const { preview, baseline, origin, knowledge } = engineeringTransition(goals, session, handoff, finding);
+        command.origin = { id: origin.id, kind: origin.kind, digest: origin.digest, revision: origin.revision };
+        const prior = approval ? goals.commandReceipt(actor.id, command) : null;
+        if (prior) return reply({ goalId: prior });
+        if (suppliedVersion !== session.version || contextChanges(store, session, registry).length ||
+            (approval && preview.digest !== reviewedDigest)) throw new Error("revalidation_required");
+        if (!approval) return reply({ transition: preview });
+        try { await verifySessionDecisions(store, root, session.pinned); }
+        catch { throw new Error("decision_changed"); }
+        const goalId = goals.dispatch(actor.id, command, baseline, { ...origin, observation: null },
+          { ...knowledge, transition: { source: handoff, checks: preview.checks } });
+        return reply({ goalId });
+      }
       if (body.action === "handoff") {
         object(body.input ?? {}, []);
         if (!actor.founder) throw new Error("scope_denied");
@@ -92,9 +138,7 @@ export async function POST(req: NextRequest) {
         if (session.version !== requestVersion || session.status !== "active" || contextChanges(store, session, registry).length ||
             store.decisions(sessionId).some(item => item.status === "approved" && !session.decisions.some(ref => ref.id === item.id)))
           throw new Error("revalidation_required");
-        const pinned = session.decisions.map(ref => store.decision(ref.id));
-        if (pinned.some(item => !item)) throw new Error("decision_changed");
-        try { await verifyPinnedDecisions(root, pinned.flatMap(item => item ?? [])); }
+        try { await verifySessionDecisions(store, root, session.pinned); }
         catch { throw new Error("decision_changed"); }
         const pin = currentBaseline();
         const goalId = goals.dispatch(actor.id, command, pin, null, {
@@ -107,7 +151,9 @@ export async function POST(req: NextRequest) {
         await synchronizeDecision(store, root, actor, sessionId, id(input.id));
       } else {
         const receipt = sessionCommand(store, goals, actor, registry, body);
-        if (body.action === "approve" && receipt.decisionId) await synchronizeDecision(store, root, actor, sessionId, receipt.decisionId);
+        if (receipt.decisionId && (body.action === "authorize_brain_write" ||
+            (body.action === "approve" && store.decision(receipt.decisionId)?.approval?.authority === "fixture")))
+          await synchronizeDecision(store, root, actor, sessionId, receipt.decisionId);
       }
       return reply(sessionView(store, goals, actor, sessionFor(store, actor, sessionId), registry));
     });

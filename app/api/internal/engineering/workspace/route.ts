@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { engineeringResponseHeaders, readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
 import { engineeringGoalId, requireEngineeringFounder } from "@/lib/observability/engineering-goals";
 import { captureOrigin, currentOrigin, originKey, originSelection, type OriginKey } from "@/lib/observability/engineering-origin";
+import { verifySessionDecisions } from "@/lib/living-map/session-decision-verification";
+import { SharedKnowledge } from "@/lib/living-map/shared-knowledge";
 import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
 import { currentBaseline } from "@/scripts/engineering-control-plane/phase4/baseline.mjs";
 import { followUpFor, WorkspaceStore } from "@/scripts/engineering-control-plane/phase4/state.mjs";
@@ -71,7 +73,7 @@ export async function GET(req: NextRequest) {
       if (id !== null || [...parameters.keys()].sort().join() !== "originId,originKind") throw new Error("invalid_origin");
       const key = originKey(parameters.get("originKind"), parameters.get("originId"));
       return reply(withWorkspace(store => ({
-        ...store.linkedWork(key, pin), current: currentRecord(key), baseline: pin.baseline,
+        ...store.linkedWork(key, pin, founder.id), current: currentRecord(key), baseline: pin.baseline,
         online: store.overviewWorkspace(null, pin).online,
       })));
     }
@@ -102,6 +104,16 @@ export async function POST(req: NextRequest) {
       const latest = currentOrigin(requested);
       if (latest.revision !== packet.revision || latest.digest !== packet.digest) throw new Error("origin_changed");
     } else if (body.action !== "submit" && engineeringGoalId.test(body.id ?? "") && !["pause", "cancel"].includes(body.action)) {
+      const knowledge = withWorkspace(store => {
+        if (!store.canReadKnowledgeHandoff(body.id, founder.id)) throw new Error("unknown_goal");
+        return store.knowledgeHandoff(body.id);
+      });
+      if (knowledge?.transition && body.action !== "note") {
+        const { root, store } = openState(process.env.THREADFLO_ENGINEERING_STATE_DIR!, SharedKnowledge);
+        try { await verifySessionDecisions(store as SharedKnowledge, root, knowledge.pinned); }
+        catch { throw new Error("revalidation_required"); }
+        finally { store.close(); }
+      }
       const link = withWorkspace(store => store.origin(body.id));
       if (link) {
         const latest = currentOrigin(link.captured);

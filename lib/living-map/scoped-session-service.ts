@@ -5,9 +5,9 @@ import { engineeringGoalId } from "@/lib/observability/engineering-goals";
 import { containsOrigin, type ComponentRegistry } from "./component-workspace";
 import { noteChange } from "./component-notes";
 import { SharedKnowledge } from "./shared-knowledge";
-import { authorityMode, syncDecision } from "./decision-authority";
+import { authorityMode, canRefreshBrainIndex, syncDecision } from "./decision-authority";
 import { component, decisionRef, id, invalid, link, list, object, short, version } from "./scoped-session-schema";
-import type { Decision, HandoffNote, ProvenDecision, ScopedSession, SessionContext, SessionGoal, SessionView } from "./scoped-session";
+import type { BrainReadStatus, Decision, HandoffNote, ProvenDecision, ScopedSession, SessionContext, SessionGoal, SessionView } from "./scoped-session";
 
 export type KnowledgeActor = { id: string; founder: boolean; read?: string[]; write?: string[]; session?: string };
 const subset = (items: string[], scope: string[]) => items.every(item => scope.includes(item));
@@ -69,17 +69,30 @@ const proven = (decision: Decision): ProvenDecision => {
   return { id, text, criteria, components, rationale, previous, authority };
 };
 
+export function brainStatus(store: SharedKnowledge): BrainReadStatus {
+  const index = store.brainIndex();
+  return { checkedAt: index?.observedAt ?? null, connection: index?.connection ?? "unavailable",
+    sectionReady: index?.sectionReady ?? false, refreshAvailable: canRefreshBrainIndex(), unavailable: index?.unavailable ?? [] };
+}
+
+export function indexedDecisions(store: SharedKnowledge, components?: string[]): ProvenDecision[] {
+  return (store.brainIndex()?.records ?? []).filter(item => !components || subset(item.components, components));
+}
+
 export function captureSessionContext(store: SharedKnowledge, session: ScopedSession, registry: ComponentRegistry): SessionContext {
   const components = registry.components.filter(item => session.components.includes(item.id));
   const decisionMode = authorityMode() === "fixture" ? "fixture" : "brain";
+  const indexed = indexedDecisions(store, session.components);
   const decisions = session.decisions.map(ref => {
+    const historical = indexed.find(item => item.id === ref.id && item.authority?.revision === ref.revision);
+    if (historical) return historical;
     const decision = store.decision(ref.id);
     if (!decision || decision.authority?.revision !== ref.revision || decision.authority.mode !== decisionMode ||
         decision.status !== "approved" || !subset(decision.components, session.components)) throw new Error("decision_changed");
     return proven(decision);
   });
-  const knownDecisions = store.relatedDecisions(session.components, decisionMode)
-    .filter(item => item.status === "approved").flatMap(item => item.authority ? [{ id: item.id, revision: item.authority.revision }] : []);
+  const knownDecisions = [...indexed, ...store.relatedDecisions(session.components, decisionMode)
+    .filter(item => item.status === "approved")].flatMap(item => item.authority ? [{ id: item.id, revision: item.authority.revision }] : []);
   const findings = registry.findings.filter(item => session.findings.includes(item.id));
   return {
     schemaVersion: 1, repository: registry.revision, registry: registry.graphVersion,
@@ -94,7 +107,10 @@ export function captureSessionContext(store: SharedKnowledge, session: ScopedSes
 
 export function contextChanges(store: SharedKnowledge, session: ScopedSession, registry: ComponentRegistry) {
   const mode = authorityMode() === "fixture" ? "fixture" : "brain";
+  const indexed = indexedDecisions(store, session.components);
   const changed = session.pinned.decisions.flatMap(decision => {
+    if (decision.indexed) return indexed.some(item => item.id === decision.id && item.authority?.revision === decision.authority?.revision)
+      ? [] : [{ id: decision.id, reason: "The reviewed wording in the Brain changed or could not be identified." }];
     const latest = store.decision(decision.id);
     return latest?.status !== "approved" || latest.authority?.mode !== mode || latest.authority?.revision !== decision.authority?.revision
       ? [{ id: decision.id, reason: "An attached decision was superseded or its authority changed." }] : [];
@@ -103,7 +119,7 @@ export function contextChanges(store: SharedKnowledge, session: ScopedSession, r
     const known = session.pinned.knownDecisions;
     const newlyApproved = store.relatedDecisions(session.components, mode).some(item =>
       item.status === "approved" && !known.some(ref => ref.id === item.id && ref.revision === item.authority?.revision));
-    if (newlyApproved) changed.push({ id: "decisions", reason: "A newer approved decision covers this scope. Review it before pinning the context again." });
+    if (newlyApproved || indexed.some(item => !known.some(ref => ref.id === item.id && ref.revision === item.authority?.revision))) changed.push({ id: "decisions", reason: "A newer approved decision covers this scope. Review it before pinning the context again." });
   }
   if (session.pinned.repository !== registry.revision || session.pinned.registry !== registry.graphVersion)
     changed.push({ id: "repository", reason: "The source or component registry changed since this context was pinned." });
@@ -112,13 +128,16 @@ export function contextChanges(store: SharedKnowledge, session: ScopedSession, r
 
 export function readSessionGoals(goals: WorkspaceStore, session: ScopedSession): SessionGoal[] {
   const rows = goals.all(`SELECT goal,context FROM workspace_knowledge_handoffs WHERE session=? ORDER BY rowid DESC LIMIT 24`, session.id) as { goal: string; context: string }[];
-  const attached = new Map(rows.map(row => [row.goal, JSON.parse(row.context) as { pinned: SessionContext; notes: HandoffNote[] }]));
+  const attached = new Map(rows.map(row => [row.goal, JSON.parse(row.context) as { pinned: SessionContext; notes: HandoffNote[]; transition?: { source: string; checks: string[] } }]));
   return [...new Set([...attached.keys(), ...session.linkedGoals])].slice(0, 24).map(goalId => {
     const view = goals.viewWorkspace(goalId);
     const result = followUpFor(view);
     const integrated = result?.integration?.status === "verified" ? result.integration.receipt?.revision ?? null : null;
     const verification = result?.state ?? null;
-    return { id: goalId, title: view.objective, status: view.status, candidate: result?.candidateRevision ?? null,
+    const transition = attached.get(goalId)?.transition;
+    const executionScope = transition ? { pathCeiling: view.origin?.reviewed.paths ?? [],
+      checks: transition.checks, planApproved: Boolean(view.approved) } : undefined;
+    return { id: goalId, title: view.objective, status: view.status, stage: view.stage, promotedFrom: transition?.source, executionScope, candidate: result?.candidateRevision ?? null,
       integrated, verification, context: attached.get(goalId)?.pinned ?? null, supportingNotes: attached.get(goalId)?.notes ?? [] };
   });
 }
@@ -138,8 +157,9 @@ export function sessionView(store: SharedKnowledge, goals: WorkspaceStore, actor
     }),
     decisions: store.decisions(session.id).slice(0, 40),
     goals: readSessionGoals(goals, session), activity: store.activity(session.id),
-    changed: contextChanges(store, session, registry), sync: mode,
-    available: store.relatedDecisions(session.components, allowedAuthority).filter(item => item.status === "approved").slice(0, 25).map(proven),
+    changed: contextChanges(store, session, registry), sync: mode, brain: brainStatus(store),
+    available: [...indexedDecisions(store, session.components),
+      ...store.relatedDecisions(session.components, allowedAuthority).filter(item => item.status === "approved").slice(0, 25).map(proven)],
   };
 }
 
@@ -159,6 +179,7 @@ export async function synchronizeDecision(store: SharedKnowledge, root: string, 
   const current = store.decision(decisionId);
   if (!actor.founder || session.status !== "active" || current?.sessionId !== sessionId || !current.approval) throw new Error("approval_required");
   if (current.status === "approved" || current.status === "superseded") return;
+  if (current.approval.authority === "brain" && !current.writeAuthorization) throw new Error("approval_required");
   if (!["sync_pending", "sync_failed"].includes(current.status) || !subset(current.components, session.components)) throw new Error("invalid_transition");
   let authority: Decision["authority"] = null;
   let syncError: string | null = null;
@@ -297,13 +318,20 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           break;
         }
         case "submit_decision":
+        case "authorize_brain_write":
         case "approve": {
           const fields = object(input, ["id", "version"]);
           decisionId = id(fields.id);
           const decision = store.decision(decisionId);
           if (!decision || decision.sessionId !== sessionId || decision.version !== version(fields.version)) throw new Error("decision_conflict");
           if (action === "approve") store.saveDecision(approve(store, actor, decision));
-          else {
+          else if (action === "authorize_brain_write") {
+            if (!actor.founder || decision.approval?.authority !== "brain" ||
+                !["sync_pending", "sync_failed"].includes(decision.status) || decision.writeAuthorization)
+              throw new Error("approval_required");
+            store.saveDecision({ ...decision, version: decision.version + 1, updated: stamp(),
+              writeAuthorization: { founder: actor.id, approvedVersion: decision.approval.version, at: stamp() } });
+          } else {
             if (!["draft", "proposed"].includes(decision.status) || (!actor.founder && decision.author !== actor.id))
               throw new Error("invalid_transition");
             store.saveDecision({ ...decision, version: decision.version + 1, updated: stamp(), status: "awaiting_approval" });
@@ -332,6 +360,7 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           const fields = object(input, ["id"]);
           reference = id(fields.id);
           if (!engineeringGoalId.test(reference) || session.linkedGoals.length >= 12) return invalid();
+          if (!goals.canReadKnowledgeHandoff(reference, actor.id)) throw new Error("scope_denied");
           const origin = goals.origin(reference)?.captured;
           if (!origin || !registry.components.some(item => session.components.includes(item.id) && containsOrigin(item, origin)))
             throw new Error("scope_denied");

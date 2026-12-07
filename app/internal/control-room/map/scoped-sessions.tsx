@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { mapHref, type Component } from "@/lib/living-map/component-workspace";
-import { decisionLabels, type Decision, type ScopedSession, type SessionView } from "@/lib/living-map/scoped-session";
+import { decisionLabels, type BrainReadStatus, type Decision, type ProvenDecision, type TransitionPreview, type ScopedSession, type SessionView } from "@/lib/living-map/scoped-session";
 import { goalHref } from "../goals/workspace-location";
 import { formatTime, label } from "../control-room-model";
 import styles from "./workspace.module.css";
@@ -19,6 +19,9 @@ const statusMessage: Record<string, string> = {
   baseline_configuration_required: "An approved repository baseline is required to prepare a handoff.",
   scope_denied: "Your access does not cover this action or component.",
   invalid_command: "Check the entered details.",
+  scope_unsupported: "This handoff has no approved engineering scope for the selected finding.",
+  brain_connector_unconfigured: "A live Brain connection is unavailable. Saved context remains visible.",
+  brain_refresh_conflict: "The Brain index just changed. Refresh to see the latest checked revision.",
 };
 const sessionLabels = { active: "Active", paused: "Paused", archived: "Archived" };
 const activityLabels: Record<string, string> = {
@@ -27,33 +30,73 @@ const activityLabels: Record<string, string> = {
   submit_decision: "Submitted for founder approval", approve: "Founder approval recorded", pin: "Context reviewed",
   status: "Session status changed", attach_note: "Observation attached", attach_goal: "Goal attached", attach_finding: "Finding attached",
   edit: "Session updated", "engineering.handoff": "Scoped engineering handoff prepared",
+  "engineering.transition": "Separate engineering goal approved", authorize_brain_write: "Exact Brain write authorized",
 };
 
 export const sessionHref = (component: string, session: string) => mapHref(component, "map", "work") + "&session=" + encodeURIComponent(session);
 
 type Index = {
+  brain: BrainReadStatus; indexed: ProvenDecision[];
   sessions: Pick<ScopedSession, "id" | "title" | "status" | "updated" | "components">[];
   decisions: Pick<Decision, "id" | "sessionId" | "status" | "text" | "components" | "authority">[];
 };
 
+function BrainStatus({ status }: { status: BrainReadStatus }) {
+  const message = status.connection === "direct" ? "Brain read verified"
+    : status.connection === "connector_capture" ? "Verified Brain snapshot" : "Brain connection unavailable";
+  return <p className={styles.meta}>{message}{status.checkedAt && " · Checked " + formatTime(status.checkedAt)}
+    {status.connection !== "unavailable" && !status.sectionReady && " · Write section unavailable"}
+    {status.unavailable.length > 0 && " · Some source records require review"}</p>;
+}
+
+function IndexedDecision({ item }: { item: ProvenDecision }) {
+  return <details><summary>{item.indexed?.title ?? item.id}</summary>
+    <p>{item.text}</p><p>{item.rationale}</p>
+    {item.indexed && <p className={styles.meta}>{item.indexed.approval}</p>}
+    {item.authority?.reference && <a href={item.authority.reference} target="_blank" rel="noreferrer">Open Brain evidence</a>}
+    <p className={styles.meta}>Wording revision <code>{item.authority?.revision}</code></p>
+  </details>;
+}
+
 export function SessionIndex({ component, area }: { component?: string; area: "map" | "improvements" | "history" }) {
   const [data, setData] = useState<Index | null>(null);
   const [failed, setFailed] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const [failedRefresh, setFailedRefresh] = useState(false);
+  async function checkBrain() {
+    setRefreshing(true);
+    setFailedRefresh(false);
+    try {
+      const result = await fetch(endpoint, { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "refresh_brain", key: crypto.randomUUID() }) });
+      if (!result.ok) throw new Error();
+      setRefresh(value => value + 1);
+    } catch { setFailedRefresh(true); }
+    finally { setRefreshing(false); }
+  }
   useEffect(() => {
     const request = new AbortController();
     fetch(endpoint + (component ? "?component=" + encodeURIComponent(component) : ""), { cache: "no-store", signal: request.signal })
       .then(async response => {
         if (!response.ok) throw new Error();
         setData(await response.json());
+        setFailed(false);
       }).catch(() => { if (!request.signal.aborted) setFailed(true); });
     return () => request.abort();
-  }, [component]);
+  }, [component, refresh]);
   const sessions = data?.sessions.filter(item => area !== "map" || item.status !== "archived") ?? [];
   const decisions = data?.decisions.filter(item => area !== "improvements" || !["approved", "superseded"].includes(item.status)) ?? [];
   return <section aria-label={area === "history" ? "Decision history" : "Scoped sessions"}>
     <h3>{area === "history" ? "Decision history" : area === "improvements" ? "Pending decisions and sessions" : "Scoped sessions"}</h3>
     {component && area === "map" && <Link href={sessionHref(component, "new")} prefetch={false}>Create session</Link>}
     {failed && <p role="status">The session ledger is unavailable.</p>}
+    {data && area !== "improvements" && <>
+      <BrainStatus status={data.brain} />
+      {data.brain.refreshAvailable && <button type="button" disabled={refreshing} onClick={checkBrain}>Check Brain</button>}
+      {failedRefresh && <p role="status">The Brain could not be reached. Displaying the last verified record.</p>}
+      {data.indexed.map(item => <IndexedDecision key={item.id} item={item} />)}
+    </>}
     {data && !sessions.length && <p className={styles.meta}>No sessions in this view.</p>}
     {sessions.length > 0 && <ul>{sessions.map(item => <li key={item.id}>
       <Link href={sessionHref(component ?? item.components[0], item.id)} prefetch={false}>{item.title}</Link> · {sessionLabels[item.status]}
@@ -72,6 +115,7 @@ export function ScopedSessionPanel({ selection, selected, components }: {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [refresh, setRefresh] = useState(0);
+  const [transition, setTransition] = useState<TransitionPreview | null>(null);
   const [openedGoal, setOpenedGoal] = useState<string | null>(null);
   const newNote = useRef<string | null>(null);
   const newDecision = useRef<string | null>(null);
@@ -100,7 +144,9 @@ export function ScopedSessionPanel({ selection, selected, components }: {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       last.current = null;
-      if (data.goalId) {
+      if (data.transition) setTransition(data.transition);
+      else if (data.goalId) {
+        setTransition(null);
         setOpenedGoal(data.goalId);
         setRefresh(value => value + 1);
       } else {
@@ -228,7 +274,7 @@ export function ScopedSessionPanel({ selection, selected, components }: {
         {decision.status === "awaiting_approval" && !decision.previous &&
           view.available.some(item => item.components.some(component => decision.components.includes(component))) &&
           <p className={styles.meta}>Other approved decisions cover this area. Review their wording before approval.</p>}
-        {decision.syncError && <p role="status">The Brain did not confirm this revision. {label(decision.syncError)}</p>}
+        {decision.syncError && <p role="status">The Brain did not confirm this revision. The approval and wording are saved.</p>}
         {decision.approval && <p className={styles.meta}>Founder approval recorded {formatTime(decision.approval.at)}.</p>}
         {(decision.authority || decision.criteria.length > 0 || decision.evidence.length > 0 || decision.discussion.length > 0) &&
           <details><summary>Approval and source evidence</summary>
@@ -250,7 +296,14 @@ export function ScopedSessionPanel({ selection, selected, components }: {
               <button type="button" className={styles.primary} disabled={busy}
                 onClick={() => run("approve", { id: decision.id, version: decision.version })}>Approve exact revision</button>
             </details>}
-          {active && view.founder && (decision.status === "sync_failed" || decision.status === "sync_pending") &&
+          {active && view.founder && ["sync_pending", "sync_failed"].includes(decision.status) && decision.approval?.authority === "brain" &&
+            !decision.writeAuthorization && <details><summary>Review exact Brain write</summary>
+              <p>{decision.text}</p>
+              <p>Confirm UPD-01 review of the affected Brain records before authorizing this exact revision in Chapter 08.</p>
+              <button disabled={busy} onClick={() => run("authorize_brain_write", { id: decision.id, version: decision.version })}>Authorize exact Brain write</button>
+            </details>}
+          {active && view.founder && ["sync_pending", "sync_failed"].includes(decision.status) &&
+            (decision.approval?.authority === "fixture" || decision.writeAuthorization) &&
             <button disabled={busy} onClick={() => run("sync", { id: decision.id })}>Retry Brain synchronization</button>}
           {active && view.founder && decision.status === "approved" && !session.decisions.some(ref => ref.id === decision.id) &&
             <button disabled={busy} onClick={() => pin([...session.decisions.map(ref => ref.id), decision.id])}>Attach approved revision</button>}
@@ -273,8 +326,8 @@ export function ScopedSessionPanel({ selection, selected, components }: {
             <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
           <label>Supporting evidence link<input type="url" name="evidence" maxLength={500} /></label>
           <label>Discussion link<input type="url" name="discussion" maxLength={500} /></label>
-          {view.available.length > 0 && <label>Supersede approved decision<select name="previous"><option value="">New decision</option>
-            {view.available.map(item => <option key={item.id} value={item.id}>{item.text}</option>)}</select></label>}
+          {view.available.some(item => !item.indexed) && <label>Supersede approved decision<select name="previous"><option value="">New decision</option>
+            {view.available.filter(item => !item.indexed).map(item => <option key={item.id} value={item.id}>{item.text}</option>)}</select></label>}
           {view.notes.length > 0 && <fieldset className={styles.scopeOptions}><legend>Source observations</legend>
             {view.notes.map(note => <label key={note.id}><input type="checkbox" name="notes" value={note.id} />{note.text.slice(0, 100)}</label>)}
           </fieldset>}
@@ -287,7 +340,25 @@ export function ScopedSessionPanel({ selection, selected, components }: {
       {openedGoal && <p role="status">Engineering handoff saved. Execution remains locked.</p>}
       {view.goals.map(goal => <article key={goal.id} className={styles.card}>
         <h3><Link href={goalHref(goal.id, selected.id)} prefetch={false}>{goal.title}</Link></h3>
-        <p>{goal.context ? "Scoped engineering handoff" : label(goal.status)}</p>
+        <p>{goal.promotedFrom ? "Separately approved engineering goal" : goal.context ? "Scoped engineering handoff" : label(goal.status)}</p>
+        {active && view.founder && goal.stage === "handoff" && goal.status === "paused" && view.findings.length > 0 &&
+          !view.goals.some(item => item.promotedFrom === goal.id) && <details><summary>Review engineering transition</summary>
+            <form onSubmit={event => submit(event, "preview_transition", data => ({ handoff: goal.id, finding: data.get("finding") }))}>
+              <label>Attached engineering finding<select name="finding">{view.findings.map(item =>
+                <option key={item.id} value={item.id}>{item.id} · {item.title}</option>)}</select></label>
+              <button disabled={busy || view.changed.length > 0}>Check engineering scope</button>
+            </form>
+            {transition?.handoff === goal.id && <>
+              <p>Existing engineering scope and required verification</p>
+              <ul>{transition.paths.map(path => <li key={path}><code>{path}</code></li>)}</ul>
+              <p>Checks {transition.checks.join(", ")}</p>
+              <details><summary>Baseline evidence</summary><code>{transition.baseline}</code></details>
+              <button type="button" disabled={busy || view.changed.length > 0}
+                onClick={() => run("approve_transition", { handoff: goal.id, finding: transition.finding, digest: transition.digest })}>
+                Approve separate engineering goal
+              </button>
+            </>}
+          </details>}
         {goal.context && <details><summary>Planning context</summary>
           <p>Baseline <code>{goal.context.repository}</code></p>
           <ul>{goal.context.decisions.map(item => <li key={item.id}>{item.text} <code>{item.authority?.revision}</code></li>)}</ul>
@@ -316,6 +387,11 @@ export function ScopedSessionPanel({ selection, selected, components }: {
     </section>
     <aside aria-label="Session context" className={styles.inspector}>
       <h2>Session context</h2>
+      <section><h3>Brain connection</h3>
+        <BrainStatus status={view.brain} />
+        {view.founder && view.brain.refreshAvailable && <button disabled={busy} onClick={() => run("refresh_brain")}>Check Brain</button>}
+        {view.available.filter(item => item.indexed).map(item => <IndexedDecision key={item.id} item={item} />)}
+      </section>
       <section><h3>Can read</h3><div className={styles.chips}>{view.components.map(item => <span key={item.id}>{item.name}</span>)}</div></section>
       <section><h3>Can edit in this session</h3><p>{view.write.length
         ? "Observations and proposed decisions in " + view.components.filter(item => view.write.includes(item.id)).map(item => item.name).join(", ")

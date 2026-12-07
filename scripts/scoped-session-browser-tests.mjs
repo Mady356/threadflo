@@ -190,6 +190,12 @@ try {
   const handoff = (await view(secondContext, session)).goals[0];
   assert.equal(handoff.status, "paused");
   assert.equal(handoff.context.decisions[0].authority.revision, approved.authority.revision);
+  const toolCatalog = (await rpc(20, "tools/list")).result.tools;
+  if (toolCatalog.some(item => item.name === "read_goal")) {
+    const throughMcp = JSON.parse((await rpc(21, "tools/call", { name: "read_goal", arguments: { session, goal: handoff.id } })).result.content[0].text);
+    assert.equal(throughMcp.goal.context.decisions[0].authority.revision, approved.authority.revision);
+    assert.equal(throughMcp.goal.executionScope, undefined);
+  }
   const goalsUrl = app.origin + "/api/internal/engineering/workspace";
   const picked = (await (await secondContext.request.get(goalsUrl + "?id=" + handoff.id)).json()).selected;
   assert.equal(picked.stage, "handoff");

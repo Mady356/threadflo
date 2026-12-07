@@ -1,3 +1,4 @@
+import { indexedDecisionId } from "./brain-index";
 import { getNode } from "./graph";
 import { validNoteId } from "./component-notes";
 
@@ -37,5 +38,5 @@ export function link(value: unknown) {
 }
 export function decisionRef(value: unknown) {
   const ref = object(value, ["id", "revision"]);
-  return { id: id(ref.id), revision: revision(ref.revision) };
+  return { id: typeof ref.id === "string" && indexedDecisionId(ref.id) ? ref.id : id(ref.id), revision: revision(ref.revision) };
 }

@@ -30,6 +30,14 @@ const write = action => args => request(null, { ...args, action });
 const tools = {
   list_sessions: tool("List sessions accessible to this credential.", schema({}), () => request()),
   list_components: tool("Read the components selected in an accessible session.", sessionArg, async args => (await request(args)).components),
+  read_goal: tool("Read a selected goal and its pinned context from an authorized session.",
+    schema({ session: uuid, goal: uuid }), async ({ session, goal }) => {
+      const view = await request({ session });
+      const selected = view.goals.find(item => item.id === goal);
+      if (!selected) throw new Error("not_found");
+      return { goal: selected, session, read: view.read, write: view.write, components: view.components,
+        contextChanges: view.changed, engineeringAuthority: "Separate founder approval is required" };
+    }),
   read_session: tool("Read the pinned requirements, components, observations, linked goals and verification history of a scoped session.", sessionArg, request),
   add_note: tool("Save a new component observation within the session write scope.", commandArgs(schema({ id: uuid, component: string, text: string })),
     ({ input, ...rest }) => write("note")({ ...rest, input: { ...input, expectedVersion: 0 } })),
@@ -71,7 +79,9 @@ for await (const line of lineReader) {
   } else if (message.method === "ping") send({ result: {} });
   else if (state !== "ready") send({ error: { code: -32002, message: "Initialize first" } });
   else if (message.method === "tools/list") {
-    send({ result: { tools: Object.entries(tools).map(([name, metadata]) => ({ name, description: metadata.description, inputSchema: metadata.inputSchema })) } });
+    send({ result: { tools: Object.entries(tools).map(([name, metadata]) => ({ name, description: metadata.description,
+      inputSchema: metadata.inputSchema, annotations: { readOnlyHint: /^(list_|read_)/.test(name), destructiveHint: false,
+        idempotentHint: true, openWorldHint: false } })) } });
   } else if (message.method === "tools/call" && Object.hasOwn(tools, message.params?.name)) {
     try {
       const data = await tools[message.params.name].run(message.params.arguments ?? {});

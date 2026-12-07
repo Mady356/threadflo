@@ -101,17 +101,22 @@ test("fixture readback, session scope and exact handoff remain durable across co
 test("Docs adapter uses the exact revision guard and reads back after a lost acknowledgement", async t => {
   environment(t, "brain");
   process.env.THREADFLO_BRAIN_EDITOR_TOKEN = "fixture-editor-token";
-  process.env.THREADFLO_BRAIN_TAB = "t.fixture";
+  process.env.THREADFLO_BRAIN_TAB = "t.0";
   let revision = "before";
   let body = heading + "\n";
   const inserted: string[] = [];
+  let concurrentEdit = false;
   t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
     assert.equal(new URL(url).origin, "https://docs.googleapis.com");
     assert.equal(new Headers(options.headers).get("authorization"), "Bearer fixture-editor-token");
     if (url.endsWith(":batchUpdate")) {
       const update = JSON.parse(String(options.body));
       assert.equal(update.writeControl.requiredRevisionId, revision);
-      assert.deepEqual(update.requests[0].insertText.location, { tabId: "t.fixture", index: body.length });
+      if (concurrentEdit) {
+        revision = "an-editor-advanced-the-document";
+        return Response.json({ error: { status: "FAILED_PRECONDITION" } }, { status: 400 });
+      }
+      assert.deepEqual(update.requests[0].insertText.location, { tabId: "t.0", index: body.length });
       const text = update.requests[0].insertText.text;
       body += text;
       inserted.push(text);
@@ -119,7 +124,7 @@ test("Docs adapter uses the exact revision guard and reads back after a lost ack
       throw new Error("fixture_lost_acknowledgement");
     }
     return Response.json({ documentId: decisionChapter, revisionId: revision,
-      tabs: [{ tabProperties: { tabId: "t.fixture" }, documentTab: { body: {
+      tabs: [{ tabProperties: { tabId: "t.0" }, documentTab: { body: {
         content: body.split("\n").map(text => ({ endIndex: body.length + 1, paragraph: { elements: [{ textRun: { content: text } }] } })),
       } } }],
     });
@@ -129,9 +134,12 @@ test("Docs adapter uses the exact revision guard and reads back after a lost ack
     rationale: "Avoid ambiguous matches.", criteria: ["Use exact identity."], components: [production], evidence: [],
     sources: [], discussion: [], previous: null, author: founder.id, created: "2026-12-06T00:00:00Z", updated: "2026-12-06T00:00:00Z",
     approval: { by: founder.id, at: "2026-12-06T00:00:00Z", version: 2, authority: "brain" }, authority: null, syncError: null,
+    writeAuthorization: { founder: founder.id, approvedVersion: 2, at: "2026-12-06T00:00:01Z" },
   };
   await assert.rejects(syncDecision("/unused", { ...decision,
     approval: { ...decision.approval!, authority: "fixture" } }), /brain_authority_mismatch/);
+  assert.equal(inserted.length, 0);
+  await assert.rejects(syncDecision("/unused", { ...decision, writeAuthorization: undefined }), /brain_write_authorization_required/);
   assert.equal(inserted.length, 0);
   const first = await syncDecision("/unused", decision);
   assert.equal(first.revision, "verified-revision");
@@ -140,5 +148,8 @@ test("Docs adapter uses the exact revision guard and reads back after a lost ack
   assert.equal(inserted.length, 1);
   await verifyPinnedDecisions("/unused", [{ ...decision, authority: first }]);
   await assert.rejects(syncDecision("/unused", { ...decision, text: "Different wording." }), /brain_decision_conflict/);
+  assert.equal(inserted.length, 1);
+  concurrentEdit = true;
+  await assert.rejects(syncDecision("/unused", { ...decision, id: randomUUID() }), /brain_access_failed/);
   assert.equal(inserted.length, 1);
 });

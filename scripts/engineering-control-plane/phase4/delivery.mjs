@@ -5,6 +5,7 @@ import { canWrite, git, origin } from "./workspace.mjs";
 
 export function deliverLocal(store, root, repo, id, { selection, inputs } = {}) {
   if (!agentId.test(id)) throw new Error("invalid_goal");
+  if (!store.knowledgeCurrent(store.knowledgeHandoff(id))) throw new Error("revalidation_required");
   const goal = store.get(id);
   const phase = store.workspace(id);
   const source = goal.spec.baseline;

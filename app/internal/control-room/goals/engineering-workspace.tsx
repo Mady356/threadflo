@@ -26,7 +26,7 @@ type Accounting = { activeMs: number; queueMs: number; approvalMs: number; model
 type Activity = { kind: string; at: number; details: Record<string, string | number | boolean | undefined> };
 type Goal = { id: string; digest: string; fence: number; objective: string; source: string; priority: string; status: string; reason: string | null;
   stage: string; origin: { captured: CapturedOrigin; reviewed: CapturedOrigin } | null;
-  knowledge?: { session: string; pinned: SessionContext; notes: HandoffNote[] };
+  knowledge?: { session: string; pinned: SessionContext; notes: HandoffNote[]; transition?: { source: string; checks: string[] } };
   currentOrigin: RepositoryOrigin | null; followUp: FollowUp | null; correction: string | null;
   plan: Plan | null; planDigest: string | null; notes: string[]; tasks: { id: string; status: string; handoff?: { paths: string[]; digest: string } }[];
   budget: { turns: number; reportedTokens: number; wallMs: number }; attempts: number; usage: number;
@@ -247,7 +247,10 @@ function WorkspaceScreen({ location, commands }: {
               {goal.stage === "handoff" && !goal.knowledge && <p>This handoff is available to the subsystem owner. Execution requires an approved policy for that subsystem.</p>}
               {goal.knowledge && <section aria-label="Pinned session context">
                 <h3>Pinned session context</h3>
-                <p>Execution paths are empty. This handoff requires a separately approved engineering scope and usage allowance.</p>
+                {goal.knowledge.transition
+                  ? <p>Discovery requires a verified included allowance. Changes require a separately approved plan.</p>
+                  : <p>Execution paths are empty. This handoff requires a separately approved engineering scope and usage allowance.</p>}
+                {goal.knowledge.transition && <p><Link href={goalHref(goal.knowledge.transition.source, component)}>Open source handoff</Link></p>}
                 <p><Link href={mapHref(goal.knowledge.pinned.components[0], "map", "work") + "&session=" + goal.knowledge.session}>Open scoped session</Link></p>
                 {goal.knowledge.pinned.decisions.length > 0 && <ul>{goal.knowledge.pinned.decisions.map(item =>
                   <li key={item.id}>{item.text} · {item.authority?.mode === "fixture" ? "Test fixture revision" : "Brain revision"}
@@ -311,7 +314,7 @@ function WorkspaceScreen({ location, commands }: {
             </form>}
             <div className={common.controls}>
               {active.includes(goal.status) && button("pause", "Pause")}
-              {goal.status === "paused" && goal.stage !== "handoff" && button("resume", "Resume")}
+              {goal.status === "paused" && goal.stage !== "handoff" && button("resume", goal.knowledge?.transition && goal.stage === "discovery" ? "Start read-only discovery" : "Resume")}
               {goal.correctionRetry && !goal.baselineUpdate && button("resume", "Retry requested correction")}
               {goal.checkRepairRetry && !goal.baselineUpdate && button("resume", goal.checkRepairVerificationOnly ? "Recheck saved candidate" : "Retry failed-check repair")}
               {goal.status === "failed" && !goal.checkRepairRetry && ["model_tool_denied", "model_protocol_rejected", "model_turn_incomplete", "workspace_execution_unavailable"].includes(goal.reason ?? "")

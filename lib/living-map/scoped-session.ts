@@ -10,8 +10,17 @@ export type Decision = {
   approval: { by: string; at: string; version: number; authority: "brain" | "fixture" } | null;
   authority: { mode: "brain" | "fixture"; reference: string | null; revision: string } | null;
   syncError: string | null;
+  writeAuthorization?: { founder: string; approvedVersion: number; at: string };
 };
-export type ProvenDecision = Pick<Decision, "id" | "text" | "criteria" | "components" | "rationale" | "previous" | "authority">;
+export type ProvenDecision = Pick<Decision, "id" | "text" | "criteria" | "components" | "rationale" | "previous" | "authority"> & {
+  indexed?: { title: string; approval: string; documentRevision: string; predecessor?: string };
+};
+export type BrainReadStatus = {
+  checkedAt: string | null; connection: "direct" | "connector_capture" | "unavailable"; sectionReady: boolean;
+  refreshAvailable: boolean; unavailable: string[];
+};
+export type TransitionPreview = { handoff: string; finding: string; baseline: string; paths: string[]; checks: string[]; digest: string };
+
 export type SessionContext = {
   schemaVersion: 1; repository: string | null; registry: number;
   components: string[]; decisions: ProvenDecision[]; knownDecisions?: DecisionRef[];
@@ -28,7 +37,9 @@ export type ScopedSession = {
 };
 export type SessionActivity = { at: string; actor: string; action: string; reference: string | null };
 export type HandoffNote = { id: string; version: number; component: string; text: string };
-export type SessionGoal = { id: string; title: string; status: string; candidate: string | null; integrated: string | null; verification: string | null; context: SessionContext | null; supportingNotes: HandoffNote[] };
+export type SessionGoal = { id: string; title: string; status: string; candidate: string | null; integrated: string | null; verification: string | null; context: SessionContext | null; supportingNotes: HandoffNote[]; promotedFrom?: string; stage?: string;
+  executionScope?: { pathCeiling: string[]; checks: string[]; planApproved: boolean };
+};
 export type SessionView = {
   session: ScopedSession; read: string[]; write: string[]; founder: boolean;
   components: { id: string; name: string; summary: string }[];
@@ -38,6 +49,7 @@ export type SessionView = {
   changed: { id: string; reason: string }[];
   available: ProvenDecision[];
   sync: "brain" | "fixture" | "unconfigured";
+  brain: BrainReadStatus;
 };
 export const decisionLabels: Record<DecisionStatus, string> = {
   draft: "Draft", proposed: "Proposed", awaiting_approval: "Awaiting approval",

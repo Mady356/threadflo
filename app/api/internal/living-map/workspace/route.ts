@@ -16,7 +16,7 @@ export async function GET() {
     schemaVersion: 1, registry,
     notesAllowed: Boolean(founder),
     author: founder?.id ?? null,
-    work: readComponentWork(founder ? process.env.THREADFLO_ENGINEERING_STATE_DIR : undefined),
+    work: readComponentWork(founder ? process.env.THREADFLO_ENGINEERING_STATE_DIR : undefined, founder?.id),
     origins: founder ? [
       ...registry.findings.map(finding => workspaceOrigin({ kind: "finding", id: finding.id })),
       ...registry.investigations.map(item => workspaceOrigin({ kind: "investigation", id: item.id })),

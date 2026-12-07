@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { lstatSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { includedAllowance } from "./included-allowance.mjs";
 import { installedCodex, localEnvironment } from "../codex.mjs";
 
 const disabled = ["shell_tool", "shell_snapshot", "apps", "plugins", "hooks", "goals", "multi_agent", "multi_agent_v2",
@@ -16,7 +17,7 @@ export function appServerArgs() {
     "-c", "project_doc_max_bytes=0", "-c", 'model_provider="openai"'];
 }
 
-export async function modelTurn({ directory, prompt, tools = [], handle, outputSchema, onEvent = () => {}, signal, timeout = 180_000, readOnlyReview = false }) {
+export async function modelTurn({ directory, prompt, tools = [], handle, outputSchema, onEvent = () => {}, signal, timeout = 180_000, readOnlyReview = false, requireIncluded = false, probeOnly = false }) {
   if (readOnlyReview && tools.length) throw new Error("review_tools_denied");
   if (!localEnvironment.HOME) throw new Error("codex_home_unavailable");
   for (const name of ["AGENTS.md", "AGENTS.override.md"]) {
@@ -129,6 +130,15 @@ export async function modelTurn({ directory, prompt, tools = [], handle, outputS
     await call("initialize", { clientInfo: { name: "threadflo_engineering", title: "Threadflo Engineering", version: "1.0.0" },
       capabilities: { experimentalApi: true } });
     send({ method: "initialized" });
+    if (requireIncluded || probeOnly) {
+      const account = await call("account/read", { refreshToken: false });
+      const limits = account?.account?.type === "chatgpt" ? await call("account/rateLimits/read", {}) : null;
+      const allowance = includedAllowance(account, limits);
+      if (probeOnly) return allowance;
+      if (process.env.THREADFLO_ENGINEERING_INCLUDED_ONLY !== "1" || allowance.state !== "included")
+        throw new Error("included_allowance_unavailable");
+      onEvent("model.allowance", allowance);
+    }
     const started = await call("thread/start", { cwd: directory, runtimeWorkspaceRoots: [directory], environments: [],
       approvalPolicy: "never", sandbox: "read-only", ephemeral: true, dynamicTools: tools.map(tool => ({ type: "function", ...tool })) });
     if (!started?.thread?.id) throw new Error("model_protocol_rejected");

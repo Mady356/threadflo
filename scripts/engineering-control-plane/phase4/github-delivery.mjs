@@ -155,6 +155,7 @@ async function main() {
       privateFile(process.env.THREADFLO_ENGINEERING_DEPLOYMENT_PUBLIC_KEY), target, delivery.source);
     store.transaction(() => {
       requireValue(store.workspace(id).delivery_auth === authority, "delivery_not_authorized");
+      requireValue(store.knowledgeCurrent(store.knowledgeHandoff(id)), "revalidation_required");
       const prior = store.deliveryEvent(id, ["publication.started", "delivery.published", "delivery.failed"]);
       requireValue(prior?.kind !== "publication.started" || !alive(prior.details.pid), "publisher_already_running");
       if (prior?.kind === "delivery.published" && prior.details.candidate === delivery.candidate) return;
