@@ -5,7 +5,7 @@
     "modules": 10,
     "nodes": 60,
     "edges": 132,
-    "mappedCapabilities": 31,
+    "nodesWithCapabilityMappings": 31,
     "nodesWithoutRecordedVerification": 29
   },
   "checks": {
@@ -16,7 +16,8 @@
     "metricReads": "passed",
     "engineeringContext": "passed",
     "typescript": "passed",
-    "scopedLint": "passed"
+    "scopedLint": "passed",
+    "productionBuild": "passed with existing warnings"
   },
   "commandRetry": {
     "baseline": "reproduced",

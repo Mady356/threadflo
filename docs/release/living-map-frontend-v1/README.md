@@ -44,6 +44,8 @@ node node_modules/eslint/bin/eslint app/internal/control-room/map app/internal/c
 npm run build
 ```
 
+The production build passed on the recovered application source with fixture-only local configuration and existing warnings.
+
 Acceptance used local Chromium through Playwright with synthetic founder and ordinary-operator identities. The full goal handoff test passed against a local copy of the prior demonstration’s private ledger. It opened an actual linked goal, checked its integration revision, returned to the component and opened the scoped intake. The host reset removed that temporary ledger copy before publication. The source was recovered from the recorded patches into a persistent checkout. Post-recovery browser checks used a new private ledger for real note writes and replayed the checked-in TF-13 receipt for History and Improvements screenshots. The archived receipt remained tied to its original checked revision. The current demo ledger has no restored private engineering history.
 
 The full browser command below requires the original engineering demonstration ledger or an equivalent local test ledger with the verified TF-13 work. Both commands use loopback auth and leave the supervisor offline. Supply the optional `CHROMIUM_PATH` if running with an installed Chrome executable.
