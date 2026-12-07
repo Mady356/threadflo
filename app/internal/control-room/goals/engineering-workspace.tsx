@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { mapHref } from "@/lib/living-map/component-workspace";
+import type { HandoffNote, SessionContext } from "@/lib/living-map/scoped-session";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -24,6 +26,7 @@ type Accounting = { activeMs: number; queueMs: number; approvalMs: number; model
 type Activity = { kind: string; at: number; details: Record<string, string | number | boolean | undefined> };
 type Goal = { id: string; digest: string; fence: number; objective: string; source: string; priority: string; status: string; reason: string | null;
   stage: string; origin: { captured: CapturedOrigin; reviewed: CapturedOrigin } | null;
+  knowledge?: { session: string; pinned: SessionContext; notes: HandoffNote[] };
   currentOrigin: RepositoryOrigin | null; followUp: FollowUp | null; correction: string | null;
   plan: Plan | null; planDigest: string | null; notes: string[]; tasks: { id: string; status: string; handoff?: { paths: string[]; digest: string } }[];
   budget: { turns: number; reportedTokens: number; wallMs: number }; attempts: number; usage: number;
@@ -241,7 +244,22 @@ function WorkspaceScreen({ location, commands }: {
               <p>Linked to <Link href={originHref(goal.origin.captured)} prefetch={false}>
                 {goal.origin.captured.kind} {goal.origin.captured.id}
               </Link> · {goal.origin.captured.title}</p>
-              {goal.stage === "handoff" && <p>This handoff is available to the subsystem owner. Execution requires an approved policy for that subsystem.</p>}
+              {goal.stage === "handoff" && !goal.knowledge && <p>This handoff is available to the subsystem owner. Execution requires an approved policy for that subsystem.</p>}
+              {goal.knowledge && <section aria-label="Pinned session context">
+                <h3>Pinned session context</h3>
+                <p>Execution paths are empty. This handoff requires a separately approved engineering scope and usage allowance.</p>
+                <p><Link href={mapHref(goal.knowledge.pinned.components[0], "map", "work") + "&session=" + goal.knowledge.session}>Open scoped session</Link></p>
+                {goal.knowledge.pinned.decisions.length > 0 && <ul>{goal.knowledge.pinned.decisions.map(item =>
+                  <li key={item.id}>{item.text} · {item.authority?.mode === "fixture" ? "Test fixture revision" : "Brain revision"}
+                    <details><summary>Accepted revision and criteria</summary>
+                      <p><code>{item.authority?.revision}</code></p>
+                      {item.criteria.map(criterion => <p key={criterion}>{criterion}</p>)}
+                    </details>
+                  </li>)}</ul>}
+                {goal.knowledge.notes.length > 0 && <details><summary>Supporting observations</summary>
+                  {goal.knowledge.notes.map(note => <p key={note.id}>{note.text} · Version {note.version}</p>)}
+                </details>}
+              </section>}
               <details><summary>Original captured evidence</summary><OriginFacts record={goal.origin.captured} /></details>
               {originUnavailable && <p role="status">Current source evidence is unavailable. Review the captured evidence while restoring access.</p>}
               {originChanged && goal.currentOrigin && <div>

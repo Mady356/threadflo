@@ -1,0 +1,115 @@
+import { NextRequest, NextResponse } from "next/server";
+import { requireEngineeringFounder } from "@/lib/observability/engineering-goals";
+import { engineeringResponseHeaders as headers, readEngineeringCommand, sameOriginEngineeringCommand } from "@/lib/observability/engineering-http";
+import { verifyPinnedDecisions } from "@/lib/living-map/decision-authority";
+import { componentRegistry } from "@/lib/living-map/component-workspace-server";
+import { SharedKnowledge } from "@/lib/living-map/shared-knowledge";
+import { component, id, invalid, object, version } from "@/lib/living-map/scoped-session-schema";
+import { clientPrincipal, contextChanges, handoffNotes, sessionAccess, sessionCommand, sessionFor, sessionView, synchronizeDecision,
+  type KnowledgeActor } from "@/lib/living-map/scoped-session-service";
+import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
+import { currentBaseline } from "@/scripts/engineering-control-plane/phase4/baseline.mjs";
+import { WorkspaceStore } from "@/scripts/engineering-control-plane/phase4/state.mjs";
+
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+const reply = (value: unknown, status = 200) => NextResponse.json(value, { headers, status });
+const errors: Record<string, number> = {
+  invalid_command: 400, invalid_note: 400, not_found: 404, scope_denied: 403, origin_denied: 403, approval_required: 403,
+  session_conflict: 409, note_conflict: 409, decision_changed: 409, decision_conflict: 409, idempotency_conflict: 409,
+  invalid_transition: 409, revalidation_required: 409, baseline_not_approved: 409, baseline_configuration_required: 503,
+};
+function fail(error: unknown) {
+  const code = error instanceof Error && Object.hasOwn(errors, error.message) ? error.message : "knowledge_unavailable";
+  return reply({ error: code }, errors[code] ?? 503);
+}
+
+async function actorFor(req: NextRequest, write: boolean): Promise<KnowledgeActor | null> {
+  if (req.headers.has("authorization")) {
+    const origin = process.env.THREADFLO_ENGINEERING_ORIGIN;
+    if (!origin || !/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(origin) || req.headers.get("host") !== new URL(origin).host ||
+        req.headers.has("origin") || process.env.SATVASEEKR_APP_ENV !== "development" || process.env.VERCEL || process.env.VERCEL_ENV ||
+        !process.env.THREADFLO_ENGINEERING_STATE_DIR) return null;
+    return clientPrincipal(req.headers.get("authorization"));
+  }
+  const founder = await requireEngineeringFounder();
+  if (!founder) return null;
+  if (write && !sameOriginEngineeringCommand(req, founder.origin)) throw new Error("origin_denied");
+  return { id: founder.id, founder: true };
+}
+
+async function withLedger<T>(run: (store: SharedKnowledge, goals: WorkspaceStore, root: string) => T | Promise<T>) {
+  const directory = process.env.THREADFLO_ENGINEERING_STATE_DIR!;
+  const { store, root } = openState(directory, SharedKnowledge);
+  try {
+    const { store: goalStore } = openState(directory, WorkspaceStore);
+    try { return await run(store as SharedKnowledge, goalStore as WorkspaceStore, root); }
+    finally { goalStore.close(); }
+  } finally { store.close(); }
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const actor = await actorFor(req, false);
+    if (!actor) return reply({ error: "not_found" }, 404);
+    const params = req.nextUrl.searchParams;
+    if ([...params.keys()].some(key => !["session", "component"].includes(key)) || [...params].length > 1) return invalid();
+    const target = params.has("session") ? id(params.get("session")) : undefined;
+    const node = params.has("component") ? component(params.get("component")) : undefined;
+    if (node && !actor.founder && !actor.read?.includes(node)) throw new Error("not_found");
+    return await withLedger((store, goals) => {
+      if (target) {
+        const session = sessionFor(store, actor, target);
+        return reply(sessionView(store, goals, actor, session, componentRegistry()));
+      }
+      const sessions = (actor.session ? [store.session(actor.session)] : store.sessions(node))
+        .flatMap(session => session && sessionAccess(session, actor) && (!node || session.components.includes(node)) ? [session] : []);
+      const decisions = sessions.flatMap(session => store.decisions(session.id).slice(0, 12)).slice(0, 40);
+      return reply({ sessions: sessions.map(({ id, title, objective, components, status, updated }) => ({ id, title, objective, components, status, updated })),
+        decisions: decisions.map(({ id, sessionId, status, text, components, authority }) => ({ id, sessionId, status, text, components, authority })) });
+    });
+  } catch (error) { return fail(error); }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const actor = await actorFor(req, true);
+    if (!actor) return reply({ error: "not_found" }, 404);
+    if (!req.headers.get("content-type")?.startsWith("application/json")) return invalid();
+    const body = object(await readEngineeringCommand(req, 32 * 1024), ["key", "action", "session", "version", "input"]);
+    const sessionId = id(body.session);
+    const key = id(body.key);
+    const registry = componentRegistry();
+    return await withLedger(async (store, goals, root) => {
+      if (body.action === "handoff") {
+        object(body.input ?? {}, []);
+        if (!actor.founder) throw new Error("scope_denied");
+        const session = sessionFor(store, actor, sessionId);
+        const requestVersion = version(body.version);
+        const command = { action: "submit", key, objective: session.objective, session: sessionId, contextVersion: requestVersion };
+        const prior = goals.commandReceipt(actor.id, command);
+        if (prior) return reply({ goalId: prior });
+        if (session.version !== requestVersion || session.status !== "active" || contextChanges(store, session, registry).length ||
+            store.decisions(sessionId).some(item => item.status === "approved" && !session.decisions.some(ref => ref.id === item.id)))
+          throw new Error("revalidation_required");
+        const pinned = session.decisions.map(ref => store.decision(ref.id));
+        if (pinned.some(item => !item)) throw new Error("decision_changed");
+        try { await verifyPinnedDecisions(root, pinned.flatMap(item => item ?? [])); }
+        catch { throw new Error("decision_changed"); }
+        const pin = currentBaseline();
+        const goalId = goals.dispatch(actor.id, command, pin, null, {
+          session: sessionId, version: session.version, pinned: session.pinned, notes: handoffNotes(store, session),
+        });
+        return reply({ goalId });
+      }
+      if (body.action === "sync") {
+        const input = object(body.input, ["id"]);
+        await synchronizeDecision(store, root, actor, sessionId, id(input.id));
+      } else {
+        const receipt = sessionCommand(store, goals, actor, registry, body);
+        if (body.action === "approve" && receipt.decisionId) await synchronizeDecision(store, root, actor, sessionId, receipt.decisionId);
+      }
+      return reply(sessionView(store, goals, actor, sessionFor(store, actor, sessionId), registry));
+    });
+  } catch (error) { return fail(error); }
+}

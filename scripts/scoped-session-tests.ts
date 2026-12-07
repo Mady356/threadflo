@@ -1,0 +1,141 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test, type TestContext } from "node:test";
+import { projectComponentRegistry } from "../lib/living-map/component-workspace";
+import { syncDecision, verifyPinnedDecisions } from "../lib/living-map/decision-authority";
+import { contextChanges, sessionCommand, sessionFor, synchronizeDecision } from "../lib/living-map/scoped-session-service";
+import { SharedKnowledge } from "../lib/living-map/shared-knowledge";
+import { currentBaseline } from "../scripts/engineering-control-plane/phase4/baseline.mjs";
+import { WorkspaceStore } from "../scripts/engineering-control-plane/phase4/state.mjs";
+import type { Decision } from "../lib/living-map/scoped-session";
+
+const founder = { id: "54000000-0000-4000-8000-000000000001", founder: true };
+const production = "module:production";
+const decisionChapter = "1BdZkSM-xQZrUFpFvNwiVzhQPin08TTl4g0dyTlxqffo";
+const heading = "Threadflo Control Room decision records";
+function environment(t: TestContext, mode: string) {
+  const prior = { ...process.env };
+  process.env.THREADFLO_BRAIN_MODE = mode;
+  t.after(() => {
+    for (const name of ["THREADFLO_BRAIN_MODE", "THREADFLO_BRAIN_EDITOR_TOKEN", "THREADFLO_BRAIN_TAB"]) {
+      if (prior[name] === undefined) delete process.env[name];
+      else process.env[name] = prior[name];
+    }
+  });
+}
+
+test("fixture readback, session scope and exact handoff remain durable across connections", async t => {
+  environment(t, "fixture");
+  const root = mkdtempSync(join(tmpdir(), "threadflo-scoped-session-"));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const db = join(root, "state.sqlite");
+  const ledger = new SharedKnowledge(db);
+  const goals = new WorkspaceStore(db);
+  t.after(() => { goals.close(); ledger.close(); });
+  const baseline = currentBaseline(process.cwd(), "6710ff5a5decd7655070ee068f848a92eccd40f1");
+  const registry = projectComponentRegistry(baseline.baseline, () => null);
+  const session = randomUUID();
+  const actor = { id: "client:test", founder: false, read: [production], write: [production] };
+  const run = (action: string, input: object, principal = founder, key = randomUUID()) =>
+    sessionCommand(ledger, goals, principal, registry, { action, key, session, input, version: ledger.session(session)?.version });
+  run("create", { title: "Production", objective: "Review scanning", components: [production], writable: [production], participants: [actor.id] });
+  assert.equal(sessionFor(ledger, actor, session).version, 1);
+  assert.throws(() => sessionFor(ledger, { ...actor, read: [] }, session), /not_found/);
+  assert.throws(() => run("edit", { writable: ["module:accounting"] }, actor), /scope_denied/);
+  const id = randomUUID();
+  run("propose", { id, text: "Scan once.", rationale: "Simpler flow.", criteria: ["Use the exact identifier."], components: [production] }, actor);
+  run("submit_decision", { id, version: 1 }, actor);
+  assert.throws(() => run("approve", { id, version: 2 }, actor), /approval_required/);
+  run("approve", { id, version: 2 });
+  await synchronizeDecision(ledger, root, founder, session, id);
+  assert.equal(ledger.decision(id)?.status, "sync_failed");
+  assert.equal(ledger.decision(id)?.authority, null);
+  const authority = join(root, "decision-authority.fixture");
+  writeFileSync(authority, heading + "\n");
+  await Promise.all([synchronizeDecision(ledger, root, founder, session, id), synchronizeDecision(ledger, root, founder, session, id)]);
+  const decision = ledger.decision(id)!;
+  assert.equal(decision.status, "approved");
+  assert.equal(readFileSync(authority, "utf8").split("THREADFLO_DECISION_V1 ").length, 2);
+  await verifyPinnedDecisions(root, [decision]);
+  const ref = { id, revision: decision.authority!.revision };
+  run("pin", { decisions: [ref] });
+
+  const snapshot = ledger.session(session)!;
+  const knowledge = { session, version: snapshot.version, pinned: snapshot.pinned, notes: [] };
+  const command = { action: "submit", key: randomUUID(), objective: snapshot.objective };
+  assert.throws(() => goals.dispatch(founder.id, command, baseline, null, { ...knowledge, version: 1 }), /revalidation_required/);
+  const goal = goals.dispatch(founder.id, command, baseline, null, knowledge);
+  assert.equal(goals.dispatch(founder.id, command, baseline, null, knowledge), goal);
+  assert.equal(goals.viewWorkspace(goal).stage, "handoff");
+  assert.equal(goals.viewWorkspace(goal).budget.turns, 0);
+  assert.equal(goals.canReadKnowledgeHandoff(goal, actor.id), true);
+  assert.equal(goals.canReadKnowledgeHandoff(goal, randomUUID()), false);
+  assert.throws(() => goals.dispatch(founder.id, { action: "replan", id: goal, key: randomUUID(), digest: goals.viewWorkspace(goal).digest, fence: 0 }, baseline), /revalidation_required/);
+
+  const replacement = randomUUID();
+  run("propose", { id: replacement, text: "Confirm identity first.", rationale: "Avoid ambiguous scans.",
+    components: [production], previous: ref });
+  run("submit_decision", { id: replacement, version: 1 });
+  run("approve", { id: replacement, version: 2 });
+  await synchronizeDecision(ledger, root, founder, session, replacement);
+  assert.equal(ledger.decision(id)?.status, "superseded");
+  assert.equal(ledger.decision(replacement)?.status, "approved");
+  assert.equal(contextChanges(ledger, ledger.session(session)!, registry)[0].id, id);
+  await assert.rejects(verifyPinnedDecisions(root, [decision]), /decision_changed/);
+
+  run("status", { status: "paused" });
+  assert.throws(() => run("note", { id: randomUUID(), component: production, expectedVersion: 0, text: "Paused" }), /invalid_transition/);
+  run("status", { status: "active" });
+  run("status", { status: "archived" });
+  const reopened = new SharedKnowledge(db);
+  try {
+    assert.equal(reopened.session(session)?.status, "archived");
+    assert.equal(reopened.session(session)?.pinned.decisions[0].authority?.revision, ref.revision);
+    assert.equal(goals.knowledgeHandoff(goal).pinned.decisions[0].authority.revision, ref.revision);
+  } finally { reopened.close(); }
+});
+
+test("Docs adapter uses the exact revision guard and reads back after a lost acknowledgement", async t => {
+  environment(t, "brain");
+  process.env.THREADFLO_BRAIN_EDITOR_TOKEN = "fixture-editor-token";
+  process.env.THREADFLO_BRAIN_TAB = "t.fixture";
+  let revision = "before";
+  let body = heading + "\n";
+  const inserted: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string, options: RequestInit) => {
+    assert.equal(new URL(url).origin, "https://docs.googleapis.com");
+    assert.equal(new Headers(options.headers).get("authorization"), "Bearer fixture-editor-token");
+    if (url.endsWith(":batchUpdate")) {
+      const update = JSON.parse(String(options.body));
+      assert.equal(update.writeControl.requiredRevisionId, revision);
+      assert.deepEqual(update.requests[0].insertText.location, { tabId: "t.fixture", index: body.length });
+      const text = update.requests[0].insertText.text;
+      body += text;
+      inserted.push(text);
+      revision = "verified-revision";
+      throw new Error("fixture_lost_acknowledgement");
+    }
+    return Response.json({ documentId: decisionChapter, revisionId: revision,
+      tabs: [{ tabProperties: { tabId: "t.fixture" }, documentTab: { body: {
+        content: body.split("\n").map(text => ({ endIndex: body.length + 1, paragraph: { elements: [{ textRun: { content: text } }] } })),
+      } } }],
+    });
+  });
+  const decision: Decision = {
+    id: randomUUID(), sessionId: randomUUID(), version: 3, status: "sync_pending", text: "Inspect the exact scan.",
+    rationale: "Avoid ambiguous matches.", criteria: ["Use exact identity."], components: [production], evidence: [],
+    sources: [], discussion: [], previous: null, author: founder.id, created: "2026-12-06T00:00:00Z", updated: "2026-12-06T00:00:00Z",
+    approval: { by: founder.id, at: "2026-12-06T00:00:00Z", version: 2 }, authority: null, syncError: null,
+  };
+  const first = await syncDecision("/unused", decision);
+  assert.equal(first.revision, "verified-revision");
+  assert.equal(first.mode, "brain");
+  assert.equal((await syncDecision("/unused", decision)).revision, first.revision);
+  assert.equal(inserted.length, 1);
+  await verifyPinnedDecisions("/unused", [{ ...decision, authority: first }]);
+  await assert.rejects(syncDecision("/unused", { ...decision, text: "Different wording." }), /brain_decision_conflict/);
+  assert.equal(inserted.length, 1);
+});

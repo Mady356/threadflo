@@ -70,8 +70,8 @@ export class ComponentNotes extends Store {
     return { versions: rows.slice(0, 20).map(fromRow), before: rows.length > 20 ? rows[19].version : null };
   }
 
-  save(author: string, change: Change): { note: ComponentNote | null; conflict: boolean } {
-    return this.transaction(() => {
+  save(author: string, change: Change, transactional = true): { note: ComponentNote | null; conflict: boolean } {
+    const write = () => {
       const current = this.note(change.component, change.id);
       const links = JSON.stringify(change.links);
       if (change.expectedVersion === 0 && current?.version === 1 && current.createdBy === author &&
@@ -87,6 +87,7 @@ export class ComponentNotes extends Store {
       this.write("INSERT INTO component_note_versions VALUES(?,?,?,?,?,?,?)",
         change.id, version, author, now, change.text, change.status, links);
       return { note: this.note(change.component, change.id), conflict: false };
-    });
+    };
+    return transactional ? this.transaction(write) : write();
   }
 }

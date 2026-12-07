@@ -1,0 +1,60 @@
+# Shared decisions and scoped sessions
+
+## Authority before this change
+
+| Source | Owns | Who edits it | Revision and agent access |
+| --- | --- | --- | --- |
+| [Brain 00](https://docs.google.com/document/d/1YJcXg9jdMko023ch7i19knzE3bJD23Fq41-rgWt_Q7c/edit) | Discovery index and current workstream pointers | Brain editors under UPD-01 | Native document revision, followed by agents via the index |
+| [Brain 08](https://docs.google.com/document/d/1BdZkSM-xQZrUFpFvNwiVzhQPin08TTl4g0dyTlxqffo/edit) | Accepted product decisions, including MAP-001 and DEC-010 | Authorized founders approve, authorized Brain editors record and verify | Stable decision ID, accepted wording, native document revision and links to affected records |
+| [Brain 06](https://docs.google.com/document/d/1Ac4df_gKVuB_nLcQtbIlLv1iwHM8i5XcG5MEvbXoGRI/edit) | Engineering workstream and internal isolation constraints | Brain editors under UPD-01 | Native revision, linked engineering evidence and agent context |
+| AGENTS.md | Source consultation rules and repository boundaries | Reviewed source changes | Git commit, read when an engineering session starts |
+| Living Map registry | Component identities, edges, mapped code and recorded evidence | Reviewed source changes | Registry version and Git SHA, bounded Map and agent-context endpoints |
+| Findings and investigations | Recorded diagnoses and their evidence, with uncertainty | Reviewed source changes, owner reviews disposition | Git source revision and existing origin digest, reused by the Control Room and Goals |
+| PR #76 component notes | Working observations and discussion, with author and version history | Authenticated local founders | Transactional SQLite revisions, browser and scoped client read the same rows |
+| Engineering Goals | Plan, authorized baseline, execution, verification and delivery approvals | Verified engineering founder through existing goal contracts | Contract digest, origin pin, fence and event records, consumed by the existing supervisor |
+| Engineering history | Reported checks, reviewed candidate and exact integrated revision | Existing approved review and delivery workflows | Append-only receipts with source and scope, linked from Map and Goals |
+
+PR #76 remained draft at `6710ff5a5decd7655070ee068f848a92eccd40f1` when checked. Brain chapters 00, 06 and 08 were independently read on December 6, 2026. MAP-001 and UPD-01 preserve product/engineering authority and require saved Brain changes to be verified. The scoped session design is frame [34:545](https://www.figma.com/design/ma4D4N0ZqiLaChtxI3g50W?node-id=34-545).
+
+## Persistence and authority
+
+The loopback Control Room keeps one private engineering SQLite ledger. Existing observations and their immutable versions stay in their original tables. Sessions, proposals and approval/sync receipts have independent version histories in the same ledger. Both the browser and an authenticated scoped client read these rows. Findings, their definitions, and integrated engineering evidence come from the existing registry and goal ledger. Device-independent access requires an approved protected service or tunnel connected to this same ledger.
+
+A draft or proposal carries the author, wording, rationale, affected components, optional evidence and discussion links, and exact source observation versions. Founder approval records the exact proposal version before sync. A synchronization failure preserves the approval intent and leaves the proposal out of the accepted context. A retry first checks for the exact record at the authority. The Docs write is guarded by `requiredRevisionId` and must survive readback of the accepted wording, identity and scope. A concurrently edited document or conflicting decision can be reviewed before retry. A replacement links to the prior accepted revision. On successful synchronization, the prior local projection becomes superseded and remains browsable. [Google Docs write and revision controls](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate)
+
+Existing Brain decisions stay in their native records. MAP-001 remains visible as the existing repository-curated reference. New authoritative decision rows in scoped sessions require a verified Brain receipt. Working observations and model output remain untrusted discussion. Accepted wording can inform planning. Execution scope and approval remain properties of Engineering Goals.
+
+Each scoped session has participant access, a bounded component scope, a separate knowledge-write scope and a model-call allowance of zero. A scoped handoff creates an existing Engineering Goals record with an immutable, digested context packet and no executable paths or queued work. It carries the exact baseline, decision wording and revisions, findings, bounded evidence, verification requirements and sanitized note versions. The session can pin a reviewed update without changing a previously saved handoff. A newer accepted decision or repository baseline triggers a context review. An existing linked goal retains its own separate scope and approvals. Candidate and integration observations stay tied to their own evidence and revisions.
+
+## Run locally
+
+Use Node 22 and the [existing local founder setup](../living-map-frontend-v1/README.md#run-locally). The local checkout and approved `THREADFLO_ENGINEERING_BASE_REF` must resolve to the same revision when preparing a handoff. The route and STDIO adapter are deliberately loopback-only. Ordinary operators continue to see repository evidence. Founder access is required for browser knowledge, and session membership further restricts private session records.
+
+### Brain activation
+
+By default the service records the decision and surfaces the sync blocker. For a live pilot, the authorized Brain editor must choose the designated Chapter 08 tab, create a dedicated `Threadflo Control Room decision records` section at its end, and review the relevant native workstream changes under UPD-01. Then configure the local server with `THREADFLO_BRAIN_MODE=brain`, `THREADFLO_BRAIN_TAB`, and a short-lived `THREADFLO_BRAIN_EDITOR_TOKEN` for an existing OAuth identity with editor access to the target document and the Docs edit scope. Keep the token in the local server's approved secret source. The adapter sends requests only to the fixed Brain 08 document. Keep decision rows append-only in Brain and use the supersession workflow. Test activation on approved non-production evidence before using live decisions. Current activation was simulated with an isolated local authority and a mocked Google Docs transport. The live Brain connection was read during the authority audit. It received no acceptance writes. [Docs API usage and pricing](https://developers.google.com/workspace/docs/api/limits)
+
+### Scoped client setup
+
+`GET /api/internal/living-map/sessions?session=UUID` returns authorized components, attached observations, decision records, exact pinned requirements, findings, linked goals and verification evidence. The session list can be filtered by `component`. The bounded POST API uses a UUID idempotency key, a session ID, an exact expected session version and per-command argument validation. A browser founder adds the client principal to the session's authorized principals. Configure the server using `THREADFLO_SCOPED_CLIENTS` as a JSON array of grants containing `id` (such as `client:founder-workspace`), the SHA-256 hex digest of a high-entropy bearer token, `read` and `write` component ID arrays, `expires` in ISO 8601, and optionally a single `session` ID. A bearer grant never has founder approval, shell, filesystem, publication or execution permissions. Keep raw credentials out of settings files and command history. [MCP initialization and negotiation](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle)
+
+The local Codex MCP integration uses `node /absolute/checkout/scripts/scoped-session-mcp.mjs` with `THREADFLO_ENGINEERING_ORIGIN` and `THREADFLO_SCOPED_CLIENT_TOKEN` injected via the approved local secret mechanism. It offers component and session reads, proposal and observation writes, session updates, scoped attachments and submission for human approval. The local protocol was exercised through a separate MCP client with real persisted state. A signed-in Codex model planning run requires verified allowance and a separately approved executable contract. [Codex MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+For ChatGPT, confirm custom MCP plugin and Secure MCP Tunnel availability in the existing workspace. The documented private tunnel can reach STDIO servers. A remote connector would need approved scope mapping for each authenticated user and discovery and confirmation checks before any write tool is used. For an HTTPS deployment, use streamable HTTP MCP, protected-resource metadata, an approved OAuth authorization server with PKCE, audience-scoped tokens, and the workspace-provided callback. The local endpoint stays private. Verify the existing workspace entitlement before configuring a transport. [ChatGPT connection setup](https://developers.openai.com/plugins/deploy/connect-chatgpt), [OpenAI OAuth requirements](https://developers.openai.com/plugins/build/auth)
+
+## Acceptance commands
+
+Use the same exact application revision for all local suites. Browser acceptance requires a dedicated loopback fixture for the founder (the other fixture identity is an operator), empty disposable private state under `/private/tmp/threadflo-shared-sessions-qa*`, `THREADFLO_BRAIN_MODE=fixture` on the app, and two synthetic grants. The test's A×43 token uses `client:qa` for Production read/write. The B×43 token uses `client:observer` for Accounting read. Use these predictable credentials only with the isolated synthetic process. The browser script deliberately interrupts the fixture authority before retrying the exact approved record.
+
+```sh
+npm ci --ignore-scripts --prefer-offline --no-audit --no-fund
+node --disable-warning=ExperimentalWarning --test scripts/engineering-control-plane/control-plane.test.mjs scripts/engineering-control-plane/phase2/phase2.test.mjs scripts/engineering-control-plane/phase3/phase3.test.mjs scripts/engineering-control-plane/phase4/phase4.test.mjs
+node --disable-warning=ExperimentalWarning --import tsx --test scripts/living-map-linked-engineering-tests.ts scripts/living-map-component-workspace-tests.ts scripts/scoped-session-tests.ts docs/release/engineering-v1/{readiness-witness,conflict-order-witness,cumulative-witness}.ts scripts/engineering-workspace-fixtures/*.test.ts
+npm run test:control-room && npm run test:living-map && npm run test:living-map-metric-reads && npm run test:engineering-context
+node node_modules/typescript/bin/tsc --noEmit --incremental false
+node node_modules/eslint/bin/eslint app/api/internal/living-map/sessions app/api/internal/engineering/workspace app/internal/control-room/map app/internal/control-room/goals/engineering-workspace.tsx lib/living-map/{scoped-session,scoped-session-schema,scoped-session-service,shared-knowledge,decision-authority,component-notes}.ts scripts/{scoped-session-mcp.mjs,scoped-session-tests.ts,scoped-session-browser-tests.mjs} scripts/engineering-control-plane/phase4/state.mjs middleware.ts
+THREADFLO_ENGINEERING_ORIGIN=http://127.0.0.1:3720 THREADFLO_ENGINEERING_STATE_DIR=/private/tmp/threadflo-shared-sessions-qa node scripts/scoped-session-browser-tests.mjs
+NEXT_TELEMETRY_DISABLED=1 npm run build
+```
+
+The tests use existing dependencies, local CPU and disk, SQLite, a synthetic auth service and an isolated Chromium installation. The acceptance path makes zero model calls and starts zero engineering workers. API-key inference and background maintenance are disabled. The draft branch opts out of Vercel previews, and commits use the GitHub per-commit CI skip because chargeable Actions allowance could not be verified. [GitHub Actions skip](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs)

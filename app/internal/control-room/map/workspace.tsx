@@ -10,6 +10,7 @@ import { originHref } from "../linked-engineering";
 import { goalHref } from "../goals/workspace-location";
 import { ComponentInspector, ComponentKnowledge, GoalCard, Reference, inspectorTabs } from "./inspector";
 import { activeGoal, goalGroup, implementationLabel, verificationLabel, type Area, type Inspector, type MapSnapshot } from "./map-model";
+import { ScopedSessionPanel, SessionIndex } from "./scoped-sessions";
 import styles from "./workspace.module.css";
 
 const areas: readonly { id: Area; name: string; subtitle: string }[] = [
@@ -36,6 +37,7 @@ export function LivingMapWorkspace() {
   const [compactBrowse, setCompactBrowse] = useState(false);
   const area = areas.find(item => item.id === params.get("area")) ?? areas[0];
   const requestedId = params.get("component");
+  const session = params.get("session");
   const selectedId = requestedId ?? "module:observability";
   const component = data?.registry.components.find(item => item.id === selectedId);
   const view = inspectorTabs.find(tab => tab.id === params.get("inspector"))?.id ?? "overview";
@@ -93,19 +95,22 @@ export function LivingMapWorkspace() {
       </aside>
       <div className={styles.content}>
         <header className={styles.header}>
-          <div><h1>{area.id === "map" ? "Living Map" : area.name}</h1>
+          <div><h1>{session ? "Scoped session" : area.id === "map" ? "Living Map" : area.name}</h1>
             <p>{area.id === "map" && component ? "System / " + component.name : area.subtitle}</p></div>
-          <div className={styles.controls}>
+          {!session && <div className={styles.controls}>
             <button type="button" onClick={() => { setLoadState("loading"); setRefresh(value => value + 1); }}>Refresh</button>
             <button type="button" className={styles.primary} disabled={!component}
               onClick={() => area.id === "history" ? navigate(selectedId, "map") : navigate(selectedId, area.id, "work")}>{primary}</button>
-          </div>
+          </div>}
         </header>
         {loadState !== "ready" && <p className={styles.status} role="status">
           {loadState === "loading" ? data ? "Refreshing. Displaying the last snapshot." : "Loading Living Map…"
             : loadState === "denied" ? "Operator access is required." : data ? "Refresh failed. The displayed workspace is stale." : "Living Map is unavailable."}
         </p>}
-        {data && <div className={styles.columns}>
+        {data && session ? component && data.notesAllowed
+          ? <ScopedSessionPanel key={session} selection={session} selected={component} components={data.registry.components} />
+          : <p role="status" className={styles.status}>Founder access and a registered component are required.</p>
+          : data && <div className={styles.columns}>
           <section className={styles.canvas} aria-label={area.id === "map" ? "Component map" : area.name}>
             {view === "notes" && component
               ? <ComponentKnowledge component={component} snapshot={data} goals={relevant} />
@@ -135,7 +140,10 @@ export function LivingMapWorkspace() {
               <p className={styles.caption}>Direct dependencies are highlighted for the selected component.</p>
               </div>
             </>}
-            {area.id === "improvements" && view !== "notes" && <Improvements data={data} component={component} select={select} />}
+            {area.id === "improvements" && view !== "notes" && <>
+              {data.notesAllowed && <SessionIndex area="improvements" />}
+              <Improvements data={data} component={component} select={select} />
+            </>}
             {area.id === "history" && view !== "notes" && <>
               <div className={styles.controls}>
                 <button type="button" aria-pressed={!historyScope} onClick={() => setHistoryScope(false)}>All activity</button>
@@ -143,6 +151,7 @@ export function LivingMapWorkspace() {
                   onClick={() => setHistoryScope(true)}>{component?.name ?? "Selected component"}</button>
               </div>
               <h2>Recorded changes and evidence</h2>
+              {data.notesAllowed && <SessionIndex key={historyScope ? component?.id : "all"} area="history" component={historyScope ? component?.id : undefined} />}
               {!data.work.available && <p>Local founder access and the available ledger are required for engineering history.</p>}
               {data.work.available && (historyScope ? relevant : goals).length === 0 && <p>No recorded engineering activity in this view.</p>}
               {(historyScope ? relevant : goals).map(goal => {

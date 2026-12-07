@@ -45,20 +45,25 @@ function currentRecord(key: OriginKey) {
   }
 }
 
-function goalView(store: WorkspaceStore, id: string, pin: ReturnType<typeof selection>) {
+function goalView(store: WorkspaceStore, id: string, pin: ReturnType<typeof selection>, actor: string) {
+  if (!store.canReadKnowledgeHandoff(id, actor)) throw new Error("unknown_goal");
   const goal = store.viewWorkspace(id, pin);
   const current = goal.origin ? currentRecord(goal.origin.captured) : null;
-  return { ...goal, currentOrigin: current, followUp: followUpFor(goal) };
+  return { ...goal, knowledge: store.knowledgeHandoff(id), currentOrigin: current, followUp: followUpFor(goal) };
 }
 
 export async function GET(req: NextRequest) {
-  if (!await requireEngineeringFounder()) return reply({ error: "not_found" }, 404);
+  const founder = await requireEngineeringFounder();
+  if (!founder) return reply({ error: "not_found" }, 404);
   const id = req.nextUrl.searchParams.get("id");
   if (id !== null && !engineeringGoalId.test(id)) return reply({ error: "invalid_command" }, 400);
   try {
     if (req.nextUrl.searchParams.has("patch")) {
       if (!id) return reply({ error: "invalid_command" }, 400);
-      return reply(withWorkspace(store => store.workspaceArtifact(id)));
+      return reply(withWorkspace(store => {
+        if (!store.canReadKnowledgeHandoff(id, founder.id)) throw new Error("unknown_goal");
+        return store.workspaceArtifact(id);
+      }));
     }
     const parameters = req.nextUrl.searchParams;
     const pin = selection();
@@ -72,7 +77,8 @@ export async function GET(req: NextRequest) {
     }
     return reply(withWorkspace(store => {
       const overview = store.overviewWorkspace(null, pin);
-      return { ...overview, selected: id ? goalView(store, id, pin) : null };
+      return { ...overview, goals: overview.goals.filter(item => store.canReadKnowledgeHandoff(item.id, founder.id)),
+        selected: id ? goalView(store, id, pin, founder.id) : null };
     }));
   } catch (error) { return fail(error); }
 }
@@ -88,7 +94,7 @@ export async function POST(req: NextRequest) {
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("invalid_command");
     const prior = withWorkspace(store => store.commandReceipt(founder.id, body));
     const pin = selection();
-    if (prior) return reply(withWorkspace(store => goalView(store, prior, pin)));
+    if (prior) return reply(withWorkspace(store => goalView(store, prior, pin, founder.id)));
     let packet = null;
     if (body.action === "submit" && body.origin !== undefined) {
       const requested = originSelection(body.origin);
@@ -104,6 +110,9 @@ export async function POST(req: NextRequest) {
         }, latest) : latest;
       }
     }
-    return reply(withWorkspace(store => goalView(store, store.dispatch(founder.id, body, pin, packet), pin)));
+    return reply(withWorkspace(store => {
+      if (body.action !== "submit" && engineeringGoalId.test(body.id ?? "") && !store.canReadKnowledgeHandoff(body.id, founder.id)) throw new Error("unknown_goal");
+      return goalView(store, store.dispatch(founder.id, body, pin, packet), pin, founder.id);
+    }));
   } catch (error) { return fail(error); }
 }

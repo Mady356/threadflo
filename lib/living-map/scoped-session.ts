@@ -1,0 +1,46 @@
+import type { ComponentNote } from "./component-workspace";
+
+export type DecisionRef = { id: string; revision: string };
+export type DecisionStatus = "draft" | "proposed" | "awaiting_approval" | "sync_pending" | "sync_failed" | "approved" | "superseded";
+export type Decision = {
+  id: string; sessionId: string; version: number; status: DecisionStatus;
+  text: string; rationale: string; criteria: string[]; components: string[];
+  evidence: string[]; discussion: string[]; sources: { id: string; component: string; version: number }[]; previous: DecisionRef | null;
+  author: string; created: string; updated: string;
+  approval: { by: string; at: string; version: number } | null;
+  authority: { mode: "brain" | "fixture"; reference: string | null; revision: string } | null;
+  syncError: string | null;
+};
+export type ProvenDecision = Pick<Decision, "id" | "text" | "criteria" | "components" | "rationale" | "previous" | "authority">;
+export type SessionContext = {
+  schemaVersion: 1; repository: string | null; registry: number;
+  components: string[]; decisions: ProvenDecision[]; knownDecisions?: DecisionRef[];
+  findings: { id: string; title: string; status: string }[];
+  evidence: { id: string; revision: string; result: string; freshness: string }[];
+  constraints: string[]; verification: string[];
+};
+export type ScopedSession = {
+  id: string; version: number; creator: string; participants: string[]; created: string; updated: string;
+  title: string; objective: string; components: string[]; writable: string[];
+  status: "active" | "paused" | "archived"; decisions: DecisionRef[]; findings: string[];
+  notes: { id: string; component: string }[]; linkedGoals: string[];
+  pinned: SessionContext; budget: { modelCalls: 0 };
+};
+export type SessionActivity = { at: string; actor: string; action: string; reference: string | null };
+export type HandoffNote = { id: string; version: number; component: string; text: string };
+export type SessionGoal = { id: string; title: string; status: string; candidate: string | null; integrated: string | null; verification: string | null; context: SessionContext | null; supportingNotes: HandoffNote[] };
+export type SessionView = {
+  session: ScopedSession; read: string[]; write: string[]; founder: boolean;
+  components: { id: string; name: string; summary: string }[];
+  findings: { id: string; title: string }[];
+  notes: ComponentNote[]; decisions: Decision[]; goals: SessionGoal[];
+  activity: SessionActivity[];
+  changed: { id: string; reason: string }[];
+  available: ProvenDecision[];
+  sync: "brain" | "fixture" | "unconfigured";
+};
+export const decisionLabels: Record<DecisionStatus, string> = {
+  draft: "Draft", proposed: "Proposed", awaiting_approval: "Awaiting approval",
+  sync_pending: "Approval recorded · awaiting Brain synchronization", sync_failed: "Synchronization failed",
+  approved: "Approved and synchronized", superseded: "Superseded",
+};

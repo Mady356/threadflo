@@ -10,6 +10,7 @@ import { FollowUpEvidence, originHref, type FollowUp } from "../linked-engineeri
 import { goalHref, intakeHref } from "../goals/workspace-location";
 import { activeGoal, implementationLabel, verificationLabel, type Inspector, type MapSnapshot } from "./map-model";
 import { ComponentNotes } from "./notes";
+import { SessionIndex } from "./scoped-sessions";
 import styles from "./workspace.module.css";
 
 export const inspectorTabs: readonly { id: Inspector; name: string }[] = [
@@ -43,6 +44,7 @@ export function ComponentInspector({ component, active, setTab, snapshot, goals,
     <h2>{component.name}</h2>
     <p className={styles.bodyText}>{component.summary}</p>
     {parent && <p className={styles.meta}>Part of {target(parent.to)}</p>}
+    {snapshot.notesAllowed && <SessionIndex key={component.id} component={component.id} area="map" />}
     <nav aria-label="Inspector sections" className={styles.tabs}>
       {inspectorTabs.map(tab => <button key={tab.id} type="button" aria-current={tab.id === active ? "page" : undefined}
         onClick={() => setTab(tab.id)}>{tab.name}</button>)}

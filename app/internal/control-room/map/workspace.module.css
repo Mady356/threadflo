@@ -165,3 +165,9 @@
   .header .controls { justify-content: flex-start; }
   .workspace .card { padding: 12px; }
 }
+
+.scopeOptions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 7px 12px; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; margin: 0; }
+.scopeOptions legend { font-size: 13px; font-weight: 700; }
+.workspace form .scopeOptions label, .workspace form .choice { display: flex; align-items: baseline; gap: 8px; }
+.noteText { white-space: pre-wrap; }
+.contextWarning { background: #fff0d9; color: #794d1b; border-radius: var(--radius); margin-block: 12px; padding: 12px; }

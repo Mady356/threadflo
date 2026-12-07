@@ -92,6 +92,10 @@ export class WorkspaceStore extends PlanStore {
         id TEXT PRIMARY KEY, goal TEXT NOT NULL REFERENCES workspace_goals(goal), revision TEXT NOT NULL, receipt TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS workspace_integrations_goal ON workspace_integrations(goal,revision);
+      CREATE TABLE IF NOT EXISTS workspace_knowledge_handoffs (
+        goal TEXT PRIMARY KEY REFERENCES workspace_goals(goal), session TEXT NOT NULL, context TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS workspace_handoffs_session ON workspace_knowledge_handoffs(session);
     `);
   }
 
@@ -115,6 +119,18 @@ export class WorkspaceStore extends PlanStore {
     return row ? { captured: JSON.parse(row.captured), reviewed: JSON.parse(row.reviewed) } : null;
   }
 
+  knowledgeHandoff(id) {
+    const row = this.one("SELECT context FROM workspace_knowledge_handoffs WHERE goal=?", id);
+    return row ? JSON.parse(row.context) : null;
+  }
+
+  canReadKnowledgeHandoff(id, actor) {
+    if (!this.knowledgeHandoff(id)) return true;
+    return Boolean(this.one(`SELECT s.id FROM workspace_knowledge_handoffs h
+      JOIN scoped_sessions s ON h.session=s.id WHERE h.goal=? AND
+      (json_extract(s.record,'$.creator')=? OR EXISTS(SELECT 1 FROM json_each(s.record,'$.participants') WHERE value=?))`, id, actor, actor));
+  }
+
   commandReceipt(actor, command) {
     if (typeof command?.key !== "string" || !agentId.test(command.key)) return null;
     const prior = this.one("SELECT payload,goal FROM workspace_commands WHERE actor=? AND key=?", actor, command.key);
@@ -129,8 +145,9 @@ export class WorkspaceStore extends PlanStore {
    * @param {any} command
    * @param {any} selection
    * @param {import("../../../lib/observability/engineering-origin").RepositoryOrigin | import("../../../lib/observability/engineering-origin").CapturedOrigin | null} resolvedOrigin
+   * @param {{session: string, version: number, pinned: import("../../../lib/living-map/scoped-session").SessionContext, notes: object[]} | null} knowledge
    */
-  dispatch(actor, command, selection = undefined, resolvedOrigin = null) {
+  dispatch(actor, command, selection = undefined, resolvedOrigin = null, knowledge = null) {
     if (!agentId.test(command?.key ?? "") || !["submit", "approve", "cancel", "pause", "resume", "note", "revise", "replan", "revalidate_origin", "resolve", "request_changes", "authorize_delivery", "retry_delivery", "revalidate", "repair_ci"].includes(command.action)) throw new Error("invalid_command");
     const payload = hash(json(command));
     return this.transaction(() => {
@@ -142,8 +159,19 @@ export class WorkspaceStore extends PlanStore {
         const spec = intake(command.objective, command.priority, selection);
         const linked = command.origin !== undefined;
         if (linked && (!resolvedOrigin || !sameOriginReference(command.origin, resolvedOrigin))) throw new Error("invalid_origin");
-        const handoff = linked && !resolvedOrigin.paths.length;
+        const handoff = Boolean(knowledge) || (linked && !resolvedOrigin.paths.length);
+        if (knowledge && (this.one("SELECT json_extract(record, '$.version') AS version FROM scoped_sessions WHERE id=?", knowledge.session)?.version !== knowledge.version ||
+          knowledge.pinned.repository !== spec.baseline || knowledge.pinned.decisions.some(item => {
+            const row = this.one("SELECT record FROM scoped_decisions WHERE id=?", item.id);
+            if (!row) return true;
+            const record = JSON.parse(row.record);
+            return record.status !== "approved" || record.authority?.revision !== item.authority?.revision;
+          }))) throw new Error("revalidation_required");
         if (linked) spec.originDigest = resolvedOrigin.digest;
+        if (knowledge) {
+          spec.knowledgeDigest = hash(json(knowledge));
+          spec.budget = { turns: 0, turnMs: 0, wallMs: 0, reservePerTurn: 0, reportedTokens: 0 };
+        }
         const digest = hash(json(spec));
         this.write("INSERT INTO goals(id,spec,digest,status,reason) VALUES(?,?,?,?,?)", id, json(spec), digest,
           handoff ? "paused" : "queued", handoff ? "scope_unsupported" : null);
@@ -151,6 +179,12 @@ export class WorkspaceStore extends PlanStore {
         if (!handoff) this.write("INSERT INTO approvals VALUES(?,?,?,?)", id, digest, "Founder discovery", Date.now());
         this.write("INSERT INTO workspace_goals(goal,priority,stage) VALUES(?,?,?)", id, priorities[spec.priority], handoff ? "handoff" : "discovery");
         this.event(id, null, "goal.submitted");
+        if (knowledge) {
+          this.write("INSERT INTO workspace_knowledge_handoffs VALUES(?,?,?)", id, knowledge.session, json(knowledge));
+          this.event(id, null, "knowledge.handoff", { session: knowledge.session });
+          this.write("INSERT INTO scoped_session_activity(session,actor,at,action,reference) VALUES(?,?,?,?,?)",
+            knowledge.session, actor, new Date().toISOString(), "engineering.handoff", id);
+        }
         if (linked) {
           const packet = json(resolvedOrigin);
           this.write("INSERT INTO workspace_origins VALUES(?,?,?,?,?)", id, resolvedOrigin.kind, resolvedOrigin.id, packet, packet);
@@ -165,6 +199,9 @@ export class WorkspaceStore extends PlanStore {
           throw new Error("baseline_advanced");
         }
         const linked = this.origin(id);
+        if (this.one("SELECT goal FROM workspace_knowledge_handoffs WHERE goal=?", id) && command.action !== "cancel") {
+          throw new Error("revalidation_required");
+        }
         if (phase.stage === "handoff" && !["cancel", "revalidate_origin"].includes(command.action)) throw new Error("scope_unsupported");
         if (linked && !["pause", "cancel", "revalidate_origin"].includes(command.action) &&
             (!resolvedOrigin || resolvedOrigin.digest !== linked.reviewed.digest)) throw new Error("origin_changed");
