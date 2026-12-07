@@ -103,6 +103,7 @@ export function JoinBusiness({ token }: { token: string }) {
     }
   };
 
+  const checkingSession = auth.status === "loading";
   const canVerify = preview?.status === "pending" || preview?.status === "accepted";
   const confirmed = joined || (preview?.acceptedForViewer ? preview : null);
   if (confirmed) {
@@ -135,7 +136,7 @@ export function JoinBusiness({ token }: { token: string }) {
               <p className="tf-sub">{preview.inviteeName} · {preview.role}</p>
               <p className="tf-sub">You are joining the shared workspace. Access starts only after this phone number is verified.</p>
             </div>
-            {!canVerify ? <Alert title={`This invitation is ${preview.status}.`} tone="watch" /> : (
+            {checkingSession ? <p className="tf-sub" role="status">Checking your session…</p> : !canVerify ? <Alert title={`This invitation is ${preview.status}.`} tone="watch" /> : (
               <>
                 <div className="tf-fields">
                   <label className="tf-field"><span>Country</span>
@@ -160,8 +161,8 @@ export function JoinBusiness({ token }: { token: string }) {
         {error ? <Alert title={error} tone="urgent" /> : null}
       </div>
       <footer className="tf-footer">
-        {canVerify && phase === "details" ? <Button variant="primary" disabled={busy} onClick={sendCode}>{busy ? "Sending…" : "Send OTP"}</Button> : null}
-        {phase === "code" ? <Button variant="primary" disabled={busy} onClick={verifyAndJoin}>{busy ? "Checking…" : "Verify and join"}</Button> : null}
+        {!checkingSession && canVerify && phase === "details" ? <Button variant="primary" disabled={busy} onClick={sendCode}>{busy ? "Sending…" : "Send OTP"}</Button> : null}
+        {!checkingSession && phase === "code" ? <Button variant="primary" disabled={busy} onClick={verifyAndJoin}>{busy ? "Checking…" : "Verify and join"}</Button> : null}
         <Link className="tf-button" href="/welcome">Back</Link>
       </footer>
     </section>

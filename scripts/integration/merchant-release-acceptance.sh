@@ -12,6 +12,16 @@ if [[ -e "$stack" ]]; then
   exit 1
 fi
 
+node - <<'NODE'
+const { createServer } = require("node:net");
+const probe = createServer();
+probe.on("error", () => {
+  console.error("The dedicated merchant app port 3273 is already in use.");
+  process.exitCode = 1;
+});
+probe.listen(3273, "127.0.0.1", () => probe.close());
+NODE
+
 if [[ -n $(docker ps -a --filter label=com.supabase.cli.project=threadflo-merchant-closure --format '{{.Names}}') ]]; then
   echo "The dedicated merchant acceptance stack is already in use." >&2
   exit 1
@@ -59,7 +69,10 @@ export LOCAL_STAFF_TEST_PHONE=12025550104
 export LOCAL_STAFF_TEST_OTP=620104
 cli() { (cd "$stack" && npx --yes supabase@2.72.7 "$@"); }
 cleanup() {
-  if [[ -n ${app_pid:-} ]]; then kill "$app_pid" 2>/dev/null || true; fi
+  if [[ -n ${app_pid:-} ]]; then
+    kill "$app_pid" 2>/dev/null || true
+    wait "$app_pid" 2>/dev/null || true
+  fi
   if [[ ${THREADFLO_KEEP_MERCHANT_TEST_STACK:-0} != 1 ]]; then cli stop --no-backup >/dev/null 2>&1 || true; fi
 }
 trap cleanup EXIT
@@ -76,19 +89,18 @@ assert.equal(new URL(local.API_URL).host, '127.0.0.1:56071');
 assert.equal(new URL(local.DB_URL).host, '127.0.0.1:56072');
 assert.equal(new URL(local.MAILPIT_URL || local.INBUCKET_URL).host, '127.0.0.1:56074');
 NODE
-authenticated_next() (
-  exec env -i PATH="$PATH" NODE_ENV=production NODE_OPTIONS=--max-old-space-size=4096 \
-    NEXT_TELEMETRY_DISABLED=1 RESEARCH_LIVE_MODE=disabled BRIDGE_TALLY_RESEARCH_ENABLED=0 \
-    NEXT_PUBLIC_THREADFLO_APP_URL=http://127.0.0.1:3273 NEXT_PUBLIC_THREADFLO_BRIDGE_URL=http://127.0.0.1:3273 \
-    node scripts/integration/real-auth-server.mjs 3273 "$status" "$1"
-)
-if ! authenticated_next build > "$results/application-build.private.log" 2>&1; then
+authenticated_next=(env -i PATH="$PATH" NODE_ENV=production NODE_OPTIONS=--max-old-space-size=4096
+  NEXT_TELEMETRY_DISABLED=1 RESEARCH_LIVE_MODE=disabled BRIDGE_TALLY_RESEARCH_ENABLED=0
+  NEXT_PUBLIC_THREADFLO_APP_URL=http://127.0.0.1:3273 NEXT_PUBLIC_THREADFLO_BRIDGE_URL=http://127.0.0.1:3273
+  node scripts/integration/real-auth-server.mjs 3273 "$status")
+if ! "${authenticated_next[@]}" build > "$results/application-build.private.log" 2>&1; then
   echo "Candidate build failed. See application-build.private.log in the evidence directory." >&2
   exit 1
 fi
-authenticated_next start > "$results/application.private.log" 2>&1 &
+"${authenticated_next[@]}" start > "$results/application.private.log" 2>&1 &
 app_pid=$!
 curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:3273/login -o /dev/null
+kill -0 "$app_pid"
 
 THREADFLO_MERCHANT_ACCEPTANCE_ORIGIN=http://127.0.0.1:3273 \
   node --import tsx scripts/integration/merchant-csv-acceptance.cjs "$status" "$results/merchant"
