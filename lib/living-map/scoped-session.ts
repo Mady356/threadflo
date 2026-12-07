@@ -7,7 +7,7 @@ export type Decision = {
   text: string; rationale: string; criteria: string[]; components: string[];
   evidence: string[]; discussion: string[]; sources: { id: string; component: string; version: number }[]; previous: DecisionRef | null;
   author: string; created: string; updated: string;
-  approval: { by: string; at: string; version: number } | null;
+  approval: { by: string; at: string; version: number; authority: "brain" | "fixture" } | null;
   authority: { mode: "brain" | "fixture"; reference: string | null; revision: string } | null;
   syncError: string | null;
 };

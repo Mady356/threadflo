@@ -150,7 +150,8 @@ function approve(store: SharedKnowledge, actor: KnowledgeActor, decision: Decisi
       previous.authority?.revision !== decision.previous.revision ||
       previous.authority.mode !== (authorityMode() === "fixture" ? "fixture" : "brain"))) throw new Error("decision_conflict");
   return { ...decision, version: decision.version + 1, updated: stamp(), status: "sync_pending" as const,
-    approval: { by: actor.id, at: stamp(), version: decision.version } };
+    approval: { by: actor.id, at: stamp(), version: decision.version,
+      authority: authorityMode() === "fixture" ? "fixture" as const : "brain" as const } };
 }
 
 export async function synchronizeDecision(store: SharedKnowledge, root: string, actor: KnowledgeActor, sessionId: string, decisionId: string) {

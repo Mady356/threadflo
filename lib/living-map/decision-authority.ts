@@ -136,6 +136,7 @@ function connectedAuthority(root: string): { mode: Authority["mode"]; store: Aut
 
 export async function syncDecision(root: string, decision: Decision): Promise<Authority> {
   const { mode, store, reference } = connectedAuthority(root);
+  if (decision.approval?.authority !== mode) throw new Error("brain_authority_mismatch");
   return { mode, reference, revision: await synchronize(store, decision) };
 }
 

@@ -128,8 +128,11 @@ test("Docs adapter uses the exact revision guard and reads back after a lost ack
     id: randomUUID(), sessionId: randomUUID(), version: 3, status: "sync_pending", text: "Inspect the exact scan.",
     rationale: "Avoid ambiguous matches.", criteria: ["Use exact identity."], components: [production], evidence: [],
     sources: [], discussion: [], previous: null, author: founder.id, created: "2026-12-06T00:00:00Z", updated: "2026-12-06T00:00:00Z",
-    approval: { by: founder.id, at: "2026-12-06T00:00:00Z", version: 2 }, authority: null, syncError: null,
+    approval: { by: founder.id, at: "2026-12-06T00:00:00Z", version: 2, authority: "brain" }, authority: null, syncError: null,
   };
+  await assert.rejects(syncDecision("/unused", { ...decision,
+    approval: { ...decision.approval!, authority: "fixture" } }), /brain_authority_mismatch/);
+  assert.equal(inserted.length, 0);
   const first = await syncDecision("/unused", decision);
   assert.equal(first.revision, "verified-revision");
   assert.equal(first.mode, "brain");
