@@ -120,12 +120,39 @@ exports.verify = async function ({
     exact: true,
   });
   // Leave the issued job through the same module navigation used on a phone.
-  await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Sales", exact: true })
-    .click();
-  await expect(page).toHaveURL((url) => url.pathname === "/sales", { timeout: 30000 });
-  await expect(enter).toBeVisible({ timeout: 30000 });
+  const navEvents = [];
+  const onNavigation = (frame) => {
+    if (frame === page.mainFrame()) navEvents.push(["document", new URL(frame.url()).pathname]);
+  };
+  const onResponse = (response) => {
+    const path = new URL(response.url()).pathname;
+    if (path === "/sales" || path === "/production") navEvents.push([response.status(), path]);
+  };
+  const onFailure = (request) => navEvents.push([request.failure()?.errorText, new URL(request.url()).pathname]);
+  page.on("framenavigated", onNavigation);
+  page.on("response", onResponse);
+  page.on("requestfailed", onFailure);
+  try {
+    // The CI dev server compiles Sales on demand. Exercise the actual module link after it is ready.
+    const salesRoute = await context.request.get(base + "/sales");
+    assert.equal(salesRoute.status(), 200);
+    await page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "Sales", exact: true })
+      .click();
+    await expect(page).toHaveURL((url) => url.pathname === "/sales", { timeout: 60000 });
+    await expect(enter).toBeVisible({ timeout: 30000 });
+  } catch (error) {
+    await require("node:fs/promises").writeFile(
+      require("node:path").join(output, "module-navigation.json"),
+      JSON.stringify(navEvents, null, 2),
+    );
+    throw error;
+  } finally {
+    page.off("framenavigated", onNavigation);
+    page.off("response", onResponse);
+    page.off("requestfailed", onFailure);
+  }
   await page.goto(base + "/sales?visit=" + visit);
   await expect(page).toHaveURL((url) => url.searchParams.get("visit") === visit);
   const scanner = page.getByRole("dialog", {
