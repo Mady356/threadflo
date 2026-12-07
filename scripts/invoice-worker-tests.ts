@@ -5,6 +5,7 @@ import {enqueueGarment,claimCapture,claimGarment,garmentRPC,publishGarment,local
 import {executeInvoice} from '../lib/server/invoice-worker';
 import {runOwnedGarment} from '../lib/server/garment-worker';
 import {invoiceFixture} from './fixtures/invoice';
+import {documentExtractionService} from '../lib/server/vision-provider';
 import {mergeTransport} from '../lib/smart-capture/invoice-review';
 const pause=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 async function fixture(businessName=`invoice-${randomUUID()}`){
@@ -31,6 +32,45 @@ async function main(){
  assert.ok((await getGarmentJob(claim.id))!.output.invoice);await garmentRPC('retry_garment_job',{p_business:checkpoint.business,p_id:claim.id});await pause(2100);
  const retried=await claimCapture('checkpoint-retry','invoice',60,claim.id);assert.ok(retried);await runOwnedGarment(retried,ctx=>executeInvoice(retried,ctx,async()=>{throw Error('sources not needed for compatible extraction checkpoint');},async()=>{calls++;throw Error('must not repeat');}));assert.equal(calls,1);assert.equal((await getGarmentJob(claim.id))!.status,'needs_review');
  console.log('PASS extraction checkpoint reused after mapping failure, no duplicate provider call or lines');
+ const originalFetch = globalThis.fetch;
+ const faults = [
+  { name: 'missing configuration', key: '', code: 'missing_provider_configuration', response: null },
+  { name: 'rejected credential', key: 'test-only', code: 'missing_provider_configuration', response: 401 },
+  { name: 'outage', key: 'test-only', code: 'provider_failure', response: 503 },
+  { name: 'timeout', key: 'test-only', code: 'provider_timeout', response: 'TimeoutError' },
+  { name: 'bad extraction shape', key: 'test-only', code: 'validation_failed', response: 'invalid' },
+ ] as const;
+ for (const fault of faults) {
+  const attempt = await fixture();
+  const owned = await claimCapture('provider-fault', 'invoice', 60, attempt.job.id);
+  assert(owned);
+  const db = localGarmentDB()!;
+  const assetBefore = (await db.query('select to_jsonb(a) as asset from capture_assets a where id=$1', [attempt.asset])).rows[0].asset;
+  process.env.OPENAI_API_KEY = fault.key;
+  let calls = 0;
+  globalThis.fetch = async () => {
+   calls++;
+   if (fault.response === 'TimeoutError') throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+   if (fault.response === 'invalid') return Response.json({ status: 'completed', output: [{ content: [{ type: 'output_text', text: '{}' }] }] });
+   assert.equal(typeof fault.response, 'number');
+   return new Response(null, { status: Number(fault.response) });
+  };
+  try {
+   await runOwnedGarment(owned, ctx => executeInvoice(owned, ctx, async () => [
+    { name: 'synthetic.pdf', mime: 'application/pdf', bytes: Buffer.from('synthetic invoice transport fixture') },
+   ], documentExtractionService.extract));
+  } finally {
+   globalThis.fetch = originalFetch;
+   delete process.env.OPENAI_API_KEY;
+  }
+  const failed = (await getGarmentJob(owned.id))!;
+  assert.equal(failed.error, fault.code);
+  assert.equal(failed.status, 'failed');
+  assert.equal(calls, fault.key ? 1 : 0);
+  assert.equal(failed.output?.result, undefined);
+  assert.deepEqual((await db.query('select to_jsonb(a) as asset from capture_assets a where id=$1', [attempt.asset])).rows[0].asset, assetBefore);
+  console.log(`PASS ${fault.name}: ${fault.code}; no review injected, source asset retained, ${calls} intercepted requests`);
+ }
  const stale=await fixture(),old=await claimCapture('old','invoice',60,stale.job.id);assert.ok(old);await garmentRPC('set_capture_selection',{p_business:stale.business,p_user:stale.user,p_target:stale.key,p_revision:1,p_manifest:[]});assert.equal(await publishGarment(old,'late',{status:'needs_review',output:{result:{total:1}}}),false);assert.equal((await getGarmentJob(old.id))!.error,'sources_changed');
  const crop=await fixture(),cropClaim=await claimCapture('crop','invoice',60,crop.job.id);assert.ok(cropClaim);await localGarmentDB()!.query('update capture_assets set metadata=$2 where id=$1',[crop.asset,JSON.stringify({original:{sha256:'test-sha'},derivatives:[{purpose:'document_scan',derivative_id:'new-crop'}]})]);assert.equal(await publishGarment(cropClaim,'old-transform',{output:{result:{}}}),false);
  console.log('PASS retake/selection revision and transform changes reject late publication');

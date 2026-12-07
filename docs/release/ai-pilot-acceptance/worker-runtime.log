@@ -1,0 +1,81 @@
+{"version": "product-photo-integration-v1", "device": "mps", "models": {"sam": {"checkpointVerified": true}, "dino": {"checkpointVerified": true, "sourceDigest": "041ad5d1e3d0d97986db3d8c8db60a8723006ea1250f7c112ddbdc178c634bf6", "sourceVerified": true}, "semantic": {"filesPresent": true, "revision": "895c3a49bc3fa70a340399125c650a463535e71c", "manifestVerified": true}}, "torch": "2.14.0"}
+
+real	0m7.768s
+user	0m3.884s
+sys	0m1.620s
+Applied migration 032 in the same isolated local fixture
+Applied migration 031 to a new local test database; minimal prerequisite fixture, no hosted schema touched
+{"attempt":1,"status":"needs_review","wallMs":49745,"queueWaitMs":1219,"stageTiming":{"stages":[{"cpuMs":793.445,"stage":"classical","device":null,"initMs":null,"status":"complete","wallMs":629.9004580000001,"inferenceMs":null,"peakMemoryBytes":null},{"cpuMs":2587.8,"stage":"sam","device":"mps","initMs":2281.3,"status":"complete","wallMs":null,"inferenceMs":1903.4,"peakMemoryBytes":711360512},{"cpuMs":574.7,"stage":"dino","device":"mps","initMs":641.5,"status":"complete","wallMs":null,"inferenceMs":96.2,"peakMemoryBytes":711360512},{"cpuMs":16575.6,"stage":"qwen","device":"mps","initMs":27163.1,"status":"complete","wallMs":40691.737709,"inferenceMs":10780.3,"peakMemoryBytes":2497331200},{"cpuMs":null,"stage":"specialists","device":null,"initMs":null,"status":"complete","wallMs":0.6464590000032331,"inferenceMs":null,"peakMemoryBytes":null}],"attempt":1,"elapsedMs":48475.149083},"reused":[],"semanticStatus":"ready","semanticError":null,"segmentationError":null,"embeddingError":null,"segments":24}
+{
+  "syntheticImageSha256": "9dfbae4bb1f0310be5848df6bbf2e613d544f969b28afa31c49492dfa47fb351",
+  "samples": [
+    {
+      "attempt": 1,
+      "status": "needs_review",
+      "wallMs": 49745,
+      "queueWaitMs": 1219,
+      "stageTiming": {
+        "stages": [
+          {
+            "cpuMs": 793.445,
+            "stage": "classical",
+            "device": null,
+            "initMs": null,
+            "status": "complete",
+            "wallMs": 629.9004580000001,
+            "inferenceMs": null,
+            "peakMemoryBytes": null
+          },
+          {
+            "cpuMs": 2587.8,
+            "stage": "sam",
+            "device": "mps",
+            "initMs": 2281.3,
+            "status": "complete",
+            "wallMs": null,
+            "inferenceMs": 1903.4,
+            "peakMemoryBytes": 711360512
+          },
+          {
+            "cpuMs": 574.7,
+            "stage": "dino",
+            "device": "mps",
+            "initMs": 641.5,
+            "status": "complete",
+            "wallMs": null,
+            "inferenceMs": 96.2,
+            "peakMemoryBytes": 711360512
+          },
+          {
+            "cpuMs": 16575.6,
+            "stage": "qwen",
+            "device": "mps",
+            "initMs": 27163.1,
+            "status": "complete",
+            "wallMs": 40691.737709,
+            "inferenceMs": 10780.3,
+            "peakMemoryBytes": 2497331200
+          },
+          {
+            "cpuMs": null,
+            "stage": "specialists",
+            "device": null,
+            "initMs": null,
+            "status": "complete",
+            "wallMs": 0.6464590000032331,
+            "inferenceMs": null,
+            "peakMemoryBytes": null
+          }
+        ],
+        "attempt": 1,
+        "elapsedMs": 48475.149083
+      },
+      "reused": [],
+      "semanticStatus": "ready",
+      "semanticError": null,
+      "segmentationError": null,
+      "embeddingError": null,
+      "segments": 24
+    }
+  ]
+}

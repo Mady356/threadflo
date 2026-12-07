@@ -72,7 +72,8 @@ test("Intelligence v4: attention, follow-ups, documents, due-date action, report
   await page.screenshot({ path: `${shots}/intelligence-v4-unsold-390.png`, fullPage: true });
   turn = await ask(page, "What about last month?");
   await expect(turn.locator(".in-answer > p").first()).toContainText("Category: Sarees");
-  turn = await ask(page, "How are suites sales this month?");
+  // The two ambiguous category spellings are seeded in a fixed October window.
+  turn = await ask(page, "How are suites sales from 2026-10-01 to 2026-10-12?");
   await expect(turn.getByRole("button", { name: "Suits", exact: true })).toBeVisible();
   await turn.getByRole("button", { name: "Suits", exact: true }).click();
   await expect(page.locator(".in-turn").last().locator(".in-answer > p").first()).toContainText("Category: Suits");

@@ -14,7 +14,18 @@ await ctx.addInitScript(()=>{
   s.getTracks().forEach(t=>{const stop=t.stop.bind(t);t.stop=()=>{window.__stops++;stop();};});return s;
  };
 });
-const page=await ctx.newPage(),errors=[];page.setDefaultNavigationTimeout(120000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('503 (Service Unavailable)'))errors.push(m.text());});
+const page=await ctx.newPage(),errors=[],localBootstrapRefusals=[];
+page.setDefaultNavigationTimeout(120000);
+page.on('pageerror',e=>errors.push(e.message));
+page.on('console',m=>{
+ if(m.type()!=='error'||m.text().includes('503 (Service Unavailable)'))return;
+ // The local-only browser user has no connected operational bootstrap session.
+ if(m.text().includes('401 (Unauthorized)')&&m.location().url.includes('/api/workspace/bootstrap')){
+  localBootstrapRefusals.push(m.location().url);
+  return;
+ }
+ errors.push(m.text());
+});
 await page.goto(base+'/more/smart-capture-test');await expect(page.getByRole('heading',{name:'Smart Capture · local test'})).toBeVisible({timeout:20000});
 const image=Buffer.from(await page.evaluate(()=>{const c=document.createElement('canvas');c.width=500;c.height=500;const x=c.getContext('2d');x.fillStyle='#887766';x.fillRect(0,0,500,500);return c.toDataURL('image/png').split(',')[1]}),'base64');
 const sha=crypto.createHash('sha256').update(image).digest('hex');
@@ -59,26 +70,36 @@ await expect(page.getByRole('button',{name:'Take photo',exact:true})).toBeEnable
 await page.getByRole('button',{name:'Close',exact:true}).click();if(await page.evaluate(()=>window.__stops)<2)throw Error('Stream not stopped on close');
 await page.goto(base+'/more/smart-capture-test?purchase=1');
 await page.getByRole('button',{name:'Add photo for QA textile one',exact:true}).click();
-await page.getByLabel('Choose product photo',{exact:true}).setInputFiles({name:'purchase-overview.png',mimeType:'image/png',buffer:image});
+await page.getByLabel('Item photo file',{exact:true}).setInputFiles({name:'purchase-overview.png',mimeType:'image/png',buffer:image});
 const unconfirmed=JSON.parse(await page.getByTestId('purchase-identities').textContent());if(unconfirmed[0].photoUploadId)throw Error('Retail photo retained before explicit review');
-await page.getByRole('button',{name:/^Use (photo|anyway)$/}).click().catch(async e=>{console.error('PURCHASE CAMERA',await page.locator('body').innerText());await page.screenshot({path:'/private/tmp/threadflo-retail-capture-failure.png'});throw e;});
-await expect(page.getByRole('heading',{name:'Capture a design detail?'})).toBeVisible();
-await page.getByRole('button',{name:'Take close-up',exact:true}).click();
-await page.getByLabel('Choose product photo',{exact:true}).setInputFiles({name:'purchase-detail.png',mimeType:'image/png',buffer:image});
-await page.getByRole('button',{name:'Use anyway',exact:true}).click();
+await page.getByRole('button',{name:'Add detail / another angle',exact:true}).click();
+await expect(page.getByRole('button',{name:'Choose from gallery',exact:true})).toBeEnabled();
+await page.getByLabel('Item photo file',{exact:true}).setInputFiles({name:'purchase-detail.png',mimeType:'image/png',buffer:image});
+await page.getByRole('button',{name:'Use photo',exact:true}).click();
 const identities=JSON.parse(await page.getByTestId('purchase-identities').textContent());
 const purchaseRows=(await inspect()).filter(r=>r.line==='qa-line-1');
 if(purchaseRows.length!==2||purchaseRows.find(r=>r.id===identities[0].photoUploadId)?.purpose!=='overview')throw Error('Purchase overview overwritten');
 await page.getByRole('button',{name:'Add photo for QA textile two',exact:true}).click();
-await page.getByLabel('Choose product photo',{exact:true}).setInputFiles({name:'purchase-two.png',mimeType:'image/png',buffer:image});
-await page.getByRole('button',{name:/^Use (photo|anyway)$/}).click().catch(async e=>{console.error('PURCHASE CAMERA',await page.locator('body').innerText());await page.screenshot({path:'/private/tmp/threadflo-retail-capture-failure.png'});throw e;});await page.getByRole('button',{name:'Done for now',exact:true}).click();
+await expect(page.getByRole('button',{name:'Choose from gallery',exact:true})).toBeEnabled();
+await page.getByLabel('Item photo file',{exact:true}).setInputFiles({name:'purchase-two.png',mimeType:'image/png',buffer:image});
+await page.getByRole('button',{name:/^Use (photo|anyway)$/}).click().catch(async e=>{console.error('PURCHASE CAMERA',await page.locator('body').innerText());await page.screenshot({path:'/private/tmp/threadflo-retail-capture-failure.png'});throw e;});
 await page.reload();await expect.poll(async()=>JSON.parse(await page.getByTestId('purchase-identities').textContent()).every(r=>r.photoUploadId)).toBe(true);
 const restored=JSON.parse(await page.getByTestId('purchase-identities').textContent());
 if(restored[0].photoUploadId!==identities[0].photoUploadId)throw Error('Purchase recovery selected detail');
-await page.getByRole('button',{name:'Invoice actions',exact:true}).click();await page.getByRole('button',{name:'Replace uploaded invoice',exact:true}).click();
-await expect(page.getByLabel('Invoice document file')).toHaveAttribute('accept',/pdf/);
+const reopenedPhotos=(await inspect()).filter(row=>['qa-line-1','qa-line-2'].includes(row.line));
+if(reopenedPhotos.length!==3||reopenedPhotos.some(row=>crypto.createHash('sha256').update(Buffer.from(row.bytes)).digest('hex')!==sha))throw Error('A retained Purchase photo changed on reopen');
+const manualInvoice=page.getByLabel('Supplier invoice files',{exact:true});
+if(await manualInvoice.count()){
+ await expect(manualInvoice).toHaveAttribute('accept',/pdf/);
+}else{
+ const invoiceDetails=page.getByText('Invoice and delivery details',{exact:true});
+ if(await invoiceDetails.count())await invoiceDetails.click();
+ await page.getByRole('button',{name:'Invoice actions',exact:true}).click();
+ await page.getByRole('button',{name:'Replace uploaded invoice',exact:true}).click();
+ await expect(page.getByLabel('Invoice document file')).toHaveAttribute('accept',/pdf/);
+}
 if(await page.locator('.gpc').count())throw Error('Invoice routed through product camera');
 if(errors.length)throw Error(errors.join('\n'));
-console.log(JSON.stringify({permissionFallback:true,decodeFailure:true,retake:true,storageRetry:true,originalHashes:true,detailSeparation:true,offlineRecovery:true,streamCleanup:true,purchaseRealComponent:true,purchaseLineRecovery:true,invoiceCaptureUnaffected:true,viewports:[320,390,768,1440],errors}));
+console.log(JSON.stringify({permissionFallback:true,decodeFailure:true,retake:true,storageRetry:true,originalHashes:true,detailSeparation:true,offlineRecovery:true,streamCleanup:true,purchaseRealComponent:true,purchaseLineRecovery:true,invoiceCaptureUnaffected:true,viewports:[320,390,768,1440],localBootstrapRefusals:localBootstrapRefusals.length,errors}));
 await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

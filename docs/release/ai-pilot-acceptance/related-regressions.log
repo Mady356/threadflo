@@ -1,0 +1,32 @@
+PASS intelligence: verified facts stay distinct, OCR holds block posting, Ask uses the correction, training refuses unverified labels.
+PASS isolated SQL: one identity, replay/lost acknowledgement, tenant/user denial, manifest immutability/order, non-durable source blocked, OCR failure preserves source, durable result, service-only reservation.
+[invoice-ingestion-client] {
+  id: '80000000-0000-4000-8000-000000000010',
+  event: 'reserved',
+  elapsedMs: 1
+}
+[invoice-ingestion-client] {
+  id: '80000000-0000-4000-8000-000000000010',
+  event: 'upload_start',
+  elapsedMs: 4
+}
+[invoice-ingestion-client] {
+  id: '80000000-0000-4000-8000-000000000010',
+  event: 'upload_complete',
+  elapsedMs: 4
+}
+[invoice-ingestion-client] {
+  id: '80000000-0000-4000-8000-000000000010',
+  event: 'reserved',
+  elapsedMs: 5
+}
+[invoice-ingestion-client] {
+  id: '80000000-0000-4000-8000-000000000010',
+  event: 'extraction_queued',
+  elapsedMs: 5
+}
+PASS client: early reservation, no /extract POST, one full-file transfer across acknowledgement retry, retained original, no duplicate completed work.
+PASS posting guard wiring and primary legacy client cutover (source assertions).
+PASS classification, historical and current thresholds, inclusive boundaries, allocations, GST components, Purchase comparison and compliance eligibility
+PASS migration 087 on isolated PostgreSQL WASM, atomic issue and retry, historical return, immutable tax and Bridge payload
+PASS multi-page invoice, rasters, label formatting and selling-price permissions

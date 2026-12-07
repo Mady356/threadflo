@@ -117,6 +117,16 @@ async function confirm(request, entity, job) {
   try {
     const owner = await signup("CSV Atelier");
     const { page, request, branch, location, group } = owner;
+    const bridgeDownload = base + "/api/bridge/download/windows/0.5.1";
+    const anonymous = await session();
+    const anonDownload = await anonymous.request.get(bridgeDownload, { maxRedirects: 0 });
+    assert.equal(anonDownload.status(), 401);
+    const unavailableDownload = await request.get(bridgeDownload, { maxRedirects: 0 });
+    assert.equal(unavailableDownload.status(), 404);
+    assert.equal(unavailableDownload.headers()["cache-control"], "private, no-store");
+    assert.equal(unavailableDownload.headers().location, undefined);
+    await anonymous.context.close();
+    await record("no Windows installer is served without an approved release");
     await record("registration, Mailpit verification, business and default branch");
     const secondPlace = randomUUID();
     assert.equal((await payload(await request.post(base + "/api/workspace/locations", {
@@ -246,6 +256,7 @@ async function confirm(request, entity, job) {
       await record("staff accepts invitation through Supabase local test OTP");
       assert.equal((await staff.request.get(masterUrl(branch, suppliers.kind, suppliers.id))).status(), 403);
       assert.equal((await staff.request.get(base + "/api/workspace/product-export?entity=" + branch)).status(), 403);
+      assert.equal((await staff.request.get(bridgeDownload, { maxRedirects: 0 })).status(), 403);
       const me = (await payload(await staff.request.get(base + "/api/auth/me"))).user;
       assert.equal(me.role, "sales");
       assert.equal(me.businessId, owner.business);
@@ -275,9 +286,18 @@ async function confirm(request, entity, job) {
       const job = await review(request, branch, "items", "Name,Code\n" + rows.join("\n") + "\n");
       assert.deepEqual(reportStates(await confirm(request, branch, job)), { created: size });
     }
-    const exportResult = await request.get(base + "/api/workspace/product-export?entity=" + branch);
-    assert(exportResult.ok());
-    const csv = await exportResult.text();
+    // Leave the export screen open before a later authoritative write.
+    await openImport(page);
+    const exportButton = page.getByRole("button", { name: "Products to CSV", exact: true });
+    await exportButton.waitFor();
+    const later = await confirm(request, branch, await review(request, branch, "items",
+      "Name,Code\nSynthetic item saved after opening export,EXPORT-LATE\n"));
+    assert.deepEqual(reportStates(later), { created: 1 });
+    const exportDownload = page.waitForEvent("download");
+    await exportButton.click();
+    const csv = await fs.readFile(await (await exportDownload).path(), "utf8");
+    assert(csv.includes('"EXPORT-LATE"'));
+    await record("already-open export includes the item saved after the screen opened");
     const expectedProducts = [];
     for (let start = 0; ; start += 250) {
       const rows = must(await admin.from("products").select("id").eq("business_group_id", group).neq("status", "archived").order("id").range(start, start + 249));
