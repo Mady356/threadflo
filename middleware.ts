@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { appEntryBlock, isPublicAuthPath } from "@/lib/auth/onboarding";
+import { admittedStaffPhone, appEntryBlock, isPublicAuthPath } from "@/lib/auth/onboarding";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
@@ -128,6 +128,8 @@ async function handleRequest(request: NextRequest) {
     const { response, user, unreachable } = await updateSupabaseSession(request);
     const block = user ? appEntryBlock({
       emailConfirmedAt: user.email_confirmed_at ?? null,
+      verifiedStaffPhone: "phone_confirmed_at" in user &&
+        Boolean(user.phone_confirmed_at && admittedStaffPhone(user.phone, user.app_metadata)),
       createdAt: user.created_at ?? null,
       metadata: (user.user_metadata ?? null) as Record<string, unknown> | null,
     }) : null;

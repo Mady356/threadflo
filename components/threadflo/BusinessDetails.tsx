@@ -5,6 +5,7 @@ import { useWorkspaceBootstrap } from "@/lib/workspace-bootstrap";
 import {
   businessProfileIssue,
   type BusinessProfile,
+  type RegistrationKind,
 } from "@/lib/threadflo/business-details";
 import type { ContactGstStatus } from "@/lib/threadflo/contact-gst";
 import { gstStates } from "@/lib/tax/states";
@@ -288,7 +289,7 @@ function ScopedBusinessDetails({
             title="Legal & tax details"
             description={
               !legal && current.gstStatus !== "Not set"
-                ? `${current.gstStatus}${current.gstStatus === "Registered" ? " · GSTIN not verified" : ""}`
+                ? `${current.gstStatus}${current.gstStatus === "Registered" ? (current.registrationKind ? " · Registration reviewed" : " · Review required") : ""}`
                 : "Billing name, address and GST"
             }
             open={legal}
@@ -319,7 +320,7 @@ function ScopedBusinessDetails({
                       (value) => ({ value, label: value }),
                     )}
                     onChange={(value) =>
-                      patch({ gstStatus: value as ContactGstStatus, gstin: "" })
+                      patch({ gstStatus: value as ContactGstStatus, gstin: "", reviewRegistration: "" })
                     }
                   />
                 </div>
@@ -330,10 +331,21 @@ function ScopedBusinessDetails({
                       maxLength={15}
                       value={current.gstin}
                       onChange={(event) =>
-                        patch({ gstin: event.target.value.toUpperCase() })
+                        patch({ gstin: event.target.value.toUpperCase(), reviewRegistration: "" })
                       }
                     />
 
+                  </label>
+                ) : null}
+                {current.gstStatus === "Registered" ? (
+                  <label>
+                    <span>Branch registration review</span>
+                    <select value={current.reviewRegistration || ""} onChange={event =>
+                      patch({ reviewRegistration: event.target.value as RegistrationKind | "" })}>
+                      <option value="">Choose after reviewing the registration</option>
+                      <option value="regular">I reviewed this regular registration</option>
+                      <option value="composition">I reviewed this composition registration</option>
+                    </select>
                   </label>
                 ) : null}
                 <label>
@@ -367,7 +379,9 @@ function ScopedBusinessDetails({
                 {current.gstStatus === "Registered" ? (
                   <>
                     {fact("GSTIN", current.gstin)}
-                    {fact("GSTIN verification", "Not verified")}
+                    {fact("Branch registration review", current.registrationKind
+                      ? (current.registrationKind === "regular" ? "Regular" : "Composition") + " · " + current.registrationReviewedOn
+                      : "Review required")}
                   </>
                 ) : null}
                 {fact("State", gstStates[current.state] || "", "Not added")}

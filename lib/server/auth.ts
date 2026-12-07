@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { isAppRole } from "@/lib/auth-access";
 import { isTemporaryAuthError } from "@/lib/auth/session-policy";
-import { provisioningBlock, readPendingOrganization } from "@/lib/auth/onboarding";
+import { admittedStaffPhone, provisioningBlock, readPendingOrganization } from "@/lib/auth/onboarding";
 import {
   ensureDefaultWorkspace,
   OrganizationProvisionError,
@@ -72,11 +72,14 @@ export async function getCurrentUser(): Promise<AuthSessionUser | null> {
     : await perfSpan("auth_token",()=>supabase.auth.getClaims());
   if (isTemporaryAuthError(error)) throw new AuthError("Authentication temporarily unavailable", 503);
   const claims = verified?.claims;
-  if (error || !claims?.sub || typeof claims.email !== "string" || !claims.email) return null;
-  const user = { id: claims.sub, email: claims.email, phone: typeof claims.phone === "string" ? claims.phone : null, user_metadata: (claims.user_metadata ?? {}) as Record<string, unknown> };
+  if (error || !claims?.sub) return null;
+  const email = typeof claims.email === "string" ? claims.email : "";
+  if (!email && !admittedStaffPhone(claims.phone, claims.app_metadata)) return null;
+  const user = { id: claims.sub, email, phone: typeof claims.phone === "string" ? claims.phone : null, user_metadata: (claims.user_metadata ?? {}) as Record<string, unknown> };
 
   const { profile, business } = await perfSpan("auth_profile_business",()=>loadProfileForUser(user.id));
   const role = profile?.role && isAppRole(profile.role) ? profile.role : null;
+  if (!email && (!profile?.business_id || !role || role === "owner")) return null;
 
   return {
     id: user.id,

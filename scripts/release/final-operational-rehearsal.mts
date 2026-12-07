@@ -16,22 +16,33 @@ assert.equal(target.username, 'postgres', 'Use the ordinary migration login.');
 assert.equal(target.pathname, fresh ? '/threadflo_final_fresh' : '/threadflo_final_upgrade');
 const db = new pg.Client({ connectionString: target.toString() });
 db.on('error', error => console.error('Backend connection failed:', error.code || error.name));
-const manifest = JSON.parse(await readFile('docs/release/pilot-rc-5f509e81/scanner-replay/scanner-manifest.json', 'utf8'));
-assert.equal(manifest.candidateChainFiles, manifest.expectedLedgerRows.fresh);
-assert.equal(manifest.production.ledgerRows + manifest.pending.length, manifest.expectedLedgerRows.after);
-assert.deepEqual(manifest.pending.map((entry: {version: string}) => entry.version), manifest.proposedAtomicForwardVersions);
-const history = await readdir('supabase/migrations');
-const paths: string[] = fresh
-  ? history.filter(file => /^\d+_.*\.sql$/.test(file)).sort().map(file => 'supabase/migrations/' + file)
-  : manifest.pending.map((entry: { file: string }) => entry.file);
-assert.equal(paths.length, fresh ? manifest.candidateChainFiles : manifest.pending.length);
-const version = (file: string) => /^(\d+)_/.exec(file.split('/').at(-1)!)![1];
-const raw = await Promise.all(paths.map(f=>readFile(f,'utf8')));
-const digest = (sql: string)=>createHash('sha256').update(sql).digest('hex');
-const attempted: { path: string; version: string; sha256: string }[] = [];
-for (const entry of manifest.pending) {
-  assert.equal(digest(await readFile(entry.file, 'utf8')), entry.sha256, entry.file);
+type MigrationFile = { version: string; file: string; sha256: string };
+const manifest = JSON.parse(await readFile('docs/release/pilot-rc-5f509e81/pending-migrations.json', 'utf8'));
+const chain: MigrationFile[] = manifest.chain;
+const pending: MigrationFile[] = manifest.pending;
+const ledger = manifest.expectedLedgerRows;
+assert.equal(chain.length, ledger.fresh);
+assert.equal(chain.length, manifest.candidateChainFiles);
+assert.equal(ledger.before, manifest.production.ledgerRows);
+assert.equal(ledger.after, ledger.before + pending.length);
+assert.deepEqual(pending.map(entry => entry.version), manifest.proposedAtomicForwardVersions);
+
+const history = (await readdir('supabase/migrations')).filter(file => /^\d+_.+\.sql$/.test(file)).sort();
+assert.deepEqual(chain.map(entry => entry.file), history.map(file => 'supabase/migrations/' + file));
+assert.equal(new Set(chain.map(entry => entry.version)).size, chain.length);
+const digest = (sql: string) => createHash('sha256').update(sql).digest('hex');
+const verified = new Map(await Promise.all(chain.map(async entry => {
+  assert.equal(entry.version, entry.file.split('/').at(-1)!.split('_')[0], entry.file);
+  const sql = await readFile(entry.file, 'utf8');
+  assert.equal(digest(sql), entry.sha256, entry.file);
+  return [entry.file, { ...entry, sql }] as const;
+})));
+for (const entry of pending) {
+  const match = verified.get(entry.file);
+  assert(match && match.version === entry.version && match.sha256 === entry.sha256, entry.file);
 }
+const entries = (fresh ? chain : pending).map(entry => verified.get(entry.file)!);
+const attempted: { path: string; version: string; sha256: string }[] = [];
 await db.connect();
 const one = async (sql: string, args: unknown[] = []) => (await db.query(sql,args)).rows[0];
 const count = async () => Number((await one('select count(*) n from supabase_migrations.schema_migrations')).n);
@@ -40,13 +51,13 @@ async function apply(failAfter?: number) {
   let name: string | undefined;
   try {
     await db.query("set local lock_timeout = '5s'; set local statement_timeout = '120s'; select pg_advisory_xact_lock(631691234)");
-    for(const [i,f] of paths.entries()){
-      name = f;
-      const sql = raw[i].replace(/^(\s*(?:--[^\n]*\n\s*)*)begin;\s*$/im,'$1').replace(/^commit;\s*$/im,'');
+    for (const [index, entry] of entries.entries()) {
+      name = entry.file;
+      const sql = entry.sql.replace(/^(\s*(?:--[^\n]*\n\s*)*)begin;\s*$/im,'$1').replace(/^commit;\s*$/im,'');
       await db.query(sql);
-      await db.query('insert into supabase_migrations.schema_migrations(version, name, statements) values ($1,$2,$3)',[version(f),f.split('/').at(-1).replace(/^\d+_|\.sql$/g,''),[raw[i]]]);
-      if (failAfter === undefined) attempted.push({path:f,version:version(f),sha256:digest(raw[i])});
-      if (failAfter === i + 1) await db.query('select 1/0');
+      await db.query('insert into supabase_migrations.schema_migrations(version, name, statements) values ($1,$2,$3)',[entry.version, entry.file.split('/').at(-1)!.replace(/^\d+_|\.sql$/g, ''), [entry.sql]]);
+      if (failAfter === undefined) attempted.push({path: entry.file, version: entry.version, sha256: entry.sha256});
+      if (failAfter === index + 1) await db.query('select 1/0');
     }
     await db.query('commit');
   } catch(e) {
@@ -62,10 +73,10 @@ async function freshInstall(){
   await db.query(platform);
   await db.query('create schema supabase_migrations; create table supabase_migrations.schema_migrations(version text primary key, statements text[], name text)');
   await apply();
-  assert.equal(await count(), manifest.candidateChainFiles);
+  assert.equal(await count(), ledger.fresh);
 }
 async function upgrade(){
-  assert.equal(await count(),manifest.expectedLedgerRows.before);
+  assert.equal(await count(),ledger.before);
   const scope = (await one('select id, auth_business_id from public.business_groups where auth_business_id is not null and not is_demo limit 1'));
   const event = randomUUID(), related = randomUUID(), postedLedger = randomUUID();
   await db.query(`insert into public.accounting_sync_events(id,business_id,event_type,entity_type,entity_id,status)
@@ -79,16 +90,16 @@ async function upgrade(){
   const before = await publicRows(db);
   assert.equal(Object.keys(before).length,306);
   const columns = Object.fromEntries(Object.entries(before).map(([name,state])=>[name,state.columns]));
-  for (const failAfter of [8, paths.length]) {
+  for (const failAfter of [8, entries.length]) {
     await assert.rejects(apply(failAfter),/division by zero/);
-    assert.equal(await count(),manifest.expectedLedgerRows.before);
+    assert.equal(await count(),ledger.before);
     assert.deepEqual(await publicRows(db,columns),before);
     assert.equal((await one("select to_regrole('bridge_research_owner') owner")).owner,null);
     assert.equal((await one("select to_regprocedure('public.recover_stale_accounting_sync_attempts(timestamptz,uuid)') routine")).routine,null);
     console.log(`PASS rollback after file ${failAfter}, all 306 original table witnesses and 104 ledger rows`);
   }
   await apply();
-  assert.equal(await count(), manifest.expectedLedgerRows.after);
+  assert.equal(await count(), ledger.after);
   const after = await publicRows(db,columns);
   assert.deepEqual(Object.fromEntries(Object.keys(before).map(n=>[n,after[n]])),before);
   assert.equal((await one('select count(*) n from public.accounting_sync_events where business_id=$1',[scope.auth_business_id])).n,'1');
@@ -108,7 +119,7 @@ async function upgrade(){
     assert.equal(newEvent.payload_snapshot.amount,500);
     assert.equal((await one('select count(*) n from accounting_sync_events where business_id=$1',[scope.auth_business_id])).n,'2');
   } finally { await db.query('rollback'); }
-  console.log(`PASS ${paths.length}-file upgrade, ${await count()} ledger rows, 306 original tables, original accounting job state, no replay and new enqueue idempotency`);
+  console.log(`PASS ${entries.length}-file upgrade, ${await count()} ledger rows, 306 original tables, original accounting job state, no replay and new enqueue idempotency`);
 
   const race = randomUUID();
   await db.query(`insert into public.accounting_sync_events
@@ -177,6 +188,10 @@ try {
   for (const signature of [
     'public.complete_accounting_sync_attempt(uuid,uuid,integer,text,text,text,timestamptz,boolean)',
     'public.recover_stale_accounting_sync_attempts(timestamptz,uuid)',
+    'public.scanner_label_candidates(uuid,uuid,uuid,text,boolean,uuid)',
+    'public.merchant_csv_confirm(uuid,uuid,uuid,uuid,text,uuid)',
+    'public.merchant_csv_product_page(uuid,uuid,uuid,uuid,uuid)',
+    'public.accept_staff_phone_invitation(text,uuid,text)',
   ]) {
     const grants = await one(`select
       has_function_privilege('anon',$1,'EXECUTE') anonymous,
@@ -184,7 +199,23 @@ try {
       has_function_privilege('service_role',$1,'EXECUTE') service`, [signature]);
     assert.deepEqual(grants, { anonymous: false, client: false, service: true });
   }
+  const merchantTables = (await db.query(`select relname, relrowsecurity as rls,
+    has_table_privilege('anon', oid, 'SELECT') as anonymous,
+    has_table_privilege('authenticated', oid, 'SELECT') as client,
+    has_table_privilege('service_role', oid, 'SELECT') as service
+    from pg_class where relnamespace = 'public'::regnamespace
+    and relname in ('merchant_csv_imports', 'merchant_csv_import_rows') order by relname`)).rows;
+  assert.equal(merchantTables.length, 2);
+  for (const table of merchantTables) {
+    assert.deepEqual({rls: table.rls, anonymous: table.anonymous, client: table.client, service: table.service},
+      {rls: true, anonymous: false, client: false, service: true});
+  }
+  const ledgerWitness = (await db.query(`select version, statements
+    from supabase_migrations.schema_migrations where version = any($1::text[]) order by version`,
+  [entries.map(entry => entry.version)])).rows;
+  assert.deepEqual(ledgerWitness.map(row => ({version: row.version, sha256: digest(row.statements[0])})),
+    entries.map(entry => ({version: entry.version, sha256: entry.sha256})));
   console.log('PASS private Bridge roles, gated schemas and operational RPC contract');
-  console.log(`PASS ${mode} using ${paths.length} files and ${await count()} ledger entries`);
-  await writeFile(output + '/' + mode + '-verified.json', JSON.stringify({identity,mode,versions:attempted,authorization,routines,ledgerRows:await count()},null,2)+'\n');
+  console.log(`PASS ${mode} using ${entries.length} files and ${await count()} ledger entries`);
+  await writeFile(output + '/' + mode + '-verified.json', JSON.stringify({identity,mode,versions:attempted,authorization,routines,merchantTables,ledgerRows:await count()},null,2)+'\n');
 } finally { await db.end(); }
