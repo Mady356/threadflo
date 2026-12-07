@@ -1,7 +1,9 @@
 "use client";
+import { useOSAccess } from "@/components/os/useOSAccess";
 import { DirectoryRecord } from "./ui";
 import { MoreSurface } from "./MoreSurface";
 export function MoreSettings() {
+  const canImport = useOSAccess().functionAccess.includes("manage_permissions");
   return (
     <MoreSurface title="Settings" node="2965:38559">
       <div className="tf-directory-list">
@@ -15,6 +17,8 @@ export function MoreSettings() {
           detail="Item codes and retained aliases"
           href="/more/naming-logic"
         />
+        {canImport ? <DirectoryRecord name="Import / export" detail="Import lists and download the product catalogue"
+          href="/more/import-export" /> : null}
         <DirectoryRecord
           name="Install threadflo"
           detail="Add to your home screen or desktop"

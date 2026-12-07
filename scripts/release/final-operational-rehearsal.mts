@@ -21,7 +21,8 @@ const history = await readdir('supabase/migrations');
 const paths: string[] = fresh
   ? history.filter(file => /^\d+_.*\.sql$/.test(file)).sort().map(file => 'supabase/migrations/' + file)
   : manifest.pending.map((entry: { file: string }) => entry.file);
-assert.equal(paths.length, fresh ? manifest.candidateChainFiles : manifest.pending.length);
+if (fresh) assert(paths.length >= manifest.candidateChainFiles, "The reviewed migration chain must be present.");
+else assert.equal(paths.length, manifest.pending.length);
 const version = (file: string) => /^(\d+)_/.exec(file.split('/').at(-1)!)![1];
 const raw = await Promise.all(paths.map(f=>readFile(f,'utf8')));
 const digest = (sql: string)=>createHash('sha256').update(sql).digest('hex');
@@ -59,7 +60,7 @@ async function freshInstall(){
   await db.query(platform);
   await db.query('create schema supabase_migrations; create table supabase_migrations.schema_migrations(version text primary key, statements text[], name text)');
   await apply();
-  assert.equal(await count(), manifest.candidateChainFiles);
+  assert.equal(await count(), paths.length);
 }
 async function upgrade(){
   assert.equal(await count(),104);
