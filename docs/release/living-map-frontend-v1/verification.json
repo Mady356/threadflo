@@ -1,0 +1,64 @@
+{
+  "source": "06e00d4ba68052a7c6f48ccf20eff2904f16674b",
+  "base": "b72f3e63df6af9d05fa9b7e64cf9c8229dc53820",
+  "registry": {
+    "modules": 10,
+    "nodes": 60,
+    "edges": 132,
+    "mappedCapabilities": 31,
+    "nodesWithoutRecordedVerification": 29
+  },
+  "checks": {
+    "controller": 21,
+    "linkedWorkAndFixtures": 23,
+    "controlRoom": "passed",
+    "livingMap": "passed",
+    "metricReads": "passed",
+    "engineeringContext": "passed",
+    "typescript": "passed",
+    "scopedLint": "passed"
+  },
+  "commandRetry": {
+    "baseline": "reproduced",
+    "recoveredSource": "passed",
+    "modelCalls": 0
+  },
+  "browserBeforeReset": {
+    "ledger": "private copy of prior acceptance ledger",
+    "result": "passed",
+    "coverage": [
+      "map and list",
+      "deep links and dependencies",
+      "persistent notes and conflict",
+      "operator authorization",
+      "verified goal and return link",
+      "scoped intake",
+      "stale refresh",
+      "History",
+      "compact"
+    ]
+  },
+  "browserAfterReset": {
+    "result": "pass",
+    "source": "06e00d4ba68052a7c6f48ccf20eff2904f16674b",
+    "live": [
+      "registry",
+      "notes reload",
+      "stale edit conflict",
+      "archival",
+      "history versions",
+      "permissions",
+      "compact"
+    ],
+    "replayed": [
+      "History",
+      "Improvements"
+    ],
+    "historicalReceipt": "02da9343-27ba-4912-9037-ae3d7f44965b",
+    "verifiedRevision": "7b769f5abd714ea856daae68a0a75fa424bd1d6b"
+  },
+  "publication": {
+    "automaticActions": "skipped on draft head because allowance could not be verified",
+    "vercelGitDeployment": false
+  }
+}
