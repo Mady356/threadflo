@@ -35,6 +35,7 @@ async function main() {
   const errors = [], mutations = [], lookups = [], unrelated = [], screenshots = [];
   let failOnce = true, pieceStatus = "At workshop";
   let delayed;
+  const bootstrapReady = signal();
   try {
     await context.addCookies([{ name: "satvaseekr_dev_auth", value: "1", url: base.origin }]);
     await context.addInitScript(store => {
@@ -54,10 +55,13 @@ async function main() {
         mutations.push({ method: request.method(), pathname });
         return route.fulfill({ status: 405, json: { error: "Lookup is read only" } });
       }
-      if (pathname === "/api/workspace/bootstrap") return route.fulfill({ json: {
+      if (pathname === "/api/workspace/bootstrap") {
+        await bootstrapReady.promise;
+        return route.fulfill({ json: {
         user: { id: "u-owner", role: "owner" }, business: fixture.initialStore.businessGroup,
         entities: fixture.initialStore.companyEntities, locations: fixture.locations, activeEntityId: fixture.entity,
-      } });
+        } });
+      }
       if (pathname === "/api/production/home") return route.fulfill({ json: fixture.production });
       if (pathname.startsWith("/api/production/jobs/")) {
         const job = fixture.jobs.find(row => row.id === pathname.split("/").at(-1));
@@ -135,6 +139,15 @@ async function main() {
 
     await page.goto(base.origin + "/scan");
     await expect(title("Find product or item")).toBeVisible({ timeout: 60_000 });
+    await field.fill(lot.code);
+    await expect(find).toBeDisabled();
+    await field.press("Enter");
+    assert.equal(lookups.length, 0);
+    bootstrapReady.release();
+    await expect(find).toBeEnabled();
+    await expect(field).toHaveValue(lot.code);
+    await field.fill("");
+    await field.blur();
     for (const width of [375, 390, 1440]) {
       await page.setViewportSize({ width, height: width === 375 ? 812 : width === 390 ? 844 : 1000 });
       await expect(field).toBeInViewport();
@@ -267,6 +280,7 @@ async function main() {
     await page.screenshot({ path: path.join(output, "lookup-last-page.png") }).catch(() => {});
     throw error;
   } finally {
+    bootstrapReady.release();
     delayed?.resume.release();
     await browser.close();
   }

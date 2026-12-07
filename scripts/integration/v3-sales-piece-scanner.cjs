@@ -63,6 +63,9 @@ exports.verify = async function ({
   });
   const printed = require("./scanner-release-labels.cjs");
   const original = await printed.issuedLabel({
+    db,
+    actor,
+    location,
     base,
     page,
     context,

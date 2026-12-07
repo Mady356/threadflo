@@ -12,6 +12,9 @@ exports.issuedLabel = async function ({
   context,
   purchaseId,
   before,
+  db,
+  actor,
+  location,
   output,
 }) {
   const response = await context.request.get(
@@ -23,8 +26,21 @@ exports.issuedLabel = async function ({
     units.map((u) => u.barcode).sort(),
     before.map((u) => u.barcode).sort(),
   );
+  const device = randomUUID(),
+    printer = randomUUID();
+  await db.query(
+    "insert into bridge_devices(id,business_id,location_id,name,os,secret_hash) values($1,$2,$3,'Isolated offline label fixture','macos',$4)",
+    [device, actor.businessId, location.id, randomUUID()],
+  );
+  await db.query(
+    "insert into printers(id,business_id,location_id,device_id,system_name,display_name,purpose,language,status) values($1,$2,$3,$4,$5,'Offline fixture','labels','tspl','offline')",
+    [printer, actor.businessId, location.id, device, "FIXTURE-" + printer],
+  );
   await page.goto(base + "/r/" + purchaseId);
   await page.getByRole("button", { name: /Print labels Choose/ }).click();
+  await page
+    .getByRole("combobox", { name: "Printer / size", exact: true })
+    .selectOption(printer + ":100x50");
   await page
     .getByRole("button", { name: "Print 4 labels", exact: true })
     .click();
@@ -61,6 +77,44 @@ exports.issuedLabel = async function ({
   await page.screenshot({
     path: path.join(output, "purchase-label-preview.png"),
   });
+  const queued = page.waitForResponse(
+    (r) =>
+      new URL(r.url()).pathname === "/api/retail/purchase-labels" &&
+      r.request().method() === "POST",
+  );
+  await page.getByRole("button", { name: "Print labels", exact: true }).click();
+  const receipt = await queued;
+  assert(
+    receipt.ok(),
+    "Queue the four issued labels on the isolated offline printer",
+  );
+  await expect(page.getByText("Labels queued", { exact: true })).toBeVisible();
+  const jobs = (
+    await db.query(
+      "select id,status,payload from print_jobs where entity_id=$1 and printer_id=$2",
+      [purchaseId, printer],
+    )
+  ).rows;
+  assert.equal(jobs.length, 1);
+  const codes = jobs[0].payload.map((row) => row.fields.barcode).sort();
+  assert.deepEqual(codes, before.map((row) => row.barcode).sort());
+  await fs.writeFile(
+    path.join(output, "issued-labels.json"),
+    JSON.stringify(
+      {
+        paper: "100x50",
+        printer: "isolated offline",
+        purchaseId,
+        job: jobs[0].id,
+        status: jobs[0].status,
+        barcodes: codes,
+        decodedPreview: code,
+        physicalOutput: "NOT_RUN",
+      },
+      null,
+      2,
+    ) + "\n",
+  );
   return before.find((item) => item.barcode === code);
 };
 
@@ -112,10 +166,16 @@ exports.reviewDestinations = async function ({
   };
   const destinations = [];
   const traffic = [];
-  page.on("response", response => {
+  page.on("response", (response) => {
     const u = new URL(response.url());
-    if (["/api/workspace/bootstrap","/api/scanner/resolve"].includes(u.pathname))
-      traffic.push({path:u.pathname,code:u.searchParams.get("code"),status:response.status()});
+    if (
+      ["/api/workspace/bootstrap", "/api/scanner/resolve"].includes(u.pathname)
+    )
+      traffic.push({
+        path: u.pathname,
+        code: u.searchParams.get("code"),
+        status: response.status(),
+      });
   });
   for (const [workflow, code, id, name] of [
     ["find", legacy.barcode.toLowerCase(), legacy.id, legacy.name],
@@ -123,18 +183,33 @@ exports.reviewDestinations = async function ({
     ["find", original.barcode, original.id, product.title],
     ["production", original.barcode, original.id, product.title],
   ]) {
-    const proof = await page.context().request.get(base + "/api/scanner/resolve?" + new URLSearchParams({workflow,code,entity:branch}));
-    assert.equal(proof.status(),200,"Connected resolver HTTP status for "+workflow+" "+code);
+    const proof = await page
+      .context()
+      .request.get(
+        base +
+          "/api/scanner/resolve?" +
+          new URLSearchParams({ workflow, code, entity: branch }),
+      );
+    assert.equal(
+      proof.status(),
+      200,
+      "Connected resolver HTTP status for " + workflow + " " + code,
+    );
     const resolved = await proof.json();
-    assert.equal(resolved.kind,"match",workflow+" "+code);
-    assert.equal(resolved.record.id,id);
+    assert.equal(resolved.kind, "match", workflow + " " + code);
+    assert.equal(resolved.record.id, id);
     await go(workflow);
     await find(code);
     const details = page.locator(".scan-record");
     try {
-      await expect(details.getByRole("heading",{name,exact:true})).toBeVisible();
+      await expect(
+        details.getByRole("heading", { name, exact: true }),
+      ).toBeVisible();
     } catch (error) {
-      await fs.writeFile(path.join(output,"lookup-traffic.json"),JSON.stringify(traffic,null,2));
+      await fs.writeFile(
+        path.join(output, "lookup-traffic.json"),
+        JSON.stringify(traffic, null, 2),
+      );
       throw error;
     }
     await expect(details).toContainText(
