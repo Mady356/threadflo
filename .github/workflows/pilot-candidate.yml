@@ -2,7 +2,7 @@ name: Pilot candidate checks
 
 on:
   push:
-    branches: [codex/threadflo-pilot-rc]
+    branches: [codex/threadflo-pilot-rc, codex/approved-barcode-scanner]
 
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
           {
             echo "Candidate commit: $GITHUB_SHA"
             echo '```'
-            sha256sum package-lock.json bridge-desktop/package-lock.json docs/release/pilot-rc-5f509e81/pending-migrations.json
+            sha256sum package-lock.json bridge-desktop/package-lock.json docs/release/pilot-rc-5f509e81/scanner-replay/scanner-manifest.json
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Check locked dependencies
