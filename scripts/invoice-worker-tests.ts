@@ -8,13 +8,52 @@ import {invoiceFixture} from './fixtures/invoice';
 import {documentExtractionService} from '../lib/server/vision-provider';
 import {mergeTransport} from '../lib/smart-capture/invoice-review';
 const pause=(ms:number)=>new Promise(r=>setTimeout(r,ms));
-async function fixture(businessName=`invoice-${randomUUID()}`){
- const db=localGarmentDB()!;assert.ok(db,'Explicit isolated local DB required');const business=queueBusinessId(businessName),user=randomUUID(),asset=randomUUID(),capture=randomUUID(),key=randomUUID(),manifest=[{id:asset,pageId:randomUUID(),version:1,sha256:'test-sha',scan:null}];
- await db.query('insert into businesses(id) values($1) on conflict do nothing',[business]);
- await db.query('insert into capture_assets(id,business_id,status,version,metadata,capture_method) values($1,$2,$3,1,$4,$5)',[asset,business,'stored',JSON.stringify({original:{sha256:'test-sha'},derivatives:[]}),'camera_still']);
+const fullSchema = process.argv.includes('--full-schema');
+
+async function fixture(businessName = `invoice-${randomUUID()}`) {
+ const db = localGarmentDB();
+ assert.ok(db, 'Explicit isolated local DB required');
+ const business = queueBusinessId(businessName);
+ const [user, asset, capture, key, pageId] = Array.from({ length: 5 }, () => randomUUID());
+ const manifest = [{ id:asset, pageId, version:1, sha256:'test-sha', scan:null }];
+ const metadata = { original:{ sha256:'test-sha' }, derivatives:[] };
+
+ if (fullSchema) {
+  await db.query('insert into businesses(id,name) values($1,$2)', [business,businessName]);
+  await db.query('insert into auth.users(id,email) values($1,$2)', [user,`${user}@synthetic.test`]);
+  await db.query('insert into business_groups(id,name) values($1,$2)', [business,businessName]);
+  await db.query('insert into company_entities(id,name,business_group_id) values($1,$2,$1)', [business,businessName]);
+  await db.query(
+   `insert into capture_assets(id,business_id,user_id,entity_id,mode,target_type,target_id,page_id,capture_method,original_path,expected_size,expected_mime,status,metadata)
+    values($1,$2,$3,$2,'invoice','draft',$4,$5,'camera_still',$6,100,'application/pdf','stored',$7)`,
+   [asset,business,user,key,pageId,`fixture/${asset}`,metadata],
+  );
+ } else {
+  await db.query('insert into businesses(id) values($1) on conflict do nothing', [business]);
+  await db.query(
+   "insert into capture_assets(id,business_id,status,version,metadata,capture_method) values($1,$2,'stored',1,$3,'camera_still')",
+   [asset,business,metadata],
+  );
+ }
+
  await garmentRPC('set_capture_selection',{p_business:business,p_user:user,p_target:key,p_revision:0,p_manifest:manifest});
- await db.query('insert into capture_runs(id,business_id,user_id,mode,asset_ids,asset_manifest,selection_key,selection_revision,reread_scope) values($1,$2,$3,$4,$5,$6,$7,1,$8)',[capture,business,user,'invoice',[asset],JSON.stringify(manifest),key,'all']);
- const job=await enqueueGarment({businessId:businessName,captureRunId:capture,key:randomUUID(),payload:{kind:'invoice',businessId:businessName,userId:user,manifest,scope:'all'}});
+ const runFields = [capture,business,user,[asset],JSON.stringify(manifest),key];
+ if (fullSchema) {
+  await db.query(
+   `insert into capture_runs(id,business_id,user_id,entity_id,mode,asset_ids,asset_manifest,selection_key,selection_revision,reread_scope,input_key)
+    values($1,$2,$3,$2,'invoice',$4,$5,$6,1,'all',$6)`,
+   runFields,
+  );
+ } else {
+  await db.query(
+   `insert into capture_runs(id,business_id,user_id,mode,asset_ids,asset_manifest,selection_key,selection_revision,reread_scope)
+    values($1,$2,$3,'invoice',$4,$5,$6,1,'all')`,
+   runFields,
+  );
+ }
+ const job = await enqueueGarment({
+  businessId:businessName, captureRunId:capture, key:randomUUID(), payload:{kind:'invoice',businessId:businessName,userId:user,manifest,scope:'all'},
+ });
  return {job,business,businessName,user,key,manifest,asset,capture};
 }
 async function main(){
@@ -74,7 +113,25 @@ async function main(){
  const stale=await fixture(),old=await claimCapture('old','invoice',60,stale.job.id);assert.ok(old);await garmentRPC('set_capture_selection',{p_business:stale.business,p_user:stale.user,p_target:stale.key,p_revision:1,p_manifest:[]});assert.equal(await publishGarment(old,'late',{status:'needs_review',output:{result:{total:1}}}),false);assert.equal((await getGarmentJob(old.id))!.error,'sources_changed');
  const crop=await fixture(),cropClaim=await claimCapture('crop','invoice',60,crop.job.id);assert.ok(cropClaim);await localGarmentDB()!.query('update capture_assets set metadata=$2 where id=$1',[crop.asset,JSON.stringify({original:{sha256:'test-sha'},derivatives:[{purpose:'document_scan',derivative_id:'new-crop'}]})]);assert.equal(await publishGarment(cropClaim,'old-transform',{output:{result:{}}}),false);
  console.log('PASS retake/selection revision and transform changes reject late publication');
- const capacity=await fixture(),a=await enqueueGarment({businessId:capacity.businessName,imageId:randomUUID(),key:randomUUID(),payload:{kind:'visual'}}),b=await enqueueGarment({businessId:capacity.businessName,imageId:randomUUID(),key:randomUUID(),payload:{kind:'visual'}});assert.ok(await claimGarment('garment-a',60,a.id));assert.ok(await claimGarment('garment-b',60,b.id));assert.ok(await claimCapture('invoice-lane','invoice',60,capacity.job.id));
+ const capacity = await fixture();
+ const garmentJobs = [];
+ for (const image of [randomUUID(),randomUUID()]) {
+  if (fullSchema) {
+   await localGarmentDB()!.query(
+    "insert into visual_product_images(id,business_id,original_object_path,original_sha256,mime_type,width,height) values($1,$2,$3,$4,'image/jpeg',1,1)",
+    [image,capacity.business,`fixture/${image}`,image],
+   );
+   garmentJobs.push(await garmentRPC<string>('enqueue_garment_job', {
+    p_id:randomUUID(),p_business:capacity.business,p_image:image,p_capture:null,p_key:randomUUID(),p_input:{kind:'visual'},
+   }));
+  } else {
+   const job = await enqueueGarment({businessId:capacity.businessName,imageId:image,key:randomUUID(),payload:{kind:'visual'}});
+   garmentJobs.push(job.id);
+  }
+ }
+ assert.ok(await claimGarment('garment-a',60,garmentJobs[0]));
+ assert.ok(await claimGarment('garment-b',60,garmentJobs[1]));
+ assert.ok(await claimCapture('invoice-lane','invoice',60,capacity.job.id));
  assert.equal((await localGarmentDB()!.query('select claim_capture_run($1,$2,0) as value',[capacity.business,capacity.capture])).rows[0].value,false);
  console.log('PASS invoice lane is not blocked by two garment jobs; legacy request executor cannot claim');
  assert.deepEqual(mergeTransport({lr_no:'USER-EDIT',vehicle:'A',party:'human'},{lr_no:'OLD',vehicle:'A'},{lr_no:'MODEL',vehicle:'B'}),{patch:{vehicle:'B'},conflicts:['lr_no']});
