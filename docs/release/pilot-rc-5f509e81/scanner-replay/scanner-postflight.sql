@@ -1,13 +1,25 @@
 \set ON_ERROR_STOP on
+\if :{?expected_ledger_rows}
+\else
+\set expected_ledger_rows 123
+\endif
+\if :{?expected_latest_version}
+\else
+\set expected_latest_version 20261206040000
+\endif
+
 begin read only;
+select set_config('threadflo_scanner_replay.ledger_rows', :'expected_ledger_rows', true),
+  set_config('threadflo_scanner_replay.latest_version', :'expected_latest_version', true)
+\gset
 
 do $check$
 declare
   signature text;
   routine record;
 begin
-  assert (select count(*) from supabase_migrations.schema_migrations) = 123;
-  assert (select version from supabase_migrations.schema_migrations order by version desc limit 1) = '20261206040000';
+  assert (select count(*) from supabase_migrations.schema_migrations) = current_setting('threadflo_scanner_replay.ledger_rows')::integer;
+  assert (select version from supabase_migrations.schema_migrations order by version desc limit 1) = current_setting('threadflo_scanner_replay.latest_version');
 
   foreach signature in array array[
     'public.scanner_optional_masters(uuid,uuid[],uuid[])',

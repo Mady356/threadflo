@@ -46,6 +46,14 @@ jobs:
         run: |
           npm run test:living-map
           npm run test:living-map-metric-reads
+      - name: Check operational and distribution regressions
+        run: |
+          npm run test:bridge
+          npm run test:inventory
+          npm run test:production:contracts
+          npm run test:sharing-v2
+          node --import tsx scripts/auth-onboarding-tests.ts
+          node --import tsx scripts/product-ops/digital-invoice-tests.ts
       - name: Build and exercise the production-mode web app
         env:
           PWA_TEST_URL: http://127.0.0.1:3239
@@ -89,3 +97,31 @@ jobs:
           export THREADFLO_INTELLIGENCE_TEST_DATABASE_URL="$db_base/threadflo_intelligence_20261001"
           export THREADFLO_PRODUCTION_TEST_DATABASE_URL="$THREADFLO_INTELLIGENCE_TEST_DATABASE_URL"
           INTELLIGENCE_TEST_PROVIDER=deterministic npm run test:intelligence:v4:db
+          THREADFLO_GARMENT_DATABASE_URL="$db_base/threadflo_final_fresh" node --import tsx scripts/invoice-worker-tests.ts
+
+  merchant-journey:
+    if: github.ref_name == 'codex/merchant-pilot-closure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Install locked dependencies and Chromium
+        run: |
+          npm ci --no-fund --no-audit
+          npx --no-install playwright install --with-deps chromium
+      - name: Run the authenticated merchant and printed-label journeys
+        run: bash scripts/integration/merchant-release-acceptance.sh "$RUNNER_TEMP/merchant-release"
+      - name: Record the merchant acceptance receipt
+        if: success()
+        run: |
+          {
+            echo "Candidate commit: $GITHUB_SHA"
+            echo '~~~json'
+            cat "$RUNNER_TEMP/merchant-release/merchant/results.json"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"

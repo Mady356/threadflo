@@ -26,6 +26,7 @@ assert.equal(chain.length, manifest.candidateChainFiles);
 assert.equal(ledger.before, manifest.production.ledgerRows);
 assert.equal(ledger.after, ledger.before + pending.length);
 assert.deepEqual(pending.map(entry => entry.version), manifest.proposedAtomicForwardVersions);
+assert.deepEqual(pending.map(entry => entry.version), chain.slice(-pending.length).map(entry => entry.version));
 
 const history = (await readdir('supabase/migrations')).filter(file => /^\d+_.+\.sql$/.test(file)).sort();
 assert.deepEqual(chain.map(entry => entry.file), history.map(file => 'supabase/migrations/' + file));
@@ -96,7 +97,7 @@ async function upgrade(){
     assert.deepEqual(await publicRows(db,columns),before);
     assert.equal((await one("select to_regrole('bridge_research_owner') owner")).owner,null);
     assert.equal((await one("select to_regprocedure('public.recover_stale_accounting_sync_attempts(timestamptz,uuid)') routine")).routine,null);
-    console.log(`PASS rollback after file ${failAfter}, all 306 original table witnesses and 104 ledger rows`);
+    console.log(`PASS rollback after file ${failAfter}, all 306 original table witnesses and ${ledger.before} ledger rows`);
   }
   await apply();
   assert.equal(await count(), ledger.after);
