@@ -7,7 +7,7 @@ const MIN_ERRORS = 12;
 export type Day = {
   date: string;
   sold: number | null;
-  availability: "available" | "unavailable" | "unknown";
+  availability: "available" | "unavailable" | "partial" | "unknown";
   /** Both the sales day and its whole-day availability classification are final by this instant. */
   knownAt: string;
   openingAvailable?: number;

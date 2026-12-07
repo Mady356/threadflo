@@ -25,7 +25,7 @@ export function reviewedInputs(value: unknown, unit: string, asOf: string, allow
       if (!row || !isoDay(row.date) || !id(row.recordId) || typeof row.knownAt !== "string" ||
           !Number.isFinite(Date.parse(row.knownAt)) || Date.parse(row.knownAt) > Date.parse(asOf) ||
           Date.parse(row.knownAt) < Date.parse(row.date) + 86_400_000 ||
-          !["available", "unavailable", "unknown"].includes(String(row.availability)) ||
+          !["available", "unavailable", "partial", "unknown"].includes(String(row.availability)) ||
           (row.sold !== null && !whole(row.sold))) continue;
       observations.push({
         day: { date: row.date, sold: row.sold, knownAt: row.knownAt, availability: row.availability as Day["availability"],
@@ -44,7 +44,11 @@ export function reviewedInputs(value: unknown, unit: string, asOf: string, allow
       if (!row || !id(row.recordId) || ids.has(row.recordId) || !whole(row.quantity) || row.quantity < 1 ||
           (row.arrivesOn !== null && !isoDay(row.arrivesOn))) return { history, incoming, refs, supplierEvidence, salesComplete };
       ids.add(row.recordId);
-      lots.push({ id: row.recordId, unit, quantity: row.quantity, arrivesOn: row.arrivesOn });
+      lots.push({ id: row.recordId, unit, quantity: row.quantity, arrivesOn: row.arrivesOn,
+        latestOn: isoDay(row.latestOn) && (!row.arrivesOn || row.latestOn >= row.arrivesOn) ? row.latestOn : null,
+        originalPromiseOn: isoDay(row.originalPromiseOn) ? row.originalPromiseOn : undefined,
+        committedOn: isoDay(row.committedOn) ? row.committedOn : undefined,
+        certainty: row.certainty === "expected" || row.certainty === "planned" ? row.certainty : "confirmed" });
     }
     incoming = lots;
     supplierEvidence.push(...lots.map(lot => ({ system: "reviewed" as const, kind: "purchase_commitment", id: lot.id, at: lot.arrivesOn ?? undefined })));

@@ -15,8 +15,11 @@ import type { OperationalActor } from "../lib/server/operational/authz";
 // Use the same tsx CommonJS module instances as the services' transitive imports so both pools close.
 const localRequire = createRequire(import.meta.url);
 const { intelligenceLocalDB, closeIntelligenceDB } = localRequire("../lib/server/intelligence-database") as typeof import("../lib/server/intelligence-database");
-const { closeProductStockCanonicalDB, monitorProductStock, readStockProfile, reviewStockCase, stockCaseHistory, stockCases } =
+const { closeProductStockCanonicalDB, monitorProductStock, observeStockScope, readStockHandoff, readStockProfile, recordCustomerObservation, respondToStockHandoff, reviewStockCase, stockCaseHistory, stockCases, stockChoices } =
   localRequire("../lib/server/product-stock") as typeof import("../lib/server/product-stock");
+
+const { reviewPolicy } = localRequire("../lib/server/product-stock-context") as typeof import("../lib/server/product-stock-context");
+const { enqueueStockRun, runStockBatch, scheduleStockReviews } = localRequire("../lib/server/product-stock-worker") as typeof import("../lib/server/product-stock-worker");
 
 const fixtureId = (n: number) => `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const id = (n: number) => `50000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -58,6 +61,10 @@ try {
     });
     const [code] = await once(runner, "exit");
     assert.equal(code, 0, "signed-in browser acceptance");
+    // The browser uses this branch as an owner; isolate its explicit settings from the deterministic scenarios below.
+    await db.query("delete from product_stock_case_events where case_id in (select id from product_stock_cases where business_id=$1 and entity_id=$2)", [owner.businessId, entity]);
+    for (const table of ["product_stock_reviews", "product_stock_cases", "product_stock_samples", "product_stock_days", "product_stock_runs"])
+      await db.query(`delete from ${table} where business_id=$1 and entity_id=$2`, [owner.businessId, entity]);
   }
   const scope2 = { ...selection, subject: id(101) };
   const putUnit = (n: number, status: string, quantity: number, metadata: object) => db.query(
@@ -192,6 +199,46 @@ try {
   console.log(JSON.stringify({ forecast: capProfile.forecast, quantity: capCase.recommendation.quantity, range: capCase.recommendation.range,
     expectedExpenditureMinor: capCase.recommendation.expenditureMinor }));
 
+  if (process.argv.includes("--v2")) {
+    const rising = capHistory(today).map((row, index) => ({ ...row, sold: row.availability === "available" ? row.sold + Math.floor(index / 24) : 0 }));
+    await client.query("update product_stock_policies set reviewed_inputs=jsonb_set(reviewed_inputs,'{days}',$1::jsonb) where business_id=$2 and subject=$3",
+      [JSON.stringify(rising), owner.businessId, cap.subject]);
+    const approval = { audience: "product", subject: cap.subject, revision: 0, settings: {
+      unit: "unit", commitments: [{ recordId: "fixture:purchase:10", quantity: 12, arrivesOn: dateAdd(today, 4),
+        originalPromiseOn: dateAdd(today, 4), latestOn: dateAdd(today, 5), certainty: "confirmed" }],
+    } };
+    await assert.rejects(() => reviewPolicy(manager, entity, approval), checkStatus(403));
+    await reviewPolicy(owner, entity, approval);
+    await observeStockScope(owner, cap, at);
+    const capNow = async () => (await stockCases(owner, entity, location)).find(row => row.id === capCase.id)!;
+    const imminent = await capNow();
+    assert.equal(imminent.status, "open");
+    assert.equal(imminent.evidence.projection?.expected?.shortageOn, today);
+    assert.ok((imminent.evidence.evaluation?.expected ?? 0) > 100);
+    assert.equal(imminent.evidence.projection?.beforeArrival, true);
+    assert.equal(imminent.evidence.projection?.newPurchaseCanPrevent, false);
+    assert.equal(imminent.recommendation.quantity, undefined);
+    await capCommand("approve", imminent.revision);
+    await capCommand("handoff", (await capNow()).revision);
+    const receiving = await readStockHandoff(owner, entity, location, capCase.id);
+    assert.equal(receiving.review, "hold_exposure_for_stock_review");
+    assert.deepEqual(receiving.authorizedActions, []);
+    const response = await respondToStockHandoff(owner, entity, location, capCase.id, { state: "acknowledged", request: receiving.request, revision: receiving.revision });
+    assert.deepEqual(response.authorizedActions, []);
+    await reviewPolicy(owner, entity, { ...approval, revision: 1, settings: { ...approval.settings,
+      commitments: [{ ...approval.settings.commitments[0], arrivesOn: dateAdd(today, 7), latestOn: dateAdd(today, 9) }] } });
+    await assert.rejects(() => reviewPolicy(owner, entity, { ...approval, revision: 1 }), checkStatus(409));
+    await observeStockScope(owner, cap, new Date(at.getTime() + 1000));
+    assert.equal((await capNow()).status, "open");
+    assert.ok((await stockCases(owner, entity, location)).some(row => row.subject === cap.subject && row.kind === "supplier_risk"));
+    assert.equal((await capNow()).evidence.projection?.nextArrival, dateAdd(today, 7));
+    await assert.rejects(() => readStockHandoff(owner, entity, location, capCase.id), checkStatus(409));
+    const capHistory2 = await stockCaseHistory(owner, entity, location, capCase.id) as typeof events;
+    assert.ok(capHistory2.some(e => e.kind === "handoff_response"));
+    assert.ok(capHistory2.filter(e => e.kind === "refreshed").length >= 2);
+    console.log("PASS V2 online shortage before receipt, exact Advertising receiver/acknowledgement, supplier delay, stale handoff and preserved originals");
+  }
+
   const unverified = await readStockProfile(owner, unknown, at);
   assert.equal(unverified.forecast.expected, null);
   assert.equal(unverified.metrics.available.value, null);
@@ -213,6 +260,142 @@ try {
   assert.equal((await readStockProfile(owner, cap, at)).sourceRecords.some(ref => ref.system === "shopify"), false);
   console.log("PASS conflicting snapshots, unverified mapping, mixed currency and revocation of saved channel evidence and its Advertising request");
   console.log("Product & Stock PostgreSQL 17 acceptance passed");
+  if (process.argv.includes("--v2")) {
+    await observeStockScope(owner, cap, new Date(at.getTime() + 3000));
+    assert.equal((await client.query("select condition_state from product_stock_cases where id=$1", [capCase.id])).rows[0].condition_state, "unavailable");
+    assert.ok((await client.query("select count(*) n from product_stock_case_events where case_id=$1", [capCase.id])).rows[0].n > 4);
+
+    const branchPolicy = { audience: "branch", subject: "*", revision: 0, settings: {
+      unit, horizon: 3, minSlowAge: 45, minSlowAvailable: 3, maxSlowSold: 3, monitoring: true,
+    } };
+    await reviewPolicy(owner, entity, branchPolicy);
+    const auditBefore = await readStockProfile(owner, selection, at);
+    assert.equal(auditBefore.salesCoverage, "complete_recorded_window");
+    await client.query("update sale_entries set total=total+1 where id=$1", [id(402)]);
+    const improper = await readStockProfile(owner, selection, at);
+    assert.equal(improper.salesCoverage, "partial");
+    assert.ok(improper.gaps.some(gap => gap.includes("invoice line mismatch")));
+    await client.query("update sale_entries set total=total-1 where id=$1", [id(402)]);
+
+    const beforeObservation = await readStockProfile(owner, selection, at);
+    const evidenceKey = await (async () => {
+      await observeStockScope(owner, selection, clock(-1));
+      return (await client.query("select authority from product_stock_samples where subject=$1 and unit=$2", [selection.subject, unit])).rows[0].authority as string;
+    })();
+    await client.query(`insert into product_stock_samples(business_id,entity_id,location_id,subject,unit,authority,available,observed_at,known_at,coverage)
+      select $1,$2,$3,$4,$5,$6,15,d,d,'reconciled' from generate_series($7::timestamptz,$8::timestamptz,interval '1 day') d on conflict do nothing`,
+      [owner.businessId, entity, location, selection.subject, unit, evidenceKey, clock(-42), clock(-2)]);
+    await observeStockScope(owner, selection, new Date());
+    const knowledgeNextDay = clock(1);
+    const beforeCurrent = await readStockProfile(owner, selection, knowledgeNextDay);
+    assert.ok(beforeCurrent.forecast.daysAvailable > 28, JSON.stringify({ forecast: beforeCurrent.forecast, coverage: beforeCurrent.salesCoverage,
+      history: (await client.query("select evidence->>'availability' availability,max(day) latest,count(*) from product_stock_days where subject=$1 group by evidence->>'availability'", [selection.subject])).rows }));
+    const boutique = async () => (await stockCases(owner, entity, location)).find(row => row.subject === selection.subject && row.kind === "slow_moving")!;
+    const commitment = id(1810);
+    await reviewPolicy(owner, entity, { audience: "product", subject, revision: 0, settings: { unit,
+      commitments: [{ recordId: commitment, quantity: 2, arrivesOn: dateAdd(today, 2), originalPromiseOn: dateAdd(today, 2), certainty: "confirmed" }],
+    } });
+    await observeStockScope(owner, selection, knowledgeNextDay);
+    const opened = await boutique();
+    assert.ok(opened.evidence.evaluation?.expected !== null);
+    assert.match(opened.recommendation.advice, /placement and photographs/);
+    assert.equal(beforeObservation.metrics.production.value, 8);
+    assert.equal(beforeObservation.metrics.available.value, 15);
+    const obs = await recordCustomerObservation(owner, selection, "unavailable_request", id(1700));
+    assert.deepEqual(obs, await recordCustomerObservation(owner, selection, "unavailable_request", id(1700)));
+    assert.equal((await client.query("select count(*) n from product_customer_observations where request_id=$1", [id(1700)])).rows[0].n, "1");
+    const approveAt = knowledgeNextDay;
+    await reviewStockCase(owner, { entity, location, id: opened.id, command: "approve", revision: opened.revision }, approveAt);
+
+    // A fictional receipt linked to the existing Purchase records and a separate later sale.
+    await client.query("insert into purchase_entries(id,business_group_id,company_entity_id,total,status) values($1,$2,$3,200,'draft')",
+      [commitment, owner.businessGroupId, entity]);
+    await client.query("insert into purchase_line_items(id,purchase_entry_id,product_id,quantity,unit,rate) values($1,$2,$3,2,$4,100)", [id(1811), commitment, subject, unit]);
+    await client.query("insert into purchase_invoice_receipts(business_id,draft_id,business_group_id,purchase_id,document,line_ids,stage,received_by,received_at) values($1,$2,$3,$4,'{}','[]','received',$5,$6)",
+      [owner.businessId, id(1812), owner.businessGroupId, commitment, owner.userId, clock(2)]);
+    await client.query("insert into inventory_units(id,product_id,company_entity_id,location_id,status,quantity,cost_price,metadata) values($1,$2,$3,$4,'in_stock',2,100,$5)",
+      [id(1813), subject, entity, location, { unit, purchaseId: commitment, purchaseLineId: id(1811) }]);
+    // Run the authored receipt on fixture day two, between existing native anchors.
+    await client.query("update product_stock_transitions set recorded_at=$1 where stock_id=$2", [clock(2), id(1813)]);
+    await client.query(`insert into product_stock_samples(business_id,entity_id,location_id,subject,unit,authority,available,observed_at,known_at,coverage)
+      select $1,$2,$3,$4,$5,$6,17,d,d,'reconciled' from generate_series($7::timestamptz,$8::timestamptz,interval '1 day') d on conflict do nothing`,
+      [owner.businessId, entity, location, selection.subject, unit, evidenceKey, clock(3), clock(5)]);
+    for (const offset of [2, 4]) {
+      const visit = id(1880 + offset);
+      await client.query("insert into sales_visits(id,business_id,business_group_id,company_entity_id,location_id,created_by,document,status,total,created_at) values($1,$2,$3,$4,$5,$6,'{}','confirmed',500,$7)",
+        [visit, owner.businessId, owner.businessGroupId, entity, location, owner.userId, clock(offset)]);
+      await client.query("insert into sale_entries(id,business_group_id,company_entity_id,sales_visit_id,invoice_number,sale_date,total,status) values($1,$2,$3,$4,$5,$6,500,'confirmed')",
+        [id(1890 + offset), owner.businessGroupId, entity, visit, "V2-OUTCOME-" + offset, dateAdd(today, offset)]);
+      await client.query("insert into sales_visit_lines(id,visit_id,product_id,snapshot,quantity,total) values($1,$2,$3,$4,1,500)",
+        [id(1900 + offset), visit, subject, { unit }]);
+    }
+    // Derive from the real observation service. Persist fixture horizon versions before evaluating the saved approval.
+    type Captured = { authority: string; days: { date: string }[] };
+    let captured: Captured | undefined;
+    await readStockProfile(owner, selection, new Date(clock(5).getTime()+1000), undefined, { capture: value => { captured = value; } });
+    for (const day of (captured as Captured | undefined)?.days ?? []) {
+      if (day.date < dateAdd(today, 1) || day.date >= dateAdd(today, 4)) continue;
+      await client.query("insert into product_stock_days(business_id,entity_id,location_id,subject,unit,authority,day,known_at,evidence) values($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        [owner.businessId, entity, location, selection.subject, unit, evidenceKey, day.date, clock(5), day]);
+    }
+    const later = await readStockProfile(owner, selection, clock(5), dateAdd(today, 1), { outcomeHorizon: 3 });
+    assert.equal(later.physicalReceipts[0].purchase, commitment);
+    assert.equal(later.metrics.available.value, 17);
+    assert.equal(later.to, dateAdd(today, 4));
+    const approved = await boutique();
+    await reviewStockCase(owner, { entity, location, id: opened.id, command: "outcome", revision: approved.revision }, clock(5));
+    const exactOutcomes = await stockCaseHistory(owner, entity, location, opened.id) as typeof events;
+    assert.equal(exactOutcomes.find(row => row.kind === "outcome")?.payload.to, dateAdd(today, 4));
+    assert.equal((exactOutcomes.find(row => row.kind === "outcome")?.payload.verifiedAction as { kind?: string })?.kind, "physical_receipt");
+    assert.equal(exactOutcomes.find(row => row.kind === "outcome")?.payload.observedSales, 1);
+    assert.equal(typeof exactOutcomes.find(row => row.kind === "outcome")?.payload.forecastError, "number");
+    await observeStockScope(owner, selection, new Date(clock(5).getTime()+2000));
+    assert.match((await boutique()).recommendation.priorLearning ?? "", /earlier forecast/);
+
+    await client.query("update sales_visit_lines set total=total+1 where visit_id=$1", [id(302)]);
+    await observeStockScope(owner, selection, new Date(clock(5).getTime()+3000));
+    assert.equal((await boutique()).condition_state, "unavailable");
+    await client.query("update sales_visit_lines set total=total-1 where visit_id=$1", [id(302)]);
+    await client.query("update inventory_units set status='reserved' where id in ($1,$2)", [id(304), id(1813)]);
+    await observeStockScope(owner, selection, clock(6));
+    assert.equal((await boutique()).condition_state, "clear");
+    assert.ok((await stockCaseHistory(owner, entity, location, opened.id)).some(row => row.kind === "condition"));
+    console.log("PASS V2 boutique reconciled history, sales invoice mismatch, private customer capture, native receipt record, exact outcome horizon, source-loss hold and true improvement");
+
+    const before = (await stockChoices(owner, entity, location)).products.length;
+    await client.query(`insert into products(id,title,status,business_group_id,current_entity_id)
+      select md5('fixture-long-product-'||i)::uuid,'Catalogue item '||i,'active',$1,$2 from generate_series(1,120) i`, [owner.businessGroupId, entity]);
+    await client.query(`insert into inventory_units(id,product_id,company_entity_id,location_id,status,quantity,metadata)
+      select md5('fixture-long-unit-'||i)::uuid,md5('fixture-long-product-'||i)::uuid,$1,$2,'in_stock',1,'{"unit":"pcs"}' from generate_series(1,120) i`, [entity, location]);
+    assert.ok(before < 50);
+    const first = await stockChoices(owner, entity, location);
+    const pageTwo = await stockChoices(owner, entity, location, first.next as [string, string]);
+    assert.equal(first.products.length, 50);
+    assert.equal(pageTwo.products.length, 50);
+    assert.equal(new Set([...first.products,...pageTwo.products].map(row => row.subject + row.unit)).size, 100);
+    const run = await enqueueStockRun(owner, entity, location);
+    const double = await Promise.all([runStockBatch({ only: run.id as string, size: 1 }), runStockBatch({ only: run.id as string, size: 1 })]);
+    assert.equal(double.filter(Boolean).length, 1);
+    assert.equal(double.find(Boolean)?.checked, 1);
+    const oldLease = id(1851);
+    const interrupted = (await client.query("select product_stock_claim($1,$2) body", [oldLease, run.id])).rows[0].body;
+    assert.ok(interrupted.cursor_subject);
+    await client.query("update product_stock_runs set lease_until=now()-interval '1 second' where id=$1", [run.id]);
+    assert.equal((await client.query("select product_stock_finish($1,$2,'yield','','') ok", [run.id, oldLease])).rows[0].ok, false);
+    assert.equal((await runStockBatch({ only: run.id as string, size: 1 }))?.checked, 1);
+    const finalRun = (await client.query("select * from product_stock_runs where id=$1", [run.id])).rows[0];
+    assert.equal(finalRun.checked_count, 2);
+    assert.notEqual(finalRun.cursor_subject, interrupted.cursor_subject);
+    assert.ok(Number(await scheduleStockReviews()) >= 1);
+    await client.query("update user_profiles set role='viewer' where user_id=$1", [owner.userId]);
+    assert.equal((await runStockBatch({ only: run.id as string, size: 1 }))?.disposition, "paused");
+    await client.query("update user_profiles set role='owner' where user_id=$1", [owner.userId]);
+    for (const role of ["anon", "authenticated"]) {
+      assert.equal((await client.query("select has_table_privilege($1,'product_stock_days','select') allowed", [role])).rows[0].allowed, false);
+      assert.equal((await client.query("select has_function_privilege($1,'product_stock_claim(uuid,uuid)','execute') allowed", [role])).rows[0].allowed, false);
+    }
+    console.log("PASS V2 120-product catalogue, keyset pagination, concurrent claims, resumed cursor, stale lease fencing, scheduling opt-in and role revocation");
+  }
   if (process.argv.includes("--regressions")) {
     const regression = await startCluster("threadflo_intelligence_20261001");
     if (typeof regression === "string") throw new Error(regression);

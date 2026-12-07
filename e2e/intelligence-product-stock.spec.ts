@@ -23,6 +23,7 @@ test("owner checks boutique stock, reviews the evidence and retains an Advertisi
   await page.getByRole("button", { name: "Product & Stock", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Product & Stock", exact: true })).toBeVisible({ timeout: 90_000 });
   await page.getByRole("combobox", { name: "Inventory location" }).selectOption(LOCATION, { timeout: 15_000 });
+  await page.getByText("Inspect selected products", { exact: true }).click();
   await page.getByRole("listbox", { name: "Products to check" }).selectOption({ label: "Slow cotton kurta · pcs" }, { timeout: 15_000 });
   await page.getByRole("button", { name: "Investigate evidence" }).click();
   await expect(page.getByRole("status")).toContainText("Review older stock");
@@ -44,5 +45,14 @@ test("owner checks boutique stock, reviews the evidence and retains an Advertisi
   }
   expect((await page.request.get(`/api/intelligence/product-stock?view=cases&entity=${OUTSIDE}&location=${LOCATION}`)).status()).toBe(403);
   expect((await page.request.post("/api/intelligence/product-stock", { headers: { origin: "https://invalid.example" }, data: { action: "monitor", scopes: [] } })).status()).toBe(403);
+  await page.getByText("Review branch monitoring policy", { exact: true }).click();
+  await page.getByLabel("Recorded unit", { exact: true }).fill("pcs");
+  await page.getByLabel("Stock age in days", { exact: true }).fill("45");
+  await page.getByLabel("Minimum available quantity", { exact: true }).fill("3");
+  await page.getByLabel("Maximum recorded sales", { exact: true }).fill("2");
+  await page.getByRole("button", { name: "Approve branch policy" }).click();
+  await expect(page.getByText("Policy revision 1 recorded.")).toBeVisible();
+  await page.getByRole("button", { name: "Review location catalogue" }).click();
+  await expect(page.getByText(/Catalogue review (queued|complete) · [1-4] scopes checked/)).toBeVisible({ timeout: 40_000 });
   expect(errors).toEqual([]);
 });

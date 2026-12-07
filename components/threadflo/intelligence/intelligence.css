@@ -598,3 +598,6 @@ td small {
 .in-stock dd { margin: 0 0 8px; }
 .in-stock-card { padding: 14px; }
 .in-stock .in-actions { flex-wrap: wrap; }
+
+.in-stock input[type="checkbox"] { width: auto; }
+.in-stock fieldset { border: 1px solid var(--tf-border); border-radius: 8px; padding: 8px; }

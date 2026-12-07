@@ -857,7 +857,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           )}
         </div>
       )}
-      {tab === 'Product & Stock' ? <ProductStock key={entity} entity={entity} canReview={canApprove} /> : tab==='Explore'||tab==='Map'?<ExploreWorkspace entity={entity} view={tab}/>:tab === "Reports" ? (
+      {tab === 'Product & Stock' ? <ProductStock key={entity} entity={entity} canReview={canApprove} canSetPolicy={["owner", "admin"].includes(auth.user?.role || s.activeUser.role)} /> : tab==='Explore'||tab==='Map'?<ExploreWorkspace entity={entity} view={tab}/>:tab === "Reports" ? (
         <Reports
           entity={entity}
           locations={s.locations.filter((l) => l.company_entity_id === entity)}

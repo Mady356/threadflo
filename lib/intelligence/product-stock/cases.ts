@@ -22,41 +22,53 @@ export function assessProduct(p: Profile, peers: Profile[] = []): Decision[] {
     alternatives: ["Check the latest physical count.", "Review the connected mapping and source authority."], metrics: ["available", "physical", "storefront"] }];
   const lead = (p.policy.leadDays ?? []).filter(n => Number.isInteger(n) && n > 0 && n <= 365).sort((a, b) => a - b);
   const usualLead = lead[Math.ceil(lead.length / 2) - 1], cautiousLead = lead.at(-1);
-  const rate = f.expected === null ? null : f.expected / f.horizon;
-  const riskSignal = q !== null && ((q === 0 && (sold ?? 0) > 0) || f.risk === "high" || f.risk === "watch" ||
-    (rate !== null && usualLead != null && rate > 0 && q / rate < usualLead));
+  const projection = p.projection;
+  const point = p.evaluation?.expected ?? f.expected;
+  const rangeEstimate = p.evaluation ? p.evaluation.interval : f.interval;
+  const rate = point === null ? null : point / f.horizon;
+  const knownEmpty = q === 0 && (sold ?? 0) > 0;
+  const originalRisk = f.risk === "high" || f.risk === "watch" ||
+    (q !== null && rate !== null && usualLead != null && rate > 0 && q / rate < usualLead);
+  const riskSignal = q !== null && (knownEmpty || (projection?.expected
+    ? projection.timing === "expected" || projection.timing === "adverse" : originalRisk));
   if (riskSignal) {
     const terms = Number.isFinite(p.policy.safetyStock) && Number.isFinite(p.policy.minimum) && Number.isFinite(p.policy.multiple) &&
       p.policy.safetyStock! >= 0 && p.policy.minimum! >= 0 && p.policy.multiple! > 0;
-    const plan = f.interval && f.expected !== null && lots !== null && lots.every(lot => lot.arrivesOn && lot.arrivesOn >= p.asOf.slice(0, 10)) && cautiousLead && lead.length >= 3
+    const plan = rangeEstimate && point !== null && lots !== null && lots.filter(lot => lot.certainty !== "planned").every(lot => lot.arrivesOn && lot.arrivesOn >= p.asOf.slice(0, 10)) && cautiousLead && lead.length >= 3
       && terms && p.policy.unitCostMinor != null && Number.isSafeInteger(p.policy.unitCostMinor) && p.policy.unitCostMinor > 0
-      && !!p.policy.currency && /^[A-Z]{3}$/.test(p.policy.currency) && cautiousLead <= f.horizon;
-    const incoming = (days: number) => lots?.filter(lot => lot.arrivesOn && lot.unit === p.unit
+      && !!p.policy.currency && /^[A-Z]{3}$/.test(p.policy.currency) && cautiousLead <= f.horizon
+      && (!projection || p.policy.maxSpendMinor !== undefined);
+    const incoming = (days: number) => lots?.filter(lot => lot.certainty !== "planned" && lot.certainty !== "expected" && lot.arrivesOn && lot.unit === p.unit
       && Date.parse(lot.arrivesOn) >= Date.parse(p.asOf.slice(0, 10)) &&
       Date.parse(lot.arrivesOn) <= Date.parse(p.asOf.slice(0, 10)) + days * day).reduce((n, lot) => n + lot.quantity, 0) ?? 0;
     let details: Partial<Decision> = {};
-    if (plan && f.interval && q !== null && f.expected !== null && cautiousLead) {
+    if (plan && rangeEstimate && q !== null && point !== null && cautiousLead) {
       const availableDays = rate && rate > 0 ? Array.from({ length: f.horizon + 1 }, (_, days) => q + incoming(days) - rate * days)
         .findIndex(balance => balance <= p.policy.safetyStock!) : -1;
       const shortage = (demand: number) => Math.max(0, demand + p.policy.safetyStock! - q - incoming(f.horizon));
       const order = (need: number) => need > 0 ? roundTo(Math.max(need, p.policy.minimum!), p.policy.multiple!) : 0;
-      const quantity = order(shortage(f.expected));
+      const quantity = order(shortage(point));
       const expenditure = quantity * p.policy.unitCostMinor!;
       if (quantity > 0 && Number.isSafeInteger(expenditure) && (p.policy.maxSpendMinor === undefined || expenditure <= p.policy.maxSpendMinor)) {
-        const range: [number, number] = [order(shortage(f.interval[0])), order(shortage(f.interval[1]))];
+        const range: [number, number] = [order(shortage(rangeEstimate[0])), order(shortage(rangeEstimate[1]))];
         const upperSpend = range[1] * p.policy.unitCostMinor!;
         details = { quantity, ...(Number.isSafeInteger(upperSpend) && (p.policy.maxSpendMinor === undefined || upperSpend <= p.policy.maxSpendMinor) ? { range } : {}),
           expenditureMinor: expenditure, currency: p.policy.currency,
           orderBy: new Date(Date.parse(p.asOf) + Math.max(0, (availableDays < 0 ? f.horizon : availableDays) - cautiousLead) * day).toISOString().slice(0, 10) };
       }
     }
-    out.push({ kind: "replenishment_risk", severity: q === 0 || f.risk === "high" ? "high" : "review", title: "Potential replenishment risk",
-      investigation: "Current availability may not cover recorded demand or the reviewed supplier lead time. Arrivals remain separate commitments.",
-      action: details.quantity ? "review_purchase" : "verify_supplier_terms",
-      advice: details.quantity ? "Review the proposed quantity and dated incoming purchase before making a purchasing decision." :
+    out.push({ kind: "replenishment_risk", severity: knownEmpty || (projection?.expected?.shortageOn ?
+      Date.parse(projection.expected.shortageOn) - Date.parse(p.forecastOrigin) <= 2 * day : !projection && f.risk === "high") ? "high" : "review", title: "Potential replenishment risk",
+      investigation: projection?.expected?.shortageOn
+        ? `Projected shortage on ${projection.expected.shortageOn}.${projection.beforeArrival ? " It falls before the next dated arrival." : ""}${projection.resolvesAfterArrival ? " The existing arrival can restore some availability." : ""}`
+        : "Current availability may not cover recorded demand or the reviewed supplier lead time. Arrivals remain separate commitments.",
+      action: details.quantity && projection?.newPurchaseCanPrevent !== false ? "review_purchase" : "verify_supplier_terms",
+      advice: projection?.newPurchaseCanPrevent === false
+        ? "Confirm the existing delivery and review whether it can be expedited. A typical new order arrives after the projected shortage."
+        : details.quantity ? "Review the proposed quantity and dated incoming purchase before making a purchasing decision." :
         "Confirm upcoming arrivals, lead times, applicable order limits and verified costs before committing to a quantity.",
       alternatives: ["Verify whether existing arrivals cover the near-term gap.", "Review demand and availability at other authorized locations."],
-      metrics: ["available", "gross", "coverageDays"], handoff: "advertising", ...details });
+      metrics: ["available", "gross", "coverageDays"], handoff: "advertising", ...(projection?.newPurchaseCanPrevent === false ? {} : details) });
   }
   const slow = q !== null && q >= p.policy.minSlowAvailable && sold !== null && sold <= p.policy.maxSlowSold
     && oldestAvailable.value !== null && oldestAvailable.value >= p.policy.minSlowAge && p.salesCoverage === "complete_recorded_window";
@@ -70,16 +82,16 @@ export function assessProduct(p: Profile, peers: Profile[] = []): Decision[] {
     kind: "excess_stock", severity: "review", title: "Potential excess inventory over forecast horizon",
     investigation: "Available inventory exceeds the upper empirical demand range for the selected horizon.",
     action: "review_mix", advice: "Review incoming commitments and the next purchasing allocation.", alternatives: ["Review stock across locations."],
-    metrics: ["available", "coverageDays", "oldestAvailable"] });
-  if (p.policy.returnReviewRate !== undefined && (sold ?? 0) >= 10 && (returned.value ?? 0) >= 3 && returned.value! / sold! >= p.policy.returnReviewRate) {
+    metrics: ["available", "coverageDays", "oldestAvailable"], handoff: "advertising" });
+  if (p.salesCoverage === "complete_recorded_window" && p.policy.returnReviewRate !== undefined && (sold ?? 0) >= 10 && (returned.value ?? 0) >= 3 && returned.value! / sold! >= p.policy.returnReviewRate) {
     out.push({ kind: "high_returns", severity: "review", title: "Recorded returns merit investigation",
       investigation: "Matched returns exceed the reviewed proportion of the recorded sales cohort.", action: "inspect_returns",
       advice: "Review the exact return records and check for repeated fit, expectation or quality issues.",
       alternatives: ["Compare return reasons by exact variant."], metrics: ["gross", "returned", "net"] });
   }
-  if (lots?.some(lot => lot.arrivesOn && lot.arrivesOn < p.asOf.slice(0, 10))) out.push({
+  if (lots?.some(lot => lot.certainty !== "planned" && lot.arrivesOn && (lot.arrivesOn < p.asOf.slice(0, 10) || (lot.originalPromiseOn && lot.arrivesOn > lot.originalPromiseOn)))) out.push({
     kind: "supplier_risk", severity: "review", title: "Open commitment past its recorded arrival date",
-    investigation: "A dated outstanding commitment is past due. Receipt and revised promises must be checked independently.",
+    investigation: "An outstanding commitment is past its arrival date or its current booked arrival is later than the original reviewed promise.",
     action: "verify_supplier_terms", advice: "Review the purchase record and verify current arrival information.", alternatives: ["Check separately posted receipts."], metrics: ["available"] });
   const peer = p.variant && q !== null && q <= 1 && (velocity.value ?? 0) > 0 ? peers.find(peer =>
     peer.product.id === p.product.id && peer.location === p.location && peer.unit === p.unit && peer.variant && peer.variant !== p.variant
@@ -111,19 +123,22 @@ export function reviewedPlan(value: unknown, recommendations: Decision[], eviden
 }
 
 export function compareOutcome(before: Profile, after: Profile) {
+  const origin = before.forecastOrigin ?? before.asOf.slice(0, 10);
+  const forecastEnd = new Date(Date.parse(origin) + before.forecast.horizon * day).toISOString().slice(0, 10);
   if (before.product.id !== after.product.id || before.variant !== after.variant || before.location !== after.location ||
       before.unit !== after.unit || before.authority.sales !== after.authority.sales || before.authority.stock !== after.authority.stock ||
-      after.from < before.asOf.slice(0, 10) || after.asOf <= before.asOf || after.conflicts.length) return null;
-  const forecastMature = Date.parse(after.to) - Date.parse(after.from) >= before.forecast.horizon * day;
-  const observed = after.salesCoverage === "complete_recorded_window" ? after.metrics.gross.value : null;
-  const actualDemand = forecastMature && after.policy.horizon === before.forecast.horizon ? after.horizonObservation.demand : null;
+      after.from !== origin || after.asOf <= before.asOf || after.conflicts.length ||
+      before.connectedConsent !== after.connectedConsent || JSON.stringify(before.channelScope) !== JSON.stringify(after.channelScope)) return null;
+  const forecastMature = after.to >= forecastEnd;
+  const observed = after.to === forecastEnd && after.salesCoverage === "complete_recorded_window" ? after.metrics.gross.value : null;
+  const actualDemand = forecastMature ? after.horizonObservation.demand : null;
   return {
-    beforeAt: before.asOf, measuredAt: after.asOf, from: after.from, to: after.to, observedSales: observed,
-    forecastExpected: before.forecast.expected, forecastError: actualDemand !== null && before.forecast.expected !== null ? before.forecast.expected - actualDemand : null,
+    beforeAt: before.asOf, measuredAt: after.asOf, from: origin, to: forecastEnd, observedSales: observed,
+    forecastExpected: before.evaluation?.expected ?? before.forecast.expected, forecastError: actualDemand !== null && (before.evaluation?.expected ?? before.forecast.expected) !== null ? (before.evaluation?.expected ?? before.forecast.expected)! - actualDemand : null,
     availableBefore: before.metrics.available.value, availableAfter: after.metrics.available.value,
     ageBefore: before.metrics.oldestAvailable.value, ageAfter: after.metrics.oldestAvailable.value,
     netRevenue: after.salesCoverage === "complete_recorded_window" ? after.metrics.netRevenue.value : null,
-    stockoutObserved: forecastMature && after.policy.horizon === before.forecast.horizon ? after.horizonObservation.stockout : null,
+    stockoutObserved: forecastMature ? after.horizonObservation.stockout : null,
     supplierLeadTime: null, evidence: after.sourceRecords,
     learning: actualDemand === null ? "Keep the original prediction. Collect complete availability before judging forecast error." :
       "Compare the next recommendation with this measured forecast error and obtain merchant review before changing policy.",
