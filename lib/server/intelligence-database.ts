@@ -28,6 +28,9 @@ export async function closeIntelligenceDB() {
 }
 const allowed = new Set([
   "products",
+  "product_stock_cases",
+  "product_stock_case_events",
+  "product_stock_policies",
   "item_masters",
   "clothing_profiles",
   "customers",
@@ -201,6 +204,9 @@ export function intelligenceDB(): ReturnType<typeof createSupabaseAdminClient> {
           "intelligence_search_threads",
           "intelligence_recent_runs",
           "intelligence_report_source",
+          "product_stock_operational",
+          "product_stock_detect",
+          "product_stock_case_command",
           "intelligence_record_outcome",
         ].includes(name)
       )
