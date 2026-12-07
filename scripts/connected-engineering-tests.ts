@@ -75,8 +75,8 @@ test("Brain authentication failures are distinguishable and never attempt a writ
   process.env[secretKey] = "fixture";
   t.after(() => { if (previous === undefined) delete process.env[secretKey]; else process.env[secretKey] = previous; });
   let response = 401;
-  const mock = t.mock.method(globalThis, "fetch", (_url, options) => {
-    assert.equal(options.method, undefined);
+  const mock = t.mock.method(globalThis, "fetch", (_url: RequestInfo | URL, options?: RequestInit) => {
+    assert.equal(options?.method, undefined);
     return Promise.resolve(new Response("", { status: response }));
   });
   await assert.rejects(refreshBrainIndex(), /brain_sign_in_required/);
