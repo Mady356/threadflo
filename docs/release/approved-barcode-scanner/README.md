@@ -17,6 +17,8 @@ Contextual scanner callers in Purchase, Production issue/receipt/transfer, Sales
 
 The camera requests a muted inline video stream and uses native detection when supported or a lazily loaded ZXing decoder. The scanner releases capture on close and backgrounding and checks browser permissions when resuming. Primary references are the [ZXing JavaScript library](https://github.com/zxing-js/library) and [BarcodeDetector API](https://developer.mozilla.org/en-US/docs/Web/API/BarcodeDetector).
 
+The [operational integration report](operational-integration.md) covers the release agent’s 19-file envelope, populated upgrade, lookup query plan and timings, printed-label workflow and new-session draft recovery.
+
 ## State coverage
 
 | Frames | Behavior exercised |
@@ -40,6 +42,6 @@ The camera requests a muted inline video stream and uses native detection when s
 | Chromium, `node --import tsx scripts/scanner-camera-browser-tests.cjs` | Passed all five modes. Chromium decoded Threadflo’s generated Code 128 pixels with the native detector disabled. Browser permissions and the camera feed were simulated. |
 | Repository lint, production build, Smart Capture, retail and Production issue regressions | Passed on application revision `2fb22bc1`. Lint completed with warnings and zero errors. [Build, browser and regression results](https://github.com/Mady356/threadflo/actions/runs/47619557482). |
 | Authenticated Chromium, `node scripts/integration/v3-item-directory.cjs "$status" "$output" scan` | Passed on a disposable runner with GoTrue, PostgREST and Storage. The owner posted a four-piece purchase. Cancelling left the draft empty. Confirming saved one original barcode, a repeated scan was rejected, and the saved line survived reload. All four stock records retained their original identities, quantities and statuses. [Authenticated piece review](evidence/authenticated-purchase-piece-390.png) and [hosted run](https://github.com/Mady356/threadflo/actions/runs/47619557482). |
-| Real iPhone Safari and installed PWA | Blocked. No device was available. Required on each surface: decode a printed label, deny/re-enable permission, background/resume and reopen. Record device model, iOS version and observed results. |
+| Physical iPhone Safari, iPhone installed PWA, Android Chrome and Android installed PWA | NOT_RUN on all four surfaces. Equipment or private HTTPS staging was unavailable. [Founder-assisted printed-label session](founder-device-session.md). |
 
 The authenticated piece review shows the application at 390 × 844 using the barcode assigned when the fixture purchase was posted. The other browser screenshots use controlled HTTP responses or a controlled video stream. The repository’s [research integration acceptance suite](https://github.com/Mady356/threadflo/actions/runs/47619557448) also passed. The Vercel check reports an account block. Physical-device acceptance and release authorization remain outstanding.
