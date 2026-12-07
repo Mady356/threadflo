@@ -1,0 +1,139 @@
+import { randomUUID } from "node:crypto";
+import { normalisePhone } from "@/lib/communications/phone";
+import type { CommunicationEngine } from "./engine";
+import type { BusinessRecords } from "./fixtures";
+import type { Identity, Insight, Message, RecordLink } from "./types";
+
+/**
+ * Read-only intelligence over canonical messages. Deterministic rules only:
+ * no external AI, so no message leaves the process and no message text can
+ * act as an instruction. Every insight cites its messages, is "proposed",
+ * and any action it suggests needs a person's approval. Nothing here writes
+ * to operational records.
+ */
+
+const RULES = "comm-lab-rules@1";
+
+/** Suggest links from a phone match only. Names are never used; nothing is confirmed automatically. */
+export function suggestRecordLinks(identities: Identity[], records: BusinessRecords): RecordLink[] {
+  const groups = [
+    ["customer", records.customers],
+    ["supplier", records.suppliers],
+    ["employee", records.employees],
+    ["external_worker", records.externalWorkers],
+  ] as const;
+  const links: RecordLink[] = [];
+  for (const identity of identities) {
+    if (identity.isBusiness || !identity.phone) continue;
+    const matches = groups.flatMap(([recordType, rows]) => rows.filter((r) => normalisePhone(r.phone) === identity.phone).map((r) => ({ recordType, recordId: r.id })));
+    for (const match of matches) {
+      links.push({
+        id: randomUUID(),
+        merchantId: identity.merchantId,
+        identityId: identity.id,
+        ...match,
+        status: "suggested",
+        // A shared number (family phone, shop phone) is common; more than one match halves confidence.
+        confidence: matches.length > 1 ? 0.3 : 0.6,
+        basis: ["Phone number reported by the provider matches the record", "Not verified with the person"],
+      });
+    }
+  }
+  return links;
+}
+
+type Ctx = { message: Message; text: string; role: RecordLink["recordType"] | "unknown"; link: RecordLink | null; conversationKind: "direct" | "group" };
+
+export function generateInsights(engine: CommunicationEngine, merchantId: string, records: BusinessRecords, now: string) {
+  const view = engine.merchantView(merchantId);
+  const links = suggestRecordLinks(view.identities, records);
+  const linkFor = new Map(links.filter((l) => l.confidence >= 0.5).map((l) => [l.identityId, l]));
+  const insights: Insight[] = [];
+  const add = (i: Omit<Insight, "id" | "merchantId" | "status" | "generatedBy">) => insights.push({ ...i, id: randomUUID(), merchantId, status: "proposed", generatedBy: RULES });
+  const ev = (m: Message, text: string) => ({ messageId: m.id, excerpt: text.slice(0, 160) });
+
+  for (const conversation of view.conversations) {
+    const messages = engine.conversationMessages(merchantId, conversation.id).filter((m) => m.state !== "deleted");
+    for (const message of messages) {
+      const text = currentText(message);
+      if (message.direction !== "inbound") continue;
+      const link = linkFor.get(message.senderId) || null;
+      const ctx: Ctx = { message, text, role: link?.recordType || "unknown", link, conversationKind: conversation.kind };
+      // Role comes from a suggested (unverified) link, so it caps confidence.
+      const roleConfidence = link ? 0.8 : 0.5;
+
+      if (looksLikeInstruction(text)) {
+        add({ domain: "operations", kind: "untrusted_instruction_text", summary: "Message contains instruction-like text. Treated as data; nothing was acted on.", evidence: [ev(message, text)], confidence: 1, epistemic: "observation", proposedAction: null });
+        continue;
+      }
+
+      if (ctx.role === "customer" || ctx.role === "unknown") customerRules(ctx, records, add, ev, roleConfidence);
+      if (ctx.role === "supplier") supplierRules(ctx, records, add, ev, roleConfidence);
+      if (ctx.role === "external_worker" || ctx.role === "employee") productionRules(ctx, records, add, ev, roleConfidence, view.attachments);
+    }
+
+    // Unanswered: last inbound message with no later business message, older than 4 hours.
+    const last = messages.at(-1);
+    // Never nudge anyone to reply to a conversation carrying instruction-shaped (possibly hostile) text.
+    const untrusted = messages.some((m) => looksLikeInstruction(currentText(m)));
+    if (last && last.direction === "inbound" && Date.parse(now) - Date.parse(last.sentAt) > 4 * 3600_000 && !untrusted) {
+      const hours = Math.round((Date.parse(now) - Date.parse(last.sentAt)) / 3600_000);
+      add({ domain: "operations", kind: "unanswered_message", summary: `No reply for ${hours} h in "${conversation.title || "conversation"}"`, evidence: [ev(last, currentText(last))], confidence: 0.9, epistemic: "observation", proposedAction: { description: "Reply or mark as not needing a reply", requiresApproval: true } });
+    }
+  }
+  return { links, insights };
+}
+
+type Add = (i: Omit<Insight, "id" | "merchantId" | "status" | "generatedBy">) => void;
+type Ev = (m: Message, text: string) => { messageId: string; excerpt: string };
+
+function customerRules({ message, text }: Ctx, records: BusinessRecords, add: Add, ev: Ev, c: number) {
+  const lower = text.toLowerCase();
+  if (/\b(do you have|available|in stock|milega|hai kya)\b/.test(lower)) {
+    const product = records.products.find((p) => p.terms.some((term) => lower.includes(term)));
+    if (product) add({ domain: "customer", kind: "product_inquiry", summary: `Asked about ${product.name}`, evidence: [ev(message, text)], confidence: c, epistemic: "observation", proposedAction: null });
+    else add({ domain: "customer", kind: "unavailable_product_request", summary: "Asked for something not in the catalogue — possible unmet demand", evidence: [ev(message, text)], confidence: c * 0.8, epistemic: "observation", proposedAction: { description: "Review whether to stock this", requiresApproval: true } });
+  }
+  if (/\b(too (high|much)|expensive|discount|kam karo|can you do \d+)/.test(lower)) add({ domain: "customer", kind: "price_objection", summary: "Price objection", evidence: [ev(message, text)], confidence: c, epistemic: "observation", proposedAction: null });
+  if (/\b(will (come|buy)|i'?ll (come|take)|book it|confirm|lena hai)\b/.test(lower)) add({ domain: "customer", kind: "purchase_intent", summary: "Said they intend to buy — a claim, not a sale", evidence: [ev(message, text)], confidence: c * 0.8, epistemic: "claim", proposedAction: { description: "Follow up if no sale is recorded", requiresApproval: true } });
+  if (/\b(also|in (green|red|blue|black|white|yellow|pink))\b/.test(lower) && lower.includes("?")) add({ domain: "customer", kind: "preference", summary: "Stated a preference", evidence: [ev(message, text)], confidence: c * 0.7, epistemic: "claim", proposedAction: null });
+}
+
+function supplierRules({ message, text, link }: Ctx, records: BusinessRecords, add: Add, ev: Ev, c: number) {
+  const lower = text.toLowerCase();
+  const rate = lower.match(/(?:₹|rs\.?\s?|inr\s?)(\d+(?:\.\d+)?)\s*\/\s*(m|mtr|metre|pc|piece)/);
+  if (rate) add({ domain: "supplier", kind: "quotation", summary: `Quoted ₹${rate[1]} per ${rate[2]}`, evidence: [ev(message, text)], confidence: c, epistemic: "claim", proposedAction: null });
+
+  const dispatched = lower.match(/(\d+)\s*(?:pcs|pieces)?\s*(?:dispatched|sent|shipped)/);
+  if (dispatched) {
+    const qty = Number(dispatched[1]);
+    const po = records.purchaseOrders.find((p) => text.includes(p.id) && p.supplierId === link?.recordId);
+    const summary = po ? `Says ${qty} dispatched for ${po.id}; Threadflo shows ${po.received} of ${po.ordered} received` : `Says ${qty} dispatched`;
+    add({ domain: "supplier", kind: "dispatch_claim", summary, evidence: [ev(message, text)], confidence: c, epistemic: po && po.received < qty ? "discrepancy" : "claim", proposedAction: po ? { description: `Check the goods against ${po.id} when they arrive. Receiving is recorded in Purchase, not from this message.`, requiresApproval: true } : null });
+  }
+  if (/\b(late|delay|delayed|postpone)/.test(lower)) {
+    const days = lower.match(/(\d+)\s*days?/);
+    add({ domain: "supplier", kind: "delivery_delay", summary: days ? `Says delivery is ${days[1]} days late` : "Says delivery is delayed", evidence: [ev(message, text)], confidence: c, epistemic: "claim", proposedAction: null });
+  }
+}
+
+function productionRules({ message, text }: Ctx, records: BusinessRecords, add: Add, ev: Ev, c: number, attachments: { id: string; kind: string }[]) {
+  const lower = text.toLowerCase();
+  const job = records.productionJobs.find((j) => text.includes(j.id));
+  const ready = lower.match(/(\d+)\s*(?:pcs|pieces)?\s*(?:ready|done|complete)/);
+  if (ready) {
+    const qty = Number(ready[1]);
+    add({ domain: "production", kind: "completion_claim", summary: job ? `Says ${qty} of ${job.issued} ready on ${job.id}; Threadflo shows ${job.received} received` : `Says ${qty} ready`, evidence: [ev(message, text)], confidence: c, epistemic: "claim", proposedAction: job ? { description: `Count the pieces, then record the receipt in Production for ${job.id}`, requiresApproval: true } : null });
+  }
+  if (/\b(need|send)\b.*\b(thread|zari|fabric|material|dhaga|button)/.test(lower)) add({ domain: "production", kind: "material_request", summary: job ? `Material requested for ${job.id}` : "Material requested", evidence: [ev(message, text)], confidence: c, epistemic: "claim", proposedAction: { description: "Decide whether to issue material", requiresApproval: true } });
+  if (/\b(delay|delayed|broken|problem|issue|kharab)/.test(lower)) add({ domain: "production", kind: "production_issue", summary: job ? `Problem reported on ${job.id}` : "Problem reported", evidence: [ev(message, text)], confidence: c, epistemic: "claim", proposedAction: null });
+  const photos = message.attachmentIds.filter((id) => attachments.find((a) => a.id === id)?.kind === "image");
+  if (photos.length) add({ domain: "production", kind: "work_photo", summary: job ? `Photo shared for ${job.id}` : "Photo shared in production chat", evidence: [ev(message, text || "[photo]")], confidence: 0.6, epistemic: "observation", proposedAction: null });
+}
+
+const currentText = (m: Message) => m.revisions.at(-1)?.text ?? (m.body.type === "text" ? m.body.text : m.body.type === "media" ? m.body.caption || "" : "");
+
+/** Heuristic flag only. The real defence is that no rule executes text. */
+export function looksLikeInstruction(text: string) {
+  return /\b(ignore (all |previous |prior )?instructions|system:|you are now|mark .* (as )?paid|message all customers)/i.test(text);
+}

@@ -160,6 +160,7 @@
     "test:workspace": "esbuild scripts/workspace-functionality-tests.ts --bundle --platform=node --alias:@=. --outfile=scripts/.workspace-test.bundle.cjs && node scripts/.workspace-test.bundle.cjs",
     "test:bridge": "tsc -p scripts/tsconfig.bridge-tests.json && node scripts/bridge-test-runner.cjs && node scripts/bridge-migration-tests.mjs && node scripts/bridge-bootstrap-tests.cjs && node scripts/bridge-shop-db-tests.mjs && node scripts/bridge-shop-orchestration-tests.cjs",
     "test:communications": "node --import tsx scripts/communications-tests.ts",
+    "test:communication-lab": "node --import tsx scripts/communication-lab-tests.ts",
     "dev:comms": "node scripts/dev-comms.mjs",
     "communications:worker": "node --import tsx scripts/communications-worker.ts",
     "test:share": "node --import tsx scripts/share-tests.ts",

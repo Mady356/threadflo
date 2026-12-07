@@ -1,0 +1,360 @@
+import { randomUUID } from "node:crypto";
+import { normalisePhone } from "@/lib/communications/phone";
+import {
+  ProviderError,
+  type Attachment,
+  type CommAccount,
+  type CommunicationProvider,
+  type Conversation,
+  type Identity,
+  type Message,
+  type NormalizedEvent,
+  type ProviderIdentity,
+  type RawEvent,
+} from "./types";
+
+/**
+ * Provider-independent ingestion. In-memory on purpose: the lab must be
+ * removable by deleting this folder, and nothing touches merchant tables.
+ * shortcut: in-memory store, move to the draft `comm_lab` schema (doc 03) only after founder approval.
+ */
+
+const STATUS_RANK = { failed: 0, pending: 1, sent: 2, delivered: 3, read: 4, played: 5 } as const;
+const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+const ALLOWED_MIME = /^(image\/(jpeg|png|webp|heic)|video\/(mp4|3gpp)|audio\/(ogg|mpeg|mp4|aac|amr)|application\/pdf|text\/plain)$/;
+const RISKY_NAME = /\.(exe|apk|bat|cmd|scr|js|vbs|msi|jar|ps1|sh|dll|html?)$/i;
+
+type Deferred = { event: NormalizedEvent; rawEventId: string };
+
+export class CommunicationEngine {
+  accounts = new Map<string, CommAccount>();
+  identities = new Map<string, Identity>();
+  conversations = new Map<string, Conversation>();
+  messages = new Map<string, Message>();
+  attachments = new Map<string, Attachment>();
+  rawEvents: RawEvent[] = [];
+  private eventKeys = new Set<string>(); // `${accountId}:${providerEventKey}`
+  private byProviderMessage = new Map<string, string>(); // `${accountId}:${providerMessageId}` → message id
+  private deferred = new Map<string, Deferred[]>(); // edits/statuses that arrived before their message
+  private providers = new Map<string, CommunicationProvider>();
+  private clock: () => Date;
+
+  constructor(opts: { clock?: () => Date } = {}) {
+    this.clock = opts.clock || (() => new Date());
+  }
+
+  // ── Accounts ──────────────────────────────────────────────────────────────
+
+  async addAccount(input: Omit<CommAccount, "id" | "state" | "stateReason" | "historyCursor" | "historyComplete">, provider: CommunicationProvider) {
+    if (input.purpose === "authorized_test_number" && !input.consent) throw Error("A test number needs recorded consent before it is connected.");
+    if (provider.kind !== input.providerKind) throw Error("Provider does not match the account.");
+    const account: CommAccount = { ...input, id: randomUUID(), state: "disconnected", stateReason: "Not connected yet", historyCursor: null, historyComplete: false };
+    this.accounts.set(account.id, account);
+    this.providers.set(account.id, provider);
+    const result = await provider.connect(account);
+    this.setState(account, result.state, result.detail);
+    return account;
+  }
+
+  /** Swap the provider behind an account without touching canonical data. */
+  replaceProvider(accountId: string, provider: CommunicationProvider) {
+    const account = this.account(accountId);
+    account.providerKind = provider.kind;
+    account.historyCursor = null;
+    account.historyComplete = false;
+    this.providers.set(accountId, provider);
+  }
+
+  async checkHealth(accountId: string) {
+    const account = this.account(accountId);
+    if (account.state === "revoked") return account;
+    try {
+      const result = await this.providerFor(accountId).health(account);
+      this.setState(account, result.state, result.detail);
+    } catch (error) {
+      this.handleProviderError(account, error);
+    }
+    return account;
+  }
+
+  async revoke(accountId: string) {
+    const account = this.account(accountId);
+    await this.providerFor(accountId).revoke(account);
+    this.setState(account, "revoked", "Access revoked; ingestion stopped");
+  }
+
+  /** Remove every record for an account. Returns counts so the deletion can be audited. */
+  deleteAccountData(merchantId: string, accountId: string) {
+    const account = this.account(accountId);
+    if (account.merchantId !== merchantId) throw Error("Account belongs to another merchant.");
+    const counts = { messages: 0, conversations: 0, identities: 0, attachments: 0, rawEvents: 0 };
+    for (const [map, key] of [[this.messages, "messages"], [this.conversations, "conversations"], [this.identities, "identities"], [this.attachments, "attachments"]] as const) {
+      for (const [id, row] of map as Map<string, { accountId?: string; messageId?: string }>) {
+        const owned = row.accountId === accountId || (key === "attachments" && !this.messages.has(row.messageId!));
+        if (owned) { map.delete(id); counts[key]++; }
+      }
+    }
+    const before = this.rawEvents.length;
+    this.rawEvents = this.rawEvents.filter((e) => e.accountId !== accountId);
+    counts.rawEvents = before - this.rawEvents.length;
+    for (const key of [...this.eventKeys]) if (key.startsWith(`${accountId}:`)) this.eventKeys.delete(key);
+    for (const key of [...this.byProviderMessage.keys()]) if (key.startsWith(`${accountId}:`)) this.byProviderMessage.delete(key);
+    for (const key of [...this.deferred.keys()]) if (key.startsWith(`${accountId}:`)) this.deferred.delete(key);
+    this.accounts.delete(accountId);
+    this.providers.delete(accountId);
+    return counts;
+  }
+
+  // ── Ingestion ─────────────────────────────────────────────────────────────
+
+  /**
+   * Entry point for webhook deliveries. `merchantId` comes from Threadflo's own
+   * routing (which account the endpoint belongs to), never from the payload.
+   */
+  ingest(merchantId: string, accountId: string, raw: unknown, via: RawEvent["via"] = "webhook") {
+    const account = this.accounts.get(accountId);
+    const payloadBytes = Buffer.byteLength(JSON.stringify(raw ?? null));
+    const record = (outcome: RawEvent["outcome"], detail: string, key: string | null = null) => {
+      const row: RawEvent = { id: randomUUID(), merchantId, accountId, providerKind: account?.providerKind || "simulated_cloud_api", providerEventKey: key, receivedAt: this.now(), via, payloadBytes, outcome, detail };
+      this.rawEvents.push(row);
+      return row;
+    };
+    if (!account || account.merchantId !== merchantId) return [record("rejected", "Unknown account for this merchant")];
+    if (account.state === "revoked") return [record("rejected", "Account revoked")];
+
+    let events: NormalizedEvent[];
+    try {
+      events = this.providerFor(accountId).normalize(raw);
+    } catch (error) {
+      return [record("rejected", `Could not normalise: ${(error as Error).message}`)];
+    }
+    return events.map((event) => {
+      const dedupeKey = `${accountId}:${event.providerEventKey}`;
+      if (this.eventKeys.has(dedupeKey)) return record("duplicate", event.type, event.providerEventKey);
+      this.eventKeys.add(dedupeKey);
+      const row = record("applied", event.type, event.providerEventKey);
+      row.outcome = this.apply(account, event, row.id);
+      return row;
+    });
+  }
+
+  /** Pull history from the provider, resuming from the saved cursor. Safe to call repeatedly. */
+  async syncHistory(accountId: string, opts: { maxPages?: number } = {}) {
+    const account = this.account(accountId);
+    const provider = this.providerFor(accountId);
+    let pages = 0;
+    while (!account.historyComplete && account.state !== "revoked" && pages < (opts.maxPages ?? Infinity)) {
+      let page;
+      try {
+        page = await provider.fetchHistory(account, account.historyCursor);
+      } catch (error) {
+        this.handleProviderError(account, error);
+        return { pages, complete: false, error: (error as Error).message };
+      }
+      for (const raw of page.events) this.ingest(account.merchantId, accountId, raw, "history");
+      account.historyCursor = page.nextCursor; // checkpoint only after the page is applied
+      account.historyComplete = page.nextCursor === null;
+      pages++;
+    }
+    return { pages, complete: account.historyComplete, error: null };
+  }
+
+  async storeAttachments(accountId: string) {
+    const account = this.account(accountId);
+    const provider = this.providerFor(accountId);
+    for (const attachment of this.attachments.values()) {
+      if (attachment.status !== "pending" && attachment.status !== "failed") continue;
+      if (this.messages.get(attachment.messageId)?.accountId !== accountId) continue;
+      try {
+        const file = await provider.fetchAttachment(account, attachment.providerRef);
+        // Trust the bytes, not the declared type: refuse a mismatched or executable payload.
+        if (file.mimeType !== attachment.mimeType || looksExecutable(file.bytes)) {
+          Object.assign(attachment, { status: "blocked", reason: "Content does not match the declared type" });
+        } else Object.assign(attachment, { status: "stored", reason: null, sizeBytes: file.bytes.length });
+      } catch (error) {
+        Object.assign(attachment, { status: "failed", reason: (error as Error).message });
+      }
+    }
+  }
+
+  // ── Queries (always merchant-scoped) ──────────────────────────────────────
+
+  conversationMessages(merchantId: string, conversationId: string) {
+    const conversation = this.conversations.get(conversationId);
+    if (!conversation || conversation.merchantId !== merchantId) return [];
+    return [...this.messages.values()]
+      .filter((m) => m.conversationId === conversationId)
+      .sort((a, b) => (a.sequence !== null && b.sequence !== null ? a.sequence - b.sequence : a.sentAt.localeCompare(b.sentAt)));
+  }
+
+  merchantView(merchantId: string) {
+    const mine = <T extends { merchantId: string }>(rows: Iterable<T>) => [...rows].filter((r) => r.merchantId === merchantId);
+    return {
+      accounts: mine(this.accounts.values()),
+      identities: mine(this.identities.values()),
+      conversations: mine(this.conversations.values()),
+      messages: mine(this.messages.values()),
+      attachments: mine(this.attachments.values()),
+      rawEvents: this.rawEvents.filter((e) => e.merchantId === merchantId),
+      pending: [...this.deferred.entries()].filter(([k]) => this.accounts.get(k.split(":")[0])?.merchantId === merchantId).reduce((n, [, v]) => n + v.length, 0),
+    };
+  }
+
+  // ── Internals ─────────────────────────────────────────────────────────────
+
+  private apply(account: CommAccount, event: NormalizedEvent, rawEventId: string): RawEvent["outcome"] {
+    switch (event.type) {
+      case "unsupported":
+        return "unsupported";
+      case "connection":
+        this.setState(account, event.state, event.reason);
+        return "applied";
+      case "message":
+        this.applyMessage(account, event, rawEventId);
+        return "applied";
+      default: {
+        const messageId = this.byProviderMessage.get(`${account.id}:${event.providerMessageId}`);
+        if (!messageId) {
+          // Out of order: hold until the message arrives instead of dropping it.
+          const key = `${account.id}:${event.providerMessageId}`;
+          this.deferred.set(key, [...(this.deferred.get(key) || []), { event, rawEventId }]);
+          return "deferred";
+        }
+        this.applyToMessage(account, this.messages.get(messageId)!, event, rawEventId);
+        return "applied";
+      }
+    }
+  }
+
+  private applyMessage(account: CommAccount, event: Extract<NormalizedEvent, { type: "message" }>, rawEventId: string) {
+    const existing = this.byProviderMessage.get(`${account.id}:${event.providerMessageId}`);
+    if (existing) return; // same message under a different event key (e.g. webhook and history)
+    const conversation = this.conversation(account, event);
+    const sender = this.identity(account, event.sender, event.fromBusiness);
+    if (!conversation.participantIds.includes(sender.id)) conversation.participantIds.push(sender.id);
+    this.trackSequence(conversation, event.sequence);
+
+    const message: Message = {
+      id: randomUUID(),
+      merchantId: account.merchantId,
+      accountId: account.id,
+      conversationId: conversation.id,
+      providerMessageId: event.providerMessageId,
+      senderId: sender.id,
+      direction: event.fromBusiness ? "outbound_observed" : "inbound",
+      sentAt: event.sentAt,
+      ingestedAt: this.now(),
+      sequence: event.sequence,
+      body: event.body,
+      replyToProviderMessageId: event.replyToProviderMessageId,
+      state: "active",
+      revisions: [],
+      status: null,
+      reactions: [],
+      attachmentIds: [],
+      rawEventId,
+    };
+    for (const a of event.attachments) {
+      const blocked = RISKY_NAME.test(a.fileName || "") ? "Executable or script file" : !ALLOWED_MIME.test(a.mimeType) ? `Type ${a.mimeType} not allowed` : a.sizeBytes > MAX_ATTACHMENT_BYTES ? "Larger than 25 MB" : null;
+      const attachment: Attachment = { id: randomUUID(), merchantId: account.merchantId, messageId: message.id, ...a, status: blocked ? "blocked" : "pending", reason: blocked };
+      this.attachments.set(attachment.id, attachment);
+      message.attachmentIds.push(attachment.id);
+    }
+    this.messages.set(message.id, message);
+    this.byProviderMessage.set(`${account.id}:${event.providerMessageId}`, message.id);
+
+    const key = `${account.id}:${event.providerMessageId}`;
+    for (const held of this.deferred.get(key) || []) this.applyToMessage(account, message, held.event, held.rawEventId);
+    this.deferred.delete(key);
+  }
+
+  private applyToMessage(account: CommAccount, message: Message, event: NormalizedEvent, rawEventId: string) {
+    if (event.type === "edit") {
+      if (message.state === "deleted") return;
+      message.revisions.push({ text: event.text, at: event.editedAt, rawEventId });
+      message.revisions.sort((a, b) => a.at.localeCompare(b.at));
+      message.state = "edited";
+    } else if (event.type === "delete") {
+      // Keep the record that something was said and removed; drop the content.
+      message.state = "deleted";
+      message.body = { type: "text", text: "" };
+      message.revisions = [];
+    } else if (event.type === "status") {
+      if (!message.status || STATUS_RANK[event.status] > STATUS_RANK[message.status]) message.status = event.status;
+    } else if (event.type === "reaction") {
+      const sender = this.identity(account, event.sender, false);
+      message.reactions = message.reactions.filter((r) => r.senderId !== sender.id);
+      if (event.emoji) message.reactions.push({ senderId: sender.id, emoji: event.emoji, at: event.at });
+    }
+  }
+
+  private trackSequence(conversation: Conversation, sequence: number | null) {
+    if (sequence === null) return;
+    // A late arrival fills (part of) a gap.
+    for (const gap of [...conversation.gaps]) {
+      if (sequence > gap.after && sequence < gap.before) {
+        conversation.gaps.splice(conversation.gaps.indexOf(gap), 1);
+        if (sequence - 1 > gap.after) conversation.gaps.push({ after: gap.after, before: sequence });
+        if (gap.before - 1 > sequence) conversation.gaps.push({ after: sequence, before: gap.before });
+      }
+    }
+    const last = conversation.lastSequence;
+    if (last !== null && sequence > last + 1) conversation.gaps.push({ after: last, before: sequence });
+    if (last === null || sequence > last) conversation.lastSequence = sequence;
+  }
+
+  private conversation(account: CommAccount, event: Extract<NormalizedEvent, { type: "message" }>) {
+    for (const c of this.conversations.values()) if (c.accountId === account.id && c.providerConversationId === event.providerConversationId) {
+      if (event.conversationTitle) c.title = event.conversationTitle;
+      return c;
+    }
+    const conversation: Conversation = { id: randomUUID(), merchantId: account.merchantId, accountId: account.id, providerConversationId: event.providerConversationId, kind: event.conversationKind, title: event.conversationTitle, participantIds: [], access: "lab_reviewers", lastSequence: null, gaps: [] };
+    this.conversations.set(conversation.id, conversation);
+    return conversation;
+  }
+
+  /** Identities are per account. Two numbers of one merchant never share an identity row. */
+  private identity(account: CommAccount, who: ProviderIdentity, isBusiness: boolean) {
+    for (const i of this.identities.values()) if (i.accountId === account.id && i.providerIdentityId === who.providerIdentityId) {
+      if (who.displayName) i.displayName = who.displayName;
+      return i;
+    }
+    const identity: Identity = { id: randomUUID(), merchantId: account.merchantId, accountId: account.id, providerIdentityId: who.providerIdentityId, phone: normalisePhone(who.phone), displayName: who.displayName, isBusiness };
+    this.identities.set(identity.id, identity);
+    return identity;
+  }
+
+  private handleProviderError(account: CommAccount, error: unknown) {
+    if (error instanceof ProviderError && error.kind === "revoked") this.setState(account, "revoked", error.message);
+    else if (error instanceof ProviderError && error.kind === "auth") this.setState(account, "disconnected", error.message);
+    else this.setState(account, "degraded", (error as Error).message);
+  }
+
+  private setState(account: CommAccount, state: CommAccount["state"], reason: string) {
+    if (account.state === "revoked") return; // revocation is final; reconnecting means a new account
+    account.state = state;
+    account.stateReason = reason;
+  }
+
+  private account(id: string) {
+    const account = this.accounts.get(id);
+    if (!account) throw Error("Unknown account");
+    return account;
+  }
+
+  private providerFor(id: string) {
+    const provider = this.providers.get(id);
+    if (!provider) throw Error("No provider for account");
+    return provider;
+  }
+
+  private now() {
+    return this.clock().toISOString();
+  }
+}
+
+/** Windows PE ("MZ") or ELF headers. */
+function looksExecutable(bytes: Uint8Array) {
+  const head = Buffer.from(bytes.subarray(0, 4)).toString("hex");
+  return head.startsWith("4d5a") || head === "7f454c46";
+}
