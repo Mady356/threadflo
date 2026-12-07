@@ -450,7 +450,7 @@ async function main() {
         // Only the disposable synthetic screen is stored. Cookies and request headers are excluded.
         await page.screenshot({path:path.join(output,"last-connected-screen.png")}).catch(() => {});
         await fs.writeFile(path.join(output,"connected-failure.txt"), [
-          new URL(page.url()).pathname, error.message.split("Call log:")[0],
+          new URL(page.url()).pathname, error.stack || error.message,
           await page.locator("body").innerText().catch(() => ""),
         ].join("\n").slice(0,6000));
         throw error;

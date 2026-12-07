@@ -115,11 +115,19 @@ exports.verify = async function ({
         [visit, branch],
       )
     ).rows[0]?.document?.document?.lines || [];
-  await page.goto(base + "/sales?visit=" + visit);
   const enter = page.getByRole("button", {
     name: "Scan sales item",
     exact: true,
   });
+  // Leave the issued job through the same module navigation used on a phone.
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: "Sales", exact: true })
+    .click();
+  await expect(page).toHaveURL((url) => url.pathname === "/sales", { timeout: 30000 });
+  await expect(enter).toBeVisible({ timeout: 30000 });
+  await page.goto(base + "/sales?visit=" + visit);
+  await expect(page).toHaveURL((url) => url.searchParams.get("visit") === visit);
   const scanner = page.getByRole("dialog", {
     name: "Scan for Sales",
     exact: true,
