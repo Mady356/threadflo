@@ -229,6 +229,7 @@ async function confirm(request, entity, job) {
     await record("cross-business reads and exports denied");
 
     const failures = [];
+    let staffStep = "first invitation";
     if (process.env.LOCAL_STAFF_TEST_OTP) try {
       const staff = await session();
       const testPhone = process.env.LOCAL_STAFF_TEST_PHONE || "12025550104";
@@ -264,10 +265,14 @@ async function confirm(request, entity, job) {
       const available = await payload(await staff.request.get(base + "/api/sales/catalogue?entity=" + branch + "&location=" + location + "&code=00042"));
       assert(available.items.some(row => row.product.id === saved.id));
       await record("joined Sales staff can use Sales but cannot import, read the owner's import or export");
+      staffStep = "second invitation";
       await new Promise(resolve => setTimeout(resolve, 31_000));
       await invite(other);
+      staffStep = "open Team from the invitation";
       await staff.page.getByRole("link", { name: "Open Team & businesses" }).click();
-      const switched = staff.page.waitForResponse(response => new URL(response.url()).pathname === "/api/team/active");
+      staffStep = "select the additional business";
+      const switched = staff.page.waitForResponse(response =>
+        response.request().method() === "POST" && new URL(response.url()).pathname === "/api/team/active");
       await staff.page.getByLabel("Active business").selectOption(other.business);
       assert.equal((await payload(await switched)).businessId, other.business);
       const switchedMe = (await payload(await staff.request.get(base + "/api/auth/me"))).user;
@@ -275,7 +280,9 @@ async function confirm(request, entity, job) {
       assert.equal((await staff.request.get(base + "/api/sales/catalogue?entity=" + branch + "&location=" + location)).status(), 403);
       await record("staff switches between two accepted invitations with old branch access denied");
     } catch (error) {
-      failures.push("Staff invitation or switch: " + error.message.split("Call log:")[0].trim());
+      const failure = `Staff acceptance (${staffStep}): ${error.message.split("Call log:")[0].trim()}`;
+      failures.push(failure);
+      console.error(failure);
     }
 
     // Use the real import endpoint to build a catalogue beyond the PostgREST cap.
