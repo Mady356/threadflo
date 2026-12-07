@@ -30,6 +30,8 @@ const write = action => args => request(null, { ...args, action });
 const tools = {
   list_sessions: tool("List sessions accessible to this credential.", schema({}), () => request()),
   list_components: tool("Read the components selected in an accessible session.", sessionArg, async args => (await request(args)).components),
+  read_component: tool("Read a registered component with scoped evidence, observations, decisions and linked work.",
+    schema({ component: string }), ({ component }) => request({ componentDetail: component })),
   read_goal: tool("Read a selected goal and its pinned context from an authorized session.",
     schema({ session: uuid, goal: uuid }), async ({ session, goal }) => {
       const view = await request({ session });

@@ -171,3 +171,15 @@
 .workspace form .scopeOptions label, .workspace form .choice { display: flex; align-items: baseline; gap: 8px; }
 .noteText { white-space: pre-wrap; }
 .contextWarning { background: #fff0d9; color: #794d1b; border-radius: var(--radius); margin-block: 12px; padding: 12px; }
+
+.readiness { padding: 0 24px; background: var(--paper); border-bottom: 1px solid var(--border); }
+.workspace .readiness > details { padding-block: 10px; border-top: 0; }
+.readinessSummary { margin-inline-start: 12px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.readinessGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 16px; }
+.readinessGrid > div { min-width: 0; }
+.readinessGrid dt { font-size: 12px; color: var(--muted); }
+.workspace .readinessGrid dd { margin: 0; font-size: 13px; font-weight: 650; }
+@media (max-width: 560px) {
+  .readiness { padding-inline: 14px; }
+  .readinessSummary { display: block; margin-inline-start: 0; }
+}

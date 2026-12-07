@@ -45,6 +45,22 @@ export function readDecisionDocument(document: BrainDocument, tabId = decisionTa
       item.paragraph.paragraphStyle.namedStyleType === "NORMAL_TEXT") &&
       (item.paragraph.elements ?? []).every(run => run.textRun) &&
       (item.paragraph.elements ?? []).map(run => run.textRun?.content ?? "").join("").trimEnd().match(/^(?:THREADFLO_DECISION_V1 .+)?$/));
-  return { revision: document.revisionId, paragraphs, insertAt, sectionReady,
+  const last = content.at(-1)?.paragraph;
+  const blankNormalTail = Boolean(last && (!last.paragraphStyle?.namedStyleType || last.paragraphStyle.namedStyleType === "NORMAL_TEXT") &&
+    last.elements?.length && last.elements.every(run => run.textRun) && paragraphs.at(-1)?.text === "" && !paragraphs.at(-1)?.suggested);
+  return { revision: document.revisionId, paragraphs, insertAt, sectionReady, markerCount: markers.length, blankNormalTail,
     lines: paragraphs.filter(row => !row.suggested).map(row => row.text) };
+}
+
+// Produce a review packet only. This module never calls the Docs write API.
+export function prepareDecisionSection(document: ReturnType<typeof readDecisionDocument>) {
+  if (document.markerCount !== 0 || !document.blankNormalTail) throw new Error("brain_section_requires_manual_review");
+  return {
+    documentId: decisionChapter,
+    tabId: decisionTab,
+    requestBody: {
+      writeControl: { requiredRevisionId: document.revision },
+      requests: [{ insertText: { location: { tabId: decisionTab, index: document.insertAt }, text: decisionSection + "\n" } }],
+    },
+  };
 }

@@ -6,7 +6,7 @@ import { updateBrainIndex, verifySessionDecisions } from "@/lib/living-map/sessi
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
 import { SharedKnowledge } from "@/lib/living-map/shared-knowledge";
 import { component, id, invalid, object, revision, short, version } from "@/lib/living-map/scoped-session-schema";
-import { brainStatus, clientPrincipal, indexedDecisions, contextChanges, handoffNotes, sessionAccess, sessionCommand, sessionFor, sessionView, synchronizeDecision,
+import { brainStatus, clientPrincipal, componentKnowledge, indexedDecisions, contextChanges, handoffNotes, sessionAccess, sessionCommand, sessionFor, sessionView, synchronizeDecision,
   type KnowledgeActor } from "@/lib/living-map/scoped-session-service";
 import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
 import { currentBaseline } from "@/scripts/engineering-control-plane/phase4/baseline.mjs";
@@ -18,7 +18,7 @@ const reply = (value: unknown, status = 200) => NextResponse.json(value, { heade
 const errors: Record<string, number> = {
   invalid_command: 400, invalid_note: 400, not_found: 404, scope_denied: 403, origin_denied: 403, approval_required: 403,
   session_conflict: 409, note_conflict: 409, decision_changed: 409, decision_conflict: 409, idempotency_conflict: 409,
-  invalid_transition: 409, scope_unsupported: 409, brain_refresh_conflict: 409, brain_connector_unconfigured: 503, revalidation_required: 409, baseline_not_approved: 409, baseline_configuration_required: 503,
+  invalid_transition: 409, scope_unsupported: 409, brain_refresh_conflict: 409, brain_connector_unconfigured: 503, brain_sign_in_required: 503, brain_permission_denied: 503, brain_temporarily_unavailable: 503, revalidation_required: 409, baseline_not_approved: 409, baseline_configuration_required: 503,
 };
 function fail(error: unknown) {
   const code = error instanceof Error && Object.hasOwn(errors, error.message) ? error.message : "knowledge_unavailable";
@@ -54,11 +54,13 @@ export async function GET(req: NextRequest) {
     const actor = await actorFor(req, false);
     if (!actor) return reply({ error: "not_found" }, 404);
     const params = req.nextUrl.searchParams;
-    if ([...params.keys()].some(key => !["session", "component"].includes(key)) || [...params].length > 1) return invalid();
+    if ([...params.keys()].some(key => !["session", "component", "componentDetail"].includes(key)) || [...params].length > 1) return invalid();
     const target = params.has("session") ? id(params.get("session")) : undefined;
     const node = params.has("component") ? component(params.get("component")) : undefined;
     if (node && !actor.founder && !actor.read?.includes(node)) throw new Error("not_found");
+    const detail = params.has("componentDetail") ? component(params.get("componentDetail")) : undefined;
     return await withLedger((store, goals) => {
+      if (detail) return reply(componentKnowledge(store, goals, actor, componentRegistry(), detail));
       if (target) {
         const session = sessionFor(store, actor, target);
         return reply(sessionView(store, goals, actor, session, componentRegistry()));

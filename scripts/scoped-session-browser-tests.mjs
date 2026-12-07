@@ -24,7 +24,7 @@ const token = "A".repeat(43);
 const path = app.origin + "/internal/control-room/map";
 const title = "Production barcode scanning · " + new Date().toISOString().slice(11, 19);
 const observation = "The matching product should be easier to find.";
-const firstWording = "Open the matching product directly after a barcode scan.";
+const firstWording = "After a successful Production barcode scan, navigate directly to the matching product.";
 const laterWording = "Open the matching product directly after checking its identity.";
 const checks = [];
 const failed = [];
@@ -191,6 +191,12 @@ try {
   assert.equal(handoff.status, "paused");
   assert.equal(handoff.context.decisions[0].authority.revision, approved.authority.revision);
   const toolCatalog = (await rpc(20, "tools/list")).result.tools;
+  assert(toolCatalog.some(item => item.name === "read_component"));
+  const componentResult = JSON.parse((await rpc(19, "tools/call", {
+    name: "read_component", arguments: { component: production },
+  })).result.content[0].text);
+  assert.equal(componentResult.component.id, production);
+  assert(componentResult.decisions.some(item => item.id === approved.id && item.authority.revision === approved.authority.revision));
   if (toolCatalog.some(item => item.name === "read_goal")) {
     const throughMcp = JSON.parse((await rpc(21, "tools/call", { name: "read_goal", arguments: { session, goal: handoff.id } })).result.content[0].text);
     assert.equal(throughMcp.goal.context.decisions[0].authority.revision, approved.authority.revision);
@@ -223,6 +229,14 @@ try {
   assert.equal(updated.goals[0].context.decisions[0].authority.revision, approved.authority.revision);
   await expect(button(second, "Prepare engineering handoff")).toBeDisabled();
   checks.push("Supersession exposed stale assumptions and retained the historical decision in the earlier goal");
+
+  const improvements = second.getByRole("button", { name: "Improvements", exact: true });
+  await improvements.click();
+  await expect(second.getByRole("heading", { name: "Improvements", exact: true })).toBeVisible();
+  await expect(second.getByText("Pending decisions and sessions", { exact: true })).toBeVisible();
+  await second.goBack();
+  await expect(second.getByRole("heading", { name: "Scoped session", exact: true })).toBeVisible();
+  checks.push("The founder can leave a session for Improvements and return to its saved context.");
 
   const initialHistory = page.url();
   await second.getByRole("link", { name: "Return to History", exact: true }).click();

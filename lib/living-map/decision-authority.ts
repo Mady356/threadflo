@@ -52,6 +52,9 @@ async function synchronize(store: AuthorityStore, decision: Decision) {
 }
 
 async function boundedJson(response: Response) {
+  if (response.status === 401) throw new Error("brain_sign_in_required");
+  if (response.status === 403) throw new Error("brain_permission_denied");
+  if (response.status === 429) throw new Error("brain_temporarily_unavailable");
   if (!response.ok || !response.body) throw new Error("brain_access_failed");
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];

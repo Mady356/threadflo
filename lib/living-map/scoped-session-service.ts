@@ -16,23 +16,33 @@ const principal = /^(?:[0-9a-f-]{36}|client:[a-z0-9][a-z0-9-]{0,30})$/;
 const statuses = ["active", "paused", "archived"];
 const stable = (items: string[]) => [...new Set(items)].sort();
 
-export function clientPrincipal(header: string | null, raw = process.env.THREADFLO_SCOPED_CLIENTS) {
-  if (!raw || raw.length > 8192 || !header || !/^Bearer [A-Za-z0-9_-]{43,100}$/.test(header)) return null;
+function liveClientGrants(raw: string | undefined, now = Date.now()) {
+  if (!raw || raw.length > 8192) return [];
   try {
-    const presented = createHash("sha256").update(header.slice(7)).digest();
     const entries = list(JSON.parse(raw), 16, entry => object(entry, ["id", "sha256", "read", "write", "session", "expires"]));
-    for (const grant of entries) {
+    if (new Set(entries.map(entry => entry.sha256)).size !== entries.length) return [];
+    return entries.flatMap(grant => {
       if (typeof grant.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(grant.sha256) ||
-          !timingSafeEqual(Buffer.from(grant.sha256, "hex"), presented)) continue;
-      if (typeof grant.id !== "string" || !grant.id.startsWith("client:") || !principal.test(grant.id) ||
-          typeof grant.expires !== "string" || !(Date.parse(grant.expires) > Date.now())) return null;
+          typeof grant.id !== "string" || !grant.id.startsWith("client:") || !principal.test(grant.id) ||
+          typeof grant.expires !== "string" || !(Date.parse(grant.expires) > now)) return [];
       const read = list(grant.read, 8, component);
       const write = list(grant.write, 8, component);
-      if (!subset(write, read)) return null;
-      return { id: grant.id, founder: false, read, write, ...(grant.session ? { session: id(grant.session) } : {}) };
-    }
-  } catch { /* Invalid credentials always fail closed. */ }
-  return null;
+      if (!read.length || !subset(write, read)) return [];
+      const actor: KnowledgeActor = { id: grant.id, founder: false, read, write,
+        ...(grant.session ? { session: id(grant.session) } : {}) };
+      return [{ sha256: grant.sha256, actor }];
+    });
+  } catch { return []; }
+}
+
+export function clientPrincipal(header: string | null, raw = process.env.THREADFLO_SCOPED_CLIENTS) {
+  if (!header || !/^Bearer [A-Za-z0-9_-]{43,100}$/.test(header)) return null;
+  const presented = createHash("sha256").update(header.slice(7)).digest();
+  return liveClientGrants(raw).find(grant => timingSafeEqual(Buffer.from(grant.sha256, "hex"), presented))?.actor ?? null;
+}
+
+export function scopedClientSetup(raw = process.env.THREADFLO_SCOPED_CLIENTS) {
+  return liveClientGrants(raw).length > 0 ? "grant_ready" : "setup_required";
 }
 
 export function sessionAccess(session: ScopedSession, actor: KnowledgeActor) {
@@ -126,10 +136,10 @@ export function contextChanges(store: SharedKnowledge, session: ScopedSession, r
   return changed;
 }
 
-export function readSessionGoals(goals: WorkspaceStore, session: ScopedSession): SessionGoal[] {
+export function readSessionGoals(goals: WorkspaceStore, session: ScopedSession, actorId: string, limit = 24): SessionGoal[] {
   const rows = goals.all(`SELECT goal,context FROM workspace_knowledge_handoffs WHERE session=? ORDER BY rowid DESC LIMIT 24`, session.id) as { goal: string; context: string }[];
   const attached = new Map(rows.map(row => [row.goal, JSON.parse(row.context) as { pinned: SessionContext; notes: HandoffNote[]; transition?: { source: string; checks: string[] } }]));
-  return [...new Set([...attached.keys(), ...session.linkedGoals])].slice(0, 24).map(goalId => {
+  return [...new Set([...attached.keys(), ...session.linkedGoals])].filter(goal => goals.canReadKnowledgeHandoff(goal, actorId)).slice(0, limit).map(goalId => {
     const view = goals.viewWorkspace(goalId);
     const result = followUpFor(view);
     const integrated = result?.integration?.status === "verified" ? result.integration.receipt?.revision ?? null : null;
@@ -148,7 +158,8 @@ export function sessionView(store: SharedKnowledge, goals: WorkspaceStore, actor
   const mode = authorityMode();
   const allowedAuthority = mode === "fixture" ? "fixture" : "brain";
   return {
-    session, read: session.components, write, founder: actor.founder,
+    session: { ...session, linkedGoals: session.linkedGoals.filter(goal => goals.canReadKnowledgeHandoff(goal, actor.id)) },
+    read: session.components, write, founder: actor.founder,
     components: registry.components.filter(item => session.components.includes(item.id)).map(({ id, name, summary }) => ({ id, name, summary })),
     findings: registry.findings.filter(item => session.findings.includes(item.id)).map(({ id, summary }) => ({ id, title: summary })),
     notes: session.notes.flatMap(ref => {
@@ -156,10 +167,42 @@ export function sessionView(store: SharedKnowledge, goals: WorkspaceStore, actor
       return note && (actor.founder || !containsPrivateMaterial(note.text)) ? [note] : [];
     }),
     decisions: store.decisions(session.id).slice(0, 40),
-    goals: readSessionGoals(goals, session), activity: store.activity(session.id),
+    goals: readSessionGoals(goals, session, actor.id), activity: store.activity(session.id),
     changed: contextChanges(store, session, registry), sync: mode, brain: brainStatus(store),
     available: [...indexedDecisions(store, session.components),
       ...store.relatedDecisions(session.components, allowedAuthority).filter(item => item.status === "approved").slice(0, 25).map(proven)],
+  };
+}
+
+export function componentKnowledge(store: SharedKnowledge, goals: WorkspaceStore, actor: KnowledgeActor,
+    registry: ComponentRegistry, nodeId: string) {
+  const selected = registry.components.find(item => item.id === nodeId);
+  const pinned = actor.session ? sessionFor(store, actor, actor.session) : null;
+  if (!selected || (!actor.founder && !actor.read?.includes(nodeId)) ||
+      (pinned && !pinned.components.includes(nodeId))) throw new Error("not_found");
+  const sessions = (pinned ? [pinned] : store.sessions(nodeId).filter(item => sessionAccess(item, actor))).slice(0, 12);
+  const { id, name, kind, summary, status, state, verification } = selected;
+  const records = sessions.flatMap(session => store.decisions(session.id).filter(item => item.components.includes(nodeId))).slice(0, 30);
+  const notes = [...new Set(sessions.flatMap(session => session.notes.filter(note => note.component === nodeId).map(note => note.id)))]
+    .slice(0, 30).flatMap(id => {
+      const note = store.note(nodeId, id);
+      return note && !containsPrivateMaterial(note.text) ? [note] : [];
+    });
+  const linked = sessions.flatMap(session => readSessionGoals(goals, session, actor.id, 2));
+  const uniqueGoals = [...new Map(linked.map(item => [item.id, item])).values()];
+  return {
+    component: { id, name, kind, summary, status, verificationState: state },
+    revision: registry.revision, verification: verification.slice(0, 15),
+    brain: brainStatus(store),
+    indexedDecisions: indexedDecisions(store, [nodeId]),
+    decisions: records.map(({ id, text, status, authority, sessionId }) => ({ id, text, status, authority, sessionId })),
+    observations: notes,
+    sessions: sessions.map(({ id, title, objective, status, version }) => ({ id, title, objective, status, version })),
+    findings: registry.findings.filter(item => selected.findings.includes(item.id)).slice(0, 15)
+      .map(({ id, summary, status }) => ({ id, summary, status })),
+    goals: uniqueGoals.map(({ id, title, status, stage, candidate, integrated, verification }) =>
+      ({ id, title, status, stage, candidate, integrated, verification })),
+    engineeringAuthority: "Separate founder authorization and engineering approval required",
   };
 }
 

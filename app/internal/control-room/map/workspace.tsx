@@ -10,6 +10,7 @@ import { originHref } from "../linked-engineering";
 import { goalHref } from "../goals/workspace-location";
 import { ComponentInspector, ComponentKnowledge, GoalCard, Reference, inspectorTabs } from "./inspector";
 import { activeGoal, goalGroup, implementationLabel, verificationLabel, type Area, type Inspector, type MapSnapshot } from "./map-model";
+import { FounderReadiness } from "./founder-readiness";
 import { ScopedSessionPanel, SessionIndex } from "./scoped-sessions";
 import styles from "./workspace.module.css";
 
@@ -107,6 +108,7 @@ export function LivingMapWorkspace() {
           {loadState === "loading" ? data ? "Refreshing. Displaying the last snapshot." : "Loading Living Map…"
             : loadState === "denied" ? "Operator access is required." : data ? "Refresh failed. The displayed workspace is stale." : "Living Map is unavailable."}
         </p>}
+        {data && <FounderReadiness component={component} version={refresh} />}
         {data && session ? component && data.notesAllowed
           ? <ScopedSessionPanel key={session} selection={session} selected={component} components={data.registry.components} />
           : <p role="status" className={styles.status}>Founder access and a registered component are required.</p>

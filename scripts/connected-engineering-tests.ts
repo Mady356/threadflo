@@ -4,11 +4,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { decisionChapter, decisionSection, readDecisionDocument } from "../lib/living-map/brain-document";
+import { decisionChapter, decisionSection, prepareDecisionSection, readDecisionDocument } from "../lib/living-map/brain-document";
+import { refreshBrainIndex } from "../lib/living-map/decision-authority";
 import { projectBrainDecisions } from "../lib/living-map/brain-index";
 import { projectComponentRegistry } from "../lib/living-map/component-workspace";
 import { engineeringTransition } from "../lib/living-map/engineering-transition";
-import { clientPrincipal, contextChanges, sessionCommand, sessionFor } from "../lib/living-map/scoped-session-service";
+import { clientPrincipal, componentKnowledge, contextChanges, scopedClientSetup, sessionCommand, sessionFor } from "../lib/living-map/scoped-session-service";
 import { SharedKnowledge } from "../lib/living-map/shared-knowledge";
 import { currentBaseline } from "./engineering-control-plane/phase4/baseline.mjs";
 import { includedAllowance } from "./engineering-control-plane/phase4/included-allowance.mjs";
@@ -54,6 +55,36 @@ test("native tab read handles multiple text runs and detects the missing write s
   assert.equal(renamedDocumentRevision.records[0].authority?.revision, index.records[0].authority?.revision);
 });
 
+test("the section dry run requires a blank safe tail and the exact current revision", () => {
+  const doc = source();
+  const tab = doc.tabs[0].childTabs[0];
+  tab.documentTab.body.content.push(paragraph(["\n"]));
+  const read = readDecisionDocument(doc);
+  const packet = prepareDecisionSection(read);
+  assert.equal(packet.tabId, "t.0");
+  assert.equal(packet.requestBody.writeControl.requiredRevisionId, doc.revisionId);
+  assert.deepEqual(packet.requestBody.requests, [{ insertText: { location: { tabId: "t.0", index: 499 },
+    text: "Threadflo Control Room decision records\n" } }]);
+  assert.throws(() => prepareDecisionSection(readDecisionDocument(source())), /brain_section_requires_manual_review/);
+  assert.throws(() => prepareDecisionSection(readDecisionDocument(source("Exact rule.", true))), /brain_section_requires_manual_review/);
+});
+
+test("Brain authentication failures are distinguishable and never attempt a write", async t => {
+  const secretKey = "THREADFLO_BRAIN_READ_TOKEN";
+  const previous = process.env[secretKey];
+  process.env[secretKey] = "fixture";
+  t.after(() => { if (previous === undefined) delete process.env[secretKey]; else process.env[secretKey] = previous; });
+  let response = 401;
+  const mock = t.mock.method(globalThis, "fetch", (_url, options) => {
+    assert.equal(options.method, undefined);
+    return Promise.resolve(new Response("", { status: response }));
+  });
+  await assert.rejects(refreshBrainIndex(), /brain_sign_in_required/);
+  response = 403;
+  await assert.rejects(refreshBrainIndex(), /brain_permission_denied/);
+  assert.equal(mock.mock.callCount(), 2);
+});
+
 test("expired and revoked client credentials cannot read the shared ledger", () => {
   const token = "A".repeat(43);
   const grant = { id: "client:qa", sha256: createHash("sha256").update(token).digest("hex"),
@@ -61,6 +92,8 @@ test("expired and revoked client credentials cannot read the shared ledger", () 
   const header = "Bearer " + token;
   assert.equal(clientPrincipal(header, JSON.stringify([grant])), null);
   assert.equal(clientPrincipal(header, "[]"), null);
+  assert.equal(scopedClientSetup(JSON.stringify([grant])), "setup_required");
+  assert.equal(scopedClientSetup(JSON.stringify([{ ...grant, expires: "2080-01-01T00:00:00Z" }])), "grant_ready");
   assert.equal(clientPrincipal(header, JSON.stringify([{ ...grant, expires: "2080-01-01T00:00:00Z" }]))?.id, grant.id);
 });
 
@@ -84,6 +117,8 @@ test("transition pins exact scope and separate authority and preserves the origi
     components: [node], writable: [node], participants: [secondFounder.id] });
   assert.equal(sessionFor(store, secondFounder, id).creator, founder.id);
   assert.throws(() => sessionFor(store, { ...secondFounder, id: randomUUID() }, id), /not_found/);
+  const pinnedClient = { id: "client:qa", founder: false, read: [node, "module:production"], write: [], session: id };
+  assert.throws(() => componentKnowledge(store, goals, pinnedClient, registry, "module:production"), /not_found/);
   run("attach_finding", { id: "TF-13" }, secondFounder);
   run("pin", { decisions: [{ id: "DEC-010", revision: index.records[0]?.authority?.revision }] });
   const session = store.session(id)!;
@@ -138,6 +173,13 @@ test("allowance fails closed for key auth, active credit balances, stale quota o
   const primary = { usedPercent: 42, resetsAt: Math.floor(Date.now() / 1000) + 120 };
   const rateLimits = { planType: "plus", limitId: "codex", credits: { hasCredits: false, unlimited: false }, primary };
   assert.equal(includedAllowance(account, { rateLimits }).state, "included");
+  const businessPlan = "self_serve_business_prolite";
+  const business = { account: { type: "chatgpt", planType: businessPlan } };
+  assert.equal(includedAllowance(business, { rateLimits }).state, "included_quota_unverified");
+  assert.equal(includedAllowance(business, { rateLimits: { ...rateLimits, planType: businessPlan } }).state, "included");
+  assert.equal(includedAllowance(business, { rateLimits: { ...rateLimits, planType: businessPlan, credits: null } }).state, "included_quota_unverified");
+  assert.equal(includedAllowance({ account: { type: "chatgpt", planType: "self_serve_business_usage_based" } },
+    { rateLimits: { ...rateLimits, planType: "self_serve_business_usage_based" } }).state, "subscription_unverified");
   assert.equal(includedAllowance({ account: { type: "apiKey" } }, { rateLimits }).state, "subscription_unverified");
   assert.equal(includedAllowance(account, { rateLimits: { ...rateLimits, credits: null } }).state, "included_quota_unverified");
   assert.equal(includedAllowance(account, { rateLimits: { ...rateLimits, credits: { hasCredits: true, unlimited: false } } }).state, "included_quota_unverified");

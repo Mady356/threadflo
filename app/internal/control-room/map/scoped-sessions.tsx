@@ -21,6 +21,9 @@ const statusMessage: Record<string, string> = {
   invalid_command: "Check the entered details.",
   scope_unsupported: "This handoff has no approved engineering scope for the selected finding.",
   brain_connector_unconfigured: "A live Brain connection is unavailable. Saved context remains visible.",
+  brain_sign_in_required: "The Brain connection expired. Renew the authorized read credential.",
+  brain_permission_denied: "The Brain account does not have access to Chapter 08.",
+  brain_temporarily_unavailable: "The Brain is temporarily unavailable. Saved context remains visible.",
   brain_refresh_conflict: "The Brain index just changed. Refresh to see the latest checked revision.",
 };
 const sessionLabels = { active: "Active", paused: "Paused", archived: "Archived" };
@@ -387,6 +390,16 @@ export function ScopedSessionPanel({ selection, selected, components }: {
     </section>
     <aside aria-label="Session context" className={styles.inspector}>
       <h2>Session context</h2>
+      <section><h3>Next action</h3>
+        <p>{view.changed.length ? "Review the changed context before preparing engineering work."
+          : view.decisions.some(item => item.status === "awaiting_approval") ? "Review the exact proposal wording."
+          : view.decisions.some(item => item.status === "sync_pending" || item.status === "sync_failed")
+            ? "Review Brain synchronization for the approved decision."
+            : view.decisions.some(item => item.status === "approved" && !session.decisions.some(ref => ref.id === item.id))
+              ? "Attach the approved revision to this session."
+              : view.goals.length ? "Review the saved engineering scope and authorization."
+                : "Save an observation or prepare a scoped handoff."}</p>
+      </section>
       <section><h3>Brain connection</h3>
         <BrainStatus status={view.brain} />
         {view.founder && view.brain.refreshAvailable && <button disabled={busy} onClick={() => run("refresh_brain")}>Check Brain</button>}

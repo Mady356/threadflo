@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { lstatSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { includedAllowance } from "./included-allowance.mjs";
+import { codexQuota, includedAllowance } from "./included-allowance.mjs";
 import { installedCodex, localEnvironment } from "../codex.mjs";
 
 const disabled = ["shell_tool", "shell_snapshot", "apps", "plugins", "hooks", "goals", "multi_agent", "multi_agent_v2",
@@ -132,9 +132,18 @@ export async function modelTurn({ directory, prompt, tools = [], handle, outputS
     send({ method: "initialized" });
     if (requireIncluded || probeOnly) {
       const account = await call("account/read", { refreshToken: false });
-      const limits = account?.account?.type === "chatgpt" ? await call("account/rateLimits/read", {}) : null;
+      const limits = account?.account?.type === "chatgpt" ? await call("account/rateLimits/read", {}).catch(() => null) : null;
       const allowance = includedAllowance(account, limits);
-      if (probeOnly) return allowance;
+      if (probeOnly) {
+        const identity = account?.account;
+        const plan = typeof identity?.planType === "string" && /^[a-z0-9_]{2,40}$/.test(identity.planType) ? identity.planType : null;
+        const quota = codexQuota(limits);
+        const quotaPlan = typeof quota?.planType === "string" && /^[a-z0-9_]{2,40}$/.test(quota.planType) ? quota.planType : null;
+        return { ...allowance, account: identity?.type === "chatgpt" ? "chatgpt" : identity?.type === "apiKey" ? "api_key" : "unverified",
+          plan, quotaPlan, usageWindowReported: Boolean(quota?.primary),
+          creditStatusReported: typeof quota?.credits?.hasCredits === "boolean",
+          overflowConfirmedOff: process.env.THREADFLO_ENGINEERING_INCLUDED_ONLY === "1" };
+      }
       if (process.env.THREADFLO_ENGINEERING_INCLUDED_ONLY !== "1" || allowance.state !== "included")
         throw new Error("included_allowance_unavailable");
       onEvent("model.allowance", allowance);
