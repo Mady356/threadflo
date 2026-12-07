@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
-import { mkdir, open, readFile, link, unlink } from "node:fs/promises";
+import { mkdir, open, link, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import type { Pool } from "pg";
 import { journalReceipt, mediaEstimate, recordMediaReceipt, recoverMediaReceipt, reserveChargedMedia, type Receipt } from "./media";
 import { CreativeError, type Project } from "./store";
+import { providerOperation } from "./pilot-dispatch";
+import { readAcceptedJob } from "./pilot-recovery";
 import type { Providers } from "./autonomous-providers";
 
 export const creativeSchema="intelligence_creative";
@@ -44,7 +46,8 @@ export class Operations {
       Date.parse(confirmed.price.date)>Date.now()) throw new CreativeError("Current operator-approved pricing and allowance required.",409);
     const reservation=await reserveChargedMedia(this.db,{business:this.project.business,request:{id:operation.id,model,
       prompt:"Phase 3 operation "+operation.request_hash,project:this.project.id},provider:{id:provider,requiresJournal:true},
-      authorized:true,confirmed,journal:this.providers.journal});
+      authorized:true,confirmed,journal:this.providers.journal,
+      fence:this.providers.reservationFence?db=>this.providers.reservationFence!(db,provider,model,confirmed.price):undefined});
     if (reservation.replay) throw new CreativeError("Provider submission already reserved. Reconcile before continuing.",409);
   }
 
@@ -79,7 +82,7 @@ export class Operations {
     }
     await this.reserve(operation,provider,model,paid);
     try {
-      const result=await call(operation.id);
+      const result=await providerOperation.run(operation.id,()=>call(operation.id));
       await this.receipt(operation.id,{bytes:result.bytes??Buffer.from(JSON.stringify(result.value)),externalId:result.externalId??null,
         usage:result.usage??null,actualMinor:null},paid);
       await this.finish(operation.id,"returned",result.value,result.usage??null,result.externalId);
@@ -95,7 +98,7 @@ export class Operations {
     const journal=this.providers.journal;
     let id=operation.external_id;
     if (!id && journal) {
-      try { id=await readFile(join(journal,operation.id+".job"),"utf8"); }
+      try { id=await readAcceptedJob(journal,operation.id); }
       catch (error) { if ((error as NodeJS.ErrnoException).code!=="ENOENT") throw error; }
     }
     if (!id && !fresh) {
@@ -104,7 +107,7 @@ export class Operations {
     }
     if (!id) {
       await this.reserve(operation,provider.id,"gen4.5",true);
-      try { id=await provider.submit({...input,id:operation.id}); }
+      try { id=await providerOperation.run(operation.id,()=>provider.submit({...input,id:operation.id})); }
       catch (error) { await this.uncertain(operation.id); throw error; }
       if (journal) await rememberJob(journal,operation.id,id).catch(()=>{ /* Database is the second durable path. */ });
     }
@@ -112,7 +115,7 @@ export class Operations {
     if (this.providers.mode==="authorised") await this.db.query(`update ${creativeSchema}.charges
       set external_id=coalesce(external_id,$3) where business=$1 and request=$2`,[this.project.business,operation.id,id]);
     if (fresh) return null;
-    const state=await provider.poll(id).catch(()=>({state:"waiting"} as const));
+    const state=await providerOperation.run(operation.id,()=>provider.poll(id!)).catch(()=>({state:"waiting"} as const));
     if (state.state==="waiting") return null;
     if (state.state!=="returned") {
       await this.uncertain(operation.id);
@@ -120,7 +123,7 @@ export class Operations {
     }
     if (!provider.fetchVideo) throw new CreativeError("Provider output is unavailable.",409);
     let bytes:Buffer;
-    try { bytes=await provider.fetchVideo(state.url); }
+    try { bytes=await providerOperation.run(operation.id,()=>provider.fetchVideo!(state.url)); }
     catch {
       await this.uncertain(operation.id);
       throw new CreativeError("Provider output could not be recovered. Reconcile the accepted job.",409);

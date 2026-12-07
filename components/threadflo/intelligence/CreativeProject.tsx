@@ -4,14 +4,15 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { ProductEvidence } from "@/lib/intelligence/product-evidence";
 import type { Recipe } from "@/lib/intelligence/creative/recipe";
+import { pilotAmount, type PilotEstimateView } from "./PilotEstimate";
 import { AutonomousAdvertising, type AdRun } from "./AutonomousAdvertising";
 import { AdvertisingProject, FinishedCreativeReview, type AdvertisingState } from "./AdvertisingProject";
 import "./intelligence.css";
 import "./creative.css";
 
 type Task = { id: string; revision: number; kind: "candidate" | "export"; status: string; recipe: Recipe; review: string | null; review_note: string | null; error: string | null };
-type Details = { project: { id: string; evidence: ProductEvidence }; tasks: Task[]; artifacts: { id: string; kind: string; task: string | null; sha256: string }[];
-  autonomous?:{runs:AdRun[]}; advertising:AdvertisingState; finishedReviews:{task:string;decision:string}[]; evaluations:{task:string;results:{hardFailures:string[]}}[];
+type Details = { project: { id: string; evidence: ProductEvidence; fixture:boolean }; tasks: Task[]; artifacts: { id: string; kind: string; task: string | null; sha256: string }[];
+  autonomous?:{runs:AdRun[];estimates?:PilotEstimateView[];totals?:{currency:string;reported:number;rejected:number;unresolved:number;approved:number}[]}; advertising:AdvertisingState; finishedReviews:{task:string;decision:string}[]; evaluations:{task:string;results:{hardFailures:string[]}}[];
   mediaJobs:{task:string;status:string}[]; charges:{currency:string;allowance_version:string;reserved:string;reported:string;unresolved:string;accepted:string;rejected:string}[] };
 
 export default function CreativeProject({ branch, product, profile, initial }: { branch: string; product: string; profile?: string; initial?: string }) {
@@ -20,6 +21,8 @@ export default function CreativeProject({ branch, product, profile, initial }: {
   const [evidence,setEvidence] = useState<ProductEvidence>();
   const [projects,setProjects] = useState<{id:string;created_at:string}[]>([]);
   const [initialObjective,setInitialObjective] = useState("");
+  const [pilotIntake,setPilotIntake] = useState(false);
+  const [pilotDraft,setPilotDraft] = useState(false);
   const [savedLogo,setSavedLogo] = useState(false);
   const [error,setError] = useState("");
   const [busy,setBusy] = useState(false);
@@ -31,7 +34,7 @@ export default function CreativeProject({ branch, product, profile, initial }: {
     return data;
   },[branch]);
   const pending = detail?.tasks.some(task => task.status === "queued" || task.status === "running") ||
-    detail?.autonomous?.runs.some(run=>["queued","running","waiting"].includes(run.status));
+    detail?.autonomous?.runs.some(run=>["queued","running","waiting"].includes(run.status)) || detail?.autonomous?.estimates?.some(estimate=>estimate.approved_at&&!estimate.run);
   useEffect(() => {
     let active = true;
     async function refresh() {
@@ -41,7 +44,7 @@ export default function CreativeProject({ branch, product, profile, initial }: {
           if (active) setDetail(result);
         } else if (product) {
           const result = await read({product,...(profile ? { profile } : {})});
-          if (active) { setEvidence(result.evidence); setSavedLogo(Boolean(result.brand?.payload.logo)); }
+          if (active) { setEvidence(result.evidence); setSavedLogo(Boolean(result.brand?.payload.logo)); setPilotIntake(Boolean(result.pilotIntake)); }
         } else if (branch) {
           const result = await read({});
           if (active) setProjects(result.projects);
@@ -80,6 +83,7 @@ export default function CreativeProject({ branch, product, profile, initial }: {
 
   const current = detail?.tasks.filter(task => task.kind === "candidate").at(-1);
   const runs=detail?.autonomous?.runs??[];
+  const pilot=detail?.project.fixture===false;
   const exportTask = detail?.tasks.filter(task=>task.kind==="export" && (task.recipe.production?.version===3 || task.revision===current?.revision)).at(-1);
   const finish = detail?.finishedReviews.find(review=>review.task===exportTask?.id);
   const evaluation = detail?.evaluations.find(result=>result.task===exportTask?.id);
@@ -89,7 +93,7 @@ export default function CreativeProject({ branch, product, profile, initial }: {
   return <main className="in-workspace in-creative">
     <nav aria-label="Creative navigation"><Link href="/intelligence">Back to Intelligence</Link>{branch && (product || id) && <> · <Link href={`/intelligence/creative?${new URLSearchParams({branch})}`}>Recent projects</Link></>}</nav>
     <h1>Creative project</h1>
-    <p className="in-muted">Local fixture workspace. Image and video composition has no provider charge.</p>
+    <p className="in-muted">{pilot?"Isolated pilot workspace. Provider work requires a current estimate, spending approval and operator activation.":"Local fixture workspace. Image and video composition has no provider charge."}</p>
     {error && <div className="in-alert" role="alert">{error}</div>}
     {snapshot && <section>
       <h2>{snapshot.product.title}</h2>
@@ -104,6 +108,7 @@ export default function CreativeProject({ branch, product, profile, initial }: {
     {!id && evidence && <form onSubmit={submit} className="in-creative-form">
       <h2>Plan and references</h2>
       <label>Advertising objective<input name="objective" maxLength={300} value={initialObjective} onChange={event=>setInitialObjective(event.target.value)} /></label>
+      {pilotIntake && initialObjective.trim() && <label className="in-creative-check"><input name="pilot" type="checkbox" checked={pilotDraft} onChange={event=>setPilotDraft(event.target.checked)} /> Register an operator-controlled pilot draft</label>}
       {initialObjective.trim() ? <label>Constraints (optional)<input name="constraints" maxLength={350} /></label> : <>
         <label>Headline<input name="title" maxLength={48} /></label>
         <label>Caption<input name="caption" maxLength={72} /></label>
@@ -126,15 +131,15 @@ export default function CreativeProject({ branch, product, profile, initial }: {
         <label>Prior creative result or reference<textarea name="priorOutcome" maxLength={600} /></label>
       </details>
       <label className="in-creative-check"><input type="checkbox" name="approved" required /> {initialObjective.trim()?"I have approval to use these images and logo.":"I have approval to use these images, logo and exact copy."}</label>
-      <button type="submit" className="in-primary" disabled={busy}>{initialObjective.trim()?"Start advertising research":"Create candidate"}</button>
+      <button type="submit" className="in-primary" disabled={busy}>{initialObjective.trim()?(pilotDraft?"Register pilot draft":"Start advertising research"):"Create candidate"}</button>
     </form>}
     {!product && !id && <section><h2>Recent projects</h2>{projects.length ? <ul>{projects.map(project =>
       <li key={project.id}><Link href={`/intelligence/creative?${new URLSearchParams({branch,project:project.id})}`}>Project from {new Date(project.created_at).toLocaleString()}</Link></li>)}</ul> : <p>Open a product in Ask to start a creative project.</p>}</section>}
-    {detail && current && <AutonomousAdvertising runs={runs} busy={busy} onAction={(action,payload)=>void act(action,current,payload)} />}
-    {detail && current && !runs.length && <AdvertisingProject advertising={detail.advertising} busy={busy} onAction={(action,payload)=>void act(action,current,payload)} />}
+    {detail && current && <AutonomousAdvertising runs={runs} estimates={detail.autonomous?.estimates} pilot={pilot} initialObjective={pilot?initialObjective:""} busy={busy} onAction={(action,payload)=>void act(action,current,payload)} />}
+    {detail && current && !pilot && !runs.length && <AdvertisingProject advertising={detail.advertising} busy={busy} onAction={(action,payload)=>void act(action,current,payload)} />}
     {current && <section>
       <h2>Revision {exportTask?.recipe.production?.version===3?exportTask.revision:current.revision}</h2>
-      {!runs.length && <>
+      {!pilot && !runs.length && <>
       <p role="status">Candidate {current.status}{current.review && ` · ${current.review}`}{exportTask && ` · Export ${exportTask.status}`}</p>
       {detail?.mediaJobs.some(job=>job.task===current.id&&job.status==="waiting") && <p>Waiting for the simulated supporting clip.</p>}
       {current.error && <p>{current.error}</p>}{exportTask?.error && <p>{exportTask.error}</p>}
@@ -172,11 +177,16 @@ export default function CreativeProject({ branch, product, profile, initial }: {
         {finish ? <p>Finished outputs {finish.decision}</p> : <FinishedCreativeReview key={exportTask.id} busy={busy} failures={evaluation?.results.hardFailures??[]}
           onDecision={(decision,checks,note)=>void act("reviewFinished",exportTask,{task:exportTask.id,decision,checks,note,artifacts:outputs.map(({id,sha256})=>({id,sha256}))})} />}
       </>}
-      <details><summary>Production costs</summary><p>Keyless composition and simulated generation cost 0. Paid providers are unavailable in this workspace.</p>
+      <details><summary>Production costs</summary>{!pilot && <p>Keyless composition and simulated generation cost 0. Paid providers are unavailable in this workspace.</p>}
         {detail?.charges.map(charge=><p key={`${charge.currency}-${charge.allowance_version}`}>{charge.currency} minor units · {charge.reserved} reserved · {charge.reported} reported · {charge.unresolved} unresolved
           <br />Candidate costs · {charge.accepted} accepted · {charge.rejected} rejected
           <br />Cost per approved output set · {Number(charge.unresolved)>0 ? "unresolved" : detail.finishedReviews.some(review=>review.decision==="approved")
             ? `${charge.reported} ÷ ${detail.finishedReviews.filter(review=>review.decision==="approved").length} minor units` : "pending finished review"}</p>)}
+        {detail?.autonomous?.totals?.map(total=><p key={total.currency}>
+          {total.currency} · reported project expenditure {pilotAmount(total.reported,total.currency)} · rejected or abandoned work {pilotAmount(total.rejected,total.currency)}
+          <br />Cost per approved advertisement including research and rejected work {total.unresolved?"unresolved":total.approved
+            ?pilotAmount(total.reported/total.approved,total.currency):"pending approved export"}
+        </p>)}
       </details>
       <ul>{detail?.artifacts.filter(asset => asset.kind === "image" || asset.kind === "video").map(asset => {
         const task=detail.tasks.find(item=>item.id===asset.task);

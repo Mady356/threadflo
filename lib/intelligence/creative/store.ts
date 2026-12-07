@@ -45,12 +45,13 @@ function acceptedWav(bytes:Buffer) {
 
 export async function retain(db: PoolClient, project: string, task: string | null, file: {
   kind: string; mime: string; bytes: Buffer; lineage: Record<string, unknown>;
-}) {
-  const usage = await db.query(`select coalesce(sum(octet_length(coalesce(payload.bytes,a.bytes))),0) total
-    from ${tables}.artifacts a ${withPayload} where a.project=$1`,[project]);
+}, id?:string) {
+  const objects=(await db.query(`select to_regclass('${tables}.ad_pilot_objects') as present`)).rows[0].present;
+  const usage = await db.query(`select coalesce(sum(coalesce(octet_length(coalesce(payload.bytes,a.bytes)),${objects?"object.size":"0"})),0) total
+    from ${tables}.artifacts a ${withPayload} ${objects?`left join ${tables}.ad_pilot_objects object on object.artifact=a.id`:""} where a.project=$1`,[project]);
   if (Number(usage.rows[0].total)+file.bytes.length>96_000_000) throw new CreativeError("Local project storage allowance reached.",409);
-  const {rows} = await db.query(`insert into ${tables}.artifacts(project,task,kind,lineage,sha256,mime)
-    values($1,$2,$3,$4,$5,$6) returning id`,[project,task,file.kind,file.lineage,digest(file.bytes),file.mime]);
+  const {rows} = await db.query(`insert into ${tables}.artifacts(project,task,kind,lineage,sha256,mime,id)
+    values($1,$2,$3,$4,$5,$6,coalesce($7::uuid,gen_random_uuid())) returning id`,[project,task,file.kind,file.lineage,digest(file.bytes),file.mime,id??null]);
   await db.query(`insert into ${tables}.artifact_payloads(artifact,bytes) values($1,$2)`,[rows[0].id,file.bytes]);
   return rows[0].id as string;
 }
@@ -148,7 +149,7 @@ export async function changeProject(pool: Pool, owner: CreativeOwner, id: string
   });
 }
 
-export async function artifactFor(pool: Pool, project: string, id: string) {
+export async function artifactFor(pool: Pool | PoolClient, project: string, id: string) {
   const result = await pool.query<Asset>(`select a.*,${payload} from ${tables}.artifacts a ${withPayload}
     where a.project=$1 and a.id=$2`, [project,id]);
   const row = result.rows[0];

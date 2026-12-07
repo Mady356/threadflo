@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { createHash } from "node:crypto";
 import { mkdir, open, readFile, link, unlink } from "node:fs/promises";
 import { join, isAbsolute } from "node:path";
@@ -65,7 +65,7 @@ export function provisionalOpenAIImages(apiKey: string, transport: typeof fetch 
   };
 }
 
-type Price = { version: string; source: string; date: string; provider: string; model: string; maxMinor: number };
+export type Price = { version: string; source: string; date: string; provider: string; model: string; maxMinor: number; expectedMinor?: number };
 type Budget = { currency: string; limit_minor: number; price: Price; prices?: Price[]; allowance_version:string };
 const prefix = "intelligence_creative";
 const sum = `coalesce(sum(coalesce(actual_minor,reserved_minor)) filter (where status<>'failed'),0)`;
@@ -82,7 +82,7 @@ function priceFor(budget:Budget|undefined,provider:string,model:string) {
 }
 const dig = (data:Buffer|string)=>createHash("sha256").update(data).digest("hex");
 
-export async function mediaEstimate(pool: Pool, business: string, provider: string, model: string) {
+export async function mediaEstimate(pool: Pool | PoolClient, business: string, provider: string, model: string) {
   const budget = priceFor((await pool.query<Budget>(`select * from ${prefix}.budgets where business=$1`, [business])).rows[0],provider,model);
   if (!budget) throw new CreativeError("Provider pricing or maximum charge is unresolved.", 409);
   return { currency: budget.currency, maximumMinor: budget.price.maxMinor, price: budget.price, allowanceVersion:budget.allowance_version };
@@ -154,6 +154,7 @@ export async function recordMediaReceipt(pool:Pool,business:string,request:strin
 export async function reserveChargedMedia(pool: Pool, input: {
   business: string; request: MediaRequest; provider: Pick<MediaProvider,"id"|"requiresJournal"|"parameters">; authorized: boolean;
   confirmed: Awaited<ReturnType<typeof mediaEstimate>>; journal?:string;
+  fence?:(db:PoolClient)=>Promise<void>;
 }) {
   const { business, request, provider, confirmed, journal } = input;
   if (!input.authorized || !request.prompt.trim() || request.prompt.length > 1600 || (provider.requiresJournal && !journal))
@@ -174,12 +175,13 @@ export async function reserveChargedMedia(pool: Pool, input: {
         budget.price.model!==confirmed.price.model || budget.price.provider!==confirmed.price.provider ||
         budget.price.maxMinor!==confirmed.maximumMinor)
       throw new CreativeError("Pricing or allowance changed. Confirm a current estimate.",409);
+    await input.fence?.(db);
     if (request.project && !(await db.query(`select 1 from ${prefix}.projects where id=$1 and business=$2`,[request.project,business])).rowCount)
       throw new CreativeError("Project is outside this media allowance.",403);
     if (request.candidateTask && !(await db.query(`select 1 from ${prefix}.tasks where id=$1 and project=$2 and kind='candidate'`,[request.candidateTask,request.project])).rowCount)
       throw new CreativeError("Candidate is outside this media request.",403);
     const blocked=(await db.query(`select 1 from ${prefix}.charges where business=$1 and
-      (overrun or status='uncertain' or (status='submitting' and submitted_at<now()-interval '2 minutes')) limit 1`,[business])).rowCount;
+      (overrun or status='uncertain' or (status='submitting' and submitted_at<now()-interval '2 minutes' and external_id is null)) limit 1`,[business])).rowCount;
     if (blocked) throw new CreativeError("Reconcile the uncertain submission or pricing discrepancy before starting another request.",409);
     const spent=(await db.query(`select ${sum} spend from ${prefix}.charges where business=$1 and currency=$2 and allowance_version=$3`,
       [business,budget.currency,budget.allowance_version])).rows[0].spend;

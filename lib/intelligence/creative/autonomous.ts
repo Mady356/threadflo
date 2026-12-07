@@ -7,6 +7,8 @@ import { brandSpec, CHECKS, evaluateFinish, plain, type Brand } from "./director
 import { compile, conceptSchema, planningSchema, reviewCopy, searches, visualDisposition, visualSchema,
   type Concept, type Method, type Source, type Synthesis, type Visual } from "./autonomous-plan";
 import { expireUnfinishedCreativePayloads } from "./autonomous-storage";
+import { approvePilotEstimate, estimatePilot, pilotDetails, pilotFinancialTotals } from "./pilot-authority";
+import { pilotAssets, type ObjectFactory, type PilotAssets } from "./pilot-storage";
 import { fixtureProviders, type Providers } from "./autonomous-providers";
 import { creativeSchema as schema, hash, Operations } from "./autonomous-usage";
 import { acceptedSupportingVideo, checkRenderedMark, renderExports, sampleCreativeFrames, still } from "./render";
@@ -22,7 +24,10 @@ type SceneRow = {position:number;method:Method;artifact:string;clip:string|null;
 type Artifact = Awaited<ReturnType<typeof artifactFor>>;
 type Authorize = (project:Project,verifyRevision?:boolean)=>Promise<void>;
 export type ResearchSignals = {id:string;summary:string;limitation:string;observedAt?:string}[];
-type Worker = {authorize:Authorize;signals?:(project:Project)=>Promise<ResearchSignals>;providers?:(project:Project,evidence:string)=>Providers};
+type Worker = {authorize:Authorize;signals?:(project:Project)=>Promise<ResearchSignals>;
+  providers?:(project:Project,run:{id:string;lease:string;plan:Record<string,unknown>;evidence:string},authorize:()=>Promise<void>)=>Providers|Promise<Providers>;
+  objects?:ObjectFactory};
+
 
 const researchInstruction="Plan evidence retrieval for this advertising objective. Select only useful tools from the provided allowlist. Generic public sources can be used for hypotheses. Do not place merchant, product, customer or private information in a public search. Use generic category words and a specific question.";
 const conceptInstruction="Synthesize useful evidence and propose two to four original, genuinely distinct advertising concepts for the objective. Reference exact source IDs. Distinguish direct evidence, conflicting evidence, alternative explanations and hypotheses. Visible ads do not establish profitability. Each concept needs two to four feasible scenes. Open on an original product photograph. Only approved assets may represent the product. Background and support prompts must omit products, brands, words and logos. Use original creative copy suitable for human review. Factual copy must be an exact reviewed claim included in claims. Never propose price, offer, or availability copy. Assess feedback only as this merchant's reviewed production preference.";
@@ -30,18 +35,23 @@ const visualInstruction="Compare the approved reference photo first with the rem
 const paidMethods=["background","support_clip","image_to_video"] as const;
 
 export async function autonomousDetails(db:Pool,project:Project) {
-  const {rows}=await db.query(`select id,kind,status,input,result,error,revision,created_at,parent from ${schema}.ad_runs
+  const {rows}=await db.query(`select id,kind,status,stage,input,result,error,revision,created_at,parent from ${schema}.ad_runs
     where project=$1 order by created_at desc limit 20`,[project.id]);
   const {rows:usage}=await db.query(`select o.run,o.name,o.provider,o.model,o.status,o.external_id,o.usage,c.currency,
     c.reserved_minor,c.actual_minor,c.overrun from ${schema}.ad_operations o join ${schema}.ad_runs r on r.id=o.run
     left join ${schema}.charges c on c.request=o.id and c.business=$2 where r.project=$1 order by o.updated_at limit 240`,[project.id,project.business]);
-  return {runs:rows,usage};
+  const [estimates,totals]=await Promise.all([pilotDetails(db,project),pilotFinancialTotals(db,project)]);
+  return {runs:rows,usage,estimates,totals};
 }
 
 export async function changeAutonomous(db:Pool,owner:CreativeOwner,project:Project,input:Record<string,unknown>) {
-  if (input.action==="expireAdPayloads") return expireUnfinishedCreativePayloads(db,owner,project.id);
+  if (input.action==="expireAdPayloads") {
+    if (!project.fixture) throw new CreativeError("Use the operator storage maintenance command for a pilot project.",403);
+    return expireUnfinishedCreativePayloads(db,owner,project.id);
+  }
   return transaction(db,async client=>{
     await projectFor(client,owner,project.id,true);
+    if (input.action==="confirmPilotEstimate") return approvePilotEstimate(client,project,input);
     if (input.action==="revokeAdAsset") {
       if (input.reviewed!==true) throw new CreativeError("Confirm that this source is revoked.",409);
       const {rowCount}=await client.query(`update ${schema}.artifacts set lineage=lineage||jsonb_build_object('revokedAt',now())
@@ -69,8 +79,10 @@ export async function changeAutonomous(db:Pool,owner:CreativeOwner,project:Proje
     if (active) throw new CreativeError("A research or production run is already active.",409);
     const evidence=evidenceBinding(project.evidence);
     if (input.action==="researchAd") {
+      const plan={objective:plain(input.objective,300,true),constraints:plain(input.constraints,350)};
+      if (!project.fixture) return estimatePilot(client,project,"research",plan,null);
       await client.query(`insert into ${schema}.ad_runs(project,kind,evidence,input) values($1,'research',$2,$3)`,
-        [project.id,evidence,{objective:plain(input.objective,300,true),constraints:plain(input.constraints,350)}]);
+        [project.id,evidence,plan]);
       return;
     }
     if (input.action!=="selectAdConcept" && input.action!=="regenerateAdScene")
@@ -97,6 +109,7 @@ export async function changeAutonomous(db:Pool,owner:CreativeOwner,project:Proje
       production={...parent.input,replace:position,reason:plain(input.reason,350,true),concept:{...parent.input.concept,
         scenes:parent.input.concept.scenes.map((scene,index)=>index===position?{...scene,method,reference:"primary",prompt:""}:scene)}};
     }
+    if (!project.fixture) return estimatePilot(client,project,"production",production,parent.id);
     const {rows:[latest]}=await client.query(`select greatest(
        coalesce((select max(revision) from ${schema}.tasks where project=$1),0),
        coalesce((select max(revision) from ${schema}.ad_runs where project=$1),0)) revision`,[project.id]);
@@ -109,17 +122,18 @@ export async function changeAutonomous(db:Pool,owner:CreativeOwner,project:Proje
 
 export async function assertAdSources(db:Pool|PoolClient,project:string) {
   const {rows:[scope]}=await db.query(`select count(*) filter(where a.kind='photo') photos,
-    count(*) filter(where (a.lineage ? 'revokedAt') or coalesce(p.bytes,a.bytes) is null) unavailable
+    count(*) filter(where (a.lineage ? 'revokedAt') or (coalesce(p.bytes,a.bytes) is null and o.artifact is null)) unavailable
     from ${schema}.artifacts a left join ${schema}.artifact_payloads p on p.artifact=a.id
+    left join ${schema}.ad_pilot_objects o on o.artifact=a.id and o.digest=a.sha256
     where a.project=$1 and a.task is null and a.kind in ('photo','logo','reference_clip','audio')`,[project]);
   if (!Number(scope.photos) || Number(scope.unavailable)) throw new CreativeError("An approved source has been revoked or is unavailable.",409);
 }
 
-async function assetsFor(db:Pool,project:Project) {
+async function assetsFor(db:Pool,project:Project,storage?:PilotAssets) {
   await assertAdSources(db,project.id);
   const {rows}=await db.query<{id:string;kind:string}>(`select id,kind from ${schema}.artifacts where project=$1 and task is null
     and kind in ('photo','logo','reference_clip','audio') order by (lineage->>'position')::int`,[project.id]);
-  const assets=await Promise.all(rows.map(row=>artifactFor(db,project.id,row.id)));
+  const assets=await Promise.all(rows.map(row=>storage?storage.read(row.id,true):artifactFor(db,project.id,row.id)));
   const photos=assets.filter(row=>row.kind==="photo");
   if (!photos.length) throw new CreativeError("Approved photos are unavailable.");
   return {assets,photos,logo:assets.find(asset=>asset.kind==="logo"),clip:assets.find(asset=>asset.kind==="reference_clip"),
@@ -132,9 +146,9 @@ async function storeSnapshot(db:Pool,run:string,lease:string,result:unknown) {
 }
 
 async function research(db:Pool,run:Run<{objective:string;constraints:string}>,project:Project,ops:Operations,
-  providers:Providers,worker:Worker) {
+  providers:Providers,worker:Worker,storage?:PilotAssets) {
   const now=run.created_at.toISOString();
-  const {photos,logo,clip}=await assetsFor(db,project);
+  const {photos,logo,clip}=await assetsFor(db,project,storage);
   const pixels=await sharp(photos[0].bytes).metadata();
   const owner={businessId:project.business,userId:project.actor,branch:project.branch};
   const {rows:[shared]}=await db.query<{id:string;brand:Brand}>(`select id,brand from ${schema}.ad_shared_brand
@@ -175,12 +189,12 @@ async function research(db:Pool,run:Run<{objective:string;constraints:string}>,p
     ()=>providers.structure<Parameters<typeof searches>[0]>("ad3_research",planningSchema,researchInstruction,firstContext)));
   for (const search of plan.searches) {
     const query={...search,query:boundPublicQuery(search.query)};
-    const outcome=await ops.sync("public-"+search.tool+"-"+hash(query).slice(0,10),"wikimedia","rest-v1",query,false,async()=>{
+    const outcome=await ops.sync("public-"+search.tool+"-"+hash(query).slice(0,10),providers.researchId,"public-search-v1",query,false,async()=>{
       try { return {value:await providers.search(query,now)}; }
       catch { return {value:[] as Source[]}; }
     });
     if (!outcome.length) sources.push({...source("gap-"+hash(query).slice(0,12),search.tool,"No usable public source was returned.","Unresolved, unavailable or unsuitable public evidence."),
-      question:search.question,operation:"Wikimedia REST search: "+query.query});
+      question:search.question,operation:"Approved public tools for "+query.query});
     for (const entry of outcome) if (!sources.some(existing=>existing.id===entry.id)) sources.push(entry);
   }
   const context={...run.input,product:project.evidence.product.title,brand,assets,sources,planningGaps:plan.gaps,claims:catalogue.facts};
@@ -206,9 +220,12 @@ export async function assertRunLease(db:Pool|PoolClient,id:string,lease:string,l
 
 function visionFile(asset:Buffer,name:string) {return {bytes:asset,mime:"image/png",name};}
 
-async function production(db:Pool,run:Run<Production>,lease:string,project:Project,ops:Operations,providers:Providers,authorize:()=>Promise<void>) {
+async function production(db:Pool,run:Run<Production>,lease:string,project:Project,ops:Operations,providers:Providers,authorize:()=>Promise<void>,storage?:PilotAssets) {
   const {concept,brand}=run.input;
-  const {assets,photos,logo,clip:approvedClip,audio}=await assetsFor(db,project);
+  const save=(db:PoolClient,task:string|null,file:Parameters<typeof retain>[3])=>storage
+    ?storage.retain(db,task,file):retain(db,project.id,task,file);
+  const read=(id:string)=>storage?storage.read(id):artifactFor(db,project.id,id);
+  const {assets,photos,logo,clip:approvedClip,audio}=await assetsFor(db,project,storage);
   const base=(await db.query<{recipe:Recipe}>(`select recipe from ${schema}.tasks where project=$1 and kind='candidate' order by revision desc limit 1`,[project.id])).rows[0].recipe;
   reviewCopy(concept.headline,concept.caption,concept.claims,project.evidence);
   const recipe:Recipe={...base,title:concept.headline,caption:concept.caption,approvedClaims:concept.claims.map(claim=>claim.text).join(" "),
@@ -259,23 +276,25 @@ async function production(db:Pool,run:Run<Production>,lease:string,project:Proje
       retained=await transaction(db,async client=>{
         await assertRunLease(client,run.id,lease,true);
         await client.query(`select id from ${schema}.projects where id=$1 for update`,[project.id]);
-        const image=await retain(client,project.id,null,{kind:"candidate",mime:"image/png",bytes:card,lineage:{...lineage,position,method:scene.method}});
+        const image=await save(client,null,{kind:"candidate",mime:"image/png",bytes:card,lineage:{...lineage,position,method:scene.method}});
         const video=scene.method==="original_clip"?approvedClip?.id??null:media
-          ? await retain(client,project.id,null,{kind:"support_clip",mime:"video/mp4",bytes:media,lineage:{...lineage,position,method:scene.method,externalId}})
+          ? await save(client,null,{kind:"support_clip",mime:"video/mp4",bytes:media,lineage:{...lineage,position,method:scene.method,externalId}})
           : null;
         const {rows:[row]}=await client.query<SceneRow>(`insert into ${schema}.ad_scenes(run,position,method,artifact,clip)
           values($1,$2,$3,$4,$5) returning *`,[run.id,position,scene.method,image,video]);
         return row;
       });
     }
-    const image=await artifactFor(db,project.id,retained.artifact);
-    const clipArtifact=retained.clip?await artifactFor(db,project.id,retained.clip):undefined;
+    const image=await read(retained.artifact);
+    const clipArtifact=retained.clip?await read(retained.clip):undefined;
     scenes.push({card:image.bytes,clip:clipArtifact?.bytes,id:image.id,sha256:image.sha256,position,
       clipArtifact:clipArtifact&&{id:clipArtifact.id,sha256:clipArtifact.sha256},motion:scene.method==="photo_motion"});
   }
   const files=await renderExports(recipe,[],undefined,project.fixture,scenes[0].card,{sequence:scenes,audio:audio?.bytes});
   const mark=await checkRenderedMark(files[0].bytes,logo?.bytes);
-  const frames=await sampleCreativeFrames(files[1].bytes,recipe.seconds,scenes.length);
+  await db.query(`update ${schema}.ad_runs set stage='evaluating' where id=$1 and lease=$2 and status='running'`,[run.id,lease]);
+  const frames=await sampleCreativeFrames(files[1].bytes,recipe.seconds,scenes.length,position=>
+    concept.scenes[position].method==="image_to_video"?[0.08,0.3,0.62,0.92]:[0.18,0.75]);
   const reviews=[] as {position:number;result:Visual}[];
   for (const [position,sampled] of frames.entries()) {
     const scene=concept.scenes[position];
@@ -309,7 +328,7 @@ async function production(db:Pool,run:Run<Production>,lease:string,project:Proje
     await client.query(`insert into ${schema}.finished_evaluations(task,results) values($1,$2)`,[task.id,results]);
     const outputLineage={...lineage,task:task.id,renderer:"threadflo-compose-v3",sources:[
       ...lineage.sources,...scenes.flatMap(({id,sha256,clipArtifact})=>[{id,sha256},...(clipArtifact?[clipArtifact]:[])])]};
-    for (const {technical,...file} of files) await retain(client,project.id,task.id,{...file,lineage:{...outputLineage,technical}});
+    for (const {technical,...file} of files) await save(client,task.id,{...file,lineage:{...outputLineage,technical}});
     const result={task:task.id,visual,reviews,scenes:scenes.map(({id,sha256,position})=>({id,sha256,position,method:concept.scenes[position].method,
       inherited:previous.some(row=>row.artifact===id)})),usage,model:providers.textModel,
       estimatedProviderOperations:concept.scenes.filter(scene=>(paidMethods as readonly string[]).includes(scene.method)).length+scenes.length};
@@ -323,11 +342,14 @@ export async function workAutonomous(db:Pool,worker:Worker) {
   const lease=randomUUID();
   const run=await transaction(db,async client=>{
     await client.query(`update ${schema}.ad_runs set status='failed',error='Worker attempts exhausted.'
-      where status in ('running','waiting') and coalesce(lease_until,runnable_at)<=now() and attempts>=40`);
+      where status in ('running','waiting') and coalesce(lease_until,runnable_at)<=now() and attempts>=40 returning id`).then(async result=>{
+      if (result.rowCount) await client.query(`update ${schema}.charges c set status='uncertain' from ${schema}.ad_operations o
+        where c.request=o.id and c.status='submitting' and o.run=any($1::uuid[])`,[result.rows.map(row=>row.id)]);
+    });
     const {rows:[job]}=await client.query<Run>(`with next as (
       select id from ${schema}.ad_runs where ((status in ('queued','waiting') and runnable_at<=now())
         or (status='running' and lease_until<=now())) order by runnable_at,created_at for update skip locked limit 1)
-      update ${schema}.ad_runs r set status='running',lease=$1,lease_until=now()+interval '5 minutes',attempts=attempts+1
+      update ${schema}.ad_runs r set status='running',stage=case when r.kind='research' then 'researching' else 'generating' end,lease=$1,lease_until=now()+interval '5 minutes',attempts=attempts+1
       from next where r.id=next.id returning r.*`,[lease]);
     return job;
   });
@@ -339,22 +361,34 @@ export async function workAutonomous(db:Pool,worker:Worker) {
     const authorize=async()=>{await worker.authorize(project,true); await assertRunLease(db,run.id,lease); await assertAdSources(db,project.id);};
     await authorize();
     if (evidenceBinding(project.evidence)!==run.evidence) throw new CreativeError("Product evidence changed.",409);
-    const providers=worker.providers?.(project,run.evidence)??(project.fixture?fixtureProviders():undefined);
+    const providers=await worker.providers?.(project,{id:run.id,lease,plan:run.input,evidence:run.evidence},authorize)??(project.fixture?fixtureProviders():undefined);
     if (!providers || (project.fixture && providers.mode!=="fixture") || (!project.fixture && providers.mode!=="authorised"))
       throw new CreativeError("No provider configuration is authorised for this project.",403);
+    if (!project.fixture && (!providers.reservationFence || !providers.storageBackend || !worker.objects))
+      throw new CreativeError("The pilot requires a bound grant, monetary reservation and private asset storage.",403);
+    const storage=!project.fixture && providers.storageBackend && worker.objects
+      ?pilotAssets(db,project,providers.storageBackend,worker.objects,authorize):undefined;
     const ops=new Operations(db,run.id,project,providers,authorize);
     if (run.kind==="research") {
-      const result=await research(db,run as Run<{objective:string;constraints:string}>,project,ops,providers,worker);
+      const result=await research(db,run as Run<{objective:string;constraints:string}>,project,ops,providers,worker,storage);
       await authorize();
       await storeSnapshot(db,run.id,lease,result);
-    } else if (!await production(db,run as unknown as Run<Production>,lease,project,ops,providers,authorize)) {
-      await db.query(`update ${schema}.ad_runs set status='waiting',runnable_at=now()+$3::int*interval '1 second',lease=null,lease_until=null
+    } else if (!await production(db,run as unknown as Run<Production>,lease,project,ops,providers,authorize,storage)) {
+      await db.query(`update ${schema}.ad_runs set status='waiting',stage='provider_wait',runnable_at=now()+$3::int*interval '1 second',lease=null,lease_until=null
         where id=$1 and lease=$2 and status='running'`,[run.id,lease,providers.mode==="fixture"?1:10]);
     }
   } catch (error) {
-    await db.query(`update ${schema}.ad_runs set status='failed',error=$3,lease=null,lease_until=null where id=$1 and lease=$2`,
+    if (["40001","40P01","08006","57P01"].includes((error as {code?:string})?.code??"")) {
+      await db.query(`update ${schema}.ad_runs set status='waiting',stage='provider_wait',runnable_at=now()+interval '1 second',
+        lease=null,lease_until=null where id=$1 and lease=$2 and status='running'`,[run.id,lease]);
+      return run.id;
+    }
+    await db.query(`update ${schema}.ad_runs set status='failed' ,error=$3,lease=null,lease_until=null where id=$1 and lease=$2`,
       [run.id,lease,error instanceof CreativeError?error.message:"Advertising execution stopped. Inspect the provider and worker configuration."]);
-    if (process.env.THREADFLO_CREATIVE_DIAGNOSTICS==="1") console.error("[advertising worker]",(error as Error).message);
+    await db.query(`update ${schema}.charges c set status='uncertain' from ${schema}.ad_operations o
+      join ${schema}.ad_runs r on r.id=o.run join ${schema}.projects p on p.id=r.project
+      where r.id=$1 and r.status in ('failed','cancelled') and c.business=p.business and c.request=o.id and c.status='submitting'`,[run.id]);
+    if (process.env.THREADFLO_CREATIVE_DIAGNOSTICS==="1") console.error("[advertising worker]",error instanceof CreativeError?error.message:(error as Error)?.name);
   } finally { clearInterval(renew); }
   return run.id;
 }

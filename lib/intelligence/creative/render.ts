@@ -128,7 +128,7 @@ export async function fixtureSupportingClip() {
   } finally { await rm(dir,{recursive:true,force:true}); }
 }
 
-export async function acceptedSupportingVideo(bytes:Buffer) {
+export async function acceptedSupportingVideo(bytes:Buffer,measure=false) {
   if (bytes.length>8_000_000 || bytes.subarray(4,8).toString()!=="ftyp") throw Error("Use an approved MP4 under 8 MB.");
   const dir=await mkdtemp(join(tmpdir(),"threadflo-approved-clip-"));
   try {
@@ -141,12 +141,13 @@ export async function acceptedSupportingVideo(bytes:Buffer) {
     const seconds=time ? Number(time[1])*3600+Number(time[2])*60+Number(time[3]) : 0;
     if (!dimensions || Number(dimensions[1])*Number(dimensions[2])>2_100_000 || seconds<1 || seconds>12)
       throw Error("Use a 1–12 second MP4 at up to 1080p.");
-    return {mime:"video/mp4",width:Number(dimensions[1]),height:Number(dimensions[2])};
+    return {mime:"video/mp4",width:Number(dimensions[1]),height:Number(dimensions[2]),...(measure?{duration:seconds}:{})};
+
   } finally { await rm(dir,{recursive:true,force:true}); }
 }
 
 
-export async function sampleCreativeFrames(video:Buffer,seconds:number,count:number) {
+export async function sampleCreativeFrames(video:Buffer,seconds:number,count:number,fractions:(scene:number)=>number[]=()=>[0.18,0.75]) {
   const dir=await mkdtemp(join(tmpdir(),"threadflo-creative-frames-"));
   const input=join(dir,"input.mp4");
   try {
@@ -155,7 +156,7 @@ export async function sampleCreativeFrames(video:Buffer,seconds:number,count:num
     const frames=[];
     for(let scene=0;scene<count;scene++) {
       const images=[];
-      for(const fraction of [0.18,0.75]) {
+      for(const fraction of fractions(scene)) {
         const file=join(dir,`frame-${scene}-${fraction}.png`);
         const offset=((scene+fraction)*seconds/count).toFixed(3);
         await exec(ffmpeg,["-nostdin","-v","error","-ss",offset,"-i",input,"-frames:v","1","-threads","1",file],{timeout:15_000,maxBuffer:1_000_000});

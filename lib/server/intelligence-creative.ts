@@ -43,3 +43,9 @@ export async function authorizeCreativeWorker(project: Project, verifyRevision =
     await assertProductContext(actor,project.branch,project.product,project.evidence.profile?.id);
   }
 }
+
+export async function authorizePilotOperator(id:string,business:string,branch:string) {
+  const actor=await currentCreativeActor(id,business);
+  if (!["owner","admin"].includes(actor.role)) throw new CreativeError("Advertising activation requires an owner or administrator.",403);
+  await scope(actor,branch,"business");
+}

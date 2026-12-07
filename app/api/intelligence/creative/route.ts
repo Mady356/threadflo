@@ -1,17 +1,19 @@
 import { AuthError } from "@/lib/server/auth";
 import { boundedBody, VisionError } from "@/lib/server/vision-storage";
-import { creativeContext } from "@/lib/server/intelligence-creative";
+import { authorizeCreativeWorker, creativeContext } from "@/lib/server/intelligence-creative";
 import { assertProductContext, readProductEvidence } from "@/lib/server/intelligence-product";
 import { uuid } from "@/lib/server/intelligence-workspace";
 import { advertisingDetails, brandLogo, enforceFinishedDownload, evidenceBinding, latestBrand, recordAdvertising, reviewFinished } from "@/lib/intelligence/creative/advertising";
 import { assertAdSources, autonomousDetails, changeAutonomous } from "@/lib/intelligence/creative/autonomous";
 import { AdvertisingInputError } from "@/lib/intelligence/creative/director";
 import { mediaCostSummary } from "@/lib/intelligence/creative/media";
+import { pilotAssetFor } from "@/lib/intelligence/creative/pilot-storage";
 import { creativeRecipe } from "@/lib/intelligence/creative/recipe";
-import { artifactFor, changeProject, createProject, CreativeError, projectDetails, projectFor } from "@/lib/intelligence/creative/store";
+import { changeProject, createProject, CreativeError, projectDetails, projectFor } from "@/lib/intelligence/creative/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const pilotIntake=()=>process.env.THREADFLO_AD_PILOT_INTAKE==="1";
 const headers = { "cache-control": "private, no-store", "x-content-type-options": "nosniff" };
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
 function fail(error: unknown) {
@@ -27,7 +29,7 @@ export async function GET(request: Request) {
     const { db, actor, owner } = await creativeContext(uuid(q.get("branch")));
     if (q.has("product") && !q.has("project")) {
       const { bundle } = await readProductEvidence(actor, owner.branch, uuid(q.get("product")), q.has("profile") ? uuid(q.get("profile")) : undefined);
-      return json({ evidence: bundle, fixture: true, brand:await latestBrand(db,owner) });
+      return json({ evidence: bundle, fixture: true, pilotIntake:pilotIntake(), brand:await latestBrand(db,owner) });
     }
     if (!q.has("project")) {
       const { rows } = await db.query(`select id,product,created_at from intelligence_creative.projects
@@ -43,7 +45,7 @@ export async function GET(request: Request) {
     const project = await projectFor(db, owner, id);
     await assertProductContext(actor, owner.branch, project.product, project.evidence.profile?.id);
     if (q.has("artifact")) {
-      const artifact = await artifactFor(db, id, uuid(q.get("artifact")));
+      const artifact = await pilotAssetFor(db,project,uuid(q.get("artifact")),()=>authorizeCreativeWorker(project,true));
       if (artifact.lineage.planVersion===3 || (q.get("download")==="1" && artifact.lineage.planVersion===2)) {
         const current=await readProductEvidence(actor,owner.branch,project.product,project.evidence.profile?.id);
         if (evidenceBinding(current.bundle)!==evidenceBinding(project.evidence)) throw new CreativeError("Product evidence changed.",409);
@@ -97,9 +99,11 @@ export async function POST(request: Request) {
       const clip=form.get("clip");
       if (clip instanceof File && clip.size) uploads.push({kind:"reference_clip",name:clip.name,bytes:Buffer.from(await clip.arrayBuffer())});
       const id = uuid(form.get("id"));
-      try { await createProject(db, owner, id, bundle, recipe, uploads, true, !form.get("objective")); }
+      const pilot=form.get("pilot")==="on";
+      if (pilot && (!pilotIntake() || !form.get("objective"))) throw new CreativeError("Pilot intake requires a configured local workspace and objective.",403);
+      try { await createProject(db, owner, id, bundle, recipe, uploads, !pilot, !pilot && !form.get("objective")); }
       catch (error) { if (error instanceof CreativeError) throw error; if ((error as Error).message.match(/approved MP4|second MP4/i)) throw new CreativeError((error as Error).message); if ((error as Error).message.match(/image|pixel|PNG|input buffer/i)) throw new CreativeError("Use valid bounded PNG, JPEG or WebP images."); throw error; }
-      if (form.get("objective")) await changeAutonomous(db,owner,await projectFor(db,owner,id),{
+      if (form.get("objective") && !pilot) await changeAutonomous(db,owner,await projectFor(db,owner,id),{
         action:"researchAd",objective:form.get("objective"),constraints:form.get("constraints")??"",unique:true,
       });
       return json({ id }, 202);
@@ -109,8 +113,9 @@ export async function POST(request: Request) {
     const id = uuid(body.project);
     const project = await projectFor(db, owner, id);
     await assertProductContext(actor, owner.branch, project.product, project.evidence.profile?.id);
-    const autonomousAction=["researchAd","selectAdConcept","regenerateAdScene","cancelAdRun","shareAdBrand","expireAdPayloads","revokeAdAsset"].includes(String(body.action));
-    if (!autonomousAction && ["selectConcept","revise","export"].includes(String(body.action)) && (await autonomousDetails(db,project)).runs.length)
+    const autonomousAction=["researchAd","selectAdConcept","regenerateAdScene","cancelAdRun","shareAdBrand","expireAdPayloads","revokeAdAsset","confirmPilotEstimate"].includes(String(body.action));
+    if (!autonomousAction && ["selectConcept","revise","export","approve","retry","cancel","reject","research"].includes(String(body.action)) &&
+      (!project.fixture || (["selectConcept","revise","export"].includes(String(body.action)) && (await autonomousDetails(db,project)).runs.length)))
       throw new CreativeError("Use the advertising plan controls for this project.",409);
     if (body.action==="reviewFinished" || body.action==="selectConcept" || body.action==="research" || autonomousAction) {
       const live=await readProductEvidence(actor,owner.branch,project.product,project.evidence.profile?.id);

@@ -1,44 +1,39 @@
+import type { PoolClient } from "pg";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { advertisingStructured, type VisionFile } from "@/lib/server/vision-provider";
-import { provisionalOpenAIImages } from "./media";
+import { provisionalOpenAIImages, type Price } from "./media";
 import { runwayClip } from "./video-provider";
 import { fixtureSupportingClip } from "./render";
 import { features, type Search, type Source } from "./autonomous-plan";
-import type { Project } from "./store";
+import { youtubeResearch } from "./pilot-research";
 
 const wiki = "https://en.wikipedia.org/w/rest.php/v1/search/page";
 const fixtureHost = "video-fixtures.threadflo.invalid";
 
-export type ProviderGrant = {approvedBy:string;account:string;business:string;project:string;evidence:string;expiresAt:string;
-  dataProcessingApproved:true;outputHandlingApproved:true;allowanceVersion:string;journal:string;optIn:true;
-  textModel:string;imageModel:string;openAIKey:string;runwayKey:string;outputHosts:string[]};
 export function providerSet(config:{transport:typeof fetch;openAIKey:string;runwayKey:string;textModel:string;imageModel:string;
-  outputHosts:string[];mode:"fixture"|"authorised";journal?:string;allowanceVersion?:string}) {
+  outputHosts:string[];mode:"fixture"|"authorised";journal?:string;allowanceVersion?:string;researchSources?:readonly string[]}) {
+  const sources=config.researchSources??["wikimedia"];
   return {
     mode:config.mode,journal:config.journal,allowanceVersion:config.allowanceVersion,
-    textModel:config.textModel,imageModel:config.imageModel,
+    textModel:config.textModel,imageModel:config.imageModel,researchId:sources.join("+")||"local-evidence",
+    storageBackend:undefined as string|undefined,
+    reservationFence:undefined as ((client:PoolClient,provider:string,model:string,price:Price)=>Promise<void>)|undefined,
     structure:<T>(name:string,schema:object,instruction:string,context:unknown,files:VisionFile[]=[]) =>
       advertisingStructured<T>(name,schema,instruction,context,files,{key:config.openAIKey,model:config.textModel,transport:config.transport}),
-    search:(query:Search,now:string)=>publicResearch(query,now,config.transport),
+    async search(query:Search,now:string) {
+      const [wikiResult,youtubeResult]=await Promise.allSettled([
+        sources.includes("wikimedia")?publicResearch(query,now,config.transport):[],
+        sources.includes("youtube")&&["competitor","placement","customer","use_case"].includes(query.tool)
+          ?youtubeResearch(query,now,config.transport):[],
+      ]);
+      return [...(wikiResult.status==="fulfilled"?wikiResult.value:[]),...(youtubeResult.status==="fulfilled"?youtubeResult.value:[])];
+    },
     image:provisionalOpenAIImages(config.openAIKey,config.transport),
     video:runwayClip(config.runwayKey,config.outputHosts,config.transport),
   };
 }
 export type Providers = ReturnType<typeof providerSet>;
-
-/** The local HTTP workflow only creates fixture projects. An operator-owned runner may
- * supply a time-limited grant for an explicitly registered project and evidence digest. */
-export function authorisedProviders(project:Project,evidence:string,grant:ProviderGrant,transport:typeof fetch=fetch) {
-  if (project.fixture || grant.optIn!==true || !grant.approvedBy?.trim() || !grant.account?.trim() || grant.business!==project.business ||
-     grant.project!==project.id || grant.evidence!==evidence || !grant.dataProcessingApproved || !grant.outputHandlingApproved ||
-     !(Date.parse(grant.expiresAt)>Date.now()) || !grant.journal?.startsWith("/") || !grant.allowanceVersion?.trim() ||
-     !grant.openAIKey?.trim() || !grant.runwayKey?.trim() || !/^gpt-[\w.-]+$/.test(grant.textModel) ||
-     !/^gpt-image-[\w.-]+$/.test(grant.imageModel) || !grant.outputHosts.length ||
-     grant.outputHosts.some(host=>!/^[-a-z0-9]+(?:\.[-a-z0-9]+)+$/.test(host)))
-    throw Error("Provider activation prerequisites are missing.");
-  return providerSet({...grant,transport,mode:"authorised"});
-}
 
 const plainExcerpt=(value:unknown,max:number)=> typeof value==="string"
   ? value.replace(/<[^>]*>/g," ").replace(/[\u0000-\u001f]+/g," ").replace(/\s+/g," ").trim().split(" ").slice(0,18).join(" ").slice(0,max) : "";
@@ -132,8 +127,7 @@ function fixtureResponse(name:string,context:FixtureContext) {
   };
 }
 
-export function fixtureProviders(override?:typeof fetch) {
-  const transport:typeof fetch=override??(async (input,init)=>{
+export const fixtureProviderTransport:typeof fetch=async (input,init)=>{
     const url=new URL(String(input));
     if (url.hostname==="en.wikipedia.org") {
       const query=url.searchParams.get("q")??"";
@@ -158,7 +152,9 @@ export function fixtureProviders(override?:typeof fetch) {
     if (url.pathname.startsWith("/v1/tasks/")) return Response.json({status:"SUCCEEDED",output:[`https://${fixtureHost}/clip.mp4`]});
     if (url.hostname===fixtureHost) return new Response(new Uint8Array(await fixtureSupportingClip()));
     throw Error("Unexpected fixture provider request.");
-  });
-  return providerSet({mode:"fixture",transport,openAIKey:"fixture",runwayKey:"fixture",
+};
+
+export function fixtureProviders(override?:typeof fetch) {
+  return providerSet({mode:"fixture",transport:override??fixtureProviderTransport,openAIKey:"fixture",runwayKey:"fixture",
     textModel:"gpt-4.1-mini",imageModel:"gpt-image-2.6-flare",outputHosts:[fixtureHost]});
 }

@@ -103,6 +103,9 @@ export async function reviewFinished(db:Pool, owner:CreativeOwner, project:Proje
     const task = (await client.query<{id:string;recipe:Recipe}>(`select id,recipe from ${schema}.tasks
       where id::text=$1 and project=$2 and kind='export' and status='completed' for update`,[input.task,project.id])).rows[0];
     if (!task?.recipe.production) throw new CreativeError("Finished export unavailable.",404);
+    if (task.recipe.production.version===3 && decision==="approved" && (await client.query(`select 1 from ${schema}.artifacts
+      where project=$1 and task is null and (lineage ? 'revokedAt') limit 1`,[project.id])).rowCount)
+      throw new CreativeError("An approved source has been revoked.",409);
     const artifacts = (await client.query<FinishedArtifact>(`select id,kind,sha256,lineage from ${schema}.artifacts
       where task=$1 and kind in ('image','video') order by kind`,[task.id])).rows;
     const expected = artifacts.map(({id,sha256})=>({id,sha256}));
