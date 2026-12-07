@@ -7,7 +7,7 @@ import type { Recipe } from "./recipe";
 
 const schema = "intelligence_creative";
 const hash = payloadHash;
-export type Production = { version:2; strategy:string; direction:Concept["id"]; layout:Concept["layout"]; method:Concept["method"];
+export type Production = { version:2|3; strategy:string; direction:Concept["id"]; layout:Concept["layout"]; method:Concept["method"];
   brand:Brand; brandVersion:string|null; evidence:string; outline:Concept["scenes"]; requiredChecks:typeof CHECKS };
 
 export function evidenceBinding(evidence: ProductEvidence) {
@@ -126,9 +126,14 @@ export async function reviewFinished(db:Pool, owner:CreativeOwner, project:Proje
 }
 
 export async function enforceFinishedDownload(db:Pool, project:Project, artifact:{id:string;kind:string;sha256:string;lineage:Record<string,unknown>}, evidence:ProductEvidence) {
-  if (artifact.lineage.planVersion!==2) return;
+  if (artifact.lineage.planVersion!==2 && artifact.lineage.planVersion!==3) return;
   if (artifact.kind!=="image" && artifact.kind!=="video") throw new CreativeError("This artifact is a review reference.",409);
   const {rows} = await db.query(`select binding from ${schema}.finished_reviews where task::text=$1 and decision='approved'`,[artifact.lineage.task]);
+  if (artifact.lineage.planVersion===3) {
+    const revoked=await db.query(`select 1 from ${schema}.artifacts
+      where project=$1 and task is null and (lineage ? 'revokedAt') limit 1`,[project.id]);
+    if (revoked.rowCount) throw new CreativeError("An approved source has been revoked.",409);
+  }
   if (!rows[0] || rows[0].binding.evidence!==evidenceBinding(evidence) ||
       !rows[0].binding.artifacts.some((asset:{id:string;sha256:string})=>asset.id===artifact.id && asset.sha256===artifact.sha256))
     throw new CreativeError("Approve this exact finished output before download.",409);

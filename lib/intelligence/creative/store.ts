@@ -43,7 +43,7 @@ function acceptedWav(bytes:Buffer) {
   return {mime:"audio/wav",width:undefined,height:undefined};
 }
 
-async function retain(db: PoolClient, project: string, task: string | null, file: {
+export async function retain(db: PoolClient, project: string, task: string | null, file: {
   kind: string; mime: string; bytes: Buffer; lineage: Record<string, unknown>;
 }) {
   const usage = await db.query(`select coalesce(sum(octet_length(coalesce(payload.bytes,a.bytes))),0) total
@@ -52,10 +52,11 @@ async function retain(db: PoolClient, project: string, task: string | null, file
   const {rows} = await db.query(`insert into ${tables}.artifacts(project,task,kind,lineage,sha256,mime)
     values($1,$2,$3,$4,$5,$6) returning id`,[project,task,file.kind,file.lineage,digest(file.bytes),file.mime]);
   await db.query(`insert into ${tables}.artifact_payloads(artifact,bytes) values($1,$2)`,[rows[0].id,file.bytes]);
+  return rows[0].id as string;
 }
 
 export async function createProject(pool: Pool, owner: CreativeOwner, id: string, evidence: ProductEvidence, recipe: Recipe,
-  uploads: { kind: "photo" | "logo" | "audio" | "reference_clip"; name: string; bytes: Buffer }[], fixture: boolean) {
+  uploads: { kind: "photo" | "logo" | "audio" | "reference_clip"; name: string; bytes: Buffer }[], fixture: boolean, manualCandidate = true) {
   if (uploads.filter(f => f.kind === "photo").length < 1 || uploads.filter(f => f.kind === "photo").length > 3
      || uploads.filter(f => f.kind === "logo").length > 1 || uploads.filter(f => f.kind === "audio").length > 1 || uploads.filter(f => f.kind === "reference_clip").length > 1 || uploads.reduce((sum, f) => sum + f.bytes.length, 0) > 14_000_000)
     throw new CreativeError("Choose one to three product images and up to one logo, up to 14 MB total.");
@@ -81,7 +82,7 @@ export async function createProject(pool: Pool, owner: CreativeOwner, id: string
       return;
     }
     for (const source of sources) await retain(db, id, null, source);
-    await db.query(`insert into ${tables}.tasks(project,revision,kind,recipe) values($1,1,'candidate',$2)`, [id,recipe]);
+    await db.query(`insert into ${tables}.tasks(project,revision,kind,recipe,status) values($1,1,'candidate',$2,$3)`, [id,recipe,manualCandidate?"queued":"cancelled"]);
   });
   return id;
 }

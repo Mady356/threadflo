@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { ProductEvidence } from "@/lib/intelligence/product-evidence";
 import type { Recipe } from "@/lib/intelligence/creative/recipe";
+import { AutonomousAdvertising, type AdRun } from "./AutonomousAdvertising";
 import { AdvertisingProject, FinishedCreativeReview, type AdvertisingState } from "./AdvertisingProject";
 import "./intelligence.css";
 import "./creative.css";
 
 type Task = { id: string; revision: number; kind: "candidate" | "export"; status: string; recipe: Recipe; review: string | null; review_note: string | null; error: string | null };
 type Details = { project: { id: string; evidence: ProductEvidence }; tasks: Task[]; artifacts: { id: string; kind: string; task: string | null; sha256: string }[];
-  advertising:AdvertisingState; finishedReviews:{task:string;decision:string}[]; evaluations:{task:string;results:{hardFailures:string[]}}[];
+  autonomous?:{runs:AdRun[]}; advertising:AdvertisingState; finishedReviews:{task:string;decision:string}[]; evaluations:{task:string;results:{hardFailures:string[]}}[];
   mediaJobs:{task:string;status:string}[]; charges:{currency:string;allowance_version:string;reserved:string;reported:string;unresolved:string;accepted:string;rejected:string}[] };
 
 export default function CreativeProject({ branch, product, profile, initial }: { branch: string; product: string; profile?: string; initial?: string }) {
@@ -18,6 +19,7 @@ export default function CreativeProject({ branch, product, profile, initial }: {
   const [detail,setDetail] = useState<Details>();
   const [evidence,setEvidence] = useState<ProductEvidence>();
   const [projects,setProjects] = useState<{id:string;created_at:string}[]>([]);
+  const [initialObjective,setInitialObjective] = useState("");
   const [savedLogo,setSavedLogo] = useState(false);
   const [error,setError] = useState("");
   const [busy,setBusy] = useState(false);
@@ -28,7 +30,8 @@ export default function CreativeProject({ branch, product, profile, initial }: {
     if (!response.ok) throw new Error(data.error || "Creative project unavailable.");
     return data;
   },[branch]);
-  const pending = detail?.tasks.some(task => task.status === "queued" || task.status === "running");
+  const pending = detail?.tasks.some(task => task.status === "queued" || task.status === "running") ||
+    detail?.autonomous?.runs.some(run=>["queued","running","waiting"].includes(run.status));
   useEffect(() => {
     let active = true;
     async function refresh() {
@@ -76,7 +79,8 @@ export default function CreativeProject({ branch, product, profile, initial }: {
   }
 
   const current = detail?.tasks.filter(task => task.kind === "candidate").at(-1);
-  const exportTask = detail?.tasks.find(task => task.kind === "export" && task.revision === current?.revision);
+  const runs=detail?.autonomous?.runs??[];
+  const exportTask = detail?.tasks.filter(task=>task.kind==="export" && (task.recipe.production?.version===3 || task.revision===current?.revision)).at(-1);
   const finish = detail?.finishedReviews.find(review=>review.task===exportTask?.id);
   const evaluation = detail?.evaluations.find(result=>result.task===exportTask?.id);
   const outputs = detail?.artifacts.filter(asset=>asset.task===exportTask?.id&&(asset.kind==="image"||asset.kind==="video"))??[];
@@ -99,9 +103,12 @@ export default function CreativeProject({ branch, product, profile, initial }: {
     </section>}
     {!id && evidence && <form onSubmit={submit} className="in-creative-form">
       <h2>Plan and references</h2>
-      <label>Headline<input name="title" required maxLength={48} /></label>
-      <label>Caption<input name="caption" maxLength={72} /></label>
-      <label>Intended use<input name="use" required maxLength={100} placeholder="Product introduction" /></label>
+      <label>Advertising objective<input name="objective" maxLength={300} value={initialObjective} onChange={event=>setInitialObjective(event.target.value)} /></label>
+      {initialObjective.trim() ? <label>Constraints (optional)<input name="constraints" maxLength={350} /></label> : <>
+        <label>Headline<input name="title" maxLength={48} /></label>
+        <label>Caption<input name="caption" maxLength={72} /></label>
+        <label>Intended use<input name="use" maxLength={100} placeholder="Product introduction" /></label>
+      </>}
       <label>Product images<input name="photos" type="file" accept="image/png,image/jpeg,image/webp" required multiple /></label>
       <label>Logo<input name="logo" type="file" accept="image/png,image/jpeg,image/webp" /></label>
       {savedLogo && <label className="in-creative-check"><input type="checkbox" name="reuseLogo" defaultChecked /> Reuse the reviewed brand mark</label>}
@@ -118,14 +125,16 @@ export default function CreativeProject({ branch, product, profile, initial }: {
         <label>Audience hypothesis<textarea name="audienceHypothesis" maxLength={600} /></label>
         <label>Prior creative result or reference<textarea name="priorOutcome" maxLength={600} /></label>
       </details>
-      <label className="in-creative-check"><input type="checkbox" name="approved" required /> I have approval to use these images, logo and exact copy.</label>
-      <button type="submit" className="in-primary" disabled={busy}>Create candidate</button>
+      <label className="in-creative-check"><input type="checkbox" name="approved" required /> {initialObjective.trim()?"I have approval to use these images and logo.":"I have approval to use these images, logo and exact copy."}</label>
+      <button type="submit" className="in-primary" disabled={busy}>{initialObjective.trim()?"Start advertising research":"Create candidate"}</button>
     </form>}
     {!product && !id && <section><h2>Recent projects</h2>{projects.length ? <ul>{projects.map(project =>
       <li key={project.id}><Link href={`/intelligence/creative?${new URLSearchParams({branch,project:project.id})}`}>Project from {new Date(project.created_at).toLocaleString()}</Link></li>)}</ul> : <p>Open a product in Ask to start a creative project.</p>}</section>}
-    {detail && current && <AdvertisingProject advertising={detail.advertising} busy={busy} onAction={(action,payload)=>void act(action,current,payload)} />}
+    {detail && current && <AutonomousAdvertising runs={runs} busy={busy} onAction={(action,payload)=>void act(action,current,payload)} />}
+    {detail && current && !runs.length && <AdvertisingProject advertising={detail.advertising} busy={busy} onAction={(action,payload)=>void act(action,current,payload)} />}
     {current && <section>
-      <h2>Revision {current.revision}</h2>
+      <h2>Revision {exportTask?.recipe.production?.version===3?exportTask.revision:current.revision}</h2>
+      {!runs.length && <>
       <p role="status">Candidate {current.status}{current.review && ` · ${current.review}`}{exportTask && ` · Export ${exportTask.status}`}</p>
       {detail?.mediaJobs.some(job=>job.task===current.id&&job.status==="waiting") && <p>Waiting for the simulated supporting clip.</p>}
       {current.error && <p>{current.error}</p>}{exportTask?.error && <p>{exportTask.error}</p>}
@@ -154,7 +163,8 @@ export default function CreativeProject({ branch, product, profile, initial }: {
         <label>Revised caption<input name="caption" maxLength={72} defaultValue={current.recipe.caption} /></label>
         <button disabled={busy}>Create revision</button>
       </form>}
-      {current.recipe.production && outputs.length===2 && exportTask && <>
+      </>}
+      {exportTask?.recipe.production && outputs.length===2 && <>
         {outputs.map(asset=>asset.kind==="video"
           ? <video key={asset.id} className="in-creative-preview" controls preload="metadata" src={url(asset.id)} aria-label="Finished MP4 preview" />
           // eslint-disable-next-line @next/next/no-img-element

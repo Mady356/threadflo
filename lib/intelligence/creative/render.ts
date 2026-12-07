@@ -57,34 +57,38 @@ export async function still(recipe: Recipe, photo: Buffer, logo: Buffer | undefi
   ]).png().toBuffer();
 }
 
-export async function renderExports(recipe: Recipe, photos: Buffer[], logo: Buffer | undefined, fixture: boolean, image: Buffer, media?: {backdrop?:Buffer; clip?:Buffer; audio?:Buffer}) {
+export async function renderExports(recipe: Recipe, photos: Buffer[], logo: Buffer | undefined, fixture: boolean, image: Buffer, media?: {backdrop?:Buffer; clip?:Buffer; audio?:Buffer; sequence?: {card:Buffer;clip?:Buffer;motion?:boolean}[]}) {
   const { width, height } = PRESETS[recipe.preset];
   const ffmpeg = process.env.THREADFLO_CREATIVE_FFMPEG || "ffmpeg";
   const dir = await mkdtemp(join(tmpdir(), "threadflo-creative-"));
   const options = { timeout: 90_000, maxBuffer: 2_000_000 };
   try {
     const reels = photos.slice(0, 3);
-    const count = reels.length + Number(Boolean(media?.clip));
+    const shots = media?.sequence ?? await Promise.all(reels.map(async (photo,index)=>({
+      card:index === 0 ? image : await still(recipe,photo,logo,fixture,media?.backdrop),
+      clip:undefined as Buffer|undefined,motion:true,
+    })));
+    if (!media?.sequence && media?.clip) shots.push({card:image,clip:media.clip,motion:false});
     const frames = recipe.seconds * 24;
     const parts = [];
-    for (const [index, photo] of reels.entries()) {
+    for (const [index, shot] of shots.entries()) {
       const file = join(dir, `card-${index}.png`), clip = join(dir, `shot-${index}.mp4`);
-      const length = Math.floor(frames * (index + 1) / count) - Math.floor(frames * index / count);
-      await writeFile(file, index === 0 ? image : await still(recipe, photo, logo, fixture, media?.backdrop));
-      const filter = `scale=${width * 2}:-1,zoompan=z='min(1.038,1+on*0.0005)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=${length}:s=${width}x${height}:fps=24,format=yuv420p`;
-      await exec(ffmpeg, ["-nostdin","-v","error","-i",file,"-vf",filter,"-frames:v",String(length),"-c:v","libx264","-threads","2","-an",clip], options);
+      const length = Math.floor(frames * (index + 1) / shots.length) - Math.floor(frames * index / shots.length);
+      await writeFile(file,shot.card);
+      const encode=["-frames:v",String(length),"-c:v","libx264","-threads","2","-an",clip];
+      if (shot.clip) {
+        const input = join(dir,`support-${index}.mp4`);
+        await writeFile(input,shot.clip);
+        const photoTop = recipe.production?.layout==="editorial"?112:98;
+        const areaHeight = height-(photoTop===112?296:280);
+        const graph = `[1:v]scale=616:${areaHeight}:force_original_aspect_ratio=decrease,pad=616:${areaHeight}:(ow-iw)/2:(oh-ih)/2,setsar=1[insert];[0:v][insert]overlay=52:${photoTop},fps=24,format=yuv420p[out]`;
+        await exec(ffmpeg,["-nostdin","-v","error","-loop","1","-i",file,"-stream_loop","-1","-i",input,
+          "-filter_complex_threads","1","-filter_complex",graph,"-map","[out]",...encode],options);
+      } else {
+        const filter = `scale=${width * 2}:-1,zoompan=z='${shot.motion===false?"1":"min(1.038,1+on*0.0005)"}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=${length}:s=${width}x${height}:fps=24,format=yuv420p`;
+        await exec(ffmpeg,["-nostdin","-v","error","-i",file,"-vf",filter,...encode], options);
+      }
       parts.push(`file 'shot-${index}.mp4'`);
-    }
-    if (media?.clip) {
-      const input = join(dir,"support.mp4"), card = join(dir,"card-0.png"), shot = join(dir,"support-shot.mp4");
-      await writeFile(input,media.clip);
-      const remaining = frames - Math.floor(frames * (count-1) / count);
-      const photoTop = recipe.production?.layout==="editorial"?112:98;
-      const areaHeight = height-(photoTop===112?296:280);
-      const graph = `[1:v]scale=616:${areaHeight}:force_original_aspect_ratio=decrease,pad=616:${areaHeight}:(ow-iw)/2:(oh-ih)/2,setsar=1[insert];[0:v][insert]overlay=52:${photoTop},fps=24,format=yuv420p[out]`;
-      await exec(ffmpeg,["-nostdin","-v","error","-loop","1","-i",card,"-stream_loop","-1","-i",input,
-        "-filter_complex_threads","1","-filter_complex",graph,"-map","[out]","-frames:v",String(remaining),"-c:v","libx264","-threads","2","-an",shot],options);
-      parts.push("file 'support-shot.mp4'");
     }
     const list = join(dir, "shots.txt"), output = join(dir, "export.mp4");
     await writeFile(list, parts.join("\n")+"\n");
@@ -139,4 +143,41 @@ export async function acceptedSupportingVideo(bytes:Buffer) {
       throw Error("Use a 1–12 second MP4 at up to 1080p.");
     return {mime:"video/mp4",width:Number(dimensions[1]),height:Number(dimensions[2])};
   } finally { await rm(dir,{recursive:true,force:true}); }
+}
+
+
+export async function sampleCreativeFrames(video:Buffer,seconds:number,count:number) {
+  const dir=await mkdtemp(join(tmpdir(),"threadflo-creative-frames-"));
+  const input=join(dir,"input.mp4");
+  try {
+    await writeFile(input,video);
+    const ffmpeg=process.env.THREADFLO_CREATIVE_FFMPEG||"ffmpeg";
+    const frames=[];
+    for(let scene=0;scene<count;scene++) {
+      const images=[];
+      for(const fraction of [0.18,0.75]) {
+        const file=join(dir,`frame-${scene}-${fraction}.png`);
+        const offset=((scene+fraction)*seconds/count).toFixed(3);
+        await exec(ffmpeg,["-nostdin","-v","error","-ss",offset,"-i",input,"-frames:v","1","-threads","1",file],{timeout:15_000,maxBuffer:1_000_000});
+        images.push(await readFile(file));
+      }
+      frames.push(images);
+    }
+    return frames;
+  } finally { await rm(dir,{recursive:true,force:true}); }
+}
+
+/** The deterministic PNG layout places the unmodified approved mark at a known
+ * position. Compare only opaque pixels so transparent artwork remains valid. */
+export async function checkRenderedMark(image:Buffer,logo:Buffer|undefined) {
+  if (!logo) return {status:"not_supplied",checkedPixels:0,differentPixels:0};
+  const {data:reference,info}=await sharp(logo).rotate().resize(152,49,{fit:"inside"}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  const pixels=await sharp(image).extract({left:52,top:29,width:info.width,height:info.height}).removeAlpha().raw().toBuffer();
+  let checkedPixels=0,differentPixels=0;
+  for (let i=0;i<info.width*info.height;i++) {
+    if (reference[i*4+3]!==255) continue;
+    checkedPixels++;
+    if ([0,1,2].some(channel=>Math.abs(reference[i*4+channel]-pixels[i*3+channel])>2)) differentPixels++;
+  }
+  return {status:checkedPixels?(differentPixels/checkedPixels>0.02?"changed":"consistent"):"uncertain",checkedPixels,differentPixels};
 }

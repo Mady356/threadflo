@@ -66,7 +66,7 @@ export function provisionalOpenAIImages(apiKey: string, transport: typeof fetch 
 }
 
 type Price = { version: string; source: string; date: string; provider: string; model: string; maxMinor: number };
-type Budget = { currency: string; limit_minor: number; price: Price; allowance_version:string };
+type Budget = { currency: string; limit_minor: number; price: Price; prices?: Price[]; allowance_version:string };
 const prefix = "intelligence_creative";
 const sum = `coalesce(sum(coalesce(actual_minor,reserved_minor)) filter (where status<>'failed'),0)`;
 function validBudget(budget: Budget | undefined, provider: string, model: string): budget is Budget {
@@ -74,11 +74,17 @@ function validBudget(budget: Budget | undefined, provider: string, model: string
     budget.price.version && budget.price.source && /^\d{4}-\d{2}-\d{2}$/.test(budget.price.date) &&
     Number.isSafeInteger(budget.price.maxMinor) && budget.price.maxMinor > 0 && budget.limit_minor > 0 && budget.allowance_version);
 }
+function priceFor(budget:Budget|undefined,provider:string,model:string) {
+  if (!budget) return;
+  const price = budget.prices?.find(rate=>rate.provider===provider && rate.model===model) ?? budget.price;
+  const priced = {...budget,price};
+  return validBudget(priced,provider,model) ? priced : undefined;
+}
 const dig = (data:Buffer|string)=>createHash("sha256").update(data).digest("hex");
 
 export async function mediaEstimate(pool: Pool, business: string, provider: string, model: string) {
-  const budget = (await pool.query<Budget>(`select * from ${prefix}.budgets where business=$1`, [business])).rows[0];
-  if (!validBudget(budget, provider, model)) throw new CreativeError("Provider pricing or maximum charge is unresolved.", 409);
+  const budget = priceFor((await pool.query<Budget>(`select * from ${prefix}.budgets where business=$1`, [business])).rows[0],provider,model);
+  if (!budget) throw new CreativeError("Provider pricing or maximum charge is unresolved.", 409);
   return { currency: budget.currency, maximumMinor: budget.price.maxMinor, price: budget.price, allowanceVersion:budget.allowance_version };
 }
 
@@ -98,7 +104,7 @@ function journalPath(root:string,business:string,request:string) {
   return join(root,`${business}-${request}.json`);
 }
 
-async function journalReceipt(root:string,business:string,request:string,receipt:Receipt) {
+export async function journalReceipt(root:string,business:string,request:string,receipt:Receipt) {
   await mkdir(root,{recursive:true,mode:0o700});
   const final=journalPath(root,business,request), pending=final+"."+crypto.randomUUID()+".partial";
   const handle=await open(pending,"wx",0o600);
@@ -133,18 +139,20 @@ export async function recordMediaReceipt(pool:Pool,business:string,request:strin
     const inserted=await db.query(`insert into ${prefix}.media_receipts(business,request,digest,receipt) values($1,$2,$3,$4)
       on conflict do nothing returning request`,[business,request,dig(JSON.stringify(witness)),witness]);
     if (!inserted.rowCount) return;
-    const actual=receipt.actualMinor ?? (charge.status==="failed"?null:charge.actual_minor);
+    const prior=charge.status==="failed"?null:charge.actual_minor;
+    const actual=prior ?? receipt.actualMinor;
     const discrepancy=charge.overrun || charge.status==="failed" || (actual!==null && actual>charge.reserved_minor)
+      || (prior!==null && receipt.actualMinor!==null && prior!==receipt.actualMinor)
+      || (charge.external_id!==null && receipt.externalId!==null && charge.external_id!==receipt.externalId)
       || (charge.candidate_sha256!==null && charge.candidate_sha256!==bytesHash);
-    await db.query(`update ${prefix}.charges set status='returned',external_id=$3,usage=$4,actual_minor=$5,
+    await db.query(`update ${prefix}.charges set status='returned',external_id=coalesce(external_id,$3),usage=coalesce(usage,$4),actual_minor=$5,
       candidate_bytes=coalesce(candidate_bytes,$6),candidate_sha256=coalesce(candidate_sha256,$7),overrun=$8 where business=$1 and request=$2`,
       [business,request,receipt.externalId,receipt.usage,actual,receipt.bytes,bytesHash,discrepancy]);
   });
 }
 
-/** Paid providers remain unregistered by the fixture worker and HTTP service. */
-export async function runChargedMedia(pool: Pool, input: {
-  business: string; request: MediaRequest; provider: MediaProvider; authorized: boolean;
+export async function reserveChargedMedia(pool: Pool, input: {
+  business: string; request: MediaRequest; provider: Pick<MediaProvider,"id"|"requiresJournal"|"parameters">; authorized: boolean;
   confirmed: Awaited<ReturnType<typeof mediaEstimate>>; journal?:string;
 }) {
   const { business, request, provider, confirmed, journal } = input;
@@ -154,13 +162,13 @@ export async function runChargedMedia(pool: Pool, input: {
   const parameters={...(request.parameters??{}),...provider.parameters};
   const identity=dig(JSON.stringify([provider.id,request.model,request.prompt,request.project??null,request.candidateTask??null,Object.entries(parameters).sort()]));
   const replay = await transaction(pool,async db=>{
-    const budget=(await db.query<Budget>(`select * from ${prefix}.budgets where business=$1 for update`,[business])).rows[0];
+    const budget=priceFor((await db.query<Budget>(`select * from ${prefix}.budgets where business=$1 for update`,[business])).rows[0],provider.id,request.model);
     const existing=(await db.query(`select request_hash,status from ${prefix}.charges where business=$1 and request=$2`,[business,request.id])).rows[0];
     if (existing) {
       if (existing.request_hash!==identity) throw new CreativeError("Media request identity changed.",409);
       return existing.status as string;
     }
-    if (!validBudget(budget,provider.id,request.model) || budget.currency!==confirmed.currency ||
+    if (!budget || budget.currency!==confirmed.currency ||
         budget.allowance_version!==confirmed.allowanceVersion || budget.price.version!==confirmed.price.version ||
         budget.price.source!==confirmed.price.source || budget.price.date!==confirmed.price.date ||
         budget.price.model!==confirmed.price.model || budget.price.provider!==confirmed.price.provider ||
@@ -181,6 +189,12 @@ export async function runChargedMedia(pool: Pool, input: {
       [business,request.id,identity,budget.price,budget.currency,budget.price.maxMinor,budget.allowance_version,request.project??null,parameters,request.candidateTask??null]);
     return null;
   });
+  return {replay, parameters};
+}
+
+export async function runChargedMedia(pool:Pool,input: Parameters<typeof reserveChargedMedia>[1] & {provider:MediaProvider}) {
+  const {business,request,provider,journal}=input;
+  const {replay,parameters}=await reserveChargedMedia(pool,input);
   if (replay) return {status:replay,replay:true};
   let receipt:Receipt;
   try { receipt=await provider.generate({...request,parameters}); }
@@ -219,8 +233,8 @@ export async function reconcileMedia(pool: Pool, business: string, request: stri
     if (!charge || !(charge.status==="uncertain" || (charge.status==="submitting" && charge.stale) ||
       (billed && charge.status==="returned" && (charge.actual_minor===null || charge.overrun))))
       throw new CreativeError("No unresolved charge is available for reconciliation.",409);
-    const pricingResolved=Boolean(billed && charge.overrun && proof.revisedPriceVersion && budget?.price.version===proof.revisedPriceVersion &&
-      charge.price.version!==proof.revisedPriceVersion && budget.currency===charge.currency && budget.allowance_version===charge.allowance_version);
+    const pricingResolved=Boolean(billed && charge.overrun && proof.revisedPriceVersion && (budget?.price.version===proof.revisedPriceVersion || budget?.prices?.some(rate=>rate.version===proof.revisedPriceVersion && rate.provider===charge.price.provider && rate.model===charge.price.model)) &&
+      charge.price.version!==proof.revisedPriceVersion && budget?.currency===charge.currency && budget?.allowance_version===charge.allowance_version);
     const overrun=!pricingResolved && (charge.overrun || proof.billedMinor>charge.reserved_minor);
     await db.query(`update ${prefix}.charges set status=$3,actual_minor=$4,reconciliation=$5,overrun=$6 where business=$1 and request=$2`,
       [business,request,billed?"returned":"failed",proof.billedMinor,proof,overrun]);
