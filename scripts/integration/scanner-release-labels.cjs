@@ -81,9 +81,13 @@ exports.reviewDestinations = async function ({
     __filename,
   );
   const job = blankJob(randomUUID(), branch, new Date().toISOString());
+  // The slip belongs to issued work. A draft opens the Send work editor.
+  job.status = "active";
+  job.source = location.id;
+  job.process = "Stitching";
   const slip = "ISSUE-047";
   await db.query(
-    "insert into production_jobs(id,business_group_id,company_entity_id,product_id,stage,status,workspace,created_by) values($1,$2,$3,$4,'karigar','draft',$5,$6)",
+    "insert into production_jobs(id,business_group_id,company_entity_id,product_id,stage,status,workspace,created_by) values($1,$2,$3,$4,'karigar','active',$5,$6)",
     [job.id, actor.businessId, branch, original.product_id, job, actor.id],
   );
   await db.query(
