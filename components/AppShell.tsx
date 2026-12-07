@@ -9,6 +9,7 @@ import { AuthProvider } from "@/lib/auth";
 import { OSStoreProvider } from "@/lib/os-store-provider";
 import { PhaseProvider } from "@/lib/phase-context";
 import { WorkspaceBootstrapProvider } from "@/lib/workspace-bootstrap";
+import { isControlRoomPath } from "@/lib/threadflo/routes";
 
 export function AppShell({ children, environment, releaseId }: {
   children: ReactNode;
@@ -17,8 +18,7 @@ export function AppShell({ children, environment, releaseId }: {
 }) {
   const pathname = usePathname();
   // The page and API verify operator access on the server without merchant-session bootstrap.
-  if (pathname === "/internal/control-room" || pathname === "/internal/control-room/map" ||
-      pathname === "/internal/control-room/goals" || pathname === "/internal/control-room/goals/plans") return children;
+  if (isControlRoomPath(pathname)) return children;
 
   return <>
     <PerformanceDiagnostics />
