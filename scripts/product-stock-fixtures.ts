@@ -52,6 +52,6 @@ export function capProjection(businessId: string, today: string, version: (n: nu
     quantity: { current: present({ amount: qty, scale: 0, unit: "unit" }), ordered: present({ amount: qty, scale: 0, unit: "unit" }) },
     money: { original_total: present(money(qty * 2400n, currency, 2, "gross")) },
   });
-  return { rows: [firstVariant, secondVariant, snapshot(3, CAP_ITEM, 3n), snapshot(4, CAP_ITEM + "2", 20n), order, line(6, CAP_VARIANT, 37n), line(7, CAP_OTHER_VARIANT, 8n)],
+  return { rows: [firstVariant, secondVariant, snapshot(3, CAP_ITEM, 3n), snapshot(4, CAP_ITEM + "2", 20n), order, line(6, CAP_VARIANT, BigInt(capHistory(today).at(-1)!.sold)), line(7, CAP_OTHER_VARIANT, 2n)],
     conflict: snapshot(8, CAP_ITEM, 34n), mixedCurrency: line(9, CAP_VARIANT, 1n, "EUR") };
 }

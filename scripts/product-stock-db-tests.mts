@@ -4,14 +4,19 @@ import type { AddressInfo } from "node:net";
 import { createServer } from "node:net";
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { encodeCanonical } from "../lib/provider-normalizers/postgres-destination";
 import { capHistory, capProjection, CAP_ACCOUNT, CAP_LOCATION, CAP_VARIANT, CAP_OTHER_VARIANT } from "./product-stock-fixtures";
 import { migrationFiles, migrationText, PLATFORM, startCluster } from "./security-pg17-harness";
 import { seedV4 } from "./intelligence-v4-fixtures";
-import { intelligenceLocalDB, closeIntelligenceDB } from "../lib/server/intelligence-database";
-import { closeProductStockCanonicalDB, monitorProductStock, readStockProfile, reviewStockCase, stockCaseHistory, stockCases } from "../lib/server/product-stock";
 import { dateAdd } from "../lib/intelligence/reports";
 import type { OperationalActor } from "../lib/server/operational/authz";
+
+// Use the same tsx CommonJS module instances as the services' transitive imports so both pools close.
+const localRequire = createRequire(import.meta.url);
+const { intelligenceLocalDB, closeIntelligenceDB } = localRequire("../lib/server/intelligence-database") as typeof import("../lib/server/intelligence-database");
+const { closeProductStockCanonicalDB, monitorProductStock, readStockProfile, reviewStockCase, stockCaseHistory, stockCases } =
+  localRequire("../lib/server/product-stock") as typeof import("../lib/server/product-stock");
 
 const fixtureId = (n: number) => `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const id = (n: number) => `50000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -164,8 +169,8 @@ try {
         { stock: "shopify", sales: "shopify", onlineSalesScope: "account" }, policy, clock(-1),
         target === cap ? { unit: "unit", salesComplete: true, days: capHistory(today), incomingComplete: true, incoming: [{ quantity: 12, arrivesOn: dateAdd(today, 4), recordId: "fixture:purchase:10" }] } : {}]);
   const capProfile = await readStockProfile(owner, cap, at);
-  assert.equal(capProfile.metrics.gross.value, 37);
-  assert.equal((await readStockProfile(owner, sand, at)).metrics.gross.value, 8);
+  assert.equal(capProfile.metrics.gross.value, capHistory(today).at(-1)!.sold);
+  assert.equal((await readStockProfile(owner, sand, at)).metrics.gross.value, 2);
   assert.equal(capProfile.metrics.available.value, 3);
   assert.equal(capProfile.metrics.physical.value, null);
   assert.equal(capProfile.connectedConsent, consent);
@@ -183,7 +188,7 @@ try {
   assert.equal(capEvents[2].payload.recipient, "advertising");
   assert.deepEqual(capEvents[2].payload.authorizedActions, []);
   assert.equal((capEvents[2].payload.context as Record<string, unknown>).expenditureMinor, undefined);
-  console.log("PASS online cap fixture: mapped variant sales 37 versus 8, availability 3, no physical count, recommend 65 units and save Advertising stock-risk handoff");
+  console.log("PASS online cap fixture: mapped variant sales 6 versus 2, availability 3, no physical count, recommend 65 units and save Advertising stock-risk handoff");
   console.log(JSON.stringify({ forecast: capProfile.forecast, quantity: capCase.recommendation.quantity, range: capCase.recommendation.range,
     expectedExpenditureMinor: capCase.recommendation.expenditureMinor }));
 
