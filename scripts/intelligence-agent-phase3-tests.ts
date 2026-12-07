@@ -195,7 +195,7 @@ async function main() {
   await recordMediaReceipt(db,business,b,{bytes:uploads[0].bytes,externalId:"fixture-job",usage:{seconds:4},actualMinor:12});
   const {rows:[financial]}=await db.query("select actual_minor,overrun from intelligence_creative.charges where request=$1",[b]);
   assert.deepEqual(financial,{actual_minor:5,overrun:true});
-  assert.equal((await db.query("select 1 from intelligence_creative.media_receipts where request=$1",[b])).rowCount,1);
+  assert.equal((await db.query("select 1 from intelligence_creative.media_receipts where request=$1",[b])).rowCount,2);
   await assert.rejects(reserve("planner","text",randomUUID()),/Reconcile/);
 
   const journal=await mkdtemp(join(tmpdir(),"threadflo-phase3-test-journal-"));

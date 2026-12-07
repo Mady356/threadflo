@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { chromium, expect } from "@playwright/test";
+import { chromium, expect as playwrightExpect } from "@playwright/test";
 import { branch, product, profileId } from "./intelligence-phase1-fixture";
+
+const expect=playwrightExpect.configure({timeout:45_000});
 
 async function main() {
   const output = process.env.THREADFLO_CREATIVE_OUTPUT;

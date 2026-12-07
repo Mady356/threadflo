@@ -155,8 +155,13 @@ async function research(db:Pool,run:Run<{objective:string;constraints:string}>,p
   const catalogue=prepareCustomerReply(project.evidence);
   const sources:Source[]=[source("passport","passport",catalogue.facts.map(f=>f.text).join(" ")||"Approved product imagery is attached to the project.",
     "Exact reviewed passport scope. Pricing, current stock and Shopify availability remain unverified.",project.evidence.retrievedAt),
-    ...memory.map(item=>source(item.id,item.kind,String(item.payload.summary??item.payload.note??item.payload.kind??item.kind).slice(0,300),
-      "Actor-reviewed evidence in the current branch. Creative acceptance does not imply performance.",item.created_at.toISOString())),
+    ...memory.map(item=>({
+      ...source(item.id,typeof item.payload.kind==="string"?"merchant_"+item.payload.kind:item.kind,
+        String(item.payload.summary??item.payload.note??item.kind).slice(0,300),
+        "Actor-reviewed evidence in the current branch. Creative acceptance does not imply performance.",
+        typeof item.payload.observedAt==="string"?item.payload.observedAt:item.created_at.toISOString()),
+      identity:typeof item.payload.source==="string"?item.payload.source.slice(0,160):item.kind,
+    })),
     ...learning.map(item=>source(item.id,"production_learning",
       `${item.input.concept.scenes.map(scene=>scene.method).join(", ")}. Evaluation: ${item.result?.visual?.decision??"unknown"}. Merchant review: ${item.decision??"pending"}. ${item.note??item.input.reason}`.slice(0,450),
       "Prior work for this actor and exact passport digest. No conversion attribution.")),

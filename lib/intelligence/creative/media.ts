@@ -236,6 +236,9 @@ export async function reconcileMedia(pool: Pool, business: string, request: stri
     const pricingResolved=Boolean(billed && charge.overrun && proof.revisedPriceVersion && (budget?.price.version===proof.revisedPriceVersion || budget?.prices?.some(rate=>rate.version===proof.revisedPriceVersion && rate.provider===charge.price.provider && rate.model===charge.price.model)) &&
       charge.price.version!==proof.revisedPriceVersion && budget?.currency===charge.currency && budget?.allowance_version===charge.allowance_version);
     const overrun=!pricingResolved && (charge.overrun || proof.billedMinor>charge.reserved_minor);
+    const witness={type:"operator_reconciliation",...proof};
+    await db.query(`insert into ${prefix}.media_receipts(business,request,digest,receipt)
+      values($1,$2,$3,$4) on conflict do nothing`,[business,request,dig(JSON.stringify(witness)),witness]);
     await db.query(`update ${prefix}.charges set status=$3,actual_minor=$4,reconciliation=$5,overrun=$6 where business=$1 and request=$2`,
       [business,request,billed?"returned":"failed",proof.billedMinor,proof,overrun]);
   });
