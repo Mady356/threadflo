@@ -1,3 +1,5 @@
+import { normalizeIndianInvoicePayload, toOcrNumber } from "../../lib/invoice-ocr";
+import { intelligencePlan } from "../../lib/server/vision-provider";
 /** Digital invoice upload through the existing capture worker. Synthetic fixtures; no network (fetch is stubbed). */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,9 +18,9 @@ import type { Invoice } from "../../lib/vision/contracts";
 const pdf = (name: string) => readFileSync(`${FIXTURE_DIR}/${name}`);
 const pass = (m: string) => console.log(`PASS ${m}`);
 process.env.OPENAI_API_KEY = "test-only-never-transmitted";
-const requests: { url: string; body: any }[] = [];
+const requests: { url: string; body: any; authorization?: string }[] = [];
 globalThis.fetch = (async (url: string, init?: RequestInit) => {
-  requests.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+  requests.push({ url: String(url), body: JSON.parse(String(init?.body)), authorization: new Headers(init?.headers).get("Authorization") || undefined });
   return new Response(JSON.stringify({ status: "completed", output: [{ content: [{ type: "output_text", text: JSON.stringify(compactInvoice(invoiceFixture)) }] }] }));
 }) as typeof fetch;
 
@@ -99,8 +101,44 @@ async function main() {
   const unreadable: Invoice = { ...structuredClone(invoiceFixture), charges: [{ kind: "freight", label: "Freight", amount: null, gst_percent: null, tax_amount: null } as any] };
   const mapped = invoiceToPurchaseFields(unreadable, "doc");
   assert.equal(mapped.freight_amount, null, "unreadable freight is not 0"); assert.equal(mapped.posting_blocked, true);
-  assert.equal(invoiceToPurchaseFields(structuredClone(invoiceFixture), "doc").freight_amount, 0, "no freight row observed");
+  assert.equal(invoiceToPurchaseFields(structuredClone(invoiceFixture), "doc").freight_amount, null, "no freight amount observed");
   pass("inconsistent printed total blocks posting for review; an unreadable charge amount stays null and blocks posting");
+
+  const sparse = structuredClone(invoiceFixture);
+  Object.assign(sparse.items[0], { description: "Freight liner roll", supplier_item_code: null, quantity: null, rate: null, unit: null });
+  const missing = normalizeIndianInvoicePayload(invoiceToPurchaseFields(sparse, "missing"));
+  assert.equal(missing.reverse_charge, null);
+  assert.equal(missing.freight_amount, null);
+  assert.deepEqual(missing.line_items.map(({ quantity, rate, unit, supplier_code, is_freight }) => ({ quantity, rate, unit, supplier_code, is_freight })),
+    [{ quantity: null, rate: null, unit: null, supplier_code: null, is_freight: false }]);
+  assert.deepEqual(["", " ", "INR", "—", "0", 0, "INR 1,234.50"].map(toOcrNumber), [null, null, null, null, 0, 0, 1234.5]);
+  sparse.invoice.reverse_charge = false;
+  sparse.charges = [{ kind: "freight", description: "Freight", amount: 0, gst_percent: 0, tax_amount: 0, page_number: 1 }];
+  const explicit = normalizeIndianInvoicePayload(invoiceToPurchaseFields(sparse, "zero"));
+  assert.equal(explicit.freight_amount, 0);
+  assert.equal(explicit.reverse_charge, false);
+  pass("compact purchase review preserves explicit zero/false, missing values and a goods row with freight in its name");
+
+  process.env.THREADFLO_STAGING_INVOICE_PROVIDER = "1";
+  process.env.THREADFLO_STAGING_INVOICE_OPENAI_API_KEY = "staging-invoice-test-only";
+  process.env.OPENAI_OCR_SERVICE_TIER = "priority";
+  process.env.SATVASEEKR_APP_ENV = "production";
+  let sentCount = requests.length;
+  await assert.rejects(documentExtractionService.extract([text]), /not configured/);
+  assert.equal(requests.length, sentCount);
+  process.env.SATVASEEKR_APP_ENV = "staging";
+  await documentExtractionService.extract([text]);
+  assert.equal(requests.at(-1)?.authorization, "Bearer staging-invoice-test-only");
+  assert.equal(requests.at(-1)?.body.service_tier, undefined);
+  delete process.env.THREADFLO_STAGING_INVOICE_OPENAI_API_KEY;
+  sentCount = requests.length;
+  await assert.rejects(documentExtractionService.extract([text]), /not configured/);
+  assert.equal(requests.length, sentCount, "explicit staging mode cannot fall back to the shared key");
+  process.env.THREADFLO_STAGING_INVOICE_OPENAI_API_KEY = "staging-invoice-test-only";
+  delete process.env.OPENAI_API_KEY;
+  await assert.rejects(intelligencePlan("report", {}), /not configured/);
+  assert.equal(requests.length, sentCount, "invoice key cannot activate live Intelligence");
+  pass("staging-only credential and standard tier, no fallback to shared key and no live Ask activation");
 
   // 6. Browser selection rules unchanged: one PDF, or up to eight photos.
   const file = (name: string, type: string) => new File([new Uint8Array([1])], name, { type });

@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/intelligence-v4.spec.ts:36:5 › Intelligence v4: attention, follow-ups, documents, due-date action, report findings and export (16.4s)
+
+  1 passed (16.9s)

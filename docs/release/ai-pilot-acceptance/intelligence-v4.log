@@ -1,0 +1,23 @@
+PASS calendar month comparison (Oct 1–12 vs Sep 1–12), returned gross kept, cancelled excluded, category match disclosed
+PASS previous calendar month incl. 31-day August; zero prior stays null with explicit limitation
+PASS ambiguous and unknown categories ask instead of guessing
+PASS unsold ageing distinguishes whole-period stock from newly received stock; reserved excluded
+PASS slow movers: documented thresholds, same-unit comparison, mixed units excluded with a warning
+PASS overdue jobs require active status, a passed due date and remaining work; missing due date is a limitation
+PASS customer balances: outstanding vs overdue only with a recorded due date
+PASS snapshot, chart groups and CSV export agree; export carries metric/date metadata
+PASS insights: four enabled rules, severity order, TTL, per-domain visibility, tenant isolation, disabled rules documented
+PASS dismiss and snooze are private to the user
+PASS due date: zero-effect preparation, tamper/foreign rejection, concurrent approval commits once with one event and audit, no stock change
+PASS due date: stale, expired, lost-response recovery by the same operation ID, revoked permission, discard
+PASS insight retires when resolved and reappears as a new occurrence
+PASS incomplete sales coverage is reported and never treated as 'no problem'
+PASS Ask follow-ups refine persisted query; sources and save offer reuse the same snapshot
+PASS clarification via structured refine, karigar overdue, attention, overdue payments, unsupported actions explained
+PASS privacy-safe telemetry recorded per run
+PASS document answers: extracted delivery with real page, unreadable fields, side-by-side comparison; injected instructions inert; no overwrite
+PASS failed extraction explained without values; other users' documents and threads referencing them are inaccessible
+PASS provider unavailable: failed run with no fabricated answer; attached record shown as labelled non-AI summary
+PASS history re-authorised on reopen (revoked domains hidden); snapshots and reports isolated per tenant
+PASS audit survives chat deletion; deleted conversation's proposal cannot be re-applied
+Local deterministic fixture planner only. Hosted storage, RLS gateway and live model behaviour remain unverified.
