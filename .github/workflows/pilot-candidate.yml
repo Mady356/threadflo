@@ -2,7 +2,7 @@ name: Pilot candidate checks
 
 on:
   push:
-    branches: [codex/threadflo-pilot-rc, codex/merchant-pilot-closure]
+    branches: [codex/threadflo-pilot-rc, codex/merchant-pilot-closure, codex/approved-barcode-scanner]
 
 permissions:
   contents: read

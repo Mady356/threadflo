@@ -1,0 +1,150 @@
+{
+  "candidate": "d61f0cad4569e283d21fa4a3c427564c8794284c",
+  "recordedOnPacific": "2026-12-06",
+  "runner": "scripts/release/final-operational-rehearsal.mts",
+  "mode": "upgrade",
+  "source": "Original Git tree, default manifest path, no overlays or runner edits",
+  "manifestPath": "docs/release/pilot-rc-5f509e81/scanner-replay/scanner-manifest.json",
+  "manifestSha256": "e3a9ac6122c640499d3bc7390998e878d572274c0af1e18336d6c62c34c8616a",
+  "predecessor": {
+    "provenance": "New private logical export of the original verified isolated synthetic restore",
+    "ledgerRows": 104,
+    "publicTables": 306
+  },
+  "image": "public.ecr.aws/supabase/postgres:17.6.1.095",
+  "imageId": "sha256:965e2dfb5a23a0d6541b6106541e777b303656ebabd4e878746b189d550c0a66",
+  "result": {
+    "status": "passed",
+    "migrationCount": 19,
+    "ledgerRowsAfter": 123,
+    "persistedSqlHashesVerified": 19,
+    "publicTablesPreserved": 306,
+    "failureInjectionAfter": [
+      8,
+      19
+    ],
+    "ledgerRowsAfterEachRollback": 104,
+    "historicalAccountingPreserved": true,
+    "concurrentAccountingCompletionAcceptedOnce": true,
+    "scannerServiceOnlyFunctions": 3,
+    "scannerExactLegacyBarcodePreserved": true,
+    "scannerNegativeScopes": [
+      "business",
+      "branch",
+      "location"
+    ]
+  },
+  "authorization": {
+    "migrator_member": false,
+    "memberships": 0,
+    "installer": null,
+    "migrator_can_set": false,
+    "migrator_inherits": false,
+    "api_usage": false,
+    "runtime_queue": true,
+    "runtime_prune": false,
+    "cleanup_queue": false,
+    "cleanup_prune": true,
+    "client_attempts": false,
+    "service_attempts": true,
+    "canon": null,
+    "research": null
+  },
+  "applied": [
+    {
+      "path": "supabase/migrations/20261127073827_bridge_desktop_print_review.sql",
+      "version": "20261127073827",
+      "sha256": "4e7a72924beafdbff3d897330a7f3263e0b8142ff482200d830f276fc464b32a"
+    },
+    {
+      "path": "supabase/migrations/20261127200000_bridge_tally_research_reads.sql",
+      "version": "20261127200000",
+      "sha256": "6f84a6f072e5d4f8f32c1a19a80bf423755ea1f150704d05d2995547af80400e"
+    },
+    {
+      "path": "supabase/migrations/20261128113500_item_design_directory.sql",
+      "version": "20261128113500",
+      "sha256": "933e4ecf81249cb262b318d37e552efec0aa574c8c7bc4478eaecb8f699e9fa1"
+    },
+    {
+      "path": "supabase/migrations/20261128194000_purchase_supplier_registration.sql",
+      "version": "20261128194000",
+      "sha256": "81d4bbc04258d7b93bc32107462a9eda990645b20deb95ba881ff73406b6e9b5"
+    },
+    {
+      "path": "supabase/migrations/20261128195100_sales_payment_accounting_calendar.sql",
+      "version": "20261128195100",
+      "sha256": "3b434046cab58c59945c8971598a39466d4ead0bb6696c689243b6763e38adda"
+    },
+    {
+      "path": "supabase/migrations/20261128223000_sales_order_reference_capture_target.sql",
+      "version": "20261128223000",
+      "sha256": "9180f82973be25c24d5c6089b870e324409a281c0abc849cbdf61bcbb2039b18"
+    },
+    {
+      "path": "supabase/migrations/20261128223500_sales_received_article_display_code.sql",
+      "version": "20261128223500",
+      "sha256": "0f352dad508df6671d2888122a9dc90265fcc24d64ae1b059a14d2317380bd2e"
+    },
+    {
+      "path": "supabase/migrations/20261129054000_purchase_return_selected_units.sql",
+      "version": "20261129054000",
+      "sha256": "04cad558a8fded310b81ac93208f254c6fb42c6f749cdf3677a2b4c137599b98"
+    },
+    {
+      "path": "supabase/migrations/20261129055000_catalogue_edit_details.sql",
+      "version": "20261129055000",
+      "sha256": "32652b97874d53f7e417d49b2336ec3f8242f852e1cb58b5f7eff5cfa0c25651"
+    },
+    {
+      "path": "supabase/migrations/20261129055500_item_format_history.sql",
+      "version": "20261129055500",
+      "sha256": "cae1af321e9c8e3b7af70a1008bf4d34cb058d69c6bf7d201c0c8d3d2c85c005"
+    },
+    {
+      "path": "supabase/migrations/20261129170000_more_production_register_display.sql",
+      "version": "20261129170000",
+      "sha256": "f764222efe9b50da09a21754e342a3661433b2c7264425198348b49922a92c6a"
+    },
+    {
+      "path": "supabase/migrations/20261130020000_meta_ads_connections.sql",
+      "version": "20261130020000",
+      "sha256": "c7ae77e1bc344d720342733ae863563ae2fe36683bdf73196b0b70311e2db5ab"
+    },
+    {
+      "path": "supabase/migrations/20261130020637_bridge_selected_label_reprint.sql",
+      "version": "20261130020637",
+      "sha256": "10a09f19f9cafd71ec14df403fe45d539e4da3deb25a9122b86a83bde40a2441"
+    },
+    {
+      "path": "supabase/migrations/20261130021151_production_worker_advances.sql",
+      "version": "20261130021151",
+      "sha256": "637e592fe155c7d469e56f6b00a715a4f0d62dd4c33cf7c475328bcf6656f145"
+    },
+    {
+      "path": "supabase/migrations/20261130021225_bridge_shop_historical_ranges.sql",
+      "version": "20261130021225",
+      "sha256": "f7338771e1fe64a8027b5694b658406e27a80b71f63ed934e6473b5f04ecad19"
+    },
+    {
+      "path": "supabase/migrations/20261130021446_bridge_zoho_device_review.sql",
+      "version": "20261130021446",
+      "sha256": "353732b4092a45508a9e1f55ee8502a8c0856915ce5859e4e47eedfeee0f0b47"
+    },
+    {
+      "path": "supabase/migrations/20261202104727_accounting_outbox_operational_repair.sql",
+      "version": "20261202104727",
+      "sha256": "2a0ae771f58d6a773e5d3ab204263dc17b847fc96cdb6c0cd0a68d4cb048e05a"
+    },
+    {
+      "path": "supabase/migrations/20261205014020_accounting_sync_attempt_fences.sql",
+      "version": "20261205014020",
+      "sha256": "61b0f964bcc357cb59ada1741b54c7c79664b91f3a5560ebe0b51a3ec69c54ad"
+    },
+    {
+      "path": "supabase/migrations/20261206040000_scanner_label_lookup.sql",
+      "version": "20261206040000",
+      "sha256": "fae73aea6c8b79f4b92e3afd5f0ce3f985e4f6314a273a5493a088f652d1dee0"
+    }
+  ]
+}

@@ -11,6 +11,8 @@ on:
       - 'lib/scanner/**'
       - 'supabase/migrations/*scanner_label_lookup.sql'
       - 'scripts/scanner-*'
+      - 'scripts/integration/scanner-release-*'
+      - 'scripts/integration/v3-sales-piece-scanner.cjs'
       - '.github/workflows/approved-scanner.yml'
 permissions:
   contents: read
@@ -43,7 +45,9 @@ jobs:
           status="$RUNNER_TEMP/scanner-local-status.json"
           mkdir -p "$stack/supabase" "$RUNNER_TEMP/authenticated-scan"
           sed -e 's/^project_id = .*/project_id = "threadflo-scanner-ci"/' -e 's/5542/5572/g' -e 's/127.0.0.1:3195/127.0.0.1:3218/g' supabase/config.toml > "$stack/supabase/config.toml"
-          cp -R supabase/migrations "$stack/supabase/migrations"
+          mkdir -p "$stack/supabase/migrations"
+          find supabase/migrations -name '*.sql' ! -name '20261206040000_scanner_label_lookup.sql' -exec cp '{}' "$stack/supabase/migrations/" \;
+          export SCANNER_UPGRADE_WORKDIR="$stack"
           cli() { npx --yes supabase@3.5.0 "$@" --workdir "$stack"; }
           cleanup() {
             if [[ -n "${app_pid:-}" ]]; then kill -- "-$app_pid" 2>/dev/null || true; fi
@@ -56,6 +60,12 @@ jobs:
           app_pid=$!
           curl --retry 30 --retry-connrefused --retry-delay 2 -fsS "$V3_AUTHENTICATED_BASE/login" -o /dev/null
           node scripts/integration/v3-item-directory.cjs "$status" "$RUNNER_TEMP/authenticated-scan" scan
+      - name: Diagnose a stopped local application
+        if: failure()
+        run: |
+          grep -Eio 'heap out of memory|out of memory|fatal error|SIGKILL|socket hang up|ECONNRESET|ENOSPC|next-server exited' "$RUNNER_TEMP/scanner-auth-app.log" | sort | uniq -c || true
+          df -h "$RUNNER_TEMP"
+          free -h
       - name: Save authenticated scanner render
         if: always()
         uses: actions/upload-artifact@v4

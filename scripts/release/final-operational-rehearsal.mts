@@ -16,7 +16,10 @@ assert.equal(target.username, 'postgres', 'Use the ordinary migration login.');
 assert.equal(target.pathname, fresh ? '/threadflo_final_fresh' : '/threadflo_final_upgrade');
 const db = new pg.Client({ connectionString: target.toString() });
 db.on('error', error => console.error('Backend connection failed:', error.code || error.name));
-const manifest = JSON.parse(await readFile('docs/release/pilot-rc-5f509e81/pending-migrations.json', 'utf8'));
+const manifest = JSON.parse(await readFile('docs/release/pilot-rc-5f509e81/scanner-replay/scanner-manifest.json', 'utf8'));
+assert.equal(manifest.candidateChainFiles, manifest.expectedLedgerRows.fresh);
+assert.equal(manifest.production.ledgerRows + manifest.pending.length, manifest.expectedLedgerRows.after);
+assert.deepEqual(manifest.pending.map((entry: {version: string}) => entry.version), manifest.proposedAtomicForwardVersions);
 const history = await readdir('supabase/migrations');
 const paths: string[] = fresh
   ? history.filter(file => /^\d+_.*\.sql$/.test(file)).sort().map(file => 'supabase/migrations/' + file)
@@ -62,7 +65,7 @@ async function freshInstall(){
   assert.equal(await count(), manifest.candidateChainFiles);
 }
 async function upgrade(){
-  assert.equal(await count(),104);
+  assert.equal(await count(),manifest.expectedLedgerRows.before);
   const scope = (await one('select id, auth_business_id from public.business_groups where auth_business_id is not null and not is_demo limit 1'));
   const event = randomUUID(), related = randomUUID(), postedLedger = randomUUID();
   await db.query(`insert into public.accounting_sync_events(id,business_id,event_type,entity_type,entity_id,status)
@@ -78,14 +81,14 @@ async function upgrade(){
   const columns = Object.fromEntries(Object.entries(before).map(([name,state])=>[name,state.columns]));
   for (const failAfter of [8, paths.length]) {
     await assert.rejects(apply(failAfter),/division by zero/);
-    assert.equal(await count(),104);
+    assert.equal(await count(),manifest.expectedLedgerRows.before);
     assert.deepEqual(await publicRows(db,columns),before);
     assert.equal((await one("select to_regrole('bridge_research_owner') owner")).owner,null);
     assert.equal((await one("select to_regprocedure('public.recover_stale_accounting_sync_attempts(timestamptz,uuid)') routine")).routine,null);
     console.log(`PASS rollback after file ${failAfter}, all 306 original table witnesses and 104 ledger rows`);
   }
   await apply();
-  assert.equal(await count(), manifest.production.ledgerRows + manifest.pending.length);
+  assert.equal(await count(), manifest.expectedLedgerRows.after);
   const after = await publicRows(db,columns);
   assert.deepEqual(Object.fromEntries(Object.keys(before).map(n=>[n,after[n]])),before);
   assert.equal((await one('select count(*) n from public.accounting_sync_events where business_id=$1',[scope.auth_business_id])).n,'1');

@@ -58,26 +58,30 @@ async function openLocalOwner(configFile, family, businessName) {
       viewport: { width: 390, height: 844 },
       reducedMotion: "reduce",
     });
-    const auth = createServerClient(config.API_URL, config.ANON_KEY, {
-      cookies: {
-        getAll: async () =>
-          (await context.cookies(base)).map(({ name, value }) => ({
-            name,
-            value,
-          })),
-        setAll: async (rows) =>
-          context.addCookies(
-            rows.map(({ name, value }) => ({ name, value, url: base })),
-          ),
-      },
-    });
-    assert.equal(
-      data(await auth.auth.signInWithPassword({ email, password })).user.id,
-      user.id,
-    );
-    const me = await context.request.get(base + "/api/auth/me");
-    assert.equal((await me.json()).user.businessId, ws.business_id);
-    return { auth, branch, browser, context };
+    async function signIn(context) {
+      const auth = createServerClient(config.API_URL, config.ANON_KEY, {
+        cookies: {
+          getAll: async () =>
+            (await context.cookies(base)).map(({ name, value }) => ({
+              name,
+              value,
+            })),
+          setAll: async (rows) =>
+            context.addCookies(
+              rows.map(({ name, value }) => ({ name, value, url: base })),
+            ),
+        },
+      });
+      assert.equal(
+        data(await auth.auth.signInWithPassword({ email, password })).user.id,
+        user.id,
+      );
+      const me = await context.request.get(base + "/api/auth/me");
+      assert.equal((await me.json()).user.businessId, ws.business_id);
+      return auth;
+    }
+    const auth = await signIn(context);
+    return { auth, branch, browser, context, signIn };
   } catch (error) {
     await browser.close();
     throw error;

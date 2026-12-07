@@ -137,6 +137,7 @@ function ScannerSession({
   const router = useRouter(),
     bootstrap = useWorkspaceBootstrap(),
     entity = requestedEntity || bootstrap.data?.activeEntityId || "";
+  const waitingForScope = !onScanValue && !resolve && !entity && !bootstrap.error;
   const custom = Boolean(onScanValue),
     heading = custom ? title || "Scan item label" : titles[workflow];
   const [code, setCode] = useState(initialCode),
@@ -159,6 +160,7 @@ function ScannerSession({
     !viewingSale,
     Boolean(
       viewingSale ||
+      waitingForScope ||
       pending ||
       typing ||
       (panel && panel.kind !== "added" && panel.kind !== "duplicate"),
@@ -327,6 +329,7 @@ function ScannerSession({
     }
   }
   function find(value: string) {
+    if (waitingForScope) return Promise.resolve(false);
     if (!controller.current) {
       setCode(value);
       setPanel(null);
@@ -700,7 +703,7 @@ function ScannerSession({
                     enterKeyHint="search"
                   />
                 </label>
-                <Button type="submit" disabled={!code || Boolean(pending)}>
+                <Button type="submit" disabled={!code || Boolean(pending) || waitingForScope}>
                   Find
                 </Button>
               </div>
