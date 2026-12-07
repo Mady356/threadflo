@@ -12,6 +12,8 @@ PR #75 targets the release agent’s confirmed operational baseline `621489132bd
 
 The release agent owns the [executed order and checksum manifest](../pilot-rc-5f509e81/scanner-replay/scanner-manifest.json). The scanner is file 19 after `20261205014020_accounting_sync_attempt_fences.sql`. The release agent’s executed 19-file manifest digest is `e3a9ac6122c640499d3bc7390998e878d572274c0af1e18336d6c62c34c8616a`. The pilot candidate workflow records that manifest and its rehearsal runner reads it in both fresh and upgrade mode. The repository's original 18-file manifest describes the baseline.
 
+The release agent repeated the upgrade using the runner’s default path at `d61f0cad`. The database stored all 19 SQL hashes in order and reached 123 ledger entries. Injecting faults after files 8 and 19 each restored the 104-entry predecessor. [Default-runner verification](../pilot-rc-5f509e81/scanner-replay/default-upgrade-d61f0cad.json)
+
 ## Connected purchase and scanner acceptance
 
 The [hosted integration](https://github.com/Mady356/threadflo/actions/runs/47722215013/job/146312237052) ran on revision `0b74b989bf430ada7b1b76bfddf71cc17dd157ec` with a disposable Supabase stack, an authenticated owner and a purchase posted through the application. Every row below follows identities from that same business and branch.

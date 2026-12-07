@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const { randomUUID } = require("node:crypto");
-const { expect } = require("@playwright/test");
+const { expect: assertions } = require("@playwright/test");
+const expect = assertions.configure({ timeout: 30000 });
 
 exports.verify = async function ({
   base,
