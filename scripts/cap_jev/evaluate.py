@@ -180,6 +180,9 @@ def main():
 
 
 def write_decision(dest, args, protocol, run, report):
+    if run.get("provider") == "jevmodel.org":
+        write_jevmodel_decision(dest, args, protocol, run, report)
+        return
     status = "Real inference unavailable" if run["externalCalls"] == 0 else "Verifier results"
     lines = [f"# Threadflo cap Jev experiment — {status}", "",
              f"Frozen verifier protocol: `{protocol['hash']}`. Source base `{protocol['sourceBase']}`; source protocol `{protocol['sourceProtocol']}`.", "",
@@ -226,6 +229,69 @@ def write_decision(dest, args, protocol, run, report):
     else:
         recommendation = "**use it only to flag uncertain suggestions for review**. Its accepted candidates did not yield all three AI-supported first suggestions; unreviewed promotions remain unvalidated."
     lines.append("Recommendation: " + recommendation)
+    (dest / "decision.md").write_text("\n".join(lines) + "\n")
+
+
+def write_jevmodel_decision(dest, args, protocol, run, report):
+    out = args.output
+    original_run = load(out / "jevmodel-free/run.json")
+    raw_files = sorted((out / args.run_name).glob("*-response.json"))
+    raw_files += sorted((out / "jevmodel-free").glob("*-response.json"))
+    summaries = []
+    for file in raw_files:
+        raw = load(file)
+        payload = json.loads(raw["body"])
+        summaries.append({"file": str(file), "http_status": raw["status"], "error": payload.get("error"),
+                          "model_returned": payload.get("model"), "usage": payload.get("usage")})
+    # This narrative describes the measured free-feature access failure only.
+    # Structured per-pair JSON/CSVs are already written for other provider outcomes.
+    if run["liveJudgments"] or not any(r["error"] and r["error"].get("type") == "payment_required" for r in summaries):
+        (dest / "decision.md").write_text("# JevModel evaluation\n\nSee report.json and the pair/candidate CSVs for the observed decisions. The prior paid-feature-block narrative does not apply to this run.\n")
+        return
+    final_access = load(out / "jevmodel-free-final-access.json")
+    assert final_access["runName"] == args.run_name
+    count = run["externalCalls"] + original_run["externalCalls"]
+    summary = {"frozenProtocol": protocol["hash"], "groupingProtocol": run.get("groupingProtocol"),
+               "endpoint": run["endpoint"], "submittedHttpRequests": count, "successfulModelJudgments": run["liveJudgments"],
+               "httpErrors": sum(r["http_status"] >= 400 for r in summaries),
+               "modelAbstentions": report["execution_counts"]["model_abstentions"],
+               "returnedModelVersions": sorted({r["model_returned"] for r in summaries if r["model_returned"]}),
+               "providerUsageBlocks": [r["usage"] for r in summaries if r["usage"] is not None],
+               "tokensDebited": final_access["tokensDebited"], "initialFreeBalance": run["initialFreeTokens"], "finalDashboardBalance": final_access["dashboardBalanceTokens"],
+               "actualOutOfPocketUsd": 0, "rawResponses": summaries,
+               "unverifiedComparisons": [t["id"] for t in protocol["tasks"] if next(r for r in report["retrieval_candidates"] + report["anonymous_pairs"] if r.get("task", r.get("pair")) == t["id"])["status"] != "live"]}
+    (dest / "jevmodel-summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    display = lambda x: "unmeasured" if x is None else str(x).lower()
+    lines = ["# Threadflo cap experiment — JevModel free access blocked", "",
+             "JevModel's pricing page advertises 100,000 sign-in tokens including Jev 1.14 image and API access. The signed-in account showed 100,000 signup tokens. The live endpoint nevertheless rejected an eight-question image request with HTTP 402 / payment_required, saying Jev 1.14 images and Box require a paid plan. This account's image entitlement contradicts the advertised free offering. [Pricing](https://jevmodel.org/pricing/), [Jev 1.14 offering](https://jevmodel.org/jev-1-14/).", "",
+             "The $0 spending limit was respected: no purchase, recharge, subscription or paid-provider fallback. The dashboard still showed 100,000 tokens after the failures. No provider response contained a model version, answers or usage block. These are execution failures, not Jev rejections or abstentions.", "",
+             "| Query | DINO first | AI-supported match | Jev final suggestion |",
+             "|---|---|---|---|"]
+    for row in report["before_after"]:
+        lines.append(f"| {row['query']} | {row['dino_first']} ({row['dino_score']:.6f}) | {row['reviewer_supported_match']} | {row['after_first'] or row['after_status']} |")
+    lines += ["", f"C18 → C08 explicit rejection: **{display(report['c18_explicitly_rejected_c08'])}**. C18 → C17 acceptance: **{display(report['c18_accepted_c17'])}**. No observed Jev result moved C17 ahead of C08. Preservation of C08 → C09 and C29 → C28 is unmeasured. Correct matches discarded and hidden-artwork claims are also unmeasured.", "",
+              "## Transport and preserved inputs", "",
+              f"Original verifier protocol: `{protocol['hash']}`. Original source base `{protocol['sourceBase']}` and protocol `{protocol['sourceProtocol']}`. The 31-photo gallery, source bytes, prepared image payloads, eleven questions, thresholds, DINO scores and candidate order are unchanged.", "",
+              "The first separate requests were C18 → C08 and C18 → C17, using exact frozen bodies. Both returned HTTP 422 because this endpoint allows eight questions. The user then explicitly approved the prepared 8+3 grouping. It repeats both unchanged image assets, keeps relationship and enough_evidence in the first group, and merges all eleven fields through the original parser only after both groups succeed. The original frozen requests and their failures remain intact. [Documented API limit](https://jevmodel.org/docs/).", "",
+              f"Approved grouping SHA-256: `{run.get('groupingProtocol')}`. The first approved batch, C18 → C08 group 1, returned HTTP 402 / payment_required. Group 2 and subsequent comparisons were not sent. Each sent record documents the endpoint, exact request hash and both image hashes; the provider rejected these requests before model inference, so model consumption of the two photos is unconfirmed.", "",
+              "## Raw responses", ""]
+    for row in summaries:
+        lines.append(f"- [{Path(row['file']).name}]({row['file']}): HTTP {row['http_status']}; {row['error']['type'] if row['error'] else 'no error field'}.")
+    lines += ["", "## Twelve anonymous review pairs", "",
+              "| Pair | Scene | AI-Amber design / decoration | AI-Indigo design / decoration | Jev |",
+              "|---|---|---|---|---|"]
+    for row in report["anonymous_pairs"]:
+        lines.append(f"| {row['pair']} | {row['scene']} | {row['amber_design']} / {row['amber_decoration']} | {row['indigo_design']} / {row['indigo_decoration']} | not executed |")
+    lines += ["", "The labels remain AI development labels from two reviews in the same model family, with no human adjudication. They were read only by post-inference evaluation. P003, P006 and P011 support apparent design while decoration is insufficient. P008 is a group scene; P012 is a same-photo colour comparison. The existing contract has a visible-motifs proxy, but no literal same_decoration_visible_in_both_photos field; that field is null/unsupported. A design relationship alone would not confirm hidden artwork.", "",
+              "## Completion and reproduction", "",
+              f"Submitted inference HTTP requests: **{count}**. HTTP errors: **{summary['httpErrors']}**. Completed model judgments: **0**. Model abstentions: **0**. Tokens debited: **0**; provider input/output usage was not returned. Actual out-of-pocket spend: **$0**. Initial and final free balance: **100,000**.", "",
+              "All 27 comparisons remain unverified: R001–R015 and P001–P012. R001 and R002 were attempted with the exact freeze; the approved R001 first batch was also attempted. The 25 other logical pairs and the rest of the approved batches were not sent. Free balance is available; the blocker is paid feature entitlement, not an exhausted token balance.", "",
+              "This resumes the saved run and reuses its records without rebilling the first requests. It stops at the recorded entitlement blocker. A fresh live image replay is not available under the current free entitlement and $0 limit:", "", "```sh",
+              "cd /private/tmp/threadflo-cap-jev-20261207",
+              "node --import tsx scripts/cap_jev/run.ts /private/tmp/threadflo-cap-jev-study-20261207 --provider jevmodel --execute --authorize-external-public-images --free-access /private/tmp/threadflo-cap-jev-study-20261207/jevmodel-free-access.json --question-batches /private/tmp/threadflo-cap-jev-study-20261207/jevmodel-question-batches --authorize-question-batches --run-name jevmodel-free-batched",
+              "python3 scripts/cap_jev/evaluate.py /private/tmp/threadflo-cap-study-20261206 /private/tmp/threadflo-cap-jev-study-20261207 --run-name jevmodel-free-batched", "```", "",
+              "The privately saved key remains outside Git and evidence. No merchant data, customer data, private product photos, reviewer notes or answer keys were included in request bodies. No production catalog decision changed.", "",
+              "Recommendation: **retain whole-photo DINO alone for now**. The free endpoint produced no model judgments, so these examples supply no evidence that Jev corrects the known mistake or preserves working matches. This is an access failure, not a measurement of Jev's visual accuracy."]
     (dest / "decision.md").write_text("\n".join(lines) + "\n")
 
 

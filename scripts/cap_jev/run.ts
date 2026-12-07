@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { compareImages } from '../../lib/vision/jev-experiment/client';
 import { canonical, decision, digest, normalizedRequest, selectSuggestion, validateProtocol, type PairResult, type Protocol } from './contract';
+import { runJevModel } from './jevmodel';
 
 async function main() {
   const output = process.argv[2];
@@ -11,6 +12,12 @@ async function main() {
   // Reuse only the exact adapter and parser frozen before any judgment.
   for (const [file, hash] of Object.entries(protocol.adapterFiles)) {
     if (digest(await readFile(path.join('lib/vision/jev-experiment', file))) !== hash) throw Error('Frozen adapter changed');
+  }
+  const providerIndex = process.argv.indexOf('--provider');
+  if (providerIndex >= 0) {
+    if (process.argv[providerIndex + 1] !== 'jevmodel') throw Error('Unknown provider; no fallback is allowed.');
+    await runJevModel(output, protocol);
+    return;
   }
   const execute = process.argv.includes('--execute');
   const authorized = process.argv.includes('--authorize-external-public-images');
