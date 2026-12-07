@@ -64,7 +64,7 @@ try {
   await page.goto(path);
   await expect(page).toHaveTitle("Living Map | Threadflo");
   await page.locator('[data-component="' + production + '"]').click({ timeout: 40000 });
-  await page.getByRole("link", { name: "Create session", exact: true }).click();
+  await page.getByRole("link", { name: "Start session", exact: true }).click();
   await page.getByLabel("Session title").fill(title);
   await page.getByLabel("Objective", { exact: true }).fill("Find the right product after scanning on Production.");
   await button(page, "Save session").click();
@@ -76,10 +76,12 @@ try {
   assert.equal(initial.session.budget.modelCalls, 0);
   assert.equal(initial.sync, "fixture");
 
+  await details(page, "Session history and settings").click();
   await details(page, "Edit objective and access").click();
   await page.getByLabel("Authorized principals").fill("client:qa");
   await button(page, "Save changes").click();
   await expect.poll(async () => (await view(context, session)).session.participants.join()).toBe("client:qa");
+  await details(page, "Add observation").click();
   await page.getByLabel("Add note").fill(observation);
   await button(page, "Save note").click();
   await expect(page.locator("p").filter({ hasText: observation })).toBeVisible();
@@ -137,6 +139,7 @@ try {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: join(target, "session-desktop.png"), fullPage: false });
 
+  if (!(await button(page, "Pause").isVisible())) await details(page, "Session history and settings").click();
   await button(page, "Pause").click();
   await expect(button(page, "Resume")).toBeVisible();
   const secondContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
@@ -144,7 +147,7 @@ try {
   await second.goto(page.url());
   await expect(second.getByRole("heading", { name: title })).toBeVisible();
   await button(second, "Resume").click();
-  await expect(button(second, "Pause")).toBeVisible();
+  await expect(button(second, "Edit session")).toBeVisible();
   await second.screenshot({ path: join(target, "session-mobile.png"), fullPage: false });
   assert(await second.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   checks.push("Independent browser context resumes the real persisted session on a 390-pixel viewport");
@@ -230,28 +233,32 @@ try {
   await expect(button(second, "Prepare engineering handoff")).toBeDisabled();
   checks.push("Supersession exposed stale assumptions and retained the historical decision in the earlier goal");
 
-  const improvements = second.getByRole("button", { name: "Improvements", exact: true });
+  const improvements = second.getByRole("link", { name: "Improvements", exact: true });
   await improvements.click();
   await expect(second.getByRole("heading", { name: "Improvements", exact: true })).toBeVisible();
-  await expect(second.getByText("Pending decisions and sessions", { exact: true })).toBeVisible();
+  await expect(second.getByRole("heading", { name: "Needs you", exact: true })).toBeVisible();
   await second.goBack();
-  await expect(second.getByRole("heading", { name: "Scoped session", exact: true })).toBeVisible();
+  await expect(second.getByRole("heading", { name: "Engineering session", exact: true })).toBeVisible();
   checks.push("The founder can leave a session for Improvements and return to its saved context.");
 
   const initialHistory = page.url();
-  await second.getByRole("link", { name: "Return to History", exact: true }).click();
-  await expect(second.getByRole("heading", { name: "Recorded changes and evidence", exact: true })).toBeVisible();
+  await second.getByRole("link", { name: "View history", exact: true }).click();
+  await expect(second.getByRole("heading", { name: "What changed and why", exact: true })).toBeVisible();
   const replacementId = updated.decisions.find(item => item.text === laterWording).id;
-  const historyEntry = second.getByRole("region", { name: "Decision history" }).locator('a[href$="#decision-' + replacementId + '"]');
-  await expect(historyEntry).toHaveText(laterWording);
+  const decisionRow = second.getByRole("region", { name: "History" }).getByRole("button", { name: new RegExp(laterWording.slice(0, -1)) });
+  if (!(await decisionRow.isVisible())) await details(second, "Records without a recorded time").click();
+  await decisionRow.click();
+  const historyEntry = second.getByRole("link", { name: "Open decision", exact: true });
+  await expect(historyEntry).toHaveAttribute("href", new RegExp("#decision-" + replacementId + "$"));
   await historyEntry.click();
   await expect(second.getByRole("heading", { name: laterWording })).toBeVisible();
+  await details(second, "Session history and settings").click();
   await expect(second.getByRole("list", { name: "Session activity" })).toContainText("Founder approval recorded");
   await expect(second.getByRole("list", { name: "Session activity" })).toContainText("Authority revision verified");
   await button(second, "Archive").click();
-  await expect(second.getByText("Archived", { exact: true })).toBeVisible();
+  await expect(second.getByText(/^Archived ·/)).toBeVisible();
   await page.goto(initialHistory);
-  await expect(page.getByText("Archived", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Archived ·/)).toBeVisible();
   await page.screenshot({ path: join(target, "session-history.png"), fullPage: false });
   assert.deepEqual(failed, []);
   checks.push("History links back to exact decision evidence, approvals and handoff; archive retains session");

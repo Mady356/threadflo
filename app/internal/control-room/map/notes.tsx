@@ -67,28 +67,37 @@ export function ComponentNotes({ component, author, goals }: {
   }
 
   const editing = form.expectedVersion > 0;
-  return <section aria-label="Component notes">
-    <div className={styles.sectionTop}><h3>Working notes</h3><button type="button" onClick={() => refresh(value => value + 1)}>Refresh notes</button></div>
-    {loadError ? <p role="status">{loadError}{items?.length ? " Showing the last saved list." : ""}</p>
-      : !items ? <p role="status">Loading notes…</p> : items.length === 0 && <p>No notes for this component yet.</p>}
-    {items?.map(note => <article className={styles.card} key={note.id}>
-      <div className={styles.chips}><span>{note.status}</span><span>Version {note.version}</span></div>
+  const renderNote = (note: ComponentNote) => <article className={styles.card} key={note.id}>
+      <span className={styles.pill}>Working note</span>
       <p className={styles.noteText}>{note.text}</p>
-      <p className={styles.meta}>{authorName(note.author, author)} · {formatTime(note.updatedAt)}</p>
+      <details><summary>Version and source</summary>
+        <p className={styles.meta}>{authorName(note.author, author)} · {formatTime(note.updatedAt)} · Version {note.version} · {note.status}</p>
       {note.links.finding && <p><Link href={"/internal/control-room?finding=" + note.links.finding}>{note.links.finding}</Link></p>}
       {note.links.goal && <p><Link href={goalHref(note.links.goal, component.id)}>Linked goal</Link></p>}
       <button type="button" disabled={saving} onClick={() => { setForm(draft(note)); setMessage(""); setConflict(null); }}>Edit note</button>
       <NoteHistory key={note.id + ":" + note.version} endpoint={readURL + "&id=" + note.id} author={author} />
-    </article>)}
+    </details></article>;
+  const recent = items?.[0];
+  const earlier = items?.slice(1) ?? [];
+  return <section aria-label="Component notes">
+    <h3 className={styles.visuallyHidden}>Working observations</h3>
+    {loadError ? <p role="status">{loadError}{items?.length ? " Showing the last saved list." : ""}</p>
+      : !items ? <p role="status">Loading notes…</p> : items.length === 0 && <p>No notes for this component yet.</p>}
+    {recent && renderNote(recent)}
+    {earlier.length > 0 && <details className={styles.cardDisclosure}>
+      <summary>Earlier observations ({earlier.length})</summary>
+      {earlier.map(renderNote)}
+    </details>}
     {more && <p>Showing the 50 newest notes for this component.</p>}
     <form className={styles.card} onSubmit={save}>
       <h3>{editing ? "Edit note" : "Add a note"}</h3>
-      <label>Note<textarea value={form.text} required rows={4} maxLength={2000} disabled={saving}
+      <label><span className={styles.visuallyHidden}>Observation</span><textarea placeholder={"What should we remember about " + component.name + "?"} value={form.text} required rows={2} maxLength={2000} disabled={saving}
         onChange={event => setForm({ ...form, text: event.target.value })} /></label>
       {editing && <label>Status<select value={form.status} disabled={saving} onChange={event =>
         setForm({ ...form, status: event.target.value as NoteStatus })}>
         <option value="open">Open</option><option value="resolved">Resolved</option><option value="archived">Archived</option>
       </select></label>}
+      {(component.findings.length > 0 || goals.length > 0) && <details><summary>Link evidence</summary>
       {component.findings.length > 0 && <label>Related finding<select value={form.links.finding ?? ""} disabled={saving}
         onChange={event => setForm({ ...form, links: { ...form.links, finding: event.target.value || undefined } })}>
         <option value="">None</option>{component.findings.map(id => <option key={id}>{id}</option>)}
@@ -97,8 +106,9 @@ export function ComponentNotes({ component, author, goals }: {
         onChange={event => setForm({ ...form, links: { ...form.links, goal: event.target.value || undefined } })}>
         <option value="">None</option>{goals.map(goal => <option key={goal.id} value={goal.id}>{goal.objective}</option>)}
       </select></label>}
+      </details>}
       <div className={styles.controls}>
-        <button className={styles.primary} disabled={saving || Boolean(conflict)}>{saving ? "Saving…" : "Save note"}</button>
+        <button className={styles.primary} disabled={saving || Boolean(conflict)}>{saving ? "Saving…" : "Save observation"}</button>
         {editing && <button type="button" disabled={saving} onClick={() => { setForm(empty); setConflict(null); setMessage(""); }}>Cancel edit</button>}
         {conflict && <button type="button" onClick={() => {
           setForm(draft(conflict)); setConflict(null); setMessage("Latest version loaded."); refresh(value => value + 1);
@@ -106,6 +116,7 @@ export function ComponentNotes({ component, author, goals }: {
       </div>
       {message && <p role="status">{message}</p>}
     </form>
+    <button className={styles.textButton} type="button" onClick={() => refresh(value => value + 1)}>Refresh notes</button>
   </section>;
 }
 

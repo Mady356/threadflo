@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Component } from "@/lib/living-map/component-workspace";
+import Link from "next/link";
+import { mapHref } from "@/lib/living-map/component-workspace";
 import type { CodexReadiness, FounderReadiness as Readiness } from "@/lib/living-map/founder-readiness";
 import { formatTime } from "../control-room-model";
 import styles from "./workspace.module.css";
@@ -16,12 +17,7 @@ const codexReasons: Record<string, string> = {
   included_quota_unconfirmed: "Check included usage and paid-credit settings before starting work.",
   active_window_unavailable: "Wait for the included usage window to reset or check that usage metadata is available.",
 };
-const verification: Record<Component["state"], string> = {
-  verified: "Current evidence", failing: "Verification failed", stale: "Stale evidence",
-  insufficient: "Needs evidence", unverified: "Verification unavailable",
-};
-
-export function FounderReadiness({ component, version }: { component?: Component; version: number }) {
+export function FounderReadiness() {
   const [status, setStatus] = useState<Readiness | null>(null);
   const [codex, setCodex] = useState<CodexReadiness | null>(null);
   const [checking, setChecking] = useState(false);
@@ -38,7 +34,7 @@ export function FounderReadiness({ component, version }: { component?: Component
       }
     }).catch(() => { if (!request.signal.aborted) setFailed(true); });
     return () => request.abort();
-  }, [version, refresh]);
+  }, [refresh]);
 
   async function checkCodex() {
     if (checking) return;
@@ -53,55 +49,53 @@ export function FounderReadiness({ component, version }: { component?: Component
   const brain = status?.brain;
   const isFounder = status?.founder === "verified";
   const brainLabel = status?.brainWrite === "fixture" ? "Fixture only"
-    : !brain?.checkedAt ? "Setup required"
-    : status?.brainWrite === "section_required" || !brain.sectionReady ? "Write setup required"
-    : status?.brainWrite === "authorization_required" ? "Write authorization required"
-    : brain.connection === "connector_capture" ? "Saved snapshot" : "Read verified";
-  const codexLabel = codex?.state === "probe_unavailable" ? "Check unavailable"
+    : brain?.connection === "direct" && brain.checkedAt ? "Read verified"
+      : brain?.connection === "connector_capture" ? "Saved snapshot" : "Setup required";
+  const codexLabel = codex?.state === "probe_unavailable" ? "Unavailable"
     : codex?.state === "included" ? codex.overflowConfirmedOff ? "Included usage verified" : "Spending settings need review"
-    : codex ? "Allowance unverified" : status?.scopedClient === "grant_ready" ? "Grant ready · Check account" : "Setup required";
-  const next = !isFounder ? "Sign in with an authorized engineering founder account."
-    : status?.ledger !== "available" ? "Check the private workspace configuration."
-    : !brain?.refreshAvailable ? "Connect the Brain using an authorized read credential. Saved knowledge stays available."
-    : !brain.checkedAt ? "Use Check Brain in the component inspector to verify the current source."
-    : !brain.sectionReady ? "Review the prepared Chapter 08 section before requesting authorization to add it."
-    : status?.brainWrite === "authorization_required" ? "Approve a decision in its session, then review the exact record before authorizing the write."
-    : "Open a component and create or resume a session.";
-  return <section className={styles.readiness} aria-label="Workspace connections">
-    <details>
-      <summary>Workspace connections{status && <span className={styles.readinessSummary}>
-        {failed ? "Refresh unavailable" : status.ledger === "available" ? "Local workspace ready" : "Setup required"}
-      </span>}</summary>
-      {failed && <p role="status">The latest connection check failed. Any displayed status is from the previous check.</p>}
-      {!status && !failed && <p role="status">Checking the workspace…</p>}
-      {status && <>
-        <dl className={styles.readinessGrid}>
-          <div><dt>Brain</dt><dd>{brainLabel}</dd></div>
-          <div><dt>ChatGPT</dt><dd>{status.chatgpt === "unverified" ? "Connection unverified" : "Setup required"}</dd></div>
-          <div><dt>Codex</dt><dd>{codexLabel}</dd></div>
-          <div><dt>Engineering worker</dt><dd>{status.worker === "online" ? "Heartbeat received" : "Unavailable"}</dd></div>
-          <div><dt>Shared knowledge</dt><dd>{status.ledger === "available" ? "Local ledger available" : "Unavailable"}</dd></div>
-          <div><dt>Verification</dt><dd>{component ? verification[component.state] : "Select a component"}</dd></div>
-        </dl>
-        <p><strong>Next action</strong> {next}</p>
-        <div className={styles.controls}>
-          <button type="button" onClick={() => setRefresh(value => value + 1)}>Refresh connections</button>
-          {isFounder && status.ledger === "available" && <button type="button" onClick={checkCodex} disabled={checking}>
-            {checking ? "Checking account…" : "Check Codex account"}
-          </button>}
-        </div>
+      : codex ? "Allowance unverified" : "Check required";
+  const entries = status ? [
+    { title: "Founder access", summary: "Access to this private Control Room.", state: isFounder ? "Connected locally" : "Authorization needed",
+      detail: <p>{status.ledger === "available" ? "Local ledger available." : "The private local ledger is unavailable."}</p> },
+    { title: "Brain", summary: "Decision writes need separate authorization.", state: brainLabel,
+      detail: <>
+        {brain?.checkedAt && <p>{brain.connection === "connector_capture" ? "Snapshot indexed" : "Brain read checked"} {formatTime(brain.checkedAt)}.</p>}
+        <p>{status.brainWrite === "fixture" ? "This workspace uses a test authority." : status.brainWrite === "section_required"
+          ? "The saved read does not include a confirmed write section." : status.brainWrite === "authorization_required"
+            ? "Review and authorize the exact record in its session before writing." : "An authorized editor credential is required for writes."}</p>
+        <Link href={mapHref("module:observability", "map", "work")} prefetch={false}>Open Brain records and read controls</Link>
+      </> },
+    { title: "ChatGPT", summary: "No connected ChatGPT client has completed acceptance.", state: "Setup required",
+      detail: <p>Use an approved private workspace connection and an individual scoped grant. A local grant does not verify a ChatGPT connection.</p> },
+    { title: "Codex", summary: "Engineering execution remains separately gated.", state: codexLabel,
+      detail: <>
+        <p>{status.scopedClient === "grant_ready" ? "A local scoped grant is configured." : "Local scoped client setup is required."}</p>
+        {isFounder && status.ledger === "available" && <button type="button" onClick={checkCodex} disabled={checking}>
+          {checking ? "Checking account…" : "Check Codex account"}
+        </button>}
         {codex && <p role="status">{codexReasons[codex.reason ?? ""] ??
-          (codex.state === "included"
-            ? codex.overflowConfirmedOff ? "The local account check found an included usage window." : "Confirm paid overflow and credit purchases are disabled before running a goal."
+          (codex.state === "included" ? codex.overflowConfirmedOff ? "The local account check found an included usage window."
+            : "Confirm paid overflow and credit purchases are disabled before running a goal."
             : "The account check could not confirm included usage. Engineering execution stays paused.")}</p>}
-        <details><summary>Connection evidence and setup</summary>
-          <p>{isFounder ? "Founder identity verified for this session." : "Founder authorization is required."}</p>
-          {brain?.checkedAt && <p>{brain.connection === "connector_capture" ? "Snapshot indexed" : "Brain read checked"} {formatTime(brain.checkedAt)}.</p>}
-          <p>ChatGPT needs an approved private workspace connection. Use a separate scoped grant for each founder.</p>
-          <p>Start the local engineering supervisor only when you intend to run separately approved work.</p>
-          <a href="https://github.com/Mady356/threadflo/blob/codex/founder-activation/docs/release/founder-activation/README.md" target="_blank" rel="noreferrer">Founder setup guide</a>
-        </details>
-      </>}
-    </details>
+      </> },
+    { title: "Engineering worker", summary: "Work requires verified allowance and separate execution permissions.", state: status.worker === "online" ? "Heartbeat received" : "Unavailable",
+      detail: <p>{status.worker === "online" ? "A current local supervisor heartbeat is recorded." : "No current local supervisor heartbeat is available."}</p> },
+  ] : [];
+  return <section className={styles.connections} aria-label="Workspace connections">
+    <h2>Workspace connections</h2>
+    <p>Review a connection only when it needs your attention. The map stays clear.</p>
+    {failed && <p role="status">The latest connection check failed.{status && " The displayed evidence is stale."}</p>}
+    {!status && !failed && <p role="status">Checking the workspace…</p>}
+    <div className={styles.connectionList}>
+      {entries.map(item => <details className={styles.connection} key={item.title}>
+        <summary><span><strong>{item.title}</strong><small>{item.summary}</small></span><span className={styles.pill}>{failed ? "Stale" : item.state}</span></summary>
+        <div className={styles.connectionDetail}>{item.detail}</div>
+      </details>)}
+    </div>
+    <div className={styles.connectionFoot}>
+      <p className={styles.caption}>Technical evidence appears when a connection is opened.</p>
+      <button className={styles.textButton} type="button" onClick={() => setRefresh(value => value + 1)}>Refresh connections</button>
+      <a href="https://github.com/Mady356/threadflo/blob/codex/founder-activation/docs/release/founder-activation/README.md" target="_blank" rel="noreferrer">Founder setup guide</a>
+    </div>
   </section>;
 }
