@@ -76,10 +76,17 @@ assert.equal(new URL(local.API_URL).host, '127.0.0.1:56071');
 assert.equal(new URL(local.DB_URL).host, '127.0.0.1:56072');
 assert.equal(new URL(local.MAILPIT_URL || local.INBUCKET_URL).host, '127.0.0.1:56074');
 NODE
-env -i PATH="$PATH" NODE_ENV=development PORT=3273 HOSTNAME=127.0.0.1 \
-  NEXT_TELEMETRY_DISABLED=1 RESEARCH_LIVE_MODE=disabled BRIDGE_TALLY_RESEARCH_ENABLED=0 \
-  NEXT_PUBLIC_THREADFLO_APP_URL=http://127.0.0.1:3273 NEXT_PUBLIC_THREADFLO_BRIDGE_URL=http://127.0.0.1:3273 \
-  node scripts/integration/real-auth-server.mjs 3273 "$status" > "$results/application.private.log" 2>&1 &
+authenticated_next() (
+  exec env -i PATH="$PATH" NODE_ENV=production NODE_OPTIONS=--max-old-space-size=4096 \
+    NEXT_TELEMETRY_DISABLED=1 RESEARCH_LIVE_MODE=disabled BRIDGE_TALLY_RESEARCH_ENABLED=0 \
+    NEXT_PUBLIC_THREADFLO_APP_URL=http://127.0.0.1:3273 NEXT_PUBLIC_THREADFLO_BRIDGE_URL=http://127.0.0.1:3273 \
+    node scripts/integration/real-auth-server.mjs 3273 "$status" "$1"
+)
+if ! authenticated_next build > "$results/application-build.private.log" 2>&1; then
+  echo "Candidate build failed. See application-build.private.log in the evidence directory." >&2
+  exit 1
+fi
+authenticated_next start > "$results/application.private.log" 2>&1 &
 app_pid=$!
 curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:3273/login -o /dev/null
 

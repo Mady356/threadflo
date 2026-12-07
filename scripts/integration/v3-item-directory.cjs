@@ -450,7 +450,9 @@ async function main() {
         // Only the disposable synthetic screen is stored. Cookies and request headers are excluded.
         await page.screenshot({path:path.join(output,"last-connected-screen.png")}).catch(() => {});
         await fs.writeFile(path.join(output,"connected-failure.txt"), [
-          new URL(page.url()).pathname, error.stack || error.message,
+          new URL(page.url()).pathname,
+          error.message.split("Call log:")[0],
+          ...(error.stack?.match(/^    at .*scripts\/integration\/.*$/gm) ?? []),
           await page.locator("body").innerText().catch(() => ""),
         ].join("\n").slice(0,6000));
         throw error;
@@ -624,5 +626,6 @@ async function main() {
 }
 main().catch((err) => {
   console.error(err.message.split("Call log:")[0]);
+  for (const frame of err.stack?.match(/^    at .*scripts\/integration\/.*$/gm) ?? []) console.error(frame);
   process.exitCode = 1;
 });
