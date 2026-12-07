@@ -65,7 +65,7 @@ async function main() {
     await page.getByLabel("Intended use",{exact:true}).fill("Fixture product introduction");
     await page.getByLabel("Product images",{exact:true}).setInputFiles([join(output,"inputs/cap-front.png"),join(output,"inputs/cap-side.png")]);
     await page.getByLabel("Logo",{exact:true}).setInputFiles(join(output,"inputs/fixture-logo.png"));
-    await page.getByRole("checkbox").check();
+    await page.getByRole("checkbox",{name:/I have approval to use these images/}).check();
     await page.getByRole("button",{name:"Create candidate"}).click();
     await expect(page.getByText("Candidate completed",{exact:true})).toBeVisible();
     await page.getByLabel("Review note").fill("Show two angles in the caption.");

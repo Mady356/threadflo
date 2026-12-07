@@ -1,6 +1,7 @@
 import { intelligenceLocalDB } from "./intelligence-database";
 import { intelligenceActor, scope } from "./intelligence-workspace";
-import { assertProductContext } from "./intelligence-product";
+import { evidenceBinding } from "@/lib/intelligence/creative/advertising";
+import { assertProductContext, readProductEvidence } from "./intelligence-product";
 import { CreativeError, type Project } from "@/lib/intelligence/creative/store";
 import type { OperationalActor } from "./operational/authz";
 
@@ -32,8 +33,13 @@ export async function creativeContext(branch: string) {
   return { db, actor, owner: { userId: actor.userId, businessId: actor.businessId, branch } };
 }
 
-export async function authorizeCreativeWorker(project: Project) {
+export async function authorizeCreativeWorker(project: Project, verifyRevision = false) {
   const actor = await currentCreativeActor(project.actor, project.business);
   await scope(actor, project.branch, "business");
-  await assertProductContext(actor, project.branch, project.product, project.evidence.profile?.id);
+  if (verifyRevision) {
+    const {bundle} = await readProductEvidence(actor,project.branch,project.product,project.evidence.profile?.id);
+    if (evidenceBinding(bundle)!==evidenceBinding(project.evidence)) throw new CreativeError("Product evidence changed.",409);
+  } else {
+    await assertProductContext(actor,project.branch,project.product,project.evidence.profile?.id);
+  }
 }

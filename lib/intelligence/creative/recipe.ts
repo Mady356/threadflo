@@ -1,3 +1,5 @@
+import type { Production } from "./advertising";
+
 export const PRESETS = {
   portrait: { width: 720, height: 900 },
   square: { width: 720, height: 720 },
@@ -6,6 +8,7 @@ export const PRESETS = {
 
 export type Recipe = {
   version: 1;
+  production?: Production;
   title: string;
   caption: string;
   brand: string;

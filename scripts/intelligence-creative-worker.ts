@@ -7,7 +7,7 @@ import { closeIntelligenceDB } from "../lib/server/intelligence-database";
 async function main() {
   const pool = creativePool();
   if (process.argv.includes("--setup")) {
-    await pool.query(await readFile("intelligence/sql/creative-phase-1.sql", "utf8"));
+    for (const phase of [1,2]) await pool.query(await readFile(`intelligence/sql/creative-phase-${phase}.sql`, "utf8"));
     console.log("Creative schema is ready in the isolated Intelligence store.");
     return;
   }

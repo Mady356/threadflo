@@ -22,6 +22,7 @@ async function main() {
   assert.ok(output, "Set an explicit output directory");
   await mkdir(output,{recursive:true});
   await pool.query(await readFile("intelligence/sql/creative-phase-1.sql","utf8"));
+  await pool.query(await readFile("intelligence/sql/creative-phase-2.sql","utf8"));
   const source = await seedPhase1(pool);
   const { bundle } = await readProductEvidence(owner,branch,product,profileId);
   assert.equal(bundle.profile?.revision,7);
@@ -143,7 +144,7 @@ async function main() {
   assert.equal((await projectDetails(pool,scope,failed)).tasks[0].status,"cancelled");
   console.log("PASS real PNG and decoded H.264 MP4, persistent revision, approval, rejection, replay, lease recovery, failure and cancellation");
 
-  const business = randomUUID(), model = "gpt-image-1", providerId = "openai-images";
+  const business = randomUUID(), model = "gpt-image-2.5-flare", providerId = "openai-images";
   const price = { version:"fixture-price-v1",date:"2026-12-06",source:"Synthetic test allowance",provider:providerId,model,maxMinor:70 };
   await assert.rejects(mediaEstimate(pool,business,providerId,model),/unresolved/);
   const fixture = await fixtureMediaProvider.generate({id:randomUUID(),model,prompt:"test"});
