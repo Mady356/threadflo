@@ -11,7 +11,7 @@ import { projectComponentRegistry } from "../lib/living-map/component-workspace"
 import { engineeringTransition } from "../lib/living-map/engineering-transition";
 import { clientPrincipal, componentKnowledge, contextChanges, scopedClientSetup, sessionCommand, sessionFor } from "../lib/living-map/scoped-session-service";
 import { SharedKnowledge } from "../lib/living-map/shared-knowledge";
-import { currentBaseline } from "./engineering-control-plane/phase4/baseline.mjs";
+import { currentBaseline, git } from "./engineering-control-plane/phase4/baseline.mjs";
 import { includedAllowance } from "./engineering-control-plane/phase4/included-allowance.mjs";
 import { WorkspaceStore } from "./engineering-control-plane/phase4/state.mjs";
 import { runWorkspace } from "./engineering-control-plane/phase4/worker.mjs";
@@ -104,7 +104,8 @@ test("transition pins exact scope and separate authority and preserves the origi
   const goals = new WorkspaceStore(state);
   t.after(() => { goals.close(); store.close(); rmSync(root, { recursive: true, force: true }); });
   const prior = process.env.THREADFLO_ENGINEERING_BASE_REF;
-  process.env.THREADFLO_ENGINEERING_BASE_REF = "refs/heads/codex/connected-engineering";
+  const exactSource = git(process.cwd(), "rev-parse", "HEAD").trim();
+  process.env.THREADFLO_ENGINEERING_BASE_REF = exactSource;
   t.after(() => { if (prior) process.env.THREADFLO_ENGINEERING_BASE_REF = prior; else delete process.env.THREADFLO_ENGINEERING_BASE_REF; });
   const baseline = currentBaseline();
   const index = projectBrainDecisions(readDecisionDocument(source()), "direct");
@@ -134,7 +135,7 @@ test("transition pins exact scope and separate authority and preserves the origi
   assert(plan.preview.checks.includes("control-room"));
   process.env.THREADFLO_ENGINEERING_BASE_REF = "6710ff5a5decd7655070ee068f848a92eccd40f1";
   assert.throws(() => engineeringTransition(goals, session, original, "TF-13"), /revalidation_required/);
-  process.env.THREADFLO_ENGINEERING_BASE_REF = "refs/heads/codex/connected-engineering";
+  process.env.THREADFLO_ENGINEERING_BASE_REF = exactSource;
   const origin = { ...plan.origin, observation: null };
   const command = { action: "submit", key: randomUUID(), objective: session.objective, origin };
   const promoted = { ...knowledge, transition: { source: original, checks: plan.preview.checks } };
