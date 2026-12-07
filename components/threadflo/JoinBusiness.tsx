@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
 import { ONBOARDING_COUNTRIES, toE164 } from "@/lib/onboarding/phone";
@@ -20,8 +20,8 @@ export function JoinBusiness({ token }: { token: string }) {
   const auth = useAuth();
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [countryCode, setCountryCode] = useState("91");
-  const [nationalNumber, setNationalNumber] = useState("");
+  const countryCode = useRef<HTMLSelectElement>(null);
+  const nationalNumber = useRef<HTMLInputElement>(null);
   const [otp, setOtp] = useState("");
   const [phase, setPhase] = useState<"details" | "code" | "done">("details");
   const [busy, setBusy] = useState(false);
@@ -44,9 +44,11 @@ export function JoinBusiness({ token }: { token: string }) {
       .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "This invitation is not valid."));
   }, [token]);
 
+  const phoneNumber = () => toE164(countryCode.current?.value || "", nationalNumber.current?.value || "");
+
   const sendCode = async () => {
     setError(null);
-    const phone = toE164(countryCode, nationalNumber);
+    const phone = phoneNumber();
     if (!phone) {
       setError("Enter the phone number on the invitation.");
       return;
@@ -73,7 +75,7 @@ export function JoinBusiness({ token }: { token: string }) {
   };
 
   const verifyAndJoin = async () => {
-    const phone = toE164(countryCode, nationalNumber);
+    const phone = phoneNumber();
     if (!phone || otp.length !== 6) {
       setError("Enter the 6-digit code.");
       return;
@@ -137,11 +139,11 @@ export function JoinBusiness({ token }: { token: string }) {
               <>
                 <div className="tf-fields">
                   <label className="tf-field"><span>Country</span>
-                    <select value={countryCode} onChange={(event) => setCountryCode(event.target.value)}>
+                    <select ref={countryCode} defaultValue="91">
                       {ONBOARDING_COUNTRIES.map((country) => <option key={country.code} value={country.code}>{country.label}</option>)}
                     </select>
                   </label>
-                  <label className="tf-field"><span>Phone number</span><input inputMode="tel" value={nationalNumber} onChange={(event) => setNationalNumber(event.target.value)} /></label>
+                  <label className="tf-field"><span>Phone number</span><input ref={nationalNumber} type="tel" autoComplete="tel-national" /></label>
                 </div>
                 {phase === "code" ? (
                   <>

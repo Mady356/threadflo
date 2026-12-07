@@ -243,8 +243,12 @@ async function confirm(request, entity, job) {
         const join = new URL(invite.joinPath);
         assert(["127.0.0.1", "localhost"].includes(join.hostname) && join.port === new URL(base).port);
         await staff.page.goto(base + join.pathname);
-        await staff.page.getByLabel("Country").selectOption("1");
-        await staff.page.getByLabel("Phone number").fill(testPhone.slice(1));
+        const country = staff.page.getByLabel("Country");
+        const phone = staff.page.getByLabel("Phone number");
+        await country.selectOption("1");
+        await phone.fill(testPhone.slice(1));
+        assert.equal(await country.inputValue(), "1");
+        assert.equal(await phone.inputValue(), testPhone.slice(1));
         const otpSent = staff.page.waitForResponse(response => /\/invitations\/[^/]+\/otp$/.test(new URL(response.url()).pathname));
         await staff.page.getByRole("button", { name: "Send OTP" }).click();
         assert((await payload(await otpSent)).sent);
