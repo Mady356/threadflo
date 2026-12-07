@@ -5,7 +5,7 @@ const { chromium } = require("@playwright/test");
 const { createClient } = require("@supabase/supabase-js");
 const { createServerClient } = require("@supabase/ssr");
 const base = process.env.V3_AUTHENTICATED_BASE || "http://127.0.0.1:3218";
-assert(["http://127.0.0.1:3218", "http://127.0.0.1:3224", "http://127.0.0.1:3251", "http://127.0.0.1:3271"].includes(base), "An isolated local authenticated app is required");
+assert(["http://127.0.0.1:3218", "http://127.0.0.1:3224", "http://127.0.0.1:3251", "http://127.0.0.1:3271", "http://127.0.0.1:3273"].includes(base), "An isolated local authenticated app is required");
 function data(result) {
   if (result.error) throw Error(result.error.message);
   return result.data;

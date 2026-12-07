@@ -12,6 +12,11 @@ if [[ -e "$stack" ]]; then
   exit 1
 fi
 
+if [[ -n $(docker ps -a --filter label=com.supabase.cli.project=threadflo-merchant-closure --format '{{.Names}}') ]]; then
+  echo "The dedicated merchant acceptance stack is already in use." >&2
+  exit 1
+fi
+
 mkdir -p "$stack/supabase/migrations"
 python3 - "$stack/supabase/config.toml" <<'PY'
 from pathlib import Path
@@ -19,14 +24,14 @@ import re
 import sys
 config = Path("supabase/config.toml").read_text()
 config = re.sub(r'^project_id = .+$', 'project_id = "threadflo-merchant-closure"', config, flags=re.M)
-config = config.replace('5542', '5607')
+config = config.replace('5542', '5607').replace('[local_smtp]', '[inbucket]')
 sections = [
     section for section in re.split(r'(?=^\[[\w.]+\])', config, flags=re.M)
-    if section.partition('\n')[0] not in ('[local_smtp]', '[experimental.pgdelta]')
+    if section.partition('\n')[0] != '[experimental.pgdelta]'
 ]
 overrides = {
     '[db]': {'shadow_port': '56070'},
-    '[auth]': {'site_url': '"http://127.0.0.1:3271"', 'additional_redirect_urls': '["http://127.0.0.1:3271/**"]'},
+    '[auth]': {'site_url': '"http://127.0.0.1:3273"', 'additional_redirect_urls': '["http://127.0.0.1:3273/**"]'},
     '[auth.email]': {'enable_confirmations': 'true'},
     '[auth.sms]': {'enable_confirmations': 'true'},
     '[auth.sms.twilio]': {
@@ -59,7 +64,10 @@ cleanup() {
 }
 trap cleanup EXIT
 
-cli start --exclude realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$results/stack-start.private.log" 2>&1
+if ! cli start --exclude realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > "$results/stack-start.private.log" 2>&1; then
+  echo "Disposable Supabase startup failed. See stack-start.private.log in the evidence directory." >&2
+  exit 1
+fi
 cli status -o json > "$status" 2>"$results/stack-status.private.log"
 node - "$status" <<'NODE'
 const assert = require('node:assert/strict');
@@ -68,12 +76,14 @@ assert.equal(new URL(local.API_URL).host, '127.0.0.1:56071');
 assert.equal(new URL(local.DB_URL).host, '127.0.0.1:56072');
 assert.equal(new URL(local.MAILPIT_URL || local.INBUCKET_URL).host, '127.0.0.1:56074');
 NODE
-env -i PATH="$PATH" NODE_ENV=development PORT=3271 HOSTNAME=127.0.0.1 \
+env -i PATH="$PATH" NODE_ENV=development PORT=3273 HOSTNAME=127.0.0.1 \
   NEXT_TELEMETRY_DISABLED=1 RESEARCH_LIVE_MODE=disabled BRIDGE_TALLY_RESEARCH_ENABLED=0 \
-  node scripts/integration/real-auth-server.mjs 3271 "$status" > "$results/application.private.log" 2>&1 &
+  NEXT_PUBLIC_THREADFLO_APP_URL=http://127.0.0.1:3273 NEXT_PUBLIC_THREADFLO_BRIDGE_URL=http://127.0.0.1:3273 \
+  node scripts/integration/real-auth-server.mjs 3273 "$status" > "$results/application.private.log" 2>&1 &
 app_pid=$!
-curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:3271/login -o /dev/null
+curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:3273/login -o /dev/null
 
-node --import tsx scripts/integration/merchant-csv-acceptance.cjs "$status" "$results/merchant"
-V3_AUTHENTICATED_BASE=http://127.0.0.1:3271 \
+THREADFLO_MERCHANT_ACCEPTANCE_ORIGIN=http://127.0.0.1:3273 \
+  node --import tsx scripts/integration/merchant-csv-acceptance.cjs "$status" "$results/merchant"
+V3_AUTHENTICATED_BASE=http://127.0.0.1:3273 \
   node scripts/integration/v3-item-directory.cjs "$status" "$results/scanner" scan

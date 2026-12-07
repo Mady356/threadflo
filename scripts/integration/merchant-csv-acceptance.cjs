@@ -10,7 +10,8 @@ const { chromium } = require("playwright");
 const { firstTransactions } = require("./merchant-first-transactions.cjs");
 const raw = require(resolve(process.argv[2]));
 const output = resolve(process.argv[3]);
-const base = "http://127.0.0.1:3271";
+const base = process.env.THREADFLO_MERCHANT_ACCEPTANCE_ORIGIN || "http://127.0.0.1:3271";
+assert(["http://127.0.0.1:3271", "http://127.0.0.1:3273"].includes(base));
 const mail = raw.MAILPIT_URL || raw.INBUCKET_URL;
 for (const url of [raw.API_URL, raw.DB_URL, mail]) assert.equal(new URL(url).hostname, "127.0.0.1");
 const admin = createClient(raw.API_URL, raw.SERVICE_ROLE_KEY, { auth: { persistSession: false } });
@@ -239,7 +240,7 @@ async function confirm(request, entity, job) {
         const invite = batch.invitations[0];
         assert(invite.joinPath, "Invitation returns a copyable link");
         const join = new URL(invite.joinPath);
-        assert(["127.0.0.1", "localhost"].includes(join.hostname) && join.port === "3271");
+        assert(["127.0.0.1", "localhost"].includes(join.hostname) && join.port === new URL(base).port);
         await staff.page.goto(base + join.pathname);
         await staff.page.getByLabel("Country").selectOption("1");
         await staff.page.getByLabel("Phone number").fill(testPhone.slice(1));
