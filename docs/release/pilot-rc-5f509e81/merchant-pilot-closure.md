@@ -18,6 +18,17 @@ The verified Mac loopback origin is [http://127.0.0.1:3256/login](http://127.0.0
 | Storage restore | Archived a fictional private PDF, restored it to a separate private bucket, verified SHA-256 and PDF MIME type and confirmed anonymous denial plus signed download. This covers a synthetic Storage object. Production restore still requires the actual object inventory, a verified recovery account and approved loss tolerances. |
 | Bridge | Windows x64 Bridge 0.5.1, Electron 44.12.1, source `d265cbbf`, Authenticode `NotSigned`, SHA-256 `48125747e5b710e76f8cc00a19d702280add9e2d2b15c26bf8c5d0910c0fcd31`. Prior VM pairing, re-pairing, Tally identity, downtime recovery, duplicate protection and virtual A4 are retained. The new download passed owner, excluded tenant, staff, anonymous and wrong-version checks against real isolated Auth and private Storage. It delivered exact inert fixture bytes using a no-store redirect. Customer publication stays off. [Signing and publication runbook](https://github.com/Mady356/threadflo/blob/a3b7d6f249271a402531b3e993ac7c55dec30487/docs/release/bridge/signed-pilot-download.md) |
 
+## Independent acceptance
+
+On December 6, the technical health reviewer compared baseline `621489132bd0aa7e1841e19a71ccb6779d9ecf2c` with provisional `a3b7d6f249271a402531b3e993ac7c55dec30487` using real browser sessions and a fictional tenant on the same isolated 123-entry schema. [Sanitized runtime receipt](merchant-independent-acceptance.json)
+
+- Item and supplier CSV each reported success on both revisions. Both committed zero matching rows, confirmed from a fresh authenticated session.
+- The new catalogue item was present in the authoritative HTTP read. An export from the already-open screen omitted it on both revisions. A fresh authenticated session exported it correctly.
+- Known lot and piece labels reached Search and returned no matches on baseline. On the provisional version both opened the exact stock records. Find, Sales and Production matched case-insensitively, kept unknown results distinct and left inventory unchanged.
+- Anonymous, viewer and an owner outside the release allowlist received 401, 403 and 404 from the provisional Bridge download endpoint, all private/no-store with no redirect. The configured inert-object download was exercised separately by the release workstream.
+
+The provisional candidate remains on hold. Independence covers these browser and API results. Final acceptance requires the reviewed CSV and AI inputs, their integrated SHA and the applicable hosted and physical checks.
+
 ## Hosting and founder decisions
 
 The Satvaseekr Vercel dashboard displayed a Hobby Fluid Active CPU pause that began December 4 and ends January 3, 2027. It offered **Upgrade to Pro**. The founder can open the team dashboard, verify the quoted plan and elect to upgrade or wait for the quota reset. Published Pro pricing starts at $20/month plus applicable tax and extra usage. Restoration only recovers access to the existing deployed build. Make any production routing decision separately. [Team dashboard](https://vercel.com/satvaseekr) · [Pricing](https://vercel.com/pricing)
