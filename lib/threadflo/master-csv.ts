@@ -4,7 +4,7 @@ export const maxCsvRows = 500;
 export const masterLists = {
   items: {
     label: "Items", noun: "item", destination: "Item Master", href: "/more/products",
-    headers: ["Name", "Code", "Category", "Fabric", "Colour", "Size", "HSN", "Unit", "Price", "Parent code"],
+    headers: ["Name", "Code", "Category", "Fabric", "Colour", "Size", "HSN", "Unit", "Price", "Parent code", "Supplier name", "Supplier GSTIN", "Supplier article code"],
   },
   supplier: {
     label: "Suppliers", noun: "supplier", destination: "Supplier Master", href: "/more/suppliers",

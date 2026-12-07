@@ -33,8 +33,16 @@ function prepare(kind: MasterKind, fields: Record<string, string>) {
     if (customerUUID.test(code) || customerUUID.test(parentCode)) throw new Error("Use a business item code.");
     if (hsn && !/^\d{4}(?:\d{2}){0,2}$/.test(hsn)) throw new Error("HSN must contain four, six or eight digits.");
     if (parentCode && !colour && !size) throw new Error("Enter a colour or size for a variant.");
+    const supplierName = field("supplier name", 150, true);
+    const supplierGstin = field("supplier gstin", 15).toUpperCase();
+    const article = field("supplier article code", 160);
+    if ((supplierName || supplierGstin || article) && (parentCode || !article || !(supplierName || supplierGstin))) {
+      throw new Error("Link a supplier article only on a design, with a saved supplier name or GSTIN and an article code.");
+    }
+    if (supplierGstin && !gstinState(supplierGstin)) throw new Error("Check the supplier GSTIN.");
     return {
-      title: name, code, parentCode, hsn, colour, size, fabric: field("fabric", 120),
+      title: name, code, parentCode, hsn, colour, size, article, supplierName, supplierGstin,
+      fabric: field("fabric", 120),
       category: field("category", 80) || "Uncategorised", unit: field("unit", 20) || "pcs",
       price: retailPrice(field("price", 32)),
     };
@@ -66,8 +74,10 @@ function identityKeys(kind: MasterKind, doc: Record<string, unknown>) {
   if (kind === "items") {
     const design = value("parentCode"), code = value("code");
     const variant = JSON.stringify([design, value("colour"), value("size")]);
+    const supplier = value("supplierGstin") || value("supplierName");
     return [
       code && "code:" + code,
+      supplier && "article:" + JSON.stringify([supplier, value("article")]),
       design ? "variant:" + variant : !code && "item:" + value("title") + ":" + variant,
     ].filter((key): key is string => Boolean(key));
   }
@@ -93,20 +103,23 @@ export function prepareMasterCsv(kind: MasterKind, text: string) {
   const unsupported = headers.find(value => !accepted.includes(value));
   if (unsupported) throw new Error("Unsupported column “" + unsupported.slice(0, 100) + "”. Use the template for this list.");
   const corrected = diagnostics.every(value => headers.includes(value));
+  if (!corrected && diagnostics.some(value => headers.includes(value))) {
+    throw new Error("Keep all correction report columns or remove them together.");
+  }
   const rows = records.map(({ line, values }) => {
-      const fields = Object.fromEntries(headers.map((key, i) => {
-        const original = values[i] || "";
-        return [key, (corrected ? readCorrectionCell(original) : original).trim()];
-      }));
-      let document: ReturnType<typeof prepare> | null = null;
-      let issue = "";
-      try {
-        if (values.length !== headers.length) throw new Error("Expected " + headers.length + " cells and found " + values.length + ".");
-        document = prepare(kind, fields);
-      } catch (error) {
-        issue = (error as Error).message;
-      }
-      return { number: line, values, name: (fields.name || "").slice(0, 240), document, issue };
+    const fields = Object.fromEntries(headers.map((key, i) => {
+      const original = values[i] || "";
+      return [key, (corrected ? readCorrectionCell(original) : original).trim()];
+    }));
+    let document: ReturnType<typeof prepare> | null = null;
+    let issue = "";
+    try {
+      if (values.length !== headers.length) throw new Error("Expected " + headers.length + " cells and found " + values.length + ".");
+      document = prepare(kind, fields);
+    } catch (error) {
+      issue = (error as Error).message;
+    }
+    return { number: line, values, name: (fields.name || "").slice(0, 240), document, issue };
   });
   const identities = new Map<string, Array<{ row: typeof rows[number]; value: string }>>();
   for (const row of rows) {

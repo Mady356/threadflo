@@ -37,9 +37,9 @@ export async function updateSupabaseSession(request: NextRequest) {
       : await supabase.auth.getClaims();
     const claims = verified?.claims;
     const metadata = (claims?.user_metadata ?? null) as Record<string, unknown> | null;
-    // Claims omit confirmation timestamps. Accounts still in the organization
-    // signup flow need them for appEntryBlock, so ask the Auth server for those.
-    const needsFullUser = Boolean(claims && metadata?.pending_organization === true && metadata?.organization_email_verified !== true);
+    // Pending owners and phone-only staff need GoTrue's verification dates.
+    const needsFullUser = Boolean(claims && (!claims.email ||
+      (metadata?.pending_organization === true && metadata?.organization_email_verified !== true)));
     if (!claims || needsFullUser) {
       if (!claims && !isTemporaryAuthError(claimsError)) return { response, user: null, unreachable: false };
       const { data: { user }, error } = bearer

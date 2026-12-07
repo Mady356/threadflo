@@ -116,8 +116,7 @@ async function confirm(request, entity, job) {
   const original = '"Kora, नीला",00042,Fabric,Cotton,Blue,,052010,m,"₹1,23,456.70"\r\n';
   try {
     const owner = await signup("CSV Atelier");
-    const { page, branch, location, group } = owner;
-    let { request } = owner;
+    const { page, request, branch, location, group } = owner;
     await record("registration, Mailpit verification, business and default branch");
     const secondPlace = randomUUID();
     assert.equal((await payload(await request.post(base + "/api/workspace/locations", {
@@ -210,27 +209,6 @@ async function confirm(request, entity, job) {
     assert.deepEqual(must(await admin.from("accounting_transactions").select("id").eq("business_group_id", group)), beforeLedger);
     assert.equal(must(await admin.from("inventory_units").select("id").eq("product_id", saved.id)).length, 0);
     await record("fresh authenticated session sees Masters, Purchase and Sales, with no stock or accounting writes");
-    await fresh.page.goto(base + "/more");
-    await fresh.page.getByRole("button", { name: "Account and administration" }).click();
-    await fresh.page.getByText("Log out", { exact: true }).click();
-    await fresh.page.waitForURL(url => url.pathname === "/login");
-    assert.equal((await fresh.request.get(masterUrl(branch, suppliers.kind, suppliers.id))).status(), 401);
-    await record("logout denies the durable read");
-
-    await fresh.page.locator("input[type=email]").fill(owner.email);
-    await fresh.page.getByRole("button", { name: "Forgot password" }).click();
-    const recovery = await mailLink(owner.email, /reset|recover/i);
-    await fresh.page.goto(recovery);
-    const reset = "Reset-" + randomUUID() + "!";
-    await fresh.page.getByLabel("New password").fill(reset);
-    await fresh.page.getByRole("button", { name: "Update password" }).click();
-    await fresh.page.waitForURL(url => !url.pathname.startsWith("/auth"));
-    const renewed = await session();
-    await login(renewed, owner.email, reset);
-    request = renewed.request;
-    owner.request = request;
-    await record("Mailpit password recovery and login after reset");
-
     const other = await signup("CSV Independent Business");
     const denied = await other.request.get(masterUrl(branch, suppliers.kind, suppliers.id));
     assert.equal(denied.status(), 403);
@@ -242,18 +220,26 @@ async function confirm(request, entity, job) {
     const failures = [];
     if (process.env.LOCAL_STAFF_TEST_OTP) try {
       const staff = await session();
+      const testPhone = process.env.LOCAL_STAFF_TEST_PHONE || "12025550104";
+      assert(/^1202555010[0-9]$/.test(testPhone), "Use a reserved synthetic phone number");
       async function invite(sender) {
         const batch = await payload(await sender.request.post(base + "/api/onboarding/invitations", {
-          data: { members: [{ fullName: "Synthetic Staff", phone: "+12025550104", role: "sales" }] },
+          data: { members: [{ fullName: "Synthetic Staff", phone: "+" + testPhone, role: "sales" }] },
         }));
         const invite = batch.invitations[0];
-        assert(invite.joinPath && new URL(invite.joinPath).origin === base);
-        await staff.page.goto(invite.joinPath);
+        assert(invite.joinPath, "Invitation returns a copyable link");
+        const join = new URL(invite.joinPath);
+        assert(["127.0.0.1", "localhost"].includes(join.hostname) && join.port === "3271");
+        await staff.page.goto(base + join.pathname);
         await staff.page.getByLabel("Country").selectOption("1");
-        await staff.page.getByLabel("Phone number").fill("2025550104");
+        await staff.page.getByLabel("Phone number").fill(testPhone.slice(1));
+        const otpSent = staff.page.waitForResponse(response => /\/invitations\/[^/]+\/otp$/.test(new URL(response.url()).pathname));
         await staff.page.getByRole("button", { name: "Send OTP" }).click();
+        assert((await payload(await otpSent)).sent);
         await staff.page.getByLabel("6-digit code").fill(process.env.LOCAL_STAFF_TEST_OTP);
+        const accepted = staff.page.waitForResponse(response => /\/invitations\/[^/]+\/accept$/.test(new URL(response.url()).pathname));
         await staff.page.getByRole("button", { name: "Verify and join" }).click();
+        await payload(await accepted);
         await staff.page.getByRole("heading", { name: /You joined/ }).waitFor();
       }
       await invite(owner);
@@ -262,11 +248,16 @@ async function confirm(request, entity, job) {
       assert.equal((await staff.request.get(base + "/api/workspace/product-export?entity=" + branch)).status(), 403);
       const me = (await payload(await staff.request.get(base + "/api/auth/me"))).user;
       assert.equal(me.role, "sales");
-      await record("joined Sales staff cannot import, read the owner's import or export");
+      assert.equal(me.businessId, owner.business);
+      const available = await payload(await staff.request.get(base + "/api/sales/catalogue?entity=" + branch + "&location=" + location + "&code=00042"));
+      assert(available.items.some(row => row.product.id === saved.id));
+      await record("joined Sales staff can use Sales but cannot import, read the owner's import or export");
       await new Promise(resolve => setTimeout(resolve, 31_000));
       await invite(other);
-      const switched = await payload(await staff.request.post(base + "/api/team/active", { data: { businessId: other.business } }));
-      assert.equal(switched.businessId, other.business);
+      await staff.page.getByRole("link", { name: "Open Team & businesses" }).click();
+      const switched = staff.page.waitForResponse(response => new URL(response.url()).pathname === "/api/team/active");
+      await staff.page.getByLabel("Active business").selectOption(other.business);
+      assert.equal((await payload(await switched)).businessId, other.business);
       const switchedMe = (await payload(await staff.request.get(base + "/api/auth/me"))).user;
       assert.equal(switchedMe.businessId, other.business);
       assert.equal((await staff.request.get(base + "/api/sales/catalogue?entity=" + branch + "&location=" + location)).status(), 403);
@@ -298,13 +289,47 @@ async function confirm(request, entity, job) {
     assert(csv.includes('"00042"') && csv.includes('"052010"') && csv.includes('"123456.7"'));
     assert(!csv.split("\r\n", 1)[0].includes("Stock"));
     await record("authoritative CSV beyond the 1,000-row cap matches PostgreSQL IDs", expectedProducts.length);
-    const product = must(await admin.from("products").select("id,title,category").eq("business_group_id", group).eq("title","Other synthetic item").single());
+    const linked = await confirm(request, branch, await review(request, branch, "items",
+      "Name,Code,Category,Unit,Size,Price,Supplier GSTIN,Supplier article code\n" +
+      "First synthetic garment,CSV-FIRST-LINKED,Garment,pcs,L,75,27ABCDE1234F1Z5,SYN-01\n"));
+    assert.deepEqual(reportStates(linked), { created: 1 });
+    const product = must(await admin.from("products").select("id,title,category,metadata,supplier_id")
+      .eq("business_group_id", group).eq("id",linked.rows[0].id).single());
+    assert.equal(product.supplier_id, supplier.rows[0].id);
+    await record("imported design retains its explicit supplier article mapping");
     const post = (path, data) => request.post(base + path, { data, timeout: 120_000 }).then(payload);
     const get = path => request.get(base + path, { timeout: 120_000 }).then(payload);
     const saveDraft = data => request.put(base + "/api/visual-decomposition/draft", { data, timeout: 120_000 }).then(payload);
     try {
       await firstTransactions({ post, get, saveDraft, admin, must, owner, supplier: supplier.rows[0].id, customer: customer.rows[0].id, product, record });
     } catch (error) { failures.push("First transactions: " + error.message); }
+    await fresh.page.goto(base + "/more");
+    await fresh.page.getByRole("button", { name: "Account and administration" }).click();
+    await fresh.page.getByText("Log out", { exact: true }).click();
+    await fresh.page.waitForURL(url => url.pathname === "/login");
+    assert.equal((await fresh.request.get(masterUrl(branch, suppliers.kind, suppliers.id))).status(), 401);
+    await record("logout denies the durable read");
+
+    try {
+      await fresh.page.goto(base + "/login");
+      await fresh.page.getByRole("button", { name: "Log in", exact: true }).waitFor();
+      await fresh.page.locator("input[type=email]").fill(owner.email);
+      const recoveryRequested = fresh.page.waitForResponse(response =>
+        new URL(response.url()).pathname.endsWith("/auth/v1/recover"), { timeout: 20_000 });
+      await fresh.page.getByRole("button", { name: "Forgot password" }).click();
+      assert((await recoveryRequested).ok(), "GoTrue accepted the password recovery request");
+      const recovery = await mailLink(owner.email, /reset|recover/i);
+      await fresh.page.goto(recovery);
+      const reset = "Reset-" + randomUUID() + "!";
+      await fresh.page.getByLabel("New password").fill(reset);
+      const changed = fresh.page.waitForResponse(response =>
+        response.request().method() === "PUT" && new URL(response.url()).pathname.endsWith("/auth/v1/user"));
+      await fresh.page.getByRole("button", { name: "Update password" }).click();
+      assert((await changed).ok(), "GoTrue updated the password");
+      const auth = createClient(raw.API_URL, raw.ANON_KEY, { auth: { persistSession: false } });
+      assert(must(await auth.auth.signInWithPassword({ email: owner.email, password: reset })).user);
+      await record("Mailpit password recovery and login after reset");
+    } catch (error) { failures.push("Password reset: " + error.message.split("Call log:")[0].trim()); }
     await record("browser page errors", [...diagnostics]);
     if (failures.length) {
       results.failures = failures;

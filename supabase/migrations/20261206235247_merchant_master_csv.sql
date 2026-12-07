@@ -70,6 +70,8 @@ returns jsonb language plpgsql stable security invoker set search_path=public,pg
 declare
   candidates uuid[];
   parent uuid;
+  linked_supplier uuid;
+  article text:=item_identity_key(doc->>'article');
   item products%rowtype;
   legacy jsonb;
   supplier external_parties%rowtype;
@@ -81,6 +83,15 @@ declare
   exact_match boolean;
 begin
   if p_kind='items' then
+    if article<>'' then
+      candidates:=array(select a.id from external_parties a where a.business_group_id=p_group and a.party_type in ('supplier','manufacturer')
+        and (coalesce(doc->>'supplierName','')='' or lower(btrim(a.name))=lower(doc->>'supplierName'))
+        and (coalesce(doc->>'supplierGstin','')='' or upper(btrim(a.gstin))=doc->>'supplierGstin') limit 2);
+      if cardinality(candidates)<>1 then
+        return jsonb_build_object('state','correction','reason','The supplier reference must identify one saved supplier.');
+      end if;
+      linked_supplier:=candidates[1];
+    end if;
     if parent_code<>'' then
       candidates:=array(select p.id from products p where p.business_group_id=p_group and p.current_entity_id=p_entity
         and p.status<>'archived' and p.parent_product_id is null and (
@@ -98,6 +109,11 @@ begin
           lower(to_jsonb(p)->>'business_product_code'),lower(p.metadata->>'barcode_value'))
         or exists(select 1 from item_colour_code_aliases a where a.business_id=p_business and a.product_id=p.id and lower(a.code)=item_code)
       ))
+      or (linked_supplier is not null and (
+        (p.supplier_id=linked_supplier and item_identity_key(p.metadata->>'supplier_item_code')=article)
+        or exists(select 1 from purchase_item_code_map a where a.business_id=p_business and a.product_id=p.id
+          and a.supplier_id=linked_supplier and item_identity_key(a.supplier_item_code)=article)
+      ))
       or (p.current_entity_id=p_entity and p.status<>'archived' and p.parent_product_id is not distinct from parent
         and lower(coalesce(p.metadata->>'colour',''))=lower(doc->>'colour') and lower(coalesce(p.metadata->>'size',''))=lower(doc->>'size')
         and (parent is not null or (item_code='' and lower(btrim(p.title))=lower(doc->>'title'))))
@@ -107,6 +123,8 @@ begin
       legacy:=merchant_csv_legacy_master(p_group,item.item_master_id);
       exact_match:=item.current_entity_id=p_entity and item.status<>'archived'
         and item.parent_product_id is not distinct from parent
+        and item.supplier_id is not distinct from linked_supplier
+        and item_identity_key(item.metadata->>'supplier_item_code')=article
         and (item_code='' or lower(coalesce(nullif(item.metadata->>'business_product_code',''),nullif(to_jsonb(item)->>'business_product_code',''),item.internal_code,item.barcode,''))=item_code)
         and item.title=doc->>'title' and coalesce(item.category,'Uncategorised')=doc->>'category'
         and coalesce(nullif(legacy->>'default_unit',''),nullif(item.metadata->>'unit',''),'pcs')=doc->>'unit'
@@ -145,7 +163,7 @@ begin
         and coalesce(nullif(customer.metadata->>'stateCode',''),left(nullif(customer.metadata->>'gstin',''),2),'')=doc->>'state';
     end if;
   end if;
-  if cardinality(candidates)=0 then return jsonb_build_object('state','pending','parent',parent); end if;
+  if cardinality(candidates)=0 then return jsonb_build_object('state','pending','parent',parent,'supplier',linked_supplier); end if;
   if exact_match then
     return jsonb_build_object('state','exists','id',candidates[1],'reason','The saved record already matches.');
   end if;
@@ -176,7 +194,7 @@ declare job merchant_csv_imports%rowtype; line jsonb; checked jsonb; issue text;
 begin
   perform merchant_csv_scope(p_business,p_group,p_entity,p_actor,p_kind);
   if p_kind not in ('items','supplier','customer') or jsonb_array_length(p_rows) not between 1 and 500
-    or jsonb_array_length(p_headers) not between 1 and 13 then raise exception 'merchant_csv_invalid'; end if;
+    or jsonb_array_length(p_headers) not between 1 and 16 then raise exception 'merchant_csv_invalid'; end if;
   insert into merchant_csv_imports(business_id,actor_id,id,group_id,entity_id,kind,filename,fingerprint,headers)
     values(p_business,p_actor,p_id,p_group,p_entity,p_kind,p_file,p_fingerprint,p_headers) on conflict do nothing;
   if not found then
@@ -208,7 +226,10 @@ begin
   if not found then return null; end if;
   -- Serialize competing imports and share the corresponding manual Masters locks.
   perform pg_advisory_xact_lock(hashtextextended(p_group::text||':merchant-csv:'||p_kind,0));
-  if p_kind='items' then perform pg_advisory_xact_lock(hashtextextended(p_business::text||':catalogue-code',0));
+  if p_kind='items' then
+    -- A supplier article linked during an import shares the Purchase writer's lock.
+    perform pg_advisory_xact_lock(hashtextextended(p_business::text||':purchase-share-post',0));
+    perform pg_advisory_xact_lock(hashtextextended(p_business::text||':catalogue-code',0));
   elsif p_kind='supplier' then perform pg_advisory_xact_lock(hashtextextended(p_group::text||':contacts',0)); end if;
 
   for line in select * from merchant_csv_import_rows r where r.business_id=p_business and r.actor_id=p_actor and r.import_id=p_id
@@ -233,9 +254,11 @@ begin
       begin
         if p_kind='items' then
           saved:=item_master_command(p_business,p_group,p_actor,p_entity,line.operation_id,
-            (doc-array['parentCode','hsn','fabric','price'])||jsonb_build_object('action','create','parent',checked->'parent'));
+            (doc-array['parentCode','hsn','fabric','price','article','supplierName','supplierGstin'])||jsonb_build_object('action','create','parent',checked->'parent'));
           master:=(saved->>'id')::uuid;
-          update products set fabric=nullif(doc->>'fabric',''),metadata=metadata||jsonb_strip_nulls(jsonb_build_object(
+          update products set supplier_id=(checked->>'supplier')::uuid, fabric=nullif(doc->>'fabric',''),
+            metadata=metadata||jsonb_strip_nulls(jsonb_build_object(
+            'supplier_item_code',nullif(doc->>'article',''),
             'fabric',nullif(doc->>'fabric',''),'hsn_sac',nullif(doc->>'hsn',''),
             'gst_inclusive_retail_rate',nullif(doc->'price','null'::jsonb)))
             where id=master and business_group_id=p_group and current_entity_id=p_entity;

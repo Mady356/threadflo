@@ -5,6 +5,7 @@ const { blankJob } = require("../../lib/production/workspace.ts");
 
 async function firstTransactions({ post, get, saveDraft, admin, must, owner, supplier, customer, product, record }) {
   const { branch, location, group, business, actor } = owner;
+  const code = product.metadata.business_product_code;
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
   const details = await get("/api/workspace/business-details?entity=" + branch);
   const setup = await post("/api/workspace/business-details", {
@@ -26,7 +27,7 @@ async function firstTransactions({ post, get, saveDraft, admin, must, owner, sup
       physical_receipt_confirmed: true, tax_treatment: "cgst_sgst", reverse: false,
     },
     lines: [{
-      id: randomUUID(), pid: product.id, name: product.title, code: "C-NEW", supplierCode: "SYN-01",
+      id: randomUUID(), pid: product.id, selectedProductId: product.id, name: product.title, code, supplierCode: "SYN-01",
       category: product.category, qty: 3, receivedQty: 3, unit: "pcs", rate: 40, gst: 5, hsn: "620442",
       receiptPartitions: JSON.stringify([{ id: "receiving", colour: "Blue", size: "L", quantity: 3, location }]),
     }],
@@ -60,7 +61,7 @@ async function firstTransactions({ post, get, saveDraft, admin, must, owner, sup
         retail_workflow_version: 1, gst_reviewed: true,
       },
       lines: [{
-        id: saleLine, pid: product.id, name: product.title, code: "C-NEW", qty: 1, unit: "pcs", rate, stockId: piece.id,
+        id: saleLine, pid: product.id, name: product.title, code, qty: 1, unit: "pcs", rate, stockId: piece.id,
         stockBarcode: piece.barcode, stockRevision: Number(piece.metadata?.pieceRevision || 0),
         pieceColour: piece.metadata?.pieceColour, priceKnown: true, tax_profile: JSON.stringify(profile),
         handover: "Take now", handoverExplicit: true,
@@ -97,7 +98,7 @@ async function firstTransactions({ post, get, saveDraft, admin, must, owner, sup
   const stock = pieces.find(candidate => candidate.id !== piece.id);
   assert(stock, "another received piece available for Production");
   const job = blankJob(randomUUID(), branch, time);
-  const input = { id: randomUUID(), stockId: stock.id, productId: product.id, name: product.title, code: "C-NEW",
+  const input = { id: randomUUID(), stockId: stock.id, productId: product.id, name: product.title, code,
     unit: "pcs", quantity: 1, used: 0, unused: 0, scrap: 0, loss: 0 };
   Object.assign(job, {
     worker, source: location, process: "Embroidery", inputs: [input],

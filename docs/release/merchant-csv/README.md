@@ -6,13 +6,13 @@ The workflow lives under **More → Settings → Import / export**. The existing
 
 | List | Columns | Creation authority |
 | --- | --- | --- |
-| Items | Name, Code, Category, Fabric, Colour, Size, HSN, Unit, Price, Parent code | Item Master catalogue command and products |
+| Items | Name, Code, Category, Fabric, Colour, Size, HSN, Unit, Price, Parent code, Supplier name, Supplier GSTIN, Supplier article code | Item Master catalogue command and products |
 | Suppliers | Name, Phone, City, GSTIN, State, Notes | More contact command and external parties |
 | Customers | Name, Phone, City, GSTIN, State, Type, Notes | Customer Master command and Sales customers |
 
 Name is required. Files may contain up to 500 nonblank data rows and 2,000,000 bytes. The parser accepts UTF-8 with an optional BOM, quoted fields, commas, doubled quotes and multiline values. Unknown headers and malformed quoting fail review. Cell-count mismatches and invalid fields are row corrections. Original field strings and physical CSV line numbers are retained with the import.
 
-Item prices are INR catalogue defaults, inclusive of GST, with up to two decimals. The parser accepts standard and Indian digit grouping and an optional INR marker. Code and HSN remain text. For example, `00042` and `052010` retain their zeros. A supplied HSN remains a catalogue reference. The item tax review still establishes the classification used to issue invoices. The defaults for missing item category and unit are Uncategorised and pcs. A blank code uses the existing pending-code workflow. A variant can reference the business code or retained alias of a previously saved active design in the selected branch. It needs colour or size. Named designs are distinct from their variants and physical pieces.
+Item prices are INR catalogue defaults, inclusive of GST, with up to two decimals. The parser accepts standard and Indian digit grouping and an optional INR marker. Code and HSN remain text. For example, `00042` and `052010` retain their zeros. A supplied HSN remains a catalogue reference. The item tax review still establishes the classification used to issue invoices. The defaults for missing item category and unit are Uncategorised and pcs. A blank code uses the existing pending-code workflow. A variant can reference the business code or retained alias of a previously saved active design in the selected branch. It needs colour or size. Named designs are distinct from their variants and physical pieces. To receive a design using a supplier article, first create or import the supplier. Enter its saved name or GSTIN and the article code on the design row. Threadflo checks the saved supplier and article against the same product identities that Purchase uses. Variants inherit their design context and do not assign a second supplier article.
 
 Supplier phones retain their entered formatting and use the shared normalization for identity checks. Customer mobiles use the existing Sales format. GSTIN and state use the existing contact validation. City maps to the supplier location or customer address. Customer type defaults to Retail. The existing contact and customer tables remain independent because historical external-party IDs and canonical Sales customer IDs represent different workflows.
 
@@ -37,12 +37,13 @@ The previous client-store transaction JSON and business snapshot downloads displ
 
 ## Release handoff
 
-Apply the two forward migrations in order on the release agent's isolated target copy:
+Apply the three forward migrations in order on the release agent's isolated target copy:
 
 1. `20261206235247_merchant_master_csv.sql` adds the tenant- and actor-scoped import ledger, row confirmation commands and export paging. It depends on the Item Master catalogue, colour aliases, More contact audit, shared customer master and Purchase supplier registration commands in the pilot chain.
 2. `20261207000504_merchant_branch_registration_review.sql` extends the existing Business details transaction and receipt. The owner or admin can record the branch registration type after reviewing the saved GSTIN and billing address. Existing IRP and turnover data are preserved on a re-review of the same GSTIN and registration type. Initial turnover remains unknown and existing e-invoice review gates still apply.
+3. `20261207002036_merchant_staff_invitation_acceptance.sql` makes a verified staff acceptance, membership receipt and initial branch grant atomic. The invitation page uses an invitation-specific OTP request. Operational staff get access to the initial branch after accepting, subject to existing permissions. Authorized staff can sign in using their accepted link and verified phone while their membership is active. Owners still verify through email when creating an organization.
 
-Rebuild the target-specific release manifest from the approved target snapshot before promotion. The historical manifest is unchanged. The fresh operational replay now includes forward migrations appended to its reviewed chain. The application change and both migrations should be promoted together after release approval. This task uses isolated data only.
+Rebuild the target-specific release manifest from the approved target snapshot before promotion. The historical manifest is unchanged. The fresh operational replay now includes forward migrations appended to its reviewed chain. The application change and all three migrations should be promoted together after release approval. This task uses isolated data only.
 
 ## Evidence
 
@@ -50,7 +51,7 @@ The [baseline browser run](evidence/baseline.json) used the reviewed pilot SHA `
 
 The three visual references are [complete](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=3040-39809), [partial](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=3040-39833) and [interrupted](https://www.figma.com/design/ecM1Kq4dgHe4s4uuesqtK7?node-id=3040-39882). The browser uses Threadflo task headers, notice and button tokens, and compact navigation rows. The device status bar in the Figma phone frame is native device chrome. The local screenshots show the app's Local preview marker.
 
-Run the browser acceptance script against a disposable local Supabase instance with GoTrue, PostgREST and Mailpit. Set the site URL to `http://127.0.0.1:3271`, allow its auth callback paths, require email confirmation and apply the full migration tree. Hosted email, SMS delivery and IRP registration require separate acceptance. Local staff acceptance uses the reserved NANP test number `12025550104` in the Supabase `auth.sms.test_otp` map and the matching value in `LOCAL_STAFF_TEST_OTP`.
+Run the browser acceptance script against a disposable local Supabase instance with GoTrue, PostgREST and Mailpit. Set the site URL to `http://127.0.0.1:3271`, allow its auth callback paths, require email confirmation and apply the full migration tree. Hosted email, SMS delivery and IRP registration require separate acceptance. Local staff acceptance uses the reserved NANP test number `12025550104` in the Supabase `auth.sms.test_otp` map and the matching value in `LOCAL_STAFF_TEST_OTP`. The disposable stack uses placeholder SMS provider configuration for the fixed test number. Set `LOCAL_STAFF_TEST_PHONE` to another mapped, reserved 202-555-0100 through 0109 number when repeating the test. [Supabase local auth testing](https://supabase.com/docs/guides/auth/testing-auth-flows)
 
 ```sh
 node scripts/integration/real-auth-server.mjs 3271 <local-status.json>
