@@ -1,9 +1,9 @@
 # 04 — Intelligence experiment and reliability suite
 
-Everything here uses **synthetic data** (`lib/communication-lab/fixtures.ts`): one fictional shop, 24 messages across a customer, two walk-ins, a same-name stranger, a supplier, a karigar group and a hostile sender. No real conversation was used. **A passing synthetic test is not evidence of production WhatsApp reliability.**
+Everything here uses **synthetic data** (`lib/communication-lab/fixtures.ts`): one fictional shop, 27 messages across a customer, three walk-ins, a same-name stranger, a supplier, a karigar group and a hostile sender. No real conversation was used. **A passing synthetic test is not evidence of production WhatsApp reliability.**
 
 ```bash
-npm run test:communication-lab        # 24 tests, ~1 s, no network, no database
+npm run test:communication-lab        # 26 tests, ~1 s, no network, no database
 ```
 
 ## Intelligence: what the rules found
@@ -16,8 +16,8 @@ The rules are deterministic (`comm-lab-rules@1`, `lib/communication-lab/intellig
 | customer | price_objection | observation | 0.80 | Price objection | — |
 | customer | purchase_intent | **claim** | 0.64 | Said they intend to buy — a claim, not a sale | follow up (approval) |
 | customer | preference | claim | 0.56 | Stated a preference (green) | — |
-| customer | unresolved_product_inquiry | observation | 0.40 | ×2: "Do you have this cap in blue?" and "Do you have the blue cap?" had no catalogue match. Threadflo could not tell which product, which is **not** evidence the shop lacks it | — |
-| customer | unmet_demand | observation | 0.60 | Rohan asked for the blue cap; the shop replied it is not available. Cites both messages. An unavailable item is **not** a lost sale | review stocking (approval) |
+| customer | unresolved_product_inquiry | observation | 0.40 | ×4: the cap and visor questions (Neha, Rohan, Kiran ×2) had no catalogue match. Threadflo could not tell which product, which is **not** evidence the shop lacks it | — |
+| customer | unmet_demand | observation | 0.60 | ×2. Rohan asked for the blue cap and the shop *quoted* his question in replying "not available". Kiran asked for the blue cap, then the red visor, and the shop replied "The red visor is not available." without quoting; this is attributed to the visor only. Each cites the inquiry and the reply. An unavailable item is **not** a lost sale | review stocking (approval) |
 | supplier | quotation | claim | 0.80 | Quoted ₹220 per m | — |
 | supplier | dispatch_claim | **claim** | 0.80 | Supplier reports 30 dispatched. Threadflo shows 0 of 30 received. Dispatch and receipt are separate events, and both are true while goods are in transit, so this is neither a discrepancy nor overdue | check goods on arrival (approval). **Receiving is not recorded from the message.** |
 | supplier | delivery_delay | claim | 0.80 | Says 4 days late (uses the *edited* text) | — |
@@ -40,6 +40,7 @@ Suggested record links: 4, all by phone match, all `suggested` at 0.6. The secon
 - Role (customer, supplier, worker) comes from a *suggested* link, so confidence is capped at 0.8, or 0.5 when unknown.
 - A supplier's dispatch statement is always a `claim`. No rule emits a `discrepancy` or "overdue" from dispatch versus receipt alone.
 - Unmet demand needs the shop's own "not available" reply. A product inquiry with no catalogue match is `unresolved_product_inquiry` and is never counted as unmet demand.
+- The reply is attributed to an inquiry by an explicit quote (resolved within the same provider). An unquoted reply counts only when its wording shares an item word, with filler words such as "the", "sorry" and "available" excluded, with exactly **one** pending inquiry. "Sorry, unavailable" while two inquiries are pending is attributed to neither. The rule is deterministic and uses no product names or fixture ids.
 - When a conversation has a sequence gap, or its account has an unresolved history issue, "unanswered" is labelled as possible (0.4) and carries no proposed action.
 
 ### Is it useful?
@@ -69,7 +70,7 @@ Not built: supplier responsiveness metrics, repeated-problem clustering, bottlen
 | 13 | Edits and deletions | Revisions kept, original preserved; deleted content cleared; edit after delete ignored |
 | 14 | Unsupported types | Recorded, not dropped or faked |
 | 15 | Cross-merchant isolation | Same phone in two merchants → two identities; misrouted events rejected; queries, insights and deletion are merchant-scoped |
-| 16 | Provider replacement | The same direct-chat scenario through both providers → **identical canonical records**; provider swapped under a live account without data loss; groups reported unrepresentable on Cloud |
+| 16 | Provider replacement | The same direct-chat scenario through both providers → **identical canonical records**; provider swapped under a live account without data loss, with the new provider delivering only post-switch messages (a bare message id is not evidence that two providers mean the same message); groups reported unrepresentable on Cloud |
 | 17 | Data deletion | Account deletion leaves zero rows |
 | 18 | Consent | A real test number cannot be added without consent |
 | 19 | Intelligence | See above |
@@ -78,8 +79,10 @@ Not built: supplier responsiveness metrics, repeated-problem clustering, bottlen
 | 22 | Malformed history event | The last page holds a valid message, a malformed event and an unsupported sticker → `complete: false`, cursor kept at the last safe page, `historyIssue` recorded and shown in the lab. `rejected` and `unsupported` stay distinct. A corrected retry completes without duplicating messages, and "unanswered" is uncertain until it does |
 | 23 | Provider switch continuity | Inbound via linked device, switch to Cloud, shop reply in the same chat → same canonical conversation, order c1→c2, each message keeps its own provider in provenance, the reply clears "unanswered" |
 | 24 | Ambiguous continuity | Two earlier chats share the number → the new chat stays separate and lists both in `possibleSameAs`; a same-name, different-number chat never merges |
+| 25 | Provider-local message ids | A (linked device) and B (Cloud) both use message id `m1` on one account → two messages in separate conversations, and B's edit reaches only B. This holds whether the edit arrives before or after B's message. Replays from either provider are `duplicate` |
+| 26 | Stockout attribution | Blue cap + red visor pending: "The red visor is not available." → one observation (visor + reply), cap unresolved; "Sorry, unavailable" → none; the same reply quoting the cap → the cap only |
 
-Mutation check: with deduplication disabled, tests 2, 7 and 16 fail. Tests 19–24 were written first and failed against `b45652f3`: an attachment fetched after revocation, `complete: true` despite a rejected event, the reply split into a second conversation, no exposed ambiguous match, PO-104 labelled `discrepancy`, and both cap inquiries counted as unmet demand.
+Mutation check: with deduplication disabled, tests 2, 7 and 16 fail. Tests 19–24 were written first and failed against `b45652f3`: an attachment fetched after revocation, `complete: true` despite a rejected event, the reply split into a second conversation, no exposed ambiguous match, PO-104 labelled `discrepancy`, and both cap inquiries counted as unmet demand. Tests 25–26 failed against `c2b42af2`: B's message reported `applied` but was not stored (1 message, not 2), and A's text became B's edit in either order; the unquoted visor reply was also attributed to the cap (`[q1,r]` and `[q2,r]`).
 
 ### Measured (this Mac, Node 22, in-memory, synthetic)
 

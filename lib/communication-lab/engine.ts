@@ -10,6 +10,7 @@ import {
   type Message,
   type NormalizedEvent,
   type ProviderIdentity,
+  type ProviderKind,
   type RawEvent,
 } from "./types";
 
@@ -33,10 +34,12 @@ export class CommunicationEngine {
   messages = new Map<string, Message>();
   attachments = new Map<string, Attachment>();
   rawEvents: RawEvent[] = [];
-  private eventKeys = new Set<string>(); // `${accountId}:${providerEventKey}`
-  private byProviderMessage = new Map<string, string>(); // `${accountId}:${providerMessageId}` → message id
+  // Provider ids are only unique within one provider, so every key is `${accountId}:${providerKind}:${id}`.
+  private eventKeys = new Set<string>(); // provider event keys
+  private byProviderMessage = new Map<string, string>(); // provider message id → message id
   private deferred = new Map<string, Deferred[]>(); // edits/statuses that arrived before their message
   private providers = new Map<string, CommunicationProvider>();
+  private retired = new Map<string, CommunicationProvider>(); // `${accountId}:${providerKind}`: earlier providers, kept to read their replays
   private clock: () => Date;
 
   constructor(opts: { clock?: () => Date } = {}) {
@@ -59,6 +62,8 @@ export class CommunicationEngine {
   /** Swap the provider behind an account without touching canonical data. */
   replaceProvider(accountId: string, provider: CommunicationProvider) {
     const account = this.account(accountId);
+    if (account.providerKind !== provider.kind) this.retired.set(`${accountId}:${account.providerKind}`, this.providerFor(accountId));
+    this.retired.delete(`${accountId}:${provider.kind}`);
     account.providerKind = provider.kind;
     account.historyCursor = null;
     account.historyComplete = false;
@@ -101,6 +106,7 @@ export class CommunicationEngine {
     for (const key of [...this.eventKeys]) if (key.startsWith(`${accountId}:`)) this.eventKeys.delete(key);
     for (const key of [...this.byProviderMessage.keys()]) if (key.startsWith(`${accountId}:`)) this.byProviderMessage.delete(key);
     for (const key of [...this.deferred.keys()]) if (key.startsWith(`${accountId}:`)) this.deferred.delete(key);
+    for (const key of [...this.retired.keys()]) if (key.startsWith(`${accountId}:`)) this.retired.delete(key);
     this.accounts.delete(accountId);
     this.providers.delete(accountId);
     return counts;
@@ -111,30 +117,35 @@ export class CommunicationEngine {
   /**
    * Entry point for webhook deliveries. `merchantId` comes from Threadflo's own
    * routing (which account the endpoint belongs to), never from the payload.
+   * `origin` is the provider whose endpoint received it; it defaults to the account's
+   * current provider. An earlier provider's replay is read by that provider and keeps its origin.
    */
-  ingest(merchantId: string, accountId: string, raw: unknown, via: RawEvent["via"] = "webhook") {
+  ingest(merchantId: string, accountId: string, raw: unknown, via: RawEvent["via"] = "webhook", origin?: ProviderKind) {
     const account = this.accounts.get(accountId);
+    const kind = origin ?? account?.providerKind ?? "simulated_cloud_api";
     const payloadBytes = Buffer.byteLength(JSON.stringify(raw ?? null));
     const record = (outcome: RawEvent["outcome"], detail: string, key: string | null = null) => {
-      const row: RawEvent = { id: randomUUID(), merchantId, accountId, providerKind: account?.providerKind || "simulated_cloud_api", providerEventKey: key, receivedAt: this.now(), via, payloadBytes, outcome, detail };
+      const row: RawEvent = { id: randomUUID(), merchantId, accountId, providerKind: kind, providerEventKey: key, receivedAt: this.now(), via, payloadBytes, outcome, detail };
       this.rawEvents.push(row);
       return row;
     };
     if (!account || account.merchantId !== merchantId) return [record("rejected", "Unknown account for this merchant")];
     if (account.state === "revoked") return [record("rejected", "Account revoked")];
 
+    const provider = this.providerOf(accountId, kind);
+    if (!provider) return [record("rejected", `No ${kind} provider for this account`)];
     let events: NormalizedEvent[];
     try {
-      events = this.providerFor(accountId).normalize(raw);
+      events = provider.normalize(raw);
     } catch (error) {
       return [record("rejected", `Could not normalise: ${(error as Error).message}`)];
     }
     return events.map((event) => {
-      const dedupeKey = `${accountId}:${event.providerEventKey}`;
+      const dedupeKey = `${accountId}:${kind}:${event.providerEventKey}`;
       if (this.eventKeys.has(dedupeKey)) return record("duplicate", event.type, event.providerEventKey);
       this.eventKeys.add(dedupeKey);
       const row = record("applied", event.type, event.providerEventKey);
-      row.outcome = this.apply(account, event, row.id);
+      row.outcome = this.apply(account, kind, event, row.id);
       return row;
     });
   }
@@ -168,13 +179,16 @@ export class CommunicationEngine {
 
   async storeAttachments(accountId: string) {
     const account = this.account(accountId);
-    const provider = this.providerFor(accountId);
     // Re-read state on each step: revocation or deletion can land while a download is awaited.
     const stopped = () => !this.accounts.has(accountId) || account.state === "revoked";
     for (const attachment of this.attachments.values()) {
       if (stopped()) return; // no provider calls once access is revoked
       if (attachment.status !== "pending" && attachment.status !== "failed") continue;
-      if (this.messages.get(attachment.messageId)?.accountId !== accountId) continue;
+      const message = this.messages.get(attachment.messageId);
+      if (message?.accountId !== accountId) continue;
+      // A media ref only means something to the provider that issued it.
+      const provider = this.providerOf(accountId, message.providerKind);
+      if (!provider) continue;
       try {
         const file = await provider.fetchAttachment(account, attachment.providerRef);
         // Access may have been revoked (or the data deleted) while the download was in flight.
@@ -217,7 +231,14 @@ export class CommunicationEngine {
 
   // ── Internals ─────────────────────────────────────────────────────────────
 
-  private apply(account: CommAccount, event: NormalizedEvent, rawEventId: string): RawEvent["outcome"] {
+  /** The message a reply quotes, resolved within the replying message's own provider. */
+  replyTarget(message: Message) {
+    if (!message.replyToProviderMessageId) return null;
+    const id = this.byProviderMessage.get(`${message.accountId}:${message.providerKind}:${message.replyToProviderMessageId}`);
+    return id ? this.messages.get(id) ?? null : null;
+  }
+
+  private apply(account: CommAccount, kind: ProviderKind, event: NormalizedEvent, rawEventId: string): RawEvent["outcome"] {
     switch (event.type) {
       case "unsupported":
         return "unsupported";
@@ -225,27 +246,27 @@ export class CommunicationEngine {
         this.setState(account, event.state, event.reason);
         return "applied";
       case "message":
-        this.applyMessage(account, event, rawEventId);
+        this.applyMessage(account, kind, event, rawEventId);
         return "applied";
       default: {
-        const messageId = this.byProviderMessage.get(`${account.id}:${event.providerMessageId}`);
+        const key = `${account.id}:${kind}:${event.providerMessageId}`;
+        const messageId = this.byProviderMessage.get(key);
         if (!messageId) {
-          // Out of order: hold until the message arrives instead of dropping it.
-          const key = `${account.id}:${event.providerMessageId}`;
+          // Out of order: hold until the message arrives instead of dropping it. The key keeps its provider.
           this.deferred.set(key, [...(this.deferred.get(key) || []), { event, rawEventId }]);
           return "deferred";
         }
-        this.applyToMessage(account, this.messages.get(messageId)!, event, rawEventId);
+        this.applyToMessage(account, kind, this.messages.get(messageId)!, event, rawEventId);
         return "applied";
       }
     }
   }
 
-  private applyMessage(account: CommAccount, event: Extract<NormalizedEvent, { type: "message" }>, rawEventId: string) {
-    const existing = this.byProviderMessage.get(`${account.id}:${event.providerMessageId}`);
-    if (existing) return; // same message under a different event key (e.g. webhook and history)
-    const conversation = this.conversation(account, event);
-    const sender = this.identity(account, event.sender, event.fromBusiness);
+  private applyMessage(account: CommAccount, kind: ProviderKind, event: Extract<NormalizedEvent, { type: "message" }>, rawEventId: string) {
+    const key = `${account.id}:${kind}:${event.providerMessageId}`;
+    if (this.byProviderMessage.has(key)) return; // same message under a different event key (e.g. webhook and history)
+    const conversation = this.conversation(account, kind, event);
+    const sender = this.identity(account, kind, event.sender, event.fromBusiness);
     if (!conversation.participantIds.includes(sender.id)) conversation.participantIds.push(sender.id);
     this.trackSequence(conversation, event.sequence);
 
@@ -254,6 +275,7 @@ export class CommunicationEngine {
       merchantId: account.merchantId,
       accountId: account.id,
       conversationId: conversation.id,
+      providerKind: kind,
       providerMessageId: event.providerMessageId,
       senderId: sender.id,
       direction: event.fromBusiness ? "outbound_observed" : "inbound",
@@ -276,14 +298,13 @@ export class CommunicationEngine {
       message.attachmentIds.push(attachment.id);
     }
     this.messages.set(message.id, message);
-    this.byProviderMessage.set(`${account.id}:${event.providerMessageId}`, message.id);
+    this.byProviderMessage.set(key, message.id);
 
-    const key = `${account.id}:${event.providerMessageId}`;
-    for (const held of this.deferred.get(key) || []) this.applyToMessage(account, message, held.event, held.rawEventId);
+    for (const held of this.deferred.get(key) || []) this.applyToMessage(account, kind, message, held.event, held.rawEventId);
     this.deferred.delete(key);
   }
 
-  private applyToMessage(account: CommAccount, message: Message, event: NormalizedEvent, rawEventId: string) {
+  private applyToMessage(account: CommAccount, kind: ProviderKind, message: Message, event: NormalizedEvent, rawEventId: string) {
     if (event.type === "edit") {
       if (message.state === "deleted") return;
       message.revisions.push({ text: event.text, at: event.editedAt, rawEventId });
@@ -297,7 +318,7 @@ export class CommunicationEngine {
     } else if (event.type === "status") {
       if (!message.status || STATUS_RANK[event.status] > STATUS_RANK[message.status]) message.status = event.status;
     } else if (event.type === "reaction") {
-      const sender = this.identity(account, event.sender, false);
+      const sender = this.identity(account, kind, event.sender, false);
       message.reactions = message.reactions.filter((r) => r.senderId !== sender.id);
       if (event.emoji) message.reactions.push({ senderId: sender.id, emoji: event.emoji, at: event.at });
     }
@@ -318,8 +339,7 @@ export class CommunicationEngine {
     if (last === null || sequence > last) conversation.lastSequence = sequence;
   }
 
-  private conversation(account: CommAccount, event: Extract<NormalizedEvent, { type: "message" }>) {
-    const kind = account.providerKind;
+  private conversation(account: CommAccount, kind: ProviderKind, event: Extract<NormalizedEvent, { type: "message" }>) {
     const mine = [...this.conversations.values()].filter((c) => c.accountId === account.id && c.merchantId === account.merchantId);
     const known = mine.find((c) => (c.providerKind === kind && c.providerConversationId === event.providerConversationId) || c.aliases.some((a) => a.providerKind === kind && a.providerConversationId === event.providerConversationId));
     if (known) {
@@ -343,13 +363,13 @@ export class CommunicationEngine {
     return new Set(conversation.participantIds.map((id) => this.identities.get(id)).filter((i) => i && !i.isBusiness && i.phone).map((i) => i!.phone!));
   }
 
-  /** Identities are per account. Two numbers of one merchant never share an identity row. */
-  private identity(account: CommAccount, who: ProviderIdentity, isBusiness: boolean) {
-    for (const i of this.identities.values()) if (i.accountId === account.id && i.providerIdentityId === who.providerIdentityId) {
+  /** Identities are per account and per provider: provider identity ids are provider-local. */
+  private identity(account: CommAccount, kind: ProviderKind, who: ProviderIdentity, isBusiness: boolean) {
+    for (const i of this.identities.values()) if (i.accountId === account.id && i.providerKind === kind && i.providerIdentityId === who.providerIdentityId) {
       if (who.displayName) i.displayName = who.displayName;
       return i;
     }
-    const identity: Identity = { id: randomUUID(), merchantId: account.merchantId, accountId: account.id, providerIdentityId: who.providerIdentityId, phone: normalisePhone(who.phone), displayName: who.displayName, isBusiness };
+    const identity: Identity = { id: randomUUID(), merchantId: account.merchantId, accountId: account.id, providerKind: kind, providerIdentityId: who.providerIdentityId, phone: normalisePhone(who.phone), displayName: who.displayName, isBusiness };
     this.identities.set(identity.id, identity);
     return identity;
   }
@@ -370,6 +390,10 @@ export class CommunicationEngine {
     const account = this.accounts.get(id);
     if (!account) throw Error("Unknown account");
     return account;
+  }
+
+  private providerOf(accountId: string, kind: ProviderKind) {
+    return this.accounts.get(accountId)?.providerKind === kind ? this.providers.get(accountId) : this.retired.get(`${accountId}:${kind}`);
   }
 
   private providerFor(id: string) {

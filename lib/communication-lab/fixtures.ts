@@ -39,6 +39,7 @@ const priya = { id: "u-priya", phone: P("0101"), name: "Priya" };
 const priyaOther = { id: "u-priya2", phone: P("0999"), name: "Priya" }; // same name, different person
 const walkin = { id: "u-walkin", phone: P("0555"), name: "Neha" };
 const rohan = { id: "u-rohan", phone: P("0556"), name: "Rohan" };
+const kiran = { id: "u-kiran", phone: P("0557"), name: "Kiran" };
 const mehta = { id: "u-mehta", phone: P("0201"), name: "Mehta Fabrics" };
 const ramesh = { id: "u-ramesh", phone: P("0401"), name: "Ramesh" };
 const asif = { id: "u-asif", phone: P("0402"), name: "Asif Bhai" };
@@ -72,6 +73,10 @@ export function baseScenario(): SimEvent[] {
     // The shop explicitly says the requested item is unavailable: supports a proposed unmet-demand observation
     m({ id: "r1", chat: direct(rohan), from: rohan, at: t(5, 13), text: "Do you have the blue cap?" }),
     m({ id: "r2", chat: direct(rohan), from: SHOP, fromBusiness: true, at: t(5, 13, 15), text: "Sorry, the blue cap is not available right now", replyTo: "r1" }),
+    // Two pending inquiries; the shop answers one without quoting it. Only the wording says which.
+    m({ id: "v1", chat: direct(kiran), from: kiran, at: t(5, 14), text: "Do you have the blue cap?" }),
+    m({ id: "v2", chat: direct(kiran), from: kiran, at: t(5, 14, 1), text: "Do you have the red visor?" }),
+    m({ id: "v3", chat: direct(kiran), from: SHOP, fromBusiness: true, at: t(5, 14, 10), text: "The red visor is not available." }),
     // Same display name as a customer, different number — must not be linked
     m({ id: "pp1", chat: direct(priyaOther), from: priyaOther, at: t(5, 15), text: "Is the shop open on Sunday?" }),
     m({ id: "pp2", chat: direct(priyaOther), from: SHOP, fromBusiness: true, at: t(5, 15, 5), text: "Yes, 11 to 7" }),

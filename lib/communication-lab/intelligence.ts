@@ -72,7 +72,7 @@ export function generateInsights(engine: CommunicationEngine, merchantId: string
       if (ctx.role === "external_worker" || ctx.role === "employee") productionRules(ctx, records, add, ev, roleConfidence, view.attachments);
     }
 
-    unmetDemand(messages, add, ev);
+    unmetDemand(engine, messages, add, ev);
 
     // Unanswered: last inbound message with no later business message, older than 4 hours.
     const last = messages.at(-1);
@@ -141,17 +141,35 @@ function productionRules({ message, text }: Ctx, records: BusinessRecords, add: 
 }
 
 const INQUIRY = /\b(do you have|available|in stock|milega|hai kya)\b/;
-const SAYS_UNAVAILABLE = /\b(not available|out of stock|sold out|don'?t have|do not have|nahi hai|khatam)\b/;
+const SAYS_UNAVAILABLE = /\b(not available|unavailable|out of stock|sold out|don'?t have|do not have|nahi hai|khatam)\b/;
+// Words that say nothing about which item was meant. Everything else in a message is treated as naming the item.
+const FILLER = new Set("a an the this that these those it its is are was be do does did you your we our i me my have has had any some in on of for to and or with please sorry right now today yet still not no yes ok okay available unavailable stock out sold dont don't hai kya nahi milega ji sir madam ma'am".split(" "));
+const itemWords = (text: string) => new Set((text.toLowerCase().match(/[a-z0-9']+/g) || []).filter((w) => w.length > 1 && !FILLER.has(w)));
 
-/** Unmet demand needs the shop's own words: an inquiry answered with "not available". Not a lost sale. */
-function unmetDemand(messages: Message[], add: Add, ev: Ev) {
-  messages.forEach((inquiry, i) => {
-    const asked = currentText(inquiry);
-    if (inquiry.direction !== "inbound" || !INQUIRY.test(asked.toLowerCase()) || looksLikeInstruction(asked)) return;
-    const reply = messages.slice(i + 1).find((m) => m.direction === "outbound_observed" && (m.replyToProviderMessageId === inquiry.providerMessageId || m.replyToProviderMessageId === null));
-    if (!reply || !SAYS_UNAVAILABLE.test(currentText(reply).toLowerCase())) return;
-    add({ domain: "customer", kind: "unmet_demand", summary: "Customer asked for an item; the shop replied that it is unavailable", evidence: [ev(inquiry, asked), ev(reply, currentText(reply))], confidence: 0.6, epistemic: "observation", proposedAction: { description: "Review whether to stock this item", requiresApproval: true } });
-  });
+/**
+ * Unmet demand needs the shop's own words: an inquiry answered with "not available". Not a lost sale.
+ * The answer is attributed to an inquiry only by an explicit quote, or when its wording shares an
+ * item word with exactly one pending inquiry. Anything vaguer stays unattributed.
+ */
+function unmetDemand(engine: CommunicationEngine, messages: Message[], add: Add, ev: Ev) {
+  const pending: Message[] = [];
+  for (const message of messages) {
+    const text = currentText(message);
+    if (message.direction === "inbound") {
+      if (INQUIRY.test(text.toLowerCase()) && !looksLikeInstruction(text)) pending.push(message);
+      continue;
+    }
+    const quoted = engine.replyTarget(message);
+    let inquiry = quoted && pending.includes(quoted) ? quoted : null;
+    if (!inquiry && !quoted) {
+      const words = itemWords(text);
+      const named = pending.filter((p) => [...itemWords(currentText(p))].some((w) => words.has(w)));
+      if (named.length === 1) inquiry = named[0];
+    }
+    if (!inquiry) continue;
+    pending.splice(pending.indexOf(inquiry), 1);
+    if (SAYS_UNAVAILABLE.test(text.toLowerCase())) add({ domain: "customer", kind: "unmet_demand", summary: "Customer asked for an item; the shop replied that it is unavailable", evidence: [ev(inquiry, currentText(inquiry)), ev(message, text)], confidence: 0.6, epistemic: "observation", proposedAction: { description: "Review whether to stock this item", requiresApproval: true } });
+  }
 }
 
 const currentText = (m: Message) => m.revisions.at(-1)?.text ?? (m.body.type === "text" ? m.body.text : m.body.type === "media" ? m.body.caption || "" : "");

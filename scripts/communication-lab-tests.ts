@@ -253,11 +253,12 @@ await test("provider replacement: both providers produce the same canonical reco
   assert.equal(scenario.filter((e) => e.kind === "message" && e.chat.kind === "group").every((e) => cloud.encode(e) === null), true);
 
   // Swap providers under a live account: existing data stays, new events keep flowing.
+  // Message ids are provider-local, so the new provider delivers only what happened after the switch.
   const { engine, provider, account } = await setup();
   feed(engine, provider, LAB_MERCHANT, account.id, directOnly.slice(0, 5));
   const before = engine.messages.size;
   engine.replaceProvider(account.id, cloud);
-  feed(engine, cloud, LAB_MERCHANT, account.id, directOnly);
+  feed(engine, cloud, LAB_MERCHANT, account.id, directOnly.slice(5));
   assert.equal(engine.messages.size, directOnly.filter((e) => e.kind === "message").length);
   assert.ok(before > 0);
 });
@@ -301,8 +302,7 @@ await test("intelligence: evidence-backed, proposed only, no writes, no name-bas
   const unresolved = lab.insights.filter((i) => i.kind === "unresolved_product_inquiry");
   assert.ok(unresolved.some((i) => i.evidence.some((e) => e.excerpt === "Do you have this cap in blue?")));
   const unmet = lab.insights.filter((i) => i.kind === "unmet_demand");
-  assert.equal(unmet.length, 1, "only the explicitly unavailable request counts as unmet demand");
-  assert.deepEqual(unmet[0].evidence.map((e) => providerId(e.messageId)), ["r1", "r2"], "cites the inquiry and the shop's reply");
+  assert.deepEqual(unmet.map((i) => i.evidence.map((e) => providerId(e.messageId))).sort(), [["r1", "r2"], ["v2", "v3"]], "only requests the shop said are unavailable; each cites the inquiry and the reply");
   assert.equal(unmet[0].epistemic, "observation");
   assert.doesNotMatch(unmet[0].summary, /lost|sale/i, "an unavailable item does not establish a lost sale");
   assert.equal(unmet.some((i) => i.evidence.some((e) => providerId(e.messageId) === "w1")), false);
@@ -408,6 +408,72 @@ await test("provider switch: an ambiguous or name-only match stays separate and 
   const a4 = engine.conversations.get(byProviderId(engine, "a4").conversationId)!;
   assert.equal(engine.conversations.size, 4, "a display name alone never merges");
   assert.deepEqual(a4.possibleSameAs ?? [], []);
+});
+
+// ── Review fixes, round 2 (PR #88) ──────────────────────────────────────────
+
+await test("provider switch: two providers reusing a message id stay distinct; B's edit reaches only B", async () => {
+  const A = { id: "u-cust-a", phone: "919876500601", name: "A" };
+  const B = { id: "u-cust-b", phone: "919876500602", name: "B" };
+  const chat = (w: typeof A) => ({ id: w.id, kind: "direct" as const, title: w.name, phone: w.phone });
+  const later = new Date(Date.parse(LAB_NOW) + 60_000).toISOString();
+  const textNow = (m: { revisions: { text: string }[]; body: { type: string; text?: string } }) => m.revisions.at(-1)?.text ?? m.body.text;
+  for (const editFirst of [false, true]) {
+    const { engine, provider, account } = await setup();
+    const aEvent: SimEvent = { kind: "message", id: "m1", chat: chat(A), from: A, at: LAB_NOW, text: "A's message", seq: 1 };
+    engine.ingest(LAB_MERCHANT, account.id, provider.encode(aEvent));
+    const cloud = new SimulatedProvider("simulated_cloud_api");
+    engine.replaceProvider(account.id, cloud);
+    const bMessage: SimEvent = { kind: "message", id: "m1", chat: chat(B), from: B, at: LAB_NOW, text: "B's message" };
+    const bEdit: SimEvent = { kind: "edit", id: "m1", text: "B's message, edited", at: later };
+    for (const e of editFirst ? [bEdit, bMessage] : [bMessage, bEdit]) engine.ingest(LAB_MERCHANT, account.id, cloud.encode(e));
+    const label = editFirst ? "edit before message" : "message before edit";
+    const both = [...engine.messages.values()].filter((m) => m.providerMessageId === "m1");
+    assert.equal(both.length, 2, `${label}: both messages are stored`);
+    const phoneOf = (m: (typeof both)[number]) => engine.identities.get(m.senderId)?.phone;
+    const a = both.find((m) => phoneOf(m) === A.phone)!;
+    const b = both.find((m) => phoneOf(m) === B.phone)!;
+    assert.ok(a && b, `${label}: each message keeps its own sender`);
+    assert.equal(textNow(a), "A's message", `${label}: A is untouched`);
+    assert.equal(a.state, "active");
+    assert.equal(textNow(b), "B's message, edited", `${label}: only B receives the edit`);
+    assert.notEqual(a.conversationId, b.conversationId, `${label}: separate conversations`);
+    const kindOf = (m: (typeof both)[number]) => engine.rawEvents.find((r) => r.id === m.rawEventId)!.providerKind;
+    assert.deepEqual([kindOf(a), kindOf(b)], ["simulated_linked_device", "simulated_cloud_api"]);
+    assert.equal(engine.merchantView(LAB_MERCHANT).pending, 0);
+    // Replays from either provider are idempotent.
+    assert.equal(engine.ingest(LAB_MERCHANT, account.id, cloud.encode(bMessage))[0].outcome, "duplicate");
+    assert.equal(engine.ingest(LAB_MERCHANT, account.id, cloud.encode(bEdit))[0].outcome, "duplicate");
+    assert.equal(engine.ingest(LAB_MERCHANT, account.id, provider.encode(aEvent), "webhook", "simulated_linked_device")[0].outcome, "duplicate");
+    assert.equal(engine.messages.size, 2);
+    assert.equal(b.revisions.length, 1);
+  }
+});
+
+await test("stockout reply: attributed only when a quote or the wording identifies one pending inquiry", async () => {
+  const C = { id: "u-cust-c", phone: "919876500603", name: "C" };
+  const chat = { id: C.id, kind: "direct" as const, title: C.name, phone: C.phone };
+  const shop = { id: "u-shop", phone: null, name: null };
+  const run = async (reply: string, replyTo?: string) => {
+    const { engine, provider, account } = await setup();
+    feed(engine, provider, LAB_MERCHANT, account.id, [
+      { kind: "message", id: "q1", chat, from: C, at: "2026-12-05T08:00:00.000Z", text: "Do you have the blue cap?", seq: 1 },
+      { kind: "message", id: "q2", chat, from: C, at: "2026-12-05T08:01:00.000Z", text: "Do you have the red visor?", seq: 2 },
+      { kind: "message", id: "r", chat, from: shop, fromBusiness: true, at: "2026-12-05T08:05:00.000Z", text: reply, replyTo, seq: 3 },
+    ]);
+    const { insights } = generateInsights(engine, LAB_MERCHANT, SYNTHETIC_RECORDS, LAB_NOW);
+    const pid = (id: string) => engine.messages.get(id)?.providerMessageId;
+    const cites = (kind: string) => insights.filter((i) => i.kind === kind).map((i) => i.evidence.map((e) => pid(e.messageId)));
+    assert.equal(insights.some((i) => /lost sale/i.test(i.summary)), false, "no lost-sale claim");
+    return { unmet: cites("unmet_demand"), unresolved: cites("unresolved_product_inquiry") };
+  };
+  const named = await run("The red visor is not available.");
+  assert.deepEqual(named.unmet, [["q2", "r"]], "unquoted reply naming the visor → one observation, visor only");
+  assert.ok(named.unresolved.some((ids) => ids.includes("q1")), "the blue-cap inquiry stays unresolved");
+  const generic = await run("Sorry, unavailable");
+  assert.deepEqual(generic.unmet, [], "generic reply with two pending inquiries → no stockout for either");
+  const quoted = await run("Sorry, unavailable", "q1");
+  assert.deepEqual(quoted.unmet, [["q1", "r"]], "an explicit quote resolves the inquiry");
 });
 
 const failed = results.filter((r) => !r.ok);

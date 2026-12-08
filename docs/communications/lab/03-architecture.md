@@ -56,9 +56,9 @@ Providers never pretend: the simulated Cloud profile returns `null` for group ev
 | Record | Key points |
 |---|---|
 | `CommAccount` | merchant, provider, state + reason, `purpose` (`synthetic` · `authorized_test_number`), **consent required for real numbers**, history cursor/complete, `historyIssue` (unreadable events at the last safe checkpoint) |
-| `Identity` | **Per account**: the same person on two numbers, or in two merchants, is two identities. Provider phone and profile name are stored as reported, *not* as verified facts. |
+| `Identity` | **Per account and per provider** (provider identity ids are provider-local): the same person on two numbers, in two merchants, or seen through two providers is two identities. Provider phone and profile name are stored as reported, *not* as verified facts. |
 | `Conversation` | direct or group, participants, `access` (enforced in Threadflo), `lastSequence` + `gaps` when the provider gives sequences, `providerKind` + `aliases` (chat ids from later providers, with the evidence), `possibleSameAs` (ambiguous earlier chats, unresolved) |
-| `Message` | direction (`inbound` / `outbound_observed`), provider id, sent vs ingested time, body (text · media · unsupported), reply pointer, state (active · edited · deleted), **revisions** (original kept), delivery status (monotonic), reactions, `rawEventId` |
+| `Message` | direction (`inbound` / `outbound_observed`), provider kind + provider id (unique only together), sent vs ingested time, body (text · media · unsupported), reply pointer, state (active · edited · deleted), **revisions** (original kept), delivery status (monotonic), reactions, `rawEventId` |
 | `Attachment` | kind, mime, size, status (pending · stored · failed · blocked · discarded) + reason |
 | `RawEvent` | every delivery, including duplicates and rejections, with outcome and size. Payload bodies are not kept in the lab. |
 | `RecordLink` | identity → customer / supplier / employee / external worker, **suggested only**, confidence, basis |
@@ -68,10 +68,10 @@ Providers never pretend: the simulated Cloud profile returns `null` for group ev
 
 | Case | Handling (tested in [04](04-intelligence-and-reliability.md)) |
 |---|---|
-| Duplicate events | Unique `(account, provider event key)`; the same message under two keys (webhook + history) is detected by `(account, provider message id)` |
+| Duplicate events | Unique `(account, provider kind, provider event key)`; the same message under two keys (webhook + history) is detected by `(account, provider kind, provider message id)`. Deferred updates, reply references and media refs use the same scope, and a replay keeps the provider it arrived from |
 | Out-of-order | Edits, statuses and reactions for unknown messages are held and applied when the message arrives; display order uses sequence, falling back to sent time |
 | Missing history | Gaps are recorded when sequences exist. Without sequences, completeness is **unknowable** and the capability says so. A history event that cannot be read keeps the account incomplete at the last safe checkpoint (`historyIssue`) until a retry applies it. |
-| Provider switch | A direct chat under a new provider id joins the earlier conversation only when exactly one earlier direct chat on the **same account** has the same counterpart number. If several match, it stays separate and lists them in `possibleSameAs` for a person to resolve. Display names are never evidence. |
+| Provider switch | A direct chat under a new provider id joins the earlier conversation only when exactly one earlier direct chat on the **same account** has the same counterpart number. If several match, it stays separate and lists them in `possibleSameAs` for a person to resolve. Display names are never evidence. Messages are never matched across providers: two providers can share a chat while numbering its messages independently, so a reply quoting a message from the earlier provider stays unresolved. |
 | Revocation during media download | No fetch starts for a revoked account; a fetch that resolves after revocation is discarded, never stored |
 | Delayed sync | History and live events share one idempotent path |
 | Edited / deleted | Revisions kept; deletion clears content but keeps that something existed; an edit after deletion is ignored |

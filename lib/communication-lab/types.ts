@@ -126,6 +126,7 @@ export type Identity = {
   id: string;
   merchantId: string;
   accountId: string;
+  providerKind: ProviderKind;
   providerIdentityId: string;
   phone: string | null; // provider-reported; not verification of who the person is
   displayName: string | null; // provider-reported profile name; never used for matching
@@ -156,6 +157,7 @@ export type Message = {
   merchantId: string;
   accountId: string;
   conversationId: string;
+  providerKind: ProviderKind; // provider message ids are only unique within this provider
   providerMessageId: string;
   senderId: string;
   direction: "inbound" | "outbound_observed";
