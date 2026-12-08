@@ -126,22 +126,21 @@ function readiness(order: OrderInput, line: Line, now: number) {
   const incoming = stock?.incoming?.filter(arrival => usable(arrival.evidence, now) && arrival.evidence.trust === "verified") ?? null;
   const conflicts = verified.filter(row => row.conflicts.length);
   if (conflicts.length)
-    return { line, state: "conflict" as const, available, incoming, evidence: conflicts.map(row => row.evidence) };
+    return { line, state: "conflict" as const, available, incoming, evidence: conflicts.map(row => row.evidence),
+      lineConflict: conflicts.some(row => row.orderLineId === line.id) };
 
   // A line-specific allocation check must itself be current when one is supplied.
   const allocation = matching.some(row => row.orderLineId) ? (lineChecks.length === 1 ? lineChecks[0] : undefined) : stock;
-  if (line.reserved !== null && line.reserved >= line.quantity) {
-    // A nominal hold can describe readiness, but closing a blocker requires a current allocation check.
-    return { line, state: "reserved" as const, available: null, incoming: null, evidence: line.reservationEvidence ?? [],
-      resolutionEvidence: allocation?.evidence };
-  }
+  const resolution = allocation && { evidence: allocation.evidence, orderLineId: allocation.orderLineId };
+  if (line.reserved !== null && line.reserved >= line.quantity)
+    return { line, state: "reserved" as const, available: null, incoming: null, evidence: line.reservationEvidence ?? [], resolution };
   if (!line.product) return { line, state: "unverified_mapping" as const, available: null, incoming: null, evidence: [] };
   // A product-level available balance is shared by all open lines of the same exact variant/unit.
   const needed = order.lines.filter(row => row.product === line.product && row.variant === line.variant && row.unit === line.unit)
     .reduce((total, row) => total + Math.max(0, row.quantity - (row.reserved ?? 0)), 0);
   const state = available === null ? "unknown" : available < needed ? "shortage" : "available";
   return { line, state, available, incoming, evidence: verified.map(row => row.evidence),
-    resolutionEvidence: state === "available" ? allocation?.evidence : undefined };
+    resolution: state === "available" ? resolution : undefined };
 }
 export type CaseKind =
   | "evidence_gap" | "tracking_conflict" | "failed_delivery" | "tracking_stale" | "delivery_overdue" | "pickup_overdue"
@@ -154,10 +153,11 @@ export type Finding = {
   owner: "fulfillment" | "sales" | "inventory" | "cash";
   unknown: string[];
   dueAt?: string;
+  requiresOrderLineCheck?: boolean;
   evidence: Evidence[];
   proposal: "staff_task" | "fixture_reattempt";
 };
-export type Outcome = { kind: CaseKind; subject: string; evidence: Evidence };
+export type Outcome = { kind: CaseKind; subject: string; evidence: Evidence; orderLineId?: string };
 
 export function analyze(order: OrderInput, now: number) {
   const lifecycle = states(order.observations, now);
@@ -167,7 +167,7 @@ export function analyze(order: OrderInput, now: number) {
   const policy = order.policy && order.policy.evidence.trust === "verified" && usable(order.policy.evidence, now) ? order.policy : undefined;
   const shipments = order.shipments.map(shipment => ({ ...shipment, lifecycle: states(shipment.observations, now) }));
   const add = (kind: CaseKind, message: string, recommendation: string, owner: Finding["owner"],
-    options: Partial<Pick<Finding, "subject" | "severity" | "unknown" | "dueAt" | "evidence" | "proposal">> = {}) => {
+    options: Partial<Pick<Finding, "subject" | "severity" | "unknown" | "dueAt" | "requiresOrderLineCheck" | "evidence" | "proposal">> = {}) => {
     findings.push({ kind, message, recommendation, owner, subject: "", severity: "concern",
       unknown: [], evidence: [order.orderEvidence], proposal: "staff_task", ...options });
   };
@@ -205,7 +205,8 @@ export function analyze(order: OrderInput, now: number) {
       if (row.state === "shortage" || row.state === "conflict")
         add("stock_blocked", row.state === "shortage" ? "Required stock is unavailable." : "The required stock has an allocation conflict.",
           "Review exact variant availability and reservations in Product & Stock.", "inventory",
-          { subject: row.line.id, severity: "blocker", evidence: row.evidence });
+          { subject: row.line.id, severity: "blocker", evidence: row.evidence,
+            requiresOrderLineCheck: row.state === "conflict" ? row.lineConflict : undefined });
       if (row.state === "unverified_mapping")
         add("product_mapping", "A required line lacks an exact product mapping.",
           "Review the product and variant for this order line.", "inventory", { subject: row.line.id, unknown: ["Exact product identity"] });
@@ -238,8 +239,8 @@ export function analyze(order: OrderInput, now: number) {
   resolves("preparation_stalled", lifecycle.packing, ["packed"]);
   resolves("merchant_review", lifecycle.merchant_review, ["cleared"]);
   for (const item of inventory) {
-    if (item.resolutionEvidence) outcomes.push({
-      kind: "stock_blocked", subject: item.line.id, evidence: item.resolutionEvidence,
+    if (item.resolution) outcomes.push({
+      kind: "stock_blocked", subject: item.line.id, ...item.resolution,
     });
     if (item.line.product) outcomes.push({ kind: "product_mapping", subject: item.line.id, evidence: order.orderEvidence });
   }

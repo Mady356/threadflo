@@ -111,6 +111,7 @@ function fingerprint(profile: OrderProfile, finding: Finding) {
   return createHash("sha256").update(JSON.stringify([
     profile.order.revision, profile.order.coverage, finding.kind, finding.subject, finding.severity, finding.owner, finding.proposal,
     finding.message, finding.recommendation, finding.dueAt, shipment?.account, shipment?.trackingIds, shipment?.mapping, evidence,
+    ...(finding.requiresOrderLineCheck === undefined ? [] : [finding.requiresOrderLineCheck]),
   ])).digest("hex");
 }
 

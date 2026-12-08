@@ -145,19 +145,51 @@ async function main() {
   const snapshot = changed.stock[0];
   snapshot.orderLineId = stockLine.id;
   snapshot.conflicts = ["Held reservation records 2 pieces; the allocated lot has 1."];
-  snapshot.evidence = { ...snapshot.evidence, version: "verified-mismatch", observedAt: new Date(checkedAt).toISOString() };
+  snapshot.evidence = { ...snapshot.evidence, version: "verified-mismatch", observedAt: new Date(checkedAt).toISOString(),
+    retrievedAt: new Date(checkedAt + 1500).toISOString() };
   await updateFixture(reopened, shortage, changed);
   const mismatched = await reconcileStock();
   assert.equal(mismatched.case.status, "open");
   assert.equal(mismatched.case.outcome, null);
   assert.equal(mismatched.case.subject, stockLine.id);
   assert.equal(mismatched.case.finding.evidence[0].version, "verified-mismatch");
+  assert.equal(mismatched.case.finding.requiresOrderLineCheck, true);
   assert.deepEqual(mismatched.profile.inventory.map(({ line, state }) => [line.requestedQuantity, line.quantity, line.reserved, state]), [[2, 2, 2, "conflict"]]);
   const differentLine = { ...mismatched.profile.inventory[0].line, id: randomUUID() };
   assert.equal(analyze({ ...mismatched.profile.order, lines: [differentLine] }, Date.now()).inventory[0].state, "reserved");
 
   await updateFixture(reopened, shortage, { ...changed, stock: [] });
   assert.equal((await reconcileStock()).case.status, "open", "a missing recheck cannot clear the verified conflict");
+  const productWide = {
+    ...snapshot, orderLineId: undefined, conflicts: [],
+    metrics: { available: { ...snapshot.metrics.available, value: 6 } },
+    evidence: { ...snapshot.evidence, record: "product-wide-availability", version: "six-available",
+      observedAt: new Date(checkedAt + 500).toISOString() },
+  };
+  await updateFixture(reopened, shortage, { ...changed, stock: [productWide] });
+  const unchecked = await reconcileStock();
+  assert.equal(unchecked.case.id, mismatched.case.id);
+  assert.equal(unchecked.case.revision, mismatched.case.revision);
+  assert.equal(unchecked.case.status, "open", "product-wide availability does not verify the affected allocation");
+  assert.equal(unchecked.case.outcome, null);
+  assert.ok(unchecked.revisions.every((revision: { event: string }) => revision.event !== "outcome_verified"));
+
+  // A later shortage finding can replace the current card, but the allocation
+  // requirement belongs to the whole unresolved episode.
+  const emptyProduct = {
+    ...productWide, metrics: { available: { ...productWide.metrics.available, value: 0 } },
+    evidence: { ...productWide.evidence, version: "zero-available", observedAt: new Date(checkedAt + 250).toISOString() },
+  };
+  await reopened.query("update sales_order_reservations set status='released' where id=$1", [reservation]);
+  await updateFixture(reopened, shortage, { ...changed, stock: [emptyProduct] });
+  assert.equal((await reconcileStock()).case.finding.message, "Required stock is unavailable.");
+  await reopened.query("update sales_order_reservations set status='held' where id=$1", [reservation]);
+  await updateFixture(reopened, shortage, { ...changed, stock: [productWide] });
+  const afterShortage = await reconcileStock();
+  assert.equal(afterShortage.case.status, "open");
+  assert.equal(afterShortage.case.outcome, null);
+  assert.ok(afterShortage.revisions.every((revision: { event: string }) => revision.event !== "outcome_verified"));
+
   const consistentEvidence = { ...snapshot.evidence, version: "allocation-corrected", observedAt: new Date(checkedAt + 1000).toISOString() };
   await updateFixture(reopened, shortage, { ...changed, stock: [{ ...snapshot, conflicts: [], evidence: {
     ...consistentEvidence, freshUntil: consistentEvidence.observedAt,
@@ -174,6 +206,19 @@ async function main() {
   assert.equal(corrected.case.outcome?.version, "allocation-corrected");
   assert.equal(corrected.profile.inventory[0].state, "reserved");
   assert.equal(corrected.revisions.filter((revision: { event: string }) => revision.event === "outcome_verified").length, 1);
+  assert.equal((await reconcileStock()).case.revision, corrected.case.revision, "repeated correction does not record another resolution");
+
+  const ordinaryOrder = { ...changed, commerceId: undefined, observations: [] };
+  await updateFixture(reopened, noEvidence, { ...ordinaryOrder, stock: [emptyProduct] });
+  await reconcileStock();
+  const ordinary = await select(noEvidence, "stock_blocked");
+  assert.equal(ordinary.case.status, "open");
+  await updateFixture(reopened, noEvidence, { ...ordinaryOrder, stock: [productWide] });
+  await reconcileStock();
+  const replenished = await caseDetail(owner, entity, ordinary.case.id);
+  assert.equal(replenished.case.status, "resolved");
+  assert.equal(replenished.case.outcome?.version, "six-available");
+
 
   await reopened.query(`update sales_orders set document=jsonb_set(document,'{lines,0,invoiced}','1'),revision=revision+1,updated_at=clock_timestamp() where id=$1`, [shortage]);
   await reopened.query("update sales_order_reservations set invoiced_quantity=1 where id=$1", [reservation]);
@@ -190,7 +235,7 @@ async function main() {
   await reopened.query("update sales_order_reservations set status='released' where id=$1", [reservation]);
   const cancelledRemainder = (await orderProfile(owner, entity, shortage)).inventory[0];
   assert.deepEqual([cancelledRemainder.line.quantity, cancelledRemainder.line.reserved, cancelledRemainder.state], [0, 0, "no_demand"]);
-  console.log("PASS C monitor retains a full-hold allocation conflict and resolves it once with fresh proof; partial invoices and cancellations use Sales balances");
+  console.log("PASS C monitor requires exact-line proof after a verified conflict; product-wide replenishment resolves ordinary shortages; Sales balances agree");
 
   const refund = await select(returned, "refund_review");
   assert.equal(refund.profile.shipments[0].lifecycle.physical_return.value, "received");
