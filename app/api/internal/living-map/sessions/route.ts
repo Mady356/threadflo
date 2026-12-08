@@ -4,7 +4,8 @@ import { engineeringResponseHeaders as headers, readEngineeringCommand, sameOrig
 import { engineeringTransition } from "@/lib/living-map/engineering-transition";
 import { updateBrainIndex, verifySessionDecisions } from "@/lib/living-map/session-decision-verification";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
-import { SharedKnowledge } from "@/lib/living-map/shared-knowledge";
+import { SharedKnowledge, type DecisionHistoryCursor } from "@/lib/living-map/shared-knowledge";
+import { summarizeDecision, type DecisionHistory } from "@/lib/living-map/scoped-session";
 import { component, id, invalid, object, revision, short, version } from "@/lib/living-map/scoped-session-schema";
 import { brainStatus, clientPrincipal, componentKnowledge, indexedDecisions, contextChanges, handoffNotes, sessionAccess, sessionCommand, sessionFor, sessionView, synchronizeDecision,
   type KnowledgeActor } from "@/lib/living-map/scoped-session-service";
@@ -23,6 +24,17 @@ const errors: Record<string, number> = {
 function fail(error: unknown) {
   const code = error instanceof Error && Object.hasOwn(errors, error.message) ? error.message : "knowledge_unavailable";
   return reply({ error: code }, errors[code] ?? 503);
+}
+
+function historyCursor(value: string): DecisionHistoryCursor | undefined {
+  if (value === "first") return undefined;
+  if (!/^[\w-]{1,120}$/.test(value)) return invalid();
+  let decoded: unknown;
+  try { decoded = JSON.parse(Buffer.from(value, "base64url").toString("utf8")); }
+  catch { return invalid(); }
+  const cursor = object(decoded, ["id", "at"]);
+  if (cursor.at !== null && (typeof cursor.at !== "number" || !Number.isSafeInteger(cursor.at))) return invalid();
+  return { id: id(cursor.id), at: cursor.at };
 }
 
 async function actorFor(req: NextRequest, write: boolean): Promise<KnowledgeActor | null> {
@@ -54,12 +66,24 @@ export async function GET(req: NextRequest) {
     const actor = await actorFor(req, false);
     if (!actor) return reply({ error: "not_found" }, 404);
     const params = req.nextUrl.searchParams;
-    if ([...params.keys()].some(key => !["session", "component", "componentDetail"].includes(key)) || [...params].length > 1) return invalid();
+    const history = params.get("history");
+    const keys = [...params.keys()];
+    const allowed = history === null ? ["session", "component", "componentDetail"] : ["history", "component"];
+    if (keys.some(key => !allowed.includes(key)) || new Set(keys).size !== keys.length ||
+        (history === null && keys.length > 1)) return invalid();
     const target = params.has("session") ? id(params.get("session")) : undefined;
     const node = params.has("component") ? component(params.get("component")) : undefined;
     if (node && !actor.founder && !actor.read?.includes(node)) throw new Error("not_found");
     const detail = params.has("componentDetail") ? component(params.get("componentDetail")) : undefined;
+    const after = history === null ? undefined : historyCursor(history);
     return await withLedger((store, goals) => {
+      if (history !== null) {
+        const page = store.decisionHistory(session => sessionAccess(session, actor), actor.session, node, after);
+        return reply({
+          decisions: page.decisions.map(summarizeDecision),
+          next: page.next ? Buffer.from(JSON.stringify(page.next)).toString("base64url") : null,
+        } satisfies DecisionHistory);
+      }
       if (detail) return reply(componentKnowledge(store, goals, actor, componentRegistry(), detail));
       if (target) {
         const session = sessionFor(store, actor, target);
@@ -72,8 +96,7 @@ export async function GET(req: NextRequest) {
       const catalogScope = actor.session ? sessions.flatMap(item => item.components) : actor.read;
       const scope = node ? (catalogScope && !catalogScope.includes(node) ? [] : [node]) : catalogScope;
       return reply({ brain: brainStatus(store), indexed: indexedDecisions(store, scope), sessions: sessions.map(({ id, title, objective, components, status, updated }) => ({ id, title, objective, components, status, updated })),
-        decisions: decisions.map(({ id, sessionId, status, text, components, authority, created, updated }) =>
-          ({ id, sessionId, status, text, components, authority, created, updated })) });
+        decisions: decisions.map(summarizeDecision) });
     });
   } catch (error) { return fail(error); }
 }

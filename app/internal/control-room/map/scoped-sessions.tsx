@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { mapHref, type Component } from "@/lib/living-map/component-workspace";
-import { decisionLabels, type BrainReadStatus, type Decision, type ProvenDecision, type TransitionPreview, type ScopedSession, type SessionView } from "@/lib/living-map/scoped-session";
+import { decisionLabels, type BrainReadStatus, type Decision, type DecisionHistory, type DecisionSummary, type ProvenDecision, type TransitionPreview, type ScopedSession, type SessionView } from "@/lib/living-map/scoped-session";
 import { goalHref } from "../goals/workspace-location";
 import { formatTime, label } from "../control-room-model";
 import styles from "./workspace.module.css";
@@ -41,8 +41,7 @@ export const sessionHref = (component: string, session: string) => mapHref(compo
 type Index = {
   brain: BrainReadStatus; indexed: ProvenDecision[];
   sessions: Pick<ScopedSession, "id" | "title" | "objective" | "status" | "updated" | "components">[];
-  decisions: (Pick<Decision, "id" | "sessionId" | "status" | "text" | "components" | "authority">
-    & Partial<Pick<Decision, "created" | "updated">>)[];
+  decisions: DecisionSummary[];
 };
 
 function BrainStatus({ status }: { status: BrainReadStatus }) {
@@ -77,6 +76,46 @@ export function useSessionIndex(component: string | undefined, enabled: boolean,
     return () => request.abort();
   }, [component, enabled, refresh]);
   return { data, failed };
+}
+
+type HistoryState = DecisionHistory & { component: string; pending: boolean; failed: boolean };
+
+export function useDecisionHistory(component: string, enabled: boolean) {
+  const [state, setState] = useState<HistoryState | null>(null);
+  const inFlight = useRef<AbortController | null>(null);
+  const load = useCallback(async (cursor: string | null = null) => {
+    if (!enabled || (cursor && inFlight.current)) return;
+    const request = new AbortController();
+    inFlight.current?.abort();
+    inFlight.current = request;
+    setState(previous => ({ component, next: cursor, pending: true, failed: false,
+      decisions: cursor && previous?.component === component ? previous.decisions : [] }));
+    const query = new URLSearchParams({ history: cursor ?? "first" });
+    if (component) query.set("component", component);
+    try {
+      const response = await fetch(endpoint + "?" + query, { cache: "no-store", signal: request.signal });
+      if (!response.ok) throw new Error();
+      const page: DecisionHistory = await response.json();
+      if (!request.signal.aborted) setState(previous => ({
+        component, next: page.next, pending: false, failed: false,
+        decisions: cursor && previous?.component === component
+          ? [...new Map([...previous.decisions, ...page.decisions].map(item => [item.id, item])).values()] : page.decisions,
+      }));
+    } catch {
+      if (!request.signal.aborted) setState(previous => previous && { ...previous, pending: false, failed: true });
+    } finally {
+      if (inFlight.current === request) inFlight.current = null;
+    }
+  }, [component, enabled]);
+
+  useEffect(() => {
+    void load();
+    return () => inFlight.current?.abort();
+  }, [load]);
+
+  const current = enabled && state?.component === component ? state : null;
+  return { decisions: current?.decisions ?? [], next: current?.next, failed: current?.failed,
+    pending: current?.pending, loadMore: () => load(current?.next) };
 }
 
 export function SessionIndex({ component, area }: { component?: string; area: "map" | "improvements" | "history" }) {

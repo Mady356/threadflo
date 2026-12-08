@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { containsOrigin, mapHref, type Component, type ComponentOrigin } from "@/lib/living-map/component-workspace";
 import type { ComponentGoal } from "@/lib/living-map/component-workspace-server";
-import { decisionLabels } from "@/lib/living-map/scoped-session";
+import { decisionLabels, decisionRecordedTime } from "@/lib/living-map/scoped-session";
 import { formatTime, label } from "../control-room-model";
 import { FollowUpEvidence, originHref, type FollowUp } from "../linked-engineering";
 import { goalHref } from "../goals/workspace-location";
 import { activeGoal, areaName, type MapSnapshot } from "./map-model";
 import { Reference } from "./inspector";
-import { sessionHref, useSessionIndex } from "./scoped-sessions";
+import { sessionHref, useDecisionHistory, useSessionIndex } from "./scoped-sessions";
 import styles from "./workspace.module.css";
 
 type Queue = "Needs you" | "In progress" | "Suggested";
@@ -30,7 +30,6 @@ type RecordRow = {
 };
 
 const recordTime = (value: string) => value.length === 10 ? value : formatTime(value);
-const recordedTime = (value?: string) => value && Number.isFinite(Date.parse(value)) ? value : undefined;
 const openWork = (goal: ComponentGoal) => !["completed", "cancelled"].includes(goal.status) || goal.followUp?.state === "awaiting_integration";
 
 export function ActivityWorkspace({ area, data, component, selected, select }: {
@@ -39,8 +38,9 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
   const [componentFilter, setComponentFilter] = useState("");
   const [sourceFilter, setSourceFilter] = useState("");
   const [compare, setCompare] = useState(false);
-  const { data: knowledge, failed } = useSessionIndex(undefined, data.notesAllowed);
   const history = area === "history";
+  const { data: knowledge, failed } = useSessionIndex(undefined, data.notesAllowed);
+  const decisionHistory = useDecisionHistory(componentFilter, history && data.notesAllowed);
   const components = (origin: ComponentOrigin) => data.registry.components.filter(item => containsOrigin(item, origin));
   const moduleFor = (nodes: Component[]) => nodes.find(item => item.id === component?.id)
     ?? nodes.find(item => item.kind === "module") ?? nodes[0];
@@ -78,9 +78,10 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
     group: item.status === "active" ? "In progress" : "Needs you",
     evidence: <p>Open the session activity to inspect its pinned revision and recorded changes.</p>,
   }));
-  const decisions: RecordRow[] = (knowledge?.decisions ?? []).filter(item => history || !["approved", "superseded"].includes(item.status)).map(item => {
-    const updated = recordedTime(item.updated);
-    const at = updated ?? recordedTime(item.created);
+  const visibleDecisions = history ? decisionHistory.decisions
+    : (knowledge?.decisions ?? []).filter(item => !["approved", "superseded"].includes(item.status));
+  const decisions: RecordRow[] = visibleDecisions.map(item => {
+    const time = history ? decisionRecordedTime(item.updated, item.created) : undefined;
     return {
       id: "decision:" + item.id, title: item.text, summary: (item.authority?.mode === "fixture" ? "Test fixture · " : "") + decisionLabels[item.status],
       source: "Decision", components: item.components, href: sessionHref(item.components[0], item.sessionId) + "#decision-" + item.id,
@@ -88,8 +89,8 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
         : item.status.startsWith("sync_") ? "Review the exact Brain write and its current authority."
           : "Open the original session for the record and its history.",
       group: item.status === "draft" ? "In progress" : "Needs you",
-      at: history ? at : undefined,
-      timeLabel: at ? updated ? "Last changed" : "Created" : undefined,
+      at: time?.at,
+      timeLabel: time?.label,
       evidence: item.authority ? <><p>Original wording revision</p><code>{item.authority.revision}</code>
         {item.authority.reference && <p><Reference reference={item.authority.reference} revision={null}>View Brain source</Reference></p>}</> :
         <p>Verified authority is unavailable for this record.</p>,
@@ -117,7 +118,8 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
   })) : [];
   const records = [...sessionRows, ...decisions, ...goalRows, ...findings, ...investigations, ...registryRecords]
     .filter(item => (!componentFilter || item.components.includes(componentFilter)) && (!sourceFilter || item.source === sourceFilter));
-  const dated = history ? records.filter(item => item.at).sort((a, b) => Date.parse(b.at!) - Date.parse(a.at!)) : [];
+  const dated = history ? records.filter(item => item.at).sort((a, b) =>
+    Date.parse(b.at!) - Date.parse(a.at!) || a.id.localeCompare(b.id)) : [];
   const undated = history ? records.filter(item => !item.at) : [];
   const current = records.find(item => item.id === selected) ?? dated[0] ?? records[0];
   const componentName = (item: RecordRow) => {
@@ -167,6 +169,10 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
         {undated.length > 0 && <details className={styles.moreRows} open={Boolean(current && !current.at) || undefined}>
           <summary>Records without a recorded time</summary><div className={styles.activityRows}>{entries(undated)}</div>
         </details>}
+        {decisionHistory.failed && <p role="status">Decision history could not be loaded.</p>}
+        {(decisionHistory.next || decisionHistory.failed) && <button type="button" disabled={decisionHistory.pending} onClick={decisionHistory.loadMore}>
+          {decisionHistory.pending ? "Loading older decisions…" : decisionHistory.failed ? "Retry decision history" : "Load older decisions"}
+        </button>}
         {data.work.more && <p className={styles.meta}>Showing the latest linked goals from the local ledger.</p>}
         <p className={styles.caption}>Every entry retains its original scope, environment and source.</p>
       </> : <>

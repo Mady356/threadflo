@@ -12,6 +12,26 @@ export type Decision = {
   syncError: string | null;
   writeAuthorization?: { founder: string; approvedVersion: number; at: string };
 };
+export type DecisionSummary = Pick<Decision, "id" | "sessionId" | "status" | "text" | "components" | "authority">
+  & Partial<Pick<Decision, "created" | "updated">>;
+export type DecisionHistory = { decisions: DecisionSummary[]; next: string | null };
+
+export function summarizeDecision({ id, sessionId, status, text, components, authority, created, updated }: Decision): DecisionSummary {
+  return { id, sessionId, status, text, components, authority, created, updated };
+}
+
+export function decisionRecordedTime(updated: unknown, created: unknown) {
+  if (typeof updated === "string") {
+    const millis = Date.parse(updated);
+    if (Number.isFinite(millis)) return { at: updated, millis, label: "Last changed" } as const;
+  }
+  if (typeof created === "string") {
+    const millis = Date.parse(created);
+    if (Number.isFinite(millis)) return { at: created, millis, label: "Created" } as const;
+  }
+  return undefined;
+}
+
 export type ProvenDecision = Pick<Decision, "id" | "text" | "criteria" | "components" | "rationale" | "previous" | "authority"> & {
   indexed?: { title: string; approval: string; documentRevision: string; predecessor?: string };
 };

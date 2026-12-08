@@ -271,8 +271,9 @@ try {
   const olderTime = "2025-01-02T10:30:00.000Z";
   const newerTime = "2025-01-03T10:30:00.000Z";
   const undatedText = "Fixture decision without a recorded time";
-  await second.route(endpoint, route => route.fulfill({ json: {
-    ...index,
+  const firstHistoryPage = endpoint + "?history=first";
+  await second.route(firstHistoryPage, route => route.fulfill({ json: {
+    next: null,
     decisions: [
       { ...index.decisions.find(item => item.id === approved.id), created: olderTime, updated: undefined },
       { ...index.decisions.find(item => item.id === replacement.id), created: "2025-01-01T10:30:00.000Z", updated: newerTime },
@@ -292,7 +293,7 @@ try {
   await undated.locator("summary").click();
   await expect(undated.getByRole("button").filter({ hasText: undatedText })).toBeVisible();
   await decisionRow.click();
-  await second.unroute(endpoint);
+  await second.unroute(firstHistoryPage);
   await historyEntry.click();
   await expect(second).toHaveURL(app.origin + expectedHref);
   await expect(second.getByRole("heading", { name: laterWording })).toBeVisible();

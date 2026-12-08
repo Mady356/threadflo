@@ -1,10 +1,12 @@
 import type { BrainIndex } from "./brain-index";
 import { createHash } from "node:crypto";
 import { ComponentNotes } from "./component-notes";
-import type { Decision, ScopedSession, SessionActivity } from "./scoped-session";
+import { decisionRecordedTime, type Decision, type ScopedSession, type SessionActivity } from "./scoped-session";
 
 const encode = JSON.stringify;
 const decode = <T>(row: unknown): T => JSON.parse((row as { record: string }).record);
+const historyPageSize = 40;
+export type DecisionHistoryCursor = { id: string; at: number | null };
 
 export class SharedKnowledge extends ComponentNotes {
   constructor(filename: string) {
@@ -77,6 +79,35 @@ export class SharedKnowledge extends ComponentNotes {
   decisions(session: string) {
     return this.all(`SELECT record FROM scoped_decisions WHERE session=?
       ORDER BY json_extract(record, '$.updated') DESC,id LIMIT 41`, session).map(decode<Decision>);
+  }
+
+  decisionHistory(canRead: (session: ScopedSession) => boolean, session?: string, component?: string, after?: DecisionHistoryCursor) {
+    this.db.function("can_read_history_session", (record) => Number(canRead(JSON.parse(String(record)))));
+    this.db.function("decision_recorded_millis", { deterministic: true },
+      (updated, created) => decisionRecordedTime(updated, created)?.millis ?? null);
+    // Narrow to authorized sessions in the same read snapshot before ranking their decisions.
+    const rows = this.all(`
+      WITH readable_sessions AS MATERIALIZED (
+        SELECT id FROM scoped_sessions
+        WHERE ${session ? "id = :session AND" : ""} can_read_history_session(record)
+      ), decisions AS (
+        SELECT d.id, d.record,
+          decision_recorded_millis(json_extract(d.record, '$.updated'), json_extract(d.record, '$.created')) AS at
+        FROM readable_sessions s CROSS JOIN scoped_decisions d ON d.session = s.id
+        WHERE :component IS NULL OR EXISTS (SELECT 1 FROM json_each(d.record, '$.components') WHERE value = :component)
+      )
+      SELECT id, record, at FROM decisions
+      WHERE :cursorId IS NULL OR at < :cursorTime OR (at IS :cursorTime AND id > :cursorId)
+        OR (at IS NULL AND :cursorTime IS NOT NULL)
+      ORDER BY at DESC, id ASC LIMIT :limit`,
+      { ...(session && { session }), component: component ?? null, cursorId: after?.id ?? null,
+        cursorTime: after?.at ?? null, limit: historyPageSize + 1 }) as (DecisionHistoryCursor & { record: string })[];
+    const page = rows.slice(0, historyPageSize);
+    const last = page[page.length - 1];
+    return {
+      decisions: page.map(decode<Decision>),
+      next: rows.length > historyPageSize ? { id: last.id, at: last.at } : null,
+    };
   }
 
   relatedDecisions(components: string[], authority?: "brain" | "fixture") {
