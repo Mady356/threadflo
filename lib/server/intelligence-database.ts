@@ -43,6 +43,12 @@ const allowed = new Set([
   "purchase_invoice_receipts",
   "purchase_entries",
   "sale_entries",
+  "sales_orders",
+  "sales_order_reservations",
+  "order_ops_cases",
+  "order_ops_history",
+  "order_ops_actions",
+  "order_ops_monitor",
   "sales_visits",
   "sales_visit_lines",
   "inventory_units",
@@ -202,6 +208,8 @@ export function intelligenceDB(): ReturnType<typeof createSupabaseAdminClient> {
           "intelligence_recent_runs",
           "intelligence_report_source",
           "intelligence_record_outcome",
+          "order_ops_case_command",
+          "order_ops_monitor_command",
         ].includes(name)
       )
         throw Error("Unsupported RPC");

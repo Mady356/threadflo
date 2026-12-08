@@ -52,6 +52,16 @@ const report = (kind: string, title: string, domains: string[], sources: string[
 });
 export const CAPABILITIES: Capability[] = [
   {
+    id: "orders.operations", title: "Investigate order exceptions", mode: "propose", enabled: true,
+    intents: [], contextual: true, owner: "Order Operations", domains: ["sales"],
+    input: "An authorised branch and exact Sales order, or a branch monitoring request",
+    sources: ["Sales orders", "Sales reservations", "Exact linked evidence when available"],
+    prerequisites: ["Current branch and Sales access", "Current source access for supported evidence", "Manager review for proposals"],
+    result: "Source-linked lifecycle, case, staff handoff and verified outcome",
+    evidence: "Exact order revision, shipment and observation versions",
+    effects: "Writes the case, recommendation, decision and outcome history. Merchant follow-up uses staff tasks.",
+  },
+  {
     id: "product.customer_reply", title: "Prepare a reviewed product reply", mode: "read", enabled: true,
     intents: [], contextual: true, owner: "Staff using Ask", domains: ["business", "view_product_passport"],
     input: "An authorised selected product, optional exact profile, and the explicit staff reply task",

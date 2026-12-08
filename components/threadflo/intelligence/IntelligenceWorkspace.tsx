@@ -4,6 +4,7 @@ import Link from "next/link";
 import {useSearchParams} from "next/navigation";
 import dynamic from "next/dynamic";
 import {intelligenceURL} from "./navigation";
+const OrderOperations=dynamic(()=>import("./OrderOperations").then(m=>m.OrderOperations));
 const ExploreWorkspace=dynamic(()=>import("./ExploreWorkspace").then(m=>m.ExploreWorkspace));
 import { ArrowUp, ArrowRight, Menu, Plus, SquarePen, X, ChevronRight, MoreHorizontal, FileText, Package, Scissors, ShoppingBag, Upload, Camera } from "lucide-react";
 import { useWorkspaceBootstrap, type Bootstrap } from "@/lib/workspace-bootstrap";
@@ -20,6 +21,15 @@ import { DocumentAnswer, type DocumentAnswerData } from "./DocumentAnswer";
 import { CUSTOMER_REPLY_TASK, type ProductEvidence, type prepareCustomerReply } from "@/lib/intelligence/product-evidence";
 import "./intelligence.css";
 import "./creative.css";
+const workspaceTab = (view: string | null) => {
+  switch (view) {
+    case "orders": return "Orders";
+    case "explore": return "Explore";
+    case "map": return "Map";
+    case "reports": return "Reports";
+    default: return "Ask";
+  }
+};
 type Chat = {
   context?: { recordLabel?: string; attachment?: {id:string;kind:string;label:string;state?:string;documentKind?:string;status?:string;due?:string|null} };
   id: string;
@@ -373,7 +383,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     auth = useAuth(),
     entity = s.activeEntityId;
   const navigation=useSearchParams();
-  const [tab, setTab] = useState<"Ask" | "Reports" | "Explore" | "Map">(()=>navigation.get("view")==="explore"?"Explore":navigation.get("view")==="map"?"Map":navigation.get("view")==="reports"?"Reports":"Ask"),
+  const [tab, setTab] = useState(() => workspaceTab(navigation.get("view"))),
     [detail, setDetail] = useState<Detail | null>(null),
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
@@ -399,7 +409,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     [reportContext, setReportContext] = useState<ReportResult | null>(null),
     [uncertain, setUncertain] = useState(false);
   const urlView=navigation.get('view') || '';
-  useEffect(()=>setTab(urlView==='explore'?'Explore':urlView==='map'?'Map':urlView==='reports'?'Reports':'Ask'),[urlView]);
+  useEffect(() => setTab(workspaceTab(urlView)), [urlView]);
   const changeTab=(next:typeof tab)=>{setTab(next);intelligenceURL({view:next==='Ask'?null:next.toLowerCase(),place:null,item:null});};
   const [approvals, setApprovals] = useState<Proposal[] | null>(null);
   const [answerSave, setAnswerSave] = useState<ReportResult | null>(null),
@@ -807,7 +817,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           <SquarePen size={21} />
         </button>
       </header>
-      <nav className="in-tabs in-experience-tabs" aria-label="Intelligence sections">{(["Ask","Explore","Map"] as const).map(t=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>changeTab(t)}>{t}</button>)}</nav>
+      <nav className="in-tabs in-experience-tabs" aria-label="Intelligence sections">{(["Ask","Explore","Map","Orders"] as const).map(t=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>changeTab(t)}>{t}</button>)}</nav>
       {tab === "Ask" && (attached?.kind === "product" || detail?.chat.context?.attachment?.kind === "product") && (() => {
         const selected = attached?.kind === "product" ? attached : detail?.chat.context?.attachment;
         if (!selected) return null;
@@ -846,7 +856,7 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           )}
         </div>
       )}
-      {tab==='Explore'||tab==='Map'?<ExploreWorkspace entity={entity} view={tab}/>:tab === "Reports" ? (
+      {tab === 'Orders' ? <OrderOperations key={entity} entity={entity} initialOrder={navigation.get('order') ?? undefined}/> : tab==='Explore'||tab==='Map'?<ExploreWorkspace entity={entity} view={tab}/>:tab === "Reports" ? (
         <Reports
           entity={entity}
           locations={s.locations.filter((l) => l.company_entity_id === entity)}
