@@ -244,14 +244,59 @@ try {
   const initialHistory = page.url();
   await second.getByRole("link", { name: "View history", exact: true }).click();
   await expect(second.getByRole("heading", { name: "What changed and why", exact: true })).toBeVisible();
-  const replacementId = updated.decisions.find(item => item.text === laterWording).id;
-  const decisionRow = second.getByRole("region", { name: "History" }).getByRole("button", { name: new RegExp(laterWording.slice(0, -1)) });
-  if (!(await decisionRow.isVisible())) await details(second, "Records without a recorded time").click();
+  const replacement = updated.decisions.find(item => item.text === laterWording);
+  const indexResponse = await secondContext.request.get(endpoint);
+  assert.equal(indexResponse.status(), 200);
+  const index = await indexResponse.json();
+  for (const decision of updated.decisions) {
+    const summary = index.decisions.find(item => item.id === decision.id);
+    assert.equal(summary.created, decision.created);
+    assert.equal(summary.updated, decision.updated);
+  }
+
+  await second.reload();
+  const dated = second.getByRole("group", { name: "Dated records" });
+  const decisionRow = dated.getByRole("button").filter({ hasText: laterWording });
+  await expect(decisionRow.locator("time")).toHaveAttribute("datetime", replacement.updated);
+  await expect(decisionRow).toContainText("Last changed");
+  const recordedTimes = await dated.locator("time").evaluateAll(items => items.map(item => Date.parse(item.dateTime)));
+  assert.deepEqual(recordedTimes, [...recordedTimes].sort((a, b) => b - a));
   await decisionRow.click();
   const historyEntry = second.getByRole("link", { name: "Open decision", exact: true });
-  await expect(historyEntry).toHaveAttribute("href", new RegExp("#decision-" + replacementId + "$"));
+  const expectedHref = new URL(path).pathname + "?component=module%3Aproduction&area=map&inspector=work&session=" + session + "#decision-" + replacement.id;
+  await expect(historyEntry).toHaveAttribute("href", expectedHref);
+  await second.screenshot({ path: join(target, "decision-history.png"), fullPage: false });
+
+  // Keep the real session and decision IDs while exercising a legacy index response.
+  const olderTime = "2025-01-02T10:30:00.000Z";
+  const newerTime = "2025-01-03T10:30:00.000Z";
+  const undatedText = "Fixture decision without a recorded time";
+  await second.route(endpoint, route => route.fulfill({ json: {
+    ...index,
+    decisions: [
+      { ...index.decisions.find(item => item.id === approved.id), created: olderTime, updated: undefined },
+      { ...index.decisions.find(item => item.id === replacement.id), created: "2025-01-01T10:30:00.000Z", updated: newerTime },
+      { ...index.decisions.find(item => item.id === approved.id), id: randomUUID(), text: undatedText, created: undefined, updated: undefined },
+    ],
+  } }));
+  await second.reload();
+  const olderRow = dated.getByRole("button").filter({ hasText: firstWording });
+  await expect(olderRow.locator("time")).toHaveAttribute("datetime", olderTime);
+  await expect(olderRow).toContainText("Created");
+  await expect(decisionRow.locator("time")).toHaveAttribute("datetime", newerTime);
+  await expect(decisionRow).toContainText("Last changed");
+  const visibleWording = await dated.getByRole("button").allTextContents();
+  assert(visibleWording.findIndex(text => text.includes(laterWording)) < visibleWording.findIndex(text => text.includes(firstWording)));
+  await expect(dated.getByRole("button").filter({ hasText: undatedText })).toHaveCount(0);
+  const undated = second.locator("details").filter({ has: second.getByText("Records without a recorded time", { exact: true }) });
+  await undated.locator("summary").click();
+  await expect(undated.getByRole("button").filter({ hasText: undatedText })).toBeVisible();
+  await decisionRow.click();
+  await second.unroute(endpoint);
   await historyEntry.click();
+  await expect(second).toHaveURL(app.origin + expectedHref);
   await expect(second.getByRole("heading", { name: laterWording })).toBeVisible();
+  checks.push("History orders a newer change above a legacy creation date, keeps genuinely undated records separate, and links to the exact Production decision");
   await details(second, "Session history and settings").click();
   await expect(second.getByRole("list", { name: "Session activity" })).toContainText("Founder approval recorded");
   await expect(second.getByRole("list", { name: "Session activity" })).toContainText("Authority revision verified");

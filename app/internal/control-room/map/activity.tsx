@@ -25,10 +25,12 @@ type RecordRow = {
   next: string;
   group?: Queue;
   at?: string;
+  timeLabel?: "Last changed" | "Created";
   evidence?: ReactNode;
 };
 
 const recordTime = (value: string) => value.length === 10 ? value : formatTime(value);
+const recordedTime = (value?: string) => value && Number.isFinite(Date.parse(value)) ? value : undefined;
 const openWork = (goal: ComponentGoal) => !["completed", "cancelled"].includes(goal.status) || goal.followUp?.state === "awaiting_integration";
 
 export function ActivityWorkspace({ area, data, component, selected, select }: {
@@ -76,17 +78,23 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
     group: item.status === "active" ? "In progress" : "Needs you",
     evidence: <p>Open the session activity to inspect its pinned revision and recorded changes.</p>,
   }));
-  const decisions: RecordRow[] = (knowledge?.decisions ?? []).filter(item => history || !["approved", "superseded"].includes(item.status)).map(item => ({
-    id: "decision:" + item.id, title: item.text, summary: (item.authority?.mode === "fixture" ? "Test fixture · " : "") + decisionLabels[item.status],
-    source: "Decision", components: item.components, href: sessionHref(item.components[0], item.sessionId) + "#decision-" + item.id,
-    action: "Open decision", next: item.status === "awaiting_approval" ? "Review the exact proposed wording."
-      : item.status.startsWith("sync_") ? "Review the exact Brain write and its current authority."
-        : "Open the original session for the record and its history.",
-    group: item.status === "draft" ? "In progress" : "Needs you",
-    evidence: item.authority ? <><p>Original wording revision</p><code>{item.authority.revision}</code>
-      {item.authority.reference && <p><Reference reference={item.authority.reference} revision={null}>View Brain source</Reference></p>}</> :
-      <p>Verified authority is unavailable for this record.</p>,
-  }));
+  const decisions: RecordRow[] = (knowledge?.decisions ?? []).filter(item => history || !["approved", "superseded"].includes(item.status)).map(item => {
+    const updated = recordedTime(item.updated);
+    const at = updated ?? recordedTime(item.created);
+    return {
+      id: "decision:" + item.id, title: item.text, summary: (item.authority?.mode === "fixture" ? "Test fixture · " : "") + decisionLabels[item.status],
+      source: "Decision", components: item.components, href: sessionHref(item.components[0], item.sessionId) + "#decision-" + item.id,
+      action: "Open decision", next: item.status === "awaiting_approval" ? "Review the exact proposed wording."
+        : item.status.startsWith("sync_") ? "Review the exact Brain write and its current authority."
+          : "Open the original session for the record and its history.",
+      group: item.status === "draft" ? "In progress" : "Needs you",
+      at: history ? at : undefined,
+      timeLabel: at ? updated ? "Last changed" : "Created" : undefined,
+      evidence: item.authority ? <><p>Original wording revision</p><code>{item.authority.revision}</code>
+        {item.authority.reference && <p><Reference reference={item.authority.reference} revision={null}>View Brain source</Reference></p>}</> :
+        <p>Verified authority is unavailable for this record.</p>,
+    };
+  });
   const findings: RecordRow[] = history ? [] : data.registry.findings.filter(item => item.status !== "resolved").map(item => {
     const origin = { kind: "finding" as const, id: item.id };
     const nodes = components(origin), target = moduleFor(nodes);
@@ -109,10 +117,9 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
   })) : [];
   const records = [...sessionRows, ...decisions, ...goalRows, ...findings, ...investigations, ...registryRecords]
     .filter(item => (!componentFilter || item.components.includes(componentFilter)) && (!sourceFilter || item.source === sourceFilter));
-  if (history) records.sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
-  const dated = history ? records.filter(item => item.at) : [];
+  const dated = history ? records.filter(item => item.at).sort((a, b) => Date.parse(b.at!) - Date.parse(a.at!)) : [];
   const undated = history ? records.filter(item => !item.at) : [];
-  const current = records.find(item => item.id === selected) ?? records[0];
+  const current = records.find(item => item.id === selected) ?? dated[0] ?? records[0];
   const componentName = (item: RecordRow) => {
     const target = data.registry.components.find(node => node.id === item.components[0]);
     return target ? areaName(target) : item.source;
@@ -121,7 +128,8 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
   const entries = (items: RecordRow[]) => items.length ? items.map(item =>
     <button key={item.id} type="button" className={styles.activityRow} data-history={history} aria-pressed={current?.id === item.id}
       onClick={() => { setCompare(false); select(item.id); }}>
-      <strong>{item.title}</strong><span>{componentName(item)} · {item.summary}{item.at && " · " + recordTime(item.at)}</span>
+      <strong>{item.title}</strong><span>{componentName(item)} · {item.summary}{item.at && <> · {item.timeLabel && item.timeLabel + " "}
+        <time dateTime={item.at}>{recordTime(item.at)}</time></>}</span>
     </button>) : <p className={styles.meta}>No records match this view.</p>;
 
   function queueEntries(group: Queue) {
@@ -155,7 +163,7 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
       {failed && <p role="status">The session ledger is unavailable. Repository records are still shown.</p>}
       {history ? <>
         <h2>What changed and why</h2>
-        <div className={styles.activityRows}>{entries(dated)}</div>
+        <div className={styles.activityRows} role="group" aria-label="Dated records">{entries(dated)}</div>
         {undated.length > 0 && <details className={styles.moreRows} open={Boolean(current && !current.at) || undefined}>
           <summary>Records without a recorded time</summary><div className={styles.activityRows}>{entries(undated)}</div>
         </details>}
@@ -174,7 +182,7 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
         <h2>{current.title}</h2><p>{componentName(current)}</p>
         <section><h3 className={styles.eyebrow}>{history ? "Recorded status" : "Next step"}</h3>
           <p className={styles.inspectorLead}>{history ? current.summary : current.next}</p>
-          {current.at && <p>{recordTime(current.at)}</p>}
+          {current.at && <p>{current.timeLabel && current.timeLabel + " "}<time dateTime={current.at}>{recordTime(current.at)}</time></p>}
           {!history && <p>Engineering execution requires separate authorization.</p>}
         </section>
         <section><h3 className={styles.eyebrow}>{history ? "Source and limits" : "Available evidence"}</h3>

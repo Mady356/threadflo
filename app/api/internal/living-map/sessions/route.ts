@@ -72,7 +72,8 @@ export async function GET(req: NextRequest) {
       const catalogScope = actor.session ? sessions.flatMap(item => item.components) : actor.read;
       const scope = node ? (catalogScope && !catalogScope.includes(node) ? [] : [node]) : catalogScope;
       return reply({ brain: brainStatus(store), indexed: indexedDecisions(store, scope), sessions: sessions.map(({ id, title, objective, components, status, updated }) => ({ id, title, objective, components, status, updated })),
-        decisions: decisions.map(({ id, sessionId, status, text, components, authority }) => ({ id, sessionId, status, text, components, authority })) });
+        decisions: decisions.map(({ id, sessionId, status, text, components, authority, created, updated }) =>
+          ({ id, sessionId, status, text, components, authority, created, updated })) });
     });
   } catch (error) { return fail(error); }
 }

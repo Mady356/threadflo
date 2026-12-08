@@ -172,6 +172,7 @@
 .inspectorActions > :first-child { min-width: 160px; }
 .inspectorActions > :nth-child(2) { min-width: 180px; }
 .secondaryActions { display: grid; align-content: start; gap: 8px; margin-top: 48px; }
+.areaLinks { display: grid; justify-items: start; }
 .workspace .secondaryActions .textButton { min-height: 30px; font-size: 11px; font-weight: 500; }
 .workspace .textButton, .workspace .mobileBack { width: fit-content; padding: 2px 0; background: transparent; border: 0; text-align: left; color: var(--focus); }
 .workspace .textButton:hover, .workspace .mobileBack:hover { text-decoration: underline; }
@@ -259,6 +260,8 @@
 @media (min-width: 841px) {
   .workspace:has(.mapOverview) .brandRow { min-height: 57px; }
   .workspace:has(.mapOverview) .railEnd { padding-bottom: 13px; }
+  .header[data-mobile-map="true"] { padding-top: 28px; padding-bottom: 8px; }
+  .header:has(+ .mapOverview) { padding-top: 32px; padding-bottom: 7px; }
 }
 
 @media (max-width: 840px) {
@@ -291,7 +294,7 @@
   .mapOverview .search, .mapCount { display: none; }
   .mapCanvas[data-search-open="true"] .mapIntro { display: grid; }
   .mapCanvas[data-search-open="true"] .search { display: block; width: 100%; margin-top: 0; }
-  .workspace .mobileSearch { display: inline-flex; min-height: 44px; margin-top: 49px; color: var(--focus); border: 0; background: transparent; padding-inline: 0; }
+  .workspace .mobileSearch { display: inline-flex; min-height: 44px; margin-top: 65px; color: var(--focus); border: 0; background: transparent; padding-inline: 0; }
   .mapSelection[data-selected="false"] .inspector { display: none; }
   .productGrid, .mapSelection .productGrid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
   .workspace .node { min-height: 52px; padding: 9px 14px; flex-direction: row; align-items: center; justify-content: space-between; }
@@ -308,7 +311,7 @@
   .mapSelection .relatedSection a.inspectorLead { -webkit-line-clamp: 1; }
   .mapSelection .inspector > h2 { font-size: 28px; margin: 0 0 17px; }
   .mapSelection .inspector .bodyText { min-height: 0; }
-  .mapSelection .tabs { grid-template-columns: 130px 142px; justify-content: start; gap: 6px; margin-top: 18px; }
+  .mapSelection .tabs { grid-template-columns: 130px 142px; justify-content: start; gap: 6px; margin-top: 15px; }
   .mapSelection .tabs button { background: transparent; text-align: left; padding-inline: 8px; }
   .mapSelection .tabs button[aria-current="page"] { text-align: center; background: var(--secondary); }
   .mapSelection .inspector > section { margin-top: 18px; padding-top: 18px; }

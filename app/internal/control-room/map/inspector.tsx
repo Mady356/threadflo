@@ -83,11 +83,16 @@ export function ComponentInspector({ component, active, setTab, snapshot, goals,
       </section>
       <div className={styles.secondaryActions}>
         <button type="button" className={styles.textButton} onClick={() => setTab("evidence")}>View verification, deployment and source evidence</button>
-        <button type="button" className={styles.textButton} onClick={() => setTab("work")}>View related work</button>
-        {members.length > 0 && <button type="button" className={styles.textButton} onClick={browseMembers}>Browse workflows and components</button>}
-        {outgoing.length > 0 && <details><summary>Component relationships</summary><ul>
-          {[...dependencies, ...related].map(edge => <li key={edge.kind + edge.to}>{label(edge.kind)} {target(edge.to)}{edge.note && <small> · {edge.note}</small>}</li>)}
-        </ul></details>}
+        <details>
+          <summary>More area details</summary>
+          <div className={styles.areaLinks}>
+            <button type="button" className={styles.textButton} onClick={() => setTab("work")}>View related work</button>
+            {members.length > 0 && <button type="button" className={styles.textButton} onClick={browseMembers}>Browse workflows and components</button>}
+          </div>
+          {outgoing.length > 0 && <details><summary>Component relationships</summary><ul>
+            {[...dependencies, ...related].map(edge => <li key={edge.kind + edge.to}>{label(edge.kind)} {target(edge.to)}{edge.note && <small> · {edge.note}</small>}</li>)}
+          </ul></details>}
+        </details>
       </div>
     </>}
     {active === "work" && <>

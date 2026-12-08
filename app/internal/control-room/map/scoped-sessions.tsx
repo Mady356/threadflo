@@ -41,7 +41,8 @@ export const sessionHref = (component: string, session: string) => mapHref(compo
 type Index = {
   brain: BrainReadStatus; indexed: ProvenDecision[];
   sessions: Pick<ScopedSession, "id" | "title" | "objective" | "status" | "updated" | "components">[];
-  decisions: Pick<Decision, "id" | "sessionId" | "status" | "text" | "components" | "authority">[];
+  decisions: (Pick<Decision, "id" | "sessionId" | "status" | "text" | "components" | "authority">
+    & Partial<Pick<Decision, "created" | "updated">>)[];
 };
 
 function BrainStatus({ status }: { status: BrainReadStatus }) {

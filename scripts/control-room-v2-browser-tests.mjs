@@ -45,10 +45,15 @@ try {
   const desktop = await preview(1440, 940);
   await openMap(desktop);
   await expect(desktop).toHaveTitle("Living Map | Threadflo");
+  await expect(panel(desktop)).toHaveCount(0);
   await expect(desktop.getByRole("region", { name: "Workspace connections" })).toHaveCount(0);
   assert.deepEqual(await desktop.locator("[data-component] strong").allTextContents(), [
     "Purchase", "Inventory", "Production", "Sales", "Masters", "Vision", "Intelligence", "Bridge", "Accounting", "Observability",
   ]);
+  assert.deepEqual(await desktop.locator("[data-component]").evaluateAll(cards => {
+    const boxes = cards.map(card => card.getBoundingClientRect());
+    return [new Set(boxes.map(box => box.left)).size, new Set(boxes.map(box => box.top)).size];
+  }), [2, 5]);
   await capture(desktop, "01-map", "57:108");
   const search = desktop.getByRole("searchbox", { name: "Search areas and components" });
   await search.fill("no matching area 1234");
@@ -59,8 +64,13 @@ try {
   await expect(desktop.locator("[data-component]")).toHaveCount(10);
   await desktop.locator(production).click();
   await expect(heading(panel(desktop), "Production")).toBeVisible();
+  for (const section of ["Current focus", "Related work", "Next action"]) {
+    await expect(panel(desktop).getByRole("heading", { name: section, exact: true })).toBeVisible();
+  }
   await expect(desktop.getByText("No verified direction is recorded for this area.")).toBeVisible();
   await capture(desktop, "02-production", "58:102");
+  await expect(button(desktop, "Browse workflows and components")).toBeHidden();
+  await desktop.getByText("More area details", { exact: true }).click();
   await button(desktop, "Browse workflows and components").click();
   await expect(desktop.getByText("Browse components in this area.")).toBeVisible();
   const child = desktop.getByRole("region", { name: "Component map" }).locator("[data-component]").first();
@@ -73,6 +83,16 @@ try {
   await desktop.getByRole("button", { name: /All areas$/ }).filter({ visible: true }).click();
   await expect(desktop.locator("[data-component]")).toHaveCount(10);
   checks.push("A · Ten real areas, deeper registry search, empty results, inspector and Back");
+
+  const mobile = await preview(390, 900);
+  await openMap(mobile);
+  await capture(mobile, "08-mobile-map", "59:261");
+  await mobile.locator(production).click();
+  await expect(heading(panel(mobile), "Production")).toBeVisible();
+  await expect(mobile.getByRole("region", { name: "Component map" })).toBeHidden();
+  assert(await panel(mobile).evaluate(element => Math.abs(element.getBoundingClientRect().width - innerWidth) < 1));
+  await expect(mobile.getByText("No verified direction is recorded for this area.")).toBeVisible();
+  await capture(mobile, "09-mobile-production", "59:221");
 
   await desktop.locator(production).click();
   await button(panel(desktop), "Notes & decisions").last().click();
@@ -163,14 +183,6 @@ try {
   assert.equal((await denied.request.get(origin + "api/internal/living-map/sessions")).status(), 404);
   checks.push("G · Signed-in identity outside the allowlists is denied the Control Room and the session endpoint");
 
-  const mobile = await preview(390, 900);
-  await openMap(mobile);
-  await capture(mobile, "08-mobile-map", "59:261");
-  await mobile.locator(production).click();
-  await expect(heading(panel(mobile), "Production")).toBeVisible();
-  await expect(mobile.getByRole("region", { name: "Component map" })).toBeHidden();
-  await expect(mobile.getByText("No verified direction is recorded for this area.")).toBeVisible();
-  await capture(mobile, "09-mobile-production", "59:221");
   await button(panel(mobile), "Notes & decisions").last().click();
   await expect(mobile.getByText(observation, { exact: true })).toBeVisible();
   await capture(mobile, "10-mobile-notes", null);

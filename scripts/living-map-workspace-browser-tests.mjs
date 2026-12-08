@@ -48,6 +48,7 @@ try {
   await canvas.locator('[data-component="' + production + '"]').click();
   await expect(panel(page).getByRole("heading", { name: "Production", exact: true })).toBeVisible();
   await expect(page).toHaveURL(/component=module%3Aproduction/);
+  await panel(page).getByText("More area details", { exact: true }).click();
   await panel(page).getByText("Component relationships", { exact: true }).click();
   for (const edge of data.registry.edges.filter(edge => edge.kind === "depends_on" && edge.from === production)) {
     const target = data.registry.components.find(item => item.id === edge.to);
@@ -59,6 +60,7 @@ try {
   await expect(panel(page).getByRole("heading", { name: "Production", exact: true })).toBeVisible();
   await expect(panel(page).getByRole("heading", { name: "Source and contracts" })).toBeVisible();
   await button(panel(page), "Overview").click();
+  await panel(page).getByText("More area details", { exact: true }).click();
   await button(panel(page), "Browse workflows and components").click();
   const child = data.registry.edges.find(edge => edge.kind === "belongs_to" && edge.to === production
     && data.registry.components.find(item => item.id === edge.from)?.kind === "workflow");
@@ -75,6 +77,7 @@ try {
   checks.push("stable IDs, direct dependencies, workflow drill-down, search, and deep-link reload");
 
   await canvas.locator('[data-component="' + production + '"]').click();
+  await panel(page).getByText("More area details", { exact: true }).click();
   await button(panel(page), "View related work").click();
   expect(data.origins.filter(origin => data.registry.components.find(item => item.id === production).findings.includes(origin.id))
     .some(origin => origin.executable)).toBe(false);
