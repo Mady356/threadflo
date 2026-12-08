@@ -10,7 +10,7 @@ import { baseScenario, largeGroupScenario, LAB_NOW, SYNTHETIC_RECORDS } from "@/
 import { generateInsights } from "@/lib/communication-lab/intelligence";
 import { feed, LAB_MERCHANT, OTHER_MERCHANT, runSyntheticLab } from "@/lib/communication-lab/lab";
 import { SimulatedProvider, type SimEvent } from "@/lib/communication-lab/providers/simulated";
-import { ProviderError, type ProviderKind } from "@/lib/communication-lab/types";
+import { ProviderError, type CommunicationProvider, type ProviderKind } from "@/lib/communication-lab/types";
 
 void (async () => {
 const results: { name: string; ok: boolean; detail?: string }[] = [];
@@ -552,6 +552,36 @@ await test("revocation: local access closes before provider cleanup; every conne
   assert.deepEqual(status(), { simulated_cloud_api: "succeeded", simulated_linked_device: "succeeded" });
   assert.equal(account.state, "revoked");
   assert.match(account.stateReason, /cleanup complete/);
+});
+
+await test("health: a check still in flight from a replaced connection cannot change the new connection", async () => {
+  const c2 = scenario.find((e) => e.kind === "message" && e.id === "c2")!;
+  for (const late of ["revoked", "auth error"] as const) {
+    const { engine, provider: linked, account } = await setup();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    (linked as CommunicationProvider).health = async () => {
+      await gate;
+      if (late === "auth error") throw new ProviderError("auth", "Old linked session expired");
+      return { state: "revoked" as const, detail: "Old linked device logged out" };
+    };
+    const old = engine.checkHealth(account.id);
+    const cloud = new SimulatedProvider("simulated_cloud_api");
+    engine.replaceProvider(account.id, cloud);
+    await engine.checkHealth(account.id);
+    const healthy = [account.state, account.stateReason];
+    assert.deepEqual(healthy, ["connected", "Simulated provider healthy"]);
+    release();
+    await old;
+    assert.deepEqual([account.state, account.stateReason], healthy, `late ${late}: the replacement keeps its state and reason`);
+    assert.equal(engine.ingest(LAB_MERCHANT, account.id, cloud.encode(c2))[0].outcome, "applied", `late ${late}: the replacement still ingests`);
+    assert.equal(byProviderId(engine, "c2").providerKind, "simulated_cloud_api");
+  }
+  // Control: an error from the current connection still updates its state.
+  const { engine, provider, account } = await setup();
+  provider.healthFault = "auth";
+  await engine.checkHealth(account.id);
+  assert.equal(account.state, "disconnected", "the current connection's own error still applies");
 });
 
 const failed = results.filter((r) => !r.ok);

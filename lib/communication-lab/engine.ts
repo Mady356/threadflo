@@ -74,11 +74,13 @@ export class CommunicationEngine {
   async checkHealth(accountId: string) {
     const account = this.account(accountId);
     if (account.state === "revoked") return account;
+    const provider = this.providerFor(accountId);
+    const live = this.owns(account, provider); // a late answer from a replaced, revoked or deleted connection changes nothing
     try {
-      const result = await this.providerFor(accountId).health(account);
-      this.setState(account, result.state, result.detail);
+      const result = await provider.health(account);
+      if (live()) this.setState(account, result.state, result.detail);
     } catch (error) {
-      this.handleProviderError(account, error);
+      if (live()) this.handleProviderError(account, error);
     }
     return account;
   }
@@ -171,9 +173,8 @@ export class CommunicationEngine {
     const account = this.account(accountId);
     const provider = this.providerFor(accountId);
     const kind = account.providerKind;
-    // This sync belongs to the connection that started it. Once that connection is replaced, revoked or deleted,
-    // its late answers (pages or errors) change nothing: not messages, cursor, history issue or health.
-    const live = () => this.accounts.get(accountId) === account && this.providers.get(accountId) === provider && account.state !== "revoked";
+    // Late answers (pages or errors) from a replaced, revoked or deleted connection change nothing.
+    const live = this.owns(account, provider);
     const discarded = (pages: number) => ({ pages, complete: false, error: "Connection replaced or revoked during sync; response discarded" });
     let pages = 0;
     while (!account.historyComplete && live() && pages < (opts.maxPages ?? Infinity)) {
@@ -407,6 +408,11 @@ export class CommunicationEngine {
     if (account.state === "revoked") return; // revocation is final; reconnecting means a new account
     account.state = state;
     account.stateReason = reason;
+  }
+
+  /** True while `provider` is still the account's live connection: not replaced, revoked or deleted. */
+  private owns(account: CommAccount, provider: CommunicationProvider) {
+    return () => this.accounts.get(account.id) === account && this.providers.get(account.id) === provider && account.state !== "revoked";
   }
 
   private account(id: string) {
