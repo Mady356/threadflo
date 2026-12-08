@@ -111,7 +111,7 @@ export async function seedOrders(pool: Pool, additional = 0) {
     await pool.query(`insert into sales_orders(id,business_id,business_group_id,company_entity_id,customer_id,reference,revision,status,document,created_by,created_at,updated_at)
       values($1,$2,$3,$4,$5,$6,1,'open',$7,$8,$9,$9) on conflict do nothing`, [id, owner.businessId, owner.businessGroupId, entity,
       privateCustomer, reference, { acceptedAt: t(-200), customer: { address: "PRIVATE STREET", phone: "9876543210" },
-        lines: [{ id: line, productId: product, variantId: variant, quantity: id === normal ? 2 : 1, unit: "pcs" }] }, owner.userId, t(-210)]);
+        lines: [{ id: line, productId: product, variantId: variant, quantity: id === normal || id === shortage ? 2 : 1, unit: "pcs" }] }, owner.userId, t(-210)]);
   }
   await updateFixture(pool, normal, { ...shipping(normal), shipments: [shipment(normal, "in_transit", "a"), shipment(normal, "delivered", "b")] });
   await updateFixture(pool, failed, { ...shipping(failed), shipments: [shipment(failed, "failed_attempt")] }, true);

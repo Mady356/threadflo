@@ -3,6 +3,7 @@ import { AuthError } from "@/lib/server/auth";
 import { intelligenceLocalDB } from "@/lib/server/intelligence-database";
 import { checked, db, scope, uuid } from "@/lib/server/intelligence-workspace";
 import type { OperationalActor } from "@/lib/server/operational/authz";
+import { remainingSalesOrderLineQuantity } from "@/lib/threadflo/sales-order";
 import { analyze, type Evidence, type Finding, type OrderInput, type OrderProfile } from "@/lib/intelligence/order-operations/profile";
 
 type NativeLine = { id: string; productId?: string; variantId?: string; quantity: number; cancelled?: number; invoiced?: number; unit: string };
@@ -62,9 +63,9 @@ export async function orderProfile(actor: OperationalActor, entity: string, orde
     source: "Threadflo Sales", account: actor.businessId, record: order, version: String(row.revision),
     observedAt: stamp(row.updated_at), retrievedAt, coverage: "complete", trust: "verified",
   };
-  const reservations = stockAllowed ? checked(await db().from("sales_order_reservations").select("id,line_id,quantity,created_at")
+  const reservations = stockAllowed ? checked(await db().from("sales_order_reservations").select("id,line_id,quantity,invoiced_quantity,created_at")
     .eq("order_id", order).eq("business_id", actor.businessId).eq("company_entity_id", entity)
-    .eq("status", "held").order("id").limit(501)) as { id: string; line_id: string; quantity: number | string; created_at: string | Date }[] : [];
+    .eq("status", "held").order("id").limit(501)) as { id: string; line_id: string; quantity: number | string; invoiced_quantity: number | string; created_at: string | Date }[] : [];
   const reservationCoverage = stockAllowed && reservations.length <= 500;
   const activeSupplement = supplement?.coverage === "available" ? supplement : null;
   const coverage = supplement?.coverage ?? "unavailable";
@@ -77,13 +78,14 @@ export async function orderProfile(actor: OperationalActor, entity: string, orde
     location: activeSupplement?.location, commerceId: activeSupplement?.commerceId,
     lines: (row.document.lines ?? []).map((line) => {
       const held = (reservationCoverage ? reservations : []).filter(item => item.line_id === line.id);
+      const quantities = { quantity: Number(line.quantity), cancelled: Number(line.cancelled ?? 0), invoiced: Number(line.invoiced ?? 0) };
       return {
         id: line.id, product: line.productId ?? null, variant: line.variantId ?? null,
-        requestedQuantity: Number(line.quantity), cancelledQuantity: Number(line.cancelled ?? 0), invoicedQuantity: Number(line.invoiced ?? 0),
-        quantity: Math.max(0, Number(line.quantity) - Number(line.cancelled ?? 0)), unit: line.unit,
-        reserved: numberOrNull(reservationCoverage, held.reduce((sum, item) => sum + Number(item.quantity), 0)),
+        requestedQuantity: quantities.quantity, cancelledQuantity: quantities.cancelled, invoicedQuantity: quantities.invoiced,
+        quantity: remainingSalesOrderLineQuantity(quantities), unit: line.unit,
+        reserved: numberOrNull(reservationCoverage, held.reduce((sum, item) => sum + (Number(item.quantity) - Number(item.invoiced_quantity)), 0)),
         reservationEvidence: held.map(item => ({
-          ...orderEvidence, record: item.id, observedAt: stamp(item.created_at), version: "held",
+          ...orderEvidence, record: item.id, observedAt: stamp(item.created_at), version: `held:${item.quantity}:${item.invoiced_quantity}`,
         })),
       };
     }),

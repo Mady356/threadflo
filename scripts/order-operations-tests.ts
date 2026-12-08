@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { closeIntelligenceDB, intelligenceLocalDB } from "../lib/server/intelligence-database";
 import { advanceFixtureAction, attention, caseDetail, monitorOnce, observeOrder, orderProfile, queueDueReconciliation, queueMonitoring, reviewCase } from "../lib/server/order-operations";
 import { analyze } from "../lib/intelligence/order-operations/profile";
@@ -122,11 +123,74 @@ async function main() {
   assert.deepEqual(stock.handoff.executionAuthority, []);
   assert.equal(stock.profile.inventory[0].incoming?.[0].quantity, 2);
   await assert.rejects(caseDetail(salesperson, entity, stock.case.id), { status: 403 });
+  const stockLine = stock.profile.inventory[0].line;
+  const lot = randomUUID();
+  const reservation = randomUUID();
+  await reopened.query("insert into products(id,title,status,business_group_id,current_entity_id) values($1,'Fixture inventory','active',$2,$3)",
+    [stockLine.product, owner.businessGroupId, entity]);
+  await reopened.query("insert into inventory_locations(id,name,business_group_id,company_entity_id) values($1,'Fixture fulfillment location',$2,$3)",
+    [stock.profile.order.location, owner.businessGroupId, entity]);
+  await reopened.query("insert into inventory_units(id,product_id,quantity,company_entity_id,location_id,status) values($1,$2,1,$3,$4,'reserved')",
+    [lot, stockLine.product, entity, stock.profile.order.location]);
+  await reopened.query(`insert into sales_order_reservations(id,business_id,company_entity_id,order_id,line_id,stock_id,quantity,source_snapshot,created_by)
+    values($1,$2,$3,$4,$5,$6,2,'{}',$7)`, [reservation, owner.businessId, entity, shortage, stockLine.id, lot, owner.userId]);
+  const reconcileStock = async () => {
+    await queueMonitoring(owner, entity, "full");
+    assert.deepEqual(await monitorOnce(owner, entity), { processed: 25, status: "pending" });
+    assert.deepEqual(await monitorOnce(owner, entity), { processed: 4, status: "completed" });
+    return caseDetail(owner, entity, stock.case.id);
+  };
   const changed = await fixtureEvidence(reopened, shortage);
-  changed.stock[0].conflicts = ["existing_reservation_conflict"];
+  const checkedAt = Date.now() - 2000;
+  const snapshot = changed.stock[0];
+  snapshot.orderLineId = stockLine.id;
+  snapshot.conflicts = ["Held reservation records 2 pieces; the allocated lot has 1."];
+  snapshot.evidence = { ...snapshot.evidence, version: "verified-mismatch", observedAt: new Date(checkedAt).toISOString() };
   await updateFixture(reopened, shortage, changed);
-  assert.equal((await observeOrder(owner, entity, shortage)).inventory[0].state, "conflict");
-  console.log("PASS C exact Product & Stock contract, shortage and reservation-conflict handoff");
+  const mismatched = await reconcileStock();
+  assert.equal(mismatched.case.status, "open");
+  assert.equal(mismatched.case.outcome, null);
+  assert.equal(mismatched.case.subject, stockLine.id);
+  assert.equal(mismatched.case.finding.evidence[0].version, "verified-mismatch");
+  assert.deepEqual(mismatched.profile.inventory.map(({ line, state }) => [line.requestedQuantity, line.quantity, line.reserved, state]), [[2, 2, 2, "conflict"]]);
+  const differentLine = { ...mismatched.profile.inventory[0].line, id: randomUUID() };
+  assert.equal(analyze({ ...mismatched.profile.order, lines: [differentLine] }, Date.now()).inventory[0].state, "reserved");
+
+  await updateFixture(reopened, shortage, { ...changed, stock: [] });
+  assert.equal((await reconcileStock()).case.status, "open", "a missing recheck cannot clear the verified conflict");
+  const consistentEvidence = { ...snapshot.evidence, version: "allocation-corrected", observedAt: new Date(checkedAt + 1000).toISOString() };
+  await updateFixture(reopened, shortage, { ...changed, stock: [{ ...snapshot, conflicts: [], evidence: {
+    ...consistentEvidence, freshUntil: consistentEvidence.observedAt,
+  } }] });
+  assert.equal((await reconcileStock()).case.status, "open", "an expired recheck cannot clear the verified conflict");
+  await updateFixture(reopened, shortage, { ...changed, stock: [{ ...snapshot, conflicts: [], evidence: {
+    ...consistentEvidence, observedAt: new Date(checkedAt - 1000).toISOString(),
+  } }] });
+  assert.equal((await reconcileStock()).case.status, "open", "a recheck older than the conflict cannot clear it");
+  await reopened.query("update inventory_units set quantity=2 where id=$1", [lot]);
+  await updateFixture(reopened, shortage, { ...changed, stock: [{ ...snapshot, conflicts: [], evidence: consistentEvidence }] });
+  const corrected = await reconcileStock();
+  assert.equal(corrected.case.status, "resolved");
+  assert.equal(corrected.case.outcome?.version, "allocation-corrected");
+  assert.equal(corrected.profile.inventory[0].state, "reserved");
+  assert.equal(corrected.revisions.filter((revision: { event: string }) => revision.event === "outcome_verified").length, 1);
+
+  await reopened.query(`update sales_orders set document=jsonb_set(document,'{lines,0,invoiced}','1'),revision=revision+1,updated_at=clock_timestamp() where id=$1`, [shortage]);
+  await reopened.query("update sales_order_reservations set invoiced_quantity=1 where id=$1", [reservation]);
+  await reopened.query("update inventory_units set quantity=1 where id=$1", [lot]);
+  const sales = (await reopened.query(
+    "select sales_v2_order_fulfilment($1,$2,$3,$4,$5) as fulfillment",
+    [owner.businessId, owner.businessGroupId, entity, owner.userId, shortage],
+  )).rows[0].fulfillment;
+  assert.equal(sales.reservations.find((row: { id: string }) => row.id === reservation)?.quantity, 1);
+  const partial = (await orderProfile(owner, entity, shortage)).inventory[0];
+  assert.deepEqual([partial.line.requestedQuantity, partial.line.invoicedQuantity, partial.line.quantity, partial.line.reserved, partial.state],
+    [2, 1, 1, 1, "reserved"]);
+  await reopened.query(`update sales_orders set document=jsonb_set(document,'{lines,0,cancelled}','1'),revision=revision+1,updated_at=clock_timestamp() where id=$1`, [shortage]);
+  await reopened.query("update sales_order_reservations set status='released' where id=$1", [reservation]);
+  const cancelledRemainder = (await orderProfile(owner, entity, shortage)).inventory[0];
+  assert.deepEqual([cancelledRemainder.line.quantity, cancelledRemainder.line.reserved, cancelledRemainder.state], [0, 0, "no_demand"]);
+  console.log("PASS C monitor retains a full-hold allocation conflict and resolves it once with fresh proof; partial invoices and cancellations use Sales balances");
 
   const refund = await select(returned, "refund_review");
   assert.equal(refund.profile.shipments[0].lifecycle.physical_return.value, "received");
