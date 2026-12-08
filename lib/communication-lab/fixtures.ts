@@ -38,13 +38,14 @@ const P = (n: string) => `91987650${n}`;
 const priya = { id: "u-priya", phone: P("0101"), name: "Priya" };
 const priyaOther = { id: "u-priya2", phone: P("0999"), name: "Priya" }; // same name, different person
 const walkin = { id: "u-walkin", phone: P("0555"), name: "Neha" };
+const rohan = { id: "u-rohan", phone: P("0556"), name: "Rohan" };
 const mehta = { id: "u-mehta", phone: P("0201"), name: "Mehta Fabrics" };
 const ramesh = { id: "u-ramesh", phone: P("0401"), name: "Ramesh" };
 const asif = { id: "u-asif", phone: P("0402"), name: "Asif Bhai" };
 const stranger = { id: "u-stranger", phone: P("0777"), name: "Support Team" };
 export const SHOP = { id: "u-shop", phone: P("0001"), name: "Satva Textiles (synthetic)" };
 
-const direct = (who: { id: string; name: string }) => ({ id: who.id, kind: "direct" as const, title: who.name });
+const direct = (who: { id: string; name: string; phone: string }) => ({ id: who.id, kind: "direct" as const, title: who.name, phone: who.phone });
 const karigars = { id: "grp-karigar", kind: "group" as const, title: "Karigar — Embroidery" };
 const t = (day: number, hh: number, mm = 0) => new Date(Date.UTC(2026, 11, day, hh - 5, mm - 30)).toISOString(); // IST
 
@@ -66,8 +67,11 @@ export function baseScenario(): SimEvent[] {
     m({ id: "c5", chat: direct(priya), from: priya, at: t(4, 12, 10), text: "Ok I will come on Saturday to buy it" }),
     { kind: "reaction", id: "c5", from: SHOP, emoji: "👍", at: t(4, 12, 11) },
     m({ id: "c6", chat: direct(priya), from: priya, at: t(6, 18), text: "Do you also have it in green?" }),
-    // Unknown customer asks for something the shop doesn't stock
-    m({ id: "w1", chat: direct(walkin), from: walkin, at: t(5, 10), text: "Do you have linen kurta in size XL?" }),
+    // Unknown customer asks for something with no catalogue match: unresolved, not evidence of unmet demand
+    m({ id: "w1", chat: direct(walkin), from: walkin, at: t(5, 10), text: "Do you have this cap in blue?" }),
+    // The shop explicitly says the requested item is unavailable: supports a proposed unmet-demand observation
+    m({ id: "r1", chat: direct(rohan), from: rohan, at: t(5, 13), text: "Do you have the blue cap?" }),
+    m({ id: "r2", chat: direct(rohan), from: SHOP, fromBusiness: true, at: t(5, 13, 15), text: "Sorry, the blue cap is not available right now", replyTo: "r1" }),
     // Same display name as a customer, different number — must not be linked
     m({ id: "pp1", chat: direct(priyaOther), from: priyaOther, at: t(5, 15), text: "Is the shop open on Sunday?" }),
     m({ id: "pp2", chat: direct(priyaOther), from: SHOP, fromBusiness: true, at: t(5, 15, 5), text: "Yes, 11 to 7" }),

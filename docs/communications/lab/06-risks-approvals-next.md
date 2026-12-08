@@ -9,7 +9,7 @@
 | R3 | No authorized path to **existing groups** | Certain (today) | Production-group intelligence unavailable | Use 1:1 coexistence and the existing share flow; ask Meta; revisit if the Groups API widens |
 | R4 | Coexistence history is partial (6 months, once, 24 h window; media 14 days) | Certain | Missing history | Tell merchants; mark completeness as limited; never imply a full archive |
 | R5 | **Connecting a number exposes every chat**, including private ones; no provider-side selective access | Certain | Privacy / trust | Consent text says this plainly; Threadflo-side access control; per-conversation exclusion before ingestion when persisted |
-| R6 | Messages treated as facts (e.g. "30 dispatched" → stock) | Medium | Wrong operational records | Claims are `claim`/`discrepancy`; actions need approval; tests assert no writes |
+| R6 | Messages treated as facts (e.g. "30 dispatched" → stock) | Medium | Wrong operational records | Statements are `claim`s (a dispatch report is never a discrepancy on its own); actions need approval; tests assert no writes |
 | R7 | Prompt injection via incoming messages | Medium | Agent misuse | No text execution; instruction flagging; any LLM gets read-only proposals only |
 | R8 | Malicious attachments | Medium | Compromise | Allow-list, magic bytes, size cap; add malware scanning before persistence |
 | R9 | Phone-based identity mismatch (shared or family phones) | Medium | Wrong linking | Suggestions only; reduced confidence on multi-match; never by name |
@@ -51,7 +51,7 @@
 | Question | Answer |
 |---|---|
 | Can Threadflo ingest and normalise independently of a provider? | **Yes, in simulation.** Two different wire formats produce identical canonical records (test 16). |
-| Can we connect communication to operational records? | **Yes, as evidence-backed suggestions** (phone-matched links, PO and job discrepancies). Never as automatic merges or writes. |
+| Can we connect communication to operational records? | **Yes, as evidence-backed suggestions** (phone-matched links, PO and job claims set beside records). Never as automatic merges or writes. |
 | Genuinely useful intelligence? | **Plausibly.** The high-value outputs come from joining claims to records. Unproven on real language; needs authorized data. |
 | Replace a provider without rebuilding? | **Yes** (test 16, including a swap under a live account). |
 | What does Periskope offer that is hard to reproduce? | Running linked-device sessions for any number, existing groups, and absorbing protocol churn. All of it rests on an unauthorized method. |

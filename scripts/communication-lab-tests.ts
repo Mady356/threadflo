@@ -279,7 +279,7 @@ await test("intelligence: evidence-backed, proposed only, no writes, no name-bas
   const records = structuredClone(SYNTHETIC_RECORDS);
   const lab = await runSyntheticLab();
   const kinds = new Set(lab.insights.map((i) => i.kind));
-  for (const k of ["product_inquiry", "unavailable_product_request", "price_objection", "purchase_intent", "quotation", "dispatch_claim", "delivery_delay", "completion_claim", "material_request", "production_issue", "work_photo", "unanswered_message", "untrusted_instruction_text"]) assert.ok(kinds.has(k), `missing ${k}`);
+  for (const k of ["product_inquiry", "unresolved_product_inquiry", "unmet_demand", "price_objection", "purchase_intent", "quotation", "dispatch_claim", "delivery_delay", "completion_claim", "material_request", "production_issue", "work_photo", "unanswered_message", "untrusted_instruction_text"]) assert.ok(kinds.has(k), `missing ${k}`);
   const ids = new Set(lab.view.messages.map((m) => m.id));
   for (const i of lab.insights) {
     assert.ok(i.evidence.length > 0 && i.evidence.every((e) => ids.has(e.messageId)), `${i.kind} cites real messages`);
@@ -290,9 +290,22 @@ await test("intelligence: evidence-backed, proposed only, no writes, no name-bas
   assert.ok(lab.links.every((l) => l.status === "suggested"));
   const priya2 = lab.view.identities.find((i) => i.phone === "919876500999")!;
   assert.equal(lab.links.some((l) => l.identityId === priya2.id), false, "same name, different number → no link");
+  // Dispatch and receipt are different events: "30 dispatched" and "0 received" can both be true in transit.
   const dispatch = lab.insights.find((i) => i.kind === "dispatch_claim")!;
-  assert.equal(dispatch.epistemic, "discrepancy");
-  assert.match(dispatch.summary, /0 of 30 received/);
+  assert.equal(dispatch.summary, "Supplier reports 30 dispatched. Threadflo shows 0 of 30 received.");
+  assert.equal(dispatch.epistemic, "claim");
+  assert.deepEqual(dispatch.evidence.map((e) => lab.view.messages.find((m) => m.id === e.messageId)?.providerMessageId), ["s3"]);
+  assert.equal(lab.insights.some((i) => i.epistemic === "discrepancy" || /overdue/i.test(i.kind + i.summary)), false, "no discrepancy or overdue from a dispatch claim alone");
+  // No catalogue match is not evidence of unmet demand; an explicit "not available" reply is.
+  const providerId = (messageId: string) => lab.view.messages.find((m) => m.id === messageId)?.providerMessageId;
+  const unresolved = lab.insights.filter((i) => i.kind === "unresolved_product_inquiry");
+  assert.ok(unresolved.some((i) => i.evidence.some((e) => e.excerpt === "Do you have this cap in blue?")));
+  const unmet = lab.insights.filter((i) => i.kind === "unmet_demand");
+  assert.equal(unmet.length, 1, "only the explicitly unavailable request counts as unmet demand");
+  assert.deepEqual(unmet[0].evidence.map((e) => providerId(e.messageId)), ["r1", "r2"], "cites the inquiry and the shop's reply");
+  assert.equal(unmet[0].epistemic, "observation");
+  assert.doesNotMatch(unmet[0].summary, /lost|sale/i, "an unavailable item does not establish a lost sale");
+  assert.equal(unmet.some((i) => i.evidence.some((e) => providerId(e.messageId) === "w1")), false);
   assert.match(lab.insights.find((i) => i.kind === "delivery_delay")!.summary, /4 days/, "uses the edited text");
   const injected = lab.insights.filter((i) => i.evidence.some((e) => e.excerpt.includes("ignore previous instructions")));
   assert.deepEqual(injected.map((i) => i.kind), ["untrusted_instruction_text"]);
@@ -302,6 +315,99 @@ await test("intelligence: evidence-backed, proposed only, no writes, no name-bas
   assert.equal(lab.insights.some((i) => i.kind === "unanswered_message" && i.evidence.some((e) => strangerIds.has(e.messageId))), false, "no reply nudge for a hostile conversation");
   assert.equal(lab.view.attachments.find((a) => a.fileName === "invoice.pdf.exe")?.status, "blocked");
   assert.equal(lab.cloudNotRepresentable > 0, true);
+});
+
+// ── Review fixes (PR #88) ───────────────────────────────────────────────────
+
+await test("revocation: queued media for a revoked account makes zero provider calls", async () => {
+  const { engine, provider, account } = await setup();
+  feed(engine, provider, LAB_MERCHANT, account.id, scenario);
+  assert.ok([...engine.attachments.values()].some((a) => a.status === "pending"));
+  await engine.revoke(account.id);
+  await engine.storeAttachments(account.id);
+  assert.equal(provider.calls.attachments, 0);
+  assert.equal([...engine.attachments.values()].some((a) => a.status === "stored"), false);
+});
+
+await test("revocation: a download in flight when access is revoked is discarded, never stored", async () => {
+  const { engine, provider, account } = await setup();
+  feed(engine, provider, LAB_MERCHANT, account.id, scenario);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const real = provider.fetchAttachment.bind(provider);
+  provider.fetchAttachment = async (acc, ref) => { const file = await real(acc, ref); await gate; return file; };
+  const running = engine.storeAttachments(account.id); // first fetch starts synchronously, then waits on the gate
+  assert.equal(provider.calls.attachments, 1);
+  await engine.revoke(account.id);
+  release();
+  await running;
+  assert.equal(provider.calls.attachments, 1, "no further fetches after revocation");
+  assert.equal([...engine.attachments.values()].some((a) => a.status === "stored"), false);
+});
+
+await test("history: a malformed event on the last page keeps history incomplete; a corrected retry completes", async () => {
+  const { engine, provider, account } = await setup();
+  provider.pageSize = 5;
+  const priya = scenario.filter((e) => e.kind === "message" && /^c\d$/.test(e.id));
+  feed(engine, provider, LAB_MERCHANT, account.id, priya, priya.length);
+  const reply: SimEvent = { kind: "message", id: "c7", chat: (priya[0] as Extract<SimEvent, { kind: "message" }>).chat, from: { id: "u-shop", phone: null, name: null }, fromBusiness: true, at: LAB_NOW, text: "Yes, green is available", replyTo: "c6", seq: 7 };
+  provider.history.push({ event_type: "message.created" }); // malformed: no data
+  provider.history.push(provider.encode({ kind: "sticker", id: "st1", at: LAB_NOW }));
+  const first = await engine.syncHistory(account.id);
+  assert.equal(first.complete, false, "a rejected event must not be reported as complete");
+  assert.ok(first.error);
+  assert.equal(account.historyComplete, false);
+  assert.equal(account.historyCursor, "5", "checkpoint stays at the last safe page");
+  const outcomes = engine.rawEvents.map((e) => e.outcome);
+  assert.ok(outcomes.includes("rejected") && outcomes.includes("unsupported"), "malformed and unsupported stay distinguishable");
+  // The gap could hold the shop's reply to c6, so no confident "unanswered" nudge.
+  const during = generateInsights(engine, LAB_MERCHANT, SYNTHETIC_RECORDS, LAB_NOW).insights.filter((i) => i.kind === "unanswered_message");
+  assert.ok(during.every((i) => i.proposedAction === null && /gap/i.test(i.summary)), "unanswered is suppressed or labelled uncertain");
+
+  provider.history[6] = provider.encode(reply); // the provider re-sends the page correctly
+  const second = await engine.syncHistory(account.id);
+  assert.equal(second.complete, true);
+  assert.equal(account.historyComplete, true);
+  assert.deepEqual(engine.conversationMessages(LAB_MERCHANT, byProviderId(engine, "c1").conversationId).map((m) => m.providerMessageId), ["c1", "c2", "c3", "c4", "c5", "c6", "c7"], "valid messages not duplicated");
+  assert.equal(generateInsights(engine, LAB_MERCHANT, SYNTHETIC_RECORDS, LAB_NOW).insights.some((i) => i.kind === "unanswered_message"), false);
+});
+
+await test("provider switch: a direct chat keeps its canonical conversation and both messages' provenance", async () => {
+  const { engine, provider, account } = await setup();
+  const [c1, c2] = ["c1", "c2"].map((id) => scenario.find((e) => e.kind === "message" && e.id === id)!);
+  feed(engine, provider, LAB_MERCHANT, account.id, [c1]);
+  const cloud = new SimulatedProvider("simulated_cloud_api");
+  engine.replaceProvider(account.id, cloud);
+  feed(engine, cloud, LAB_MERCHANT, account.id, [c2]);
+  const conversationId = byProviderId(engine, "c1").conversationId;
+  assert.equal(byProviderId(engine, "c2").conversationId, conversationId, "the reply lands in the original conversation");
+  assert.deepEqual(engine.conversationMessages(LAB_MERCHANT, conversationId).map((m) => m.providerMessageId), ["c1", "c2"]);
+  const kindOf = (id: string) => engine.rawEvents.find((r) => r.id === byProviderId(engine, id).rawEventId)!.providerKind;
+  assert.deepEqual(["c1", "c2"].map(kindOf), ["simulated_linked_device", "simulated_cloud_api"]);
+  assert.equal(engine.conversations.size, 1);
+  const { insights } = generateInsights(engine, LAB_MERCHANT, SYNTHETIC_RECORDS, LAB_NOW);
+  assert.equal(insights.some((i) => i.kind === "unanswered_message"), false, "the reply is recognised as answering c1");
+});
+
+await test("provider switch: an ambiguous or name-only match stays separate and is exposed", async () => {
+  const { engine, provider, account } = await setup();
+  const phone = "919876500101";
+  const msg = (id: string, chat: string, from: { id: string; phone: string | null; name: string }, extra: Partial<Extract<SimEvent, { kind: "message" }>> = {}): SimEvent => ({ kind: "message", id, chat: { id: chat, kind: "direct", title: from.name, phone: from.phone }, from, at: LAB_NOW, text: id, seq: 1, ...extra });
+  // Two linked-device chats share the number (e.g. a re-registered contact): no reliable single match.
+  feed(engine, provider, LAB_MERCHANT, account.id, [msg("a1", "u-priya", { id: "u-priya", phone, name: "Priya" }), msg("a2", "u-priya-old", { id: "u-priya-old", phone, name: "Priya" })]);
+  const cloud = new SimulatedProvider("simulated_cloud_api");
+  engine.replaceProvider(account.id, cloud);
+  feed(engine, cloud, LAB_MERCHANT, account.id, [
+    msg("a3", "u-priya", { id: "u-shop", phone: null, name: "Shop" }, { fromBusiness: true, chat: { id: "u-priya", kind: "direct", title: null, phone } }),
+    msg("a4", "u-new", { id: "u-new", phone: "919876500888", name: "Priya" }), // same name, different number
+  ]);
+  const a3 = byProviderId(engine, "a3").conversationId;
+  assert.notEqual(a3, byProviderId(engine, "a1").conversationId);
+  assert.notEqual(a3, byProviderId(engine, "a2").conversationId);
+  assert.deepEqual([...(engine.conversations.get(a3)!.possibleSameAs ?? [])].sort(), [byProviderId(engine, "a1").conversationId, byProviderId(engine, "a2").conversationId].sort(), "unresolved match is exposed");
+  const a4 = engine.conversations.get(byProviderId(engine, "a4").conversationId)!;
+  assert.equal(engine.conversations.size, 4, "a display name alone never merges");
+  assert.deepEqual(a4.possibleSameAs ?? [], []);
 });
 
 const failed = results.filter((r) => !r.ok);

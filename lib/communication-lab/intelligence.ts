@@ -72,13 +72,20 @@ export function generateInsights(engine: CommunicationEngine, merchantId: string
       if (ctx.role === "external_worker" || ctx.role === "employee") productionRules(ctx, records, add, ev, roleConfidence, view.attachments);
     }
 
+    unmetDemand(messages, add, ev);
+
     // Unanswered: last inbound message with no later business message, older than 4 hours.
     const last = messages.at(-1);
     // Never nudge anyone to reply to a conversation carrying instruction-shaped (possibly hostile) text.
     const untrusted = messages.some((m) => looksLikeInstruction(currentText(m)));
     if (last && last.direction === "inbound" && Date.parse(now) - Date.parse(last.sentAt) > 4 * 3600_000 && !untrusted) {
       const hours = Math.round((Date.parse(now) - Date.parse(last.sentAt)) / 3600_000);
-      add({ domain: "operations", kind: "unanswered_message", summary: `No reply for ${hours} h in "${conversation.title || "conversation"}"`, evidence: [ev(last, currentText(last))], confidence: 0.9, epistemic: "observation", proposedAction: { description: "Reply or mark as not needing a reply", requiresApproval: true } });
+      const title = conversation.title || "conversation";
+      // A known gap (missing sequence numbers or unread history) could hold the reply: say so and propose nothing.
+      const account = view.accounts.find((a) => a.id === conversation.accountId);
+      const gap = conversation.gaps.length > 0 || Boolean(account?.historyIssue);
+      if (gap) add({ domain: "operations", kind: "unanswered_message", summary: `Possibly no reply for ${hours} h in "${title}" — history has a known gap that may contain a reply`, evidence: [ev(last, currentText(last))], confidence: 0.4, epistemic: "observation", proposedAction: null });
+      else add({ domain: "operations", kind: "unanswered_message", summary: `No reply for ${hours} h in "${title}"`, evidence: [ev(last, currentText(last))], confidence: 0.9, epistemic: "observation", proposedAction: { description: "Reply or mark as not needing a reply", requiresApproval: true } });
     }
   }
   return { links, insights };
@@ -89,10 +96,11 @@ type Ev = (m: Message, text: string) => { messageId: string; excerpt: string };
 
 function customerRules({ message, text }: Ctx, records: BusinessRecords, add: Add, ev: Ev, c: number) {
   const lower = text.toLowerCase();
-  if (/\b(do you have|available|in stock|milega|hai kya)\b/.test(lower)) {
+  if (INQUIRY.test(lower)) {
     const product = records.products.find((p) => p.terms.some((term) => lower.includes(term)));
     if (product) add({ domain: "customer", kind: "product_inquiry", summary: `Asked about ${product.name}`, evidence: [ev(message, text)], confidence: c, epistemic: "observation", proposedAction: null });
-    else add({ domain: "customer", kind: "unavailable_product_request", summary: "Asked for something not in the catalogue — possible unmet demand", evidence: [ev(message, text)], confidence: c * 0.8, epistemic: "observation", proposedAction: { description: "Review whether to stock this", requiresApproval: true } });
+    // No keyword match means Threadflo could not tell which product — not that the shop lacks it.
+    else add({ domain: "customer", kind: "unresolved_product_inquiry", summary: "Product inquiry that Threadflo could not match to the catalogue", evidence: [ev(message, text)], confidence: c * 0.8, epistemic: "observation", proposedAction: null });
   }
   if (/\b(too (high|much)|expensive|discount|kam karo|can you do \d+)/.test(lower)) add({ domain: "customer", kind: "price_objection", summary: "Price objection", evidence: [ev(message, text)], confidence: c, epistemic: "observation", proposedAction: null });
   if (/\b(will (come|buy)|i'?ll (come|take)|book it|confirm|lena hai)\b/.test(lower)) add({ domain: "customer", kind: "purchase_intent", summary: "Said they intend to buy — a claim, not a sale", evidence: [ev(message, text)], confidence: c * 0.8, epistemic: "claim", proposedAction: { description: "Follow up if no sale is recorded", requiresApproval: true } });
@@ -108,8 +116,9 @@ function supplierRules({ message, text, link }: Ctx, records: BusinessRecords, a
   if (dispatched) {
     const qty = Number(dispatched[1]);
     const po = records.purchaseOrders.find((p) => text.includes(p.id) && p.supplierId === link?.recordId);
-    const summary = po ? `Says ${qty} dispatched for ${po.id}; Threadflo shows ${po.received} of ${po.ordered} received` : `Says ${qty} dispatched`;
-    add({ domain: "supplier", kind: "dispatch_claim", summary, evidence: [ev(message, text)], confidence: c, epistemic: po && po.received < qty ? "discrepancy" : "claim", proposedAction: po ? { description: `Check the goods against ${po.id} when they arrive. Receiving is recorded in Purchase, not from this message.`, requiresApproval: true } : null });
+    // Dispatch and receipt are separate events; goods in transit make both true. Never a discrepancy on its own.
+    const summary = po ? `Supplier reports ${qty} dispatched. Threadflo shows ${po.received} of ${po.ordered} received.` : `Supplier reports ${qty} dispatched.`;
+    add({ domain: "supplier", kind: "dispatch_claim", summary, evidence: [ev(message, text)], confidence: c, epistemic: "claim", proposedAction: po ? { description: `Check the goods against ${po.id} when they arrive. Receiving is recorded in Purchase, not from this message.`, requiresApproval: true } : null });
   }
   if (/\b(late|delay|delayed|postpone)/.test(lower)) {
     const days = lower.match(/(\d+)\s*days?/);
@@ -129,6 +138,20 @@ function productionRules({ message, text }: Ctx, records: BusinessRecords, add: 
   if (/\b(delay|delayed|broken|problem|issue|kharab)/.test(lower)) add({ domain: "production", kind: "production_issue", summary: job ? `Problem reported on ${job.id}` : "Problem reported", evidence: [ev(message, text)], confidence: c, epistemic: "claim", proposedAction: null });
   const photos = message.attachmentIds.filter((id) => attachments.find((a) => a.id === id)?.kind === "image");
   if (photos.length) add({ domain: "production", kind: "work_photo", summary: job ? `Photo shared for ${job.id}` : "Photo shared in production chat", evidence: [ev(message, text || "[photo]")], confidence: 0.6, epistemic: "observation", proposedAction: null });
+}
+
+const INQUIRY = /\b(do you have|available|in stock|milega|hai kya)\b/;
+const SAYS_UNAVAILABLE = /\b(not available|out of stock|sold out|don'?t have|do not have|nahi hai|khatam)\b/;
+
+/** Unmet demand needs the shop's own words: an inquiry answered with "not available". Not a lost sale. */
+function unmetDemand(messages: Message[], add: Add, ev: Ev) {
+  messages.forEach((inquiry, i) => {
+    const asked = currentText(inquiry);
+    if (inquiry.direction !== "inbound" || !INQUIRY.test(asked.toLowerCase()) || looksLikeInstruction(asked)) return;
+    const reply = messages.slice(i + 1).find((m) => m.direction === "outbound_observed" && (m.replyToProviderMessageId === inquiry.providerMessageId || m.replyToProviderMessageId === null));
+    if (!reply || !SAYS_UNAVAILABLE.test(currentText(reply).toLowerCase())) return;
+    add({ domain: "customer", kind: "unmet_demand", summary: "Customer asked for an item; the shop replied that it is unavailable", evidence: [ev(inquiry, asked), ev(reply, currentText(reply))], confidence: 0.6, epistemic: "observation", proposedAction: { description: "Review whether to stock this item", requiresApproval: true } });
+  });
 }
 
 const currentText = (m: Message) => m.revisions.at(-1)?.text ?? (m.body.type === "text" ? m.body.text : m.body.type === "media" ? m.body.caption || "" : "");

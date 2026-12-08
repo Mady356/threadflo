@@ -30,7 +30,7 @@ export default async function Page() {
       <h2>Accounts</h2>
       <table>
         <thead><tr><th>Number</th><th>Provider</th><th>State</th><th>History</th></tr></thead>
-        <tbody>{view.accounts.map((a) => <tr key={a.id}><td>{a.label}</td><td>{a.providerKind}</td><td>{a.state} — {a.stateReason}</td><td>{a.historyComplete ? "complete" : "incomplete"}</td></tr>)}</tbody>
+        <tbody>{view.accounts.map((a) => <tr key={a.id}><td>{a.label}</td><td>{a.providerKind}</td><td>{a.state} — {a.stateReason}</td><td>{a.historyComplete ? "complete" : "incomplete"}{a.historyIssue ? ` — ${a.historyIssue.rejected} unreadable event(s) at checkpoint ${a.historyIssue.atCursor ?? "start"}; retry pending (${a.historyIssue.detail})` : ""}</td></tr>)}</tbody>
       </table>
 
       <h2>Provider capabilities</h2>
@@ -47,7 +47,7 @@ export default async function Page() {
       <h2>Conversations</h2>
       {view.conversations.map((c) => (
         <details key={c.id}>
-          <summary>{c.kind === "group" ? "Group" : "Chat"}: {c.title || "Untitled"} — {c.participantIds.length} participants{c.gaps.length ? ` — ${c.gaps.length} gap(s) in sequence` : ""}</summary>
+          <summary>{c.kind === "group" ? "Group" : "Chat"}: {c.title || "Untitled"} — {c.participantIds.length} participants{c.gaps.length ? ` — ${c.gaps.length} gap(s) in sequence` : ""}{c.aliases.length ? ` — continued from ${c.providerKind} (${c.aliases.map((a) => a.basis).join("; ")})` : ""}{c.possibleSameAs.length ? ` — may be the same as ${c.possibleSameAs.length} earlier chat(s); unresolved` : ""}</summary>
           <ol>
             {lab.engine.conversationMessages(view.accounts[0].merchantId, c.id).map((m) => (
               <li key={m.id}>

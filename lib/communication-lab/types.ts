@@ -58,6 +58,8 @@ export type NormalizedEvent =
       sequence: number | null; // only when the provider supplies one
       body: MessageBody;
       replyToProviderMessageId: string | null;
+      /** Direct chats: the other party's number as the provider reports it. Evidence for continuity across a provider switch. */
+      counterpartPhone: string | null;
       attachments: { providerRef: string; kind: AttachmentKind; mimeType: string; sizeBytes: number; fileName: string | null }[];
     }
   | { type: "edit"; providerEventKey: string; providerMessageId: string; text: string; editedAt: string }
@@ -116,6 +118,8 @@ export type CommAccount = {
   consent: { grantedBy: string; grantedAt: string; scope: string } | null;
   historyCursor: string | null;
   historyComplete: boolean;
+  /** Events the provider sent that could not be read. History stays incomplete until a retry applies them. */
+  historyIssue: { atCursor: string | null; rejected: number; detail: string } | null;
 };
 
 export type Identity = {
@@ -133,6 +137,11 @@ export type Conversation = {
   merchantId: string;
   accountId: string;
   providerConversationId: string;
+  providerKind: ProviderKind; // the provider that first reported it
+  /** Chat ids from later providers that were matched to this conversation, with the evidence. */
+  aliases: { providerKind: ProviderKind; providerConversationId: string; basis: string }[];
+  /** Earlier conversations this one may be, when the evidence was ambiguous. Kept separate until a person decides. */
+  possibleSameAs: string[];
   kind: "direct" | "group";
   title: string | null;
   participantIds: string[];
@@ -172,7 +181,7 @@ export type Attachment = {
   mimeType: string;
   sizeBytes: number;
   fileName: string | null;
-  status: "pending" | "stored" | "failed" | "blocked";
+  status: "pending" | "stored" | "failed" | "blocked" | "discarded";
   reason: string | null;
 };
 

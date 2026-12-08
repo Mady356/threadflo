@@ -18,7 +18,7 @@ export type SimEvent =
   | {
       kind: "message";
       id: string;
-      chat: { id: string; kind: "direct" | "group"; title: string | null };
+      chat: { id: string; kind: "direct" | "group"; title: string | null; phone?: string | null }; // phone: the counterpart in a direct chat
       from: { id: string; phone: string | null; name: string | null };
       fromBusiness?: boolean;
       at: string;
@@ -128,6 +128,7 @@ export class SimulatedProvider implements CommunicationProvider {
             message_id: e.id,
             chat_id: e.chat.kind === "group" ? `${e.chat.id}@g.us` : `${e.chat.id}@c.us`,
             chat_name: e.chat.title,
+            chat_phone: e.chat.kind === "direct" ? e.chat.phone ?? null : null,
             sender_phone: e.from.phone,
             sender_id: e.from.id,
             sender_name: e.from.name,
@@ -167,7 +168,7 @@ export class SimulatedProvider implements CommunicationProvider {
           ? { ...base, type: e.media.kind === "voice_note" ? "audio" : e.media.kind, [e.media.kind === "voice_note" ? "audio" : e.media.kind]: { id: `${e.id}|${e.media.mime}`, mime_type: e.media.mime, file_size: e.media.size, filename: e.media.fileName, caption: e.media.caption, voice: e.media.kind === "voice_note" } }
           : { ...base, type: "text", text: { body: e.text } };
         return e.fromBusiness
-          ? wrap({ message_echoes: [{ ...msg, to: e.chat.id }] })
+          ? wrap({ message_echoes: [{ ...msg, to: e.chat.phone ?? e.chat.id }] })
           : wrap({ contacts: [{ wa_id: e.from.phone, user_id: e.from.id, profile: { name: e.from.name } }], messages: [msg] });
       }
       case "edit":
@@ -211,6 +212,7 @@ function normalizeLinked(raw: unknown, sequences?: boolean): NormalizedEvent[] {
         sequence: sequences && typeof data.seq === "number" ? data.seq : null,
         body: data.media ? { type: "media", caption: data.body || null } : { type: "text", text: String(data.body ?? "") },
         replyToProviderMessageId: data.has_quoted_msg ? data.quoted_message_id : null,
+        counterpartPhone: !group && !data.from_me ? data.sender_phone ?? null : data.chat_phone ?? null,
         attachments: data.media ? [{ providerRef: data.media.path, kind: data.message_type, mimeType: data.media.mimetype, sizeBytes: data.media.size, fileName: data.media.filename }] : [],
       }];
     }
@@ -248,7 +250,7 @@ function normalizeCloud(raw: unknown): NormalizedEvent[] {
       else if (msg.type === "reaction") out.push({ type: "reaction", providerEventKey: `msg:${msg.id}`, providerMessageId: msg.reaction.message_id, sender: { providerIdentityId: msg.from_user_id, phone: msg.from, displayName: null }, emoji: msg.reaction.emoji || null, at });
       else if (msg.type === "text" || ["image", "video", "audio", "document"].includes(msg.type)) {
         const media = msg[msg.type];
-        const counterpart = echo ? msg.to : msg.from_user_id;
+        const counterpart = echo ? msg.to : msg.from; // the customer's wa_id, as in real Cloud API payloads
         out.push({
           type: "message",
           providerEventKey: `msg:${msg.id}`,
@@ -262,6 +264,7 @@ function normalizeCloud(raw: unknown): NormalizedEvent[] {
           sequence: null,
           body: msg.type === "text" ? { type: "text", text: msg.text.body } : { type: "media", caption: media.caption || null },
           replyToProviderMessageId: msg.context?.id ?? null,
+          counterpartPhone: counterpart ?? null,
           attachments: msg.type === "text" ? [] : [{ providerRef: media.id, kind: msg.type === "audio" && media.voice ? "voice_note" : msg.type === "audio" ? "audio" : msg.type, mimeType: media.mime_type, sizeBytes: media.file_size, fileName: media.filename ?? null }],
         });
       } else out.push({ type: "unsupported", providerEventKey: `msg:${msg.id}`, providerType: msg.type, at });

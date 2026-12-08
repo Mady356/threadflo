@@ -45,10 +45,10 @@ export class CommunicationEngine {
 
   // ── Accounts ──────────────────────────────────────────────────────────────
 
-  async addAccount(input: Omit<CommAccount, "id" | "state" | "stateReason" | "historyCursor" | "historyComplete">, provider: CommunicationProvider) {
+  async addAccount(input: Omit<CommAccount, "id" | "state" | "stateReason" | "historyCursor" | "historyComplete" | "historyIssue">, provider: CommunicationProvider) {
     if (input.purpose === "authorized_test_number" && !input.consent) throw Error("A test number needs recorded consent before it is connected.");
     if (provider.kind !== input.providerKind) throw Error("Provider does not match the account.");
-    const account: CommAccount = { ...input, id: randomUUID(), state: "disconnected", stateReason: "Not connected yet", historyCursor: null, historyComplete: false };
+    const account: CommAccount = { ...input, id: randomUUID(), state: "disconnected", stateReason: "Not connected yet", historyCursor: null, historyComplete: false, historyIssue: null };
     this.accounts.set(account.id, account);
     this.providers.set(account.id, provider);
     const result = await provider.connect(account);
@@ -62,6 +62,7 @@ export class CommunicationEngine {
     account.providerKind = provider.kind;
     account.historyCursor = null;
     account.historyComplete = false;
+    account.historyIssue = null;
     this.providers.set(accountId, provider);
   }
 
@@ -151,10 +152,16 @@ export class CommunicationEngine {
         this.handleProviderError(account, error);
         return { pages, complete: false, error: (error as Error).message };
       }
-      for (const raw of page.events) this.ingest(account.merchantId, accountId, raw, "history");
+      const rejected = page.events.flatMap((raw) => this.ingest(account.merchantId, accountId, raw, "history")).filter((r) => r.outcome === "rejected");
+      pages++;
+      if (rejected.length) {
+        // Keep the last safe checkpoint: a retry re-reads this page; events already applied are deduplicated.
+        account.historyIssue = { atCursor: account.historyCursor, rejected: rejected.length, detail: rejected[0].detail };
+        return { pages, complete: false, error: `${rejected.length} history event(s) could not be read: ${rejected[0].detail}` };
+      }
       account.historyCursor = page.nextCursor; // checkpoint only after the page is applied
       account.historyComplete = page.nextCursor === null;
-      pages++;
+      account.historyIssue = null;
     }
     return { pages, complete: account.historyComplete, error: null };
   }
@@ -162,11 +169,19 @@ export class CommunicationEngine {
   async storeAttachments(accountId: string) {
     const account = this.account(accountId);
     const provider = this.providerFor(accountId);
+    // Re-read state on each step: revocation or deletion can land while a download is awaited.
+    const stopped = () => !this.accounts.has(accountId) || account.state === "revoked";
     for (const attachment of this.attachments.values()) {
+      if (stopped()) return; // no provider calls once access is revoked
       if (attachment.status !== "pending" && attachment.status !== "failed") continue;
       if (this.messages.get(attachment.messageId)?.accountId !== accountId) continue;
       try {
         const file = await provider.fetchAttachment(account, attachment.providerRef);
+        // Access may have been revoked (or the data deleted) while the download was in flight.
+        if (stopped()) {
+          Object.assign(attachment, { status: "discarded", reason: "Access revoked during download; content not kept" });
+          return;
+        }
         // Trust the bytes, not the declared type: refuse a mismatched or executable payload.
         if (file.mimeType !== attachment.mimeType || looksExecutable(file.bytes)) {
           Object.assign(attachment, { status: "blocked", reason: "Content does not match the declared type" });
@@ -304,13 +319,28 @@ export class CommunicationEngine {
   }
 
   private conversation(account: CommAccount, event: Extract<NormalizedEvent, { type: "message" }>) {
-    for (const c of this.conversations.values()) if (c.accountId === account.id && c.providerConversationId === event.providerConversationId) {
-      if (event.conversationTitle) c.title = event.conversationTitle;
-      return c;
+    const kind = account.providerKind;
+    const mine = [...this.conversations.values()].filter((c) => c.accountId === account.id && c.merchantId === account.merchantId);
+    const known = mine.find((c) => (c.providerKind === kind && c.providerConversationId === event.providerConversationId) || c.aliases.some((a) => a.providerKind === kind && a.providerConversationId === event.providerConversationId));
+    if (known) {
+      if (event.conversationTitle) known.title = event.conversationTitle;
+      return known;
     }
-    const conversation: Conversation = { id: randomUUID(), merchantId: account.merchantId, accountId: account.id, providerConversationId: event.providerConversationId, kind: event.conversationKind, title: event.conversationTitle, participantIds: [], access: "lab_reviewers", lastSequence: null, gaps: [] };
+    // After a provider switch the same chat arrives under a new id. Match only a direct chat from an earlier
+    // provider on this account whose counterpart number is the same; names are never evidence.
+    const phone = normalisePhone(event.counterpartPhone);
+    const candidates = event.conversationKind === "direct" && phone ? mine.filter((c) => c.kind === "direct" && c.providerKind !== kind && !c.aliases.some((a) => a.providerKind === kind) && this.counterpartPhones(c).has(phone)) : [];
+    if (candidates.length === 1) {
+      candidates[0].aliases.push({ providerKind: kind, providerConversationId: event.providerConversationId, basis: "Same counterpart number on the same account after a provider switch" });
+      return candidates[0];
+    }
+    const conversation: Conversation = { id: randomUUID(), merchantId: account.merchantId, accountId: account.id, providerConversationId: event.providerConversationId, providerKind: kind, aliases: [], possibleSameAs: candidates.map((c) => c.id), kind: event.conversationKind, title: event.conversationTitle, participantIds: [], access: "lab_reviewers", lastSequence: null, gaps: [] };
     this.conversations.set(conversation.id, conversation);
     return conversation;
+  }
+
+  private counterpartPhones(conversation: Conversation) {
+    return new Set(conversation.participantIds.map((id) => this.identities.get(id)).filter((i) => i && !i.isBusiness && i.phone).map((i) => i!.phone!));
   }
 
   /** Identities are per account. Two numbers of one merchant never share an identity row. */

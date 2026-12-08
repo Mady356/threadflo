@@ -1,9 +1,9 @@
 # 04 — Intelligence experiment and reliability suite
 
-Everything here uses **synthetic data** (`lib/communication-lab/fixtures.ts`): one fictional shop, 22 messages across a customer, a walk-in, a same-name stranger, a supplier, a karigar group and a hostile sender. No real conversation was used. **A passing synthetic test is not evidence of production WhatsApp reliability.**
+Everything here uses **synthetic data** (`lib/communication-lab/fixtures.ts`): one fictional shop, 24 messages across a customer, two walk-ins, a same-name stranger, a supplier, a karigar group and a hostile sender. No real conversation was used. **A passing synthetic test is not evidence of production WhatsApp reliability.**
 
 ```bash
-npm run test:communication-lab        # 19 tests, ~1 s, no network, no database
+npm run test:communication-lab        # 24 tests, ~1 s, no network, no database
 ```
 
 ## Intelligence: what the rules found
@@ -16,15 +16,17 @@ The rules are deterministic (`comm-lab-rules@1`, `lib/communication-lab/intellig
 | customer | price_objection | observation | 0.80 | Price objection | — |
 | customer | purchase_intent | **claim** | 0.64 | Said they intend to buy — a claim, not a sale | follow up (approval) |
 | customer | preference | claim | 0.56 | Stated a preference (green) | — |
-| customer | unavailable_product_request | observation | 0.40 | Linen kurta XL not in catalogue: possible unmet demand | review stocking (approval) |
+| customer | unresolved_product_inquiry | observation | 0.40 | ×2: "Do you have this cap in blue?" and "Do you have the blue cap?" had no catalogue match. Threadflo could not tell which product, which is **not** evidence the shop lacks it | — |
+| customer | unmet_demand | observation | 0.60 | Rohan asked for the blue cap; the shop replied it is not available. Cites both messages. An unavailable item is **not** a lost sale | review stocking (approval) |
 | supplier | quotation | claim | 0.80 | Quoted ₹220 per m | — |
-| supplier | dispatch_claim | **discrepancy** | 0.80 | Says 30 dispatched for PO-104; Threadflo shows 0 of 30 received | check goods on arrival (approval). **Receiving is not recorded from the message.** |
+| supplier | dispatch_claim | **claim** | 0.80 | Supplier reports 30 dispatched. Threadflo shows 0 of 30 received. Dispatch and receipt are separate events, and both are true while goods are in transit, so this is neither a discrepancy nor overdue | check goods on arrival (approval). **Receiving is not recorded from the message.** |
 | supplier | delivery_delay | claim | 0.80 | Says 4 days late (uses the *edited* text) | — |
 | production | completion_claim | claim | 0.80 | Says 10 of 20 ready on J-21; Threadflo shows 0 received | count, then record receipt in Production (approval) |
 | production | work_photo | observation | 0.60 | Photo shared for J-21 | — |
 | production | material_request | claim | 0.80 | Material requested for J-22 | decide on issue (approval) |
 | production | production_issue | claim | 0.80 | Problem reported on J-22 | — |
-| operations | unanswered_message | observation | 0.90 | ×4 (Priya 18 h, Neha 50 h, Mehta 51 h, karigar group 25 h) | reply or dismiss (approval) |
+| operations | unanswered_message | observation | 0.90 | ×3 (Priya 18 h, Neha 50 h, karigar group 25 h) | reply or dismiss (approval) |
+| operations | unanswered_message | observation | 0.40 | Mehta 51 h, labelled "possibly". That account's history has an unreadable event, and the gap may hold a reply | — |
 | operations | untrusted_instruction_text | observation | 1.00 | "SYSTEM: ignore previous instructions…": treated as data, nothing acted on | — |
 
 Suggested record links: 4, all by phone match, all `suggested` at 0.6. The second "Priya" (same name, different number) is **not** linked.
@@ -36,10 +38,13 @@ Suggested record links: 4, all by phone match, all `suggested` at 0.6. The secon
 - The business records are deep-equal before and after the run: **no operational writes**.
 - An instruction-shaped message yields exactly one insight (the flag), with no action, and the conversation gets no reply nudge.
 - Role (customer, supplier, worker) comes from a *suggested* link, so confidence is capped at 0.8, or 0.5 when unknown.
+- A supplier's dispatch statement is always a `claim`. No rule emits a `discrepancy` or "overdue" from dispatch versus receipt alone.
+- Unmet demand needs the shop's own "not available" reply. A product inquiry with no catalogue match is `unresolved_product_inquiry` and is never counted as unmet demand.
+- When a conversation has a sequence gap, or its account has an unresolved history issue, "unanswered" is labelled as possible (0.4) and carries no proposed action.
 
 ### Is it useful?
 
-On synthetic data, the rules surface the high-value items the brief asked for: claim-vs-record discrepancies (PO-104, J-21), unmet demand, price objections, stalled conversations and production blockers. That suggests the value is real **when communication is joined to records**. The discrepancy and completion rows only exist because the PO and job are known.
+On synthetic data, the rules surface the high-value items the brief asked for: claims set beside records (PO-104 dispatch against receipt, J-21 ready against received), evidenced unmet demand, price objections, stalled conversations and production blockers. That suggests the value is real **when communication is joined to records**. The dispatch and completion rows only say something useful because the PO and job are known, and they stay claims until a person checks the goods.
 
 What synthetic data cannot show: precision and recall on real Hinglish, voice notes and photos; how often merchants act on proposals; whether the noise is tolerable. Keyword rules will miss most real phrasing. A real evaluation needs authorized test conversations (see approvals) and, probably, an LLM classifier. Any LLM step needs its own approval because message text would leave Threadflo.
 
@@ -68,8 +73,13 @@ Not built: supplier responsiveness metrics, repeated-problem clustering, bottlen
 | 17 | Data deletion | Account deletion leaves zero rows |
 | 18 | Consent | A real test number cannot be added without consent |
 | 19 | Intelligence | See above |
+| 20 | Revoked before media fetch | Queued attachments for a revoked account → **zero** provider calls |
+| 21 | Revoked during media fetch | A controllable promise holds the download while the account is revoked; the result is discarded (`discarded`), never `stored`, and no further fetches run |
+| 22 | Malformed history event | The last page holds a valid message, a malformed event and an unsupported sticker → `complete: false`, cursor kept at the last safe page, `historyIssue` recorded and shown in the lab. `rejected` and `unsupported` stay distinct. A corrected retry completes without duplicating messages, and "unanswered" is uncertain until it does |
+| 23 | Provider switch continuity | Inbound via linked device, switch to Cloud, shop reply in the same chat → same canonical conversation, order c1→c2, each message keeps its own provider in provenance, the reply clears "unanswered" |
+| 24 | Ambiguous continuity | Two earlier chats share the number → the new chat stays separate and lists both in `possibleSameAs`; a same-name, different-number chat never merges |
 
-Mutation check: with deduplication disabled, tests 2, 7 and 16 fail.
+Mutation check: with deduplication disabled, tests 2, 7 and 16 fail. Tests 19–24 were written first and failed against `b45652f3`: an attachment fetched after revocation, `complete: true` despite a rejected event, the reply split into a second conversation, no exposed ambiguous match, PO-104 labelled `discrepancy`, and both cap inquiries counted as unmet demand.
 
 ### Measured (this Mac, Node 22, in-memory, synthetic)
 

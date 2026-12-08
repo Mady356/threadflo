@@ -37,7 +37,9 @@ export async function runSyntheticLab() {
   const shop = scenario.filter((e) => !supplier.includes(e));
   feed(engine, linked, LAB_MERCHANT, a.id, shop, Math.floor(shop.length / 2));
   await engine.syncHistory(a.id);
-  feed(engine, cloud, LAB_MERCHANT, b.id, supplier);
+  feed(engine, cloud, LAB_MERCHANT, b.id, supplier, 2);
+  // One unreadable history event: the account stays incomplete and the page shows the retry checkpoint.
+  cloud.history.push({ object: "whatsapp_business_account" });
   await engine.syncHistory(b.id);
   feed(engine, other, OTHER_MERCHANT, c.id, scenario.slice(0, 3));
   // Replays: the same webhook delivered twice.
