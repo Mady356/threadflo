@@ -67,6 +67,9 @@ export function connectedProduct(state: DestinationState, mapping: Mapping, from
     .map(row => ({ system: "shopify", kind: row.kind, id: row.sourceVersionId, at: row.collectedAt }));
   return { consent, available, conflict, sales, refs, title: attr(variant, "title") || mapping.variant, sku: stock.sku,
     productRef: ref(variant, "product") ?? null,
+    siblingVariants: ref(variant, "product") ? [...new Set(rows.filter(({ record, subject }) =>
+      subject.consentId === consent && record.kind === "catalogue_variant" && ref(record, "product") === ref(variant, "product") &&
+      record.identity?.externalId !== mapping.variant).map(({ record }) => record.identity!.externalId))].sort().slice(0, 6) : [],
     coverage: sales.length ? "partial" as const : "missing" as const,
     gaps: ["Channel order lines describe recorded online sales. Exact returns and complete historical in-stock periods need verified coverage.",
       ...(!mapping.accountSales ? ["Account-wide sales are outside this location's approved scope."] : []),

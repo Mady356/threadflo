@@ -50,7 +50,7 @@ function ProfileDetails({ profile }: { profile: Profile }) {
       {forecast.risk !== "unknown" && <> · stock risk {forecast.risk}</>}</p>
     {profile.product.href && <Link href={profile.product.href}>Open product</Link>}
     <details><summary>Calculations and source records</summary>
-      {profile.projection?.expected && <p>Projected shortage {profile.projection.expected.shortageOn ?? "none in the expected scenario"}.
+      {profile.projection?.expected && <p>Projected shortage {profile.projection.expected.shortageOn ?? (profile.projection.complete ? "none in the expected scenario" : "coverage unverified")}.
         Next dated arrival {profile.projection.nextArrival ?? "unavailable"}.</p>}
       {profile.supplier && <p>{profile.supplier.samples} matched lead-time observations. {profile.supplier.medianDays !== null && <>Median {profile.supplier.medianDays} days. </>}{profile.supplier.basis}</p>}
       <p>{profile.evaluation?.method ?? forecast.method}. {forecast.daysObserved} whole days classified, {forecast.daysAvailable} verified available days.</p>
@@ -200,7 +200,7 @@ function PurchaseCommitments({ value, onChange }: { value: unknown; onChange: (v
         <label>Latest expected date<input type="date" value={row.latestOn ?? ""} onChange={event => patch(i, { latestOn: event.target.value || undefined })} /></label>
         <label>Date committed<input type="date" value={row.committedOn ?? ""} onChange={event => patch(i, { committedOn: event.target.value || undefined })} /></label>
         <label>Delivery basis<select value={row.certainty} onChange={event => patch(i, { certainty: event.target.value })}>
-          <option value="confirmed">Confirmed</option><option value="expected">Expected</option><option value="planned">Planned</option>
+          <option value="confirmed">Confirmed</option><option value="expected">Expected</option><option value="planned">Planned</option><option value="cancelled">Cancelled</option>
         </select></label>
         <div className="in-actions"><button onClick={() => onChange(records.filter((_, index) => index !== i))}>Remove commitment</button></div>
       </fieldset>)}

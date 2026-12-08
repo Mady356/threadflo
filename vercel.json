@@ -10,6 +10,7 @@
       "codex/merchant-agent-phase1": false,
       "codex/product-stock-agent-v1": false,
       "codex/product-stock-agent-v2": false,
+      "codex/product-stock-agent-v3": false,
       "codex/engineering-knowledge-foundation": false,
       "feature/pwa-pilot-readiness": false,
       "codex/purchase-consolidated-figma": false,

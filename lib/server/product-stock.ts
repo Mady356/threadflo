@@ -1,16 +1,16 @@
 import { Pool } from "pg";
 import { AuthError } from "./auth";
-import { adminRole } from "./sales-workspace";
+import { adminRole, UUID } from "./sales-workspace";
 import { db, checked, scope, uuid } from "./intelligence-workspace";
 import { readProductEvidence, assertProductContext } from "./intelligence-product";
 import { hashPayload, type OperationalActor } from "./operational/authz";
 import { readRelationalState } from "@/lib/provider-normalizers/postgres-destination";
 import { connectedProduct, type Mapping } from "@/lib/intelligence/product-stock/connected";
 import { productStockProfile, isAvailable, REVIEW_POLICY, type Policy, type Profile, type Ref } from "@/lib/intelligence/product-stock/profile";
-import { assessProduct, compareOutcome, reviewedPlan, type Decision } from "@/lib/intelligence/product-stock/cases";
+import { assessProduct, comparableVariant, compareOutcome, reviewedPlan, type Decision } from "@/lib/intelligence/product-stock/cases";
 import { reviewedInputs } from "@/lib/intelligence/product-stock/reviewed-inputs";
 import { effectiveReviews } from "./product-stock-context";
-import { deriveAvailability, type DayEvidence, type RecordedDay, type StockSample, type Transition } from "@/lib/intelligence/product-stock/history";
+import { summarizeCommittedPoints, type DayEvidence, type RecordedDay, type StockSample } from "@/lib/intelligence/product-stock/history";
 import { investigateCommercial } from "@/lib/intelligence/product-stock/investigation";
 import type { Day } from "@/lib/intelligence/product-stock/forecast";
 import { dateAdd } from "@/lib/intelligence/reports";
@@ -125,7 +125,12 @@ async function readConnected(actor: OperationalActor, config: PolicyRecord, from
   }
 }
 
-type EvidenceWrite = { authority: string; sample: { available: number | null; coverage: StockSample["coverage"]; source_ids: string[] }; days: DayEvidence[] };
+type EvidenceWrite = { authority: string; sample: { available: number | null; coverage: StockSample["coverage"]; source_ids: string[];
+  observed_at: string; snapshot: string | null }; days: DayEvidence[] };
+type NativeRead = { observed_at: string; snapshot: string; operational: Snapshot; audit: SalesAudit;
+  commitments: NonNullable<Parameters<typeof productStockProfile>[0]["commitments"]>;
+  returns: NonNullable<Parameters<typeof productStockProfile>[0]["returnEvidence"]>;
+  receipts: { receipts: { id: string; purchase: string; at: string }[]; cost_ids: string[] } | null; stock_purchase_ids: string[] };
 type SalesAudit = { bills: number; truncated: boolean; problems: { id: string; day: string; reason: string }[] };
 export async function readStockProfile(actor: OperationalActor, selection: Selection, now = new Date(), outcomeStart?: string,
   options?: { outcomeHorizon?: number; capture?: (evidence: EvidenceWrite) => void }): Promise<Profile> {
@@ -141,26 +146,22 @@ export async function readStockProfile(actor: OperationalActor, selection: Selec
   const from = outcomeStart ?? dateAdd(to, -56);
   if (from >= to || to > currentDay) throw new AuthError("The outcome window has not started.", 422);
   const readPurchase = await mayReadPurchase(actor, entity);
-  const readOperational = productId ? db().rpc("product_stock_operational", {
-    p_business: actor.businessId, p_group: actor.businessGroupId, p_entity: entity, p_location: location,
-    p_product: productId, p_from: from, p_to: to, p_purchase: readPurchase,
-  }).then(result => checked(result) as unknown as Snapshot) : Promise.resolve(null);
-  const [operational, audit, customer, receiptData] = await Promise.all([readOperational,
-    productId ? db().rpc("product_stock_sales_audit", { p_business: actor.businessId, p_group: actor.businessGroupId,
-      p_entity: entity, p_location: location, p_from: from, p_to: to }).then(result => checked(result) as unknown as SalesAudit) : null,
+  const [native, customer] = await Promise.all([
+    productId ? db().rpc("product_stock_native_read", {
+      p_business: actor.businessId, p_group: actor.businessGroupId, p_entity: entity, p_location: location,
+      p_product: productId, p_sku: sku, p_unit: unit, p_from: from, p_to: to, p_as_of: currentDay, p_purchase: readPurchase,
+    }).then(result => checked(result) as unknown as NativeRead) : null,
     db().from("product_customer_observations").select("id,kind,observed_at").eq("business_id", actor.businessId)
       .eq("entity_id", entity).eq("location_id", location).eq("subject", subject).eq("unit", unit)
       .gte("observed_at", from).lt("observed_at", to).order("observed_at", { ascending: false }).limit(30),
-    readPurchase && productId ? db().rpc("product_stock_receipt_evidence", { p_business: actor.businessId, p_group: actor.businessGroupId,
-      p_entity: entity, p_location: location, p_product: productId, p_sku: sku, p_unit: unit }).then(result => checked(result) as unknown as {
-        receipts: { id: string; purchase: string; at: string }[]; cost_ids: string[];
-      }) : null,
   ]);
+  const operational = native?.operational;
+  const audit = native?.audit;
   const effective = await effectiveReviews(actor, entity, { subject, unit, category: operational?.product?.category, supplier: operational?.product?.supplier_id }, readPurchase);
   if (config && effective.settings.authority) config = { ...config, authority: effective.settings.authority };
   const policy = approvedPolicy(config ?? undefined);
-  const physicalReceipts = receiptData?.receipts ?? [];
-  const verifiedCost = new Set(receiptData?.cost_ids ?? []);
+  const physicalReceipts = native?.receipts?.receipts ?? [];
+  const verifiedCost = new Set(native?.receipts?.cost_ids ?? []);
   const { authority: _chosen, monitoring: _monitoring, unit: _unit, commitments, ...reviewedTerms } = effective.settings;
   Object.assign(policy, reviewedTerms);
   if (!readPurchase) {
@@ -185,6 +186,13 @@ export async function readStockProfile(actor: OperationalActor, selection: Selec
     reviewed.incoming = supply.incoming;
     reviewed.supplierEvidence.push(...supply.supplierEvidence);
     reviewed.refs.push(...supply.refs);
+  }
+  const nativePurchases = (reviewed.incoming ?? []).map(lot => lot.id).filter(id => UUID.test(id));
+  if (nativePurchases.length && readPurchase) {
+    const states = checked(await db().from("purchase_entries").select("id,status")
+      .eq("business_group_id", actor.businessGroupId).eq("company_entity_id", entity).in("id", nativePurchases)) as { id: string; status: string }[];
+    const closed = new Set(states.filter(purchase => ["cancelled", "canceled", "voided", "rejected"].includes(purchase.status)).map(purchase => purchase.id));
+    if (closed.size) reviewed.incoming = reviewed.incoming?.map(lot => closed.has(lot.id) ? { ...lot, certainty: "cancelled" } : lot) ?? null;
   }
   const matchedArrivals = reviewed.incoming?.flatMap(lot => {
     const receipt = physicalReceipts.find(row => row.purchase === lot.id);
@@ -216,7 +224,9 @@ export async function readStockProfile(actor: OperationalActor, selection: Selec
     system: "threadflo" as const, kind: "physical_receipt", id: receipt.id, at: receipt.at, href: `/r/${receipt.purchase}`,
   })));
   // Any known physical receipt against a reviewed commitment needs a reconciled remaining quantity.
-  if (reviewed.incoming?.some(lot => physicalReceipts.some(receipt => receipt.purchase === lot.id) && lot.certainty !== "planned")) {
+  const receivedPurchases = new Set([...(native?.stock_purchase_ids ?? []), ...physicalReceipts.map(receipt => receipt.purchase)]);
+  if (reviewed.incoming?.some(lot => (receivedPurchases.has(lot.id) || receivedPurchases.size > 2000) &&
+    lot.certainty !== "planned" && lot.certainty !== "cancelled")) {
     reviewed.incoming = null;
     gaps.push("A reviewed commitment has a physical receipt. Confirm its remaining quantity before counting future arrivals.");
   }
@@ -238,46 +248,54 @@ export async function readStockProfile(actor: OperationalActor, selection: Selec
   }
   const localAvailable = physicalStock.filter(row => row.unit === unit && isAvailable({ ...row, quantity: Number(row.quantity) }))
     .reduce((total, row) => total + Number(row.quantity), 0);
-  const stockKnown = !truncated && !!operational && (physicalStock.some(row => row.unit === unit) ||
+  const stockUnallocated = operational?.stock.some(row => !row.unit || (sku && row.unit === unit && !row.sku));
+  if (stockUnallocated) gaps.push("Some native stock rows have no exact unit or variant assignment.");
+  const stockKnown = !truncated && !stockUnallocated && !!operational && (physicalStock.some(row => row.unit === unit) ||
     (salesLines.some(row => row.unit === unit) && physicalStock.every(row => row.unit)));
-  const continuous = !truncated && authority.stock === "threadflo" && !physicalStock.some(row => !row.unit) &&
-    !(sku && operational?.stock.some(row => !row.sku));
+
   const binding = { stock: authority.stock, sales: authority.sales, consent: connected?.consent ?? null,
     external: config?.provider_account ?? null, variant: config?.provider_variant ?? null, location: config?.provider_location ?? null,
     onlineSalesScope: config?.authority.onlineSalesScope ?? null };
   const historyKey = `${authority.stock}:${hashPayload(binding)}`;
   const historySource = usesChannel && !connected ? null : checked(await db().rpc("product_stock_history_source", {
     p_business: actor.businessId, p_entity: entity, p_location: location, p_subject: subject, p_unit: unit, p_authority: historyKey, p_as_of: asOf,
-  })) as unknown as { samples: StockSample[]; days: RecordedDay[]; changes: Transition[]; truncated: boolean };
+  })) as unknown as { samples: StockSample[]; days: RecordedDay[] };
   const sample = { available: authority.stock === "shopify" ? connected?.available ?? null : stockKnown ? localAvailable : null,
     coverage: "unknown" as StockSample["coverage"],
+    observed_at: authority.stock === "threadflo" && native ? native.observed_at :
+      refs.filter(ref => ref.kind === "inventory_snapshot").map(ref => ref.at ?? "").sort().at(-1) || asOf,
+    snapshot: authority.stock === "threadflo" ? native?.snapshot ?? null : null,
     source_ids: refs.filter(ref => ref.kind === (authority.stock === "shopify" ? "inventory_snapshot" : "inventory_unit")).slice(0, 30).map(ref => ref.id) };
-  if (sample.available !== null) sample.coverage = continuous ? "reconciled" : "point";
+  if (sample.available !== null) sample.coverage = "point";
   const daySales = new Map<string, { sold: number; ids: string[] }>();
   for (const line of salesLines.filter(row => row.unit === unit)) {
     const existing = daySales.get(line.sale_date) ?? { sold: 0, ids: [] };
     existing.sold += Number(line.quantity); existing.ids.push(line.id); daySales.set(line.sale_date, existing);
   }
   const missingSaleDays = new Set((audit?.problems ?? []).map(problem => problem.day));
-  if (authority.sales !== "threadflo" || audit?.truncated || scopedSkuMissing || !audit)
+  if (authority.sales !== "threadflo" || truncated || operational?.incomplete || scopedSkuMissing || !audit)
     for (let date = from; date < to; date = dateAdd(date, 1)) missingSaleDays.add(date);
-  const derive = historySource && options?.capture ? deriveAvailability({ from, to, sales: daySales, missingSaleDays,
-    coherent: continuous && !historySource.truncated, changes: historySource.changes,
-    samples: historySource.samples,
-  }) : [];
+  const derive = historySource && options?.capture ? summarizeCommittedPoints({ from, to, sales: daySales, missingSaleDays, samples: historySource.samples }) : [];
   if (options?.capture) options.capture({ authority: historyKey, sample, days: derive });
   const reviewedDates = new Set(reviewed.history.map(day => day.date));
-  const versions: Day[] = [...reviewed.history, ...(historySource?.days ?? []).filter(row => !reviewedDates.has(row.day))
+  const vettedDays = (historySource?.days ?? []).filter(row => row.evidence.version === "stock-observation-v3");
+  if (historySource?.days.some(row => row.evidence.version === "stock-observation-v2"))
+    gaps.push("Older native write-time availability is unverified for continuity. It is excluded from current forecasting.");
+  const versions: Day[] = [...reviewed.history, ...vettedDays.filter(row => !reviewedDates.has(row.day))
     .map(row => ({ ...row.evidence, knownAt: row.known_at }))];
   const latest = [...versions].sort((a, b) => Date.parse(a.knownAt) - Date.parse(b.knownAt));
   const exactHistory = [...new Map(latest.map(row => [row.date, row])).values()];
-  if (historySource) for (const event of historySource.days.slice(0, 60))
+  for (const event of vettedDays.slice(0, 60))
     refs.push({ system: authority.stock, id: event.id, kind: "stock_observation", at: event.day });
   const demandEvidence = (checked(customer) as { id: string; kind: string; observed_at: string }[]).map(row =>
     ({ system: "threadflo" as const, id: row.id, kind: row.kind, at: row.observed_at }));
   const reviewRefs = Object.values(effective.sources);
   for (const revision of new Map(reviewRefs.map(row => [row.id, row])).values())
     refs.push({ system: "reviewed", id: revision.id, kind: "policy_revision", at: revision.effectiveAt });
+  const returnEvidence = authority.sales === "threadflo" ? (native?.returns ?? []).slice(0, 30) : [];
+  if (native && native.returns.length > 30) gaps.push("Return-reason evidence was limited to the latest 30 exact records.");
+  const outbound = authority.stock === "threadflo" && !truncated ? native?.commitments : undefined;
+  if (outbound?.unallocated) gaps.push("Open native sales orders include demand without a verified sellable scope or due date.");
   const p = operational?.product;
   const amount = (value: number | null) => value !== null && Number.isFinite(Number(value)) ? Math.round(Number(value) * 100) : null;
   return productStockProfile({
@@ -297,6 +315,8 @@ export async function readStockProfile(actor: OperationalActor, selection: Selec
     forecastCoverage: authority.sales === "shopify" ? !!connected && reviewed.salesComplete && config?.authority.onlineSalesScope === "account" : undefined,
     incoming: reviewed.incoming, history: exactHistory, historyVersions: versions, refs: refs.slice(0, 500), gaps, conflicts, productEvidence, supplierEvidence,
     demandEvidence, physicalReceipts, supplier, stockCurrency: verifiedCost.size ? "INR" : undefined, policySources: effective.sources, v2: Boolean(options?.capture || historySource?.samples.length || reviewRefs.length),
+    commitments: outbound ?? { entries: [], complete: false, unallocated: 0 },
+    returnEvidence, variantPeers: connected?.siblingVariants,
     outcomeHorizon: options?.outcomeHorizon,
     storefront: connected?.available, connectedConsent: connected?.consent,
     channelScope: connected && config?.provider_account && config.provider_variant && config.provider_location ? {
@@ -307,7 +327,9 @@ export async function readStockProfile(actor: OperationalActor, selection: Selec
 }
 
 const compareFingerprint = (profile: Profile, decision: Decision) =>
-  hashPayload({ decision, evaluation: profile.evaluation?.expected ?? null, projection: profile.projection?.expected?.shortageOn ?? null,
+  hashPayload({ decision, evaluation: profile.evaluation?.expected ?? null, projection: profile.projection ? { timing: profile.projection.timing, expected: profile.projection.expected?.shortageOn,
+      adverse: profile.projection.conservative?.shortageOn, obligations: profile.projection.expected?.days.map(day => [day.date, day.commitments]),
+      nextArrival: profile.projection.nextArrival } : null,
     product: profile.product.id, unit: profile.unit, location: profile.location, variant: profile.variant,
     authority: profile.authority, consent: profile.connectedConsent, channelScope: profile.channelScope, conflicts: profile.conflicts, gaps: profile.gaps,
     metrics: Object.fromEntries(Object.entries(profile.metrics).filter(([key]) => key !== "oldestAvailable").map(([key, metric]) => [key, metric.value])),
@@ -333,6 +355,13 @@ async function authorizeCase(actor: OperationalActor, entity: string, row: Case,
       throw new AuthError("The connected evidence mapping is unavailable.", 403);
     const current = await readConnected(actor, config, profile.from, profile.to, new Date().toISOString());
     if (!current || current.consent !== profile.connectedConsent) throw new AuthError("Connected evidence access was withdrawn or is unavailable.", 403);
+    if (row.recommendation.peer) {
+      const peerMap = await policyFor(actor, entity, profile.location, row.recommendation.peer.subject);
+      const peer = peerMap && peerMap.provider_account === mapping.account && peerMap.provider_location === mapping.location &&
+        await readConnected(actor, peerMap, profile.from, profile.to, new Date().toISOString());
+      if (!peer || peer.consent !== current.consent || !current.productRef || peer.productRef !== current.productRef)
+        throw new AuthError("Connected comparison evidence access was withdrawn or is unavailable.", 403);
+    }
   }
 }
 
@@ -400,13 +429,55 @@ export async function monitorProductStock(actor: OperationalActor, selections: S
   return { checked: profiles.length, cases: ids };
 }
 
+async function loadStockPeers(actor: OperationalActor, selection: Selection, profile: Profile, now: Date) {
+  if (!profile.variant || profile.salesCoverage !== "complete_recorded_window") return { profiles: [], complete: false };
+  let subjects: string[];
+  const channel = profile.channelScope;
+  if (channel) {
+    if (!profile.variantPeers?.length) return { profiles: [], complete: false };
+    const records = checked(await db().from("product_stock_policies").select("subject,provider_variant")
+      .eq("business_id", actor.businessId).eq("entity_id", selection.entity).eq("location_id", selection.location)
+      .eq("provider_account", channel.account).eq("provider_location", channel.location)
+      .in("provider_variant", profile.variantPeers).is("revoked_at", null).order("subject").limit(5)) as { subject: string; provider_variant: string }[];
+    subjects = records.filter(record => record.subject !== selection.subject).map(record => record.subject);
+    if (subjects.length !== profile.variantPeers.length) return { profiles: await supportedPeerReads(actor, selection, subjects.slice(0, 4), now), complete: false };
+  } else {
+    const skus = checked(await db().rpc("product_stock_peer_scopes", {
+      p_group: actor.businessGroupId, p_entity: selection.entity, p_location: selection.location,
+      p_product: uuid(profile.product.id), p_unit: selection.unit, p_sku: profile.variant,
+    })) as unknown as string[];
+    subjects = skus.map(sku => `${profile.product.id}|${sku}`);
+  }
+  const peers = await supportedPeerReads(actor, selection, subjects.slice(0, 4), now);
+  return { profiles: peers, complete: subjects.length <= 4 && peers.length === subjects.length && peers.every(peer => comparableVariant(profile, peer)) };
+}
+
+async function supportedPeerReads(actor: OperationalActor, selection: Selection, subjects: string[], now: Date) {
+  const results = await Promise.all(subjects.map(async subject => {
+    try { return await readStockProfile(actor, stockSelection({ ...selection, subject }), now); }
+    catch (error) { if (error instanceof AuthError && [400, 403, 404, 422].includes(error.status)) return null; throw error; }
+  }));
+  return results.filter((peer): peer is Profile => peer !== null);
+}
+
 export async function observeStockScope(actor: OperationalActor, selection: Selection, now: Date, lease?: { run: string; lease: string }) {
   if (!adminRole(actor.role)) throw new AuthError("Monitoring requires a branch manager.", 403);
   let write: EvidenceWrite | null = null;
-  const profile = await readStockProfile(actor, selection, now, undefined, { capture: value => { write = value; } });
+  let profile: Profile;
+  try { profile = await readStockProfile(actor, selection, now, undefined, { capture: value => { write = value; } }); }
+  catch (error) {
+    if (!lease || !(error instanceof AuthError) || error.status !== 403 || !/outside the selected/.test(error.message)) throw error;
+    // Discovery can include a retained case whose product or reviewed mapping has since been withdrawn.
+    await assertLocation(actor, selection.entity, selection.location);
+    return checked(await db().rpc("product_stock_observe", { p_business: actor.businessId, p_entity: selection.entity,
+      p_location: selection.location, p_subject: selection.subject, p_unit: selection.unit, p_actor: actor.userId,
+      p_at: now.toISOString(), p_authority: "unavailable", p_sample: null, p_days: [], p_profile: {}, p_findings: [], p_evaluable: [],
+      p_run: lease.run, p_lease: lease.lease }));
+  }
   const evidence = write as EvidenceWrite | null;
   if (!evidence) throw new AuthError("Observation unavailable.", 503);
-  const rules = assessProduct(profile).filter(decision =>
+  const peers = await loadStockPeers(actor, selection, profile, now);
+  const rules = assessProduct(profile, peers.profiles).filter(decision =>
     decision.kind !== "insufficient_evidence" && (!["slow_moving", "excess_stock"].includes(decision.kind) ||
       !!profile.policySources.minSlowAge && !!profile.policySources.minSlowAvailable && !!profile.policySources.maxSlowSold));
   const evaluable = [];
@@ -414,10 +485,16 @@ export async function observeStockScope(actor: OperationalActor, selection: Sele
   const hasSales = profile.salesCoverage === "complete_recorded_window";
   if (current) evaluable.push("stock_conflict");
   if (current && hasSales && profile.projection?.timing === "covered") evaluable.push("replenishment_risk");
-  if (current && hasSales && ((profile.metrics.oldestAvailable.value !== null && profile.policySources.minSlowAge) || profile.metrics.available.value === 0))
-    evaluable.push("slow_moving", "excess_stock");
+  const slowKnown = current && hasSales && !!profile.policySources.minSlowAge && !!profile.policySources.minSlowAvailable &&
+    !!profile.policySources.maxSlowSold && profile.metrics.oldestAvailable.value !== null;
+  if (current && profile.metrics.available.value === 0) evaluable.push("slow_moving", "excess_stock");
+  if (slowKnown) evaluable.push("slow_moving");
+  if (slowKnown && (profile.evaluation?.interval ?? (!profile.evaluation ? profile.forecast.interval : null)) &&
+      profile.forecast.daysAvailable >= 21) evaluable.push("excess_stock");
+  if (peers.complete && peers.profiles.some(peer => comparableVariant(profile, peer))) evaluable.push("variant_imbalance");
   if (hasSales && profile.metrics.returned.value !== null && profile.policy.returnReviewRate !== undefined) evaluable.push("high_returns");
-  if (profile.incoming !== null && current) evaluable.push("supplier_risk");
+  if (profile.incoming !== null && current && profile.incoming.every(lot => ["planned", "cancelled"].includes(lot.certainty ?? "") || lot.arrivesOn))
+    evaluable.push("supplier_risk");
   if (current && hasSales && profile.forecast.expected !== null) evaluable.push("insufficient_evidence");
   const result = await db().rpc("product_stock_observe", { p_business: actor.businessId, p_entity: selection.entity,
     p_location: selection.location, p_subject: selection.subject, p_unit: selection.unit, p_actor: actor.userId,

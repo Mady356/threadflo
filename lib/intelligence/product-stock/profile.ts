@@ -1,5 +1,5 @@
 import { evaluateDemandMethods } from "./methods";
-import { projectAvailability, type Arrival } from "./projection";
+import { projectAvailability, type Arrival, type Commitment } from "./projection";
 import { demandForecast, type Day } from "./forecast";
 
 export const PROFILE_VERSION = "product-stock-v1";
@@ -18,6 +18,9 @@ export type Input = {
   incoming: Supply[] | null; history: Day[]; refs: Ref[];
   authority: { stock: "threadflo" | "shopify"; sales: "threadflo" | "shopify"; selection: string };
   forecastCoverage?: boolean;
+  commitments?: { entries: Commitment[]; complete: boolean; unallocated: number };
+  returnEvidence?: { id: string; return_id: string; quantity: number; at: string; reason: string | null; condition: string | null }[];
+  variantPeers?: string[];
   historyVersions?: Day[];
   v2?: boolean;
   policySources?: Record<string, { id: string; revision: number; audience: string; effectiveAt: string }>;
@@ -91,7 +94,8 @@ export function productStockProfile(input: Input) {
   const origin = input.asOf.slice(0, 10);
   const projection = input.v2 ? projectAvailability({ origin, opening: available, horizon: input.policy.horizon,
     demand: evaluation?.expected ?? forecast.expected, range: evaluation ? evaluation.interval : forecast.interval,
-    incoming: input.incoming?.filter(lot => lot.unit === input.unit) ?? null, deliveryDays: input.policy.leadDays }) : null;
+    incoming: input.incoming?.filter(lot => lot.unit === input.unit) ?? null,
+    commitments: input.commitments?.entries, commitmentsComplete: input.commitments?.complete, deliveryDays: input.policy.leadDays }) : null;
   const metrics = {
     physical: metric(physical, input.unit, "Sum in_stock, reserved, damaged", "threadflo.inventory_units", stockLimitation, "observed", true),
     available: metric(available, input.unit, "Positive in_stock excluding allocations and condition holds, or selected channel available quantity",
@@ -128,8 +132,10 @@ export function productStockProfile(input: Input) {
   return { version: PROFILE_VERSION, product: input.product, location: input.location, variant: input.variant, sku: input.sku ?? null,
     unit: input.unit, subject: input.subject ?? input.product.id, asOf: input.asOf, from: input.from, to: input.to, metrics, authority: input.authority, salesCoverage: input.salesCoverage,
     sourceRecords: input.refs, connectedConsent: input.connectedConsent ?? null, channelScope: input.channelScope ?? null, forecast, forecastOrigin: origin, evaluation, projection, policySources: input.policySources ?? {},
+    commitmentCoverage: input.commitments ? { complete: input.commitments.complete, unallocated: input.commitments.unallocated } : null,
+    returnEvidence: input.returnEvidence ?? [], variantPeers: input.variantPeers ?? [],
     physicalReceipts: input.physicalReceipts ?? [], supplier: input.supplier ?? null, conflicts: input.conflicts,
-    gaps: [...new Set([...gaps, ...forecast.missing])], incoming: input.incoming, policy: input.policy,
+    gaps: [...new Set([...gaps, ...forecast.missing, ...(projection?.missing ?? [])])], incoming: input.incoming, policy: input.policy,
     productEvidence: input.productEvidence ?? null, demandEvidence: input.demandEvidence ?? [],
     supplierEvidence: input.supplierEvidence ?? [], age,
     stockoutDays: exactWindow.filter(day => day.availability === "unavailable").length,

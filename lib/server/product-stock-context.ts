@@ -51,7 +51,7 @@ export async function reviewPolicy(actor: OperationalActor, entity: string, inpu
     if (name === "leadDays" && Array.isArray(value) && value.length <= 30 && value.every(day => Number.isSafeInteger(day) && day >= 1 && day <= 365)) continue;
     if (name === "currency" && typeof value === "string" && /^[A-Z]{3}$/.test(value)) continue;
     if (name === "commitments" && audience === "product" && Array.isArray(value) &&
-        value.every(row => row && typeof row === "object" && ["confirmed", "expected", "planned"].includes(row.certainty) &&
+        value.every(row => row && typeof row === "object" && ["confirmed", "expected", "planned", "cancelled"].includes(row.certainty) &&
           Object.keys(row).every(field => ["recordId", "quantity", "arrivesOn", "latestOn", "originalPromiseOn", "committedOn", "certainty"].includes(field))) &&
         reviewedInputs({ unit: fields.unit, incomingComplete: true, incoming: value }, String(fields.unit), new Date().toISOString(), true).incoming !== null) continue;
     if (name === "monitoring" && audience === "branch" && typeof value === "boolean") continue;

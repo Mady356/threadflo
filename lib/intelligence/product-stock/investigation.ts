@@ -16,9 +16,12 @@ export function investigateCommercial(profile: Profile) {
       { kind: "customer_interest", supporting: profile.demandEvidence.map(record => record.id), evidence: profile.demandEvidence.length
         ? "Staff recorded explicit customer observations." : null, counterevidence: null,
         missing: "Observations are voluntary and do not establish total demand." },
-      { kind: "returns", supporting: records(["sale_line"]), evidence: metrics.returned.value === null ? null : `${metrics.returned.value} matched returned units.`,
+      { kind: "returns", supporting: [...profile.returnEvidence.map(record => record.return_id), ...records(["sale_line"])].slice(0, 12),
+        evidence: [metrics.returned.value === null ? null : `${metrics.returned.value} matched returned units in the issued-sales cohort.`,
+          ...(profile.returnEvidence.length ? [`Scoped return events include ${[...new Set(profile.returnEvidence.map(record => record.reason ?? record.condition).filter(Boolean))].join(", ") || "unclassified observations"}.`] : [])
+        ].filter(Boolean).join(" ") || null,
         counterevidence: metrics.returned.value === 0 ? "No matched returns in the recorded cohort." : null,
-        missing: "Reasons and supplier responsibility need separately verified records." },
+        missing: "Unclassified reasons and supplier responsibility need separately verified records." },
       { kind: "supplier", supporting: profile.supplierEvidence.slice(0, 12).map(ref => ref.id),
         evidence: profile.projection?.beforeArrival ? "Projected shortage precedes the next dated arrival." : null, counterevidence: null,
         missing: profile.incoming === null ? "Outstanding quantities and promised arrivals are not fully evidenced." : null },

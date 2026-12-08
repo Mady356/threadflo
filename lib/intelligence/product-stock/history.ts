@@ -6,7 +6,7 @@ export type StockSample = { id: string; available: number | null; observed_at: s
 export type Transition = { id: string | number; tx: string | number; stock_id: string; delta: number; recorded_at: string };
 export type RecordedDay = { id: string; day: string; known_at: string; evidence: DayEvidence };
 export type DayEvidence = Omit<Day, "knownAt"> & {
-  closingAvailable: number | null; sourceIds: string[]; reconciliation: "reconciled" | "point_only" | "unknown"; version: "stock-observation-v2";
+  closingAvailable: number | null; sourceIds: string[]; reconciliation: "reconciled" | "point_only" | "unknown"; version: "stock-observation-v2" | "stock-observation-v3";
 };
 
 function sumAt(opening: number, events: Transition[]) {
@@ -18,6 +18,7 @@ function sumAt(opening: number, events: Transition[]) {
   return balances;
 }
 
+/** Archived V2 calculation, retained for regression comparison only. */
 export function deriveAvailability(input: { from: string; to: string; samples: StockSample[]; changes: Transition[]; coherent: boolean;
   sales: Map<string, { sold: number; ids: string[] }>; missingSaleDays: Set<string> }): DayEvidence[] {
   const anchors = [...input.samples].sort((a, b) => a.observed_at.localeCompare(b.observed_at));
@@ -60,4 +61,32 @@ export function deriveAvailability(input: { from: string; to: string; samples: S
       reconciliation: "reconciled", version: "stock-observation-v2" });
   }
   return output;
+}
+
+/**
+ * Production V3 source. A committed point can establish that an item was out at
+ * an instant. It cannot establish opening, closing, or continuous availability.
+ * V2 write-stamped deltas and anchors are retained for review only.
+ */
+export function summarizeCommittedPoints(input: { from: string; to: string; samples: StockSample[];
+  sales: Map<string, { sold: number; ids: string[] }>; missingSaleDays: Set<string> }): DayEvidence[] {
+  const byDay = new Map<string, StockSample[]>();
+  for (const sample of input.samples) {
+    if (sample.coverage !== "point" || sample.available === null) continue;
+    const time = Date.parse(sample.observed_at);
+    if (!Number.isFinite(time)) continue;
+    const date = new Date(time).toISOString().slice(0, 10);
+    if (date < input.from || date >= input.to) continue;
+    const sameDay = byDay.get(date) ?? [];
+    sameDay.push(sample);
+    byDay.set(date, sameDay);
+  }
+  return [...byDay].sort(([a], [b]) => a.localeCompare(b)).map(([date, points]) => {
+    const sale = input.sales.get(date);
+    const ordered = [...points].sort((a, b) => a.observed_at.localeCompare(b.observed_at) || a.id.localeCompare(b.id));
+    return { date, sold: input.missingSaleDays.has(date) ? null : sale?.sold ?? 0,
+      availability: ordered.some(sample => Number(sample.available) === 0) ? "partial" : "unknown", closingAvailable: null,
+      sourceIds: [...ordered.map(point => point.id), ...(sale?.ids ?? [])].slice(0, 50),
+      reconciliation: "point_only", version: "stock-observation-v3" };
+  });
 }

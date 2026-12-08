@@ -43,12 +43,13 @@ async function currentRunActor(run: Run): Promise<OperationalActor> {
 
 /** At most one bounded page. The next claim is fairly ordered with other locations. */
 export async function runStockBatch(options: { only?: string; size?: number; signal?: AbortSignal } = {}) {
-  if (options.signal?.aborted) return null;
+  if (options.signal?.aborted || process.env.PRODUCT_STOCK_MONITOR_PAUSED === "1") return null;
   const lease = randomUUID();
   const row = checked(await db().rpc("product_stock_claim", { p_lease: lease, p_only: options.only ?? null })) as unknown as Run | null;
   if (!row) return null;
   let subject = row.cursor_subject, unit = row.cursor_unit, checkedCount = 0;
   let disposition = "yield";
+  let reason: "authorization" | "storage" | undefined;
   try {
     const size = Math.min(12, Math.max(1, options.size ?? 6));
     const actor = await currentRunActor(row);
@@ -63,13 +64,15 @@ export async function runStockBatch(options: { only?: string; size?: number; sig
     if (!options.signal?.aborted && page.length <= size) disposition = "complete";
   } catch (error) {
     disposition = error instanceof AuthError && error.status === 403 ? "paused" : "retry";
+    reason = disposition === "paused" ? "authorization" : "storage";
   }
   const released = checked(await db().rpc("product_stock_finish", {
     p_id: row.id, p_lease: lease, p_disposition: disposition, p_subject: subject, p_unit: unit,
   }));
-  return { id: row.id, disposition: released ? disposition : "lease_lost", checked: checkedCount };
+  return { id: row.id, disposition: released ? disposition : "lease_lost", checked: checkedCount, ...(reason && { reason }) };
 }
 
 export async function scheduleStockReviews(limit = 20) {
+  if (process.env.PRODUCT_STOCK_MONITOR_PAUSED === "1") return 0;
   return checked(await db().rpc("product_stock_schedule", { p_limit: Math.min(50, Math.max(1, limit)) }));
 }

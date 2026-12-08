@@ -13,6 +13,18 @@ export type Decision = {
 const day = 86_400_000;
 const roundTo = (n: number, multiple: number) => Math.ceil(Math.max(0, n) / multiple) * multiple;
 
+export function comparableVariant(profile: Profile, peer: Profile) {
+  return !!profile.variant && !!peer.variant && profile.variant !== peer.variant && profile.subject !== peer.subject &&
+    peer.product.id === profile.product.id && peer.location === profile.location && peer.unit === profile.unit &&
+    peer.from === profile.from && peer.to === profile.to && peer.authority.stock === profile.authority.stock &&
+    peer.authority.sales === profile.authority.sales && peer.connectedConsent === profile.connectedConsent &&
+    peer.channelScope?.account === profile.channelScope?.account && peer.channelScope?.location === profile.channelScope?.location &&
+    peer.channelScope?.accountSales === profile.channelScope?.accountSales && !peer.conflicts.length && !profile.conflicts.length &&
+    peer.salesCoverage === "complete_recorded_window" && profile.salesCoverage === "complete_recorded_window" &&
+    peer.metrics.velocity.value !== null && profile.metrics.velocity.value !== null &&
+    peer.metrics.available.value !== null && profile.metrics.available.value !== null;
+}
+
 export function assessProduct(p: Profile, peers: Profile[] = []): Decision[] {
   const { available, gross, returned, oldestAvailable, velocity, margin } = p.metrics;
   const q = available.value, sold = gross.value, lots = p.incoming, f = p.forecast;
@@ -30,27 +42,34 @@ export function assessProduct(p: Profile, peers: Profile[] = []): Decision[] {
   const originalRisk = f.risk === "high" || f.risk === "watch" ||
     (q !== null && rate !== null && usualLead != null && rate > 0 && q / rate < usualLead);
   const riskSignal = q !== null && (knownEmpty || (projection?.expected
-    ? projection.timing === "expected" || projection.timing === "adverse" : originalRisk));
+    ? !!projection.expected.shortageOn || !!projection.conservative?.shortageOn : originalRisk));
   if (riskSignal) {
     const terms = Number.isFinite(p.policy.safetyStock) && Number.isFinite(p.policy.minimum) && Number.isFinite(p.policy.multiple) &&
       p.policy.safetyStock! >= 0 && p.policy.minimum! >= 0 && p.policy.multiple! > 0;
-    const plan = rangeEstimate && point !== null && lots !== null && lots.filter(lot => lot.certainty !== "planned").every(lot => lot.arrivesOn && lot.arrivesOn >= p.asOf.slice(0, 10)) && cautiousLead && lead.length >= 3
+    const plan = rangeEstimate && point !== null && lots !== null && lots.filter(lot => lot.certainty !== "planned" && lot.certainty !== "cancelled").every(lot => lot.arrivesOn && lot.arrivesOn >= p.asOf.slice(0, 10)) && cautiousLead && lead.length >= 3
       && terms && p.policy.unitCostMinor != null && Number.isSafeInteger(p.policy.unitCostMinor) && p.policy.unitCostMinor > 0
       && !!p.policy.currency && /^[A-Z]{3}$/.test(p.policy.currency) && cautiousLead <= f.horizon
-      && (!projection || p.policy.maxSpendMinor !== undefined);
-    const incoming = (days: number) => lots?.filter(lot => lot.certainty !== "planned" && lot.certainty !== "expected" && lot.arrivesOn && lot.unit === p.unit
+      && (!projection || (projection.complete && p.policy.maxSpendMinor !== undefined && projection.conservativePurchase));
+    const incoming = (days: number) => lots?.filter(lot => lot.certainty !== "planned" && lot.certainty !== "expected" && lot.certainty !== "cancelled" && lot.arrivesOn && lot.unit === p.unit
       && Date.parse(lot.arrivesOn) >= Date.parse(p.asOf.slice(0, 10)) &&
       Date.parse(lot.arrivesOn) <= Date.parse(p.asOf.slice(0, 10)) + days * day).reduce((n, lot) => n + lot.quantity, 0) ?? 0;
     let details: Partial<Decision> = {};
     if (plan && rangeEstimate && q !== null && point !== null && cautiousLead) {
       const availableDays = rate && rate > 0 ? Array.from({ length: f.horizon + 1 }, (_, days) => q + incoming(days) - rate * days)
         .findIndex(balance => balance <= p.policy.safetyStock!) : -1;
-      const shortage = (demand: number) => Math.max(0, demand + p.policy.safetyStock! - q - incoming(f.horizon));
+      const shortage = (demand: number, scenario?: NonNullable<typeof projection>["expected"]) => {
+        if (!projection || !scenario || !projection.conservativePurchase)
+          return Math.max(0, demand + p.policy.safetyStock! - q - incoming(f.horizon));
+        const afterDelivery = scenario.days.filter(day => day.date >= projection.conservativePurchase!);
+        if (!afterDelivery.length) return 0;
+        const unmet = afterDelivery.reduce((total, day) => total + day.unavailable, 0);
+        return Math.max(0, unmet + p.policy.safetyStock! - Math.max(0, afterDelivery.at(-1)!.balance));
+      };
       const order = (need: number) => need > 0 ? roundTo(Math.max(need, p.policy.minimum!), p.policy.multiple!) : 0;
-      const quantity = order(shortage(point));
+      const quantity = order(shortage(point, projection?.expected));
       const expenditure = quantity * p.policy.unitCostMinor!;
       if (quantity > 0 && Number.isSafeInteger(expenditure) && (p.policy.maxSpendMinor === undefined || expenditure <= p.policy.maxSpendMinor)) {
-        const range: [number, number] = [order(shortage(rangeEstimate[0])), order(shortage(rangeEstimate[1]))];
+        const range: [number, number] = [order(shortage(rangeEstimate[0], projection?.lowerDemand)), order(shortage(rangeEstimate[1], projection?.conservative))];
         const upperSpend = range[1] * p.policy.unitCostMinor!;
         details = { quantity, ...(Number.isSafeInteger(upperSpend) && (p.policy.maxSpendMinor === undefined || upperSpend <= p.policy.maxSpendMinor) ? { range } : {}),
           expenditureMinor: expenditure, currency: p.policy.currency,
@@ -60,7 +79,7 @@ export function assessProduct(p: Profile, peers: Profile[] = []): Decision[] {
     out.push({ kind: "replenishment_risk", severity: knownEmpty || (projection?.expected?.shortageOn ?
       Date.parse(projection.expected.shortageOn) - Date.parse(p.forecastOrigin) <= 2 * day : !projection && f.risk === "high") ? "high" : "review", title: "Potential replenishment risk",
       investigation: projection?.expected?.shortageOn
-        ? `Projected shortage on ${projection.expected.shortageOn}.${projection.beforeArrival ? " It falls before the next dated arrival." : ""}${projection.resolvesAfterArrival ? " The existing arrival can restore some availability." : ""}`
+        ? `${projection.complete ? "Projected shortage" : "Stock-only shortage warning"} on ${projection.expected.shortageOn}.${projection.beforeArrival ? " It falls before the next dated arrival." : ""}${projection.resolvesAfterArrival ? " The existing arrival can restore some availability." : ""}`
         : "Current availability may not cover recorded demand or the reviewed supplier lead time. Arrivals remain separate commitments.",
       action: details.quantity && projection?.newPurchaseCanPrevent !== false ? "review_purchase" : "verify_supplier_terms",
       advice: projection?.newPurchaseCanPrevent === false
@@ -78,7 +97,7 @@ export function assessProduct(p: Profile, peers: Profile[] = []): Decision[] {
       (margin.value === null ? "Verify margin before considering a discount." : "Check the commercial effect against verified margin."),
     alternatives: ["Review the variant mix.", "Consider reallocating stock after a location review.", "Review the next buy."],
     metrics: ["available", "oldestAvailable", "gross", "returned", "margin"], ...(q! > 0 && !riskSignal ? { handoff: "advertising" } : {}) });
-  if (slow && f.interval && q! > f.interval[1] && f.daysAvailable >= 21 && !riskSignal) out.push({
+  if (slow && rangeEstimate && q! > rangeEstimate[1] && f.daysAvailable >= 21 && !riskSignal) out.push({
     kind: "excess_stock", severity: "review", title: "Potential excess inventory over forecast horizon",
     investigation: "Available inventory exceeds the upper empirical demand range for the selected horizon.",
     action: "review_mix", advice: "Review incoming commitments and the next purchasing allocation.", alternatives: ["Review stock across locations."],
@@ -89,17 +108,15 @@ export function assessProduct(p: Profile, peers: Profile[] = []): Decision[] {
       advice: "Review the exact return records and check for repeated fit, expectation or quality issues.",
       alternatives: ["Compare return reasons by exact variant."], metrics: ["gross", "returned", "net"] });
   }
-  if (lots?.some(lot => lot.certainty !== "planned" && lot.arrivesOn && (lot.arrivesOn < p.asOf.slice(0, 10) || (lot.originalPromiseOn && lot.arrivesOn > lot.originalPromiseOn)))) out.push({
+  if (lots?.some(lot => lot.certainty !== "planned" && lot.certainty !== "cancelled" && lot.arrivesOn && (lot.arrivesOn < p.asOf.slice(0, 10) || (lot.originalPromiseOn && lot.arrivesOn > lot.originalPromiseOn)))) out.push({
     kind: "supplier_risk", severity: "review", title: "Open commitment past its recorded arrival date",
     investigation: "An outstanding commitment is past its arrival date or its current booked arrival is later than the original reviewed promise.",
     action: "verify_supplier_terms", advice: "Review the purchase record and verify current arrival information.", alternatives: ["Check separately posted receipts."], metrics: ["available"] });
   const peer = p.variant && q !== null && q <= 1 && (velocity.value ?? 0) > 0 ? peers.find(peer =>
-    peer.product.id === p.product.id && peer.location === p.location && peer.unit === p.unit && peer.variant && peer.variant !== p.variant
-      && peer.salesCoverage === "complete_recorded_window" && (peer.metrics.available.value ?? 0) >= 5
-      && peer.metrics.velocity.value !== null && peer.metrics.velocity.value < velocity.value! / 2) : undefined;
+    comparableVariant(p, peer) && peer.metrics.available.value! >= 5 && peer.metrics.velocity.value! < velocity.value! / 2) : undefined;
   if (peer) out.push({
     kind: "variant_imbalance", severity: "review", title: "Potential variant stock imbalance",
-    investigation: "This exact variant has low availability and higher recorded velocity than another mapped variant of the same product.",
+    investigation: "This exact variant has low availability and higher recorded velocity than another mapped variant of the same product. Check whether either variant lacked sellable inventory during this window.",
     action: "review_mix", advice: "Check variant availability and adjust the next purchase mix after review.", alternatives: ["Review size and colour requests."],
     metrics: ["available", "velocity"], peer: { subject: peer.subject, available: peer.metrics.available.value,
       velocity: peer.metrics.velocity.value, evidence: peer.sourceRecords.slice(0, 30).map(ref => ref.id) } });
