@@ -35,6 +35,7 @@ export function assessProduct(p: Profile, peers: Profile[] = []): Decision[] {
   const lead = (p.policy.leadDays ?? []).filter(n => Number.isInteger(n) && n > 0 && n <= 365).sort((a, b) => a - b);
   const usualLead = lead[Math.ceil(lead.length / 2) - 1], cautiousLead = lead.at(-1);
   const projection = p.projection;
+  const overdue = (p.commitmentCoverage?.overdueUnreserved ?? 0) > 0;
   const point = p.evaluation?.expected ?? f.expected;
   const rangeEstimate = p.evaluation ? p.evaluation.interval : f.interval;
   const rate = point === null ? null : point / f.horizon;
@@ -43,7 +44,12 @@ export function assessProduct(p: Profile, peers: Profile[] = []): Decision[] {
     (q !== null && rate !== null && usualLead != null && rate > 0 && q / rate < usualLead);
   const riskSignal = q !== null && (knownEmpty || (projection?.expected
     ? !!projection.expected.shortageOn || !!projection.conservative?.shortageOn : originalRisk));
-  if (riskSignal) {
+  if (overdue) {
+    out.push({ kind: "replenishment_risk", severity: "high", title: "Overdue unreserved orders",
+      investigation: "The stock-only projection excludes outstanding overdue demand.", action: "verify_inventory",
+      advice: "Verify the overdue Sales orders and their reservations before planning replenishment or advertising.",
+      alternatives: [], metrics: ["available", "reserved"], handoff: "advertising" });
+  } else if (riskSignal) {
     const terms = Number.isFinite(p.policy.safetyStock) && Number.isFinite(p.policy.minimum) && Number.isFinite(p.policy.multiple) &&
       p.policy.safetyStock! >= 0 && p.policy.minimum! >= 0 && p.policy.multiple! > 0;
     const plan = rangeEstimate && point !== null && lots !== null && lots.filter(lot => lot.certainty !== "planned" && lot.certainty !== "cancelled").every(lot => lot.arrivesOn && lot.arrivesOn >= p.asOf.slice(0, 10)) && cautiousLead && lead.length >= 3
@@ -89,7 +95,7 @@ export function assessProduct(p: Profile, peers: Profile[] = []): Decision[] {
       alternatives: ["Verify whether existing arrivals cover the near-term gap.", "Review demand and availability at other authorized locations."],
       metrics: ["available", "gross", "coverageDays"], handoff: "advertising", ...(projection?.newPurchaseCanPrevent === false ? {} : details) });
   }
-  const slow = q !== null && q >= p.policy.minSlowAvailable && sold !== null && sold <= p.policy.maxSlowSold
+  const slow = !overdue && q !== null && q >= p.policy.minSlowAvailable && sold !== null && sold <= p.policy.maxSlowSold
     && oldestAvailable.value !== null && oldestAvailable.value >= p.policy.minSlowAge && p.salesCoverage === "complete_recorded_window";
   if (slow) out.push({ kind: "slow_moving", severity: "review", title: "Review older stock with few recorded sales",
     investigation: "Stock received before the ageing threshold is still available. Historical availability, visibility, variant demand, pricing and returns can explain the observed pace.",

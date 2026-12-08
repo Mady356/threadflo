@@ -85,6 +85,60 @@ create function public.product_stock_return_source(p_business uuid,p_group uuid,
  ) s;
  $$;
 
+-- An invoiced piece awaiting handover is customer custody, even while its
+-- physical row is still marked reserved. Sales uses these same custody markers.
+create or replace function public.product_stock_operational(p_business uuid,p_group uuid,p_entity uuid,p_location uuid,p_product uuid,p_from date,p_to date,p_purchase boolean)
+returns jsonb language sql stable security invoker set search_path = pg_catalog, public, pg_temp as $$
+ with actual_product as (
+   select id,title,category,design_id,supplier_id,internal_code,created_at
+   from public.products where id=p_product and business_group_id=p_group and current_entity_id=p_entity
+   and exists (select from public.company_entities where id=p_entity and business_group_id=p_group)
+   and exists (select from public.business_groups where id=p_group and (id=p_business or auth_business_id=p_business))
+   and exists (select from public.inventory_locations where id=p_location and company_entity_id=p_entity and business_group_id=p_group)
+ ), selected_stock as (
+   select u.id,u.sku,u.quantity,u.status,u.cost_price,u.received_date,u.metadata->>'unit' unit,
+          coalesce(u.metadata->>'reservation','') not in ('','false','0') reserved,
+          coalesce(u.metadata->>'condition','') not in ('','false','0') held,
+          u.updated_at
+   from public.inventory_units u join actual_product p on p.id=u.product_id
+   where u.company_entity_id=p_entity and u.location_id=p_location and u.quantity>0
+     and u.status in ('in_stock','reserved','damaged','in_production')
+     and coalesce(u.metadata->>'salesVisit','')='' and coalesce(u.metadata->>'salesLine','')=''
+   order by u.id limit 2001
+ ), window_bills as (
+   select distinct on (s.sales_visit_id,case when s.sales_visit_id is null then s.id end) s.id,s.sales_visit_id,s.sale_date,v.location_id
+   from public.sale_entries s left join public.sales_visits v on v.id=s.sales_visit_id and v.business_id=p_business and v.company_entity_id=p_entity
+   where exists(select from actual_product) and s.business_group_id=p_group and s.company_entity_id=p_entity
+     and s.status in ('confirmed','returned') and s.sale_date>=p_from and s.sale_date<p_to and (v.location_id=p_location or v.id is null)
+   order by s.sales_visit_id,case when s.sales_visit_id is null then s.id end,s.sale_date,s.id limit 2001
+ ), lines as (
+   select l.id,l.visit_id,b.sale_date,l.snapshot->>'unit' unit,l.snapshot->>'sku' sku,l.quantity,l.returned,l.total,l.product_id
+   from public.sales_visit_lines l join window_bills b on b.sales_visit_id=l.visit_id and b.location_id=p_location
+   where l.product_id=p_product or l.product_id is null
+   order by l.id limit 2001
+ ), movements as (
+   select m.id,m.movement_type,m.created_at,m.related_entity_id
+   from public.inventory_movements m join actual_product p on p.id=m.product_id
+   where m.business_group_id=p_group and (m.from_location_id=p_location or m.to_location_id=p_location)
+   order by m.created_at desc,m.id limit 30
+ ), receipts as (
+   select pe.id,pe.invoice_date,pe.supplier_id
+   from public.purchase_entries pe
+   where p_purchase and pe.business_group_id=p_group and pe.company_entity_id=p_entity
+     and exists (select from public.purchase_line_items pl join actual_product p on p.id=pl.product_id where pl.purchase_entry_id=pe.id)
+   order by pe.invoice_date desc,pe.id limit 20
+ )
+ select jsonb_build_object('product',(select to_jsonb(p) from actual_product p),
+   'stock',coalesce((select jsonb_agg(to_jsonb(s) order by s.id) from selected_stock s),'[]'),
+   'lines',coalesce((select jsonb_agg(to_jsonb(l) order by l.id) from lines l),'[]'),
+   'movements',coalesce((select jsonb_agg(to_jsonb(m) order by m.created_at desc) from movements m),'[]'),
+   'receipts',coalesce((select jsonb_agg(to_jsonb(r) order by r.invoice_date desc) from receipts r),'[]'),
+   'billCount',(select count(*) from window_bills where location_id=p_location),
+   'incomplete',exists(select from window_bills b where b.location_id is null or not exists(select from public.sales_visit_lines l where l.visit_id=b.sales_visit_id))
+     or exists(select from lines where product_id is null),
+   'truncated',(select count(*)>2000 from selected_stock) or (select count(*)>2000 from window_bills) or (select count(*)>2000 from lines));
+$$;
+
 -- STABLE calls share the initiating statement's read snapshot at READ COMMITTED.
 create function public.product_stock_native_read(p_business uuid,p_group uuid,p_entity uuid,p_location uuid,
   p_product uuid,p_sku text,p_unit text,p_from date,p_to date,p_purchase boolean)
@@ -229,6 +283,12 @@ create or replace function public.product_stock_observe(p_business uuid,p_entity
     and location_id=p_location and subject=p_subject and unit=p_unit;
   if latest is not null and p_at<=latest then
     if p_run is not null then update product_stock_runs set checked_count=checked_count+1,cursor_subject=p_subject,cursor_unit=p_unit where id=p_run; end if;
+    if p_run is null and p_at=latest then
+     select coalesce(jsonb_agg(saved.id order by finding.position),'[]') into ids
+     from jsonb_array_elements(p_findings) with ordinality as finding(decision,position)
+     join product_stock_cases saved on saved.business_id=p_business and saved.entity_id=p_entity and saved.location_id=p_location
+       and saved.subject=p_subject and saved.unit=p_unit and saved.kind=finding.decision->>'kind' and saved.condition_state='present';
+    end if;
     return ids;
   end if;
   insert into product_stock_scope_heads values(p_business,p_entity,p_location,p_subject,p_unit,p_at)

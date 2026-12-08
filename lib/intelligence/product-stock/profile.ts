@@ -1,5 +1,5 @@
 import { evaluateDemandMethods } from "./methods";
-import { overdueOutboundReason, projectAvailability, type Arrival, type Commitment } from "./projection";
+import { overdueOutboundQuantity, overdueOutboundReason, projectAvailability, type Arrival, type Commitment } from "./projection";
 import { demandForecast, type Day } from "./forecast";
 
 export const PROFILE_VERSION = "product-stock-v1";
@@ -96,10 +96,8 @@ export function productStockProfile(input: Input) {
     demand: evaluation?.expected ?? forecast.expected, range: evaluation ? evaluation.interval : forecast.interval,
     incoming: input.incoming?.filter(lot => lot.unit === input.unit) ?? null,
     commitments: input.commitments?.entries, commitmentsComplete: input.commitments?.complete, deliveryDays: input.policy.leadDays }) : null;
-  if (!projection) {
-    const overdue = overdueOutboundReason({ origin, commitments: input.commitments?.entries });
-    if (overdue) gaps.push(overdue);
-  }
+  const overdueUnreserved = projection?.overdueUnreserved ?? overdueOutboundQuantity({ origin, commitments: input.commitments?.entries });
+  if (!projection && overdueUnreserved > 0) gaps.push(overdueOutboundReason);
   const metrics = {
     physical: metric(physical, input.unit, "Sum in_stock, reserved, damaged", "threadflo.inventory_units", stockLimitation, "observed", true),
     available: metric(available, input.unit, "Positive in_stock excluding allocations and condition holds, or selected channel available quantity",
@@ -136,7 +134,7 @@ export function productStockProfile(input: Input) {
   return { version: PROFILE_VERSION, product: input.product, location: input.location, variant: input.variant, sku: input.sku ?? null,
     unit: input.unit, subject: input.subject ?? input.product.id, asOf: input.asOf, from: input.from, to: input.to, metrics, authority: input.authority, salesCoverage: input.salesCoverage,
     sourceRecords: input.refs, connectedConsent: input.connectedConsent ?? null, channelScope: input.channelScope ?? null, forecast, forecastOrigin: origin, evaluation, projection, policySources: input.policySources ?? {},
-    commitmentCoverage: input.commitments ? { complete: input.commitments.complete, unallocated: input.commitments.unallocated } : null,
+    commitmentCoverage: input.commitments ? { complete: input.commitments.complete, unallocated: input.commitments.unallocated, overdueUnreserved } : null,
     returnEvidence: input.returnEvidence ?? [], variantPeers: input.variantPeers ?? [],
     physicalReceipts: input.physicalReceipts ?? [], supplier: input.supplier ?? null, conflicts: input.conflicts,
     gaps: [...new Set([...gaps, ...forecast.missing, ...(projection?.missing ?? [])])], incoming: input.incoming, policy: input.policy,

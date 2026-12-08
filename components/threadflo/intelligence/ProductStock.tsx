@@ -43,14 +43,18 @@ function ProfileDetails({ profile }: { profile: Profile }) {
   const forecast = profile.forecast;
   const expected = profile.evaluation?.expected ?? forecast.expected;
   const interval = profile.evaluation ? profile.evaluation.interval : forecast.interval;
+  const overdue = profile.commitmentCoverage?.overdueUnreserved ?? 0;
+  const todayBalance = profile.projection?.expected?.days[0]?.balance;
   return <div className="in-stock-evidence">
     <p>{profile.authority.selection}. Evidence through {profile.to}. Sales coverage {profile.salesCoverage.replaceAll("_", " ")}.</p>
-    <p>Expected demand over {forecast.horizon} days · {format(expected)} {expected === null ? "" : profile.unit}
+    {overdue > 0 && <p><strong>Overdue and still unreserved · {format(overdue)} {profile.unit}.</strong> Coverage is unverified.</p>}
+    <p>Expected demand over {forecast.horizon} {forecast.horizon === 1 ? "day" : "days"} · {format(expected)} {expected === null ? "" : profile.unit}
       {interval && <> · empirical range {format(interval[0])}–{format(interval[1])}</>}
-      {forecast.risk !== "unknown" && <> · stock risk {forecast.risk}</>}</p>
+      {overdue === 0 && forecast.risk !== "unknown" && <> · stock risk {forecast.risk}</>}</p>
     {profile.product.href && <Link href={profile.product.href}>Open product</Link>}
     <details><summary>Calculations and source records</summary>
-      {profile.projection?.expected && <p>Projected shortage {profile.projection.expected.shortageOn ?? (profile.projection.complete ? "none in the expected scenario" : "coverage unverified")}.
+      {overdue > 0 && todayBalance !== undefined && <p>Stock-only balance for today · {format(todayBalance)} {profile.unit}. This figure excludes overdue unreserved order demand.</p>}
+      {profile.projection?.expected && <p>{profile.projection.complete ? "Projected shortage" : "Stock-only projected shortage"} {profile.projection.expected.shortageOn ?? (profile.projection.complete ? "none in the expected scenario" : "coverage unverified")}.
         Next dated arrival {profile.projection.nextArrival ?? "unavailable"}.</p>}
       {profile.supplier && <p>{profile.supplier.samples} matched lead-time observations. {profile.supplier.medianDays !== null && <>Median {profile.supplier.medianDays} days. </>}{profile.supplier.basis}</p>}
       <p>{profile.evaluation?.method ?? forecast.method}. {forecast.daysObserved} whole days classified, {forecast.daysAvailable} verified available days.</p>
@@ -76,9 +80,7 @@ function CaseCard({ row, canReview, busy, onReview, onHistory }: {
   const [timelineOpen, setTimelineOpen] = useState(false);
   const decision = row.recommendation;
   const review = async (command: string) => { await onReview(row, command, reason); };
-  return <article className="in-insight in-stock-card">
-    <p>{row.condition_state === "clear" ? "Condition no longer observed" : row.condition_state === "unavailable" ? "Awaiting source evidence" : statusNames[row.status]}{row.snoozed_until && <> until {row.snoozed_until.slice(0, 10)}</>}</p>
-    <h3>{row.evidence.product.title}{row.evidence.variant ? ` · ${row.evidence.variant}` : ""} — {decision.title}</h3>
+  const evidence = <>
     <p>{decision.investigation}</p><p><strong>{decision.advice}</strong></p>
     {decision.priorLearning && <p>{decision.priorLearning}</p>}
     {decision.quantity !== undefined && <p>Review {format(decision.quantity)} {row.evidence.unit}
@@ -87,6 +89,11 @@ function CaseCard({ row, canReview, busy, onReview, onHistory }: {
       {decision.expenditureMinor !== undefined && <> · {format(decision.expenditureMinor)} {decision.currency} minor units</>}</p>}
     {decision.alternatives.length > 0 && <details><summary>Other options</summary><ul>{decision.alternatives.map(item => <li key={item}>{item}</li>)}</ul></details>}
     <ProfileDetails profile={row.evidence} />
+  </>;
+  return <article className="in-insight in-stock-card">
+    <p>{row.condition_state === "clear" ? "Condition no longer observed" : row.condition_state === "unavailable" ? "Awaiting source evidence" : statusNames[row.status]}{row.snoozed_until && <> until {row.snoozed_until.slice(0, 10)}</>}</p>
+    <h3>{row.evidence.product.title}{row.evidence.variant ? ` · ${row.evidence.variant}` : ""} — {decision.title}</h3>
+    {row.condition_state === "clear" ? <details><summary>Previous recommendation and evidence</summary>{evidence}</details> : evidence}
     {canReview && <>
       {["open", "approved", "snoozed"].includes(row.status) && <label>Review reason
         <input maxLength={600} placeholder="Required for rejection, dismissal or resolution" value={reason} onChange={e => setReason(e.target.value)} />
@@ -261,6 +268,7 @@ export function ProductStock({ entity, canReview, canSetPolicy }: { entity: stri
     setCases(data.cases);
   }
   async function check() {
+    setInvestigation(undefined);
     const scopes = choices.filter(choice => selected.includes(choiceKey(choice))).map(({ subject, unit }) => ({ entity, location, subject, unit }));
     if (canReview) {
       const result = await stockApi<{ checked: number; cases: string[] }>({}, { action: "monitor", scopes });
@@ -275,8 +283,10 @@ export function ProductStock({ entity, canReview, canSetPolicy }: { entity: stri
     <h1>Product &amp; Stock</h1>
     {locations.length > 0 && <div className="in-stock-control"><label htmlFor="stock-location">Inventory location</label>
       <select id="stock-location" value={location} disabled={busy} onChange={e => {
-        sessionStorage.setItem(`threadflo:product-stock-location:${entity}`, e.target.value);
-        setLocation(e.target.value); setSelected([]); setChoices([]); setCases([]); setProfile(undefined); setInvestigation(undefined); setRun(undefined); setNext(null); setError(""); setNotice(""); setLoading(true);
+        const nextLocation = e.target.value;
+        if (nextLocation === location) return;
+        sessionStorage.setItem(`threadflo:product-stock-location:${entity}`, nextLocation);
+        setLocation(nextLocation); setSelected([]); setChoices([]); setCases([]); setProfile(undefined); setInvestigation(undefined); setRun(undefined); setNext(null); setError(""); setNotice(""); setLoading(true);
       }}>{locations.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
     </div>}
     {loading && <p role="status">Loading stock evidence…</p>}

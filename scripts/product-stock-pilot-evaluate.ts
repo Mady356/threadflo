@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { dateAdd } from "../lib/intelligence/reports";
-import { overdueOutboundReason, projectAvailability, stockoutEvaluation, type Arrival, type Commitment, type StockoutTrial } from "../lib/intelligence/product-stock/projection";
+import { overdueOutboundQuantity, projectAvailability, stockoutEvaluation, type Arrival, type Commitment, type StockoutTrial } from "../lib/intelligence/product-stock/projection";
 
 type Row = {
   source: "threadflo" | "shopify" | "mixed"; mapped: boolean; exactKey: string;
@@ -81,7 +81,7 @@ export function pilotEvaluation(value: unknown) {
     const { demand } = row;
     const evidence = { origin: row.origin, horizon: row.horizon, opening: row.opening, demand, range: row.interval,
       incoming: row.incoming, commitments: row.commitments, commitmentsComplete: row.commitmentsComplete };
-    const overdue = overdueOutboundReason(evidence);
+    const overdue = overdueOutboundQuantity(evidence) > 0;
     const commitmentsComplete = row.commitmentsComplete && projectAvailability(evidence).complete;
     if (commitmentsComplete) completeSupplyAndDemandCommitments++;
     const canScore = row.mapped && row.salesReconciled && !overdue;

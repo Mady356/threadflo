@@ -63,7 +63,7 @@ try {
     assert.equal(code, 0, "signed-in browser acceptance");
     // The browser uses this branch as an owner; isolate its explicit settings from the deterministic scenarios below.
     await db.query("delete from product_stock_case_events where case_id in (select id from product_stock_cases where business_id=$1 and entity_id=$2)", [owner.businessId, entity]);
-    for (const table of ["product_stock_reviews", "product_stock_cases", "product_stock_samples", "product_stock_days", "product_stock_runs"])
+    for (const table of ["product_stock_reviews", "product_stock_cases", "product_stock_samples", "product_stock_days", "product_stock_runs", "product_stock_scope_heads"])
       await db.query(`delete from ${table} where business_id=$1 and entity_id=$2`, [owner.businessId, entity]);
   }
   const scope2 = { ...selection, subject: id(101) };
@@ -104,7 +104,7 @@ try {
   assert.equal((await db.query("select has_table_privilege('service_role','product_stock_case_events','UPDATE,DELETE') allowed")).rows[0].allowed, false);
   console.log("PASS tenant, branch and location isolation, current grants, RPC permissions and append-only history");
 
-  const tick = clock(0);
+  let tick = clock(0);
   const monitors = await Promise.all([monitorProductStock(owner, [scope2, scope2], tick), monitorProductStock(owner, [scope2], tick)]);
   assert.equal(monitors[0].checked, 1);
   assert.deepEqual(monitors[0].cases, monitors[1].cases);
@@ -121,6 +121,7 @@ try {
   await command("reopen", (await get()).revision);
   await db.query("update inventory_units set quantity=4 where id=$1", [id(301)]);
   await assert.rejects(() => command("approve", (first.revision + 2)), checkStatus(409));
+  tick = new Date(tick.getTime() + 1);
   await monitorProductStock(owner, [scope2], tick);
   await command("approve", (await get()).revision);
   await command("handoff", (await get()).revision);
@@ -209,7 +210,7 @@ try {
     } };
     await assert.rejects(() => reviewPolicy(manager, entity, approval), checkStatus(403));
     await reviewPolicy(owner, entity, approval);
-    await observeStockScope(owner, cap, at);
+    await observeStockScope(owner, cap, new Date(at.getTime() + 1));
     const capNow = async () => (await stockCases(owner, entity, location)).find(row => row.id === capCase.id)!;
     const imminent = await capNow();
     assert.equal(imminent.status, "open");
@@ -249,7 +250,7 @@ try {
   assert.equal(conflict.metrics.available.value, null);
   assert.equal(conflict.forecast.expected, null);
   assert.ok(conflict.conflicts.length);
-  const conflictingCases = await monitorProductStock(owner, [cap, unknown], at);
+  const conflictingCases = await monitorProductStock(owner, [cap, unknown], new Date(at.getTime() + 2000));
   assert.ok(conflictingCases.cases.length >= 2);
   await deliver({ businessId: owner.businessId, deliveryId: "fixture-product-stock-revocation", event: "revocation",
     provider: "shopify", providerAccountId: CAP_ACCOUNT, consentId: consent, synthetic: false });

@@ -7,11 +7,12 @@ export type ProjectionInput = {
   incoming: Arrival[] | null; commitments?: Commitment[]; commitmentsComplete?: boolean; deliveryDays?: number[];
 };
 
-export function overdueOutboundReason({ origin, commitments }: Pick<ProjectionInput, "origin" | "commitments">) {
-  return commitments?.some(order => !order.alreadyReserved && order.quantity > 0 && order.on < origin)
-    ? "Overdue outbound orders still have unreserved quantities. Reconcile them before relying on the projection."
-    : null;
+export function overdueOutboundQuantity({ origin, commitments }: Pick<ProjectionInput, "origin" | "commitments">) {
+  return (commitments ?? []).reduce((total, order) =>
+    !order.alreadyReserved && order.quantity > 0 && order.on < origin ? total + order.quantity : total, 0);
 }
+
+export const overdueOutboundReason = "Overdue outbound orders still have unreserved quantities. Reconcile them before relying on the projection.";
 
 function trajectory(input: ProjectionInput, demand: number, conservative: boolean) {
   let available = input.opening!;
@@ -44,10 +45,10 @@ export function projectAvailability(input: ProjectionInput) {
     (!lot.arrivesOn || lot.arrivesOn < input.origin));
   if (overdueOrUndated) missing.push("Overdue or undated receipts were excluded from the dated projection.");
   if (input.commitmentsComplete === false) missing.push("Some accepted orders lack a verified location, variant or due date for this projection.");
-  const overdueOutbound = overdueOutboundReason(input);
-  if (overdueOutbound) missing.push(overdueOutbound);
-  const complete = input.incoming !== null && !overdueOrUndated && input.commitmentsComplete !== false && !overdueOutbound;
-  if (input.opening === null || input.demand === null) return { expected: null, conservative: null, lowerDemand: null, missing, complete, earliestReviewedPurchase: null, conservativePurchase: null, timing: "unknown" as const,
+  const overdueUnreserved = overdueOutboundQuantity(input);
+  if (overdueUnreserved > 0) missing.push(overdueOutboundReason);
+  const complete = input.incoming !== null && !overdueOrUndated && input.commitmentsComplete !== false && overdueUnreserved === 0;
+  if (input.opening === null || input.demand === null) return { expected: null, conservative: null, lowerDemand: null, missing, complete, overdueUnreserved, earliestReviewedPurchase: null, conservativePurchase: null, timing: "unknown" as const,
     nextArrival: null, beforeArrival: null, newPurchaseCanPrevent: null, resolvesAfterArrival: null };
   const expected = trajectory(input, input.demand / input.horizon, false);
   const conservative = input.range ? trajectory(input, input.range[1] / input.horizon, true) : null;
@@ -59,7 +60,7 @@ export function projectAvailability(input: ProjectionInput) {
   const conservativePurchase = lead.length >= 3 ? dateAdd(input.origin, lead.at(-1)!) : null;
   const beforeArrival = expected.shortageOn && nextArrival ? expected.shortageOn < nextArrival : null;
   const resolvesAfterArrival = expected.shortageOn && nextArrival ? expected.days.some(day => day.date >= nextArrival && day.date > expected.shortageOn! && day.balance > 0) : null;
-  return { expected, conservative, lowerDemand, missing, complete, nextArrival, beforeArrival, resolvesAfterArrival,
+  return { expected, conservative, lowerDemand, missing, complete, overdueUnreserved, nextArrival, beforeArrival, resolvesAfterArrival,
     earliestReviewedPurchase: firstDelivery, conservativePurchase,
     newPurchaseCanPrevent: expected.shortageOn && conservativePurchase ? conservativePurchase <= expected.shortageOn : null,
     timing: !complete ? "stock_only" as const : expected.shortageOn ? "expected" as const : conservative?.shortageOn ? "adverse" as const : "covered" as const };

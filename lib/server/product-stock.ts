@@ -414,17 +414,11 @@ export async function monitorProductStock(actor: OperationalActor, selections: S
   const unique = [...new Map(selections.map(row => [JSON.stringify([row.subject, row.unit]), row])).values()];
   const profiles: Profile[] = [];
   for (const selection of unique) profiles.push(await readStockProfile(actor, selection, now));
-  const ids = [];
+  const ids: string[] = [];
   for (const [index, profile] of profiles.entries()) {
     if (!profile.variant && profiles.some(peer => peer.product.id === profile.product.id && peer.variant && peer.unit === profile.unit)) continue;
-    for (const decision of assessProduct(profile, profiles.filter(peer => peer.connectedConsent === profile.connectedConsent))) {
-      const id = checked(await db().rpc("product_stock_detect", {
-        p_business: actor.businessId, p_entity: entity, p_location: location, p_subject: unique[index].subject,
-        p_unit: profile.unit, p_kind: decision.kind, p_actor: actor.userId, p_fingerprint: compareFingerprint(profile, decision),
-        p_evidence: profile, p_recommendation: decision, p_at: now.toISOString(),
-      }));
-      ids.push(id);
-    }
+    const rules = assessProduct(profile, profiles.filter(peer => peer.connectedConsent === profile.connectedConsent));
+    ids.push(...await persistStockObservation(actor, unique[index], profile, rules, now));
   }
   return { checked: profiles.length, cases: ids };
 }
@@ -480,6 +474,13 @@ export async function observeStockScope(actor: OperationalActor, selection: Sele
   const rules = assessProduct(profile, peers.profiles).filter(decision =>
     decision.kind !== "insufficient_evidence" && (!["slow_moving", "excess_stock"].includes(decision.kind) ||
       !!profile.policySources.minSlowAge && !!profile.policySources.minSlowAvailable && !!profile.policySources.maxSlowSold));
+  return persistStockObservation(actor, selection, profile, rules, now, {
+    evidence, lease, comparablePeers: peers.complete && peers.profiles.some(peer => comparableVariant(profile, peer)),
+  });
+}
+
+async function persistStockObservation(actor: OperationalActor, selection: Selection, profile: Profile, rules: Decision[], now: Date,
+  options?: { evidence?: EvidenceWrite; lease?: { run: string; lease: string }; comparablePeers?: boolean }) {
   const evaluable = [];
   const current = profile.metrics.available.value !== null && profile.conflicts.length === 0;
   const hasSales = profile.salesCoverage === "complete_recorded_window";
@@ -491,18 +492,19 @@ export async function observeStockScope(actor: OperationalActor, selection: Sele
   if (slowKnown) evaluable.push("slow_moving");
   if (slowKnown && (profile.evaluation?.interval ?? (!profile.evaluation ? profile.forecast.interval : null)) &&
       profile.forecast.daysAvailable >= 21) evaluable.push("excess_stock");
-  if (peers.complete && peers.profiles.some(peer => comparableVariant(profile, peer))) evaluable.push("variant_imbalance");
+  if (options?.comparablePeers) evaluable.push("variant_imbalance");
   if (hasSales && profile.metrics.returned.value !== null && profile.policy.returnReviewRate !== undefined) evaluable.push("high_returns");
   if (profile.incoming !== null && current && profile.incoming.every(lot => ["planned", "cancelled"].includes(lot.certainty ?? "") || lot.arrivesOn))
     evaluable.push("supplier_risk");
   if (current && hasSales && profile.forecast.expected !== null) evaluable.push("insufficient_evidence");
   const result = await db().rpc("product_stock_observe", { p_business: actor.businessId, p_entity: selection.entity,
     p_location: selection.location, p_subject: selection.subject, p_unit: selection.unit, p_actor: actor.userId,
-    p_at: now.toISOString(), p_authority: evidence.authority, p_sample: evidence.sample, p_days: evidence.days,
+    p_at: now.toISOString(), p_authority: options?.evidence?.authority ?? profile.authority.stock,
+    p_sample: options?.evidence?.sample ?? null, p_days: options?.evidence?.days ?? [],
     p_profile: profile, p_findings: rules.map(decision => ({ kind: decision.kind, decision, fingerprint: compareFingerprint(profile, decision) })),
-    p_evaluable: evaluable, p_run: lease?.run ?? null, p_lease: lease?.lease ?? null });
+    p_evaluable: evaluable, p_run: options?.lease?.run ?? null, p_lease: options?.lease?.lease ?? null });
   if (result.error?.message?.includes("product_stock_permission_revoked")) throw new AuthError("Monitoring permission was withdrawn.", 403);
-  return checked(result);
+  return checked(result) as string[];
 }
 
 export async function recordCustomerObservation(actor: OperationalActor, selection: Selection, kind: unknown, request: unknown) {
@@ -523,6 +525,9 @@ export async function recordCustomerObservation(actor: OperationalActor, selecti
 }
 
 const commands = new Set(["approve","reject","dismiss","snooze","resolve","reopen","handoff","outcome"]);
+const verifiedProjection = (profile: Profile) =>
+  !profile.conflicts.length && profile.projection?.complete ? profile.projection.expected : null;
+
 export async function reviewStockCase(actor: OperationalActor, input: { entity: string; location: string; id: string; revision: number; command: string; reason?: string }, now = new Date()) {
   if (!adminRole(actor.role)) throw new AuthError("Review requires a branch manager.", 403);
   if (!commands.has(input.command) || !Number.isSafeInteger(input.revision)) throw new AuthError("Invalid case review.", 400);
@@ -546,7 +551,7 @@ export async function reviewStockCase(actor: OperationalActor, input: { entity: 
     if (input.command === "handoff") payload = {
       product: { id: profile.product.id, title: profile.product.title }, variant: profile.variant,
       location: profile.location, available: profile.metrics.available.value, unit: profile.unit, checkedAt: profile.asOf,
-      stockoutRisk: profile.forecast.risk, caseId: row.id, investigation: row.kind === "replenishment_risk"
+      stockoutRisk: verifiedProjection(profile) ? profile.forecast.risk : "unknown", caseId: row.id, investigation: row.kind === "replenishment_risk"
         ? "Review planned exposure against the available balance and the replenishment risk."
         : "Review exposure and placement for this scoped product.", sourceProfile: profile,
     };
@@ -591,9 +596,11 @@ export async function readStockHandoff(actor: OperationalActor, entity: string, 
   const request = [...history].reverse().find(event => event.kind === "handoff") as (typeof history[number] & { revision: number }) | undefined;
   const latestReview = [...history].reverse().find(event => ["refreshed", "condition", "approve"].includes(event.kind)) as (typeof history[number] & { revision: number }) | undefined;
   if (!request || (latestReview?.revision ?? 0) > request.revision) throw new AuthError("Send a new review request for this decision.", 409);
+  const projection = verifiedProjection(profile);
   return { contract: "product-stock-advertising-v2", request: request.id, caseId: id, revision: row.revision, recipient: "advertising",
     scope: { entity, location, subject: row.subject, unit: row.unit }, product: { id: profile.product.id, title: profile.product.title, variant: profile.variant },
-    available: profile.metrics.available.value, shortageOn: profile.projection?.expected?.shortageOn ?? null,
+    available: profile.metrics.available.value, shortageOn: projection?.shortageOn ?? null,
+    projectionCoverage: projection ? "verified" : "incomplete", overdueUnreserved: profile.commitmentCoverage?.overdueUnreserved ?? null,
     review: row.kind === "replenishment_risk" ? "hold_exposure_for_stock_review" : "review_exposure", authorizedActions: [] as string[] };
 }
 
@@ -618,6 +625,7 @@ export async function readStockAvailability(actor: OperationalActor, selection: 
 /** Shared Order Operations input. Held units are already reflected in sellable stock. */
 export async function readStockOrderReview(actor: OperationalActor, selection: Selection) {
   const profile = await readStockProfile(actor, selection);
+  const projection = verifiedProjection(profile);
   const prefix = selection.subject.split("|")[0];
   const rows = !prefix.startsWith("online:") ? checked(await db().rpc("product_stock_order_allocations", {
     p_business: actor.businessId, p_entity: selection.entity, p_location: selection.location, p_product: uuid(prefix),
@@ -625,7 +633,8 @@ export async function readStockOrderReview(actor: OperationalActor, selection: S
   })) as unknown as { id: string; order_id: string; line_id: string; stock_id: string; held: number; stock_state: string; condition_hold: boolean }[] : [];
   return {
     contract: "product-stock-order-review-v2", scope: selection, asOf: profile.asOf, available: profile.conflicts.length ? null : profile.metrics.available.value,
-    projectedShortageOn: profile.projection?.expected?.shortageOn ?? null, nextArrival: profile.projection?.nextArrival ?? null,
+    projectedShortageOn: projection?.shortageOn ?? null, nextArrival: projection ? profile.projection?.nextArrival ?? null : null,
+    projectionCoverage: projection ? "verified" : "incomplete", overdueUnreserved: profile.commitmentCoverage?.overdueUnreserved ?? null,
     verifiedAllocationConflicts: rows.slice(0, 25).filter(row => row.condition_hold || !["in_stock", "reserved"].includes(row.stock_state))
       .map(row => ({ orderId: row.order_id, orderLineId: row.line_id, stockId: row.stock_id, reservationId: row.id, held: row.held })),
     coverage: rows.length > 25 ? "partial" : prefix.startsWith("online:") ? "unavailable" : "exact_native_reservations",
