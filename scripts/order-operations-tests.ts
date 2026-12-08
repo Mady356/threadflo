@@ -12,6 +12,11 @@ async function main() {
   const browserSeedOnly = process.argv.includes("--seed-only");
   await seedOrders(db, browserSeedOnly ? 0 : 22);
   if (browserSeedOnly) return;
+  const shortageFixture = await fixtureEvidence(db, shortage);
+  const initialStock = shortageFixture.stock[0];
+  await updateFixture(db, shortage, { ...shortageFixture, stock: [{
+    ...initialStock, metrics: { available: { ...initialStock.metrics.available, value: 4 } },
+  }] });
   const select = async (order: string, kind: string) => {
     const rows = (await attention(owner, entity)).cases;
     const selected = rows.find(item => item.orderId === order && item.kind === kind);
@@ -117,30 +122,24 @@ async function main() {
   assert.equal(next.learning[0].action, approval.actionId);
   console.log("PASS B and learning, one persisted provider receipt and separate verified delivery");
 
-  const stock = await select(shortage, "stock_blocked");
-  assert.equal(stock.case.finding.severity, "blocker");
-  assert.equal(stock.handoff.target, "product_stock");
-  assert.deepEqual(stock.handoff.executionAuthority, []);
-  assert.equal(stock.profile.inventory[0].incoming?.[0].quantity, 2);
-  await assert.rejects(caseDetail(salesperson, entity, stock.case.id), { status: 403 });
-  const stockLine = stock.profile.inventory[0].line;
+  const stockProfile = await orderProfile(owner, entity, shortage);
+  const stockLine = stockProfile.inventory[0].line;
   const lot = randomUUID();
   const reservation = randomUUID();
   await reopened.query("insert into products(id,title,status,business_group_id,current_entity_id) values($1,'Fixture inventory','active',$2,$3)",
     [stockLine.product, owner.businessGroupId, entity]);
   await reopened.query("insert into inventory_locations(id,name,business_group_id,company_entity_id) values($1,'Fixture fulfillment location',$2,$3)",
-    [stock.profile.order.location, owner.businessGroupId, entity]);
+    [stockProfile.order.location, owner.businessGroupId, entity]);
   await reopened.query("insert into inventory_units(id,product_id,quantity,company_entity_id,location_id,status) values($1,$2,1,$3,$4,'reserved')",
-    [lot, stockLine.product, entity, stock.profile.order.location]);
+    [lot, stockLine.product, entity, stockProfile.order.location]);
   await reopened.query(`insert into sales_order_reservations(id,business_id,company_entity_id,order_id,line_id,stock_id,quantity,source_snapshot,created_by)
     values($1,$2,$3,$4,$5,$6,2,'{}',$7)`, [reservation, owner.businessId, entity, shortage, stockLine.id, lot, owner.userId]);
-  const reconcileStock = async () => {
+  const runStockMonitor = async () => {
     await queueMonitoring(owner, entity, "full");
     assert.deepEqual(await monitorOnce(owner, entity), { processed: 25, status: "pending" });
     assert.deepEqual(await monitorOnce(owner, entity), { processed: 4, status: "completed" });
-    return caseDetail(owner, entity, stock.case.id);
   };
-  const changed = await fixtureEvidence(reopened, shortage);
+  const changed = shortageFixture;
   const checkedAt = Date.now() - 2000;
   const snapshot = changed.stock[0];
   snapshot.orderLineId = stockLine.id;
@@ -148,7 +147,19 @@ async function main() {
   snapshot.evidence = { ...snapshot.evidence, version: "verified-mismatch", observedAt: new Date(checkedAt).toISOString(),
     retrievedAt: new Date(checkedAt + 1500).toISOString() };
   await updateFixture(reopened, shortage, changed);
-  const mismatched = await reconcileStock();
+  await runStockMonitor();
+  const mismatched = await select(shortage, "stock_blocked");
+  assert.equal(mismatched.case.revision, 1);
+  assert.deepEqual(mismatched.revisions.map((revision: { event: string }) => revision.event), ["detected"]);
+  assert.equal(mismatched.case.finding.severity, "blocker");
+  assert.equal(mismatched.handoff.target, "product_stock");
+  assert.deepEqual(mismatched.handoff.executionAuthority, []);
+  assert.equal(mismatched.profile.inventory[0].incoming?.[0].quantity, 2);
+  await assert.rejects(caseDetail(salesperson, entity, mismatched.case.id), { status: 403 });
+  const reconcileStock = async () => {
+    await runStockMonitor();
+    return caseDetail(owner, entity, mismatched.case.id);
+  };
   assert.equal(mismatched.case.status, "open");
   assert.equal(mismatched.case.outcome, null);
   assert.equal(mismatched.case.subject, stockLine.id);
@@ -210,11 +221,11 @@ async function main() {
 
   const ordinaryOrder = { ...changed, commerceId: undefined, observations: [] };
   await updateFixture(reopened, noEvidence, { ...ordinaryOrder, stock: [emptyProduct] });
-  await reconcileStock();
+  await runStockMonitor();
   const ordinary = await select(noEvidence, "stock_blocked");
   assert.equal(ordinary.case.status, "open");
   await updateFixture(reopened, noEvidence, { ...ordinaryOrder, stock: [productWide] });
-  await reconcileStock();
+  await runStockMonitor();
   const replenished = await caseDetail(owner, entity, ordinary.case.id);
   assert.equal(replenished.case.status, "resolved");
   assert.equal(replenished.case.outcome?.version, "six-available");
