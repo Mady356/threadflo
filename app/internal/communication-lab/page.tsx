@@ -30,7 +30,7 @@ export default async function Page() {
       <h2>Accounts</h2>
       <table>
         <thead><tr><th>Number</th><th>Provider</th><th>State</th><th>History</th></tr></thead>
-        <tbody>{view.accounts.map((a) => <tr key={a.id}><td>{a.label}</td><td>{a.providerKind}</td><td>{a.state} — {a.stateReason}</td><td>{a.historyComplete ? "complete" : "incomplete"}{a.historyIssue ? ` — ${a.historyIssue.rejected} unreadable event(s) at checkpoint ${a.historyIssue.atCursor ?? "start"}; retry pending (${a.historyIssue.detail})` : ""}</td></tr>)}</tbody>
+        <tbody>{view.accounts.map((a) => <tr key={a.id}><td>{a.label}</td><td>{a.providerKind}</td><td>{a.state} — {a.stateReason}{a.revocation.length ? ` (${a.revocation.map((r) => `${r.providerKind}: ${r.status}${r.detail ? `, ${r.detail}` : ""}`).join("; ")})` : ""}</td><td>{a.historyComplete ? "complete" : "incomplete"}{a.historyIssue ? ` — ${a.historyIssue.rejected} unreadable event(s) at checkpoint ${a.historyIssue.atCursor ?? "start"}; retry pending (${a.historyIssue.detail})` : ""}</td></tr>)}</tbody>
       </table>
 
       <h2>Provider capabilities</h2>

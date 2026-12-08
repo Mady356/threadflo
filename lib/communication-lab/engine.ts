@@ -48,10 +48,10 @@ export class CommunicationEngine {
 
   // ── Accounts ──────────────────────────────────────────────────────────────
 
-  async addAccount(input: Omit<CommAccount, "id" | "state" | "stateReason" | "historyCursor" | "historyComplete" | "historyIssue">, provider: CommunicationProvider) {
+  async addAccount(input: Omit<CommAccount, "id" | "state" | "stateReason" | "historyCursor" | "historyComplete" | "historyIssue" | "revocation">, provider: CommunicationProvider) {
     if (input.purpose === "authorized_test_number" && !input.consent) throw Error("A test number needs recorded consent before it is connected.");
     if (provider.kind !== input.providerKind) throw Error("Provider does not match the account.");
-    const account: CommAccount = { ...input, id: randomUUID(), state: "disconnected", stateReason: "Not connected yet", historyCursor: null, historyComplete: false, historyIssue: null };
+    const account: CommAccount = { ...input, id: randomUUID(), state: "disconnected", stateReason: "Not connected yet", historyCursor: null, historyComplete: false, historyIssue: null, revocation: [] };
     this.accounts.set(account.id, account);
     this.providers.set(account.id, provider);
     const result = await provider.connect(account);
@@ -83,10 +83,26 @@ export class CommunicationEngine {
     return account;
   }
 
+  /**
+   * Close local access at once, then ask every connection (current and retained) to revoke on its side.
+   * A failed cleanup stays "pending"; calling again retries only those. Local access never reopens.
+   */
   async revoke(accountId: string) {
     const account = this.account(accountId);
-    await this.providerFor(accountId).revoke(account);
-    this.setState(account, "revoked", "Access revoked; ingestion stopped");
+    this.setState(account, "revoked", "Access revoked locally; provider cleanup pending");
+    const kinds = [account.providerKind, ...[...this.retired.keys()].filter((k) => k.startsWith(`${accountId}:`)).map((k) => k.slice(accountId.length + 1) as ProviderKind)];
+    for (const providerKind of kinds) if (!account.revocation.some((r) => r.providerKind === providerKind)) account.revocation.push({ providerKind, status: "pending", detail: null });
+    await Promise.all(account.revocation.filter((r) => r.status === "pending").map(async (r) => {
+      Object.assign(r, { status: "requested", detail: null });
+      try {
+        await this.providerOf(accountId, r.providerKind)!.revoke(account);
+        r.status = "succeeded";
+      } catch (error) {
+        Object.assign(r, { status: "pending", detail: (error as Error).message });
+      }
+    }));
+    account.stateReason = account.revocation.every((r) => r.status === "succeeded") ? "Access revoked; provider cleanup complete" : "Access revoked locally; provider cleanup pending";
+    return account.revocation;
   }
 
   /** Remove every record for an account. Returns counts so the deletion can be audited. */
@@ -154,16 +170,23 @@ export class CommunicationEngine {
   async syncHistory(accountId: string, opts: { maxPages?: number } = {}) {
     const account = this.account(accountId);
     const provider = this.providerFor(accountId);
+    const kind = account.providerKind;
+    // This sync belongs to the connection that started it. Once that connection is replaced, revoked or deleted,
+    // its late answers (pages or errors) change nothing: not messages, cursor, history issue or health.
+    const live = () => this.accounts.get(accountId) === account && this.providers.get(accountId) === provider && account.state !== "revoked";
+    const discarded = (pages: number) => ({ pages, complete: false, error: "Connection replaced or revoked during sync; response discarded" });
     let pages = 0;
-    while (!account.historyComplete && account.state !== "revoked" && pages < (opts.maxPages ?? Infinity)) {
+    while (!account.historyComplete && live() && pages < (opts.maxPages ?? Infinity)) {
       let page;
       try {
         page = await provider.fetchHistory(account, account.historyCursor);
       } catch (error) {
+        if (!live()) return discarded(pages);
         this.handleProviderError(account, error);
         return { pages, complete: false, error: (error as Error).message };
       }
-      const rejected = page.events.flatMap((raw) => this.ingest(account.merchantId, accountId, raw, "history")).filter((r) => r.outcome === "rejected");
+      if (!live()) return discarded(pages);
+      const rejected = page.events.flatMap((raw) => this.ingest(account.merchantId, accountId, raw, "history", kind)).filter((r) => r.outcome === "rejected");
       pages++;
       if (rejected.length) {
         // Keep the last safe checkpoint: a retry re-reads this page; events already applied are deduplicated.

@@ -120,6 +120,8 @@ export type CommAccount = {
   historyComplete: boolean;
   /** Events the provider sent that could not be read. History stays incomplete until a retry applies them. */
   historyIssue: { atCursor: string | null; rejected: number; detail: string } | null;
+  /** Provider-side cleanup after revocation, one per connection. Local access is already closed whatever these say. */
+  revocation: { providerKind: ProviderKind; status: "requested" | "succeeded" | "pending"; detail: string | null }[];
 };
 
 export type Identity = {

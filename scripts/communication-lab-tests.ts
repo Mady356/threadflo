@@ -10,7 +10,7 @@ import { baseScenario, largeGroupScenario, LAB_NOW, SYNTHETIC_RECORDS } from "@/
 import { generateInsights } from "@/lib/communication-lab/intelligence";
 import { feed, LAB_MERCHANT, OTHER_MERCHANT, runSyntheticLab } from "@/lib/communication-lab/lab";
 import { SimulatedProvider, type SimEvent } from "@/lib/communication-lab/providers/simulated";
-import type { ProviderKind } from "@/lib/communication-lab/types";
+import { ProviderError, type ProviderKind } from "@/lib/communication-lab/types";
 
 void (async () => {
 const results: { name: string; ok: boolean; detail?: string }[] = [];
@@ -474,6 +474,84 @@ await test("stockout reply: attributed only when a quote or the wording identifi
   assert.deepEqual(generic.unmet, [], "generic reply with two pending inquiries → no stockout for either");
   const quoted = await run("Sorry, unavailable", "q1");
   assert.deepEqual(quoted.unmet, [["q1", "r"]], "an explicit quote resolves the inquiry");
+});
+
+await test("history: a sync still in flight from a replaced connection cannot change the new connection", async () => {
+  const c1 = scenario.find((e) => e.kind === "message" && e.id === "c1")!;
+  for (const late of ["success", "failure"] as const) {
+    const { engine, provider: linked, account } = await setup();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    linked.fetchHistory = async () => {
+      linked.calls.history++;
+      await gate;
+      if (late === "failure") throw new ProviderError("auth", "Old linked session expired");
+      return { events: [], nextCursor: null }; // an empty final page
+    };
+    const old = engine.syncHistory(account.id);
+    assert.equal(linked.calls.history, 1);
+    const cloud = new SimulatedProvider("simulated_cloud_api");
+    cloud.history = [cloud.encode(c1)];
+    engine.replaceProvider(account.id, cloud);
+    release();
+    const stale = await old;
+    assert.equal(stale.complete, false, `late ${late}: the old sync does not report completion`);
+    assert.deepEqual([account.historyComplete, account.historyCursor, account.historyIssue], [false, null, null], `late ${late}: the new connection's checkpoint is untouched`);
+    assert.equal(account.state, "connected", `late ${late}: the new connection's health is untouched`);
+
+    const fresh = await engine.syncHistory(account.id);
+    assert.equal(cloud.calls.history, 1, `late ${late}: Cloud fetches its own page`);
+    assert.equal(fresh.complete, true, `late ${late}: Cloud completes from its own response`);
+    const stored = [...engine.messages.values()].filter((m) => m.providerMessageId === "c1");
+    assert.deepEqual(stored.map((m) => m.providerKind), ["simulated_cloud_api"], `late ${late}: the message is stored once, with Cloud provenance`);
+  }
+});
+
+await test("revocation: local access closes before provider cleanup; every connection is asked; only failed cleanup retries", async () => {
+  const { engine, provider: linked, account } = await setup();
+  feed(engine, linked, LAB_MERCHANT, account.id, scenario); // linked media still pending
+  const cloud = new SimulatedProvider("simulated_cloud_api");
+  engine.replaceProvider(account.id, cloud);
+  const c2 = scenario.find((e) => e.kind === "message" && e.id === "c2")!;
+  cloud.history = [cloud.encode(c2)];
+  let releaseHistory!: () => void;
+  const historyGate = new Promise<void>((resolve) => (releaseHistory = resolve));
+  const realHistory = cloud.fetchHistory.bind(cloud);
+  cloud.fetchHistory = async (acc, cursor) => { const page = await realHistory(acc, cursor); await historyGate; return page; };
+  const syncing = engine.syncHistory(account.id); // in flight when access is revoked
+  assert.equal(cloud.calls.history, 1);
+
+  const asked = { linked: 0, cloud: 0 };
+  linked.revoke = async () => { asked.linked++; };
+  let failCloud!: (error: Error) => void;
+  const cloudCleanup = new Promise<void>((_, reject) => (failCloud = reject));
+  cloud.revoke = async () => { asked.cloud++; if (asked.cloud === 1) await cloudCleanup; };
+
+  const first = engine.revoke(account.id);
+  assert.equal(account.state, "revoked", "local access is closed before any provider answers");
+  assert.equal(engine.ingest(LAB_MERCHANT, account.id, cloud.encode(c2))[0].outcome, "rejected", "no ingestion through the current provider");
+  assert.equal(engine.ingest(LAB_MERCHANT, account.id, linked.encode(c2), "webhook", "simulated_linked_device")[0].outcome, "rejected", "no ingestion through the retained provider");
+  await engine.storeAttachments(account.id);
+  assert.equal(linked.calls.attachments + cloud.calls.attachments, 0, "no media downloads");
+  releaseHistory();
+  await syncing;
+  assert.equal(await engine.syncHistory(account.id).then(() => cloud.calls.history), 1, "no new history fetches");
+  assert.equal([...engine.messages.values()].some((m) => m.providerKind === "simulated_cloud_api"), false, "the in-flight history page is discarded");
+  assert.equal(account.historyComplete, false);
+  assert.equal(asked.linked, 1, "the retained provider is asked while the current one is still pending");
+
+  failCloud(Error("Cloud provider unreachable"));
+  await first;
+  const status = () => Object.fromEntries(account.revocation.map((r) => [r.providerKind, r.status]));
+  assert.deepEqual(status(), { simulated_cloud_api: "pending", simulated_linked_device: "succeeded" });
+  assert.equal(account.state, "revoked");
+  assert.match(account.stateReason, /cleanup pending/);
+
+  await engine.revoke(account.id);
+  assert.deepEqual(asked, { linked: 1, cloud: 2 }, "a repeat retries only the failed cleanup");
+  assert.deepEqual(status(), { simulated_cloud_api: "succeeded", simulated_linked_device: "succeeded" });
+  assert.equal(account.state, "revoked");
+  assert.match(account.stateReason, /cleanup complete/);
 });
 
 const failed = results.filter((r) => !r.ok);

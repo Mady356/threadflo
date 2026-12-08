@@ -3,7 +3,7 @@
 Everything here uses **synthetic data** (`lib/communication-lab/fixtures.ts`): one fictional shop, 27 messages across a customer, three walk-ins, a same-name stranger, a supplier, a karigar group and a hostile sender. No real conversation was used. **A passing synthetic test is not evidence of production WhatsApp reliability.**
 
 ```bash
-npm run test:communication-lab        # 26 tests, ~1 s, no network, no database
+npm run test:communication-lab        # 28 tests, ~1 s, no network, no database
 ```
 
 ## Intelligence: what the rules found
@@ -81,8 +81,10 @@ Not built: supplier responsiveness metrics, repeated-problem clustering, bottlen
 | 24 | Ambiguous continuity | Two earlier chats share the number → the new chat stays separate and lists both in `possibleSameAs`; a same-name, different-number chat never merges |
 | 25 | Provider-local message ids | A (linked device) and B (Cloud) both use message id `m1` on one account → two messages in separate conversations, and B's edit reaches only B. This holds whether the edit arrives before or after B's message. Replays from either provider are `duplicate` |
 | 26 | Stockout attribution | Blue cap + red visor pending: "The red visor is not available." → one observation (visor + reply), cap unresolved; "Sorry, unavailable" → none; the same reply quoting the cap → the cap only |
+| 27 | Stale history sync | A linked-device fetch is held by a controlled promise while the account switches to Cloud (one message waiting). Released with an empty final page, and separately with an auth failure → the old sync reports `complete: false`; the new connection's cursor, `historyIssue` and `connected` state are unchanged. Cloud then fetches its own page once, stores the message once with Cloud provenance and completes |
+| 28 | Local-first revocation | After a switch, with a Cloud history fetch in flight, `revoke` is called and Cloud's cleanup is held → the account is already `revoked`; ingestion through Cloud and through the retained linked provider is rejected, no media is fetched, no new history fetch starts, the in-flight page is discarded, and the linked provider has already been asked. Cloud's cleanup then fails → linked `succeeded`, Cloud `pending`, still revoked. A second `revoke` asks Cloud only → both `succeeded` |
 
-Mutation check: with deduplication disabled, tests 2, 7 and 16 fail. Tests 19–24 were written first and failed against `b45652f3`: an attachment fetched after revocation, `complete: true` despite a rejected event, the reply split into a second conversation, no exposed ambiguous match, PO-104 labelled `discrepancy`, and both cap inquiries counted as unmet demand. Tests 25–26 failed against `c2b42af2`: B's message reported `applied` but was not stored (1 message, not 2), and A's text became B's edit in either order; the unquoted visor reply was also attributed to the cap (`[q1,r]` and `[q2,r]`).
+Mutation check: with deduplication disabled, tests 2, 7 and 16 fail. Tests 19–24 were written first and failed against `b45652f3`: an attachment fetched after revocation, `complete: true` despite a rejected event, the reply split into a second conversation, no exposed ambiguous match, PO-104 labelled `discrepancy`, and both cap inquiries counted as unmet demand. Tests 25–26 failed against `c2b42af2`: B's message reported `applied` but was not stored (1 message, not 2), and A's text became B's edit in either order; the unquoted visor reply was also attributed to the cap (`[q1,r]` and `[q2,r]`). Tests 27–28 failed against `c27b9421`: the stale empty page marked Cloud complete, so Cloud made zero fetches and its message was never stored; a stale auth failure set the new connection to `disconnected`; during a held cleanup the account was still `connected` and accepted ingestion; the failed cleanup made `revoke` throw with the account still `connected`; and the retained linked provider was never asked.
 
 ### Measured (this Mac, Node 22, in-memory, synthetic)
 
