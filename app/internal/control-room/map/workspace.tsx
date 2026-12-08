@@ -5,6 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useState } from "react";
 import { containsOrigin, mapHref, mapRoute, type Component } from "@/lib/living-map/component-workspace";
 import { ComponentInspector, ComponentKnowledge, inspectorTabs } from "./inspector";
+import { DirectoryCard, DirectoryInspector, GoalProgressGuide } from "./directory";
+import { directories, directoryItems, directoryOf, type Directory } from "./directory-model";
+import { KnowledgeDialog } from "./knowledge-dialog";
 import { type Area, type Inspector, type MapSnapshot, areaName } from "./map-model";
 import { FounderReadiness } from "./founder-readiness";
 import { ScopedSessionPanel } from "./scoped-sessions";
@@ -19,13 +22,8 @@ const areas = [
   { id: "connections", name: "Workspace connections", subtitle: "Private settings and readiness" },
 ] as const;
 
-const productOrder = ["purchase", "inventory", "production", "sales", "masters", "vision", "intelligence", "bridge", "accounting", "observability"];
-const summaries: Record<string, string> = {
-  purchase: "Supplier to stock", inventory: "Pieces and movement", production: "Job work, issue and receive",
-  sales: "Order to fulfilment", masters: "Products and relationships", vision: "Capture and matching",
-  intelligence: "Evidence and advice", bridge: "Desktop connections", accounting: "Entries and reconciliation",
-  observability: "System evidence and checks",
-};
+const directoryIds = Object.keys(directories) as Directory[];
+const directoryHref = (directory: Directory) => directory === "products" ? mapRoute : mapRoute + "?directory=" + directory;
 
 export function LivingMapWorkspace() {
   const params = useSearchParams();
@@ -33,11 +31,15 @@ export function LivingMapWorkspace() {
   const [refresh, setRefresh] = useState(0);
   const [loadState, setLoadState] = useState("loading");
   const [query, setQuery] = useState("");
-  const [mobileSearch, setMobileSearch] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [guide, setGuide] = useState(false);
   const search = useDeferredValue(query.trim().toLowerCase());
   const area = areas.find(item => item.id === params.get("area")) ?? areas[0];
   const requestedId = params.get("component");
   const session = params.get("session");
+  const savedSession = session !== "new" ? session : null;
+  const directory = directoryIds.find(id => id === params.get("directory")) ?? directoryOf(requestedId ?? "");
+  const directoryInfo = directories[directory];
   const component = data?.registry.components.find(item => item.id === requestedId);
   const view = inspectorTabs.find(tab => tab.id === params.get("inspector"))?.id ?? "overview";
   const group = data?.registry.components.find(item => item.id === params.get("group"));
@@ -68,26 +70,34 @@ export function LivingMapWorkspace() {
   }
 
   function select(id: string, tab: Inspector = "overview", within = "") {
-    go(mapHref(id, "map", tab) + (within ? "&group=" + encodeURIComponent(within) : ""));
+    const href = mapHref(id, "map", tab);
+    go(href + (within ? "&group=" + encodeURIComponent(within) : ""));
     window.scrollTo(0, 0);
   }
 
-  function browseAll() { setQuery(""); setMobileSearch(false); go(mapRoute); }
+  function browse(target: Directory = directory) {
+    setQuery("");
+    setSearchOpen(false);
+    go(directoryHref(target));
+    window.scrollTo(0, 0);
+  }
+
   const goals = data?.work.goals ?? [];
   const relevant = component ? goals.filter(goal => containsOrigin(component, goal.origin)) : [];
   const nodes = data?.registry.components ?? [];
   const edges = data?.registry.edges ?? [];
-  const roots = productOrder.flatMap(id => nodes.find(item => item.kind === "module" && item.id === "module:" + id) ?? []);
-  const choices = search ? nodes.filter(item => [areaName(item), item.summary, item.id, summaries[item.id.slice(7)] ?? ""]
-    .some(value => value.toLowerCase().includes(search)))
-    : group ? nodes.filter(item => edges.some(edge => edge.kind === "belongs_to" && edge.from === item.id && edge.to === group.id)) : roots;
+  const choices = search ? nodes.filter(item => [areaName(item), item.summary, item.id].some(value => value.toLowerCase().includes(search)))
+    : group ? nodes.filter(item => edges.some(edge => edge.kind === "belongs_to" && edge.from === item.id && edge.to === group.id))
+      : directoryItems(directory, nodes);
   const notes = area.id === "map" && view === "notes" && component;
-  const map = area.id === "map" && !session && !notes;
-  const title = session ? "Engineering session" : notes ? "Notes & decisions" : map ? "Living Map" : area.name;
-  const subtitle = session && component ? areaName(component) + " / Scoped work"
-    : notes ? areaName(notes) + " / Shared context"
-      : map && component ? "System / " + areaName(component) : area.subtitle;
-  const activeNav = session ? "improvements" : area.id === "connections" ? "map" : area.id;
+  const manage = notes && params.get("manage") === "notes";
+  const map = area.id === "map" && !savedSession && !manage;
+  const title = savedSession ? "Engineering session" : manage ? "Notes & decisions" : map ? "Living Map" : area.name;
+  const subtitle = savedSession && component ? areaName(component) + " / Scoped work"
+    : manage && component ? areaName(component) + " / Shared context"
+      : map && component ? directoryInfo.name + " / " + areaName(component) : area.subtitle;
+  const activeNav = savedSession ? "improvements" : area.id === "connections" ? "map" : area.id;
+  const count = choices.length + " " + (search ? "results" : directoryInfo.plural);
 
   return <main className={styles.workspace}>
     <div className={styles.shell}>
@@ -98,7 +108,7 @@ export function LivingMapWorkspace() {
         </div>
         <nav aria-label="Living Map areas">
           {areas.slice(0, 3).map(item => <Link key={item.id} href={areaHref(item.id)} prefetch={false}
-            aria-current={item.id === activeNav ? "page" : undefined} onClick={() => setQuery("")}>{item.name}</Link>)}
+            aria-current={item.id === activeNav ? "page" : undefined} onClick={() => { setQuery(""); setSearchOpen(false); }}>{item.name}</Link>)}
         </nav>
         <div className={styles.railEnd}>
           <span>Private workspace</span>
@@ -106,7 +116,7 @@ export function LivingMapWorkspace() {
         </div>
       </aside>
       <div className={styles.content}>
-        <header className={styles.header} data-mobile-map={map}>
+        <header className={styles.header} data-mobile-map={map} data-directory={map}>
           <div><h1>{title}</h1><p>{subtitle}</p></div>
           {area.id === "improvements" && data?.notesAllowed && !session &&
             <Link className={styles.primary} href={newGoalHref(component?.id)} prefetch={false}>New goal</Link>}
@@ -116,8 +126,8 @@ export function LivingMapWorkspace() {
             : loadState === "denied" ? "Operator access is required." : data ? "Refresh failed. The displayed workspace is stale." : "Living Map is unavailable."}
           {loadState === "unavailable" && <button type="button" onClick={() => { setLoadState("loading"); setRefresh(value => value + 1); }}>Retry</button>}
         </div>}
-        {data && (session ? component && data.notesAllowed
-          ? <ScopedSessionPanel key={session} selection={session} selected={component} components={nodes} />
+        {data && (savedSession ? component && data.notesAllowed
+          ? <ScopedSessionPanel key={savedSession} selection={savedSession} selected={component} components={nodes} />
           : <p role="status" className={styles.status}>Founder access and a registered component are required.</p>
           : area.id === "connections" ? <FounderReadiness />
           : area.id !== "map" ? <ActivityWorkspace key={area.id} area={area.id} data={data} component={component}
@@ -127,50 +137,65 @@ export function LivingMapWorkspace() {
               else next.delete("record");
               go(mapRoute + "?" + next);
             }} />
-          : notes ? <ComponentKnowledge key={notes.id} component={notes} snapshot={data} goals={relevant} />
-          : <div className={component ? styles.mapSelection : styles.mapOverview} data-selected={Boolean(component && !group)}>
-            <section className={styles.mapCanvas} data-search-open={mobileSearch} aria-label="Component map">
-              {component && <div className={styles.mapBack}>
-                <button type="button" className={styles.textButton} onClick={browseAll}>‹ &nbsp;All areas</button>
-                <AreaSearch value={query} change={setQuery} />
-              </div>}
-              <div className={styles.mapIntro}>
-                <div><h2>{group ? areaName(group) : search ? "Search results" : "Your system"}</h2>
-                  <p>{group ? "Browse components in this area." : component ? "Select any area to explore its current work."
-                    : <><span>Explore Threadflo by area.</span><span className={styles.desktopOnly}> Select a component to see what matters.</span></>}</p>
+          : manage && notes ? <ComponentKnowledge key={notes.id} component={notes} snapshot={data} goals={relevant} />
+          : <div className={styles.directoryLayout} data-selected={Boolean(component && !group)}>
+            <section className={styles.directoryCanvas} aria-label="Component map">
+              <div className={styles.directoryCatalog}>
+                <div className={styles.directoryFrame}>
+                  <nav aria-label="Map directories" className={styles.directoryNav}>
+                    {directoryIds.map(id => <Link href={directoryHref(id)} key={id} prefetch={false}
+                      aria-current={directory === id ? "page" : undefined} onClick={event => {
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                        event.preventDefault();
+                        browse(id);
+                      }}>{directories[id].name}</Link>)}
+                  </nav>
+                  <div className={styles.directoryIntro}>
+                    <h2>{group ? areaName(group) : search ? "Search results" : directoryInfo.name}</h2>
+                    <p>{group ? "Browse components in this area." : directoryInfo.description}</p>
+                  </div>
+                  <div className={styles.directoryCount}>
+                    <span className={styles.desktopOnly}>{search ? "Registered components" : directoryInfo.eyebrow}</span>
+                    <span>{count}</span>
+                    <button type="button" className={styles.guideLink} onClick={() => setGuide(true)}>Goal progress guide</button>
+                  </div>
+                  {searchOpen && <label className={styles.directorySearch}>Search areas and components
+                    <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
+                  </label>}
+                  {group && <button type="button" className={styles.textButton} onClick={() => browse()}>‹ &nbsp;All areas</button>}
+                  {requestedId && !component && <p role="status">This component is unavailable. Choose a registered item below.</p>}
+                  {choices.length ? <div className={styles.directoryGrid}>
+                    {choices.map(item => <DirectoryCard key={item.id} item={item} selected={item.id === component?.id} fixture={data.designFixture}
+                      open={() => { setQuery(""); setSearchOpen(false); select(item.id); }} />)}
+                  </div> : <p className={styles.notice}>No areas or components match this search.</p>}
                 </div>
-                {!component && <AreaSearch value={query} change={setQuery} />}
+                <div className={styles.directoryTools}>
+                  <button type="button" className={styles.textButton} aria-expanded={searchOpen}
+                    onClick={() => {
+                      setSearchOpen(value => !value);
+                      setQuery("");
+                      window.scrollTo(0, 0);
+                    }}>{searchOpen ? "Close search" : "Search workflows and components"}</button>
+                </div>
               </div>
-              {!component && <div className={styles.mapCount}><span>{search ? "Registered components" : "Product areas"}</span>
-                <span>{choices.length} {search ? "results" : "areas"}</span></div>}
-              {requestedId && !component && <p role="status">This component is unavailable. Choose a registered area below.</p>}
-              {choices.length ? <div className={styles.productGrid}>
-                {choices.map(item => <button key={item.id} type="button" className={styles.node}
-                  aria-current={item.id === component?.id ? "true" : undefined} data-component={item.id}
-                  onClick={() => { setQuery(""); select(item.id); }}>
-                  <strong>{areaName(item)}</strong>
-                  <span>{component && item.id !== component.id && !group && !search ? "Explore area" : summaries[item.id.slice(7)] ?? item.summary}</span>
-                  <b aria-hidden="true">›</b>
-                </button>)}
-              </div> : <p className={styles.notice}>No areas or components match this search.</p>}
-              <p className={styles.caption}>{component ? "The map stays focused. Technical evidence lives in the selected area." :
-                <><span className={styles.desktopOnly}>Choose an area to view its workflows, decisions and current work.</span><span className={styles.mobileOnly}>Select any area to view its details.</span></>}</p>
-              {!component && <button className={styles.mobileSearch} type="button" aria-expanded={mobileSearch}
-                onClick={() => { setMobileSearch(value => !value); setQuery(""); }}>
-                {mobileSearch ? "Close search" : "Search all components"}
-              </button>}
             </section>
-            {component && <ComponentInspector key={component.id} component={component} active={view}
-              setTab={tab => select(component.id, tab, group?.id)} snapshot={data} goals={relevant} select={id => select(id)}
-              browseAll={browseAll} browseMembers={() => select(component.id, "overview", group?.id === component.id ? "" : component.id)} />}
+            {component && (view === "overview" || notes) && <DirectoryInspector key={"directory:" + component.id} item={component} directory={directory}
+              snapshot={data} close={() => browse()} showScale={() => setGuide(true)} select={id => {
+                if (id === "capability:stock-reservations") {
+                  go(mapHref(id, "map", "evidence") + "&directory=agents");
+                  window.scrollTo(0, 0);
+                } else select(id);
+              }}
+              setTab={tab => select(component.id, tab)} browseMembers={() => select(component.id, "overview", component.id)} />}
+            {component && view !== "overview" && !notes && <ComponentInspector key={"evidence:" + component.id} component={component} active={view}
+              setTab={tab => select(component.id, tab)} snapshot={data} goals={relevant} select={select}
+              browseAll={() => browse()} browseMembers={() => select(component.id, "overview", component.id)} />}
+            {notes && <KnowledgeDialog key={"knowledge:" + notes.id} item={notes} enabled={data.notesAllowed} close={() => select(notes.id)} />}
+            {session === "new" && component && data.notesAllowed &&
+              <ScopedSessionPanel key="new" selection="new" selected={component} components={nodes} close={() => select(component.id)} />}
+            {guide && <GoalProgressGuide close={() => setGuide(false)} />}
           </div>)}
       </div>
     </div>
   </main>;
-}
-
-function AreaSearch({ value, change }: { value: string; change: (query: string) => void }) {
-  return <label className={styles.search}><span>Search areas and components</span>
-    <input type="search" placeholder="⌕ Search areas" value={value} onChange={event => change(event.target.value)} />
-  </label>;
 }

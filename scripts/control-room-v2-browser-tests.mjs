@@ -38,7 +38,7 @@ async function capture(page, name, figma) {
 }
 async function openMap(page) {
   await page.goto(map);
-  await expect(heading(page, "Your system")).toBeVisible();
+  await expect(heading(page, "Product areas")).toBeVisible();
   await expect(page.locator("[data-component]")).toHaveCount(10);
 }
 try {
@@ -54,7 +54,8 @@ try {
     const boxes = cards.map(card => card.getBoundingClientRect());
     return [new Set(boxes.map(box => box.left)).size, new Set(boxes.map(box => box.top)).size];
   }), [2, 5]);
-  await capture(desktop, "01-map", "57:108");
+  await capture(desktop, "01-map", "70:356");
+  await button(desktop, "Search workflows and components").click();
   const search = desktop.getByRole("searchbox", { name: "Search areas and components" });
   await search.fill("no matching area 1234");
   await expect(desktop.getByText("No areas or components match this search.")).toBeVisible();
@@ -67,8 +68,8 @@ try {
   for (const section of ["Current focus", "Related work", "Next action"]) {
     await expect(panel(desktop).getByRole("heading", { name: section, exact: true })).toBeVisible();
   }
-  await expect(desktop.getByText("No verified direction is recorded for this area.")).toBeVisible();
-  await capture(desktop, "02-production", "58:102");
+  await expect(desktop.getByText("Open matching product")).toBeVisible();
+  await capture(desktop, "02-production", "70:378");
   await expect(button(desktop, "Browse workflows and components")).toBeHidden();
   await desktop.getByText("More area details", { exact: true }).click();
   await button(desktop, "Browse workflows and components").click();
@@ -86,16 +87,17 @@ try {
 
   const mobile = await preview(390, 900);
   await openMap(mobile);
-  await capture(mobile, "08-mobile-map", "59:261");
+  await capture(mobile, "08-mobile-map", "70:424");
   await mobile.locator(production).click();
   await expect(heading(panel(mobile), "Production")).toBeVisible();
   await expect(mobile.getByRole("region", { name: "Component map" })).toBeHidden();
   assert(await panel(mobile).evaluate(element => Math.abs(element.getBoundingClientRect().width - innerWidth) < 1));
-  await expect(mobile.getByText("No verified direction is recorded for this area.")).toBeVisible();
-  await capture(mobile, "09-mobile-production", "59:221");
+  await expect(mobile.getByText("Open matching product")).toBeVisible();
+  await capture(mobile, "09-mobile-production", "70:438");
 
   await desktop.locator(production).click();
-  await button(panel(desktop), "Notes & decisions").last().click();
+  await panel(desktop).getByText("More area details", { exact: true }).click();
+  await link(panel(desktop), "Manage component notes").click();
   await expect(heading(desktop, "The reasoning stays with the component.")).toBeVisible();
   await expect(desktop.getByText("No verified decision is recorded for this area.")).toBeVisible();
   const observation = "Synthetic acceptance observation about the Production scan workflow " + crypto.randomUUID().slice(0, 8) + ".";
@@ -104,14 +106,13 @@ try {
   await expect(desktop.getByText("Note saved.")).toBeVisible();
   await desktop.reload();
   await expect(desktop.getByText(observation, { exact: true })).toBeVisible();
-  await capture(desktop, "06-notes", "59:102");
+  await capture(desktop, "06-notes", null);
   checks.push("B · Observation saves and survives reload without creating or implying an approved decision");
 
   await desktop.getByRole("link", { name: /Back to Production$/ }).click();
   await link(desktop, "Start session").click();
   const sessionTitle = "Synthetic Production scan review " + crypto.randomUUID().slice(0, 8);
-  await desktop.getByLabel("Session title").fill(sessionTitle);
-  await desktop.getByLabel("Objective", { exact: true }).fill("Review the scan route in an isolated founder acceptance session.");
+  await desktop.getByRole("dialog", { name: "Start session" }).getByLabel("Session goal").fill(sessionTitle);
   await button(desktop, "Save session").click();
   await expect(heading(desktop, sessionTitle)).toBeVisible();
   const sessionUrl = desktop.url();
@@ -188,7 +189,7 @@ try {
   await capture(mobile, "10-mobile-notes", null);
   await mobile.goBack();
   await expect(heading(panel(mobile), "Production")).toBeVisible();
-  await panel(mobile).getByRole("button", { name: /All areas$/ }).click();
+  await panel(mobile).getByRole("button", { name: /All product areas$/ }).click();
   await expect(mobile.locator("[data-component]")).toHaveCount(10);
   const tablet = await preview(768, 900);
   await openMap(tablet);

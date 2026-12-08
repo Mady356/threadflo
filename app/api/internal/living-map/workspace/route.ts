@@ -15,6 +15,8 @@ export async function GET() {
   return NextResponse.json({
     schemaVersion: 1, registry,
     notesAllowed: Boolean(founder),
+    designFixture: Boolean(founder && process.env.THREADFLO_MAP_DESIGN_FIXTURE === "1" &&
+      process.env.THREADFLO_BRAIN_MODE === "fixture" && /^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")),
     author: founder?.id ?? null,
     work: readComponentWork(founder ? process.env.THREADFLO_ENGINEERING_STATE_DIR : undefined, founder?.id),
     origins: founder ? [

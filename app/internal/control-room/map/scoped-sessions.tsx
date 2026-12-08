@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { mapHref, type Component } from "@/lib/living-map/component-workspace";
 import { decisionLabels, type BrainReadStatus, type Decision, type DecisionHistory, type DecisionSummary, type ProvenDecision, type TransitionPreview, type ScopedSession, type SessionView } from "@/lib/living-map/scoped-session";
+import { MapDialog } from "./map-dialog";
+import { itemType } from "./directory-model";
+import { areaName } from "./map-model";
 import { goalHref } from "../goals/workspace-location";
 import { formatTime, label } from "../control-room-model";
 import styles from "./workspace.module.css";
@@ -157,8 +160,8 @@ export function SessionIndex({ component, area }: { component?: string; area: "m
   </section>;
 }
 
-export function ScopedSessionPanel({ selection, selected, components }: {
-  selection: string; selected: Component; components: Component[];
+export function ScopedSessionPanel({ selection, selected, components, close }: {
+  selection: string; selected: Component; components: Component[]; close?: () => void;
 }) {
   const [view, setView] = useState<SessionView | null>(null);
   const [busy, setBusy] = useState(false);
@@ -172,6 +175,7 @@ export function ScopedSessionPanel({ selection, selected, components }: {
   const settings = useRef<HTMLDetailsElement>(null);
   const editor = useRef<HTMLDetailsElement>(null);
   const creating = selection === "new";
+  const [objective, setObjective] = useState("");
   useEffect(() => {
     if (!view || !location.hash.startsWith("#decision-")) return;
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "nearest" });
@@ -229,37 +233,29 @@ export function ScopedSessionPanel({ selection, selected, components }: {
     } catch { /* The command surfaces the failure. */ }
   }
 
-  if (creating) return <div className={styles.columns}>
-    <section className={styles.canvas}>
-      <Link className={styles.backLink} href={mapHref(selected.id)} prefetch={false}>‹ &nbsp;Back to {selected.name}</Link>
-      <article className={styles.card}>
-        <h2>Create a scoped session</h2>
-        <form onSubmit={event => submit(event, "create", data => ({
-          title: data.get("title"), objective: data.get("objective"), components: data.getAll("components"),
-          writable: data.get("canWrite") ? data.getAll("components") : [],
-        }))}>
-          <label>Session title<input name="title" required maxLength={100} /></label>
-          <label>Objective<textarea name="objective" required maxLength={850} rows={3} /></label>
-          <details><summary>Advanced scope and permissions</summary>
-          <fieldset className={styles.scopeOptions}><legend>Selected areas</legend>
-            {components.filter(item => item.kind === "module" || item.id === selected.id).map(item => <label key={item.id}>
-              <input type="checkbox" name="components" value={item.id} defaultChecked={item.id === selected.id} />{item.name}
-            </label>)}
-          </fieldset>
-          <label className={styles.choice}><input type="checkbox" name="canWrite" defaultChecked /> Allow notes and draft decisions in selected areas</label>
-          </details>
-          <button type="submit" className={styles.primary} disabled={busy}>Save session</button>
-        </form>
-      </article>
-      {message && <p role="alert" className={styles.notice}>{message}</p>}
-    </section>
-    <aside className={styles.inspector}>
-      <h2>Session context</h2><p>Only the information and permissions relevant to this goal.</p>
-      <section><h3 className={styles.eyebrow}>Can read</h3><span className={styles.pill}>{selected.name}</span></section>
-      <section><h3 className={styles.eyebrow}>Can write</h3><p>Observations and decision proposals are selected in the session scope.</p></section>
-      <section><h3 className={styles.eyebrow}>Engineering authority</h3><p>Code changes require separate approval.</p></section>
-    </aside>
-  </div>;
+  if (creating) return <MapDialog label="Start session" close={close ?? (() => undefined)}>
+    <span className={styles.eyebrow}>Scoped session</span>
+    <h2>Start session</h2>
+    <div className={styles.sessionScope}>
+      <span className={styles.eyebrow}>Selected scope</span>
+      <p>{itemType(selected)} / {areaName(selected)}</p>
+    </div>
+    <form className={styles.sessionDraft} onSubmit={event => {
+      event.preventDefault();
+      const goal = objective.trim();
+      if (goal) run("create", { title: goal.slice(0, 100), objective: goal, components: [selected.id], writable: [selected.id] });
+    }}>
+      <label><span className={styles.eyebrow}>Session goal</span>
+        <textarea required maxLength={850} placeholder="What would you like to verify?" value={objective}
+          onChange={event => setObjective(event.target.value)} />
+      </label>
+      {message && <p role="alert">{message}</p>}
+      <div className={styles.dialogActions}>
+        <button type="button" onClick={close}>Cancel</button>
+        <button type="submit" className={styles.primary} disabled={busy || !objective.trim()}>Save session</button>
+      </div>
+    </form>
+  </MapDialog>;
   if (!view) return <p role="status" className={styles.status}>{message || "Loading session…"}</p>;
   const { session } = view;
   const active = session.status === "active";

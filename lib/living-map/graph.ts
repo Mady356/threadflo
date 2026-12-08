@@ -10,9 +10,9 @@ import type { OpsEventName } from "@/lib/observability/model";
  * Every evidence path must exist in this repository (checked by tests). Status is
  * what the code on this branch shows. It says nothing about any hosted deployment.
  */
-export const GRAPH_VERSION = 1;
+export const GRAPH_VERSION = 2;
 
-export const NODE_KINDS = ["module", "workflow", "step", "entity", "model", "capability", "integration", "infrastructure"] as const;
+export const NODE_KINDS = ["module", "workflow", "step", "entity", "agent", "model", "capability", "integration", "infrastructure"] as const;
 export const EDGE_KINDS = ["depends_on", "reads_from", "writes_to", "triggers", "produces", "belongs_to", "evaluated_by"] as const;
 
 export type NodeKind = (typeof NODE_KINDS)[number];
@@ -55,16 +55,16 @@ export type GraphNode = {
 
 export type GraphEdge = { from: string; kind: EdgeKind; to: string; note?: string };
 
-const ID = /^(module|workflow|step|entity|model|capability|integration|infra):[a-z0-9][a-z0-9._-]{1,60}$/;
+const ID = /^(module|workflow|step|entity|agent|model|capability|integration|infra):[a-z0-9][a-z0-9._-]{1,60}$/;
 const PREFIX: Record<NodeKind, string> = {
   module: "module", workflow: "workflow", step: "step", entity: "entity",
-  model: "model", capability: "capability", integration: "integration", infrastructure: "infra",
+  agent: "agent", model: "model", capability: "capability", integration: "integration", infrastructure: "infra",
 };
 
 /** Which node kinds each relationship may join. Anything else is a modelling error. */
 export const EDGE_RULES: Record<EdgeKind, { from: NodeKind[]; to: NodeKind[] }> = {
-  belongs_to: { from: ["workflow", "step", "entity", "model", "capability", "integration", "infrastructure"], to: ["module", "workflow"] },
-  depends_on: { from: ["module", "workflow", "step", "model", "capability", "integration"], to: ["module", "workflow", "model", "capability", "integration", "infrastructure"] },
+  belongs_to: { from: ["workflow", "step", "entity", "agent", "model", "capability", "integration", "infrastructure"], to: ["module", "workflow"] },
+  depends_on: { from: ["module", "workflow", "step", "agent", "model", "capability", "integration"], to: ["module", "workflow", "model", "capability", "integration", "infrastructure"] },
   reads_from: { from: ["workflow", "step", "model", "capability", "integration"], to: ["entity"] },
   writes_to: { from: ["workflow", "step", "capability", "integration"], to: ["entity"] },
   triggers: { from: ["workflow", "step"], to: ["workflow", "step"] },
@@ -75,6 +75,20 @@ export const EDGE_RULES: Record<EdgeKind, { from: NodeKind[]; to: NodeKind[] }> 
 const M = "supabase/migrations/";
 
 export const GRAPH_NODES: GraphNode[] = [
+  { id: "agent:order-operations", kind: "agent", name: "Order Operations", summary: "Flag order exceptions and guide staff to the right follow-up.", status: "partial",
+    gap: "A hosted order exception has not been verified.", evidence: { code: ["lib/server/sales-workspace.ts"], specs: ["docs/architecture/future-agent-roadmap.md"] } },
+  { id: "agent:product-stock", kind: "agent", name: "Product & Stock", summary: "Help staff verify stock availability and review purchase recommendations.", status: "partial",
+    gap: "Agent-level acceptance is not recorded.", evidence: { code: ["lib/inventory/domain.ts"], specs: ["docs/architecture/future-agent-roadmap.md"] } },
+  { id: "agent:advertising", kind: "agent", name: "Advertising", summary: "Help staff review creative and prepare campaigns.", status: "partial",
+    gap: "Agent-level acceptance is not recorded.", evidence: { code: ["lib/integrations/meta-ads"], specs: ["docs/architecture/future-agent-roadmap.md"] } },
+  { id: "agent:customer-assistance", kind: "agent", name: "Customer Assistance", summary: "Help staff answer questions using product evidence.", status: "partial",
+    gap: "Agent-level acceptance is not recorded.", evidence: { code: ["lib/intelligence"], specs: ["docs/architecture/future-agent-roadmap.md"] } },
+  { id: "model:visual-matching", kind: "model", name: "Visual matching", summary: "Recognize the same cap design across new product photos.", status: "partial",
+    gap: "Exploratory checks do not verify the 27-pair benchmark.", evidence: { code: ["lib/vision/jev-experiment"], specs: ["docs/vision/JEV_DESIGN_MATCH_EXPERIMENT.md"] } },
+  { id: "model:internal-intelligence", kind: "model", name: "Internal intelligence", summary: "Explain business outcomes through profiles traceable to their source records.", status: "partial",
+    gap: "An end-to-end profile trace has not been reviewed.", evidence: { code: ["lib/intelligence"], specs: ["docs/INTELLIGENCE_TWO_TRACK_ARCHITECTURE_20261106.md"] } },
+  { id: "capability:stock-reservations", kind: "capability", name: "Stock reservations", summary: "Held quantities come from scoped sales records.", status: "implemented",
+    evidence: { code: ["lib/server/sales-workspace.ts"], specs: ["docs/implementation/2026-11-18/final-design/CONTRACT.md"] } },
   // Modules
   { id: "module:purchase", kind: "module", name: "Purchase", summary: "Purchase entry, invoice capture, returns and receipt valuation.", status: "implemented",
     evidence: { code: ["app/purchase", "lib/server/operational/mutations.ts", "lib/server/retail-purchase.ts"], specs: ["docs/PURCHASE_INVOICE_IMPLEMENTATION.md"], tests: ["scripts/purchase-entry-tests.ts"] },
@@ -256,6 +270,14 @@ export const GRAPH_NODES: GraphNode[] = [
 const B = (from: string, to: string): GraphEdge => ({ from, kind: "belongs_to", to });
 
 export const GRAPH_EDGES: GraphEdge[] = [
+  { from: "agent:order-operations", kind: "depends_on", to: "capability:stock-reservations" },
+  B("agent:order-operations", "module:sales"),
+  B("agent:product-stock", "module:inventory"),
+  B("agent:advertising", "module:intelligence"),
+  B("agent:customer-assistance", "module:intelligence"),
+  B("capability:stock-reservations", "module:sales"),
+  B("model:visual-matching", "module:vision"),
+  B("model:internal-intelligence", "module:intelligence"),
   // Membership
   ...["workflow:purchase.inward", "workflow:purchase.return", "workflow:purchase.invoice-capture", "entity:purchase"].map((id) => B(id, "module:purchase")),
   ...["step:invoice.upload", "step:invoice.processing", "step:invoice.review"].map((id) => B(id, "workflow:purchase.invoice-capture")),

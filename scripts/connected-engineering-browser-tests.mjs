@@ -49,8 +49,7 @@ try {
 
   await owner.goto(path + "?component=" + encodeURIComponent(component));
   await owner.getByRole("link", { name: "Start session", exact: true }).click();
-  await owner.getByLabel("Session title").fill("Review Control Room evidence scope");
-  await owner.getByLabel("Objective", { exact: true }).fill("Ensure Control Room evidence keeps its observed scope visible.");
+  await owner.getByRole("dialog", { name: "Start session" }).getByLabel("Session goal").fill("Review Control Room evidence scope");
   await button(owner, "Save session").click();
   await expect(owner.getByRole("heading", { name: "Review Control Room evidence scope" })).toBeVisible();
   const session = new URL(owner.url()).searchParams.get("session");

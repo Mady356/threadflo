@@ -4,6 +4,7 @@ import type { ComponentGoal, ComponentWork } from "@/lib/living-map/component-wo
 export type MapSnapshot = {
   registry: ComponentRegistry;
   notesAllowed: boolean;
+  designFixture?: boolean;
   author: string | null;
   work: ComponentWork;
   origins: (ComponentOrigin & { executable: boolean })[];

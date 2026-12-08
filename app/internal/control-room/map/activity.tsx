@@ -154,7 +154,7 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
         <label><span className={styles.visuallyHidden}>Filter by component</span>
           <select value={componentFilter} onChange={event => { setComponentFilter(event.target.value); select(null); }}>
             <option value="">{history ? "By component" : "All components"}</option>
-            {data.registry.components.filter(item => item.kind === "module").map(item => <option key={item.id} value={item.id}>{areaName(item)}</option>)}
+            {data.registry.components.filter(item => ["module", "agent", "model"].includes(item.kind)).map(item => <option key={item.id} value={item.id}>{areaName(item)}</option>)}
           </select>
         </label>
         {history ? <button type="button" aria-pressed={comparison} onClick={() => setCompare(value => !value)}>Compare revisions</button>

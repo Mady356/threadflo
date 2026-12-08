@@ -65,8 +65,7 @@ try {
   await expect(page).toHaveTitle("Living Map | Threadflo");
   await page.locator('[data-component="' + production + '"]').click({ timeout: 40000 });
   await page.getByRole("link", { name: "Start session", exact: true }).click();
-  await page.getByLabel("Session title").fill(title);
-  await page.getByLabel("Objective", { exact: true }).fill("Find the right product after scanning on Production.");
+  await page.getByRole("dialog", { name: "Start session" }).getByLabel("Session goal").fill(title);
   await button(page, "Save session").click();
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   const session = new URL(page.url()).searchParams.get("session");
