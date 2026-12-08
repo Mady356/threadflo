@@ -1,5 +1,5 @@
 import { evaluateDemandMethods } from "./methods";
-import { projectAvailability, type Arrival, type Commitment } from "./projection";
+import { overdueOutboundReason, projectAvailability, type Arrival, type Commitment } from "./projection";
 import { demandForecast, type Day } from "./forecast";
 
 export const PROFILE_VERSION = "product-stock-v1";
@@ -96,6 +96,10 @@ export function productStockProfile(input: Input) {
     demand: evaluation?.expected ?? forecast.expected, range: evaluation ? evaluation.interval : forecast.interval,
     incoming: input.incoming?.filter(lot => lot.unit === input.unit) ?? null,
     commitments: input.commitments?.entries, commitmentsComplete: input.commitments?.complete, deliveryDays: input.policy.leadDays }) : null;
+  if (!projection) {
+    const overdue = overdueOutboundReason({ origin, commitments: input.commitments?.entries });
+    if (overdue) gaps.push(overdue);
+  }
   const metrics = {
     physical: metric(physical, input.unit, "Sum in_stock, reserved, damaged", "threadflo.inventory_units", stockLimitation, "observed", true),
     available: metric(available, input.unit, "Positive in_stock excluding allocations and condition holds, or selected channel available quantity",

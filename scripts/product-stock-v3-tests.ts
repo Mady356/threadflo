@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { dateAdd } from "../lib/intelligence/reports";
 import { summarizeCommittedPoints } from "../lib/intelligence/product-stock/history";
-import { projectAvailability } from "../lib/intelligence/product-stock/projection";
+import { projectAvailability, type Commitment } from "../lib/intelligence/product-stock/projection";
 import { pilotEvaluation } from "./product-stock-pilot-evaluate";
 
 const origin = "2026-12-07";
@@ -51,3 +51,43 @@ const partial = pilotEvaluation({ ...manifest, rows:[{ ...row, observed:row.obse
 assert.equal(partial.forecast.evaluated,0);
 assert.equal(partial.stockout.commonEligible,0);
 console.log("PASS offline evaluation coverage, fixed common cohort, exact horizons, incomplete observations and as-known-at boundary");
+
+const day = { origin, horizon: 1, opening: 3, demand: 1, range: [1, 1] as const, incoming: [], commitmentsComplete: true };
+const overdueOrder = { id: opaque("overdue order"), quantity: 6, on: dateAdd(origin, -1), alreadyReserved: false };
+const overdue = projectAvailability({ ...day, commitments: [overdueOrder] });
+assert.equal(overdue.timing, "stock_only");
+assert.equal(overdue.complete, false);
+assert.match(overdue.missing.join(" "), /overdue.*unreserved/i);
+assert.equal(overdue.expected?.days[0].balance, 2);
+
+const scoreDay = (commitments: Commitment[]) => pilotEvaluation({ ...manifest, rows: [{
+  ...row, horizon: day.horizon, opening: day.opening, demand: day.demand, interval: day.range,
+  commitments, observed: [{ date: origin, availability: "available", sold: 1, verifiedStockout: false }],
+}] });
+const overdueScore = scoreDay([overdueOrder]);
+assert.equal(overdueScore.coverage.completeSupplyAndDemandCommitments, 0);
+assert.equal(overdueScore.coverage.forecastEligible, 0);
+assert.equal(overdueScore.forecast.evaluated, 0);
+assert.equal(overdueScore.stockout.commonEligible, 0);
+for (const score of Object.values(overdueScore.stockout.includingAbstention)) {
+  assert.equal(score.trueNegative + score.falseNegative + score.truePositive + score.falsePositive, 0);
+  assert.equal(score.abstained, 1);
+}
+
+const reconciledOrder = { ...overdueOrder, quantity: 0 };
+const deductedHold = { ...overdueOrder, alreadyReserved: true };
+for (const commitments of [[], [reconciledOrder], [deductedHold]]) {
+  const covered = projectAvailability({ ...day, commitments });
+  assert.equal(covered.timing, "covered");
+  assert.equal(covered.complete, true);
+  assert.deepEqual(covered.missing, []);
+  assert.equal(covered.expected?.days[0].commitments, 0);
+  assert.equal(covered.expected?.days[0].balance, 2);
+  const scored = scoreDay(commitments);
+  assert.equal(scored.coverage.completeSupplyAndDemandCommitments, 1);
+  assert.equal(scored.coverage.forecastEligible, 1);
+  assert.equal(scored.forecast.evaluated, 1);
+  assert.equal(scored.stockout.commonEligible, 1);
+  assert.equal(scored.stockout.common.projection.trueNegative, 1);
+}
+console.log("PASS overdue outbound blocks coverage and pilot scoring, reconciled orders and deducted holds remain eligible");

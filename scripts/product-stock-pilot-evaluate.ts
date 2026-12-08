@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { dateAdd } from "../lib/intelligence/reports";
-import { projectAvailability, stockoutEvaluation, type Arrival, type Commitment, type StockoutTrial } from "../lib/intelligence/product-stock/projection";
+import { overdueOutboundReason, projectAvailability, stockoutEvaluation, type Arrival, type Commitment, type StockoutTrial } from "../lib/intelligence/product-stock/projection";
 
 type Row = {
   source: "threadflo" | "shopify" | "mixed"; mapped: boolean; exactKey: string;
@@ -69,35 +69,40 @@ export function pilotEvaluation(value: unknown) {
   const errors: number[] = [];
   const intervals: boolean[] = [];
   const stock: StockoutTrial[] = [];
+  const common: StockoutTrial[] = [];
   const origins = new Map<string, string>();
-  let overlapExcluded = 0, evaluatedDays = 0, availableDays = 0, eligible = 0;
+  let overlapExcluded = 0, evaluatedDays = 0, availableDays = 0, eligible = 0, completeSupplyAndDemandCommitments = 0;
   const reviews = { useful: 0, needs_evidence: 0, incorrect: 0 };
   const minutes: number[] = [];
   for (const row of [...rows].sort((a, b) => a.origin.localeCompare(b.origin) || a.horizon - b.horizon)) {
     if (row.review) { reviews[row.review.judgement]++; minutes.push(row.review.minutes); }
     evaluatedDays += row.observed.length;
     availableDays += row.observed.filter(day => day.availability === "available" || day.availability === "unavailable").length;
-    if (row.mapped && row.salesReconciled && row.demand !== null) eligible++;
+    const { demand } = row;
+    const evidence = { origin: row.origin, horizon: row.horizon, opening: row.opening, demand, range: row.interval,
+      incoming: row.incoming, commitments: row.commitments, commitmentsComplete: row.commitmentsComplete };
+    const overdue = overdueOutboundReason(evidence);
+    const commitmentsComplete = row.commitmentsComplete && projectAvailability(evidence).complete;
+    if (commitmentsComplete) completeSupplyAndDemandCommitments++;
+    const canScore = row.mapped && row.salesReconciled && !overdue;
+    const forecastEligible = canScore && demand !== null;
+    if (forecastEligible) eligible++;
     if (row.origin < (origins.get(row.exactKey) ?? "")) { overlapExcluded++; continue; }
     origins.set(row.exactKey, dateAdd(row.origin, row.horizon));
-    if (row.mapped && row.salesReconciled && row.demand !== null && row.observed.every(day => day.availability === "available" && day.sold !== null)) {
+    if (forecastEligible && row.observed.every(day => day.availability === "available" && day.sold !== null)) {
       const actual = row.observed.reduce((total, day) => total + day.sold!, 0);
-      errors.push(row.demand - actual);
+      errors.push(demand - actual);
       if (row.interval) intervals.push(actual >= row.interval[0] && actual <= row.interval[1]);
     }
-    const evidence = { origin: row.origin, horizon: row.horizon, opening: row.opening, demand: row.demand, range: row.interval,
-      incoming: row.incoming, commitments: row.commitments, commitmentsComplete: row.commitmentsComplete };
-    stock.push({ evidence, complete: row.mapped && row.salesReconciled && row.observed.every(day => day.verifiedStockout !== null),
-      observedOn: row.observed.find(day => day.verifiedStockout === true)?.date ?? null });
+    const trial = { evidence, complete: canScore && row.observed.every(day => day.verifiedStockout !== null),
+      observedOn: row.observed.find(day => day.verifiedStockout === true)?.date ?? null };
+    stock.push(trial);
+    if (trial.complete && commitmentsComplete && row.opening !== null && demand !== null) common.push(trial);
   }
-  const common = stock.filter(trial => trial.complete && projectAvailability(trial.evidence).complete &&
-    trial.evidence.opening !== null && trial.evidence.demand !== null);
   return { classification: value.classification, freezeAt: value.freezeAt, windows: rows.length, overlapExcluded,
     sources: Object.fromEntries(["threadflo","shopify","mixed"].map(source => [source, rows.filter(row => row.source === source).length])),
     coverage: { mapped: rows.filter(row => row.mapped).length, salesReconciled: rows.filter(row => row.salesReconciled).length,
-      completeSupplyAndDemandCommitments: rows.filter(row => row.commitmentsComplete && projectAvailability({
-        origin: row.origin, opening: row.opening, demand: row.demand, horizon: row.horizon, range: row.interval, incoming: row.incoming,
-      }).complete).length, wholeDayAvailability: { evidenced: availableDays, total: evaluatedDays },
+      completeSupplyAndDemandCommitments, wholeDayAvailability: { evidenced: availableDays, total: evaluatedDays },
       forecastEligible: eligible, forecastAbstention: rows.length - eligible },
     forecast: { evaluated: errors.length, mae: mean(errors.map(Math.abs)), signedBias: mean(errors),
       intervalWindows: intervals.length, empiricalCoverage: mean(intervals.map(Number)) },

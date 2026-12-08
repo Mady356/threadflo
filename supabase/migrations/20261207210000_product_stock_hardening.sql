@@ -20,8 +20,9 @@ grant select,insert,update on public.product_stock_scope_heads to service_role;
 
 -- An order line knows its branch and needed-by day, but usually lacks fulfillment
 -- location and an exact SKU. Use only scopes the native records can identify.
+-- Preserve exact overdue residuals for the projection to flag.
 create function public.product_stock_commitment_source(p_business uuid,p_group uuid,p_entity uuid,p_location uuid,
-  p_product uuid,p_sku text,p_unit text,p_at date)
+  p_product uuid,p_sku text,p_unit text)
  returns jsonb language sql stable security invoker set search_path=pg_catalog,public,pg_temp as $$
  with valid_scope as (
   select l.id, (select count(*) from inventory_locations x where x.business_group_id=p_group and x.company_entity_id=p_entity)=1 sole
@@ -51,7 +52,7 @@ create function public.product_stock_commitment_source(p_business uuid,p_group u
   ) r on true
  ), pending as (
    select a.*, greatest(0,demand-covered) residual,
-    (p_sku is null and s.sole and (due ~ '^\d{4}-\d{2}-\d{2}$') and due>=p_at::text and not uncertain) assignable
+    (p_sku is null and s.sole and (due ~ '^\d{4}-\d{2}-\d{2}$') and not uncertain) assignable
    from allocations a cross join valid_scope s where a.demand>a.covered or a.uncertain
    order by a.order_id,a.line_id limit 81
  )
@@ -86,12 +87,12 @@ create function public.product_stock_return_source(p_business uuid,p_group uuid,
 
 -- STABLE calls share the initiating statement's read snapshot at READ COMMITTED.
 create function public.product_stock_native_read(p_business uuid,p_group uuid,p_entity uuid,p_location uuid,
-  p_product uuid,p_sku text,p_unit text,p_from date,p_to date,p_as_of date,p_purchase boolean)
+  p_product uuid,p_sku text,p_unit text,p_from date,p_to date,p_purchase boolean)
  returns jsonb language sql stable security invoker set search_path=pg_catalog,public,pg_temp as $$
  select jsonb_build_object('observed_at',statement_timestamp(),'snapshot',pg_current_snapshot()::text,
   'operational',public.product_stock_operational(p_business,p_group,p_entity,p_location,p_product,p_from,p_to,p_purchase),
   'audit',public.product_stock_sales_audit(p_business,p_group,p_entity,p_location,p_from,p_to),
-  'commitments',public.product_stock_commitment_source(p_business,p_group,p_entity,p_location,p_product,p_sku,p_unit,p_as_of),
+  'commitments',public.product_stock_commitment_source(p_business,p_group,p_entity,p_location,p_product,p_sku,p_unit),
   'returns',public.product_stock_return_source(p_business,p_group,p_entity,p_location,p_product,p_sku,p_unit,p_from,p_to),
   'receipts',case when p_purchase then public.product_stock_receipt_evidence(p_business,p_group,p_entity,p_location,p_product,p_sku,p_unit) end,
   'stock_purchase_ids',case when p_purchase then (select coalesce(jsonb_agg(receipt.id),'[]') from (

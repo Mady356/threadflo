@@ -35,7 +35,7 @@ try {
   await seedPool.end();
   seedPool = undefined;
   const native = async (connection = client, product = id(104), sku: string | null = null) => (await connection.query(
-    "select product_stock_native_read($1,$2,$3,$4,$5,$6,$7,$8,$9,$9,true) payload",
+    "select product_stock_native_read($1,$2,$3,$4,$5,$6,$7,$8,$9,true) payload",
     [owner.businessId, owner.businessGroupId, entity, location, product, sku, unit, dateAdd(today,-56), today])).rows[0].payload;
   assert.equal((await client.query("select count(*) n from pg_trigger where tgname in ('product_stock_track_unit','product_stock_track_sale_line')")).rows[0].n, "0");
   const writer = await cluster.connect();
@@ -71,9 +71,11 @@ try {
 
   // A single-location native ready order has an unheld residual of 3. Reserved quantity is already excluded.
   const customer = id(710), order = id(711), line = id(712);
+  const orderDocument = (neededBy: string, quantity: number) =>
+    ({ neededBy, lines: [{ id: line, productId: id(104), kind: "ready", unit, quantity, invoiced: 1, cancelled: 1 }] });
   await client.query("insert into customers(id,business_group_id,name) values($1,$2,'Private fixture customer')", [customer,owner.businessGroupId]);
   await client.query("insert into sales_orders(id,business_id,business_group_id,company_entity_id,customer_id,reference,revision,status,document,created_by) values($1,$2,$3,$4,$5,'V3-READY',1,'open',$6,$7)",
-    [order,owner.businessId,owner.businessGroupId,entity,customer,{neededBy:dateAdd(today,1),lines:[{id:line,productId:id(104),kind:"ready",unit,quantity:8,invoiced:1,cancelled:1}]},owner.userId]);
+    [order,owner.businessId,owner.businessGroupId,entity,customer,orderDocument(dateAdd(today, 1), 8),owner.userId]);
   await client.query("insert into inventory_units(id,product_id,company_entity_id,location_id,status,quantity,metadata) values($1,$2,$3,$4,'reserved',3,$5)",
     [id(713),id(104),entity,location,{unit,reservation:"SO:"+order,salesOrder:order,salesOrderLine:line}]);
   await client.query("insert into sales_order_reservations(id,business_id,company_entity_id,order_id,line_id,stock_id,quantity,source_snapshot,created_by) values($1,$2,$3,$4,$5,$6,3,'{}',$7)",
@@ -85,8 +87,23 @@ try {
   assert.equal((await native(client,id(104),"different-sku")).commitments.complete,false);
   await client.query("update sales_orders set document=document||'{\"neededBy\":\"\"}' where id=$1", [order]);
   assert.equal((await native()).commitments.complete,false);
+
+  const overdueReason = /overdue.*unreserved/i;
+  await client.query("update sales_orders set document=$2 where id=$1", [order, orderDocument(yesterday, 11)]);
+  assert.deepEqual((await native()).commitments, { complete: true, unallocated: 0,
+    entries: [{ id: order + ":" + line, quantity: 6, on: yesterday, alreadyReserved: false }] });
+  const overdueProfile = await readStockProfile(owner, selectAged, clock());
+  assert.equal(overdueProfile.projection?.complete, false);
+  assert.ok(overdueProfile.gaps.some(gap => overdueReason.test(gap)));
+
+  await client.query("update sales_orders set document=$2 where id=$1", [order, orderDocument(yesterday, 5)]);
+  assert.deepEqual((await native()).commitments,{complete:true,entries:[],unallocated:0});
+  assert.ok(!(await readStockProfile(owner, selectAged, clock())).gaps.some(gap => overdueReason.test(gap)));
+
+  await client.query("update sales_orders set document=$2 where id=$1", [order, orderDocument(yesterday, 11)]);
   await client.query("update sales_orders set status='cancelled' where id=$1", [order]);
   assert.deepEqual((await native()).commitments,{complete:true,entries:[],unallocated:0});
+  assert.ok(!(await readStockProfile(owner, selectAged, clock())).gaps.some(gap => overdueReason.test(gap)));
 
   await client.query("insert into sales_returns(id,business_group_id,sale_id,product_id,quantity,reason,condition,status,created_at) values($1,$2,$3,$4,1,'wrong size','resellable','posted',$5)",
     [id(715),owner.businessGroupId,id(402),id(104),yesterday+"T10:00:00Z"]);
@@ -99,7 +116,7 @@ try {
   const returnRows = (await readStockProfile(owner,selectAged,clock())).returnEvidence;
   assert.equal(returnRows[0].reason,null);
   assert.ok(!JSON.stringify(returnRows).includes("private customer"));
-  console.log("PASS scoped native order residual, cancelled/undated/ambiguous demand, no double debit and structured return evidence");
+  console.log("PASS scoped native order residual, overdue staff reason, reconciled and held orders, ambiguous demand and structured return evidence");
 
   const product = id(270), variantA = { entity,location,subject:product+"|A",unit };
   await client.query("insert into products(id,title,status,business_group_id,current_entity_id) values($1,'Exact variant fixture','active',$2,$3)", [product,owner.businessGroupId,entity]);
@@ -147,7 +164,7 @@ try {
   await assert.rejects(() => readStockProfile(foreign,variantA),authStatus(403));
   await assert.rejects(() => observeStockScope(clerk,variantA,clock()),authStatus(403));
   for (const role of ["anon","authenticated"]) {
-    const privileges = await client.query("select has_function_privilege($1,'product_stock_native_read(uuid,uuid,uuid,uuid,uuid,text,text,date,date,date,boolean)','EXECUTE') allow", [role]);
+    const privileges = await client.query("select has_function_privilege($1,'product_stock_native_read(uuid,uuid,uuid,uuid,uuid,text,text,date,date,boolean)','EXECUTE') allow", [role]);
     assert.equal(privileges.rows[0].allow,false);
   }
   const pendingExcess = await readStockProfile(owner,selectAged,clock(1000));

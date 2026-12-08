@@ -149,7 +149,7 @@ export async function readStockProfile(actor: OperationalActor, selection: Selec
   const [native, customer] = await Promise.all([
     productId ? db().rpc("product_stock_native_read", {
       p_business: actor.businessId, p_group: actor.businessGroupId, p_entity: entity, p_location: location,
-      p_product: productId, p_sku: sku, p_unit: unit, p_from: from, p_to: to, p_as_of: currentDay, p_purchase: readPurchase,
+      p_product: productId, p_sku: sku, p_unit: unit, p_from: from, p_to: to, p_purchase: readPurchase,
     }).then(result => checked(result) as unknown as NativeRead) : null,
     db().from("product_customer_observations").select("id,kind,observed_at").eq("business_id", actor.businessId)
       .eq("entity_id", entity).eq("location_id", location).eq("subject", subject).eq("unit", unit)
