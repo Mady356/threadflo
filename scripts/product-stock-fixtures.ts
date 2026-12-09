@@ -21,7 +21,7 @@ export function capHistory(today: string, count = 180) {
 }
 
 export function capProjection(businessId: string, today: string, version: (n: number) => string) {
-  const at = (n: number) => dateAdd(today, n) + "T04:00:00.000Z";
+  const at = (n: number) => dateAdd(today, n) + "T00:00:00.000Z";
   function record(n: number, externalId: string, kind: NormalizedRecord["kind"], objectType: string, data: Partial<NormalizedRecord>): NormalizedRecord {
     return {
       contractVersion: CANONICAL_CONTRACT_VERSION, businessId, provider: "shopify", providerAccountId: CAP_ACCOUNT, kind, objectType, datasetKey: null,

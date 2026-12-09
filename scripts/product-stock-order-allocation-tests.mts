@@ -126,32 +126,36 @@ try {
     assert.deepEqual((await get({ ...main.primary, subject: `${main.primary.subject}|other-sku` })).verifiedAllocationChecks, []);
     assert.equal((await fetch(stockPath({ ...main.primary, location: main.other.location }), { headers: auth })).status, 403);
 
-    const orderState = async (): Promise<CaseState | null> => {
+    const orderState = async (target: Held): Promise<CaseState | null> => {
       const { rows } = await db.query<CaseState>(`select c.id,c.revision,c.status,count(h.id) filter(where h.event='outcome_verified')::int resolutions
         from order_ops_cases c left join order_ops_history h on h.case_id=c.id
-        where c.order_id=$1 and c.kind='stock_blocked' and c.subject=$2 group by c.id`, [order.id, mismatch.line_id]);
+        where c.order_id=$1 and c.kind='stock_blocked' and c.subject=$2 group by c.id`, [target.order_id, target.line_id]);
       assert.ok(rows.length <= 1);
       return rows[0] ?? null;
     };
-    const monitor = async (reply: Handoff) => {
+    const monitor = async (reply: Handoff, scope = main.primary, target = mismatch, acceptedAt = first.asOf) => {
       if (!combined) return null;
-      const timing = { observedAt: reply.asOf, retrievedAt: reply.asOf, trust: "verified", coverage: "complete" };
-      const supplement = { coverage: "available", fulfillment: "collection", location: main.primary.location, shipments: [],
-        observations: [{ ...timing, source: "Synthetic Sales approval", account: owner.businessId, record: order.id,
+      const timing = { observedAt: acceptedAt, retrievedAt: acceptedAt, trust: "verified", coverage: "complete" };
+      const supplement = { coverage: "available", fulfillment: "collection", location: scope.location, shipments: [],
+        observations: [{ ...timing, source: "Synthetic Sales approval", account: owner.businessId, record: target.order_id,
           version: "payment-reviewed", dimension: "payment_eligibility", value: "eligible" }],
-        policy: { evidence: { ...timing, source: "Synthetic merchant review", account: owner.businessId, record: order.id, version: "accepted" } },
-        stock: fixtureStock(reply, mismatch, main.primary) };
+        policy: { evidence: { ...timing, source: "Synthetic merchant review", account: owner.businessId, record: target.order_id, version: "accepted" } },
+        stock: fixtureStock(reply, target, scope) };
       await db.query(`insert into order_ops_fixture.order_evidence(business_id,entity_id,order_id,evidence) values($1,$2,$3,$4)
-        on conflict(business_id,entity_id,order_id) do update set evidence=excluded.evidence`, [owner.businessId, main.primary.entity, order.id, supplement]);
+        on conflict(business_id,entity_id,order_id) do update set evidence=excluded.evidence`, [owner.businessId, scope.entity, target.order_id, supplement]);
       const response = await fetch(server.base + "/api/intelligence/order-operations", { method: "POST",
         headers: { ...auth, "Content-Type": "application/json" }, signal: AbortSignal.timeout(75_000),
-        body: JSON.stringify({ entity: main.primary.entity, command: "monitor", mode: "full" }) });
+        body: JSON.stringify({ entity: scope.entity, command: "monitor", mode: "full" }) });
       const body = await response.json();
       assert.equal(response.status, 200, JSON.stringify(body));
       assert.equal(body.processed, 1);
-      return orderState();
+      return orderState(target);
     };
-    if (combined) await db.query("update sales_orders set document=document||jsonb_build_object('acceptedAt',$2::text) where id=$1", [order.id, first.asOf]);
+    const seedAcceptance = async (orderId: string, at: string) => {
+      if (combined) await db.query(
+        "update sales_orders set document=document||jsonb_build_object('acceptedAt',$2::text) where id=$1", [orderId, at]);
+    };
+    await seedAcceptance(order.id, first.asOf);
     const opened = await monitor(first);
     if (combined) assert.ok(opened && opened.status === "open" && opened.revision === 1 && opened.resolutions === 0);
     console.log(JSON.stringify({ stage: "lot-short-case", case: opened }));
@@ -190,7 +194,10 @@ try {
     const partialInvoice = await get(control.primary);
     assert.deepEqual(partialInvoice.verifiedAllocationConflicts, []);
     assert.deepEqual(partialInvoice.verifiedAllocationChecks.map(row => [row.held, row.lotQuantity, row.reasons]), [[1, 1, []]]);
-    console.log(JSON.stringify({ stage: "partial-invoice-control", handoff: partialInvoice }));
+    await seedAcceptance(controlOrder.id, partialInvoice.asOf);
+    const controlCase = await monitor(partialInvoice, control.primary, remaining, partialInvoice.asOf);
+    assert.equal(controlCase, null);
+    console.log(JSON.stringify({ stage: "partial-invoice-control", handoff: partialInvoice, case: controlCase }));
 
     await db.query("update inventory_units set status='damaged',metadata=metadata||'{\"condition\":\"held\"}' where id=$1", [remaining.stock_id]);
     assert.deepEqual((await get(control.primary)).verifiedAllocationConflicts[0]?.reasons, ["condition_hold", "stock_state"]);
