@@ -216,15 +216,20 @@ try {
     console.log("PASS exact scope, condition/status conflicts, single active hold per lot and fail-closed truncated coverage");
 
     if (combined) {
-      const separate = await cluster.connect("threadflo_intelligence_20261001");
-      await separate.query(PLATFORM);
-      for (const file of await migrationFiles(true)) await separate.query(await migrationText(file));
-      const runner = spawn(process.execPath, ["--import", "tsx", "scripts/order-operations-tests.ts"], { stdio: "inherit", env: {
-        ...process.env, THREADFLO_ORDER_OPERATIONS_FIXTURES: "1",
-        THREADFLO_INTELLIGENCE_TEST_DATABASE_URL: `postgresql://postgres@127.0.0.1:${cluster.port}/threadflo_intelligence_20261001`,
-      } });
-      const [code] = await once(runner, "exit");
-      assert.equal(code, 0, "Order Operations monitor regression");
+      const regression = await startCluster("threadflo_intelligence_redesign_test");
+      if (typeof regression === "string") throw new Error(regression);
+      try {
+        await regression.client.query(PLATFORM);
+        for (const file of await migrationFiles(true)) await regression.client.query(await migrationText(file));
+        const runner = spawn(process.execPath, ["--import", "tsx", "scripts/order-operations-tests.ts"], { stdio: "inherit", env: {
+          ...process.env, THREADFLO_ORDER_OPERATIONS_FIXTURES: "1",
+          THREADFLO_INTELLIGENCE_TEST_DATABASE_URL: `postgresql://postgres@127.0.0.1:${regression.port}/threadflo_intelligence_redesign_test`,
+        } });
+        const [code] = await once(runner, "exit");
+        assert.equal(code, 0, "Order Operations monitor regression");
+      } finally {
+        await regression.stop();
+      }
     }
   }
 } finally {
