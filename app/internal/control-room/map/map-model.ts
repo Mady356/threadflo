@@ -1,10 +1,13 @@
 import type { Component, ComponentOrigin, ComponentRegistry } from "@/lib/living-map/component-workspace";
 import type { ComponentGoal, ComponentWork } from "@/lib/living-map/component-workspace-server";
 
+import type { ApprovedAssessment } from "@/lib/living-map/scoped-session";
+
 export type MapSnapshot = {
   registry: ComponentRegistry;
   notesAllowed: boolean;
   designFixture?: boolean;
+  assessments: Record<string, ApprovedAssessment>;
   author: string | null;
   work: ComponentWork;
   origins: (ComponentOrigin & { executable: boolean })[];

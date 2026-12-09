@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { mapHref, type Component } from "@/lib/living-map/component-workspace";
-import { decisionLabels, type BrainReadStatus, type Decision, type DecisionHistory, type DecisionSummary, type ProvenDecision, type TransitionPreview, type ScopedSession, type SessionView } from "@/lib/living-map/scoped-session";
+import { decisionStatusLabel, type BrainReadStatus, type Decision, type DecisionHistory, type DecisionSummary, type ProvenDecision, type TransitionPreview, type ScopedSession, type SessionView } from "@/lib/living-map/scoped-session";
 import { MapDialog } from "./map-dialog";
+import { itemGoal } from "@/lib/living-map/directory-items";
 import { itemType } from "./directory-model";
 import { areaName } from "./map-model";
 import { goalHref } from "../goals/workspace-location";
@@ -155,7 +156,7 @@ export function SessionIndex({ component, area }: { component?: string; area: "m
     </li>)}</ul>}
     {decisions.length > 0 && <ul>{decisions.map(decision => <li key={decision.id}>
       <Link href={sessionHref(component ?? decision.components[0], decision.sessionId) + "#decision-" + decision.id} prefetch={false}>{decision.text}</Link>
-      <small> · {decision.authority?.mode === "fixture" ? "Test fixture · " : ""}{decisionLabels[decision.status]}</small>
+      <small> · {decisionStatusLabel(decision)}</small>
     </li>)}</ul>}
   </section>;
 }
@@ -171,6 +172,8 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
   const [openedGoal, setOpenedGoal] = useState<string | null>(null);
   const newNote = useRef<string | null>(null);
   const newDecision = useRef<string | null>(null);
+  const newAssessment = useRef<string | null>(null);
+  const [score, setScore] = useState(1);
   const last = useRef<{ signature: string; key: string } | null>(null);
   const settings = useRef<HTMLDetailsElement>(null);
   const editor = useRef<HTMLDetailsElement>(null);
@@ -226,6 +229,11 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
       await command(action, input(new FormData(form)));
       if (reset) form.reset();
       if (action === "note") newNote.current = null;
+      if (action === "propose_assessment") {
+        newAssessment.current = null;
+        setScore(1);
+        form.closest("details")?.removeAttribute("open");
+      }
       if (action === "propose") {
         newDecision.current = null;
         form.closest("details")?.removeAttribute("open");
@@ -260,6 +268,8 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
   const { session } = view;
   const active = session.status === "active";
   const canWrite = active && view.write.length > 0;
+  const assessmentGoal = itemGoal(selected);
+  const canAssess = canWrite && view.write.includes(selected.id) && assessmentGoal;
   const pin = (ids: string[]) => run("pin", { decisions: view.available.flatMap(item => ids.includes(item.id) && item.authority
     ? [{ id: item.id, revision: item.authority.revision }] : []) });
   const needsApproval = view.decisions.find(item => item.status === "awaiting_approval");
@@ -309,8 +319,12 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
         <p className={styles.meta}>Decision proposal</p>
         {!view.decisions.length && <h3>No new decision is pending approval.</h3>}
         {view.decisions.map(decision => <article key={decision.id} id={"decision-" + decision.id} className={styles.card}>
-          <div className={styles.chips}><span>{decision.authority?.mode === "fixture" ? "Test fixture · " : ""}{decisionLabels[decision.status]}</span></div>
+          <div className={styles.chips}><span>{decisionStatusLabel(decision)}</span></div>
           <h3>{decision.text}</h3><p>{decision.rationale}</p>
+          {decision.assessment && <div>
+            <p>Goal · {decision.assessment.goal}</p>
+            <p>{decision.assessment.milestone ? "Next milestone · " + decision.assessment.milestone : "Goal met."}</p>
+          </div>}
           {decision.previous && <p className={styles.meta}>Supersedes an earlier decision revision.</p>}
           {decision.status === "awaiting_approval" && !decision.previous &&
             view.available.some(item => item.components.some(component => decision.components.includes(component))) &&
@@ -332,8 +346,13 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
             {active && (decision.status === "proposed" || decision.status === "draft") &&
               <button disabled={busy} onClick={() => run("submit_decision", { id: decision.id, version: decision.version })}>Submit for approval</button>}
             {active && view.founder && decision.status === "awaiting_approval" &&
-              <details><summary>Review exact wording for approval</summary>
+              <details><summary>{decision.assessment ? "Review exact assessment for approval" : "Review exact wording for approval"}</summary>
                 <p>{decision.text}</p>
+                {decision.assessment && <>
+                  <p>Goal · {decision.assessment.goal}</p><p>{decision.rationale}</p>
+                  <ul>{decision.evidence.map(url => <li key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>
+                  <p>{decision.assessment.milestone ? "Next milestone · " + decision.assessment.milestone : "Goal met."}</p>
+                </>}
                 <button type="button" className={styles.primary} disabled={busy}
                   onClick={() => run("approve", { id: decision.id, version: decision.version })}>Approve exact revision</button>
               </details>}
@@ -350,6 +369,24 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
               <button disabled={busy} onClick={() => pin([...session.decisions.map(ref => ref.id), decision.id])}>Attach approved revision</button>}
           </div>
         </article>)}
+        {canAssess && <details><summary className={styles.button}>Propose a goal assessment</summary>
+          <form onSubmit={event => submit(event, "propose_assessment", data => ({
+            id: (newAssessment.current ??= crypto.randomUUID()), item: selected.id, goal: assessmentGoal, score,
+            rationale: data.get("rationale"), evidence: String(data.get("evidence")).split("\n").map(url => url.trim()).filter(Boolean),
+            milestone: score === 5 ? null : data.get("milestone"),
+          }), true)}>
+            <p>{areaName(selected)} · {assessmentGoal}</p>
+            <label>Goal progress<select name="score" value={score} onChange={event => setScore(Number(event.target.value))}>
+              <option value={1}>1 / 5 · Goal defined</option><option value={2}>2 / 5 · Early progress</option>
+              <option value={3}>3 / 5 · Core path works</option><option value={4}>4 / 5 · Close to goal</option>
+              <option value={5}>5 / 5 · Goal met</option>
+            </select></label>
+            <label>How does the evidence support this rating?<textarea name="rationale" required maxLength={900} /></label>
+            <label>Evidence links (one HTTPS URL per line)<textarea name="evidence" required maxLength={4007} /></label>
+            {score !== 5 && <label>Next milestone<textarea name="milestone" required maxLength={350} /></label>}
+            <button disabled={busy}>Save assessment proposal</button>
+          </form>
+        </details>}
         {canWrite && <details><summary className={styles.button}>Propose decision</summary>
           <form onSubmit={event => submit(event, "propose", data => {
             const previous = view.available.find(item => item.id === data.get("previous"));
@@ -367,8 +404,8 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
               <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
             <label>Supporting evidence link<input type="url" name="evidence" maxLength={500} /></label>
             <label>Discussion link<input type="url" name="discussion" maxLength={500} /></label>
-            {view.available.some(item => !item.indexed) && <label>Supersede approved decision<select name="previous"><option value="">New decision</option>
-              {view.available.filter(item => !item.indexed).map(item => <option key={item.id} value={item.id}>{item.text}</option>)}</select></label>}
+            {view.available.some(item => !item.indexed && !item.assessment) && <label>Supersede approved decision<select name="previous"><option value="">New decision</option>
+              {view.available.filter(item => !item.indexed && !item.assessment).map(item => <option key={item.id} value={item.id}>{item.text}</option>)}</select></label>}
             {view.notes.length > 0 && <fieldset className={styles.scopeOptions}><legend>Source observations</legend>
               {view.notes.map(note => <label key={note.id}><input type="checkbox" name="notes" value={note.id} />{note.text.slice(0, 100)}</label>)}
             </fieldset>}
@@ -413,7 +450,9 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
             </details>}
           {goal.context && <details><summary>Planning context</summary>
             <p>Baseline <code>{goal.context.repository}</code></p>
-            <ul>{goal.context.decisions.map(item => <li key={item.id}>{item.text} <code>{item.authority?.revision}</code></li>)}</ul>
+            <ul>{goal.context.decisions.map(item => <li key={item.id}>{item.assessment ?
+              <Link href={sessionHref(item.assessment.assessment.item, item.assessment.sessionId) + "#decision-" + item.id}
+                prefetch={false}>Open pinned assessment</Link> : item.text} <code>{item.authority?.revision}</code></li>)}</ul>
           </details>}
           {goal.candidate && <p>Candidate <code>{goal.candidate}</code> · {label(goal.verification ?? "Verification unavailable")}</p>}
           {goal.integrated && <p>Integrated revision <code>{goal.integrated}</code></p>}

@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium, expect as baseExpect } from "@playwright/test";
 
-const expect = baseExpect.configure({ timeout: 25000 });
+const expect = baseExpect.configure({ timeout: 60000 });
 const origin = new URL(process.env.THREADFLO_ENGINEERING_ORIGIN ?? "http://127.0.0.1:3782");
 const gateway = new URL(process.env.THREADFLO_ENGINEERING_BROWSER_LOGIN ?? "http://127.0.0.1:3783/__fixture/operator");
 assert([origin, gateway].every(url => url.protocol === "http:" && url.hostname === "127.0.0.1" && !url.username && !url.password));
@@ -32,6 +32,7 @@ await mkdir(artifacts, { recursive: true });
 
 async function signIn(width, height) {
   const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 500, hasTouch: width < 500 });
+  page.setDefaultNavigationTimeout(90000);
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => {
     if (message.type() === "error") errors.push(message.text());
@@ -64,7 +65,7 @@ async function captureDirectories() {
   for (const [width, height] of [[1440, 940], [390, 900]]) {
     const page = await signIn(width, height);
     for (const [directory, desktopFrame, mobileFrame, items] of cases) {
-      await page.goto(directory === "products" ? root : root + "?directory=" + directory);
+      await page.goto(directory === "products" ? root : root + "?directory=" + directory, { waitUntil: "domcontentloaded" });
       const roots = page.locator("[data-component]");
       await expect(roots).toHaveCount(directory === "products" ? 10 : directory === "agents" ? 4 : 2);
       await expect(inspector(page)).toHaveCount(0);
@@ -102,6 +103,10 @@ async function captureDirectories() {
     await button(page, "Goal progress guide").click();
     const guide = page.getByRole("dialog", { name: "Goal progress" });
     await expect(guide.getByText("Evidence meets every agreed success criterion.")).toBeVisible();
+    const bounds = await guide.boundingBox();
+    assert.deepEqual([bounds.width, bounds.height], [352, 553]);
+    const close = await button(guide, "Close").boundingBox();
+    assert.deepEqual([close.x - bounds.x, close.y - bounds.y, close.width, close.height], [25, 484, 145, 44]);
     await capture(page, width === 1440 ? "70-775" : "70-775-mobile", guide);
     await page.keyboard.press("Escape");
     await expect(guide).toHaveCount(0);

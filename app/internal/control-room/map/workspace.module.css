@@ -323,7 +323,17 @@
 }
 
 /* Living Map directories */
-.header[data-directory="true"] { padding-top: 16px; padding-bottom: 15px; }
+.header[data-directory="true"] { align-items: flex-start; padding-top: 19px; }
+.header[data-directory="true"] h1 { line-height: 34px; }
+.header[data-directory="true"] p { line-height: 17px; }
+@media (min-width: 901px) {
+  .shell:has(.directoryLayout) .rail { padding-bottom: 80px; }
+  .shell:has(.directoryLayout) .brandRow { padding-left: 4px; }
+  .shell:has(.directoryLayout) .brand { font-weight: 700; }
+  .shell:has(.directoryLayout) .rail nav a { width: 128px; }
+  .shell:has(.directoryLayout) .rail nav a:not([aria-current]) { font-weight: 500; }
+  .shell:has(.directoryLayout) .railEnd { padding: 0 0 0 4px; gap: 9px; font-weight: 500; line-height: 14px; }
+}
 .directoryLayout { display: grid; min-height: calc(100dvh - 96px); grid-template-columns: minmax(0, 1fr); }
 .directoryLayout:has(> aside) { grid-template-columns: minmax(0, 1fr) minmax(318px, 27.73%); }
 .directoryCanvas { min-width: 0; padding: 27px 48px 0; }
@@ -343,7 +353,7 @@
 .directoryIntro p { margin-top: 9px; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .directoryCount {
   display: flex; align-items: center; gap: 24px; margin-top: 44px; margin-bottom: 22px;
-  padding-right: 13px; min-height: 36px; color: var(--muted); font-size: 12px;
+  padding-right: 14px; min-height: 36px; color: var(--muted); font-size: 12px;
 }
 .directoryCount .desktopOnly { margin-right: auto; text-transform: uppercase; letter-spacing: .5px; font-size: 10px; font-weight: 600; }
 .workspace .guideLink {
@@ -351,6 +361,7 @@
   color: var(--focus); min-width: 136px; min-height: 36px; padding: 0 8px; font-weight: 600;
 }
 .directoryCount .desktopOnly { order: -2; margin-right: 0; }
+.directoryCount > span:nth-child(2) { min-width: 56px; text-align: right; }
 .directoryGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
 .workspace .directoryCard {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, auto);
@@ -358,7 +369,8 @@
   min-width: 0; min-height: 88px; padding: 16px 20px; border-radius: 14px; text-align: left;
 }
 .directoryCard strong { font-weight: 600; font-size: 16px; line-height: 22px; }
-.cardAssessment { color: var(--muted); font-weight: 500; font-size: 12px; text-align: center; line-height: 19px; }
+.cardAssessment { color: var(--muted); font-weight: 500; font-size: 12px; text-align: center; line-height: 19px; transform: translateX(-3px); }
+.cardAssessment[data-rated="false"] { transform: translateX(-12px); }
 .cardDescription { color: var(--muted); font-weight: 400; font-size: 12px; grid-column: 1 / -1; line-height: 17px; }
 .cardArrow { display: none; }
 .directoryCard[aria-current="true"] { background: var(--secondary); border-color: #5c6f95; }
@@ -366,31 +378,33 @@
 .directorySearch { display: grid; gap: 6px; margin-bottom: 16px; color: var(--muted); }
 
 .directoryInspector { min-width: 0; padding: 22px 24px 24px; background: var(--paper); }
-.directoryInspector > h2 { margin-top: 10px; font-size: 27px; line-height: 1.38; }
+.directoryInspector > .eyebrow { line-height: 14px; }
+.directoryInspector > h2 { margin-top: 10px; font-size: 27px; line-height: 37px; }
 .directoryGoal { margin-top: 3px; color: var(--muted); min-height: 46px; font-size: 14px; line-height: 1.45; }
 .workspace .directoryBack { display: none; }
 .workspace .scaleControl {
   display: flex; align-items: flex-start; gap: 12px; padding: 6px 1px 0 0; min-height: 35px; width: 100%;
   border: 0; border-radius: 0; background: transparent; text-align: left; color: var(--muted);
 }
-.scaleControl strong { color: var(--ink); font-weight: 650; }
+.scaleControl strong { color: var(--ink); font-weight: 600; }
 .scaleControl span:last-child { margin-left: auto; color: var(--focus); white-space: nowrap; }
 .directoryInspector > section { border-top: 1px solid var(--border); padding-top: 17px; }
 .directoryInspector section p { color: var(--muted); line-height: 1.45; }
-.directoryEvidence { min-height: 196px; }
-.directoryEvidence dl { margin-top: 10px; font-size: 12px; }
+.directoryInspector section .eyebrow { line-height: 14px; letter-spacing: .5px; }
+.directoryInspector > .directoryEvidence { min-height: 196px; padding-top: 19px; }
+.directoryEvidence dl { margin-top: 11px; font-size: 12px; }
 .directoryEvidence dl div { min-height: 32px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .directoryEvidence dt { color: var(--muted); }
-.directoryEvidence dd { margin: 0; font-weight: 650; text-align: right; }
-.directoryReference { margin-top: 12px; }
+.directoryEvidence dd { margin: 0; font-weight: 600; text-align: right; }
+.directoryReference { margin-top: 3px; }
 .directoryReference a { display: inline-flex; align-items: center; min-height: 36px; font-weight: 600; color: var(--focus); }
 .directoryRelation { min-height: 161px; }
 .workspace .relationCard {
-  width: 100%; margin: 12px 0 13px; padding-inline: 12px; border: 0; border-radius: 8px;
+  width: 100%; margin: 14px 0 13px; padding-inline: 12px; border: 0; border-radius: 8px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left;
-  font-size: 14px; background: var(--secondary);
+  font-size: 14px; font-weight: 600; background: var(--secondary);
 }
-.relationCard span { color: var(--focus); }
+.relationCard span { color: var(--focus); font-size: 17px; font-weight: 500; }
 .directoryMilestone { min-height: 113px; }
 .directoryMilestone p { margin-top: 13px; }
 .directoryActions { margin-top: 13px; display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 145px); gap: 6px; }
@@ -423,15 +437,23 @@
 .dialogKnowledge + .dialogActions { margin-top: 34px; }
 .dialogKnowledge h3 { margin-bottom: 6px; }
 .dialogDecision + .dialogDecision { margin-top: 12px; }
-.mapDialog:has(.scaleGuide) { border-radius: 10px; }
-.mapDialog:has(.scaleGuide) h2 { margin-top: 16px; }
-.mapDialog:has(.scaleGuide) h2 + p { font-size: 14px; }
-.workspace .scaleGuide { list-style: none; padding: 0; margin: 16px 0 14px; display: grid; gap: 17px; }
-.workspace .scaleGuide li { display: grid; grid-template-columns: 22px 1fr; align-items: start; gap: 10px; margin: 0; line-height: 1.35; }
-.scaleGuide li > strong { font-size: 16px; }
-.scaleGuide li div strong { font-size: 14px; font-weight: 600; }
-.scaleGuide p { margin-top: 4px; font-size: 12px; }
-.scaleGuide ~ .dialogActions { margin-top: 15px; }
+.mapDialog[open]:has(.scaleGuide) {
+  display: grid; gap: 16px; align-content: start;
+  border-radius: 10px; padding: 24px 22px 24px 24px;
+}
+.mapDialog:has(.scaleGuide) > .eyebrow { font-weight: 700; line-height: 14px; letter-spacing: 0; }
+.mapDialog:has(.scaleGuide) h2 { margin: 0; line-height: 33px; }
+.mapDialog:has(.scaleGuide) h2 + p { font-size: 14px; line-height: 19px; }
+.workspace .scaleGuide { display: grid; gap: 16px; list-style: none; padding: 0; margin: 0; }
+.workspace .scaleGuide li {
+  display: grid; grid-template-columns: 20px minmax(0, 266px); gap: 12px; align-items: start; margin: 0;
+}
+.scaleGuide li > strong { font-size: 17px; line-height: 23px; }
+.scaleGuide li div { display: grid; gap: 2px; }
+.scaleGuide li div strong { font-size: 14px; font-weight: 600; line-height: 19px; }
+.scaleGuide p, .mapDialog .scaleGuide + p { margin: 0; font-size: 12px; line-height: 16px; }
+.scaleGuide ~ .dialogActions { margin-top: 0; }
+.mapDialog .scaleGuide ~ .dialogActions > button { width: 145px; }
 
 @media (max-width: 900px) {
   .directoryLayout, .directoryLayout:has(> aside) { display: block; }
@@ -439,7 +461,8 @@
   .shell:has(.directoryLayout) { display: block; }
   .shell:has(.directoryLayout) .rail { position: static; min-height: 120px; padding: 12px 24px 0 22px; background: var(--canvas); border: 0; }
   .shell:has(.directoryLayout) .brandRow { display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0; }
-  .shell:has(.directoryLayout) .mobilePrivate { display: inline-flex; justify-content: center; align-items: center; min-width: 80px; min-height: 28px; font-size: 11px; background: transparent; }
+  .shell:has(.directoryLayout) .mobilePrivate { display: inline-flex; justify-content: center; align-items: center; min-width: 80px; min-height: 28px; margin-right: 24px; font-size: 11px; font-weight: 500; background: transparent; }
+  .shell:has(.directoryLayout) .brand { font-size: 21px; font-weight: 700; line-height: 29px; }
   .shell:has(.directoryLayout) .brand small, .shell:has(.directoryLayout) .railEnd, .header[data-directory="true"] { display: none; }
   .shell:has(.directoryLayout) .rail nav { display: flex; gap: 8px; margin-top: 6px; }
   .shell:has(.directoryLayout) .rail nav a {
@@ -454,18 +477,23 @@
   .directoryIntro { margin-top: 37px; }
   .directoryIntro h2 { font-size: 28px; }
   .directoryIntro p { margin-top: 11px; font-size: 13px; min-height: 38px; }
-  .directoryCount { margin-top: 17px; margin-bottom: 13px; padding-right: 24px; font-size: 10px; text-transform: uppercase; }
+  .directoryCount { margin-top: 17px; margin-bottom: 13px; padding-right: 22px; font-size: 10px; text-transform: uppercase; }
   .directoryCount .desktopOnly { display: none; }
-  .workspace .guideLink { order: 0; padding-inline: 0; min-width: 0; font-size: 12px; }
+  .directoryCount > span:nth-child(2) { min-width: 0; text-align: left; }
+  .workspace .guideLink { order: 0; padding-inline: 0; min-width: min(136px, 48%); font-size: 12px; }
   .directoryGrid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .workspace .directoryCard { grid-template-columns: minmax(0, 1fr) 65px 16px; gap: 3px 8px; min-height: 68px; padding: 13px 15px; border-radius: 11px; }
   .directoryCard strong { font-size: 14px; line-height: 20px; }
   .directoryCard .desktopOnly { display: none; }
   .directoryCard .mobileOnly { display: inline; }
+  .cardAssessment { transform: translateX(-2px); }
+  .cardAssessment[data-rated="false"] { transform: translateX(-10px); }
   .cardDescription { grid-column: 1 / 3; }
   .cardArrow { display: block; grid-area: 1 / 3 / 3 / 4; align-self: center; color: var(--focus); font-size: 18px; text-align: center; }
   .directoryFrame { min-height: calc(100dvh - 134px); }
   .directoryInspector { padding: 6px 22px 22px; background: var(--canvas); }
+  .directoryGoal { margin-top: 4px; min-height: 45px; }
+  .directoryInspector > .directoryRelation { padding-top: 18px; }
   .workspace .directoryBack {
     display: block; min-height: 40px; background: transparent; border: 0; padding: 0; margin-bottom: 10px;
     color: var(--focus); font-size: 13px; font-weight: 600;

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { containsOrigin, mapHref, type Component, type ComponentOrigin } from "@/lib/living-map/component-workspace";
 import type { ComponentGoal } from "@/lib/living-map/component-workspace-server";
-import { decisionLabels, decisionRecordedTime } from "@/lib/living-map/scoped-session";
+import { decisionStatusLabel, decisionRecordedTime } from "@/lib/living-map/scoped-session";
 import { formatTime, label } from "../control-room-model";
 import { FollowUpEvidence, originHref, type FollowUp } from "../linked-engineering";
 import { goalHref } from "../goals/workspace-location";
@@ -83,7 +83,7 @@ export function ActivityWorkspace({ area, data, component, selected, select }: {
   const decisions: RecordRow[] = visibleDecisions.map(item => {
     const time = history ? decisionRecordedTime(item.updated, item.created) : undefined;
     return {
-      id: "decision:" + item.id, title: item.text, summary: (item.authority?.mode === "fixture" ? "Test fixture · " : "") + decisionLabels[item.status],
+      id: "decision:" + item.id, title: item.text, summary: decisionStatusLabel(item),
       source: "Decision", components: item.components, href: sessionHref(item.components[0], item.sessionId) + "#decision-" + item.id,
       action: "Open decision", next: item.status === "awaiting_approval" ? "Review the exact proposed wording."
         : item.status.startsWith("sync_") ? "Review the exact Brain write and its current authority."

@@ -9,7 +9,7 @@ import { evidenceHref, formatRate, formatTime, label } from "../control-room-mod
 import { FollowUpEvidence, originHref, type FollowUp } from "../linked-engineering";
 import { goalHref, intakeHref } from "../goals/workspace-location";
 import { activeGoal, areaName, implementationLabel, verificationLabel, type Inspector, type MapSnapshot } from "./map-model";
-import { decisionLabels } from "@/lib/living-map/scoped-session";
+import { decisionStatusLabel } from "@/lib/living-map/scoped-session";
 import { ComponentNotes } from "./notes";
 import { SessionIndex, sessionHref, useSessionIndex } from "./scoped-sessions";
 import styles from "./workspace.module.css";
@@ -215,7 +215,7 @@ export function ComponentKnowledge({ component, snapshot, goals }: {
         <summary>Pending decisions</summary>
         <ul>{pending.map(decision => <li key={decision.id}>
           <Link href={sessionHref(component.id, decision.sessionId) + "#decision-" + decision.id} prefetch={false}>{decision.text}</Link>
-          <small>{decisionLabels[decision.status]}</small>
+          <small>{decisionStatusLabel(decision)}</small>
         </li>)}</ul>
       </details>}
       {snapshot.author ? <ComponentNotes key={component.id} component={component} author={snapshot.author} goals={goals} />

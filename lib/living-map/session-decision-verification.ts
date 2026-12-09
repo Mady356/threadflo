@@ -1,4 +1,5 @@
-import { refreshBrainIndex, verifyPinnedDecisions } from "./decision-authority";
+import { authorityMode, refreshBrainIndex, verifyPinnedDecisions } from "./decision-authority";
+import { verifiedAssessment } from "./assessment-revision";
 import { SharedKnowledge } from "./shared-knowledge";
 import type { SessionContext } from "./scoped-session";
 
@@ -22,5 +23,10 @@ export async function verifySessionDecisions(store: SharedKnowledge, root: strin
       throw new Error("decision_changed");
     return current;
   });
-  await verifyPinnedDecisions(root, synced);
+  const external = synced.filter(decision => {
+    if (!decision.assessment) return true;
+    if (!verifiedAssessment(decision, authorityMode() === "fixture")) throw new Error("decision_changed");
+    return false;
+  });
+  await verifyPinnedDecisions(root, external);
 }

@@ -6,7 +6,9 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { projectComponentRegistry } from "../lib/living-map/component-workspace";
 import { syncDecision, verifyPinnedDecisions } from "../lib/living-map/decision-authority";
-import { contextChanges, sessionCommand, sessionFor, synchronizeDecision } from "../lib/living-map/scoped-session-service";
+import { contextChanges, publishedAssessments, sessionCommand, sessionFor, synchronizeDecision } from "../lib/living-map/scoped-session-service";
+import { itemGoal } from "../lib/living-map/directory-items";
+import { verifySessionDecisions } from "../lib/living-map/session-decision-verification";
 import { SharedKnowledge } from "../lib/living-map/shared-knowledge";
 import { currentBaseline } from "../scripts/engineering-control-plane/phase4/baseline.mjs";
 import { WorkspaceStore } from "../scripts/engineering-control-plane/phase4/state.mjs";
@@ -152,4 +154,60 @@ test("Docs adapter uses the exact revision guard and reads back after a lost ack
   concurrentEdit = true;
   await assert.rejects(syncDecision("/unused", { ...decision, id: randomUUID() }), /brain_access_failed/);
   assert.equal(inserted.length, 1);
+});
+
+test("assessment approval checks the exact goal and current predecessor atomically", async t => {
+  environment(t, "unconfigured");
+  const root = mkdtempSync(join(tmpdir(), "threadflo-assessment-"));
+  const db = join(root, "state.sqlite");
+  const ledger = new SharedKnowledge(db);
+  const goals = new WorkspaceStore(db);
+  t.after(() => { goals.close(); ledger.close(); rmSync(root, { force: true, recursive: true }); });
+  const registry = projectComponentRegistry(null, () => null);
+  const item = registry.components.find(item => item.id === "model:visual-matching")!;
+  const goal = itemGoal(item);
+  const first = randomUUID(), followup = randomUUID();
+  const send = (session: string, action: string, input: object, selectedRegistry = registry) =>
+    sessionCommand(ledger, goals, founder, selectedRegistry, {
+      action, key: randomUUID(), session, version: ledger.session(session)?.version, input,
+    });
+  for (const session of [first, followup])
+    send(session, "create", { title: "Review visual matching", objective: "Review the goal against a synthetic example.",
+      components: [item.id], writable: [item.id] });
+  const base = { item: item.id, goal, score: 2, rationale: "Synthetic fixture example",
+    evidence: ["https://example.invalid/fixture"], milestone: "Review more examples" };
+  const one = randomUUID(), two = randomUUID(), rival = randomUUID();
+  assert.throws(() => send(first, "propose_assessment", { ...base, id: one, goal: "Earlier goal" }), /decision_changed/);
+  assert.throws(() => send(first, "propose_assessment", { ...base, id: one, score: 6 }), /invalid_command/);
+  assert.throws(() => send(first, "propose_assessment", { ...base, id: one, evidence: [] }), /invalid_command/);
+  assert.throws(() => send(first, "propose_assessment", { ...base, id: one, milestone: null }), /invalid_command/);
+  send(first, "propose_assessment", { ...base, id: one });
+  assert.deepEqual(publishedAssessments(ledger, founder, registry), {});
+  send(first, "submit_decision", { id: one, version: 1 });
+  const changedRegistry = { ...registry, components: registry.components.map(record =>
+    record.id === item.id ? { ...record, summary: "New goal" } : record) };
+  assert.throws(() => send(first, "approve", { id: one, version: 2 }, changedRegistry), /decision_changed/);
+  send(first, "approve", { id: one, version: 2 });
+  const original = publishedAssessments(ledger, founder, registry)[item.id];
+  assert.equal(original.assessment.score, 2);
+  assert.deepEqual(publishedAssessments(ledger, { id: randomUUID(), founder: true }, registry), {});
+  assert.deepEqual(publishedAssessments(ledger, founder, changedRegistry), {});
+  assert.throws(() => send(first, "propose", { id: randomUUID(), components: [item.id],
+    text: "Ordinary decision.", rationale: "Separate decision.", previous: { id: one, revision: original.revision } }), /decision_conflict/);
+  send(first, "pin", { decisions: [{ id: one, revision: original.revision }] });
+  const pinned = ledger.session(first)!.pinned;
+  await verifySessionDecisions(ledger, root, pinned);
+  send(followup, "propose_assessment", { ...base, id: two, score: 3 });
+  send(followup, "propose_assessment", { ...base, id: rival, score: 4 });
+  for (const id of [two, rival]) send(followup, "submit_decision", { id, version: 1 });
+  assert.equal(publishedAssessments(ledger, founder, registry)[item.id].revision, original.revision);
+  send(followup, "approve", { id: two, version: 2 });
+  assert.throws(() => send(followup, "approve", { id: rival, version: 2 }), /decision_conflict/);
+  assert.equal(publishedAssessments(ledger, founder, registry)[item.id].assessment.score, 3);
+  assert.equal(ledger.decision(one)?.authority?.revision, original.revision);
+  assert.equal(ledger.decision(rival)?.status, "awaiting_approval");
+  assert.equal(pinned.decisions[0].assessment?.revision, original.revision);
+  await assert.rejects(verifySessionDecisions(ledger, root, pinned), /decision_changed/);
+  process.env.THREADFLO_BRAIN_MODE = "fixture";
+  assert.deepEqual(publishedAssessments(ledger, founder, registry), {});
 });

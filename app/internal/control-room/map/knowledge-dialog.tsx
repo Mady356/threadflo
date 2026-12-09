@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Component, ComponentNote } from "@/lib/living-map/component-workspace";
-import { decisionLabels } from "@/lib/living-map/scoped-session";
+import { decisionStatusLabel } from "@/lib/living-map/scoped-session";
 import { itemType } from "./directory-model";
 import { MapDialog } from "./map-dialog";
 import { areaName } from "./map-model";
@@ -53,7 +53,7 @@ export function KnowledgeDialog({ item, enabled, close }: { item: Component; ena
           <details><summary>Exact wording revision</summary><code>{record.authority?.revision}</code></details>
         </article>)}
         {pending.length > 0 && <details><summary>Pending decisions</summary><ul>{pending.map(record =>
-          <li key={record.id}><Link href={sessionHref(item.id, record.sessionId) + "#decision-" + record.id} prefetch={false}>{record.text}</Link> · {decisionLabels[record.status]}</li>)}</ul></details>}
+          <li key={record.id}><Link href={sessionHref(item.id, record.sessionId) + "#decision-" + record.id} prefetch={false}>{record.text}</Link> · {decisionStatusLabel(record)}</li>)}</ul></details>}
         {(history.next || history.failed) && <button type="button" disabled={history.pending} onClick={history.loadMore}>
           {history.failed ? "Retry decisions" : "Load older decisions"}
         </button>}

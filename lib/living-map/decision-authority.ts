@@ -6,7 +6,7 @@ import { projectBrainDecisions } from "./brain-index";
 import type { Decision } from "./scoped-session";
 
 const limit = 4 * 1024 * 1024;
-type Authority = Exclude<Decision["authority"], null>;
+type Authority = NonNullable<Decision["authority"]> & { mode: "brain" | "fixture" };
 type DocumentRead = { revision: string; lines: string[]; insertAt: number; sectionReady?: boolean };
 type Entry = ReturnType<typeof decisionEntry>;
 type AuthorityStore = {

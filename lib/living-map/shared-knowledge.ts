@@ -26,6 +26,9 @@ export class SharedKnowledge extends ComponentNotes {
         id TEXT PRIMARY KEY, session TEXT NOT NULL REFERENCES scoped_sessions(id), record TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS scoped_decisions_session ON scoped_decisions(session);
+      CREATE UNIQUE INDEX IF NOT EXISTS scoped_current_assessment ON scoped_decisions(
+        json_extract(record, '$.assessment.fixture'), json_extract(record, '$.assessment.item')
+      ) WHERE json_extract(record, '$.status')='approved' AND json_extract(record, '$.authority.mode')='ledger';
       CREATE TABLE IF NOT EXISTS scoped_decision_versions (
         decision TEXT NOT NULL REFERENCES scoped_decisions(id), version INTEGER NOT NULL, record TEXT NOT NULL,
         PRIMARY KEY(decision,version)
@@ -108,6 +111,13 @@ export class SharedKnowledge extends ComponentNotes {
       decisions: page.map(decode<Decision>),
       next: rows.length > historyPageSize ? { id: last.id, at: last.at } : null,
     };
+  }
+
+  approvedAssessments(fixture: boolean, item?: string) {
+    return this.all(`SELECT record FROM scoped_decisions WHERE json_extract(record, '$.status')='approved'
+      AND json_extract(record, '$.authority.mode')='ledger' AND json_extract(record, '$.assessment.fixture')=?
+      ${item ? "AND json_extract(record, '$.assessment.item')=?" : ""}`, Number(fixture), ...(item ? [item] : []))
+      .map(decode<Decision>);
   }
 
   relatedDecisions(components: string[], authority?: "brain" | "fixture") {

@@ -5,19 +5,21 @@ import type { Component } from "@/lib/living-map/component-workspace";
 import { mapHref } from "@/lib/living-map/component-workspace";
 import type { MapSnapshot, Inspector } from "./map-model";
 import { areaName } from "./map-model";
-import { cardDescription, directories, itemAssessment, itemBrief, itemType, type Directory } from "./directory-model";
-import { Reference } from "./inspector";
+import { cardDescription, itemGoal } from "@/lib/living-map/directory-items";
+import type { ApprovedAssessment } from "@/lib/living-map/scoped-session";
+import { directories, itemAssessment, itemBrief, itemType, type Directory } from "./directory-model";
 import { MapDialog } from "./map-dialog";
 import { sessionHref, useSessionIndex } from "./scoped-sessions";
 import styles from "./workspace.module.css";
 
-export function DirectoryCard({ item, selected, fixture, open }: {
-  item: Component; selected: boolean; fixture?: boolean; open: () => void;
+export function DirectoryCard({ item, selected, fixture, approved, open }: {
+  item: Component; selected: boolean; fixture?: boolean; approved?: ApprovedAssessment; open: () => void;
 }) {
   const [desktop, mobile] = cardDescription(item);
+  const assessment = itemAssessment(item.id, approved, fixture);
   return <button type="button" className={styles.directoryCard} aria-current={selected || undefined} data-component={item.id} onClick={open}>
     <strong>{areaName(item)}</strong>
-    <span className={styles.cardAssessment}>{itemAssessment(item.id, fixture).label}</span>
+    <span className={styles.cardAssessment} data-rated={Boolean(assessment.status)}>{assessment.label}</span>
     <span className={styles.cardDescription}><span className={styles.desktopOnly}>{desktop}</span><span className={styles.mobileOnly}>{mobile}</span></span>
     <span className={styles.cardArrow} aria-hidden="true">›</span>
   </button>;
@@ -28,10 +30,11 @@ export function DirectoryInspector({ item, directory, snapshot, close, showScale
   select: (id: string) => void; setTab: (tab: Inspector) => void; browseMembers: () => void;
 }) {
   const { data: knowledge, failed } = useSessionIndex(item.id, snapshot.notesAllowed);
-  const focus = knowledge?.decisions.find(record => record.status === "approved" && record.authority && record.components.includes(item.id));
+  const focus = knowledge?.decisions.find(record => record.status === "approved" && !record.assessment && record.authority && record.components.includes(item.id));
   const saved = knowledge?.sessions.filter(session => session.status !== "archived") ?? [];
   const brief = itemBrief(item.id);
-  const assessment = itemAssessment(item.id, snapshot.designFixture);
+  const approved = snapshot.assessments?.[item.id];
+  const assessment = itemAssessment(item.id, approved, snapshot.designFixture);
   const relation = brief?.relation;
   const target = relation?.id;
   const title = areaName(item);
@@ -41,7 +44,7 @@ export function DirectoryInspector({ item, directory, snapshot, close, showScale
     <button type="button" className={styles.directoryBack} onClick={close}>‹ &nbsp;All {directories[directory].name.toLowerCase()}</button>
     <span className={styles.eyebrow}>{itemType(item)}</span>
     <h2>{title}</h2>
-    <p className={styles.directoryGoal}>Goal · {brief?.goal ?? (item.kind === "module" ? cardDescription(item)[0] + "." : item.summary)}</p>
+    <p className={styles.directoryGoal}>Goal · {itemGoal(item) ?? item.summary}</p>
     <button className={styles.scaleControl} type="button" onClick={showScale} aria-label="Open goal progress scale">
       <strong>Goal progress</strong><span data-assessment>{assessment.label}{assessment.status && " · " + assessment.status}</span><span>Scale ›</span>
     </button>
@@ -50,9 +53,9 @@ export function DirectoryInspector({ item, directory, snapshot, close, showScale
       {brief ? <>
         <dl>{(snapshot.designFixture ? brief.fixtureRows ?? brief.rows : brief.rows).map(([name, value]) =>
           <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
-        <p className={styles.directoryReference}><Reference reference={brief.reference.url} revision={snapshot.registry.revision}>
+        <p className={styles.directoryReference}><a href={brief.reference.url} target="_blank" rel="noreferrer">
           {brief.reference.title} &nbsp;›
-        </Reference></p>
+        </a></p>
       </> : <>
         <p>{item.gap ?? "Review the registered sources and verify the workflow against the stated goal."}</p>
         <button type="button" className={styles.textButton} onClick={() => setTab("evidence")}>Open source evidence ›</button>
@@ -69,8 +72,15 @@ export function DirectoryInspector({ item, directory, snapshot, close, showScale
       </p> : <p>{relation?.detail ?? (failed ? "Decision records are unavailable." : "No verified direction is recorded for this area.")}</p>}
     </section>
     <section className={styles.directoryMilestone}>
-      <h3 className={styles.eyebrow}>{brief?.milestoneTitle ?? "First review"}</h3>
-      <p>{brief?.milestone ?? "Review the current evidence and agree on a next milestone for this goal."}</p>
+      <h3 className={styles.eyebrow}>{approved ? "Next milestone" : brief?.milestoneTitle ?? "First review"}</h3>
+      <p>{approved ? approved.assessment.milestone ?? "Goal met." :
+        brief?.milestone ?? "Review the current evidence and agree on a next milestone for this goal."}</p>
+      {approved && <details>
+        <summary>{approved.assessment.fixture ? "Test fixture · Assessment rationale and evidence" : "Assessment rationale and evidence"}</summary>
+        <p>{approved.rationale}</p>
+        <ul>{approved.evidence.map(url => <li key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>
+        <Link href={sessionHref(item.id, approved.sessionId) + "#decision-" + approved.id} prefetch={false}>Open approved assessment</Link>
+      </details>}
     </section>
     <section className={styles.directoryNext}>
       <h3 className={styles.eyebrow}>Next action</h3>

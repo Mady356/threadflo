@@ -1,4 +1,6 @@
 import type { Component } from "@/lib/living-map/component-workspace";
+import { cards } from "@/lib/living-map/directory-items";
+import type { ApprovedAssessment } from "@/lib/living-map/scoped-session";
 
 export const directories = {
   products: { name: "Product areas", plural: "areas", eyebrow: "Product areas", description: "Explore Threadflo’s workflows and their goals." },
@@ -7,34 +9,13 @@ export const directories = {
 } as const;
 export type Directory = keyof typeof directories;
 
-const cards = {
-  "module:purchase": ["Record supplier purchases and returns", "Purchases and returns"],
-  "module:inventory": ["Track pieces, quantities and availability", "Stock availability"],
-  "module:production": ["Track job work from issue through receipt", "Job work and piece movement"],
-  "module:sales": ["Record sales, returns and exchanges", "Sales and returns"],
-  "module:masters": ["Maintain the product and party records", "Product and party records"],
-  "module:vision": ["Capture visual evidence for a design", "Product photography"],
-  "module:intelligence": ["Explore what the business data can explain", "Business insights"],
-  "module:bridge": ["Connect incoming and outgoing records", "Connected systems"],
-  "module:accounting": ["Review accounting records and exports", "Financial records"],
-  "module:observability": ["Review errors, signals and support issues", "Diagnostics and support"],
-  "agent:order-operations": ["Order exceptions and staff follow-up", "Orders and fulfilment"],
-  "agent:product-stock": ["Stock availability and purchase recommendations", "Stock availability"],
-  "agent:advertising": ["Creative review and campaign preparation", "Creative review"],
-  "agent:customer-assistance": ["Staff answers grounded in product evidence", "Staff-assisted answers"],
-  "model:visual-matching": ["Recognize the same design across product photos", "Design recognition"],
-  "model:internal-intelligence": ["Connect business records into traceable profiles", "Evidence-backed business profiles"],
-} as const;
-
 export const directoryOf = (id: string): Directory => id.startsWith("agent:") ? "agents" : id.startsWith("model:") ? "models" : "products";
 export const directoryItems = (directory: Directory, nodes: Component[]) =>
   Object.keys(cards).filter(id => directoryOf(id) === directory).flatMap(id => nodes.find(node => node.id === id) ?? []);
-export const cardDescription = (item: Component) => cards[item.id as keyof typeof cards] ?? [item.summary, item.summary];
 export const itemType = (item: Component) => ({ module: "Product area", agent: "Agent", model: "Model" })[
   item.kind as "module" | "agent" | "model"] ?? "Component";
 
 type Brief = {
-  goal?: string;
   evidenceTitle: string;
   rows: [string, string][];
   fixtureRows?: [string, string][];
@@ -47,7 +28,6 @@ type Brief = {
 const figma = (node: string) => "https://www.figma.com/design/ma4D4N0ZqiLaChtxI3g50W?node-id=" + node;
 const briefs: Record<string, Brief> = {
   "module:production": {
-    goal: "Track every piece from issue to receipt and reconcile its movement.",
     evidenceTitle: "Current focus",
     rows: [["Workflow", "Job work"], ["Interaction", "Scan a piece label"], ["Expected result", "Open matching product"]],
     reference: { title: "Approved design", url: figma("58-102") },
@@ -82,7 +62,8 @@ const briefs: Record<string, Brief> = {
   },
 };
 export const itemBrief = (id: string): Brief | undefined => briefs[id];
-export function itemAssessment(id: string, fixture?: boolean) {
+export function itemAssessment(id: string, approved?: ApprovedAssessment, fixture?: boolean) {
+  if (approved) return { label: approved.assessment.score + " / 5", status: "Approved" };
   const score = fixture ? itemBrief(id)?.fixtureScore : undefined;
   return score ? { label: score + " / 5", status: "Provisional" } : { label: "Not rated", status: null };
 }

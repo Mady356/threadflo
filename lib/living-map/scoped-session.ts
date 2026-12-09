@@ -2,22 +2,28 @@ import type { ComponentNote } from "./component-workspace";
 
 export type DecisionRef = { id: string; revision: string };
 export type DecisionStatus = "draft" | "proposed" | "awaiting_approval" | "sync_pending" | "sync_failed" | "approved" | "superseded";
+export type GoalAssessment = {
+  item: string; goal: string; score: 1 | 2 | 3 | 4 | 5; milestone: string | null; fixture: boolean;
+};
 export type Decision = {
   id: string; sessionId: string; version: number; status: DecisionStatus;
   text: string; rationale: string; criteria: string[]; components: string[];
   evidence: string[]; discussion: string[]; sources: { id: string; component: string; version: number }[]; previous: DecisionRef | null;
   author: string; created: string; updated: string;
-  approval: { by: string; at: string; version: number; authority: "brain" | "fixture" } | null;
-  authority: { mode: "brain" | "fixture"; reference: string | null; revision: string } | null;
+  approval: { by: string; at: string; version: number; authority: "brain" | "fixture" | "ledger" } | null;
+  authority: { mode: "brain" | "fixture" | "ledger"; reference: string | null; revision: string } | null;
   syncError: string | null;
+  assessment?: GoalAssessment;
   writeAuthorization?: { founder: string; approvedVersion: number; at: string };
 };
+export type ApprovedAssessment = Pick<Decision, "id" | "sessionId" | "rationale" | "evidence"> &
+  { assessment: GoalAssessment; revision: string };
 export type DecisionSummary = Pick<Decision, "id" | "sessionId" | "status" | "text" | "components" | "authority">
-  & Partial<Pick<Decision, "created" | "updated">>;
+  & Partial<Pick<Decision, "created" | "updated" | "assessment">>;
 export type DecisionHistory = { decisions: DecisionSummary[]; next: string | null };
 
-export function summarizeDecision({ id, sessionId, status, text, components, authority, created, updated }: Decision): DecisionSummary {
-  return { id, sessionId, status, text, components, authority, created, updated };
+export function summarizeDecision({ id, sessionId, status, text, components, authority, created, updated, assessment }: Decision): DecisionSummary {
+  return { id, sessionId, status, text, components, authority, created, updated, ...(assessment && { assessment }) };
 }
 
 export function decisionRecordedTime(updated: unknown, created: unknown) {
@@ -33,6 +39,7 @@ export function decisionRecordedTime(updated: unknown, created: unknown) {
 }
 
 export type ProvenDecision = Pick<Decision, "id" | "text" | "criteria" | "components" | "rationale" | "previous" | "authority"> & {
+  assessment?: ApprovedAssessment;
   indexed?: { title: string; approval: string; documentRevision: string; predecessor?: string };
 };
 export type BrainReadStatus = {
@@ -62,7 +69,7 @@ export type SessionGoal = { id: string; title: string; status: string; candidate
 };
 export type SessionView = {
   session: ScopedSession; read: string[]; write: string[]; founder: boolean;
-  components: { id: string; name: string; summary: string }[];
+  components: { id: string; name: string; summary: string; goal?: string }[];
   findings: { id: string; title: string }[];
   notes: ComponentNote[]; decisions: Decision[]; goals: SessionGoal[];
   activity: SessionActivity[];
@@ -76,3 +83,9 @@ export const decisionLabels: Record<DecisionStatus, string> = {
   sync_pending: "Approval recorded · awaiting Brain synchronization", sync_failed: "Synchronization failed",
   approved: "Approved and synchronized", superseded: "Superseded",
 };
+
+export function decisionStatusLabel(decision: Pick<Decision, "status" | "authority" | "assessment">) {
+  const fixture = decision.authority?.mode === "fixture" || decision.assessment?.fixture;
+  const label = decision.assessment && decision.status === "approved" ? "Approved assessment" : decisionLabels[decision.status];
+  return (fixture ? "Test fixture · " : "") + label;
+}

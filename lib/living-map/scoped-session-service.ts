@@ -3,11 +3,13 @@ import { containsPrivateMaterial } from "@/scripts/engineering-control-plane/pha
 import { WorkspaceStore, followUpFor } from "@/scripts/engineering-control-plane/phase4/state.mjs";
 import { engineeringGoalId } from "@/lib/observability/engineering-goals";
 import { containsOrigin, type ComponentRegistry } from "./component-workspace";
+import { itemGoal } from "./directory-items";
+import { assessmentRevision, verifiedAssessment } from "./assessment-revision";
 import { noteChange } from "./component-notes";
 import { SharedKnowledge } from "./shared-knowledge";
 import { authorityMode, canRefreshBrainIndex, syncDecision } from "./decision-authority";
 import { component, decisionRef, id, invalid, link, list, object, short, version } from "./scoped-session-schema";
-import type { BrainReadStatus, Decision, HandoffNote, ProvenDecision, ScopedSession, SessionContext, SessionGoal, SessionView } from "./scoped-session";
+import type { ApprovedAssessment, BrainReadStatus, Decision, GoalAssessment, HandoffNote, ProvenDecision, ScopedSession, SessionContext, SessionGoal, SessionView } from "./scoped-session";
 
 export type KnowledgeActor = { id: string; founder: boolean; read?: string[]; write?: string[]; session?: string };
 const subset = (items: string[], scope: string[]) => items.every(item => scope.includes(item));
@@ -76,8 +78,28 @@ function safeText(value: unknown, max: number) {
 
 const proven = (decision: Decision): ProvenDecision => {
   const { id, text, criteria, components, rationale, previous, authority } = decision;
-  return { id, text, criteria, components, rationale, previous, authority };
+  const assessment = decision.assessment && verifiedAssessment(decision, authorityMode() === "fixture");
+  return { id, text, criteria, components, rationale, previous: assessment ? null : previous, authority,
+    ...(assessment && { assessment }) };
 };
+
+export function publishedAssessments(store: SharedKnowledge, actor: KnowledgeActor, registry: ComponentRegistry) {
+  const fixture = authorityMode() === "fixture";
+  const assessments: Record<string, ApprovedAssessment> = {};
+  for (const decision of store.approvedAssessments(fixture)) {
+    const record = verifiedAssessment(decision, fixture);
+    if (!record) continue;
+    const source = store.session(decision.sessionId);
+    const item = registry.components.find(item => item.id === record.assessment.item);
+    if (source && sessionAccess(source, actor) && item && itemGoal(item) === record.assessment.goal)
+      assessments[item.id] = record;
+  }
+  return assessments;
+}
+
+function sessionApprovedAssessments(store: SharedKnowledge, sessionId: string, fixture: boolean) {
+  return store.decisions(sessionId).filter(item => item.status === "approved" && verifiedAssessment(item, fixture));
+}
 
 export function brainStatus(store: SharedKnowledge): BrainReadStatus {
   const index = store.brainIndex();
@@ -97,12 +119,15 @@ export function captureSessionContext(store: SharedKnowledge, session: ScopedSes
     const historical = indexed.find(item => item.id === ref.id && item.authority?.revision === ref.revision);
     if (historical) return historical;
     const decision = store.decision(ref.id);
-    if (!decision || decision.authority?.revision !== ref.revision || decision.authority.mode !== decisionMode ||
+    if (!decision || decision.authority?.revision !== ref.revision ||
+        (decision.authority.mode !== decisionMode && (decision.sessionId !== session.id ||
+          !verifiedAssessment(decision, decisionMode === "fixture"))) ||
         decision.status !== "approved" || !subset(decision.components, session.components)) throw new Error("decision_changed");
     return proven(decision);
   });
   const knownDecisions = [...indexed, ...store.relatedDecisions(session.components, decisionMode)
-    .filter(item => item.status === "approved")].flatMap(item => item.authority ? [{ id: item.id, revision: item.authority.revision }] : []);
+    .filter(item => item.status === "approved"),
+    ...sessionApprovedAssessments(store, session.id, decisionMode === "fixture")].flatMap(item => item.authority ? [{ id: item.id, revision: item.authority.revision }] : []);
   const findings = registry.findings.filter(item => session.findings.includes(item.id));
   return {
     schemaVersion: 1, repository: registry.revision, registry: registry.graphVersion,
@@ -122,12 +147,14 @@ export function contextChanges(store: SharedKnowledge, session: ScopedSession, r
     if (decision.indexed) return indexed.some(item => item.id === decision.id && item.authority?.revision === decision.authority?.revision)
       ? [] : [{ id: decision.id, reason: "The reviewed wording in the Brain changed or could not be identified." }];
     const latest = store.decision(decision.id);
-    return latest?.status !== "approved" || latest.authority?.mode !== mode || latest.authority?.revision !== decision.authority?.revision
+    return latest?.status !== "approved" || latest.authority?.revision !== decision.authority?.revision ||
+      (latest.authority?.mode !== mode && !verifiedAssessment(latest, mode === "fixture"))
       ? [{ id: decision.id, reason: "An attached decision was superseded or its authority changed." }] : [];
   });
   if (session.pinned.knownDecisions) {
     const known = session.pinned.knownDecisions;
-    const newlyApproved = store.relatedDecisions(session.components, mode).some(item =>
+    const newlyApproved = [...store.relatedDecisions(session.components, mode),
+      ...sessionApprovedAssessments(store, session.id, mode === "fixture")].some(item =>
       item.status === "approved" && !known.some(ref => ref.id === item.id && ref.revision === item.authority?.revision));
     if (newlyApproved || indexed.some(item => !known.some(ref => ref.id === item.id && ref.revision === item.authority?.revision))) changed.push({ id: "decisions", reason: "A newer approved decision covers this scope. Review it before pinning the context again." });
   }
@@ -160,16 +187,25 @@ export function sessionView(store: SharedKnowledge, goals: WorkspaceStore, actor
   return {
     session: { ...session, linkedGoals: session.linkedGoals.filter(goal => goals.canReadKnowledgeHandoff(goal, actor.id)) },
     read: session.components, write, founder: actor.founder,
-    components: registry.components.filter(item => session.components.includes(item.id)).map(({ id, name, summary }) => ({ id, name, summary })),
+    components: registry.components.filter(item => session.components.includes(item.id)).map(item => {
+      const { id, name, summary } = item;
+      const goal = itemGoal(item);
+      return { id, name, summary, ...(goal && { goal }) };
+    }),
     findings: registry.findings.filter(item => session.findings.includes(item.id)).map(({ id, summary }) => ({ id, title: summary })),
     notes: session.notes.flatMap(ref => {
       const note = store.note(ref.component, ref.id);
       return note && (actor.founder || !containsPrivateMaterial(note.text)) ? [note] : [];
     }),
-    decisions: store.decisions(session.id).slice(0, 40),
+    decisions: store.decisions(session.id).slice(0, 40).map(decision => {
+      if (!decision.assessment || !decision.previous) return decision;
+      const previous = store.decision(decision.previous.id);
+      const source = previous && store.session(previous.sessionId);
+      return source && sessionAccess(source, actor) ? decision : { ...decision, previous: null };
+    }),
     goals: readSessionGoals(goals, session, actor.id), activity: store.activity(session.id),
     changed: contextChanges(store, session, registry), sync: mode, brain: brainStatus(store),
-    available: [...indexedDecisions(store, session.components),
+    available: [...sessionApprovedAssessments(store, session.id, mode === "fixture").map(proven), ...indexedDecisions(store, session.components),
       ...store.relatedDecisions(session.components, allowedAuthority).filter(item => item.status === "approved").slice(0, 25).map(proven)],
   };
 }
@@ -195,7 +231,8 @@ export function componentKnowledge(store: SharedKnowledge, goals: WorkspaceStore
     revision: registry.revision, verification: verification.slice(0, 15),
     brain: brainStatus(store),
     indexedDecisions: indexedDecisions(store, [nodeId]),
-    decisions: records.map(({ id, text, status, authority, sessionId }) => ({ id, text, status, authority, sessionId })),
+    decisions: records.map(({ id, text, status, authority, sessionId, assessment }) =>
+      ({ id, text, status, authority, sessionId, ...(assessment && { assessment }) })),
     observations: notes,
     sessions: sessions.map(({ id, title, objective, status, version }) => ({ id, title, objective, status, version })),
     findings: registry.findings.filter(item => selected.findings.includes(item.id)).slice(0, 15)
@@ -206,8 +243,26 @@ export function componentKnowledge(store: SharedKnowledge, goals: WorkspaceStore
   };
 }
 
-function approve(store: SharedKnowledge, actor: KnowledgeActor, decision: Decision) {
+function approve(store: SharedKnowledge, actor: KnowledgeActor, decision: Decision, registry: ComponentRegistry) {
   if (!actor.founder || decision.status !== "awaiting_approval") throw new Error("approval_required");
+  const fixture = authorityMode() === "fixture";
+  if (decision.assessment) {
+    const assessment = decision.assessment;
+    const item = registry.components.find(item => item.id === assessment.item);
+    if (!item || itemGoal(item) !== assessment.goal || assessment.fixture !== fixture) throw new Error("decision_changed");
+    const [current] = store.approvedAssessments(fixture, assessment.item);
+    if ((current?.id ?? null) !== (decision.previous?.id ?? null) ||
+        (current?.authority?.revision ?? null) !== (decision.previous?.revision ?? null)) throw new Error("decision_conflict");
+    if (current) {
+      const source = store.session(current.sessionId);
+      if (!source || !sessionAccess(source, actor) || !verifiedAssessment(current, fixture)) throw new Error("decision_conflict");
+      store.saveDecision({ ...current, status: "superseded", version: current.version + 1, updated: stamp() });
+      store.sessionEvent(current.sessionId, actor.id, "decision.superseded", current.id);
+    }
+    const next: Decision = { ...decision, status: "approved", version: decision.version + 1, updated: stamp(),
+      approval: { by: actor.id, at: stamp(), version: decision.version, authority: "ledger" } };
+    return { ...next, authority: { mode: "ledger" as const, reference: null, revision: assessmentRevision(next) } };
+  }
   const previous = decision.previous && store.decision(decision.previous.id);
   if (decision.previous && (!previous || previous.status !== "approved" || store.successor(previous.id) ||
       previous.authority?.revision !== decision.previous.revision ||
@@ -334,6 +389,33 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           reference = note.id;
           break;
         }
+        case "propose_assessment": {
+          const fields = object(input, ["id", "item", "goal", "score", "rationale", "evidence", "milestone"]);
+          decisionId = id(fields.id);
+          const itemId = component(fields.item);
+          if (!writable.includes(itemId)) throw new Error("scope_denied");
+          const item = registry.components.find(item => item.id === itemId);
+          const goal = item && itemGoal(item);
+          if (!goal || fields.goal !== goal) throw new Error("decision_changed");
+          if (store.decision(decisionId) || store.decisions(sessionId).length >= 40) throw new Error("decision_conflict");
+          const score = fields.score;
+          if (score !== 1 && score !== 2 && score !== 3 && score !== 4 && score !== 5) return invalid();
+          if (score === 5 && fields.milestone != null) return invalid();
+          const evidence = list(fields.evidence, 8, value => link(safeText(value, 500)));
+          if (!evidence.length) return invalid();
+          const fixture = authorityMode() === "fixture";
+          const assessment: GoalAssessment = { item: itemId, goal, score, fixture,
+            milestone: score === 5 ? null : safeText(fields.milestone, 350) };
+          const [current] = store.approvedAssessments(fixture, itemId);
+          const previous = current?.authority ? { id: current.id, revision: current.authority.revision } : null;
+          const created = stamp();
+          store.saveDecision({ id: decisionId, sessionId, version: 1, status: "proposed", assessment,
+            text: `Goal progress · ${score} / 5 · ${item.name}`, rationale: safeText(fields.rationale, 900),
+            components: [itemId], criteria: [], evidence, discussion: [], author: actor.id, created, updated: created, previous,
+            sources: [], approval: null, authority: null, syncError: null });
+          reference = decisionId;
+          break;
+        }
         case "propose": {
           const fields = object(input, ["id", "text", "rationale", "criteria", "components", "evidence", "discussion", "previous", "draft", "notes"]);
           decisionId = id(fields.id);
@@ -341,7 +423,7 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           const previous = fields.previous === undefined ? null : decisionRef(fields.previous);
           const existing = previous && store.decision(previous.id);
           if (!components.length || !subset(components, writable) || (!actor.founder && previous) ||
-              (previous && (!existing || existing.status !== "approved" || existing.authority?.revision !== previous.revision ||
+              (previous && (!existing || existing.assessment || existing.status !== "approved" || existing.authority?.revision !== previous.revision ||
                 stable(existing.components).join() !== stable(components).join())) ||
               (fields.draft !== undefined && typeof fields.draft !== "boolean") ||
               store.decision(decisionId) || store.decisions(session.id).length >= 40) throw new Error("decision_conflict");
@@ -367,7 +449,7 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           decisionId = id(fields.id);
           const decision = store.decision(decisionId);
           if (!decision || decision.sessionId !== sessionId || decision.version !== version(fields.version)) throw new Error("decision_conflict");
-          if (action === "approve") store.saveDecision(approve(store, actor, decision));
+          if (action === "approve") store.saveDecision(approve(store, actor, decision, registry));
           else if (action === "authorize_brain_write") {
             if (!actor.founder || decision.approval?.authority !== "brain" ||
                 !["sync_pending", "sync_failed"].includes(decision.status) || decision.writeAuthorization)
@@ -375,7 +457,7 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
             store.saveDecision({ ...decision, version: decision.version + 1, updated: stamp(),
               writeAuthorization: { founder: actor.id, approvedVersion: decision.approval.version, at: stamp() } });
           } else {
-            if (!["draft", "proposed"].includes(decision.status) || (!actor.founder && decision.author !== actor.id))
+            if (!["draft", "proposed"].includes(decision.status) || (!actor.founder && (decision.author !== actor.id || (decision.assessment && !writable.includes(decision.assessment.item)))))
               throw new Error("invalid_transition");
             store.saveDecision({ ...decision, version: decision.version + 1, updated: stamp(), status: "awaiting_approval" });
           }

@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { componentRegistry, readComponentWork, workspaceOrigin } from "@/lib/living-map/component-workspace-server";
+import { SharedKnowledge } from "@/lib/living-map/shared-knowledge";
+import { publishedAssessments } from "@/lib/living-map/scoped-session-service";
+import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
 import { requireOperatorUser } from "@/lib/observability/access";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-goals";
 import { engineeringResponseHeaders as headers } from "@/lib/observability/engineering-http";
@@ -12,7 +15,16 @@ export async function GET() {
   if (!operator) return NextResponse.json({ error: "not_found" }, { status: 404, headers });
   const founder = await requireEngineeringFounder(operator);
   const registry = componentRegistry();
+  let assessments = {};
+  if (founder) {
+    try {
+      const { store } = openState(process.env.THREADFLO_ENGINEERING_STATE_DIR, SharedKnowledge);
+      try { assessments = publishedAssessments(store as SharedKnowledge, { id: founder.id, founder: true }, registry); }
+      finally { store.close(); }
+    } catch { return NextResponse.json({ error: "knowledge_unavailable" }, { status: 503, headers }); }
+  }
   return NextResponse.json({
+    assessments,
     schemaVersion: 1, registry,
     notesAllowed: Boolean(founder),
     designFixture: Boolean(founder && process.env.THREADFLO_MAP_DESIGN_FIXTURE === "1" &&

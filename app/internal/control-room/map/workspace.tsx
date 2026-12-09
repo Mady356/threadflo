@@ -56,7 +56,7 @@ export function LivingMapWorkspace() {
       setLoadState(error.message === "denied" ? "denied" : "unavailable");
     });
     return () => request.abort();
-  }, [refresh]);
+  }, [refresh, savedSession]);
 
   function go(href: string) {
     if (location.pathname + location.search + location.hash !== href) window.history.pushState(null, "", href);
@@ -165,7 +165,7 @@ export function LivingMapWorkspace() {
                   {group && <button type="button" className={styles.textButton} onClick={() => browse()}>‹ &nbsp;All areas</button>}
                   {requestedId && !component && <p role="status">This component is unavailable. Choose a registered item below.</p>}
                   {choices.length ? <div className={styles.directoryGrid}>
-                    {choices.map(item => <DirectoryCard key={item.id} item={item} selected={item.id === component?.id} fixture={data.designFixture}
+                    {choices.map(item => <DirectoryCard key={item.id} item={item} selected={item.id === component?.id} fixture={data.designFixture} approved={data.assessments?.[item.id]}
                       open={() => { setQuery(""); setSearchOpen(false); select(item.id); }} />)}
                   </div> : <p className={styles.notice}>No areas or components match this search.</p>}
                 </div>
