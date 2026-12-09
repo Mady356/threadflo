@@ -622,7 +622,13 @@ export async function readStockAvailability(actor: OperationalActor, selection: 
     reviewedProductEvidence: profile.productEvidence };
 }
 
-/** Shared Order Operations input. Held units are already reflected in sellable stock. */
+type NativeAllocation = {
+  id: string; order_id: string; line_id: string; stock_id: string; held: number;
+  lot_quantity: number | null; stock_state: string | null; condition_hold: boolean;
+  quantity_mismatch: boolean | null; observed_at: string;
+};
+
+/** Shared Order Operations input. The sellable balance and exact allocation checks have separate coverage. */
 export async function readStockOrderReview(actor: OperationalActor, selection: Selection) {
   const profile = await readStockProfile(actor, selection);
   const projection = verifiedProjection(profile);
@@ -630,14 +636,27 @@ export async function readStockOrderReview(actor: OperationalActor, selection: S
   const rows = !prefix.startsWith("online:") ? checked(await db().rpc("product_stock_order_allocations", {
     p_business: actor.businessId, p_entity: selection.entity, p_location: selection.location, p_product: uuid(prefix),
     p_sku: selection.subject.includes("|") ? selection.subject.slice(selection.subject.indexOf("|") + 1) : null, p_unit: selection.unit,
-  })) as unknown as { id: string; order_id: string; line_id: string; stock_id: string; held: number; stock_state: string; condition_hold: boolean }[] : [];
+  })) as unknown as NativeAllocation[] : [];
+  const allocations = rows.slice(0, 25).map(row => {
+    const reasons = [];
+    if (row.quantity_mismatch === true) reasons.push("quantity_mismatch");
+    if (row.condition_hold) reasons.push("condition_hold");
+    if (row.stock_state && !["in_stock", "reserved"].includes(row.stock_state)) reasons.push("stock_state");
+    const lotQuantity = Number.isFinite(row.lot_quantity) ? row.lot_quantity : null;
+    const checked = lotQuantity !== null && typeof row.quantity_mismatch === "boolean" && Boolean(row.stock_state) &&
+      Number.isFinite(row.held) && Number.isFinite(Date.parse(row.observed_at));
+    return { checked, evidence: { orderId: row.order_id, orderLineId: row.line_id, stockId: row.stock_id, reservationId: row.id,
+      held: row.held, lotQuantity, stockState: row.stock_state, observedAt: row.observed_at, reasons } };
+  });
+  const coverage = prefix.startsWith("online:") ? "unavailable" :
+    rows.length > 25 || allocations.some(row => !row.checked) ? "partial" : "exact_native_reservations";
   return {
     contract: "product-stock-order-review-v2", scope: selection, asOf: profile.asOf, available: profile.conflicts.length ? null : profile.metrics.available.value,
     projectedShortageOn: projection?.shortageOn ?? null, nextArrival: projection ? profile.projection?.nextArrival ?? null : null,
     projectionCoverage: projection ? "verified" : "incomplete", overdueUnreserved: profile.commitmentCoverage?.overdueUnreserved ?? null,
-    verifiedAllocationConflicts: rows.slice(0, 25).filter(row => row.condition_hold || !["in_stock", "reserved"].includes(row.stock_state))
-      .map(row => ({ orderId: row.order_id, orderLineId: row.line_id, stockId: row.stock_id, reservationId: row.id, held: row.held })),
-    coverage: rows.length > 25 ? "partial" : prefix.startsWith("online:") ? "unavailable" : "exact_native_reservations",
+    verifiedAllocationConflicts: allocations.filter(row => row.evidence.reasons.length).map(row => row.evidence),
+    verifiedAllocationChecks: coverage === "exact_native_reservations" ? allocations.map(row => row.evidence) : [],
+    coverage,
     authorizedActions: [] as string[],
   };
 }

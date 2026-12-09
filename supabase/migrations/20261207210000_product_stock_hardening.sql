@@ -356,6 +356,34 @@ grant delete on public.product_stock_samples,public.product_stock_days to servic
 create index product_stock_samples_retention on public.product_stock_samples(observed_at,id);
 create index product_stock_days_retention on public.product_stock_days(day,id);
 
+-- Sales permits only one active hold per stock ID. Compare the exact remaining
+-- quantity after invoicing with that same lot inside one statement snapshot.
+create or replace function public.product_stock_order_allocations(
+ p_business uuid,p_entity uuid,p_location uuid,p_product uuid,p_sku text,p_unit text
+)
+ returns jsonb language sql stable security invoker set search_path=pg_catalog,public,pg_temp as $$
+ select coalesce(jsonb_agg(to_jsonb(scoped) order by scoped.created_at,scoped.id),'[]')
+ from (
+   select r.id,r.order_id,r.line_id,u.id stock_id,r.quantity-r.invoiced_quantity held,
+     u.quantity lot_quantity,
+     case when u.quantity>=0 then u.quantity<r.quantity-r.invoiced_quantity end quantity_mismatch,
+     u.status stock_state,coalesce(u.metadata->>'condition','') not in ('','false','0') condition_hold,
+     greatest(u.updated_at,r.created_at) observed_at,r.created_at
+   from sales_order_reservations r
+   join inventory_units u on u.id=r.stock_id and u.company_entity_id=r.company_entity_id
+   join inventory_locations l on l.id=u.location_id and l.company_entity_id=r.company_entity_id
+   join company_entities e on e.id=r.company_entity_id and e.business_group_id=l.business_group_id
+   join business_groups g on g.id=e.business_group_id and (g.id=p_business or g.auth_business_id=p_business)
+   join products p on p.id=u.product_id and p.business_group_id=g.id and p.current_entity_id=e.id
+   join sales_orders o on o.id=r.order_id and o.business_id=r.business_id
+     and o.company_entity_id=e.id and o.business_group_id=g.id
+   where r.business_id=p_business and r.company_entity_id=p_entity and r.status='held' and r.quantity>r.invoiced_quantity
+     and u.location_id=p_location and u.product_id=p_product and u.metadata->>'unit'=p_unit and (p_sku is null or u.sku=p_sku)
+     and exists (select from jsonb_array_elements(o.document->'lines') as line where line->>'id'=r.line_id::text)
+   order by r.created_at,r.id limit 26
+ ) scoped;
+ $$;
+
 do $$
 declare f regprocedure;
 begin
