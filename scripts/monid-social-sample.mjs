@@ -12,9 +12,20 @@ function findRows(data) {
 
 // Print field coverage and a small public sample for review. Keep the full
 // provider response in memory and preserve unknown response shapes.
-for (const platform of ["reddit", "youtube", "tiktok"]) {
+async function runSample(platform) {
+  async function timedRequest(url, init) {
+    const stage = init.body ? "search" : url.includes("/public/") ? "catalog" : "result";
+    const started = Date.now();
+    try {
+      const response = await fetch(url, init);
+      console.log("MONID_REQUEST", platform, stage, response.status, Date.now() - started);
+      return response;
+    } catch (error) {
+      throw new Error(`${stage} failed after ${Date.now() - started}ms: ${error.name}`);
+    }
+  }
   try {
-    const { data, ...run } = await sampleSocialSearch(platform, process.env.MONID_API_KEY);
+    const { data, ...run } = await sampleSocialSearch(platform, process.env.MONID_API_KEY, timedRequest);
     const rows = findRows(data);
     const records = rows?.filter(row => row && typeof row === "object" && !Array.isArray(row));
     const fields = [...new Set(records?.flatMap(Object.keys))].sort();
@@ -23,6 +34,8 @@ for (const platform of ["reddit", "youtube", "tiktok"]) {
       ...run, envelope: Object.keys(data ?? {}), rows: rows?.length ?? null, coverage,
       examples: records?.slice(0, 2).map(row => ({
         title: typeof row.title === "string" ? row.title.slice(0, 140) : undefined,
+        excerpt: !row.title && typeof row.text === "string" ? row.text.slice(0, 100) : undefined,
+        views: typeof row.views === "number" ? row.views : undefined,
         id: typeof row.id === "string" ? row.id.slice(0, 80) : undefined,
       })),
     }));
@@ -32,3 +45,5 @@ for (const platform of ["reddit", "youtube", "tiktok"]) {
     process.exitCode = 1;
   }
 }
+
+await Promise.all(["reddit", "youtube", "tiktok"].map(runSample));
