@@ -1,0 +1,67 @@
+-- Installed only by the isolated local fixture script. No operational table owns a bank credit.
+create schema if not exists cash_fixture;
+
+create table if not exists cash_fixture.batches (
+  business_id uuid not null references businesses(id),
+  entity_id uuid not null references company_entities(id),
+  id uuid not null,
+  settlement_reference text not null check (settlement_reference <> ''),
+  provider_account text not null,
+  bank_account text not null,
+  currency text not null check (currency = 'INR'),
+  reported_at date not null,
+  primary key (business_id, entity_id, id)
+);
+create index if not exists cash_fixture_batch_reference on cash_fixture.batches
+  (business_id, entity_id, provider_account, bank_account, currency, settlement_reference);
+
+create table if not exists cash_fixture.allocations (
+  business_id uuid not null,
+  entity_id uuid not null,
+  batch_id uuid not null,
+  kind text not null check (kind in ('capture', 'fee', 'refund')),
+  source_reference text not null,
+  amount_paise bigint not null check (amount_paise > 0),
+  order_id uuid,
+  primary key (business_id, entity_id, batch_id, kind, source_reference),
+  foreign key (business_id, entity_id, batch_id) references cash_fixture.batches,
+  check (order_id is null or kind = 'refund')
+);
+
+create table if not exists cash_fixture.bank_credits (
+  business_id uuid not null references businesses(id),
+  entity_id uuid not null references company_entities(id),
+  bank_account text not null,
+  statement_record text not null,
+  provider_account text not null,
+  settlement_reference text not null,
+  currency text not null check (currency = 'INR'),
+  amount_paise bigint not null check (amount_paise > 0),
+  booked_at date not null,
+  correction_batch_id uuid,
+  primary key (business_id, entity_id, bank_account, statement_record),
+  foreign key (business_id, entity_id, correction_batch_id) references cash_fixture.batches
+);
+
+create table if not exists cash_fixture.cases (
+  business_id uuid not null,
+  entity_id uuid not null,
+  batch_id uuid not null,
+  id uuid not null default gen_random_uuid(),
+  status text not null check (status in ('open', 'resolved')),
+  primary key (business_id, entity_id, batch_id),
+  unique (business_id, entity_id, id),
+  foreign key (business_id, entity_id, batch_id) references cash_fixture.batches
+);
+create table if not exists cash_fixture.case_events (
+  business_id uuid not null,
+  entity_id uuid not null,
+  case_id uuid not null,
+  revision integer not null,
+  event text not null check (event in ('opened', 'resolved', 'reopened')),
+  actor_id uuid not null references auth.users(id),
+  evidence jsonb not null,
+  recorded_at timestamptz not null default now(),
+  primary key (business_id, entity_id, case_id, revision),
+  foreign key (business_id, entity_id, case_id) references cash_fixture.cases (business_id, entity_id, id)
+);

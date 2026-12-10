@@ -617,3 +617,11 @@ td small {
 .in-order-states{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem;margin:.75rem 0}
 .in-order-states dt{font-weight:650;text-transform:capitalize}
 .in-order-states dd{overflow-wrap:anywhere}
+
+.in-cash-equation { margin: .55rem 0; font-variant-numeric: tabular-nums; }
+.in-cash-equation strong { white-space: nowrap; }
+.in-cash-calculation { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .5rem; }
+.in-cash-calculation .in-order-source { margin-top: 0; }
+.in-cash-reference { overflow-wrap: anywhere; }
+.in-cash-back { margin: .5rem 0; text-decoration: underline; }
+.in-cash-history { display: grid; gap: .8rem; margin-top: .75rem; list-style: none; padding: 0; }

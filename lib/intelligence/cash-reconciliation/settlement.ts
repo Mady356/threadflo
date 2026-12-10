@@ -1,0 +1,57 @@
+export type Allocation = {
+  kind: "capture" | "fee" | "refund";
+  source_reference: string;
+  amount_paise: string;
+  order_id: string | null;
+};
+
+export type Credit = {
+  statement_record: string;
+  settlement_reference: string;
+  amount_paise: string;
+  booked_at: string;
+  correction_batch_id: string | null;
+};
+
+const rupees = new Intl.NumberFormat("en-IN");
+export function formatPaise(paise: string) {
+  const value = BigInt(paise);
+  const absolute = value < 0n ? -value : value;
+  return `${value < 0n ? "−" : ""}₹${rupees.format(absolute / 100n)}.${String(absolute % 100n).padStart(2, "0")}`;
+}
+
+export function reconcileSettlement(
+  batch: { id: string; settlement_reference: string; reference_matches: number },
+  allocations: Allocation[],
+  credits: Credit[],
+) {
+  const totals = { capture: 0n, fee: 0n, refund: 0n };
+  for (const line of allocations) totals[line.kind] += BigInt(line.amount_paise);
+  const expected = totals.capture - totals.fee - totals.refund;
+
+  const linked: Credit[] = [];
+  const excluded: { credit: Credit; reason: "unrelated" | "ambiguous" | "reference_conflict" }[] = [];
+  for (const credit of credits) {
+    if (credit.correction_batch_id && credit.correction_batch_id !== batch.id) continue;
+    if (credit.settlement_reference !== batch.settlement_reference) {
+      excluded.push({ credit, reason: credit.correction_batch_id === batch.id ? "reference_conflict" : "unrelated" });
+    } else if (credit.correction_batch_id === batch.id || batch.reference_matches === 1) {
+      linked.push(credit);
+    } else {
+      excluded.push({ credit, reason: "ambiguous" });
+    }
+  }
+  const actual = linked.length ? linked.reduce((sum, credit) => sum + BigInt(credit.amount_paise), 0n) : null;
+  const blocked = excluded.some(({ reason }) => reason !== "unrelated");
+  const difference = actual === null || blocked ? null : expected - actual;
+  const status = blocked ? "reference_review" : difference === null ? "awaiting_bank_evidence"
+    : difference === 0n ? "matched" : "discrepancy";
+  return {
+    capturePaise: String(totals.capture), feePaise: String(totals.fee), refundPaise: String(totals.refund),
+    expectedPaise: String(expected), actualPaise: actual?.toString() ?? null,
+    differencePaise: difference?.toString() ?? null, linked, excluded, status,
+  } as const;
+}
+
+export type SettlementCheck = ReturnType<typeof reconcileSettlement>;
+export type CaseEvidence = Pick<SettlementCheck, "expectedPaise" | "actualPaise" | "differencePaise" | "linked">;

@@ -40,7 +40,7 @@ function ShipmentEvidence({ shipment }: { shipment: OrderProfile["shipments"][nu
   </details>;
 }
 
-export function OrderOperations({ entity, initialOrder }: { entity: string; initialOrder?: string }) {
+export function OrderOperations({ entity, initialOrder, initialCase }: { entity: string; initialOrder?: string; initialCase?: string }) {
   const [list, setList] = useState<Attention | null>(null);
   const [detail, setDetail] = useState<Detail | null>(null);
   const [profile, setProfile] = useState<OrderProfile | null>(null);
@@ -59,10 +59,13 @@ export function OrderOperations({ entity, initialOrder }: { entity: string; init
     let active = true;
     void request<Attention>(entity).then(data => { if (active) setList(data); })
       .catch(err => { if (active) setError(err.message); });
-    if (initialOrder) void request<OrderProfile>(entity, { order: initialOrder }).then(data => { if (active) setProfile(data); })
+    if (initialCase) void request<Detail>(entity, { case: initialCase }).then(data => {
+      if (active) { setDetail(data); setSelected(data.case.id); }
+    }).catch(err => { if (active) setError(err.message); });
+    if (initialOrder && !initialCase) void request<OrderProfile>(entity, { order: initialOrder }).then(data => { if (active) setProfile(data); })
       .catch(err => { if (active) setError(err.message); });
     return () => { active = false; };
-  }, [entity, initialOrder]);
+  }, [entity, initialOrder, initialCase]);
   const run = async (task: () => Promise<void>) => {
     setBusy(true); setError(""); setNotice("");
     try { await task(); }

@@ -171,6 +171,21 @@ export async function attention(actor: OperationalActor, entity: string) {
   };
 }
 
+/** Cash links the existing order-owned refund case without creating an action. */
+export async function readRefundCaseReferences(actor: OperationalActor, entity: string, orders: string[]) {
+  if (!orders.length) return [];
+  try {
+    await scope(actor, entity, "sales");
+  } catch (error) {
+    if (error instanceof AuthError && error.status === 403) return [];
+    throw error;
+  }
+  return checked(await db().from("order_ops_cases").select("id,order_id")
+    .eq("business_id", actor.businessId).eq("entity_id", entity).eq("kind", "refund_review").eq("subject", "")
+    .in("order_id", [...new Set(orders)]))
+    .map(({ id, order_id }) => ({ caseId: id as string, orderId: order_id as string }));
+}
+
 async function actions(caseId: string) {
   return checked(await db().from("order_ops_actions").select("*").eq("case_id", caseId)
     .order("approved_at", { ascending: false }).limit(20)) as Action[];

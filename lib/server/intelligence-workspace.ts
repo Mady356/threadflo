@@ -102,6 +102,7 @@ export async function intelligenceActor() {
 const domainFunction: Record<string, FunctionKey> = {
   purchase: "purchase_entry",
   sales: "sales_entry",
+  finance: "view_analytics",
   production: "job_issue",
   inventory: "view_product_ledger",
 };

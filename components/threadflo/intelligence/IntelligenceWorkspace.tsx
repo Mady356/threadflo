@@ -4,6 +4,7 @@ import Link from "next/link";
 import {useSearchParams} from "next/navigation";
 import dynamic from "next/dynamic";
 import {intelligenceURL} from "./navigation";
+const CashReconciliation = dynamic(() => import("./CashReconciliation").then(m => m.CashReconciliation));
 const OrderOperations=dynamic(()=>import("./OrderOperations").then(m=>m.OrderOperations));
 const ExploreWorkspace=dynamic(()=>import("./ExploreWorkspace").then(m=>m.ExploreWorkspace));
 const ProductStock = dynamic(() => import("./ProductStock").then(m => m.ProductStock));
@@ -22,10 +23,11 @@ import { DocumentAnswer, type DocumentAnswerData } from "./DocumentAnswer";
 import { CUSTOMER_REPLY_TASK, type ProductEvidence, type prepareCustomerReply } from "@/lib/intelligence/product-evidence";
 import "./intelligence.css";
 import "./creative.css";
-type IntelligenceTab = "Ask" | "Reports" | "Explore" | "Map" | "Product & Stock" | "Orders";
+type IntelligenceTab = "Ask" | "Reports" | "Explore" | "Map" | "Product & Stock" | "Orders" | "Cash";
 const tabFromView = (view: string | null): IntelligenceTab => {
   switch (view) {
     case "product-stock": return "Product & Stock";
+    case "cash": return "Cash";
     case "orders": return "Orders";
     case "explore": return "Explore";
     case "map": return "Map";
@@ -368,7 +370,7 @@ function AnyProposal(props: Parameters<typeof ProposalCard>[0]) {
     );
   return <ProposalCard {...props} />;
 }
-export default function IntelligenceWorkspace() {
+export default function IntelligenceWorkspace({ cashEnabled }: { cashEnabled: boolean }) {
   const bootstrap = useWorkspaceBootstrap(),
     auth = useAuth();
   if(bootstrap.error)return <section className="in-workspace"><h1>Intelligence</h1><p role="alert">{bootstrap.error}</p><button onClick={bootstrap.retry}>Retry store loading</button></section>;
@@ -377,17 +379,18 @@ export default function IntelligenceWorkspace() {
     <Workspace
       key={`${auth.user?.id}|${auth.user?.businessId}|${bootstrap.data.activeEntityId}`}
       workspace={bootstrap.data}
+      cashEnabled={cashEnabled}
     />
   );
 }
-function Workspace({workspace}:{workspace:Bootstrap}) {
+function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabled: boolean }) {
   const workspaceControl = useWorkspaceBootstrap();
   const s = {activeEntityId:workspace.activeEntityId,activeUser:workspace.user,locations:workspace.locations,companyEntities:workspace.entities,businessGroup:workspace.business},
     auth = useAuth(),
     entity = s.activeEntityId;
   const navigation=useSearchParams();
-  const [tab, setTab] = useState<IntelligenceTab>(() => tabFromView(navigation.get("view"))),
-    [detail, setDetail] = useState<Detail | null>(null),
+  const tab = tabFromView(navigation.get("view"));
+  const [detail, setDetail] = useState<Detail | null>(null),
     [question, setQuestion] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -411,9 +414,12 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     [initialReport, setInitialReport] = useState<ReportResult | null>(null),
     [reportContext, setReportContext] = useState<ReportResult | null>(null),
     [uncertain, setUncertain] = useState(false);
-  const urlView=navigation.get('view') || '';
-  useEffect(() => setTab(tabFromView(urlView)), [urlView]);
-  const changeTab=(next:typeof tab)=>{setTab(next);intelligenceURL({view:next==='Ask'?null:next==='Product & Stock'?'product-stock':next.toLowerCase(),place:null,item:null});};
+  const changeTab = (next: IntelligenceTab) => {
+    intelligenceURL({
+      view: next === "Ask" ? null : next === "Product & Stock" ? "product-stock" : next.toLowerCase(),
+      place: null, item: null, batch: null, case: null,
+    });
+  };
   const [approvals, setApprovals] = useState<Proposal[] | null>(null);
   const [answerSave, setAnswerSave] = useState<ReportResult | null>(null),
     [reportName, setReportName] = useState("");
@@ -577,7 +583,6 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     setDetail(v);
     window.history.replaceState(null, "", `/intelligence?chat=${encodeURIComponent(id)}`);
     setHistory(false);
-    setTab("Ask");
     setAttached(null);
     setReportContext(
       v.runs
@@ -601,7 +606,6 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
     setQuestion("");
     setReportContext(null);
     setHistory(false);
-    setTab("Ask");
     pending.current = null;
     newId.current = crypto.randomUUID();
     setUncertain(false);
@@ -815,12 +819,19 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
         <button aria-label="Chat history" onClick={() => setHistory(true)}>
           <Menu size={21} />
         </button>
-        <div className="in-brand-store"><Link className="tf-wordmark" href="/intelligence">thread<span>flo</span></Link><label><span className="sr-only">Store</span><select aria-label="Intelligence store" value={entity} disabled={busy||uncertain} onChange={e=>{if(!question.trim()||window.confirm('Switch store and clear the unsent message?'))workspaceControl.setActiveEntityId(e.target.value);}}>{s.companyEntities.map(store=><option key={store.id} value={store.id}>{store.name}</option>)}</select></label></div>
+        <div className="in-brand-store"><Link className="tf-wordmark" href="/intelligence">thread<span>flo</span></Link><label><span className="sr-only">Store</span><select aria-label="Intelligence store" value={entity} disabled={busy||uncertain} onChange={e=>{if(!question.trim()||window.confirm('Switch store and clear the unsent message?')){
+          if (tab === "Cash") intelligenceURL({ batch: null, case: null }, true);
+          workspaceControl.setActiveEntityId(e.target.value);
+        }}}>{s.companyEntities.map(store=><option key={store.id} value={store.id}>{store.name}</option>)}</select></label></div>
         <button aria-label="New chat" disabled={busy} onClick={newChat}>
           <SquarePen size={21} />
         </button>
       </header>
-      <nav className="in-tabs in-experience-tabs" aria-label="Intelligence sections">{(["Ask","Explore","Map","Orders","Product & Stock"] as const).map(t=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>changeTab(t)}>{t}</button>)}</nav>
+      <nav className="in-tabs in-experience-tabs" aria-label="Intelligence sections">
+        {(["Ask", "Explore", "Map", "Orders", "Product & Stock", "Cash"] as const)
+          .filter(section => section !== "Cash" || (cashEnabled && canApprove))
+          .map(section => <button key={section} aria-current={tab === section ? "page" : undefined} onClick={() => changeTab(section)}>{section}</button>)}
+      </nav>
       {tab === "Ask" && (attached?.kind === "product" || detail?.chat.context?.attachment?.kind === "product") && (() => {
         const selected = attached?.kind === "product" ? attached : detail?.chat.context?.attachment;
         if (!selected) return null;
@@ -859,7 +870,11 @@ function Workspace({workspace}:{workspace:Bootstrap}) {
           )}
         </div>
       )}
-      {tab === 'Product & Stock' ? <ProductStock key={entity} entity={entity} canReview={canApprove} canSetPolicy={["owner", "admin"].includes(auth.user?.role || s.activeUser.role)} /> : tab === 'Orders' ? <OrderOperations key={entity} entity={entity} initialOrder={navigation.get('order') ?? undefined}/> : tab==='Explore'||tab==='Map'?<ExploreWorkspace entity={entity} view={tab}/>:tab === "Reports" ? (
+      {tab === "Cash" ? (
+        cashEnabled && canApprove
+          ? <CashReconciliation entity={entity} batch={navigation.get("batch")} caseId={navigation.get("case")} />
+          : <p role="status" className="in-alert">Cash reconciliation is unavailable for this workspace.</p>
+      ) : tab === 'Product & Stock' ? <ProductStock key={entity} entity={entity} canReview={canApprove} canSetPolicy={["owner", "admin"].includes(auth.user?.role || s.activeUser.role)} /> : tab === 'Orders' ? <OrderOperations key={entity} entity={entity} initialOrder={navigation.get('order') ?? undefined} initialCase={navigation.get("case") ?? undefined}/> : tab==='Explore'||tab==='Map'?<ExploreWorkspace entity={entity} view={tab}/>:tab === "Reports" ? (
         <Reports
           entity={entity}
           locations={s.locations.filter((l) => l.company_entity_id === entity)}
