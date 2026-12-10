@@ -46,4 +46,5 @@ async function runSample(platform) {
   }
 }
 
-await Promise.all(["reddit", "youtube", "tiktok"].map(runSample));
+const selected = process.argv.slice(2);
+await Promise.all((selected.length ? selected : ["reddit", "youtube", "tiktok"]).map(runSample));
