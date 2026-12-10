@@ -21,7 +21,7 @@ test("only the fixed public search is sent; preserve empty results and missing m
       if (!init.body) return Response.json(catalog);
       assert.equal(url, "https://api.monid.ai/v1/run");
       assert.equal(init.headers.Authorization, "Bearer " + key);
-      assert.deepEqual(JSON.parse(init.body), { provider: "sft", endpoint, input: { body: { query: "baseball caps India" } } });
+      assert.deepEqual(JSON.parse(init.body), { provider: "sft", endpoint, input: { body: { query: "baseball caps" } } });
       return Response.json({ status: "COMPLETED", runId: "one", providerResponse: { httpStatus: 200, data } });
     });
     assert.deepEqual(result.data, data);
@@ -60,4 +60,13 @@ test("auth, quota and upstream failures remain visible", async () => {
   }
   await assert.rejects(sampleSocialSearch("reddit", key, async (_, init) => Response.json(init.body
     ? { runId: "failed", status: "COMPLETED", providerResponse: { httpStatus: 503 } } : catalog)), /503/);
+});
+
+test("an upstream no-match is empty; an unrelated 404 is a failure", async () => {
+  const noMatch = { runId: "empty", status: "COMPLETED", providerResponse: { httpStatus: 404 } };
+  const reply = body => async (_, init) => init.body ? Response.json(body, { status: 404 }) : Response.json(catalog);
+  const result = await sampleSocialSearch("reddit", key, reply(noMatch));
+  assert.equal(result.noMatches, true);
+  assert.deepEqual(result.data, []);
+  await assert.rejects(sampleSocialSearch("reddit", key, reply({})), /HTTP 404/);
 });
