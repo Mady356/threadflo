@@ -114,6 +114,12 @@ export function OrderOperations({ entity, initialOrder }: { entity: string; init
         {detail.case.finding.unknown.map(text => <li key={text}>{text}</li>)}
       </ul></>}
       {detail.case.outcome && <p>Outcome verified by {detail.case.outcome.source}, record {detail.case.outcome.record}.</p>}
+      {detail.case.allocation_state?.length > 0 && <>
+        <h3>Reservation checks</h3>
+        <ul>{detail.case.allocation_state.map(row => <li key={row.reservationId}>
+          Lot {row.stockId} · reservation {row.reservationId} · {row.state === "unverified" ? "Needs verification" : label(row.state)}
+        </li>)}</ul>
+      </>}
       <div className="in-actions">
         {detail.canReview && ["open", "escalated"].includes(detail.case.status) && <button disabled={busy} onClick={() => review("investigate")}>Review recommendation</button>}
         {detail.canReview && detail.case.status === "awaiting_merchant_decision" && <button disabled={busy} onClick={() => review("approve")}>

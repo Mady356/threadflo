@@ -27,6 +27,7 @@ export type Line = {
   requestedQuantity?: number; cancelledQuantity?: number; invoicedQuantity?: number;
   reserved: number | null;
   reservationEvidence?: Evidence[];
+  stockLocation?: string;
 };
 
 /** Structural subset of Product & Stock V2 profile metrics for an exact subject/location. */
@@ -35,8 +36,18 @@ export type Stock = {
   orderLineId?: string;
   metrics: { available: { value: number | null; unit: string; kind: "observed" | "derived" | "estimate" } };
   conflicts: string[];
+  projection?: { coverage: "verified" | "incomplete"; shortageOn: string | null; nextArrival: string | null };
   incoming: { quantity: number; expectedAt: string | null; evidence: Evidence }[] | null;
   evidence: Evidence;
+};
+export type AllocationCheck = {
+  reservationId: string; stockId: string; observedAt: string; reasons: string[]; evidence: Evidence;
+};
+export type AllocationReview = {
+  subject: string; location: string; variant: string | null; complete: boolean; checks: AllocationCheck[];
+};
+export type TrackedAllocation = Pick<AllocationCheck, "reservationId" | "stockId" | "observedAt" | "reasons"> & {
+  state: "conflict" | "verified" | "unverified";
 };
 export type Shipment = {
   id: string; account: string; courier: string; service: string;
@@ -58,6 +69,7 @@ export type OrderInput = Scope & {
   coverage: "available" | "unavailable" | "revoked";
   observations: Observation[];
   stock: Stock[];
+  allocationReviews?: AllocationReview[];
   shipments: Shipment[];
   policy?: { evidence: Evidence; fulfillBy?: string; trackingMaxAgeHours?: number; allowFixtureReattempt?: boolean };
 };
@@ -114,8 +126,9 @@ function states(rows: Observation[], now: number) {
 }
 function readiness(order: OrderInput, line: Line, now: number) {
   if (line.quantity <= 0) return { line, state: "no_demand" as const, available: null, incoming: null, evidence: [] };
+  const location = line.stockLocation ?? order.location;
   const matching = line.product ? order.stock.filter(stock => stock.product === line.product && stock.variant === line.variant &&
-    stock.location === order.location && stock.unit === line.unit && (!stock.orderLineId || stock.orderLineId === line.id)) : [];
+    stock.location === location && stock.unit === line.unit && (!stock.orderLineId || stock.orderLineId === line.id)) : [];
   const verified = matching.filter(stock => stock.evidence.trust === "verified" &&
     stock.evidence.coverage === "complete" && usable(stock.evidence, now));
   const lineChecks = verified.filter(stock => stock.orderLineId === line.id);
@@ -124,19 +137,28 @@ function readiness(order: OrderInput, line: Line, now: number) {
   const available = stock && stock.metrics.available.kind !== "estimate" && stock.metrics.available.unit === line.unit
     ? stock.metrics.available.value : null;
   const incoming = stock?.incoming?.filter(arrival => usable(arrival.evidence, now) && arrival.evidence.trust === "verified") ?? null;
+  const review = order.allocationReviews?.find(row => row.subject === line.id);
+  const nativeConflicts = review?.checks.filter(row => row.reasons.length && usable(row.evidence, now)) ?? [];
   const conflicts = verified.filter(row => row.conflicts.length);
-  if (conflicts.length)
-    return { line, state: "conflict" as const, available, incoming, evidence: conflicts.map(row => row.evidence),
-      lineConflict: conflicts.some(row => row.orderLineId === line.id) };
+  if (conflicts.length || nativeConflicts.length)
+    return { line, state: "conflict" as const, available, incoming, evidence: [
+      ...conflicts.map(row => row.evidence), ...nativeConflicts.map(row => row.evidence),
+    ], lineConflict: nativeConflicts.length > 0 || conflicts.some(row => row.orderLineId === line.id) };
 
   // A line-specific allocation check must itself be current when one is supplied.
   const allocation = matching.some(row => row.orderLineId) ? (lineChecks.length === 1 ? lineChecks[0] : undefined) : stock;
-  const resolution = allocation && { evidence: allocation.evidence, orderLineId: allocation.orderLineId };
-  if (line.reserved !== null && line.reserved >= line.quantity)
+  const clean = review?.complete && review.checks.length && review.checks.every(row => !row.reasons.length && usable(row.evidence, now))
+    ? [...review.checks].sort((left,right) => millis(right.observedAt) - millis(left.observedAt))[0] : undefined;
+  const resolution = clean ? { evidence: clean.evidence, orderLineId: line.id }
+    : allocation && { evidence: allocation.evidence, orderLineId: allocation.orderLineId };
+  if (line.reserved !== null && line.reserved >= line.quantity) {
+    if (order.allocationReviews && !clean)
+      return { line, state: "unknown" as const, available, incoming, evidence: line.reservationEvidence ?? [] };
     return { line, state: "reserved" as const, available: null, incoming: null, evidence: line.reservationEvidence ?? [], resolution };
+  }
   if (!line.product) return { line, state: "unverified_mapping" as const, available: null, incoming: null, evidence: [] };
   // A product-level available balance is shared by all open lines of the same exact variant/unit.
-  const needed = order.lines.filter(row => row.product === line.product && row.variant === line.variant && row.unit === line.unit)
+  const needed = order.lines.filter(row => row.product === line.product && row.variant === line.variant && row.unit === line.unit && (row.stockLocation ?? order.location) === location)
     .reduce((total, row) => total + Math.max(0, row.quantity - (row.reserved ?? 0)), 0);
   const state = available === null ? "unknown" : available < needed ? "shortage" : "available";
   return { line, state, available, incoming, evidence: verified.map(row => row.evidence),
@@ -194,23 +216,25 @@ export function analyze(order: OrderInput, now: number) {
   const canProceed = lifecycle.payment_eligibility.value === "eligible" && lifecycle.payment_eligibility.verified;
   const shipmentEvidencePending = !shipments.length || shipments.some(row => row.mapping !== "verified" ||
     !row.lifecycle.handover.verified && !row.lifecycle.delivery.verified);
-  if (order.commercial === "open" && order.acceptedAt && shipmentEvidencePending && order.coverage === "available") {
+  const awaitingFulfillment = order.commercial === "open" && Boolean(order.acceptedAt) && shipmentEvidencePending && order.coverage === "available";
+  for (const row of inventory) {
+    if ((awaitingFulfillment || (order.commercial === "open" && order.allocationReviews?.some(review => review.subject === row.line.id))) &&
+      (row.state === "shortage" || row.state === "conflict"))
+      add("stock_blocked", row.state === "shortage" ? "Required stock is unavailable." : "The required stock has an allocation conflict.",
+        "Review exact variant availability and reservations in Product & Stock.", "inventory",
+        { subject: row.line.id, severity: "blocker", evidence: row.evidence,
+          requiresOrderLineCheck: row.state === "conflict" ? row.lineConflict : undefined });
+    if (awaitingFulfillment && row.state === "unverified_mapping")
+      add("product_mapping", "A required line lacks an exact product mapping.",
+        "Review the product and variant for this order line.", "inventory", { subject: row.line.id, unknown: ["Exact product identity"] });
+  }
+  if (awaitingFulfillment) {
     if (!canProceed) add("payment_review", "Payment eligibility requires review.",
       "Check the applicable policy and exact payment or COD evidence.", "cash", {
         evidence: lifecycle.payment_eligibility.evidence,
         severity: lifecycle.payment_eligibility.verified && lifecycle.payment_eligibility.value === "ineligible" ? "blocker" : "concern",
         unknown: canProceed ? [] : ["Eligible payment or COD approval"],
       });
-    for (const row of inventory) {
-      if (row.state === "shortage" || row.state === "conflict")
-        add("stock_blocked", row.state === "shortage" ? "Required stock is unavailable." : "The required stock has an allocation conflict.",
-          "Review exact variant availability and reservations in Product & Stock.", "inventory",
-          { subject: row.line.id, severity: "blocker", evidence: row.evidence,
-            requiresOrderLineCheck: row.state === "conflict" ? row.lineConflict : undefined });
-      if (row.state === "unverified_mapping")
-        add("product_mapping", "A required line lacks an exact product mapping.",
-          "Review the product and variant for this order line.", "inventory", { subject: row.line.id, unknown: ["Exact product identity"] });
-    }
     if (order.fulfillment === "shipping") {
       if (lifecycle.address.value !== "valid") add("address_review", "Shipping address needs review.",
         "Check the original address in the authorised order source and prepare a staff confirmation task.", "sales", {

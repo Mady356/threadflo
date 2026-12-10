@@ -3,10 +3,11 @@ import { AuthError } from "@/lib/server/auth";
 import { intelligenceLocalDB } from "@/lib/server/intelligence-database";
 import { checked, db, scope, uuid } from "@/lib/server/intelligence-workspace";
 import type { OperationalActor } from "@/lib/server/operational/authz";
+import { readOrderStock, type OrderStockLine } from "./order-operations-stock";
 import { remainingSalesOrderLineQuantity } from "@/lib/threadflo/sales-order";
-import { analyze, type Evidence, type Finding, type OrderInput, type OrderProfile } from "@/lib/intelligence/order-operations/profile";
+import { analyze, type Evidence, type Finding, type OrderInput, type OrderProfile, type TrackedAllocation } from "@/lib/intelligence/order-operations/profile";
 
-type NativeLine = { id: string; productId?: string; variantId?: string; quantity: number; cancelled?: number; invoiced?: number; unit: string };
+type NativeLine = OrderStockLine & { quantity: number; cancelled?: number; invoiced?: number };
 type SalesOrder = {
   id: string; reference: string; revision: number; status: OrderInput["commercial"];
   created_at: string | Date; updated_at: string | Date;
@@ -15,7 +16,7 @@ type SalesOrder = {
 type Supplement = Pick<OrderInput, "coverage" | "fulfillment" | "location" | "commerceId" | "observations" | "stock" | "shipments" | "policy">;
 export type Case = {
   id: string; order_id: string; kind: Finding["kind"]; subject: string; status: string; revision: number; fingerprint: string;
-  finding: Finding; outcome: Evidence | null; episode_started_at: string; updated_at: string; recurrence_count: number;
+  finding: Finding; outcome: Evidence | null; allocation_state: TrackedAllocation[]; episode_started_at: string; updated_at: string; recurrence_count: number;
 };
 type Action = {
   id: string; case_id: string; status: string; fingerprint: string; approved_by: string; proposal: Finding;
@@ -63,12 +64,16 @@ export async function orderProfile(actor: OperationalActor, entity: string, orde
     source: "Threadflo Sales", account: actor.businessId, record: order, version: String(row.revision),
     observedAt: stamp(row.updated_at), retrievedAt, coverage: "complete", trust: "verified",
   };
-  const reservations = stockAllowed ? checked(await db().from("sales_order_reservations").select("id,line_id,quantity,invoiced_quantity,created_at")
+  const reservations = stockAllowed ? checked(await db().from("sales_order_reservations").select("id,line_id,stock_id,quantity,invoiced_quantity,created_at")
     .eq("order_id", order).eq("business_id", actor.businessId).eq("company_entity_id", entity)
-    .eq("status", "held").order("id").limit(501)) as { id: string; line_id: string; quantity: number | string; invoiced_quantity: number | string; created_at: string | Date }[] : [];
+    .eq("status", "held").order("id").limit(501)) as { id: string; line_id: string; stock_id: string; quantity: number | string; invoiced_quantity: number | string; created_at: string | Date }[] : [];
   const reservationCoverage = stockAllowed && reservations.length <= 500;
   const activeSupplement = supplement?.coverage === "available" ? supplement : null;
   const coverage = supplement?.coverage ?? "unavailable";
+  const nativeStock = !orderOpsFixturesEnabled() && stockAllowed
+    ? reservationCoverage ? await readOrderStock(actor, entity, order, row.document.lines ?? [], reservations) : { stock: [], reviews: [] }
+    : undefined;
+  const reviews = new Map(nativeStock?.reviews.map(review => [review.subject, review]));
   const input: OrderInput = {
     business: actor.businessId, entity, order, reference: row.reference, revision: String(row.revision),
     commercial: row.status, createdAt: stamp(row.created_at),
@@ -78,9 +83,11 @@ export async function orderProfile(actor: OperationalActor, entity: string, orde
     location: activeSupplement?.location, commerceId: activeSupplement?.commerceId,
     lines: (row.document.lines ?? []).map((line) => {
       const held = (reservationCoverage ? reservations : []).filter(item => item.line_id === line.id);
+      const review = reviews.get(line.id);
       const quantities = { quantity: Number(line.quantity), cancelled: Number(line.cancelled ?? 0), invoiced: Number(line.invoiced ?? 0) };
       return {
-        id: line.id, product: line.productId ?? null, variant: line.variantId ?? null,
+        id: line.id, product: line.productId ?? null, variant: review ? review.variant : line.variantId ?? null,
+        stockLocation: review?.location,
         requestedQuantity: quantities.quantity, cancelledQuantity: quantities.cancelled, invoicedQuantity: quantities.invoiced,
         quantity: remainingSalesOrderLineQuantity(quantities), unit: line.unit,
         reserved: numberOrNull(reservationCoverage, held.reduce((sum, item) => sum + (Number(item.quantity) - Number(item.invoiced_quantity)), 0)),
@@ -90,10 +97,10 @@ export async function orderProfile(actor: OperationalActor, entity: string, orde
       };
     }),
     orderEvidence, coverage, observations: activeSupplement?.observations ?? [],
-    stock: stockAllowed ? activeSupplement?.stock ?? [] : [],
+    stock: nativeStock?.stock ?? (stockAllowed ? activeSupplement?.stock ?? [] : []), allocationReviews: nativeStock?.reviews,
     shipments: activeSupplement?.shipments ?? [], policy: activeSupplement?.policy,
   };
-  return analyze(input, now);
+  return analyze(input, nativeStock ? Math.max(now, Date.now()) : now);
 }
 
 function numberOrNull(covered: boolean, value: number) {
@@ -129,7 +136,7 @@ export async function observeOrder(actor: OperationalActor, entity: string, orde
   const profile = await orderProfile(actor, entity, order);
   await caseCommand(actor, profile, "observe", null, {
     findings: profile.findings.map(finding => ({ kind: finding.kind, subject: finding.subject, fingerprint: fingerprint(profile, finding), finding })),
-    outcomes: profile.outcomes,
+    outcomes: profile.outcomes, allocationReviews: profile.order.allocationReviews,
   });
   return profile;
 }
@@ -189,7 +196,7 @@ export async function caseDetail(actor: OperationalActor, entity: string, id: st
   const revisions = checked(await db().from("order_ops_history").select("revision,event,created_at").eq("case_id", item.id)
     .order("revision", { ascending: false }).limit(40));
   const visibleFinding = current ?? { ...item.finding, evidence: [], unknown: ["Current evidence for this case"], proposal: "staff_task" };
-  return { case: { ...item, finding: visibleFinding, outcome: available ? item.outcome : null }, profile,
+  return { case: { ...item, finding: visibleFinding, outcome: available || item.finding.owner === "inventory" ? item.outcome : null }, profile,
     handoff, learning, revisions, canReview: ownerReview(actor), canExecuteFixture: orderOpsFixturesEnabled() && available,
     actions: actionRows.map(({ id: actionId, status, receipt, approved_by }) =>
       ({ id: actionId, status, receipt, canAdvance: approved_by === actor.userId && ownerReview(actor) })) };
