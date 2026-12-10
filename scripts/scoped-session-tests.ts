@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { projectComponentRegistry } from "../lib/living-map/component-workspace";
 import { syncDecision, verifyPinnedDecisions } from "../lib/living-map/decision-authority";
-import { contextChanges, publishedAssessments, sessionCommand, sessionFor, synchronizeDecision } from "../lib/living-map/scoped-session-service";
+import { contextChanges, publishedAssessments, publishedItemGoals, sessionAccess, sessionCommand, sessionFor, synchronizeDecision } from "../lib/living-map/scoped-session-service";
 import { itemGoal } from "../lib/living-map/directory-items";
 import { verifySessionDecisions } from "../lib/living-map/session-decision-verification";
 import { SharedKnowledge } from "../lib/living-map/shared-knowledge";
@@ -28,6 +28,71 @@ function environment(t: TestContext, mode: string) {
     }
   });
 }
+
+test("HQ goal approval preserves old context and outputs remain bound to the authorized session and target", t => {
+  environment(t, "fixture");
+  const root = mkdtempSync(join(tmpdir(), "threadflo-hq-scope-"));
+  const db = join(root, "state.sqlite");
+  const ledger = new SharedKnowledge(db);
+  const goals = new WorkspaceStore(db);
+  t.after(() => { goals.close(); ledger.close(); rmSync(root, { force: true, recursive: true }); });
+  const registry = projectComponentRegistry(null, () => null);
+  const registered = itemGoal(registry.components.find(item => item.id === production)!)!;
+  const cofounder = { id: "54000000-0000-4000-8000-000000000002", founder: true };
+  const contributor = { id: "client:production", founder: false, read: [production], write: [production] };
+  const readOnly = { ...contributor, write: [] };
+  const session = randomUUID();
+  const parallel = randomUUID();
+  const run = (action: string, input: object, principal = founder, target = session) =>
+    sessionCommand(ledger, goals, principal, registry, { action, key: randomUUID(), session: target, input, version: ledger.session(target)?.version });
+  const criteria = ["A successful scan opens the matching product."];
+  const draft = { title: "Production scan flow", objective: "Review barcode navigation.", completionCriteria: criteria,
+    components: [production], writable: [production], participants: [contributor.id, cofounder.id] };
+  run("create", draft);
+  run("create", { ...draft, participants: [] }, founder, parallel);
+
+  const id = randomUUID();
+  const output = { id, component: production, title: "Barcode flow", summary: "One synthetic outcome.", source: "https://example.com/design" };
+  assert.throws(() => run("record_output", output, readOnly), /scope_denied/);
+  assert.throws(() => run("record_output", { ...output, component: "module:sales" }, contributor), /scope_denied/);
+  run("record_output", output, contributor);
+  run("record_output", { ...output, id: randomUUID(), title: "Private result" }, founder, parallel);
+  const visible = ledger.recentOutputs(production, session => sessionAccess(session, cofounder));
+  assert.deepEqual(visible.map(record => record.id), [id]);
+  assert.deepEqual(visible[0].target, { objective: draft.objective, completionCriteria: criteria });
+  assert.deepEqual(visible[0].goal, { text: registered, revision: null });
+  assert.throws(() => run("edit", { completionCriteria: ["Rewrite the criteria."] }, readOnly), /scope_denied/);
+  run("edit", { completionCriteria: ["Review both outcomes."] });
+  assert.deepEqual(ledger.session(session)?.outputs?.[0].target.completionCriteria, criteria);
+
+  const assessment = { id: randomUUID(), item: production, goal: registered, score: 2, rationale: "Synthetic evidence.",
+    evidence: ["https://example.com/design"], milestone: "Review the matching product." };
+  run("propose_assessment", assessment, contributor);
+  const wording = "Trace each piece from issue through receipt and reconcile corrections.";
+  const change = { id: randomUUID(), item: production, goal: registered, wording, rationale: "Make corrections explicit." };
+  const competing = { ...change, id: randomUUID(), wording: "Follow the result and check movements." };
+  run("propose_goal_change", change, contributor);
+  run("propose_goal_change", competing, founder, parallel);
+  run("submit_decision", { id: change.id, version: 1 }, contributor);
+  run("submit_decision", { id: competing.id, version: 1 }, founder, parallel);
+  assert.deepEqual(publishedItemGoals(ledger), {});
+  assert.throws(() => run("approve", { id: change.id, version: 2 }, contributor), /approval_required/);
+  const oldContext = ledger.session(session)!.pinned;
+  run("approve", { id: change.id, version: 2 }, cofounder);
+  const current = publishedItemGoals(ledger)[production];
+  assert.equal(current.text, wording);
+  assert.equal(current.revision, ledger.decision(change.id)?.authority?.revision);
+  assert.throws(() => run("approve", { id: competing.id, version: 2 }, founder, parallel), /decision_changed/);
+  run("submit_decision", { id: assessment.id, version: 1 }, contributor);
+  assert.throws(() => run("approve", { id: assessment.id, version: 2 }), /decision_changed/);
+  assert.ok(contextChanges(ledger, ledger.session(session)!, registry).some(change => change.id === production));
+  assert.equal(goals.knowledgeCurrent({ session, pinned: oldContext }), false);
+  const later = randomUUID();
+  run("create", draft, founder, later);
+  assert.deepEqual(ledger.session(later)?.pinned.itemGoals?.[production], current);
+  assert.equal(goals.knowledgeCurrent({ session: later, pinned: { ...ledger.session(later)!.pinned, completionCriteria: criteria } }), true);
+  assert.equal(ledger.session(session)?.outputs?.[0].goal?.text, registered);
+});
 
 test("fixture readback, session scope and exact handoff remain durable across connections", async t => {
   environment(t, "fixture");

@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { mapHref, type Component } from "@/lib/living-map/component-workspace";
 import { decisionStatusLabel, type BrainReadStatus, type Decision, type DecisionHistory, type DecisionSummary, type ProvenDecision, type TransitionPreview, type ScopedSession, type SessionView } from "@/lib/living-map/scoped-session";
 import { MapDialog } from "./map-dialog";
-import { itemGoal } from "@/lib/living-map/directory-items";
 import { itemType } from "./directory-model";
 import { areaName } from "./map-model";
 import { goalHref } from "../goals/workspace-location";
@@ -17,7 +16,7 @@ const statusMessage: Record<string, string> = {
   not_found: "This session is unavailable for your account.",
   session_conflict: "The session changed in another client. Reload before saving your changes.",
   note_conflict: "The observation changed in another client. Review the saved version before editing again.",
-  decision_changed: "The Brain could not verify the pinned wording. Review the authority before preparing a handoff.",
+  decision_changed: "The wording changed or could not be verified. Refresh and review the current record before continuing.",
   decision_conflict: "The decision or the proposed revision has changed. Reload before continuing.",
   revalidation_required: "Review the pinned context before preparing an engineering handoff.",
   baseline_configuration_required: "An approved repository baseline is required to prepare a handoff.",
@@ -36,15 +35,18 @@ const activityLabels: Record<string, string> = {
   "decision.superseded": "Decision superseded", note: "Observation saved", propose: "Decision drafted or proposed",
   submit_decision: "Submitted for founder approval", approve: "Founder approval recorded", pin: "Context reviewed",
   status: "Session status changed", attach_note: "Observation attached", attach_goal: "Goal attached", attach_finding: "Finding attached",
-  edit: "Session updated", "engineering.handoff": "Scoped engineering handoff prepared",
+  edit: "Session updated", record_output: "Output saved", propose_goal_change: "Goal wording proposed", "engineering.handoff": "Scoped engineering handoff prepared",
   "engineering.transition": "Separate engineering goal approved", authorize_brain_write: "Exact Brain write authorized",
 };
 
 export const sessionHref = (component: string, session: string) => mapHref(component, "map", "work") + "&session=" + encodeURIComponent(session);
+export type SessionFocus = "goal" | "assessment";
+const criteriaFrom = (value: FormDataEntryValue | null) => String(value ?? "").split("\n").map(line => line.trim()).filter(Boolean);
 
 type Index = {
   brain: BrainReadStatus; indexed: ProvenDecision[];
-  sessions: Pick<ScopedSession, "id" | "title" | "objective" | "status" | "updated" | "components">[];
+  sessions: (Pick<ScopedSession, "id" | "title" | "objective" | "status" | "updated" | "components"> & { writable?: string[] })[];
+  outputs?: NonNullable<ScopedSession["outputs"]>;
   decisions: DecisionSummary[];
 };
 
@@ -161,8 +163,8 @@ export function SessionIndex({ component, area }: { component?: string; area: "m
   </section>;
 }
 
-export function ScopedSessionPanel({ selection, selected, components, close }: {
-  selection: string; selected: Component; components: Component[]; close?: () => void;
+export function ScopedSessionPanel({ selection, selected, components, close, focus }: {
+  selection: string; selected: Component; components: Component[]; close?: () => void; focus?: SessionFocus;
 }) {
   const [view, setView] = useState<SessionView | null>(null);
   const [busy, setBusy] = useState(false);
@@ -173,16 +175,24 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
   const newNote = useRef<string | null>(null);
   const newDecision = useRef<string | null>(null);
   const newAssessment = useRef<string | null>(null);
+  const newGoalChange = useRef<string | null>(null);
+  const newOutput = useRef<string | null>(null);
   const [score, setScore] = useState(1);
   const last = useRef<{ signature: string; key: string } | null>(null);
   const settings = useRef<HTMLDetailsElement>(null);
   const editor = useRef<HTMLDetailsElement>(null);
   const creating = selection === "new";
-  const [objective, setObjective] = useState("");
+  const [objective, setObjective] = useState(focus === "goal" ? "Review the goal for " + areaName(selected) : "");
+  const focused = useRef(false);
   useEffect(() => {
-    if (!view || !location.hash.startsWith("#decision-")) return;
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "nearest" });
-  }, [view]);
+    if (!view) return;
+    if (/^#(?:decision|output)-/.test(location.hash)) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "nearest" });
+    } else if (focus && !focused.current) {
+      document.getElementById("session-focus-" + focus)?.scrollIntoView({ block: "nearest" });
+      focused.current = true;
+    }
+  }, [view, focus]);
   useEffect(() => {
     if (creating) return;
     const request = new AbortController();
@@ -213,7 +223,7 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
         setRefresh(value => value + 1);
       } else {
         setView(data);
-        if (creating) window.history.replaceState(null, "", sessionHref(selected.id, data.session.id));
+        if (creating) window.history.replaceState(null, "", sessionHref(selected.id, data.session.id) + (focus ? "&focus=" + focus : ""));
       }
     } catch (error) {
       setMessage(statusMessage[error instanceof Error ? error.message : ""] ?? "The request failed. Try again or refresh the session.");
@@ -229,6 +239,14 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
       await command(action, input(new FormData(form)));
       if (reset) form.reset();
       if (action === "note") newNote.current = null;
+      if (action === "record_output") {
+        newOutput.current = null;
+        form.closest("details")?.removeAttribute("open");
+      }
+      if (action === "propose_goal_change") {
+        newGoalChange.current = null;
+        form.closest("details")?.removeAttribute("open");
+      }
       if (action === "propose_assessment") {
         newAssessment.current = null;
         setScore(1);
@@ -251,11 +269,15 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
     <form className={styles.sessionDraft} onSubmit={event => {
       event.preventDefault();
       const goal = objective.trim();
-      if (goal) run("create", { title: goal.slice(0, 100), objective: goal, components: [selected.id], writable: [selected.id] });
+      const completionCriteria = criteriaFrom(new FormData(event.currentTarget).get("completionCriteria"));
+      if (goal) run("create", { title: goal.slice(0, 100), objective: goal, completionCriteria, components: [selected.id], writable: [selected.id] });
     }}>
       <label><span className={styles.eyebrow}>Session goal</span>
         <textarea required maxLength={850} placeholder="What would you like to verify?" value={objective}
           onChange={event => setObjective(event.target.value)} />
+      </label>
+      <label><span className={styles.eyebrow}>Completion criteria</span>
+        <textarea name="completionCriteria" maxLength={2807} placeholder="What must the final output show? One criterion per line." rows={2} />
       </label>
       {message && <p role="alert">{message}</p>}
       <div className={styles.dialogActions}>
@@ -268,7 +290,9 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
   const { session } = view;
   const active = session.status === "active";
   const canWrite = active && view.write.length > 0;
-  const assessmentGoal = itemGoal(selected);
+  const selectedContext = view.components.find(item => item.id === selected.id);
+  const assessmentGoal = selectedContext?.goal;
+  const assessmentGoalRevision = selectedContext?.goalRevision;
   const canAssess = canWrite && view.write.includes(selected.id) && assessmentGoal;
   const pin = (ids: string[]) => run("pin", { decisions: view.available.flatMap(item => ids.includes(item.id) && item.authority
     ? [{ id: item.id, revision: item.authority.revision }] : []) });
@@ -285,7 +309,37 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
       {message && <p role="alert" className={styles.notice}>{message}</p>}
       <article className={styles.card + " " + styles.sessionTitle}>
         <h2>{session.title}</h2><p>{session.objective}</p>
+        {Boolean(session.completionCriteria?.length) && <div>
+          <h3>Completion criteria</h3><ul>{session.completionCriteria?.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>
+        </div>}
       </article>
+      <section className={styles.card} aria-label="Session output">
+        <h3>Output</h3>
+        {!session.outputs?.length && <p>No output saved yet.</p>}
+        {session.outputs?.map(output => <article key={output.id} id={"output-" + output.id} className={styles.hqOutput}>
+          <h4>{output.title}</h4><p>{output.summary}</p>
+          <p className={styles.meta}>Saved for review · {formatTime(output.recordedAt)}</p>
+          {output.source && <a href={output.source} target="_blank" rel="noreferrer">Open source artifact</a>}
+          <details><summary>Context at capture</summary>
+            <p>Session goal · {output.target.objective}</p>
+            {output.target.completionCriteria.length > 0 && <ul>{output.target.completionCriteria.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>}
+            {output.goal && <p>Item goal · {output.goal.text}</p>}
+            {output.goal?.revision && <p>Goal revision <code>{output.goal.revision}</code></p>}
+            {output.repository && <p>Source revision <code>{output.repository}</code></p>}
+          </details>
+        </article>)}
+        {canWrite && view.write.includes(selected.id) && <details><summary className={styles.button}>Save session output</summary>
+          <form onSubmit={event => submit(event, "record_output", data => ({
+            id: (newOutput.current ??= crypto.randomUUID()), component: selected.id, title: data.get("title"),
+            summary: data.get("summary"), source: data.get("source") || null,
+          }), true)}>
+            <label>Output title<input name="title" maxLength={100} required /></label>
+            <label>Result to review<textarea name="summary" maxLength={900} required /></label>
+            <label>Artifact link<input type="url" name="source" maxLength={500} /></label>
+            <button disabled={busy}>Save output</button>
+          </form>
+        </details>}
+      </section>
       <section className={styles.card} aria-label="Working context">
         <p className={styles.meta}>What we know</p>
         <h3>Approved direction</h3>
@@ -325,6 +379,7 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
             <p>Goal · {decision.assessment.goal}</p>
             <p>{decision.assessment.milestone ? "Next milestone · " + decision.assessment.milestone : "Goal met."}</p>
           </div>}
+          {decision.goalChange && <p>Current wording at proposal · {decision.goalChange.previousGoal.text}</p>}
           {decision.previous && <p className={styles.meta}>Supersedes an earlier decision revision.</p>}
           {decision.status === "awaiting_approval" && !decision.previous &&
             view.available.some(item => item.components.some(component => decision.components.includes(component))) &&
@@ -346,8 +401,10 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
             {active && (decision.status === "proposed" || decision.status === "draft") &&
               <button disabled={busy} onClick={() => run("submit_decision", { id: decision.id, version: decision.version })}>Submit for approval</button>}
             {active && view.founder && decision.status === "awaiting_approval" &&
-              <details><summary>{decision.assessment ? "Review exact assessment for approval" : "Review exact wording for approval"}</summary>
+              <details><summary>{decision.assessment ? "Review exact assessment for approval" :
+                decision.goalChange ? "Review exact goal wording for approval" : "Review exact wording for approval"}</summary>
                 <p>{decision.text}</p>
+                {decision.goalChange && <p>{decision.rationale}</p>}
                 {decision.assessment && <>
                   <p>Goal · {decision.assessment.goal}</p><p>{decision.rationale}</p>
                   <ul>{decision.evidence.map(url => <li key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>
@@ -365,13 +422,26 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
             {active && view.founder && ["sync_pending", "sync_failed"].includes(decision.status) &&
               (decision.approval?.authority === "fixture" || decision.writeAuthorization) &&
               <button disabled={busy} onClick={() => run("sync", { id: decision.id })}>Retry Brain synchronization</button>}
-            {active && view.founder && decision.status === "approved" && !session.decisions.some(ref => ref.id === decision.id) &&
+            {active && view.founder && decision.status === "approved" && !decision.goalChange && !session.decisions.some(ref => ref.id === decision.id) &&
               <button disabled={busy} onClick={() => pin([...session.decisions.map(ref => ref.id), decision.id])}>Attach approved revision</button>}
           </div>
         </article>)}
-        {canAssess && <details><summary className={styles.button}>Propose a goal assessment</summary>
+        {canAssess && <details id="session-focus-goal" open={focus === "goal" ? true : undefined}><summary className={styles.button}>Suggest goal edit</summary>
+          <form onSubmit={event => submit(event, "propose_goal_change", data => ({
+            id: (newGoalChange.current ??= crypto.randomUUID()), item: selected.id, goal: assessmentGoal,
+            goalRevision: assessmentGoalRevision, wording: data.get("wording"), rationale: data.get("rationale"),
+            evidence: data.get("source") ? [data.get("source")] : [],
+          }), true)}>
+            <p>Current goal · {assessmentGoal}</p>
+            <label>Suggested wording<textarea name="wording" maxLength={850} required defaultValue={assessmentGoal} /></label>
+            <label>Why change the goal?<textarea name="rationale" maxLength={900} required /></label>
+            <label>Supporting source<input type="url" name="source" maxLength={500} /></label>
+            <button disabled={busy}>Save goal proposal</button>
+          </form>
+        </details>}
+        {canAssess && <details id="session-focus-assessment" open={focus === "assessment" ? true : undefined}><summary className={styles.button}>Propose a goal assessment</summary>
           <form onSubmit={event => submit(event, "propose_assessment", data => ({
-            id: (newAssessment.current ??= crypto.randomUUID()), item: selected.id, goal: assessmentGoal, score,
+            id: (newAssessment.current ??= crypto.randomUUID()), item: selected.id, goal: assessmentGoal, goalRevision: assessmentGoalRevision, score,
             rationale: data.get("rationale"), evidence: String(data.get("evidence")).split("\n").map(url => url.trim()).filter(Boolean),
             milestone: score === 5 ? null : data.get("milestone"),
           }), true)}>
@@ -450,6 +520,8 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
             </details>}
           {goal.context && <details><summary>Planning context</summary>
             <p>Baseline <code>{goal.context.repository}</code></p>
+            {Boolean(goal.context.completionCriteria?.length) && <><h4>Completion criteria</h4>
+              <ul>{goal.context.completionCriteria?.map(criterion => <li key={criterion}>{criterion}</li>)}</ul></>}
             <ul>{goal.context.decisions.map(item => <li key={item.id}>{item.assessment ?
               <Link href={sessionHref(item.assessment.assessment.item, item.assessment.sessionId) + "#decision-" + item.id}
                 prefetch={false}>Open pinned assessment</Link> : item.text} <code>{item.authority?.revision}</code></li>)}</ul>
@@ -475,12 +547,13 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
           <p className={styles.meta}>{view.components.map(item => item.name).join(", ")} · Last activity {formatTime(view.activity[0]?.at ?? session.updated)}</p>
           {view.founder && active && <details ref={editor}><summary>Edit objective and access</summary>
             <form key={session.version} onSubmit={event => submit(event, "edit", data => ({
-              title: data.get("title"), objective: data.get("objective"),
+              title: data.get("title"), objective: data.get("objective"), completionCriteria: criteriaFrom(data.get("completionCriteria")),
               components: data.getAll("components"), writable: data.getAll("writable"),
               participants: String(data.get("participants")).split(/[,\s]+/).filter(Boolean),
             }))}>
               <label>Session title<input name="title" defaultValue={session.title} required maxLength={100} /></label>
               <label>Objective<textarea name="objective" defaultValue={session.objective} required maxLength={850} /></label>
+              <label>Completion criteria<textarea name="completionCriteria" defaultValue={session.completionCriteria?.join("\n")} maxLength={2807} /></label>
               <fieldset className={styles.scopeOptions}><legend>Selected areas</legend>
                 {components.filter(item => item.kind === "module" || session.components.includes(item.id)).map(item => <label key={item.id}>
                   <input type="checkbox" name="components" value={item.id} defaultChecked={session.components.includes(item.id)} />{item.name}
@@ -503,8 +576,11 @@ export function ScopedSessionPanel({ selection, selected, components, close }: {
       </details>
     </section>
     <aside aria-label="Session context" className={styles.inspector}>
-      <h2>Session context</h2>
-      <p>Only the information and permissions relevant to this goal.</p>
+      <h2>Context used</h2>
+      {Object.entries(session.pinned.itemGoals ?? {}).map(([id, goal]) => <section key={id}>
+        <h3>{view.components.find(item => item.id === id)?.name ?? id} goal</h3><p>{goal.text}</p>
+        {goal.revision && <p className={styles.meta}>Pinned revision <code>{goal.revision}</code></p>}
+      </section>)}
       <section><h3 className={styles.eyebrow}>Can read</h3><div className={styles.chips}>{view.components.map(item => <span key={item.id}>{item.name}</span>)}</div></section>
       <section><h3 className={styles.eyebrow}>Can write</h3><p>{view.write.length
         ? "Observations and proposed decisions in " + view.components.filter(item => view.write.includes(item.id)).map(item => item.name).join(", ")

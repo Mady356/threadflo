@@ -4,12 +4,12 @@ import { WorkspaceStore, followUpFor } from "@/scripts/engineering-control-plane
 import { engineeringGoalId } from "@/lib/observability/engineering-goals";
 import { containsOrigin, type ComponentRegistry } from "./component-workspace";
 import { itemGoal } from "./directory-items";
-import { assessmentRevision, verifiedAssessment } from "./assessment-revision";
+import { assessmentRevision, goalRevision, verifiedAssessment } from "./assessment-revision";
 import { noteChange } from "./component-notes";
 import { SharedKnowledge } from "./shared-knowledge";
 import { authorityMode, canRefreshBrainIndex, syncDecision } from "./decision-authority";
 import { component, decisionRef, id, invalid, link, list, object, short, version } from "./scoped-session-schema";
-import type { ApprovedAssessment, BrainReadStatus, Decision, GoalAssessment, HandoffNote, ProvenDecision, ScopedSession, SessionContext, SessionGoal, SessionView } from "./scoped-session";
+import type { ApprovedAssessment, BrainReadStatus, Decision, GoalAssessment, HandoffNote, ItemGoal, ProvenDecision, ScopedSession, SessionContext, SessionGoal, SessionView } from "./scoped-session";
 
 export type KnowledgeActor = { id: string; founder: boolean; read?: string[]; write?: string[]; session?: string };
 const subset = (items: string[], scope: string[]) => items.every(item => scope.includes(item));
@@ -83,15 +83,38 @@ const proven = (decision: Decision): ProvenDecision => {
     ...(assessment && { assessment }) };
 };
 
+export function publishedItemGoals(store: SharedKnowledge, item?: string) {
+  const fixture = authorityMode() === "fixture";
+  const goals: Record<string, ItemGoal> = {};
+  for (const decision of store.approvedItemGoals(fixture, item)) {
+    if (decision.goalChange?.fixture === fixture && decision.approval?.authority === "ledger" &&
+        decision.authority?.mode === "ledger" && decision.authority.revision === goalRevision(decision)) {
+      goals[decision.goalChange.item] = { text: decision.text, revision: decision.authority.revision };
+    }
+  }
+  return goals;
+}
+
+function currentItemGoal(store: SharedKnowledge, item: ComponentRegistry["components"][number]): ItemGoal | null {
+  const registered = itemGoal(item);
+  return registered ? publishedItemGoals(store, item.id)[item.id] ?? { text: registered, revision: null } : null;
+}
+
+function goalMatches(assessment: GoalAssessment, goal: ItemGoal | null) {
+  return goal?.text === assessment.goal && goal.revision === (assessment.goalRevision ?? null);
+}
+
 export function publishedAssessments(store: SharedKnowledge, actor: KnowledgeActor, registry: ComponentRegistry) {
   const fixture = authorityMode() === "fixture";
+  const goals = publishedItemGoals(store);
   const assessments: Record<string, ApprovedAssessment> = {};
   for (const decision of store.approvedAssessments(fixture)) {
     const record = verifiedAssessment(decision, fixture);
     if (!record) continue;
     const source = store.session(decision.sessionId);
     const item = registry.components.find(item => item.id === record.assessment.item);
-    if (source && sessionAccess(source, actor) && item && itemGoal(item) === record.assessment.goal)
+    const goal = item && (goals[item.id] ?? { text: itemGoal(item) ?? "", revision: null });
+    if (source && sessionAccess(source, actor) && item && goal && goalMatches(record.assessment, goal))
       assessments[item.id] = record;
   }
   return assessments;
@@ -113,6 +136,10 @@ export function indexedDecisions(store: SharedKnowledge, components?: string[]):
 
 export function captureSessionContext(store: SharedKnowledge, session: ScopedSession, registry: ComponentRegistry): SessionContext {
   const components = registry.components.filter(item => session.components.includes(item.id));
+  const itemGoals = Object.fromEntries(components.flatMap(item => {
+    const goal = currentItemGoal(store, item);
+    return goal ? [[item.id, goal]] : [];
+  }));
   const decisionMode = authorityMode() === "fixture" ? "fixture" : "brain";
   const indexed = indexedDecisions(store, session.components);
   const decisions = session.decisions.map(ref => {
@@ -131,7 +158,7 @@ export function captureSessionContext(store: SharedKnowledge, session: ScopedSes
   const findings = registry.findings.filter(item => session.findings.includes(item.id));
   return {
     schemaVersion: 1, repository: registry.revision, registry: registry.graphVersion,
-    components: stable(session.components), knownDecisions, decisions: decisions.sort((a, b) => a.id.localeCompare(b.id)),
+    components: stable(session.components), itemGoals, knownDecisions, decisions: decisions.sort((a, b) => a.id.localeCompare(b.id)),
     findings: findings.map(item => ({ id: item.id, title: item.summary, status: item.status })),
     evidence: components.flatMap(item => item.verification.map(record => ({ id: record.id, revision: record.revision,
       result: record.result, freshness: record.freshness.state }))).sort((a, b) => a.id.localeCompare(b.id)).slice(0, 32),
@@ -160,6 +187,13 @@ export function contextChanges(store: SharedKnowledge, session: ScopedSession, r
   }
   if (session.pinned.repository !== registry.revision || session.pinned.registry !== registry.graphVersion)
     changed.push({ id: "repository", reason: "The source or component registry changed since this context was pinned." });
+  for (const item of registry.components.filter(item => session.components.includes(item.id))) {
+    const before = session.pinned.itemGoals?.[item.id];
+    const current = currentItemGoal(store, item);
+    if ((before && (before.text !== current?.text || before.revision !== current.revision)) || (!before && current?.revision)) {
+      changed.push({ id: item.id, reason: `The goal for ${item.name} changed. Review it before pinning the context again.` });
+    }
+  }
   return changed;
 }
 
@@ -189,8 +223,8 @@ export function sessionView(store: SharedKnowledge, goals: WorkspaceStore, actor
     read: session.components, write, founder: actor.founder,
     components: registry.components.filter(item => session.components.includes(item.id)).map(item => {
       const { id, name, summary } = item;
-      const goal = itemGoal(item);
-      return { id, name, summary, ...(goal && { goal }) };
+      const goal = currentItemGoal(store, item);
+      return { id, name, summary, ...(goal && { goal: goal.text, ...(goal.revision && { goalRevision: goal.revision }) }) };
     }),
     findings: registry.findings.filter(item => session.findings.includes(item.id)).map(({ id, summary }) => ({ id, title: summary })),
     notes: session.notes.flatMap(ref => {
@@ -198,7 +232,7 @@ export function sessionView(store: SharedKnowledge, goals: WorkspaceStore, actor
       return note && (actor.founder || !containsPrivateMaterial(note.text)) ? [note] : [];
     }),
     decisions: store.decisions(session.id).slice(0, 40).map(decision => {
-      if (!decision.assessment || !decision.previous) return decision;
+      if ((!decision.assessment && !decision.goalChange) || !decision.previous) return decision;
       const previous = store.decision(decision.previous.id);
       const source = previous && store.session(previous.sessionId);
       return source && sessionAccess(source, actor) ? decision : { ...decision, previous: null };
@@ -218,6 +252,7 @@ export function componentKnowledge(store: SharedKnowledge, goals: WorkspaceStore
       (pinned && !pinned.components.includes(nodeId))) throw new Error("not_found");
   const sessions = (pinned ? [pinned] : store.sessions(nodeId).filter(item => sessionAccess(item, actor))).slice(0, 12);
   const { id, name, kind, summary, status, state, verification } = selected;
+  const goal = currentItemGoal(store, selected);
   const records = sessions.flatMap(session => store.decisions(session.id).filter(item => item.components.includes(nodeId))).slice(0, 30);
   const notes = [...new Set(sessions.flatMap(session => session.notes.filter(note => note.component === nodeId).map(note => note.id)))]
     .slice(0, 30).flatMap(id => {
@@ -227,13 +262,14 @@ export function componentKnowledge(store: SharedKnowledge, goals: WorkspaceStore
   const linked = sessions.flatMap(session => readSessionGoals(goals, session, actor.id, 2));
   const uniqueGoals = [...new Map(linked.map(item => [item.id, item])).values()];
   return {
-    component: { id, name, kind, summary, status, verificationState: state },
+    component: { id, name, kind, summary, status, verificationState: state, ...(goal && { goal }) },
     revision: registry.revision, verification: verification.slice(0, 15),
     brain: brainStatus(store),
     indexedDecisions: indexedDecisions(store, [nodeId]),
     decisions: records.map(({ id, text, status, authority, sessionId, assessment }) =>
       ({ id, text, status, authority, sessionId, ...(assessment && { assessment }) })),
     observations: notes,
+    outputs: store.recentOutputs(nodeId, session => sessionAccess(session, actor), actor.session),
     sessions: sessions.map(({ id, title, objective, status, version }) => ({ id, title, objective, status, version })),
     findings: registry.findings.filter(item => selected.findings.includes(item.id)).slice(0, 15)
       .map(({ id, summary, status }) => ({ id, summary, status })),
@@ -243,13 +279,30 @@ export function componentKnowledge(store: SharedKnowledge, goals: WorkspaceStore
   };
 }
 
-function approve(store: SharedKnowledge, actor: KnowledgeActor, decision: Decision, registry: ComponentRegistry) {
+function approve(store: SharedKnowledge, actor: KnowledgeActor, decision: Decision, registry: ComponentRegistry): Decision {
   if (!actor.founder || decision.status !== "awaiting_approval") throw new Error("approval_required");
   const fixture = authorityMode() === "fixture";
+  if (decision.goalChange) {
+    const { item: itemId, previousGoal } = decision.goalChange;
+    const item = registry.components.find(item => item.id === itemId);
+    const actual = item && currentItemGoal(store, item);
+    if (decision.goalChange.fixture !== fixture || !actual || actual.text !== previousGoal.text ||
+        actual.revision !== previousGoal.revision) throw new Error("decision_changed");
+    const [current] = store.approvedItemGoals(fixture, itemId);
+    if ((current?.id ?? null) !== (decision.previous?.id ?? null) ||
+        (current?.authority?.revision ?? null) !== (decision.previous?.revision ?? null)) throw new Error("decision_conflict");
+    if (current) {
+      store.saveDecision({ ...current, status: "superseded", version: current.version + 1, updated: stamp() });
+      store.sessionEvent(current.sessionId, actor.id, "decision.superseded", current.id);
+    }
+    const next: Decision = { ...decision, status: "approved", version: decision.version + 1, updated: stamp(),
+      approval: { by: actor.id, at: stamp(), version: decision.version, authority: "ledger" } };
+    return { ...next, authority: { mode: "ledger", reference: null, revision: goalRevision(next) } };
+  }
   if (decision.assessment) {
     const assessment = decision.assessment;
     const item = registry.components.find(item => item.id === assessment.item);
-    if (!item || itemGoal(item) !== assessment.goal || assessment.fixture !== fixture) throw new Error("decision_changed");
+    if (!item || !goalMatches(assessment, currentItemGoal(store, item)) || assessment.fixture !== fixture) throw new Error("decision_changed");
     const [current] = store.approvedAssessments(fixture, assessment.item);
     if ((current?.id ?? null) !== (decision.previous?.id ?? null) ||
         (current?.authority?.revision ?? null) !== (decision.previous?.revision ?? null)) throw new Error("decision_conflict");
@@ -311,7 +364,7 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
   const input = raw.input ?? {};
   return store.once(actor.id, key, raw, () => {
     if (action === "create") {
-      const fields = object(input, ["title", "objective", "components", "writable", "participants"]);
+      const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants"]);
       if (raw.version !== undefined || store.session(sessionId)) throw new Error("session_conflict");
       const components = list(fields.components, 8, component);
       const writable = list(fields.writable ?? [], 8, component);
@@ -323,7 +376,8 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           (!actor.founder && (participants.length || actor.session || !subset(components, actor.read ?? []) || !subset(writable, actor.write ?? []))))
         throw new Error("scope_denied");
       const session: ScopedSession = { id: sessionId, version: 1, creator: actor.id, participants, created: stamp(), updated: stamp(),
-        title: safeText(fields.title, 100), objective: safeText(fields.objective, 850), components, writable, status: "active",
+        title: safeText(fields.title, 100), objective: safeText(fields.objective, 850),
+        completionCriteria: list(fields.completionCriteria ?? [], 8, value => safeText(value, 350)), components, writable, status: "active",
         decisions: [], findings: [], notes: [], linkedGoals: [], pinned: {} as SessionContext, budget: { modelCalls: 0 } };
       session.pinned = captureSessionContext(store, session, registry);
       store.saveSession(session);
@@ -346,14 +400,19 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
       const writable = noteScope(session, actor);
       switch (action) {
         case "edit": {
-          const fields = object(input, ["title", "objective", "components", "writable", "participants"]);
+          const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants"]);
           if (fields.title !== undefined) next.title = safeText(fields.title, 100);
           if (fields.objective !== undefined) next.objective = safeText(fields.objective, 850);
+          if (fields.completionCriteria !== undefined) {
+            if (!actor.founder && !writable.length) throw new Error("scope_denied");
+            next.completionCriteria = list(fields.completionCriteria, 8, value => safeText(value, 350));
+          }
           if (fields.components !== undefined || fields.writable !== undefined || fields.participants !== undefined) {
             if (!actor.founder) throw new Error("scope_denied");
             next.components = list(fields.components ?? session.components, 8, component);
             next.writable = list(fields.writable ?? session.writable, 8, component);
-            const used = [...session.notes.map(note => note.component), ...session.pinned.decisions.flatMap(item => item.components),
+            const used = [...session.notes.map(note => note.component), ...(session.outputs ?? []).map(output => output.component),
+              ...session.pinned.decisions.flatMap(item => item.components),
               ...store.decisions(session.id).flatMap(item => item.components)];
             if (!next.components.length || !subset(next.writable, next.components) || !subset(used, next.components) ||
                 ((session.linkedGoals.length || storeHasHandoffs(goals, session.id) || session.findings.length) &&
@@ -389,14 +448,54 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           reference = note.id;
           break;
         }
-        case "propose_assessment": {
-          const fields = object(input, ["id", "item", "goal", "score", "rationale", "evidence", "milestone"]);
+        case "record_output": {
+          const fields = object(input, ["id", "component", "title", "summary", "source"]);
+          const outputId = id(fields.id);
+          const itemId = component(fields.component);
+          if (!writable.includes(itemId)) throw new Error("scope_denied");
+          const outputs = session.outputs ?? [];
+          if (outputs.length >= 24 || outputs.some(output => output.id === outputId)) throw new Error("session_conflict");
+          next.outputs = [...outputs, {
+            id: outputId, sessionId, component: itemId, title: safeText(fields.title, 100),
+            summary: safeText(fields.summary, 900), source: fields.source == null ? null : link(safeText(fields.source, 500)),
+            recordedAt: stamp(), author: actor.id, goal: session.pinned.itemGoals?.[itemId] ?? null,
+            repository: session.pinned.repository,
+            target: { objective: session.objective, completionCriteria: session.completionCriteria ?? [] },
+          }];
+          reference = outputId;
+          break;
+        }
+        case "propose_goal_change": {
+          const fields = object(input, ["id", "item", "goal", "goalRevision", "wording", "rationale", "evidence"]);
           decisionId = id(fields.id);
           const itemId = component(fields.item);
           if (!writable.includes(itemId)) throw new Error("scope_denied");
           const item = registry.components.find(item => item.id === itemId);
-          const goal = item && itemGoal(item);
-          if (!goal || fields.goal !== goal) throw new Error("decision_changed");
+          const goal = item && currentItemGoal(store, item);
+          if (!goal || goal.text !== fields.goal || goal.revision !== (fields.goalRevision ?? null)) throw new Error("decision_changed");
+          const text = safeText(fields.wording, 850);
+          if (goal.text === text) return invalid();
+          if (store.decision(decisionId) || store.decisions(sessionId).length >= 40) throw new Error("decision_conflict");
+          const fixture = authorityMode() === "fixture";
+          const [current] = store.approvedItemGoals(fixture, itemId);
+          const previous = current?.authority ? { id: current.id, revision: current.authority.revision } : null;
+          const created = stamp();
+          store.saveDecision({ id: decisionId, sessionId, version: 1, status: "proposed",
+            text, rationale: safeText(fields.rationale, 900), goalChange: { item: itemId, previousGoal: goal, fixture },
+            components: [itemId], criteria: [], evidence: list(fields.evidence ?? [], 8, value => link(safeText(value, 500))),
+            discussion: [], author: actor.id, created, updated: created, previous,
+            sources: [], approval: null, authority: null, syncError: null });
+          reference = decisionId;
+          break;
+        }
+        case "propose_assessment": {
+          const fields = object(input, ["id", "item", "goal", "goalRevision", "score", "rationale", "evidence", "milestone"]);
+          decisionId = id(fields.id);
+          const itemId = component(fields.item);
+          if (!writable.includes(itemId)) throw new Error("scope_denied");
+          const item = registry.components.find(item => item.id === itemId);
+          const goal = item && currentItemGoal(store, item);
+          if (!goal || fields.goal !== goal.text || goal.revision !== (fields.goalRevision ?? null)) throw new Error("decision_changed");
           if (store.decision(decisionId) || store.decisions(sessionId).length >= 40) throw new Error("decision_conflict");
           const score = fields.score;
           if (score !== 1 && score !== 2 && score !== 3 && score !== 4 && score !== 5) return invalid();
@@ -404,7 +503,8 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           const evidence = list(fields.evidence, 8, value => link(safeText(value, 500)));
           if (!evidence.length) return invalid();
           const fixture = authorityMode() === "fixture";
-          const assessment: GoalAssessment = { item: itemId, goal, score, fixture,
+          const assessment: GoalAssessment = { item: itemId, goal: goal.text, score, fixture,
+            ...(goal.revision && { goalRevision: goal.revision }),
             milestone: score === 5 ? null : safeText(fields.milestone, 350) };
           const [current] = store.approvedAssessments(fixture, itemId);
           const previous = current?.authority ? { id: current.id, revision: current.authority.revision } : null;
@@ -423,7 +523,7 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           const previous = fields.previous === undefined ? null : decisionRef(fields.previous);
           const existing = previous && store.decision(previous.id);
           if (!components.length || !subset(components, writable) || (!actor.founder && previous) ||
-              (previous && (!existing || existing.assessment || existing.status !== "approved" || existing.authority?.revision !== previous.revision ||
+              (previous && (!existing || existing.assessment || existing.goalChange || existing.status !== "approved" || existing.authority?.revision !== previous.revision ||
                 stable(existing.components).join() !== stable(components).join())) ||
               (fields.draft !== undefined && typeof fields.draft !== "boolean") ||
               store.decision(decisionId) || store.decisions(session.id).length >= 40) throw new Error("decision_conflict");
@@ -449,6 +549,7 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           decisionId = id(fields.id);
           const decision = store.decision(decisionId);
           if (!decision || decision.sessionId !== sessionId || decision.version !== version(fields.version)) throw new Error("decision_conflict");
+          if (decision.goalChange && !writable.includes(decision.goalChange.item)) throw new Error("scope_denied");
           if (action === "approve") store.saveDecision(approve(store, actor, decision, registry));
           else if (action === "authorize_brain_write") {
             if (!actor.founder || decision.approval?.authority !== "brain" ||

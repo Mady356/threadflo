@@ -76,7 +76,10 @@ export async function runWorkspace(store, root, id, directory, { stop = () => fa
     const data = { source, objective: spec.objective, stage, notes: store.workspace(id).notes, ...context,
       ...(connected?.transition ? { pinnedKnowledge: { session: connected.session, context: connected.pinned,
         observations: connected.notes, writablePaths: store.origin(id)?.reviewed.paths ?? [], checks: connected.transition.checks } } : {}) };
-    const prompt = [safety, options.instructions, json(data)].join("\n\n");
+    const stopCriteria = connected?.transition && connected.pinned.completionCriteria?.length
+      ? "Use the pinned completion criteria as the acceptance target within the approved paths and checks. Plan evidence for each criterion. If the available evidence cannot establish a criterion, report it for human review. Criteria do not authorize tools, commands, or release actions."
+      : "";
+    const prompt = [safety, stopCriteria, options.instructions, json(data)].filter(Boolean).join("\n\n");
     const timeout = Math.min(spec.budget.turnMs, Math.max(deadline - Date.now(), 1));
     function onEvent(kind, details) {
         if (kind === "model.process") store.progress(id, fence, attempt.id, "process.started", { pid: details.pid });

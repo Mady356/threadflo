@@ -130,7 +130,17 @@ export class WorkspaceStore extends PlanStore {
   knowledgeCurrent(knowledge) {
     if (!knowledge) return true;
     const row = this.one("SELECT record FROM scoped_sessions WHERE id=?", knowledge.session);
-    if (!row || JSON.parse(row.record).status !== "active") return false;
+    const session = row && JSON.parse(row.record);
+    if (session?.status !== "active") return false;
+    if (knowledge.pinned.completionCriteria && json(knowledge.pinned.completionCriteria) !== json(session.completionCriteria ?? [])) return false;
+    if (knowledge.pinned.itemGoals && this.one(`
+      SELECT 1 FROM json_each(?) pinned LEFT JOIN scoped_decisions current
+        ON json_extract(current.record,'$.goalChange.item')=pinned.key
+        AND json_extract(current.record,'$.goalChange.fixture')=?
+        AND json_extract(current.record,'$.status')='approved'
+        AND json_extract(current.record,'$.authority.mode')='ledger'
+      WHERE json_extract(pinned.value,'$.revision') IS NOT json_extract(current.record,'$.authority.revision')
+      LIMIT 1`, json(knowledge.pinned.itemGoals), Number(process.env.THREADFLO_BRAIN_MODE === "fixture"))) return false;
     const indexed = knowledge.pinned.decisions.some(item => item.indexed)
       ? JSON.parse(this.one("SELECT record FROM scoped_brain_index WHERE slot=1")?.record ?? "{}").records ?? [] : [];
     return knowledge.pinned.decisions.every(item => {

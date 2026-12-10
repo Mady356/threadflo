@@ -3,16 +3,16 @@ import { cards } from "@/lib/living-map/directory-items";
 import type { ApprovedAssessment } from "@/lib/living-map/scoped-session";
 
 export const directories = {
-  products: { name: "Product areas", plural: "areas", eyebrow: "Product areas", description: "Explore Threadflo’s workflows and their goals." },
-  agents: { name: "Agents", plural: "agents", eyebrow: "Agent directory", description: "Explore the agents being built for Threadflo." },
-  models: { name: "Models", plural: "models", eyebrow: "Model directory", description: "Explore the models behind Threadflo’s vision and intelligence." },
+  products: { name: "Modules", plural: "modules", description: "Workflows across the business" },
+  agents: { name: "Agents", plural: "agents", description: "Responsibilities and evidence for each agent" },
+  models: { name: "Technologies", plural: "technologies", description: "The capabilities behind modules and agents" },
 } as const;
 export type Directory = keyof typeof directories;
 
 export const directoryOf = (id: string): Directory => id.startsWith("agent:") ? "agents" : id.startsWith("model:") ? "models" : "products";
 export const directoryItems = (directory: Directory, nodes: Component[]) =>
   Object.keys(cards).filter(id => directoryOf(id) === directory).flatMap(id => nodes.find(node => node.id === id) ?? []);
-export const itemType = (item: Component) => ({ module: "Product area", agent: "Agent", model: "Model" })[
+export const itemType = (item: Component) => ({ module: "Module", agent: "Agent", model: "Technology" })[
   item.kind as "module" | "agent" | "model"] ?? "Component";
 
 type Brief = {
@@ -64,8 +64,20 @@ const briefs: Record<string, Brief> = {
   },
 };
 export const itemBrief = (id: string): Brief | undefined => briefs[id];
+const companyBrain = "https://docs.google.com/document/d/1haMIX_qSIpdEFEHh1UAf74v2AMiCxfpBtQIdXCUZMCg/edit";
+export const companyGoal = {
+  text: "Help merchants run their business and act on evidence in their everyday workflows.",
+  source: companyBrain,
+};
+
+export const brainGoalSource = (id: string) => ({
+  "module:production": { label: "Brain 03 · Purchase, Production & Inventory", href: "https://docs.google.com/document/d/145bD1z9FSV3mdhgboGhzsn4ysQJgRfj4RMfy7rzSYEk/edit" },
+  "agent:order-operations": { label: "Brain 01 · Order Operations · INT-AGT-003", href: companyBrain },
+  "model:visual-matching": { label: "Brain 01 · Visual identity · INT-VIS-03", href: companyBrain },
+}[id]);
+
 export function itemAssessment(id: string, approved?: ApprovedAssessment, fixture?: boolean) {
-  if (approved) return { label: approved.assessment.score + " / 5", status: "Approved" };
+  if (approved) return { label: approved.assessment.score + " / 5", status: "Approved", score: approved.assessment.score };
   const score = fixture ? itemBrief(id)?.fixtureScore : undefined;
-  return score ? { label: score + " / 5", status: "Provisional" } : { label: "Not rated", status: null };
+  return score ? { label: score + " / 5", status: "Provisional", score } : { label: "Not rated", status: null, score: 0 };
 }

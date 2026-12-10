@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import type { Component } from "@/lib/living-map/component-workspace";
-import { mapHref } from "@/lib/living-map/component-workspace";
+import { mapHref, type Component } from "@/lib/living-map/component-workspace";
+import type { ComponentGoal } from "@/lib/living-map/component-workspace-server";
 import type { MapSnapshot, Inspector } from "./map-model";
 import { areaName } from "./map-model";
 import { cardDescription, itemGoal } from "@/lib/living-map/directory-items";
 import type { ApprovedAssessment } from "@/lib/living-map/scoped-session";
-import { directories, itemAssessment, itemBrief, itemType, type Directory } from "./directory-model";
+import { brainGoalSource, directories, itemAssessment, itemBrief, type Directory } from "./directory-model";
+import { ComponentNotes } from "./notes";
 import { MapDialog } from "./map-dialog";
 import { sessionHref, useSessionIndex } from "./scoped-sessions";
 import styles from "./workspace.module.css";
@@ -25,89 +26,99 @@ export function DirectoryCard({ item, selected, fixture, approved, open }: {
   </button>;
 }
 
-export function DirectoryInspector({ item, directory, snapshot, close, showScale, select, setTab, browseMembers }: {
-  item: Component; directory: Directory; snapshot: MapSnapshot; close: () => void; showScale: () => void;
-  select: (id: string) => void; setTab: (tab: Inspector) => void; browseMembers: () => void;
+export function DirectoryInspector({ item, directory, snapshot, goals, close, showScale, select, setTab, browseMembers, showConnections }: {
+  item: Component; directory: Directory; snapshot: MapSnapshot; goals: ComponentGoal[];
+  close: () => void; showScale: () => void; select: (id: string) => void; setTab: (tab: Inspector) => void;
+  browseMembers: () => void; showConnections: () => void;
 }) {
   const { data: knowledge, failed } = useSessionIndex(item.id, snapshot.notesAllowed);
-  const focus = knowledge?.decisions.find(record => record.status === "approved" && !record.assessment && record.authority && record.components.includes(item.id));
   const saved = knowledge?.sessions.filter(session => session.status !== "archived") ?? [];
-  const brief = itemBrief(item.id);
+  const writable = saved.find(session => session.status === "active" && session.writable?.includes(item.id));
   const approved = snapshot.assessments?.[item.id];
   const assessment = itemAssessment(item.id, approved, snapshot.designFixture);
-  const relation = brief?.relation;
-  const target = relation?.id;
-  const title = areaName(item);
+  const brief = itemBrief(item.id);
+  const currentGoal = snapshot.itemGoals?.[item.id];
+  const registeredGoal = itemGoal(item);
+  const source = brainGoalSource(item.id);
   const hasMembers = snapshot.registry.edges.some(edge => edge.to === item.id && edge.kind === "belongs_to");
-  const focusLink = focus && sessionHref(item.id, focus.sessionId) + "#decision-" + focus.id;
+  const session = sessionHref(item.id, writable?.id ?? "new");
+  const assessmentHref = approved ? sessionHref(item.id, approved.sessionId) + "#decision-" + approved.id : session + "&focus=assessment";
+  const outputs = knowledge?.outputs ?? [];
+
   return <aside className={styles.directoryInspector} aria-label="Component inspector" id="component-inspector">
     <button type="button" className={styles.directoryBack} onClick={close}>‹ &nbsp;All {directories[directory].name.toLowerCase()}</button>
-    <span className={styles.eyebrow}>{itemType(item)}</span>
-    <h2>{title}</h2>
-    <p className={styles.directoryGoal}>Goal · {itemGoal(item) ?? item.summary}</p>
-    <button className={styles.scaleControl} type="button" onClick={showScale} aria-label="Open goal progress scale">
-      <strong>Goal progress</strong><span data-assessment>{assessment.label}{assessment.status && " · " + assessment.status}</span><span>Scale ›</span>
-    </button>
-    <section className={styles.directoryEvidence}>
-      <h3 className={styles.eyebrow}>{brief?.evidenceTitle ?? "Evidence"}</h3>
-      {brief ? <>
-        <dl>
-          {brief.showAssessmentReview && <div>
-            <dt>Review status</dt><dd>{approved ? "Assessment approved" : "Awaiting assessment"}</dd>
-          </div>}
-          {(snapshot.designFixture ? brief.fixtureRows ?? brief.rows : brief.rows).map(([name, value]) =>
-            <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
-        </dl>
-        <p className={styles.directoryReference}><a href={brief.reference.url} target="_blank" rel="noreferrer">
-          {brief.reference.title} &nbsp;›
-        </a></p>
-      </> : <>
-        <p>{item.gap ?? "Review the registered sources and verify the workflow against the stated goal."}</p>
-        <button type="button" className={styles.textButton} onClick={() => setTab("evidence")}>Open source evidence ›</button>
-      </>}
-    </section>
-    <section className={styles.directoryRelation}>
-      <h3 className={styles.eyebrow}>{relation?.title ?? "Related work"}</h3>
-      {relation && <button type="button" className={styles.relationCard} onClick={() => target ? select(target) : setTab("work")}>
-        {relation.name}<span aria-hidden="true">›</span>
-      </button>}
-      {focus && !failed && focusLink && !snapshot.designFixture ? <p>
-        <Link href={focusLink} prefetch={false}>{focus.text}</Link>
-        <small>{focus.authority?.mode === "fixture" ? "Test fixture · Verified wording" : "Direction approved"}</small>
-      </p> : <p>{relation?.detail ?? (failed ? "Decision records are unavailable." : "No verified direction is recorded for this area.")}</p>}
-    </section>
-    <section className={styles.directoryMilestone}>
-      <h3 className={styles.eyebrow}>{approved ? "Next milestone" : brief?.milestoneTitle ?? "First review"}</h3>
+    <div className={styles.hqSectionHeading}>
+      <h2>{areaName(item)}</h2>
+      <button type="button" className={styles.textButton} onClick={showConnections}>Connections →</button>
+    </div>
+    {snapshot.notesAllowed && <Link className={styles.hqPrimary} href={session} prefetch={false}>Open scoped session</Link>}
+    <div className={styles.hqProgress}>
+      <div className={styles.hqSectionHeading}>
+        <div className={styles.hqScore}>
+          <strong data-assessment>{assessment.label}{assessment.status && <span className={styles.visuallyHidden}> · {assessment.status}</span>}</strong>
+          <button type="button" className={styles.textButton} onClick={showScale} aria-label="Open goal progress scale">Goal progress</button>
+        </div>
+        {snapshot.notesAllowed && registeredGoal && <Link href={assessmentHref} prefetch={false}>{approved ? "View assessment →" : "Propose assessment →"}</Link>}
+      </div>
+      <div className={styles.hqMeter} aria-hidden="true">{[1, 2, 3, 4, 5].map(level => <i key={level} data-met={level <= assessment.score} />)}</div>
       <p>{approved ? approved.assessment.milestone ?? "Goal met." :
-        brief?.milestone ?? "Review the current evidence and agree on a next milestone for this goal."}</p>
-      {approved && <details>
-        <summary>{approved.assessment.fixture ? "Test fixture · Assessment rationale and evidence" : "Assessment rationale and evidence"}</summary>
-        <p>{approved.rationale}</p>
-        <ul>{approved.evidence.map(url => <li key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>
-        <Link href={sessionHref(item.id, approved.sessionId) + "#decision-" + approved.id} prefetch={false}>Open approved assessment</Link>
-      </details>}
-    </section>
-    <section className={styles.directoryNext}>
-      <h3 className={styles.eyebrow}>Next action</h3>
-      <div className={styles.directoryActions}>
-        {snapshot.notesAllowed && <Link className={styles.primary} href={sessionHref(item.id, "new")} prefetch={false}>Start session</Link>}
-        <button type="button" onClick={() => setTab("notes")}>Notes &amp; decisions</button>
+        currentGoal ? "Review evidence against the updated goal." : brief?.milestone ?? "Review evidence against this goal."}</p>
+    </div>
+    <section className={styles.hqInspectorSection}>
+      <h3>Overarching goal</h3>
+      <p>{currentGoal?.text ?? registeredGoal ?? item.summary}</p>
+      <div className={styles.hqSectionHeading}>
+        {currentGoal ? <span className={styles.meta}>Approved HQ wording</span> : source &&
+          <a href={source.href} target="_blank" rel="noreferrer">{source.label}</a>}
+        {snapshot.notesAllowed && registeredGoal && <Link href={session + "&focus=goal"} prefetch={false}>Suggest edit</Link>}
       </div>
     </section>
-    <div className={styles.directoryExtra}>
-      {saved.length > 0 && <details>
-        <summary>Resume a session</summary>
-        <ul>{saved.map(session => <li key={session.id}><Link href={sessionHref(item.id, session.id)} prefetch={false}>{session.title}</Link></li>)}</ul>
-      </details>}
-      <details>
-        <summary>More area details</summary>
-        <div className={styles.areaLinks}>
-          <button className={styles.textButton} type="button" onClick={() => setTab("evidence")}>View verification, deployment and source evidence</button>
-          <button className={styles.textButton} type="button" onClick={() => setTab("work")}>View related work</button>
-          {hasMembers && <button className={styles.textButton} type="button" onClick={browseMembers}>Browse workflows and components</button>}
-          {snapshot.notesAllowed && <Link href={mapHref(item.id, "map", "notes") + "&manage=notes"} prefetch={false}>Manage component notes</Link>}
-        </div>
+    <div className={styles.hqInspectorSection}>
+      {snapshot.author ? <ComponentNotes component={item} author={snapshot.author} goals={goals} compact /> :
+        <section><h3>Notes</h3><p>Founder access is required to view notes.</p></section>}
+    </div>
+    <section className={styles.hqInspectorSection}>
+      <h3>Output</h3>
+      {outputs.map(output => <article key={output.sessionId + output.id} className={styles.hqOutput}>
+        <strong>{output.title}</strong>
+        <p>{output.summary}</p>
+        {output.source && <a href={output.source} rel="noreferrer" target="_blank">Open artifact</a>}
+        <Link href={sessionHref(item.id, output.sessionId) + "#output-" + output.id} prefetch={false}>Open source session →</Link>
+      </article>)}
+      {!outputs.length && <p role="status">{!snapshot.notesAllowed ? "Founder access is required to view output." : failed ? "Saved output is unavailable." :
+        !knowledge ? "Loading output…" : "No output saved for this item yet."}</p>}
+    </section>
+    {brief?.showAssessmentReview && <dl className={styles.hqReview}>
+      <div><dt>Review status</dt><dd>{approved ? "Assessment approved" : "Awaiting assessment"}</dd></div>
+      {brief.rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+    </dl>}
+    {approved && <details><summary>{approved.assessment.fixture ? "Test fixture · Assessment rationale and evidence" : "Assessment rationale and evidence"}</summary>
+      <p>{approved.rationale}</p>
+      <ul>{approved.evidence.map(url => <li key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></li>)}</ul>
+      <Link href={assessmentHref} prefetch={false}>Open approved assessment</Link>
+    </details>}
+    <div className={styles.hqInspectorLinks}>
+      <details><summary>Evidence and related work</summary>
+        {brief && <>
+          {!brief.showAssessmentReview && <dl className={styles.facts}>
+            {(snapshot.designFixture ? brief.fixtureRows ?? brief.rows : brief.rows).map(([name, value]) =>
+              <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+          </dl>}
+          <p><a href={brief.reference.url} target="_blank" rel="noreferrer">{brief.reference.title}</a></p>
+          <button type="button" className={styles.textButton} onClick={() => brief.relation.id ? select(brief.relation.id) : setTab("work")}>
+            {brief.relation.name}
+          </button>
+        </>}
+        <button className={styles.textButton} type="button" onClick={() => setTab("evidence")}>View verification, deployment and source evidence</button>
+        <button className={styles.textButton} type="button" onClick={() => setTab("work")}>View related work</button>
+        {hasMembers && <button className={styles.textButton} type="button" onClick={browseMembers}>Browse workflows and components</button>}
+        {snapshot.notesAllowed && <Link href={mapHref(item.id, "map", "notes") + "&manage=notes"} prefetch={false}>Manage component notes</Link>}
       </details>
+      {snapshot.notesAllowed && <button type="button" className={styles.textButton} onClick={() => setTab("notes")}>Notes &amp; decisions</button>}
+      {saved.length > 0 && <details><summary>Resume a session</summary>
+        <ul>{saved.map(record => <li key={record.id}><Link href={sessionHref(item.id, record.id)} prefetch={false}>{record.title}</Link></li>)}</ul>
+      </details>}
+      {snapshot.notesAllowed && <Link href={sessionHref(item.id, "new")} prefetch={false}>Start session</Link>}
     </div>
   </aside>;
 }

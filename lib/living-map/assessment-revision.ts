@@ -15,3 +15,10 @@ export function verifiedAssessment(decision: Decision, fixture: boolean): Approv
       authority.revision !== assessmentRevision(decision)) return;
   return { id, sessionId, assessment, revision: authority.revision, rationale, evidence };
 }
+
+export function goalRevision(decision: Decision) {
+  const { id, sessionId, text, goalChange, rationale, evidence, previous, author, approval } = decision;
+  return createHash("sha256").update(JSON.stringify([
+    id, sessionId, text, goalChange, rationale, evidence, previous, author, approval,
+  ])).digest("hex");
+}

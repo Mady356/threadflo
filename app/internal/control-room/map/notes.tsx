@@ -14,8 +14,8 @@ const draft = (note: ComponentNote) =>
   ({ id: note.id, expectedVersion: note.version, text: note.text, status: note.status, links: note.links });
 const authorName = (author: string, viewer: string | null) => author === viewer ? "You" : "Operator " + author.slice(0, 8);
 
-export function ComponentNotes({ component, author, goals }: {
-  component: Component; author: string; goals: ComponentGoal[];
+export function ComponentNotes({ component, author, goals, compact = false }: {
+  component: Component; author: string; goals: ComponentGoal[]; compact?: boolean;
 }) {
   const [items, setItems] = useState<ComponentNote[] | null>(null);
   const [more, setMore] = useState(false);
@@ -25,6 +25,7 @@ export function ComponentNotes({ component, author, goals }: {
   const [loadError, setLoadError] = useState("");
   const [message, setMessage] = useState("");
   const [conflict, setConflict] = useState<ComponentNote | null>(null);
+  const [showComposer, setShowComposer] = useState(false);
   const readURL = endpoint + "?" + new URLSearchParams({ component: component.id });
 
   useEffect(() => {
@@ -60,6 +61,7 @@ export function ComponentNotes({ component, author, goals }: {
       } else {
         setForm(empty);
         setMessage("Note saved.");
+        setShowComposer(false);
         refresh(value => value + 1);
       }
     } catch { setMessage("Save unavailable. Retry with the same note ID."); }
@@ -77,21 +79,27 @@ export function ComponentNotes({ component, author, goals }: {
       <button type="button" disabled={saving} onClick={() => { setForm(draft(note)); setMessage(""); setConflict(null); }}>Edit note</button>
       <NoteHistory key={note.id + ":" + note.version} endpoint={readURL + "&id=" + note.id} author={author} />
     </details></article>;
-  const recent = items?.[0];
-  const earlier = items?.slice(1) ?? [];
+  const visible = compact ? items?.filter(note => note.status === "open") : items;
+  const recent = visible?.[0];
+  const earlier = visible?.slice(1) ?? [];
   return <section aria-label="Component notes">
-    <h3 className={styles.visuallyHidden}>Working observations</h3>
+    {compact ? <div className={styles.hqSectionHeading}>
+      <h3>Notes</h3>
+      <button type="button" className={styles.textButton} aria-expanded={showComposer}
+        onClick={() => setShowComposer(value => !value)}>{showComposer ? "Close note" : "Add note"}</button>
+    </div> : <h3 className={styles.visuallyHidden}>Working observations</h3>}
     {loadError ? <p role="status">{loadError}{items?.length ? " Showing the last saved list." : ""}</p>
-      : !items ? <p role="status">Loading notes…</p> : items.length === 0 && <p>No notes for this component yet.</p>}
-    {recent && renderNote(recent)}
-    {earlier.length > 0 && <details className={styles.cardDisclosure}>
+      : !items ? <p role="status">Loading notes…</p> : !visible?.length && <p>No notes for this component yet.</p>}
+    {recent && (compact ? <><p className={styles.noteText}>{recent.text}</p>
+      <p className={styles.meta}>Working note · {formatTime(recent.updatedAt)}</p></> : renderNote(recent))}
+    {!compact && earlier.length > 0 && <details className={styles.cardDisclosure}>
       <summary>Earlier observations ({earlier.length})</summary>
       {earlier.map(renderNote)}
     </details>}
-    {more && <p>Showing the 50 newest notes for this component.</p>}
-    <form className={styles.card} onSubmit={save}>
+    {!compact && more && <p>Showing the 50 newest notes for this component.</p>}
+    {(!compact || showComposer) && <form className={styles.card} onSubmit={save}>
       <h3>{editing ? "Edit note" : "Add a note"}</h3>
-      <label><span className={styles.visuallyHidden}>Observation</span><textarea placeholder={"What should we remember about " + component.name + "?"} value={form.text} required rows={2} maxLength={2000} disabled={saving}
+      <label><span className={styles.visuallyHidden}>Observation</span><textarea autoFocus={compact} placeholder={"What should we remember about " + component.name + "?"} value={form.text} required rows={2} maxLength={2000} disabled={saving}
         onChange={event => setForm({ ...form, text: event.target.value })} /></label>
       {editing && <label>Status<select value={form.status} disabled={saving} onChange={event =>
         setForm({ ...form, status: event.target.value as NoteStatus })}>
@@ -114,9 +122,9 @@ export function ComponentNotes({ component, author, goals }: {
           setForm(draft(conflict)); setConflict(null); setMessage("Latest version loaded."); refresh(value => value + 1);
         }}>Load latest version</button>}
       </div>
-      {message && <p role="status">{message}</p>}
-    </form>
-    <button className={styles.textButton} type="button" onClick={() => refresh(value => value + 1)}>Refresh notes</button>
+    </form>}
+    {message && <p role="status">{message}</p>}
+    {!compact && <button className={styles.textButton} type="button" onClick={() => refresh(value => value + 1)}>Refresh notes</button>}
   </section>;
 }
 

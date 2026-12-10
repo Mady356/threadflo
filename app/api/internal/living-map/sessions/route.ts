@@ -95,7 +95,9 @@ export async function GET(req: NextRequest) {
       // A bearer credential pinned to a session cannot browse the component catalog outside that session.
       const catalogScope = actor.session ? sessions.flatMap(item => item.components) : actor.read;
       const scope = node ? (catalogScope && !catalogScope.includes(node) ? [] : [node]) : catalogScope;
-      return reply({ brain: brainStatus(store), indexed: indexedDecisions(store, scope), sessions: sessions.map(({ id, title, objective, components, status, updated }) => ({ id, title, objective, components, status, updated })),
+      return reply({ brain: brainStatus(store), indexed: indexedDecisions(store, scope),
+        ...(node && { outputs: store.recentOutputs(node, session => sessionAccess(session, actor), actor.session) }),
+        sessions: sessions.map(({ id, title, objective, components, status, updated, writable }) => ({ id, title, objective, components, status, updated, writable })),
         decisions: decisions.map(summarizeDecision) });
     });
   } catch (error) { return fail(error); }
@@ -162,13 +164,15 @@ export async function POST(req: NextRequest) {
         const prior = goals.commandReceipt(actor.id, command);
         if (prior) return reply({ goalId: prior });
         if (session.version !== requestVersion || session.status !== "active" || contextChanges(store, session, registry).length ||
-            store.decisions(sessionId).some(item => item.status === "approved" && !session.decisions.some(ref => ref.id === item.id)))
+            store.decisions(sessionId).some(item => item.status === "approved" && !item.goalChange && !session.decisions.some(ref => ref.id === item.id)))
           throw new Error("revalidation_required");
         try { await verifySessionDecisions(store, root, session.pinned); }
         catch { throw new Error("decision_changed"); }
         const pin = currentBaseline();
         const goalId = goals.dispatch(actor.id, command, pin, null, {
-          session: sessionId, version: session.version, pinned: session.pinned, notes: handoffNotes(store, session),
+          session: sessionId, version: session.version,
+          pinned: { ...session.pinned, completionCriteria: session.completionCriteria ?? [] },
+          notes: handoffNotes(store, session),
         });
         return reply({ goalId });
       }

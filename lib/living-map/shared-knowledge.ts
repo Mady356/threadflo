@@ -1,7 +1,7 @@
 import type { BrainIndex } from "./brain-index";
 import { createHash } from "node:crypto";
 import { ComponentNotes } from "./component-notes";
-import { decisionRecordedTime, type Decision, type ScopedSession, type SessionActivity } from "./scoped-session";
+import { decisionRecordedTime, type Decision, type ScopedSession, type SessionActivity, type SessionOutput } from "./scoped-session";
 
 const encode = JSON.stringify;
 const decode = <T>(row: unknown): T => JSON.parse((row as { record: string }).record);
@@ -28,6 +28,9 @@ export class SharedKnowledge extends ComponentNotes {
       CREATE INDEX IF NOT EXISTS scoped_decisions_session ON scoped_decisions(session);
       CREATE UNIQUE INDEX IF NOT EXISTS scoped_current_assessment ON scoped_decisions(
         json_extract(record, '$.assessment.fixture'), json_extract(record, '$.assessment.item')
+      ) WHERE json_extract(record, '$.status')='approved' AND json_extract(record, '$.authority.mode')='ledger';
+      CREATE UNIQUE INDEX IF NOT EXISTS scoped_current_item_goal ON scoped_decisions(
+        json_extract(record, '$.goalChange.fixture'), json_extract(record, '$.goalChange.item')
       ) WHERE json_extract(record, '$.status')='approved' AND json_extract(record, '$.authority.mode')='ledger';
       CREATE TABLE IF NOT EXISTS scoped_decision_versions (
         decision TEXT NOT NULL REFERENCES scoped_decisions(id), version INTEGER NOT NULL, record TEXT NOT NULL,
@@ -74,6 +77,20 @@ export class SharedKnowledge extends ComponentNotes {
     this.write("INSERT INTO scoped_session_versions VALUES(?,?,?)", value.id, value.version, encode(value));
   }
 
+  recentOutputs(component: string, canRead: (session: ScopedSession) => boolean, session?: string) {
+    this.db.function("can_read_output_session", record => Number(canRead(JSON.parse(String(record)))));
+    return this.all(`
+      WITH readable AS MATERIALIZED (
+        SELECT id, record FROM scoped_sessions
+        WHERE (? IS NULL OR id=?) AND
+          EXISTS(SELECT 1 FROM json_each(record, '$.components') WHERE value=?) AND can_read_output_session(record)
+      )
+      SELECT output.value AS record FROM readable JOIN json_each(readable.record, '$.outputs') output
+      WHERE json_extract(output.value, '$.component')=?
+      ORDER BY json_extract(output.value, '$.recordedAt') DESC, readable.id, json_extract(output.value, '$.id') LIMIT 8
+    `, session ?? null, session ?? null, component, component).map(decode<SessionOutput>);
+  }
+
   decision(id: string) {
     const row = this.one("SELECT record FROM scoped_decisions WHERE id=?", id);
     return row ? decode<Decision>(row) : null;
@@ -117,6 +134,13 @@ export class SharedKnowledge extends ComponentNotes {
     return this.all(`SELECT record FROM scoped_decisions WHERE json_extract(record, '$.status')='approved'
       AND json_extract(record, '$.authority.mode')='ledger' AND json_extract(record, '$.assessment.fixture')=?
       ${item ? "AND json_extract(record, '$.assessment.item')=?" : ""}`, Number(fixture), ...(item ? [item] : []))
+      .map(decode<Decision>);
+  }
+
+  approvedItemGoals(fixture: boolean, item?: string) {
+    return this.all(`SELECT record FROM scoped_decisions WHERE json_extract(record, '$.status')='approved'
+      AND json_extract(record, '$.authority.mode')='ledger' AND json_extract(record, '$.goalChange.fixture')=?
+      ${item ? "AND json_extract(record, '$.goalChange.item')=?" : ""}`, Number(fixture), ...(item ? [item] : []))
       .map(decode<Decision>);
   }
 
