@@ -142,14 +142,17 @@ function productionRules({ message, text }: Ctx, records: BusinessRecords, add: 
 
 const INQUIRY = /\b(do you have|available|in stock|milega|hai kya)\b/;
 const SAYS_UNAVAILABLE = /\b(not available|unavailable|out of stock|sold out|don'?t have|do not have|nahi hai|khatam)\b/;
+const SAYS_AVAILABLE = /\b(yes|haan|in stock|available|we have|have (it|them))\b/; // checked only after SAYS_UNAVAILABLE
+const STILL_CHECKING = /\b(let me check|will check|checking|one (min|minute|sec|second)|wait)\b/;
 // Words that say nothing about which item was meant. Everything else in a message is treated as naming the item.
 const FILLER = new Set("a an the this that these those it its is are was be do does did you your we our i me my have has had any some in on of for to and or with please sorry right now today yet still not no yes ok okay available unavailable stock out sold dont don't hai kya nahi milega ji sir madam ma'am".split(" "));
 const itemWords = (text: string) => new Set((text.toLowerCase().match(/[a-z0-9']+/g) || []).filter((w) => w.length > 1 && !FILLER.has(w)));
 
 /**
  * Unmet demand needs the shop's own words: an inquiry answered with "not available". Not a lost sale.
- * The answer is attributed to an inquiry only by an explicit quote, or when its wording shares an
- * item word with exactly one pending inquiry. Anything vaguer stays unattributed.
+ * The answer is attributed to an inquiry only by an explicit quote, or, for a reply with no quote
+ * reference at all, when its wording shares an item word with exactly one pending inquiry. Anything
+ * vaguer stays unattributed. An inquiry stays pending until a reply says whether the item is available.
  */
 function unmetDemand(engine: CommunicationEngine, messages: Message[], add: Add, ev: Ev) {
   const pending: Message[] = [];
@@ -162,7 +165,8 @@ function unmetDemand(engine: CommunicationEngine, messages: Message[], add: Add,
     const quoted = engine.replyTarget(message);
     let inquiry = quoted && pending.includes(quoted) ? quoted : null;
     let basis = "The shop replied directly to this question.";
-    if (!inquiry && !quoted) {
+    // A quote reference names the message being answered, even when Threadflo never received it; wording never overrides it.
+    if (!inquiry && !message.replyToProviderMessageId) {
       const words = itemWords(text);
       const named = pending.filter((p) => [...itemWords(currentText(p))].some((w) => words.has(w)));
       if (named.length === 1) {
@@ -172,8 +176,12 @@ function unmetDemand(engine: CommunicationEngine, messages: Message[], add: Add,
       }
     }
     if (!inquiry) continue;
+    const lower = text.toLowerCase();
+    const unavailable = SAYS_UNAVAILABLE.test(lower);
+    // Only an answer about availability settles the question; an acknowledgement leaves it open for a later reply.
+    if (!unavailable && (STILL_CHECKING.test(lower) || !SAYS_AVAILABLE.test(lower))) continue;
     pending.splice(pending.indexOf(inquiry), 1);
-    if (SAYS_UNAVAILABLE.test(text.toLowerCase())) add({ domain: "customer", kind: "unmet_demand", summary: "Customer asked for an item; the shop replied that it is unavailable", evidence: [ev(inquiry, currentText(inquiry)), ev(message, text)], confidence: 0.6, epistemic: "observation", proposedAction: { description: "Review whether to stock this item", requiresApproval: true }, basis });
+    if (unavailable) add({ domain: "customer", kind: "unmet_demand", summary: "Customer asked for an item; the shop replied that it is unavailable", evidence: [ev(inquiry, currentText(inquiry)), ev(message, text)], confidence: 0.6, epistemic: "observation", proposedAction: { description: "Review whether to stock this item", requiresApproval: true }, basis });
   }
   // Questions no shop reply was attributed to: their availability is unknown, not out of stock.
   for (const inquiry of pending) add({ domain: "customer", kind: "availability_unconfirmed", summary: "Availability unconfirmed", evidence: [ev(inquiry, currentText(inquiry))], confidence: 0.6, epistemic: "observation", proposedAction: null, basis: "No shop reply established whether it was available. A missing catalogue match alone says nothing about stock." });

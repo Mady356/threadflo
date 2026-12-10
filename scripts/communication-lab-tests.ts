@@ -667,6 +667,43 @@ await test("PO-104 keeps its wording and claim classification", async () => {
   assert.equal(po.proposedAction?.description, "Check the goods against PO-104 when they arrive. Receiving is recorded in Purchase, not from this message.");
 });
 
+// Unmet demand: an inquiry stays open until a reply settles availability; a quote reference, even unresolved, disables wording matches.
+async function stockChat(events: { id: string; shop?: boolean; text: string; replyTo?: string }[]) {
+  const { engine, provider, account } = await setup();
+  const shop = { id: "u-shop", phone: "919876500001", name: "Shop" };
+  const customer = { id: "u-cust", phone: "919876500077", name: "Customer" };
+  feed(engine, provider, LAB_MERCHANT, account.id, events.map((e, n): SimEvent => ({ kind: "message", id: e.id, chat: { id: "chat-cust", kind: "direct", title: "Customer", phone: customer.phone }, from: e.shop ? shop : customer, fromBusiness: e.shop, at: new Date(Date.parse(LAB_NOW) - (60 - n) * 60_000).toISOString(), text: e.text, replyTo: e.replyTo })));
+  const { insights } = generateInsights(engine, LAB_MERCHANT, SYNTHETIC_RECORDS, LAB_NOW);
+  const pid = (id: string) => [...engine.messages.values()].find((m) => m.id === id)!.providerMessageId;
+  const of = (kind: string) => insights.filter((i) => i.kind === kind).map((i) => ({ evidence: i.evidence.map((e) => pid(e.messageId)), basis: i.basis, confidence: i.confidence }));
+  return { unmet: of("unmet_demand"), open: of("availability_unconfirmed") };
+}
+
+await test("unmet demand: an acknowledgement keeps the inquiry open until a later reply settles it", async () => {
+  const ask = { id: "q1", text: "Do you have the blue cap?" };
+  const ack = { id: "a1", shop: true, text: "Let me check.", replyTo: "q1" };
+  const afterAck = await stockChat([ask, ack]);
+  assert.equal(afterAck.unmet.length, 0, "no stockout from an acknowledgement");
+  assert.deepEqual(afterAck.open.map((o) => o.evidence), [["q1"]], "still Availability unconfirmed after 'Let me check.'");
+  const settled = await stockChat([ask, ack, { id: "a2", shop: true, text: "The blue cap is not available.", replyTo: "q1" }]);
+  assert.deepEqual(settled.unmet, [{ evidence: ["q1", "a2"], basis: "The shop replied directly to this question.", confidence: 0.6 }], "one stockout citing the question and the final answer");
+  assert.equal(settled.open.length, 0, "the unconfirmed row is gone once answered");
+  const inStock = await stockChat([ask, ack, { id: "a3", shop: true, text: "Yes, the blue cap is in stock", replyTo: "q1" }]);
+  assert.equal(inStock.unmet.length, 0, "control: in stock is not unmet demand");
+  assert.equal(inStock.open.length, 0, "control: in stock closes the inquiry");
+});
+
+await test("unmet demand: a reply quoting a message Threadflo never received is not matched by wording", async () => {
+  const r = await stockChat([{ id: "q1", text: "Do you have the blue cap?" }, { id: "a1", shop: true, text: "The blue cap is not available.", replyTo: "never-received" }]);
+  assert.equal(r.unmet.length, 0, "no stockout attributed through a broken quote");
+  assert.deepEqual(r.open.map((o) => o.evidence), [["q1"]], "the question stays Availability unconfirmed");
+  const lab = await labRun;
+  const visor = lab.insights.filter((i) => i.kind === "unmet_demand" && /visor/.test(i.basis ?? ""));
+  assert.equal(visor.length, 1, "Kiran's genuinely unquoted visor reply still matches by wording");
+  assert.equal(lab.insights.filter((i) => i.kind === "unmet_demand").length, 2, "walkthrough dataset keeps two stockouts");
+  assert.equal(lab.insights.filter((i) => i.kind === "availability_unconfirmed").length, 2, "and two unconfirmed questions");
+});
+
 const failed = results.filter((r) => !r.ok);
 for (const r of results) console.log(`${r.ok ? "PASS" : "FAIL"} ${r.name}${r.detail ? `\n${r.detail}` : ""}`);
 console.log(`\n${results.length - failed.length}/${results.length} passed (synthetic only — not evidence of production WhatsApp reliability)`);
