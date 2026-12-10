@@ -1,6 +1,7 @@
 import { CommunicationEngine } from "./engine";
 import { baseScenario, LAB_NOW, SYNTHETIC_RECORDS } from "./fixtures";
-import { generateInsights } from "./intelligence";
+import { currentText, generateInsights } from "./intelligence";
+import type { Message } from "./types";
 import { SimulatedProvider, type SimEvent } from "./providers/simulated";
 
 export const LAB_MERCHANT = "lab-merchant-synthetic";
@@ -22,6 +23,18 @@ export function conversationLabels(view: ReturnType<CommunicationEngine["merchan
 export function conversationNames(view: ReturnType<CommunicationEngine["merchantView"]>) {
   const labels = conversationLabels(view);
   return new Map(view.messages.map((m) => [m.id, labels.get(m.conversationId) ?? "Unknown conversation"]));
+}
+
+/**
+ * What a reply quotes. Null when it quotes nothing. Resolved only within the reply's own conversation and
+ * provider connection; anything else, including a deleted original, is "unavailable" and shows no text.
+ */
+export function quotedMessage(engine: CommunicationEngine, message: Message) {
+  if (!message.replyToProviderMessageId) return null;
+  const target = engine.replyTarget(message);
+  if (!target || target.conversationId !== message.conversationId || target.state === "deleted") return { state: "unavailable" as const };
+  const text = currentText(target);
+  return { state: "resolved" as const, senderId: target.senderId, excerpt: text.length > 80 ? `${text.slice(0, 79)}…` : text };
 }
 
 /** Feed a scenario to a provider: some events as history, the rest live, as a real connection would. */

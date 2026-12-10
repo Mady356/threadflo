@@ -229,5 +229,7 @@ export type Insight = {
   epistemic: "claim" | "observation" | "discrepancy";
   status: "proposed";
   proposedAction: { description: string; requiresApproval: true } | null;
+  /** Why the rule reached this, in the rule's own terms (e.g. how a reply was matched to a question). */
+  basis?: string;
   generatedBy: string; // rule id + version
 };

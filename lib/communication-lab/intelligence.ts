@@ -100,7 +100,7 @@ function customerRules({ message, text }: Ctx, records: BusinessRecords, add: Ad
     const product = records.products.find((p) => p.terms.some((term) => lower.includes(term)));
     if (product) add({ domain: "customer", kind: "product_inquiry", summary: `Asked about ${product.name}`, evidence: [ev(message, text)], confidence: c, epistemic: "observation", proposedAction: null });
     // No keyword match means Threadflo could not tell which product — not that the shop lacks it.
-    else add({ domain: "customer", kind: "unresolved_product_inquiry", summary: "Product inquiry that Threadflo could not match to the catalogue", evidence: [ev(message, text)], confidence: c * 0.8, epistemic: "observation", proposedAction: null });
+    else add({ domain: "customer", kind: "unresolved_product_inquiry", summary: "Product inquiry that Threadflo could not match to the catalogue", evidence: [ev(message, text)], confidence: c * 0.8, epistemic: "observation", proposedAction: null, basis: "No catalogue product matched the wording. This says nothing about whether it is in stock." });
   }
   if (/\b(too (high|much)|expensive|discount|kam karo|can you do \d+)/.test(lower)) add({ domain: "customer", kind: "price_objection", summary: "Price objection", evidence: [ev(message, text)], confidence: c, epistemic: "observation", proposedAction: null });
   if (/\b(will (come|buy)|i'?ll (come|take)|book it|confirm|lena hai)\b/.test(lower)) add({ domain: "customer", kind: "purchase_intent", summary: "Said they intend to buy — a claim, not a sale", evidence: [ev(message, text)], confidence: c * 0.8, epistemic: "claim", proposedAction: { description: "Follow up if no sale is recorded", requiresApproval: true } });
@@ -161,18 +161,25 @@ function unmetDemand(engine: CommunicationEngine, messages: Message[], add: Add,
     }
     const quoted = engine.replyTarget(message);
     let inquiry = quoted && pending.includes(quoted) ? quoted : null;
+    let basis = "The shop replied directly to this question.";
     if (!inquiry && !quoted) {
       const words = itemWords(text);
       const named = pending.filter((p) => [...itemWords(currentText(p))].some((w) => words.has(w)));
-      if (named.length === 1) inquiry = named[0];
+      if (named.length === 1) {
+        inquiry = named[0];
+        const shared = [...itemWords(currentText(inquiry))].filter((w) => words.has(w));
+        basis = `Matched by wording: this is the only pending question that mentions ${shared.map((w) => `“${w}”`).join(" or ")}.`;
+      }
     }
     if (!inquiry) continue;
     pending.splice(pending.indexOf(inquiry), 1);
-    if (SAYS_UNAVAILABLE.test(text.toLowerCase())) add({ domain: "customer", kind: "unmet_demand", summary: "Customer asked for an item; the shop replied that it is unavailable", evidence: [ev(inquiry, currentText(inquiry)), ev(message, text)], confidence: 0.6, epistemic: "observation", proposedAction: { description: "Review whether to stock this item", requiresApproval: true } });
+    if (SAYS_UNAVAILABLE.test(text.toLowerCase())) add({ domain: "customer", kind: "unmet_demand", summary: "Customer asked for an item; the shop replied that it is unavailable", evidence: [ev(inquiry, currentText(inquiry)), ev(message, text)], confidence: 0.6, epistemic: "observation", proposedAction: { description: "Review whether to stock this item", requiresApproval: true }, basis });
   }
+  // Questions no shop reply was attributed to: their availability is unknown, not out of stock.
+  for (const inquiry of pending) add({ domain: "customer", kind: "availability_unconfirmed", summary: "Availability unconfirmed", evidence: [ev(inquiry, currentText(inquiry))], confidence: 0.6, epistemic: "observation", proposedAction: null, basis: "No shop reply established whether it was available. A missing catalogue match alone says nothing about stock." });
 }
 
-const currentText = (m: Message) => m.revisions.at(-1)?.text ?? (m.body.type === "text" ? m.body.text : m.body.type === "media" ? m.body.caption || "" : "");
+export const currentText = (m: Message) => m.revisions.at(-1)?.text ?? (m.body.type === "text" ? m.body.text : m.body.type === "media" ? m.body.caption || "" : "");
 
 /** Heuristic flag only. The real defence is that no rule executes text. */
 export function looksLikeInstruction(text: string) {

@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { CommunicationEngine } from "@/lib/communication-lab/engine";
 import { baseScenario, largeGroupScenario, LAB_NOW, SYNTHETIC_RECORDS } from "@/lib/communication-lab/fixtures";
 import { generateInsights } from "@/lib/communication-lab/intelligence";
-import { conversationNames, feed, LAB_MERCHANT, OTHER_MERCHANT, runSyntheticLab } from "@/lib/communication-lab/lab";
+import { conversationNames, feed, LAB_MERCHANT, quotedMessage, OTHER_MERCHANT, runSyntheticLab } from "@/lib/communication-lab/lab";
 import { SimulatedProvider, type SimEvent } from "@/lib/communication-lab/providers/simulated";
 import { ProviderError, type CommunicationProvider, type ProviderKind } from "@/lib/communication-lab/types";
 
@@ -595,6 +595,76 @@ await test("insights: each row names the conversation its evidence comes from, d
   const priya = lab.view.conversations.filter((c) => c.title === "Priya").map((c) => names.get(lab.view.messages.find((m) => m.conversationId === c.id)!.id));
   assert.equal(priya.length, 2);
   assert.notEqual(priya[0], priya[1], "two chats with the same name get distinct labels");
+});
+
+// Stockout evidence: which question the shop answered, how the reply was matched, which question is still open.
+const labRun = runSyntheticLab();
+const inChat = async (title: string) => {
+  const lab = await labRun;
+  const ids = new Set(lab.view.messages.filter((m) => lab.view.conversations.find((c) => c.id === m.conversationId)?.title === title).map((m) => m.id));
+  const providerId = (id: string) => lab.view.messages.find((m) => m.id === id)!.providerMessageId;
+  return { lab, insights: lab.insights.filter((i) => i.evidence.some((e) => ids.has(e.messageId))), providerId };
+};
+
+await test("stockout: Kiran's unquoted visor reply matches only the visor question, by the word 'visor'; her cap stays unconfirmed", async () => {
+  const { lab, insights, providerId } = await inChat("Kiran");
+  const unmet = insights.filter((i) => i.kind === "unmet_demand");
+  assert.equal(unmet.length, 1);
+  assert.deepEqual(unmet[0].evidence.map((e) => providerId(e.messageId)), ["v2", "v3"], "the visor question and the shop reply stay visible as evidence");
+  assert.equal(unmet[0].confidence, 0.6);
+  assert.match(unmet[0].basis ?? "", /“visor”/, "names the word that linked the reply");
+  assert.match(unmet[0].basis ?? "", /only pending question/);
+  const open = insights.filter((i) => i.kind === "availability_unconfirmed");
+  assert.deepEqual(open.map((i) => providerId(i.evidence[0].messageId)), ["v1"], "the cap question is the open one");
+  assert.equal(open[0].summary, "Availability unconfirmed");
+  assert.match(open[0].basis ?? "", /No shop reply established whether it was available/);
+  assert.equal(lab.insights.filter((i) => i.kind === "unmet_demand").length, 2, "unmet-demand count unchanged");
+});
+
+await test("stockout: Rohan's confirmed cap stockout shows the quoted question and the direct-reply reason", async () => {
+  const { lab, insights, providerId } = await inChat("Rohan");
+  const unmet = insights.filter((i) => i.kind === "unmet_demand");
+  assert.equal(unmet.length, 1);
+  assert.deepEqual(unmet[0].evidence.map((e) => providerId(e.messageId)), ["r1", "r2"]);
+  assert.equal(unmet[0].basis, "The shop replied directly to this question.");
+  assert.equal(insights.filter((i) => i.kind === "availability_unconfirmed").length, 0, "an answered question is not open");
+  const reply = lab.view.messages.find((m) => m.providerMessageId === "r2")!;
+  const quote = quotedMessage(lab.engine, reply);
+  assert.equal(quote?.state, "resolved");
+  assert.equal(quote?.state === "resolved" && quote.excerpt, "Do you have the blue cap?");
+  assert.equal(quote?.state === "resolved" && quote.senderId, lab.view.messages.find((m) => m.providerMessageId === "r1")!.senderId);
+  assert.equal(quotedMessage(lab.engine, lab.view.messages.find((m) => m.providerMessageId === "v3")!), null, "an unquoted reply shows no quote");
+});
+
+await test("quotes: an unresolved quote never shows text from another conversation or provider", async () => {
+  const { engine, provider, account } = await setup();
+  const shop = { id: "u-shop", phone: "919876500001", name: "Shop" };
+  const a = { id: "u-a", phone: "919876500002", name: "A" };
+  const b = { id: "u-b", phone: "919876500003", name: "B" };
+  const msg = (id: string, chat: typeof a, from: typeof a, text: string, replyTo?: string): SimEvent => ({ kind: "message", id, chat: { id: `chat-${chat.id}`, kind: "direct", title: chat.name, phone: chat.phone }, from, fromBusiness: from === shop, at: LAB_NOW, text, replyTo });
+  feed(engine, provider, LAB_MERCHANT, account.id, [
+    msg("x1", a, a, "Private text in A's chat"),
+    msg("y1", b, shop, "Quoting a message from another chat", "x1"),
+    msg("y2", b, shop, "Quoting a message nobody has", "missing"),
+  ]);
+  for (const id of ["y1", "y2"]) assert.deepEqual(quotedMessage(engine, byProviderId(engine, id)), { state: "unavailable" }, `${id}: Original message unavailable`);
+  // Same provider message id on another provider connection must not resolve either.
+  const cloud = new SimulatedProvider("simulated_cloud_api", { sequences: false });
+  const other = await engine.addAccount({ merchantId: LAB_MERCHANT, providerKind: "simulated_cloud_api", label: "c", purpose: "synthetic", consent }, cloud);
+  feed(engine, cloud, LAB_MERCHANT, other.id, [msg("z1", a, shop, "Cloud reply quoting x1", "x1")]);
+  assert.deepEqual(quotedMessage(engine, byProviderId(engine, "z1")), { state: "unavailable" });
+  // A deleted original is not shown either.
+  feed(engine, provider, LAB_MERCHANT, account.id, [msg("x2", b, b, "Soon deleted"), msg("y3", b, shop, "Reply", "x2"), { kind: "delete", id: "x2", at: LAB_NOW }]);
+  assert.deepEqual(quotedMessage(engine, byProviderId(engine, "y3")), { state: "unavailable" });
+});
+
+await test("PO-104 keeps its wording and claim classification", async () => {
+  const lab = await labRun;
+  const po = lab.insights.find((i) => i.kind === "dispatch_claim")!;
+  assert.equal(po.summary, "Supplier reports 30 dispatched. Threadflo shows 0 of 30 received.");
+  assert.equal(po.epistemic, "claim");
+  assert.equal(po.confidence, 0.8);
+  assert.equal(po.proposedAction?.description, "Check the goods against PO-104 when they arrive. Receiving is recorded in Purchase, not from this message.");
 });
 
 const failed = results.filter((r) => !r.ok);

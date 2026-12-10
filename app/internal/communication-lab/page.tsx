@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Screen } from "@/components/threadflo/ui";
 import { maskPhone } from "@/lib/communications/phone";
 import { CAPABILITY_KEYS } from "@/lib/communication-lab/types";
-import { conversationLabels, conversationNames, labEnabled, runSyntheticLab } from "@/lib/communication-lab/lab";
+import { conversationLabels, conversationNames, labEnabled, quotedMessage, runSyntheticLab } from "@/lib/communication-lab/lab";
 import { requireOperatorUser } from "@/lib/observability/access";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +54,7 @@ export default async function Page() {
             {lab.engine.conversationMessages(view.accounts[0].merchantId, c.id).map((m) => (
               <li key={m.id}>
                 <small>{m.sentAt.slice(0, 16).replace("T", " ")} · {name(m.senderId)} · {m.direction}{m.status ? ` · ${m.status}` : ""}{m.state !== "active" ? ` · ${m.state}` : ""}</small>
+                {(() => { const q = quotedMessage(lab.engine, m); return q ? <div><small>{q.state === "resolved" ? <>Replying to {name(q.senderId)}: “{q.excerpt}”</> : "Original message unavailable."}</small></div> : null; })()}
                 <div>{m.state === "deleted" ? <em>Deleted by sender</em> : m.revisions.at(-1)?.text ?? (m.body.type === "text" ? m.body.text : m.body.type === "media" ? `[media] ${m.body.caption || ""}` : "[unsupported]")}</div>
                 {m.attachmentIds.map((id) => { const a = view.attachments.find((x) => x.id === id)!; return <div key={id}><small>Attachment: {a.kind} {a.mimeType} — {a.status}{a.reason ? ` (${a.reason})` : ""}</small></div>; })}
               </li>
@@ -68,7 +69,7 @@ export default async function Page() {
       <h2>Insights (proposed, read-only)</h2>
       <table>
         <thead><tr><th>Domain</th><th>Conversation</th><th>Kind</th><th>Summary</th><th>Type</th><th>Evidence</th><th>Proposed action</th></tr></thead>
-        <tbody>{lab.insights.map((i) => <tr key={i.id}><td>{i.domain}</td><td>{[...new Set(i.evidence.map((e) => inConversation.get(e.messageId) ?? "Unknown conversation"))].join("; ") || "—"}</td><td>{i.kind}</td><td>{i.summary}</td><td>{i.epistemic} · {i.confidence.toFixed(2)}</td><td>{i.evidence.map((e) => `“${e.excerpt}”`).join(" ")}</td><td>{i.proposedAction ? `${i.proposedAction.description} (needs approval)` : "—"}</td></tr>)}</tbody>
+        <tbody>{lab.insights.map((i) => <tr key={i.id}><td>{i.domain}</td><td>{[...new Set(i.evidence.map((e) => inConversation.get(e.messageId) ?? "Unknown conversation"))].join("; ") || "—"}</td><td>{i.kind}</td><td>{i.summary}{i.basis ? <><br /><small>{i.basis}</small></> : null}</td><td>{i.epistemic} · {i.confidence.toFixed(2)}</td><td>{i.evidence.map((e) => `“${e.excerpt}”`).join(" ")}</td><td>{i.proposedAction ? `${i.proposedAction.description} (needs approval)` : "—"}</td></tr>)}</tbody>
       </table>
 
       <h2>Raw provider events</h2>
