@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { csvHeaders } from "../lib/intelligence/cash-reconciliation/import-format";
 import { importCashFile, recentBankEvidence } from "../lib/server/cash-imports";
-import { settlementDetail } from "../lib/server/cash-reconciliation";
+import { listSettlementBatches, settlementDetail } from "../lib/server/cash-reconciliation";
 import { closeIntelligenceDB } from "../lib/server/intelligence-database";
 import { owner, entity, otherEntity } from "./order-operations-fixture";
 
@@ -49,6 +49,18 @@ export async function exerciseCashImports() {
   await assert.rejects(importCashFile(owner, entity, "cod", codFile(["OTHER,REF,2026-12-10,ORDER-B,400,25"])), {
     status: 409,
   });
+  const movedBank = [csvHeaders.cod,
+    `Other bank,${courier},ROLLBACK,NEW-REF,2026-12-10,NEW-ORDER,25,0`,
+    `Other bank,${courier},REM,OTHER-REF,2026-12-10,DISJOINT-ORDER,100,0`,
+  ].join("\n");
+  await assert.rejects(importCashFile(owner, entity, "cod", movedBank), { status: 409 });
+  const courierBatches = (await listSettlementBatches(owner, entity)).filter((row) => row.provider_account === courier);
+  assert.deepEqual(courierBatches.map((row) => [row.id, row.courier_remittance]), [[batch, "REM"]]);
+  const otherCourier = await importCashFile(owner, entity, "cod", [
+    csvHeaders.cod, `${bank},Other ${courier},REM,REF,2026-12-10,ORDER-B,100,0`,
+  ].join("\n"));
+  assert.equal(otherCourier.results[0].added, true);
+  assert.notEqual(otherCourier.results[0].batch, batch);
   const correction = await importCashFile(owner, entity, "bank", bankFile(["CORRECTION,REF,2026-12-10,50"]));
   const resolved = await settlementDetail(owner, entity, { batch }, true);
   assert.deepEqual(

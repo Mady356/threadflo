@@ -240,7 +240,7 @@ async function main() {
       await intake.getByRole("button", { name: "Import evidence" }).click();
       await check(receipt).toBeVisible();
     }
-    await upload("bank","Browser INR,Browser courier,DEP,REF-COD,2026-12-10,950.00");
+    await upload("bank","Browser INR,Browser courier,DEP,REF-COD,2026-12-10,900.00");
     await check(receipt).toContainText("No matching settlement");
     await upload("cod","Browser INR,Browser courier,REM,REF-COD,2026-12-10,ORDER-104,1000.00,50.00");
     await check(receipt).toContainText("1 new");
@@ -249,7 +249,27 @@ async function main() {
     await receipt.getByRole("link", { name: "View settlement" }).click();
     await check(page.getByRole("heading", { name: "Courier remittance REM" })).toBeVisible();
     await check(page.getByText(/ORDER-104 · collected/)).toContainText("deducted ₹50.00");
-    await check(page.getByText("Verified credits match the expected amount")).toBeVisible();
+    const codOpen = await monitor();
+    assert.equal(codOpen.check.expectedPaise, "95000");
+    assert.equal(codOpen.check.actualPaise, "90000");
+    assert.equal(codOpen.check.differencePaise, "5000");
+    assert.equal(codOpen.case?.status, "open");
+    await check(caseRegion).toContainText("₹50.00 shortfall");
+    record("COD deposit arrives short", codOpen);
+    await page.getByRole("link", { name: "All settlement batches" }).click();
+    await upload("bank","Browser INR,Browser courier,DEP-CORRECTION,REF-COD,2026-12-10,50.00");
+    await check(receipt).toContainText("Linked bank credit");
+    await receipt.getByRole("link", { name: "View settlement" }).click();
+    const codResolved = await monitor();
+    assert.equal(codResolved.case?.id, codOpen.case?.id);
+    assert.equal(codResolved.check.actualPaise, "95000");
+    assert.equal(codResolved.check.differencePaise, "0");
+    assert.deepEqual(codResolved.events.map(event => event.event), ["opened", "resolved"]);
+    assert.deepEqual(codResolved.events[1].evidence.linked.map(credit => credit.statement_record),
+      ["DEP", "DEP-CORRECTION"]);
+    await check(caseRegion).toContainText("Verified resolution");
+    record("COD correction arrives", codResolved);
+    await page.screenshot({ path: join(output, "cash-03-cod-resolution-mobile.png"), fullPage: true });
     assert.deepEqual(errors, []);
     assert.deepEqual(failedRequests, []);
     assert.deepEqual(externalRequests, []);

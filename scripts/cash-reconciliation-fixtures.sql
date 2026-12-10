@@ -84,8 +84,9 @@ alter table cash_fixture.bank_credits add column if not exists import_digest tex
 alter table cash_fixture.bank_credits add column if not exists import_line integer;
 alter table cash_fixture.bank_credits add column if not exists imported_at timestamptz;
 alter table cash_fixture.batches add column if not exists courier_remittance text;
-create unique index if not exists cash_courier_remittance on cash_fixture.batches
-  (business_id, entity_id, bank_account, provider_account, courier_remittance);
+-- The courier issues the remittance ID. Bank routing is evidence about that remittance.
+create unique index if not exists cash_courier_remittance_identity on cash_fixture.batches
+  (business_id, entity_id, provider_account, courier_remittance) where courier_remittance is not null;
 create table if not exists cash_fixture.cod_lines (
   business_id uuid not null, entity_id uuid not null, batch_id uuid not null,
   order_reference text not null, collected_paise bigint not null check (collected_paise > 0),

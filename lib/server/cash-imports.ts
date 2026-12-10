@@ -71,6 +71,7 @@ async function saveCod(
      values ($1,$2,$3,$4,$5,$6,$7,$8,'INR') on conflict do nothing`,
     [...source, row.reference, row.date, randomUUID()],
   );
+  // A replay must preserve routing, settlement reference and report date for the courier's ID.
   const batch = (
     await client.query<{ id: string }>(
       `select id from cash_fixture.batches where business_id=$1 and entity_id=$2 and bank_account=$3 and provider_account=$4
