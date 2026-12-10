@@ -11,6 +11,8 @@ export type Credit = {
   amount_paise: string;
   booked_at: string;
   correction_batch_id: string | null;
+  verified_batch_id?: string | null;
+  link_reference?: string | null;
 };
 
 const rupees = new Intl.NumberFormat("en-IN");
@@ -32,10 +34,16 @@ export function reconcileSettlement(
   const linked: Credit[] = [];
   const excluded: { credit: Credit; reason: "unrelated" | "ambiguous" | "reference_conflict" }[] = [];
   for (const credit of credits) {
-    if (credit.correction_batch_id && credit.correction_batch_id !== batch.id) continue;
+    const owner = credit.verified_batch_id ?? credit.correction_batch_id;
+    if (credit.verified_batch_id && credit.correction_batch_id && credit.verified_batch_id !== credit.correction_batch_id) {
+      if ([credit.verified_batch_id, credit.correction_batch_id].includes(batch.id))
+        excluded.push({ credit, reason: "reference_conflict" });
+      continue;
+    }
+    if (owner && owner !== batch.id) continue;
     if (credit.settlement_reference !== batch.settlement_reference) {
-      excluded.push({ credit, reason: credit.correction_batch_id === batch.id ? "reference_conflict" : "unrelated" });
-    } else if (credit.correction_batch_id === batch.id || batch.reference_matches === 1) {
+      excluded.push({ credit, reason: owner === batch.id ? "reference_conflict" : "unrelated" });
+    } else if (owner === batch.id || batch.reference_matches === 1) {
       linked.push(credit);
     } else {
       excluded.push({ credit, reason: "ambiguous" });
@@ -54,4 +62,18 @@ export function reconcileSettlement(
 }
 
 export type SettlementCheck = ReturnType<typeof reconcileSettlement>;
-export type CaseEvidence = Pick<SettlementCheck, "expectedPaise" | "actualPaise" | "differencePaise" | "linked">;
+export type CaseEvidence = Pick<SettlementCheck, "expectedPaise" | "actualPaise" | "differencePaise" | "linked">
+  & Partial<Pick<SettlementCheck, "status" | "excluded">>; // V1 evidence predates these fields.
+
+export function settlementTransition(previous: "open" | "resolved" | undefined, current: SettlementCheck["status"]) {
+  if (previous === "resolved" && current !== "matched") return "reopened";
+  if (previous === "open" && current === "matched") return "resolved";
+  if (!previous && current === "discrepancy") return "opened";
+  return null;
+}
+
+export function caseEvidence(check: SettlementCheck): CaseEvidence {
+  const { expectedPaise, actualPaise, differencePaise, linked, status, excluded } = check;
+  return { expectedPaise, actualPaise, differencePaise, linked, status,
+    excluded: excluded.filter(record => record.reason !== "unrelated") };
+}

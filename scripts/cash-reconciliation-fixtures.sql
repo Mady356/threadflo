@@ -43,6 +43,19 @@ create table if not exists cash_fixture.bank_credits (
   foreign key (business_id, entity_id, correction_batch_id) references cash_fixture.batches
 );
 
+-- A separate provider record can identify the owner of a previously ambiguous credit.
+create table if not exists cash_fixture.credit_links (
+  business_id uuid not null,
+  entity_id uuid not null,
+  bank_account text not null,
+  statement_record text not null,
+  batch_id uuid not null,
+  source_reference text not null check (btrim(source_reference) <> ''),
+  primary key (business_id, entity_id, bank_account, statement_record),
+  foreign key (business_id, entity_id, bank_account, statement_record) references cash_fixture.bank_credits,
+  foreign key (business_id, entity_id, batch_id) references cash_fixture.batches
+);
+
 create table if not exists cash_fixture.cases (
   business_id uuid not null,
   entity_id uuid not null,

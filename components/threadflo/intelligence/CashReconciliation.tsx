@@ -18,7 +18,7 @@ const sourceStatus = {
 const excludedReason = {
   unrelated: "This bank record carries a different settlement reference.",
   ambiguous: "More than one settlement has this reference for the same accounts.",
-  reference_conflict: "The correction names this batch but carries a different settlement reference.",
+  reference_conflict: "The source records disagree about which settlement owns this credit.",
 };
 const lineLabels = { capture: "Captured payment", fee: "Documented fee", refund: "Refund included in batch" };
 const amount = (paise: string | null) => paise === null ? "Unknown" : formatPaise(paise);
@@ -43,6 +43,7 @@ function BankCredit({ credit, explanation, bank }: { credit: Credit; explanation
         <div><dt>Settlement reference</dt><dd>{credit.settlement_reference}</dd></div>
       </dl>
       <p>{explanation}</p>
+      {credit.link_reference && <p>Provider confirmation · {credit.link_reference}</p>}
     </details>
   );
 }
@@ -117,7 +118,7 @@ function Settlement({ entity, batch, caseId }: { entity: string; batch: string |
       <h2 id="cash-bank">Bank evidence</h2>
       {check.linked.length === 0 && <p>Verified bank credits are unavailable.</p>}
       {check.linked.map(credit => <BankCredit key={credit.statement_record} credit={credit} bank={record.bank_account}
-        explanation={credit.correction_batch_id ? "Bank correction explicitly linked to this settlement batch."
+        explanation={credit.verified_batch_id ? "Provider confirmation links this bank record to this batch." : credit.correction_batch_id ? "Bank correction explicitly linked to this settlement batch."
           : "The exact settlement reference identifies one batch for these accounts."} />)}
       {check.excluded.length > 0 && <>
         <h3>Excluded bank credits</h3>
@@ -129,8 +130,11 @@ function Settlement({ entity, batch, caseId }: { entity: string; batch: string |
     <section className="in-order-case" aria-labelledby="cash-case">
       <h2 id="cash-case">Discrepancy case</h2>
       {item ? <>
-        <p><strong>{item.status === "open" ? "Open" : "Verified resolution"}</strong></p>
-        {item.status === "open" && (check.status === "matched"
+        <p><strong>{item.status === "open" ? "Open" : check.status === "matched" ? "Verified resolution" : "Prior resolution needs review"}</strong></p>
+        {item.status === "resolved" && check.status !== "matched" &&
+          <p>The evidence has changed since this case closed. Check settlement evidence to reopen it.</p>}
+        {check.status === "reference_review" && <p>Confirm which settlement owns each disputed bank record.</p>}
+        {item.status === "open" && check.status !== "reference_review" && (check.status === "matched"
           ? <p>Linked credits cover the gap. Check settlement evidence to verify the resolution.</p>
           : <p>{discrepancy && `${discrepancy}. `}Cause unknown. Review the settlement and linked bank evidence.</p>)}
         <Link href={cashLink(`&case=${item.id}`)}>Open case record</Link>
@@ -142,8 +146,11 @@ function Settlement({ entity, batch, caseId }: { entity: string; batch: string |
               <p>{amount(evidence.expectedPaise)} expected · {amount(evidence.actualPaise)} verified · {amount(evidence.differencePaise)} remaining</p>
               <details className="in-order-source">
                 <summary>Supporting bank records</summary>
+                {evidence.status && <p>{sourceStatus[evidence.status]}</p>}
+                {evidence.excluded?.map(({ credit, reason }) => <BankCredit key={credit.statement_record}
+                  credit={credit} bank={record.bank_account} explanation={excludedReason[reason]} />)}
                 {evidence.linked.map(credit => <BankCredit key={credit.statement_record} credit={credit} bank={record.bank_account}
-                  explanation={credit.correction_batch_id ? "Explicit correction for this batch." : "Credit matched by settlement reference."} />)}
+                  explanation={credit.verified_batch_id ? "Provider confirmation links this bank record to this batch." : credit.correction_batch_id ? "Explicit correction for this batch." : "Credit matched by settlement reference."} />)}
               </details>
             </li>
           ))}

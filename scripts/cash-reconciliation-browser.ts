@@ -7,7 +7,7 @@ import { closeIntelligenceDB, intelligenceLocalDB } from "../lib/server/intellig
 import { listSettlementBatches, settlementDetail } from "../lib/server/cash-reconciliation";
 import { formatPaise } from "../lib/intelligence/cash-reconciliation/settlement";
 import { entity, foreign, otherEntity, owner, salesperson } from "./order-operations-fixture";
-import { ambiguousBatch, batchReference, importCredit, otherBatch, primaryBatch } from "./cash-reconciliation-fixture";
+import { ambiguousBatch, batchReference, importCredit, importProviderEvidence, laterBatch, otherBatch, primaryBatch } from "./cash-reconciliation-fixture";
 
 const check = expect.configure({ timeout: 45_000 });
 const origin = "http://localhost:3197";
@@ -172,6 +172,37 @@ async function main() {
     await page.setViewportSize({ width: 390, height: 844 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.screenshot({ path: join(output, "cash-02-verified-case-mobile.png"), fullPage: true });
+
+    await importProviderEvidence(db, "collision");
+    await page.reload();
+    await check(caseRegion.getByText("Prior resolution needs review", { exact: true })).toBeVisible();
+    await check(caseRegion.getByText("Verified resolution", { exact: true })).toHaveCount(0);
+    const reopened = await monitor();
+    assert.equal(reopened.case?.id, initial.case.id);
+    assert.equal(reopened.case?.status, "open");
+    assert.deepEqual(reopened.events.map(row => row.event), ["opened", "resolved", "reopened"]);
+    assert.equal(reopened.check.actualPaise, "10000");
+    assert.equal(reopened.check.differencePaise, null);
+    assert.deepEqual(reopened.events[2].evidence.excluded?.map(row => [row.credit.statement_record, row.reason]),
+      [["BANK-001", "ambiguous"]]);
+    assert.deepEqual((await monitor()).events, reopened.events);
+    record("Later batch reuses the bank reference", reopened);
+
+    await Promise.all([importProviderEvidence(db, "confirmation"), importProviderEvidence(db, "confirmation")]);
+    const confirmed = await monitor();
+    assert.equal(confirmed.case?.id, initial.case.id);
+    assert.equal(confirmed.case?.status, "resolved");
+    assert.deepEqual(confirmed.events.map(row => row.event), ["opened", "resolved", "reopened", "resolved"]);
+    assert.equal(confirmed.check.actualPaise, "875000");
+    assert.equal(confirmed.check.differencePaise, "0");
+    assert.equal(confirmed.events[3].evidence.linked.find(row => row.statement_record === "BANK-001")?.link_reference,
+      "PROVIDER-CONFIRM-104A");
+    await check(caseRegion.getByText("Verified resolution", { exact: true })).toBeVisible();
+    assert.deepEqual((await monitor()).events, confirmed.events);
+    const later = await settlementDetail(owner, entity, { batch: laterBatch }, true);
+    assert.equal(later.check.status, "awaiting_bank_evidence");
+    assert.equal(later.check.actualPaise, null);
+    record("Provider identifies the owner of BANK-001", confirmed);
 
     await page.goto(`${origin}/intelligence?view=cash&batch=${ambiguousBatch}`);
     const ambiguous = await monitor();

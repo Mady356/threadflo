@@ -1,6 +1,6 @@
 import type { PoolClient } from "pg";
 import {
-  reconcileSettlement, type Allocation, type CaseEvidence, type Credit,
+  caseEvidence, reconcileSettlement, settlementTransition, type Allocation, type CaseEvidence, type Credit,
 } from "@/lib/intelligence/cash-reconciliation/settlement";
 import { AuthError } from "./auth";
 import { intelligenceLocalDB } from "./intelligence-database";
@@ -62,10 +62,12 @@ async function readBatch(client: PoolClient, business: string, entity: string, b
   if (!allocations.some(line => line.kind === "capture"))
     throw new AuthError("The settlement has no captured-payment evidence yet.", 409);
   const { rows: credits } = await client.query<Credit>(
-    `select statement_record, settlement_reference, amount_paise, booked_at, correction_batch_id
+    `select c.statement_record, c.settlement_reference, c.amount_paise, c.booked_at, c.correction_batch_id,
+       l.batch_id as verified_batch_id, l.source_reference as link_reference
      from cash_fixture.bank_credits c
+     left join cash_fixture.credit_links l using (business_id, entity_id, bank_account, statement_record)
      where c.business_id=$1 and c.entity_id=$2 and c.bank_account=$4 and c.provider_account=$5 and c.currency=$6
-       and (c.correction_batch_id=$3 or (c.correction_batch_id is null and
+       and (l.batch_id=$3 or c.correction_batch_id=$3 or (c.correction_batch_id is null and
          (c.settlement_reference=$7 or not exists (
            select from cash_fixture.batches other where
            (other.business_id, other.entity_id, other.bank_account, other.provider_account,
@@ -84,8 +86,7 @@ async function readBatch(client: PoolClient, business: string, entity: string, b
 async function recordCheck(client: PoolClient, data: Awaited<ReturnType<typeof readBatch>>, user: string) {
   const { check, key } = data;
   let { item } = data;
-  const event = check.status === "discrepancy" && item?.status !== "open" ? (item ? "reopened" : "opened")
-    : check.status === "matched" && item?.status === "open" ? "resolved" : null;
+  const event = settlementTransition(item?.status, check.status);
   if (!event) return item;
   const status = event === "resolved" ? "resolved" : "open";
   if (!item) {
@@ -98,12 +99,11 @@ async function recordCheck(client: PoolClient, data: Awaited<ReturnType<typeof r
     await client.query("update cash_fixture.cases set status=$4 where business_id=$1 and entity_id=$2 and batch_id=$3", [...key, status]);
     item = { ...item, status };
   }
-  const { expectedPaise, actualPaise, differencePaise, linked } = check;
   await client.query(
     `insert into cash_fixture.case_events (business_id,entity_id,case_id,revision,event,actor_id,evidence)
      select $1,$2,$3,coalesce(max(revision),0)+1,$4,$5,$6 from cash_fixture.case_events
      where business_id=$1 and entity_id=$2 and case_id=$3`,
-    [key[0], key[1], item.id, event, user, { expectedPaise, actualPaise, differencePaise, linked } satisfies CaseEvidence],
+    [key[0], key[1], item.id, event, user, caseEvidence(check)],
   );
   return item;
 }
