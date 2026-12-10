@@ -9,6 +9,21 @@ export const OTHER_MERCHANT = "lab-merchant-other";
 /** The lab is off unless explicitly enabled; the page also requires an operator. */
 export const labEnabled = () => process.env.THREADFLO_COMMUNICATION_LAB === "1";
 
+/** One label per conversation, used by both the conversation list and the insights; repeated names are numbered in list order. */
+export function conversationLabels(view: ReturnType<CommunicationEngine["merchantView"]>) {
+  const base = (c: (typeof view.conversations)[number]) => `${c.kind === "group" ? "Group" : "Chat"}: ${c.title || "Untitled"}`;
+  return new Map(view.conversations.map((c) => {
+    const same = view.conversations.filter((o) => base(o) === base(c));
+    return [c.id, same.length > 1 ? `${base(c)} (${same.indexOf(c) + 1})` : base(c)];
+  }));
+}
+
+/** The conversation each message is in, by the label above. */
+export function conversationNames(view: ReturnType<CommunicationEngine["merchantView"]>) {
+  const labels = conversationLabels(view);
+  return new Map(view.messages.map((m) => [m.id, labels.get(m.conversationId) ?? "Unknown conversation"]));
+}
+
 /** Feed a scenario to a provider: some events as history, the rest live, as a real connection would. */
 export function feed(engine: CommunicationEngine, provider: SimulatedProvider, merchantId: string, accountId: string, events: SimEvent[], liveFrom = 0) {
   const encoded = events.map((e) => provider.encode(e));

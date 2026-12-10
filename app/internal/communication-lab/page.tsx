@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Screen } from "@/components/threadflo/ui";
 import { maskPhone } from "@/lib/communications/phone";
 import { CAPABILITY_KEYS } from "@/lib/communication-lab/types";
-import { labEnabled, runSyntheticLab } from "@/lib/communication-lab/lab";
+import { conversationLabels, conversationNames, labEnabled, runSyntheticLab } from "@/lib/communication-lab/lab";
 import { requireOperatorUser } from "@/lib/observability/access";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +20,8 @@ export default async function Page() {
     const i = view.identities.find((x) => x.id === id);
     return i ? `${i.displayName || "Unknown"} · ${maskPhone(i.phone)}` : "Unknown";
   };
+  const labels = conversationLabels(view);
+  const inConversation = conversationNames(view);
   const outcomes = view.rawEvents.reduce<Record<string, number>>((acc, e) => ({ ...acc, [e.outcome]: (acc[e.outcome] || 0) + 1 }), {});
   const kinds = Object.keys(lab.capabilities) as (keyof typeof lab.capabilities)[];
 
@@ -47,7 +49,7 @@ export default async function Page() {
       <h2>Conversations</h2>
       {view.conversations.map((c) => (
         <details key={c.id}>
-          <summary>{c.kind === "group" ? "Group" : "Chat"}: {c.title || "Untitled"} — {c.participantIds.length} participants{c.gaps.length ? ` — ${c.gaps.length} gap(s) in sequence` : ""}{c.aliases.length ? ` — continued from ${c.providerKind} (${c.aliases.map((a) => a.basis).join("; ")})` : ""}{c.possibleSameAs.length ? ` — may be the same as ${c.possibleSameAs.length} earlier chat(s); unresolved` : ""}</summary>
+          <summary>{labels.get(c.id)} — {c.participantIds.length} participants{c.gaps.length ? ` — ${c.gaps.length} gap(s) in sequence` : ""}{c.aliases.length ? ` — continued from ${c.providerKind} (${c.aliases.map((a) => a.basis).join("; ")})` : ""}{c.possibleSameAs.length ? ` — may be the same as ${c.possibleSameAs.length} earlier chat(s); unresolved` : ""}</summary>
           <ol>
             {lab.engine.conversationMessages(view.accounts[0].merchantId, c.id).map((m) => (
               <li key={m.id}>
@@ -65,8 +67,8 @@ export default async function Page() {
 
       <h2>Insights (proposed, read-only)</h2>
       <table>
-        <thead><tr><th>Domain</th><th>Kind</th><th>Summary</th><th>Type</th><th>Evidence</th><th>Proposed action</th></tr></thead>
-        <tbody>{lab.insights.map((i) => <tr key={i.id}><td>{i.domain}</td><td>{i.kind}</td><td>{i.summary}</td><td>{i.epistemic} · {i.confidence.toFixed(2)}</td><td>{i.evidence.map((e) => `“${e.excerpt}”`).join(" ")}</td><td>{i.proposedAction ? `${i.proposedAction.description} (needs approval)` : "—"}</td></tr>)}</tbody>
+        <thead><tr><th>Domain</th><th>Conversation</th><th>Kind</th><th>Summary</th><th>Type</th><th>Evidence</th><th>Proposed action</th></tr></thead>
+        <tbody>{lab.insights.map((i) => <tr key={i.id}><td>{i.domain}</td><td>{[...new Set(i.evidence.map((e) => inConversation.get(e.messageId) ?? "Unknown conversation"))].join("; ") || "—"}</td><td>{i.kind}</td><td>{i.summary}</td><td>{i.epistemic} · {i.confidence.toFixed(2)}</td><td>{i.evidence.map((e) => `“${e.excerpt}”`).join(" ")}</td><td>{i.proposedAction ? `${i.proposedAction.description} (needs approval)` : "—"}</td></tr>)}</tbody>
       </table>
 
       <h2>Raw provider events</h2>

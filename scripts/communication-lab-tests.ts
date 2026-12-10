@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { CommunicationEngine } from "@/lib/communication-lab/engine";
 import { baseScenario, largeGroupScenario, LAB_NOW, SYNTHETIC_RECORDS } from "@/lib/communication-lab/fixtures";
 import { generateInsights } from "@/lib/communication-lab/intelligence";
-import { feed, LAB_MERCHANT, OTHER_MERCHANT, runSyntheticLab } from "@/lib/communication-lab/lab";
+import { conversationNames, feed, LAB_MERCHANT, OTHER_MERCHANT, runSyntheticLab } from "@/lib/communication-lab/lab";
 import { SimulatedProvider, type SimEvent } from "@/lib/communication-lab/providers/simulated";
 import { ProviderError, type CommunicationProvider, type ProviderKind } from "@/lib/communication-lab/types";
 
@@ -582,6 +582,19 @@ await test("health: a check still in flight from a replaced connection cannot ch
   provider.healthFault = "auth";
   await engine.checkHealth(account.id);
   assert.equal(account.state, "disconnected", "the current connection's own error still applies");
+});
+
+await test("insights: each row names the conversation its evidence comes from, distinctly", async () => {
+  const lab = await runSyntheticLab();
+  const names = conversationNames(lab.view);
+  const named = (i: (typeof lab.insights)[number]) => [...new Set(i.evidence.map((e) => names.get(e.messageId)))];
+  for (const i of lab.insights) assert.ok(named(i).length >= 1 && !named(i).includes(undefined), `${i.kind} names its conversation`);
+  const capQuestions = lab.insights.filter((i) => i.kind === "unresolved_product_inquiry" && i.evidence[0].excerpt === "Do you have the blue cap?").map((i) => named(i)[0]).sort();
+  assert.deepEqual(capQuestions, ["Chat: Kiran", "Chat: Rohan"], "the identical blue-cap questions are told apart");
+  assert.deepEqual(named(lab.insights.find((i) => i.kind === "dispatch_claim")!), ["Chat: Mehta Fabrics"]);
+  const priya = lab.view.conversations.filter((c) => c.title === "Priya").map((c) => names.get(lab.view.messages.find((m) => m.conversationId === c.id)!.id));
+  assert.equal(priya.length, 2);
+  assert.notEqual(priya[0], priya[1], "two chats with the same name get distinct labels");
 });
 
 const failed = results.filter((r) => !r.ok);
