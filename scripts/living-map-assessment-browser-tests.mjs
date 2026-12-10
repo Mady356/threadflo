@@ -19,7 +19,6 @@ const fixtureEvidence = "https://github.com/Mady356/threadflo/blob/" + source + 
 const evidence = fixtureEvidence + "#visual-matching";
 const rationale = "Synthetic fixture evidence: three labeled pairs show limited progress.";
 const milestone = "Synthetic fixture milestone: review the remaining labeled pairs.";
-const tokens = JSON.parse(await readFile(process.env.THREADFLO_ASSESSMENT_FIXTURE_GRANTS, "utf8"));
 const out = process.env.THREADFLO_BROWSER_ARTIFACTS;
 assert(out);
 await mkdir(out, { recursive: true });
@@ -58,7 +57,7 @@ async function scoped(token, args) {
   return fetch(endpoint, { redirect: "error", method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify(args) });
 }
-function proposeThroughMcp(args) {
+function proposeThroughMcp(args, token) {
   const payload = [
     { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25" } },
     { jsonrpc: "2.0", method: "notifications/initialized" },
@@ -66,7 +65,7 @@ function proposeThroughMcp(args) {
   ].map(line => JSON.stringify(line)).join("\n") + "\n";
   const output = execFileSync(process.execPath, ["scripts/scoped-session-mcp.mjs"], {
     input: payload, encoding: "utf8", timeout: 20000,
-    env: { PATH: process.env.PATH, THREADFLO_ENGINEERING_ORIGIN: origin, THREADFLO_SCOPED_CLIENT_TOKEN: tokens.model },
+    env: { PATH: process.env.PATH, THREADFLO_ENGINEERING_ORIGIN: origin, THREADFLO_SCOPED_CLIENT_TOKEN: token },
   });
   const result = output.trim().split("\n").map(JSON.parse).find(message => message.id === 2);
   assert.equal(Boolean(result?.result?.isError || result?.error), false, output);
@@ -94,12 +93,12 @@ async function openSession(page, item, title, participant) {
   }
   return { session, href: page.url() };
 }
-async function proposeFromUi(page, score, proof = evidence, reason = rationale) {
+async function proposeFromUi(page, score, proof = evidence, reason = rationale, nextMilestone = milestone) {
   await exact(page, "Propose a goal assessment").click();
   await page.locator('select[name="score"]').selectOption(String(score));
   await page.getByLabel("How does the evidence support this rating?").fill(reason);
   await page.getByLabel("Evidence links (one HTTPS URL per line)").fill(proof);
-  if (score < 5) await page.getByLabel("Next milestone").fill(milestone);
+  if (score < 5) await page.getByLabel("Next milestone").fill(nextMilestone);
   await page.getByRole("button", { name: "Save assessment proposal" }).click();
   const session = new URL(page.url()).searchParams.get("session");
   const article = page.locator("article[id^='decision-']").filter({ hasText: "Goal progress · " + score + " / 5" });
@@ -121,7 +120,48 @@ async function approve(page, id) {
   return article.locator("code").innerText();
 }
 
-try {
+async function verifyInternalIntelligence() {
+  const founder = await signIn();
+  const evidence = fixtureEvidence + "#internal-intelligence";
+  const nextMilestone = "Synthetic fixture milestone: trace one complete profile, including missing inputs.";
+  const checks = [];
+  async function verifyStatus(stage, score, review, publishedRevision = undefined) {
+    await navigate(founder, locationFor(intelligence));
+    await founder.reload({ waitUntil: "commit" });
+    const panel = inspector(founder);
+    const status = panel.locator("dl div").filter({ has: founder.getByText("Review status", { exact: true }) }).locator("dd");
+    await expect(founder.locator('[data-component="model:internal-intelligence"]')).toContainText(score);
+    await expect(panel.locator("[data-assessment]")).toHaveText(publishedRevision ? score + " · Approved" : score);
+    await expect(status).toBeVisible();
+    const observed = await status.innerText();
+    console.log(stage + ": " + score + " / " + observed);
+    await founder.screenshot({ path: join(out, stage + ".png"), animations: "disabled" });
+    await expect(status).toHaveText(review);
+    await expect(panel.getByText("Proof needed", { exact: true })).toBeVisible();
+    await expect(panel.getByText("End-to-end trace", { exact: true })).toBeVisible();
+    const workspace = await get(founder, origin + "/api/internal/living-map/workspace");
+    assert.equal(workspace.assessments[intelligence]?.revision, publishedRevision);
+    checks.push({ stage, score, review, proofNeeded: "End-to-end trace", ...(publishedRevision && { revision: publishedRevision }) });
+  }
+
+  await verifyStatus("unrated", "Not rated", "Awaiting assessment");
+  const session = await openSession(founder, intelligence, "Synthetic Internal intelligence assessment");
+  const first = await proposeFromUi(founder, 2, evidence, "Synthetic fixture evidence: one profile can be traced to two sample source records.", nextMilestone);
+  await verifyStatus("first-pending", "Not rated", "Awaiting assessment");
+  await navigate(founder, session.href);
+  const revision = await approve(founder, first);
+  await verifyStatus("approved", "2 / 5", "Assessment approved", revision);
+  await navigate(founder, session.href);
+  const replacement = await proposeFromUi(founder, 4, evidence, "Synthetic fixture evidence for a replacement rating to review.", nextMilestone);
+  await verifyStatus("replacement-pending", "2 / 5", "Assessment approved", revision);
+  const receipt = { source, item: intelligence, session: session.session, approved: { decision: first, score: 2, revision },
+    pendingReplacement: { decision: replacement, score: 4 }, checks };
+  await writeFile(join(out, "internal-intelligence-receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
+  console.log(JSON.stringify(receipt, null, 2));
+}
+
+async function verifyAssessmentWorkflow() {
+  const tokens = JSON.parse(await readFile(process.env.THREADFLO_ASSESSMENT_FIXTURE_GRANTS, "utf8"));
   const founder = await signIn();
   await scoreOnMap(founder, model, "Not rated");
   await scoreOnMap(founder, intelligence, "Not rated");
@@ -132,7 +172,7 @@ try {
   assert(goal);
   const id = randomUUID();
   proposeThroughMcp({ key: randomUUID(), session: initial.session, version: sessionView.session.version,
-    input: { id, item: model, goal, score: 2, rationale, evidence: [evidence], milestone } });
+    input: { id, item: model, goal, score: 2, rationale, evidence: [evidence], milestone } }, tokens.model);
   sessionView = await view(founder, initial.session);
   const proposal = sessionView.decisions.find(item => item.id === id);
   assert.equal(proposal.status, "proposed");
@@ -231,4 +271,9 @@ try {
     product: { decision: productId, score: 4 }, agent: { decision: agentId, score: 5 }, designFixture: false };
   await writeFile(join(out, "fixture-receipt.json"), JSON.stringify(receipt, null, 2) + "\n");
   console.log(JSON.stringify(receipt, null, 2));
+}
+
+try {
+  if (process.argv.includes("--internal-intelligence")) await verifyInternalIntelligence();
+  else await verifyAssessmentWorkflow();
 } finally { await browser.close(); }

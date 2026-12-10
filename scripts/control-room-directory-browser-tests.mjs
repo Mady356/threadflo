@@ -16,6 +16,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const errors = [];
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const mapLink = (page, name) => page.getByRole("navigation", { name: "Map directories" }).getByRole("link", { name, exact: true });
+const directoryHeading = page => page.getByRole("region", { name: "Component map" }).getByRole("heading", { level: 2 });
 const inspector = page => page.getByRole("complementary", { name: "Component inspector" });
 const item = (page, id) => page.locator('[data-component="' + id + '"]');
 const openItem = id => root + "?" + new URLSearchParams({ component: id, area: "map", inspector: "overview" });
@@ -69,11 +70,15 @@ async function captureDirectories() {
       const roots = page.locator("[data-component]");
       await expect(roots).toHaveCount(directory === "products" ? 10 : directory === "agents" ? 4 : 2);
       await expect(inspector(page)).toHaveCount(0);
+      await expect(directoryHeading(page)).toHaveCSS("font-size", width === 1440 ? "31px" : "28px");
       assert.equal(await roots.evaluateAll(cards => new Set(cards.map(card => card.getBoundingClientRect().left)).size), width === 1440 ? 2 : 1);
       await capture(page, width === 1440 ? desktopFrame : mobileFrame);
       for (const [id, name, desktop, mobile, sessionFrame, noteFrame] of items) {
         await item(page, id).click();
-        await expect(inspector(page).getByRole("heading", { name, exact: true })).toBeVisible();
+        const title = inspector(page).getByRole("heading", { name, exact: true });
+        await expect(title).toBeVisible();
+        await expect(title).toHaveCSS("font-size", "27px");
+        if (width === 1440) await expect(directoryHeading(page)).toHaveCSS("font-size", "27px");
         const score = id === "model:visual-matching" ? "2 / 5" : id === "model:internal-intelligence" ? "Not rated" : "3 / 5";
         await expect(inspector(page).locator("[data-assessment]")).toContainText(score);
         if (width === 390) {
@@ -114,8 +119,13 @@ async function captureDirectories() {
   const tablet = await signIn(768, 900);
   await tablet.goto(root);
   await mapLink(tablet, "Models").click();
+  await expect(directoryHeading(tablet)).toHaveCSS("font-size", "28px");
   await item(tablet, "model:visual-matching").click();
-  await expect(inspector(tablet).getByRole("heading", { name: "Visual matching" })).toBeVisible();
+  const tabletTitle = inspector(tablet).getByRole("heading", { name: "Visual matching" });
+  await expect(tabletTitle).toBeVisible();
+  await expect(tabletTitle).toHaveCSS("font-size", "27px");
+  await expect(tablet.getByRole("region", { name: "Component map" })).toBeHidden();
+  assert.equal((await inspector(tablet).boundingBox()).width, 768);
   await capture(tablet, "tablet");
   await tablet.goBack();
   await expect(inspector(tablet)).toHaveCount(0);

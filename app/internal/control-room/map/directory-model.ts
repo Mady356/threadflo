@@ -19,6 +19,7 @@ type Brief = {
   evidenceTitle: string;
   rows: [string, string][];
   fixtureRows?: [string, string][];
+  showAssessmentReview?: true;
   reference: { title: string; url: string };
   relation: { title: string; name: string; detail: string; id?: string };
   milestoneTitle: string;
@@ -55,7 +56,8 @@ const briefs: Record<string, Brief> = {
   },
   "model:internal-intelligence": {
     evidenceTitle: "Assessment",
-    rows: [["Review status", "Awaiting assessment"], ["First profile", "Product or variant"], ["Proof needed", "End-to-end trace"]],
+    showAssessmentReview: true,
+    rows: [["First profile", "Product or variant"], ["Proof needed", "End-to-end trace"]],
     reference: { title: "Intelligence architecture", url: figma("10-217") },
     relation: { title: "Candidate input", name: "Visual matching", detail: "A reviewed design match could connect a photo to the right product.", id: "model:visual-matching" },
     milestoneTitle: "First review", milestone: "Trace one product profile to its sources. Check that missing inputs stay unknown.",

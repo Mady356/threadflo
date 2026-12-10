@@ -351,6 +351,10 @@
 .directoryIntro { margin-top: 38px; }
 .directoryIntro h2 { font-size: 31px; line-height: 1.35; }
 .directoryIntro p { margin-top: 9px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+@media (min-width: 901px) {
+  .directoryLayout[data-selected="true"] .directoryIntro h2 { font-size: 27px; line-height: 37px; }
+  .directoryLayout[data-selected="true"] .directoryIntro p { margin-top: 14px; }
+}
 .directoryCount {
   display: flex; align-items: center; gap: 24px; margin-top: 44px; margin-bottom: 22px;
   padding-right: 14px; min-height: 36px; color: var(--muted); font-size: 12px;

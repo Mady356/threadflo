@@ -51,8 +51,13 @@ export function DirectoryInspector({ item, directory, snapshot, close, showScale
     <section className={styles.directoryEvidence}>
       <h3 className={styles.eyebrow}>{brief?.evidenceTitle ?? "Evidence"}</h3>
       {brief ? <>
-        <dl>{(snapshot.designFixture ? brief.fixtureRows ?? brief.rows : brief.rows).map(([name, value]) =>
-          <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+        <dl>
+          {brief.showAssessmentReview && <div>
+            <dt>Review status</dt><dd>{approved ? "Assessment approved" : "Awaiting assessment"}</dd>
+          </div>}
+          {(snapshot.designFixture ? brief.fixtureRows ?? brief.rows : brief.rows).map(([name, value]) =>
+            <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+        </dl>
         <p className={styles.directoryReference}><a href={brief.reference.url} target="_blank" rel="noreferrer">
           {brief.reference.title} &nbsp;›
         </a></p>

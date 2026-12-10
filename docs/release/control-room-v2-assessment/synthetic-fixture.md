@@ -19,3 +19,7 @@ Synthetic piece P-01 is issued to job J-01 and received back. The fixture record
 ## Order Operations
 
 Synthetic order O-01 raises a stock exception. The scenario traces the exception from detection to a staff decision and a closed follow-up. Its 5 / 5 rating exercises the goal-met field and says nothing about hosted readiness.
+
+## Internal intelligence
+
+Synthetic profile I-01 traces two sample fields to records S-01 and S-02. The founder approves a 2 / 5 progress assessment for this limited example. A hypothetical 4 / 5 replacement remains pending. The model still needs an end-to-end trace of a complete product profile, including evidence for how missing inputs are handled.
