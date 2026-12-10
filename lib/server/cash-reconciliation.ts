@@ -10,7 +10,7 @@ import type { OperationalActor } from "./operational/authz";
 
 type Batch = {
   id: string; settlement_reference: string; provider_account: string;
-  bank_account: string; currency: "INR"; reported_at: string; reference_matches: number;
+  courier_remittance: string | null; bank_account: string; currency: "INR"; reported_at: string; reference_matches: number;
 };
 type Case = { id: string; status: "open" | "resolved" };
 type CaseEvent = {
@@ -22,7 +22,7 @@ export function cashFixturesEnabled() {
     process.env.THREADFLO_CASH_RECONCILIATION_FIXTURES === "1" && Boolean(intelligenceLocalDB());
 }
 
-async function cashDatabase(actor: OperationalActor, entity: string) {
+export async function cashDatabase(actor: OperationalActor, entity: string) {
   if (!cashFixturesEnabled() || !actor.isDemo) throw new AuthError("Cash reconciliation is unavailable.", 404);
   await scope(actor, entity, "finance");
   return intelligenceLocalDB()!;
@@ -30,8 +30,8 @@ async function cashDatabase(actor: OperationalActor, entity: string) {
 
 export async function listSettlementBatches(actor: OperationalActor, entity: string) {
   const pool = await cashDatabase(actor, entity);
-  const result = await pool.query<Pick<Batch, "id" | "settlement_reference" | "provider_account" | "reported_at">>(
-    `select id, settlement_reference, provider_account, reported_at from cash_fixture.batches
+  const result = await pool.query<Pick<Batch, "id" | "settlement_reference" | "provider_account" | "reported_at" | "courier_remittance">>(
+    `select id, settlement_reference, provider_account, reported_at, courier_remittance from cash_fixture.batches
      where business_id=$1 and entity_id=$2 order by reported_at desc, id`, [actor.businessId, entity],
   );
   return result.rows;
@@ -59,28 +59,36 @@ async function readBatch(client: PoolClient, business: string, entity: string, b
     `select kind, source_reference, amount_paise, order_id from cash_fixture.allocations
      where business_id=$1 and entity_id=$2 and batch_id=$3 order by kind, source_reference`, key,
   );
+  const codRows = batch.courier_remittance ? (await client.query<{
+    order_reference: string; collected_paise: string; deduction_paise: string; import_digest: string; import_name: string | null; import_line: number;
+  }>(`select order_reference,collected_paise,deduction_paise,import_digest,import_name,import_line from cash_fixture.cod_lines
+       where business_id=$1 and entity_id=$2 and batch_id=$3 order by order_reference`, key)).rows : [];
+  for (const row of codRows) {
+    allocations.push({ kind: "capture", source_reference: row.order_reference, amount_paise: row.collected_paise, order_id: null });
+    if (row.deduction_paise !== "0") allocations.push({ kind: "fee", source_reference: row.order_reference, amount_paise: row.deduction_paise, order_id: null });
+  }
   if (!allocations.some(line => line.kind === "capture"))
     throw new AuthError("The settlement has no captured-payment evidence yet.", 409);
   const { rows: credits } = await client.query<Credit>(
     `select c.statement_record, c.settlement_reference, c.amount_paise, c.booked_at, c.correction_batch_id,
-       l.batch_id as verified_batch_id, l.source_reference as link_reference
+       c.import_digest, c.import_name, c.import_line, l.batch_id as verified_batch_id, l.source_reference as link_reference
      from cash_fixture.bank_credits c
      left join cash_fixture.credit_links l using (business_id, entity_id, bank_account, statement_record)
      where c.business_id=$1 and c.entity_id=$2 and c.bank_account=$4 and c.provider_account=$5 and c.currency=$6
        and (l.batch_id=$3 or c.correction_batch_id=$3 or (c.correction_batch_id is null and
-         (c.settlement_reference=$7 or not exists (
+         (c.settlement_reference=$7 or (c.import_digest is null and not exists (
            select from cash_fixture.batches other where
            (other.business_id, other.entity_id, other.bank_account, other.provider_account,
             other.currency, other.settlement_reference) =
            (c.business_id, c.entity_id, c.bank_account, c.provider_account, c.currency, c.settlement_reference)
-         ))))
+         )))))
      order by booked_at, statement_record`,
     [...key, batch.bank_account, batch.provider_account, batch.currency, batch.settlement_reference],
   );
   const { rows: [item] } = await client.query<Case>(
     "select id, status from cash_fixture.cases where business_id=$1 and entity_id=$2 and batch_id=$3", key,
   );
-  return { batch, key, allocations, check: reconcileSettlement(batch, allocations, credits), item };
+  return { batch, key, allocations, codRows, check: reconcileSettlement(batch, allocations, credits), item };
 }
 
 async function recordCheck(client: PoolClient, data: Awaited<ReturnType<typeof readBatch>>, user: string) {
@@ -130,7 +138,7 @@ export async function settlementDetail(
        where business_id=$1 and entity_id=$2 and case_id=$3 order by revision`, [actor.businessId, entity, item.id],
     )).rows : [];
     await client.query("commit");
-    detail = { batch: data.batch, allocations: data.allocations, check: data.check, case: item, events };
+    detail = { batch: data.batch, codRows: data.codRows, allocations: data.allocations, check: data.check, case: item, events };
   } catch (error) {
     await client.query("rollback");
     throw error;

@@ -12,6 +12,9 @@ export type Credit = {
   booked_at: string;
   correction_batch_id: string | null;
   verified_batch_id?: string | null;
+  import_digest?: string | null;
+  import_name?: string | null;
+  import_line?: number | null;
   link_reference?: string | null;
 };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { CashImports } from "./CashImports";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatPaise, type Credit } from "@/lib/intelligence/cash-reconciliation/settlement";
@@ -39,6 +40,7 @@ function BankCredit({ credit, explanation, bank }: { credit: Credit; explanation
       <dl className="in-order-states">
         <div><dt>Source</dt><dd>Synthetic bank statement</dd></div>
         <div><dt>Bank account</dt><dd>{bank}</dd></div>
+        {credit.import_digest && <div><dt>Source file</dt><dd title={credit.import_digest}>{credit.import_name ?? credit.import_digest.slice(0,12)} · row {credit.import_line}</dd></div>}
         <div><dt>Booked</dt><dd>{formatDate.format(new Date(credit.booked_at))}</dd></div>
         <div><dt>Settlement reference</dt><dd>{credit.settlement_reference}</dd></div>
       </dl>
@@ -100,7 +102,15 @@ function Settlement({ entity, batch, caseId }: { entity: string; batch: string |
 
       <h3>Expected net calculation</h3>
       <p className="in-cash-equation">{amount(check.capturePaise)} − {amount(check.feePaise)} − {amount(check.refundPaise)} = <strong>{amount(check.expectedPaise)}</strong></p>
-      <div className="in-cash-calculation" aria-label="Provider settlement records">
+      {record.courier_remittance && <section>
+        <h3>Courier remittance {record.courier_remittance}</h3>
+        <p>{record.provider_account} · {record.bank_account}</p>
+        <ul>{detail.codRows.map(row => <li key={row.order_reference}>
+          {row.order_reference} · collected {amount(row.collected_paise)} · deducted {amount(row.deduction_paise)}
+          <small title={row.import_digest}> · file {row.import_name ?? row.import_digest.slice(0,12)}, row {row.import_line}</small>
+        </li>)}</ul>
+      </section>}
+      {!record.courier_remittance && <div className="in-cash-calculation" aria-label="Provider settlement records">
         {allocations.map(line => (
           <details className="in-order-source" key={`${line.kind}:${line.source_reference}`}>
             <summary>{lineLabels[line.kind]} · {formatPaise(line.amount_paise)}</summary>
@@ -111,7 +121,7 @@ function Settlement({ entity, batch, caseId }: { entity: string; batch: string |
             </>}
           </details>
         ))}
-      </div>
+      </div>}
     </section>
 
     <section className="in-order-case" aria-labelledby="cash-bank">
@@ -179,7 +189,7 @@ function SettlementList({ entity }: { entity: string }) {
       {batches?.map(item => <li key={item.id}>
         <Link className="in-order-row" href={cashLink(`&batch=${item.id}`)}>
           <strong>{item.settlement_reference}</strong>
-          <small>{item.provider_account} · {formatDate.format(new Date(item.reported_at))}</small>
+          <small>{item.courier_remittance && `COD ${item.courier_remittance} · `}{item.provider_account} · {formatDate.format(new Date(item.reported_at))}</small>
         </Link>
       </li>)}
     </ul>
@@ -187,12 +197,16 @@ function SettlementList({ entity }: { entity: string }) {
 }
 
 export function CashReconciliation({ entity, batch, caseId }: { entity: string; batch: string | null; caseId: string | null }) {
+  const [revision, setRevision] = useState(0);
   return <section className="in-order-operations" aria-labelledby="cash-heading">
     <h1 id="cash-heading">Cash &amp; Reconciliation</h1>
     <p>Synthetic INR records</p>
     {batch || caseId ? <>
       <p className="in-cash-back"><Link href={cashLink()}>All settlement batches</Link></p>
-      <Settlement key={caseId ?? batch} entity={entity} batch={batch} caseId={caseId} />
-    </> : <SettlementList entity={entity} />}
+      <Settlement key={entity + (caseId ?? batch)} entity={entity} batch={batch} caseId={caseId} />
+    </> : <>
+      <CashImports key={entity} entity={entity} onImported={() => setRevision(value => value + 1)} />
+      <SettlementList key={entity + revision} entity={entity} />
+    </>}
   </section>;
 }

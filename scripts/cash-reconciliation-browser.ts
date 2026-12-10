@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { closeIntelligenceDB, intelligenceLocalDB } from "../lib/server/intelligence-database";
+import { importCashFile, recentBankEvidence } from "../lib/server/cash-imports";
 import { listSettlementBatches, settlementDetail } from "../lib/server/cash-reconciliation";
+import { csvHeaders } from "../lib/intelligence/cash-reconciliation/import-format";
 import { formatPaise } from "../lib/intelligence/cash-reconciliation/settlement";
 import { entity, foreign, otherEntity, owner, salesperson } from "./order-operations-fixture";
 import { ambiguousBatch, batchReference, importCredit, importProviderEvidence, laterBatch, otherBatch, primaryBatch } from "./cash-reconciliation-fixture";
@@ -30,6 +32,10 @@ async function main() {
     assert.equal((await fetch(`${endpoint}?entity=${entity}`)).status, 401);
     await assert.rejects(listSettlementBatches(salesperson, entity), { status: 403 });
     await assert.rejects(listSettlementBatches(foreign, entity), { status: 403 });
+    for (const restricted of [foreign, salesperson]) {
+      await assert.rejects(importCashFile(restricted, entity, "bank", csvHeaders.bank), { status: 403 });
+      await assert.rejects(recentBankEvidence(restricted, entity), { status: 403 });
+    }
     assert.equal(formatPaise("900719925474099301"), "₹9,00,71,99,25,47,40,993.01");
 
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 },
@@ -223,6 +229,27 @@ async function main() {
     assert.equal((await page.request.get(`${endpoint}?entity=${otherEntity}&case=${initial.case.id}`)).status(), 404);
     const forbidden = await page.request.post(`${endpoint}?${scope}`, { headers: { origin: "https://example.invalid" } });
     assert.equal(forbidden.status(), 403);
+    await page.getByRole("link", { name: "All settlement batches" }).click();
+    await stores.selectOption(entity);
+    const intake = page.getByRole("region", { name: "Import settlement evidence" });
+    const receipt = intake.getByRole("region", { name: "Import receipt" });
+    async function upload(kind: "bank" | "cod", row: string) {
+      await intake.getByLabel("Source", { exact: true }).selectOption(kind);
+      await intake.getByLabel("CSV file").setInputFiles({ name: kind + ".csv", mimeType: "text/csv",
+        buffer: Buffer.from(csvHeaders[kind] + "\n" + row) });
+      await intake.getByRole("button", { name: "Import evidence" }).click();
+      await check(receipt).toBeVisible();
+    }
+    await upload("bank","Browser INR,Browser courier,DEP,REF-COD,2026-12-10,950.00");
+    await check(receipt).toContainText("No matching settlement");
+    await upload("cod","Browser INR,Browser courier,REM,REF-COD,2026-12-10,ORDER-104,1000.00,50.00");
+    await check(receipt).toContainText("1 new");
+    await upload("cod","Browser INR,Browser courier,REM,REF-COD,2026-12-10,ORDER-104,1000.00,50.00");
+    await check(receipt).toContainText("1 already recorded");
+    await receipt.getByRole("link", { name: "View settlement" }).click();
+    await check(page.getByRole("heading", { name: "Courier remittance REM" })).toBeVisible();
+    await check(page.getByText(/ORDER-104 · collected/)).toContainText("deducted ₹50.00");
+    await check(page.getByText("Verified credits match the expected amount")).toBeVisible();
     assert.deepEqual(errors, []);
     assert.deepEqual(failedRequests, []);
     assert.deepEqual(externalRequests, []);

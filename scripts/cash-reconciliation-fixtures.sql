@@ -78,3 +78,27 @@ create table if not exists cash_fixture.case_events (
   primary key (business_id, entity_id, case_id, revision),
   foreign key (business_id, entity_id, case_id) references cash_fixture.cases (business_id, entity_id, id)
 );
+
+-- Imported evidence stays inside the isolated finance fixture.
+alter table cash_fixture.bank_credits add column if not exists import_digest text;
+alter table cash_fixture.bank_credits add column if not exists import_line integer;
+alter table cash_fixture.bank_credits add column if not exists imported_at timestamptz;
+alter table cash_fixture.batches add column if not exists courier_remittance text;
+create unique index if not exists cash_courier_remittance on cash_fixture.batches
+  (business_id, entity_id, bank_account, provider_account, courier_remittance);
+create table if not exists cash_fixture.cod_lines (
+  business_id uuid not null, entity_id uuid not null, batch_id uuid not null,
+  order_reference text not null, collected_paise bigint not null check (collected_paise > 0),
+  deduction_paise bigint not null check (deduction_paise between 0 and collected_paise),
+  import_digest text not null, import_line integer not null check (import_line >= 2),
+  primary key (business_id,entity_id,batch_id,order_reference),
+  foreign key (business_id,entity_id,batch_id) references cash_fixture.batches
+);
+
+alter table cash_fixture.cod_lines add column if not exists import_name text;
+alter table cash_fixture.bank_credits add column if not exists import_name text;
+create index if not exists cash_import_recent on cash_fixture.bank_credits
+  (business_id,entity_id,imported_at desc) where import_digest is not null;
+create index if not exists cash_import_credit_reference on cash_fixture.bank_credits
+  (business_id,entity_id,bank_account,provider_account,currency,settlement_reference);
+create index if not exists cash_cod_order on cash_fixture.cod_lines (business_id,entity_id,order_reference);
