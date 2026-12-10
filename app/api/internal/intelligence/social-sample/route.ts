@@ -3,7 +3,7 @@ import { requireOperatorUser } from "@/lib/observability/access";
 import { inspectSocialSearch, isSamplePlatform, sampleSocialSearch } from "@/lib/intelligence/monid-social-sample.mjs";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 60;
+export const maxDuration = 160;
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
