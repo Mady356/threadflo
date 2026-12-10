@@ -2,7 +2,7 @@
 
 Order Operations lives in **Intelligence → Orders**. It reviews authorised branch orders, opens persistent exceptions and guides staff through investigation and follow-up. An exception stays open through a lost response or an acknowledged request. Only qualifying outcome evidence closes it.
 
-Native order monitoring depends on the server reader and migrations from [Product & Stock PR #89](https://github.com/Mady356/threadflo/pull/89), producer revision `625e7d1f` or a compatible successor. Keep both branches independent for review and combine them locally to build or exercise the reader. The reader is called in-process using the monitor actor's existing Sales and Inventory grants.
+Native order monitoring depends on the server reader and migrations from [Product & Stock PR #89](https://github.com/Mady356/threadflo/pull/89), producer revision `625e7d1f` or a compatible successor. Order Operations PR #90 is stacked on the Product & Stock review branch so a checkout of the published Order Operations commit includes the reader, migrations and test fixtures. The reader is called in-process using the monitor actor's existing Sales and Inventory grants.
 
 The workstream starts from `codex/merchant-agent-phase1` at `05a88e5cfe4a776b8d59ba3776d6beea622a35cf`, [PR #79](https://github.com/Mady356/threadflo/pull/79). That base carries the shared staff-first Intelligence foundation and precedes Advertising-specific infrastructure in PR #84. [Product & Stock V2](https://github.com/Mady356/threadflo/pull/87) remains independent. The work implements the reviewed INT-AGT-003 and INT-AGT-007 scope. [Brain decisions](https://docs.google.com/document/d/1BdZkSM-xQZrUFpFvNwiVzhQPin08TTl4g0dyTlxqffo/edit)
 
@@ -64,12 +64,13 @@ Before a real pilot, review the merchant and branch source grants, provider acco
 
 ## Native Product & Stock acceptance
 
-Run these from a temporary worktree combining this consumer with PR #89. Use PostgreSQL 17 on `PATH`. The native regression starts its own disposable cluster, leaves the Order Operations fixture supplement disabled, and prints the recorded case ID, unresolved lots, revision and resolution count after each monitor run.
+Run these from a fresh checkout of the published Order Operations commit. Use Node.js 22 and PostgreSQL 17 on `PATH`. The native regression starts its own disposable cluster, leaves the Order Operations fixture supplement disabled, and prints the recorded case ID, unresolved lots, revision and resolution count after each monitor run.
 
 ```sh
+npm ci
+node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false
 node --import tsx scripts/order-operations-native-stock-tests.ts
 node --import tsx scripts/product-stock-order-allocation-tests.mts
-node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false
 ```
 
 For the existing Order Operations database regressions, use the separate isolated database setup above and run `node --import tsx scripts/order-operations-tests.ts` with its fixture supplement enabled. The protected native reader runs only with the fixture supplement disabled. The native acceptance calls the same queue and worker functions used by **Intelligence → Orders**.

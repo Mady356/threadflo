@@ -86,3 +86,15 @@ export const productImageAnalysisService: ProductImageAnalysisService = {
   return {attributes:colors.length===1?Object.keys(taxonomy).filter(k=>['color','colour','colour.primary'].includes(k)&&taxonomy[k].includes(colors[0])).map(key=>({key,value:colors[0],confidence:.5})):[]};
  }
 };
+
+/** Explicit review request. Selects a deterministic option and existing evidence aliases only. */
+export async function productStockInvestigationPlan(kinds: string[], evidence: { id: string; kind: string; system: string; date?: string }[]) {
+  if (!kinds.length || !evidence.length) return null;
+  const schema = object({
+    kind: { type: "string", enum: kinds },
+    focus: { type: "string", enum: ["availability", "supplier", "sales", "visibility", "returns"] },
+    evidence: { type: "array", items: { type: "string", enum: evidence.map(ref => ref.id) }, maxItems: 5 },
+  });
+  return structured([], "Select one existing Product and Stock investigation and its relevant evidence aliases. Choose an investigative focus. Never author facts, quantities, actions, approvals or authority.", schema,
+    "product_stock_investigation_v1", JSON.stringify({ kinds, evidence }));
+}

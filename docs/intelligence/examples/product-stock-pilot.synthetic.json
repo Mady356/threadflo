@@ -1,0 +1,28 @@
+{
+  "version": "product-stock-pilot-v1",
+  "classification": "synthetic",
+  "freezeAt": "2026-12-10T12:00:00Z",
+  "rows": [
+    {
+      "source": "threadflo",
+      "exactKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "mapped": true,
+      "origin": "2026-12-07",
+      "issuedAt": "2026-12-07T09:00:00Z",
+      "knownAt": "2026-12-07T08:59:00Z",
+      "horizon": 2,
+      "salesReconciled": true,
+      "commitmentsComplete": true,
+      "opening": 8,
+      "demand": 5,
+      "interval": [3, 7],
+      "incoming": [],
+      "commitments": [],
+      "observed": [
+        { "date": "2026-12-07", "availability": "available", "sold": 2, "verifiedStockout": false },
+        { "date": "2026-12-08", "availability": "available", "sold": 2, "verifiedStockout": false }
+      ],
+      "review": { "minutes": 4, "judgement": "useful" }
+    }
+  ]
+}

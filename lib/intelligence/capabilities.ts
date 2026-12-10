@@ -52,6 +52,24 @@ const report = (kind: string, title: string, domains: string[], sources: string[
 });
 export const CAPABILITIES: Capability[] = [
   {
+    id: "product_stock.profile", title: "Inspect a product and its availability", mode: "read", enabled: true,
+    intents: [], contextual: true, owner: "Product & Stock", domains: ["inventory", "sales"],
+    input: "Exact branch, location, product or variant, and recorded unit",
+    sources: ["Operational reports and units", "Reviewed canonical channel projection"],
+    prerequisites: ["Current branch access", "Reviewed mapping and current consent for channel evidence"],
+    result: "Scoped metrics, coverage, forecast or abstention, and inspectable evidence",
+    evidence: "Exact source references and calculation versions", effects: "None",
+  },
+  {
+    id: "product_stock.review", title: "Monitor and review a stock case", mode: "propose", enabled: true,
+    intents: [], contextual: true, owner: "Product & Stock", domains: ["inventory", "sales"],
+    input: "Up to 12 exact scopes in one location or a current case revision",
+    sources: ["Product & Stock profile", "Product & Stock case timeline"],
+    prerequisites: ["Manager review", "Current scope and refreshed evidence", "Purchase access for buying recommendations"],
+    result: "Retained recommendation, decision, outcome or Advertising review request",
+    evidence: "Append-only case timeline", effects: "Writes Intelligence case history only",
+  },
+  {
     id: "orders.operations", title: "Investigate order exceptions", mode: "propose", enabled: true,
     intents: [], contextual: true, owner: "Order Operations", domains: ["sales"],
     input: "An authorised branch and exact Sales order, or a branch monitoring request",
