@@ -201,6 +201,8 @@ async function main() {
             await page.goto(`${base}/more`);
             await nav(page, "Sales").waitFor({ timeout: TIMEOUT });
           }
+          // A person reads the screen before tapping: let More finish its own loading first.
+          await page.waitForLoadState("networkidle", { timeout: TIMEOUT }).catch(() => {});
           api.length = 0;
           const marks = {}, start = Date.now();
           const extra = await journey(page, (key) => (marks[key] = Date.now() - start), phase);
