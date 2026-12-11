@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import { closeIntelligenceDB, intelligenceLocalDB } from "../lib/server/intelligence-database";
 import { importCashFile, recentBankEvidence } from "../lib/server/cash-imports";
 import { listSettlementBatches, settlementDetail } from "../lib/server/cash-reconciliation";
-import { csvHeaders } from "../lib/intelligence/cash-reconciliation/import-format";
+import { csvHeaders, type ImportKind, type ReportScope } from "../lib/intelligence/cash-reconciliation/import-format";
 import { formatPaise } from "../lib/intelligence/cash-reconciliation/settlement";
 import { entity, foreign, otherEntity, owner, salesperson } from "./order-operations-fixture";
 import { ambiguousBatch, batchReference, importCredit, importProviderEvidence, laterBatch, otherBatch, primaryBatch } from "./cash-reconciliation-fixture";
@@ -34,6 +34,7 @@ async function main() {
     await assert.rejects(listSettlementBatches(foreign, entity), { status: 403 });
     for (const restricted of [foreign, salesperson]) {
       await assert.rejects(importCashFile(restricted, entity, "bank", csvHeaders.bank), { status: 403 });
+      await assert.rejects(importCashFile(restricted, entity, "cod_allocations", csvHeaders.cod_allocations), { status: 403 });
       await assert.rejects(recentBankEvidence(restricted, entity), { status: 403 });
     }
     assert.equal(formatPaise("900719925474099301"), "₹9,00,71,99,25,47,40,993.01");
@@ -233,13 +234,17 @@ async function main() {
     await stores.selectOption(entity);
     const intake = page.getByRole("region", { name: "Import settlement evidence" });
     const receipt = intake.getByRole("region", { name: "Import receipt" });
-    async function upload(kind: "bank" | "cod", row: string) {
+    async function uploadFile(kind: ImportKind, name: string, csv: string, accounts?: ReportScope) {
       await intake.getByLabel("Source", { exact: true }).selectOption(kind);
-      await intake.getByLabel("CSV file").setInputFiles({ name: kind + ".csv", mimeType: "text/csv",
-        buffer: Buffer.from(csvHeaders[kind] + "\n" + row) });
+      if (accounts) {
+        await intake.getByLabel("Bank account", { exact: true }).fill(accounts.bank);
+        await intake.getByLabel("Courier account", { exact: true }).fill(accounts.provider);
+      }
+      await intake.getByLabel("CSV file").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(csv) });
       await intake.getByRole("button", { name: "Import evidence" }).click();
       await check(receipt).toBeVisible();
     }
+    const upload = (kind: "bank" | "cod", row: string) => uploadFile(kind, kind + ".csv", csvHeaders[kind] + "\n" + row);
     await upload("bank","Browser INR,Browser courier,DEP,REF-COD,2026-12-10,900.00");
     await check(receipt).toContainText("No matching settlement");
     await upload("cod","Browser INR,Browser courier,REM,REF-COD,2026-12-10,ORDER-104,1000.00,50.00");
@@ -270,6 +275,103 @@ async function main() {
     await check(caseRegion).toContainText("Verified resolution");
     record("COD correction arrives", codResolved);
     await page.screenshot({ path: join(output, "cash-03-cod-resolution-mobile.png"), fullPage: true });
+    const reportName = "cod-remittance.csv";
+    const reportCsv = await readFile(new URL("./research/fixtures/logistics/reports/" + reportName, import.meta.url), "utf8");
+    const allBatches = page.getByRole("link", { name: "All settlement batches" });
+    const remittance = page.getByRole("region", { name: "Courier remittance evidence" });
+    const totals = page.locator('dl[aria-label="Payout totals"]');
+    const total = (label: string, value: string) => check(totals.getByText(label, { exact: true }).locator("..").locator("dd")).toHaveText(value);
+    const receiptRow = (allocation: string) => receipt.getByRole("listitem").filter({ hasText: allocation });
+    const openCompleted = () => receiptRow("SYN-COD-ALLOC-01").getByRole("link", { name: "View settlement" }).click();
+    const bankRow = (accounts: ReportScope, record: string, paise: string) =>
+      `${accounts.bank},${accounts.provider},${record},SYN-UTR-01,2026-11-10,${paise}`;
+
+    await allBatches.click();
+    const matchedAccounts = { bank: "Partial match bank", provider: "Partial match courier" };
+    await upload("bank", bankRow(matchedAccounts, "PARTIAL-MATCH", "980.00"));
+    await uploadFile("cod_allocations", reportName, reportCsv, matchedAccounts);
+    await check(receipt).toContainText("2 new");
+    await openCompleted();
+    await total("Expected in this bank payout", "₹980.00");
+    await total("Verified bank credits", "₹980.00");
+    await total("Bank difference", "₹0.00");
+    await total("Still with courier", "₹500.00");
+    await check(page.getByText("Payout matched", { exact: true })).toBeVisible();
+    await check(remittance).toContainText("Original collections for these shipments · ₹1,500.00");
+    const completedAllocation = remittance.getByText("Installment SYN-COD-ALLOC-01 · Completed payout", { exact: true });
+    await completedAllocation.click();
+    await check(remittance.getByText("cod-remittance.csv · row 2", { exact: true })).toBeVisible();
+    await check(remittance).toContainText("Deduction reported₹20.00");
+    record("Partial COD matched with balance at courier", await monitor());
+
+    const plannedAllocation = remittance.getByText("Installment SYN-COD-ALLOC-02 · Planned payout", { exact: true });
+    await plannedAllocation.click();
+    await remittance.getByRole("link", { name: "Open remittance SYN-REMIT-02" }).click();
+    await check(remittance.getByRole("heading", { name: "Courier remittance SYN-REMIT-02" })).toBeVisible();
+    await total("Expected in this bank payout", "Unknown");
+    await total("Verified bank credits", "Unknown");
+    await total("Bank difference", "Unknown");
+    await total("Still with courier", "₹500.00");
+    await check(page.getByText("Awaiting courier payout", { exact: true })).toBeVisible();
+    await plannedAllocation.click();
+    await check(remittance.getByText("cod-remittance.csv · row 3", { exact: true })).toBeVisible();
+    await check(remittance).toContainText("Planned payout amount₹300.00");
+    await check(remittance).toContainText("Original collections for these shipments · ₹1,500.00");
+    record("Separate planned COD installment", await monitor());
+
+    await allBatches.click();
+    const shortAccounts = { bank: "Partial short bank", provider: "Partial short courier" };
+    await uploadFile("cod_allocations", reportName, reportCsv, shortAccounts);
+    await openCompleted();
+    await total("Verified bank credits", "Unknown");
+    await allBatches.click();
+    await upload("bank", bankRow(shortAccounts, "PARTIAL-DEPOSIT", "930.00"));
+    await receipt.getByRole("link", { name: "View settlement" }).click();
+    const partialOpen = await monitor();
+    assert.ok(partialOpen.case);
+    assert.deepEqual(partialOpen.events.map(event => event.event), ["opened"]);
+    await total("Expected in this bank payout", "₹980.00");
+    await total("Verified bank credits", "₹930.00");
+    await total("Bank difference", "₹50.00");
+    await total("Still with courier", "₹500.00");
+    await check(caseRegion).toContainText("₹50.00 shortfall");
+    record("Partial COD bank shortfall", partialOpen);
+
+    await allBatches.click();
+    await uploadFile("cod_allocations", reportName, reportCsv, shortAccounts);
+    await check(receipt).toContainText("2 already recorded");
+    const correctionCsv = bankRow(shortAccounts, "PARTIAL-CORRECTION", "50.00");
+    await upload("bank", correctionCsv);
+    await receipt.getByRole("link", { name: "View settlement" }).click();
+    const partialResolved = await monitor();
+    assert.equal(partialResolved.case?.id, partialOpen.case.id);
+    assert.deepEqual(partialResolved.events.map(event => event.event), ["opened", "resolved"]);
+    await total("Verified bank credits", "₹980.00");
+    await total("Bank difference", "₹0.00");
+    await total("Still with courier", "₹500.00");
+    await check(caseRegion).toContainText("Verified resolution");
+    const partialResolution = caseRegion.getByRole("listitem").filter({ hasText: "Resolved from verified bank credits" });
+    await partialResolution.getByText("Supporting bank records", { exact: true }).click();
+    await check(partialResolution.getByText("PARTIAL-DEPOSIT · ₹930.00", { exact: true })).toBeVisible();
+    await check(partialResolution.getByText("PARTIAL-CORRECTION · ₹50.00", { exact: true })).toBeVisible();
+
+    const replay = await Promise.all([
+      page.request.post(`${endpoint}?entity=${entity}&import=cod_allocations`, {
+        data: reportCsv,
+        headers: { "Content-Type": "text/csv", "X-Cash-Bank-Account": shortAccounts.bank, "X-Cash-Courier-Account": shortAccounts.provider },
+      }),
+      page.request.post(`${endpoint}?entity=${entity}&import=bank`, {
+        data: csvHeaders.bank + "\n" + correctionCsv, headers: { "Content-Type": "text/csv" },
+      }),
+    ]);
+    for (const response of replay) {
+      assert.equal(response.status(), 200, await response.text());
+      assert.ok((await response.json() as Awaited<ReturnType<typeof importCashFile>>).results.every(row => !row.added));
+    }
+    assert.deepEqual((await monitor()).events, partialResolved.events);
+    record("Partial COD after verified bank correction and replay", partialResolved);
+    await page.screenshot({ path: join(output, "cash-04-partial-cod-resolution-mobile.png"), fullPage: true });
+
     assert.deepEqual(errors, []);
     assert.deepEqual(failedRequests, []);
     assert.deepEqual(externalRequests, []);

@@ -3,6 +3,7 @@
 import { CashImports } from "./CashImports";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import type { CodAllocation } from "@/lib/intelligence/cash-reconciliation/cod-payout";
 import { formatPaise, type Credit } from "@/lib/intelligence/cash-reconciliation/settlement";
 import type { listSettlementBatches, settlementDetail } from "@/lib/server/cash-reconciliation";
 
@@ -15,6 +16,8 @@ const sourceStatus = {
   discrepancy: "Bank credit differs from the expected amount",
   reference_review: "Bank reference needs review",
   awaiting_bank_evidence: "Awaiting bank evidence",
+  awaiting_courier_payout: "Awaiting courier payout",
+  expected_payout_unknown: "Expected payout unavailable",
 };
 const excludedReason = {
   unrelated: "This bank record carries a different settlement reference.",
@@ -50,6 +53,28 @@ function BankCredit({ credit, explanation, bank }: { credit: Credit; explanation
   );
 }
 
+function CourierAllocation({ row, batch }: { row: CodAllocation; batch: string }) {
+  const status = row.payout_status === "completed" ? "Completed payout"
+    : row.payout_status === "pending" ? "Planned payout" : "Payout status unknown";
+  return <details className="in-order-source">
+    <summary>Installment {row.allocation_id} · {status}</summary>
+    <dl className="in-order-states">
+      <div><dt>Shipment AWB</dt><dd>{row.shipment_reference}</dd></div>
+      <div><dt>Remittance</dt><dd>{row.remittance}</dd></div>
+      <div><dt>Original collection reported</dt><dd>{amount(row.collected_paise)}</dd></div>
+      <div><dt>Awaiting remittance reported</dt><dd>{amount(row.awaiting_paise)}</dd></div>
+      <div><dt>Deduction reported</dt><dd>{amount(row.deduction_paise)}</dd></div>
+      <div><dt>{row.payout_status === "completed" ? "Courier-reported paid"
+        : row.payout_status === "pending" ? "Planned payout amount" : "Remittance amount reported"}</dt>
+        <dd>{amount(row.remittance_amount_paise)}</dd></div>
+      <div><dt>Processed date</dt><dd>{row.processed_at ? formatDate.format(new Date(row.processed_at)) : "Unknown"}</dd></div>
+      <div><dt>Bank reference reported</dt><dd>{row.bank_reference ?? "Unknown"}</dd></div>
+      <div><dt>Source file</dt><dd title={row.import_digest}>{row.import_name ?? row.import_digest.slice(0, 12)} · row {row.import_line}</dd></div>
+    </dl>
+    {row.batch_id !== batch && <Link href={cashLink(`&batch=${row.batch_id}`)}>Open remittance {row.remittance}</Link>}
+  </details>;
+}
+
 function Settlement({ entity, batch, caseId }: { entity: string; batch: string | null; caseId: string | null }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState("");
@@ -79,36 +104,48 @@ function Settlement({ entity, batch, caseId }: { entity: string; batch: string |
   }
 
   if (!detail) return error ? <p className="in-alert" role="alert">{error}</p> : <p role="status">Loading settlement…</p>;
-  const { batch: record, allocations, check, case: item, events } = detail;
+  const { batch: record, allocations, payout, check, case: item, events } = detail;
+  const isCod = Boolean(record.courier_remittance);
   const difference = check.differencePaise !== null ? BigInt(check.differencePaise) : null;
   const discrepancy = difference ? (difference > 0n ? `${formatPaise(String(difference))} shortfall`
     : `${formatPaise(String(-difference))} excess credit`) : null;
 
   return <>
     <section className="in-order-case" aria-labelledby="cash-batch">
-      <h2 id="cash-batch">{record.settlement_reference}</h2>
-      <p>{record.provider_account} · {record.currency} · {formatDate.format(new Date(record.reported_at))}</p>
-      <dl className="in-order-states">
-        <div><dt>Expected bank credit</dt><dd>{amount(check.expectedPaise)}</dd></div>
+      <h2 id="cash-batch">{record.settlement_reference ?? record.courier_remittance}</h2>
+      <p>{record.provider_account} · {record.currency}{record.reported_at && <> · {formatDate.format(new Date(record.reported_at))}</>}</p>
+      <dl className="in-order-states" aria-label="Payout totals">
+        <div><dt>{isCod ? "Expected in this bank payout" : "Expected bank credit"}</dt><dd>{amount(check.expectedPaise)}</dd></div>
         <div><dt>Verified bank credits</dt><dd>{amount(check.actualPaise)}</dd></div>
-        <div><dt>Remaining difference</dt><dd>{amount(check.differencePaise)}</dd></div>
+        <div><dt>{isCod ? "Bank difference" : "Remaining difference"}</dt><dd>{amount(check.differencePaise)}</dd></div>
+        {isCod && <div><dt>Still with courier</dt><dd>{amount(payout?.awaitingPaise ?? null)}</dd></div>}
       </dl>
-      <p role="status">{sourceStatus[check.status]}</p>
+      <p role="status">{isCod && check.status === "matched" ? "Payout matched" : sourceStatus[check.status]}</p>
       <div className="in-actions"><button type="button" disabled={busy} onClick={() => void monitor(record.id)}>
         {busy ? "Checking settlement…" : "Check settlement evidence"}
       </button></div>
       {notice && <p role="status">{notice}</p>}
       {error && <p className="in-alert" role="alert">{error}</p>}
 
-      <h3>Expected net calculation</h3>
-      <p className="in-cash-equation">{amount(check.capturePaise)} − {amount(check.feePaise)} − {amount(check.refundPaise)} = <strong>{amount(check.expectedPaise)}</strong></p>
-      {record.courier_remittance && <section>
+      {!payout && <>
+        <h3>Expected net calculation</h3>
+        <p className="in-cash-equation">{amount(check.capturePaise)} − {amount(check.feePaise)} − {amount(check.refundPaise)} = <strong>{amount(check.expectedPaise)}</strong></p>
+      </>}
+      {record.courier_remittance && <section aria-label="Courier remittance evidence">
         <h3>Courier remittance {record.courier_remittance}</h3>
         <p>{record.provider_account} · {record.bank_account}</p>
-        <ul>{detail.codRows.map(row => <li key={row.order_reference}>
+        {payout ? <>
+          <p>Expected payout comes from completed installments. The courier balance is reported per shipment.</p>
+          <p>Original collections for these shipments · <strong>{amount(payout.collectedPaise)}</strong></p>
+          {payout.shipments.map(shipment => <section key={shipment.reference}>
+            <h4>Shipment {shipment.reference}</h4>
+            <p>Collected {amount(shipment.collectedPaise)} · still with courier {amount(shipment.awaitingPaise)}</p>
+            {shipment.allocations.map(row => <CourierAllocation key={row.allocation_id} row={row} batch={record.id} />)}
+          </section>)}
+        </> : <ul>{detail.codRows.map(row => <li key={row.order_reference}>
           {row.order_reference} · collected {amount(row.collected_paise)} · deducted {amount(row.deduction_paise)}
           <small title={row.import_digest}> · file {row.import_name ?? row.import_digest.slice(0,12)}, row {row.import_line}</small>
-        </li>)}</ul>
+        </li>)}</ul>}
       </section>}
       {!record.courier_remittance && <div className="in-cash-calculation" aria-label="Provider settlement records">
         {allocations.map(line => (
@@ -162,6 +199,10 @@ function Settlement({ entity, batch, caseId }: { entity: string; batch: string |
                 {evidence.linked.map(credit => <BankCredit key={credit.statement_record} credit={credit} bank={record.bank_account}
                   explanation={credit.verified_batch_id ? "Provider confirmation links this bank record to this batch." : credit.correction_batch_id ? "Explicit correction for this batch." : "Credit matched by settlement reference."} />)}
               </details>
+              {evidence.courierAllocations?.length ? <details className="in-order-source">
+                <summary>Supporting courier records</summary>
+                {evidence.courierAllocations.map(row => <CourierAllocation key={row.allocation_id} row={row} batch={record.id} />)}
+              </details> : null}
             </li>
           ))}
         </ol>
@@ -188,8 +229,10 @@ function SettlementList({ entity }: { entity: string }) {
     <ul className="in-order-list">
       {batches?.map(item => <li key={item.id}>
         <Link className="in-order-row" href={cashLink(`&batch=${item.id}`)}>
-          <strong>{item.settlement_reference}</strong>
-          <small>{item.courier_remittance && `COD ${item.courier_remittance} · `}{item.provider_account} · {formatDate.format(new Date(item.reported_at))}</small>
+          <strong>{item.settlement_reference ?? item.courier_remittance}</strong>
+          <small>{item.courier_remittance && `COD ${item.courier_remittance} · `}{item.provider_account}
+            {item.reported_at && <> · {formatDate.format(new Date(item.reported_at))}</>}
+          </small>
         </Link>
       </li>)}
     </ul>

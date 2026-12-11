@@ -4,7 +4,9 @@ import {
   parseCashFile,
   type BankRow,
   type CodRow,
+  type CodAllocationRow,
   type ImportKind,
+  type ReportScope,
 } from "../intelligence/cash-reconciliation/import-format";
 import { AuthError } from "./auth";
 import { cashDatabase, lockCashEvidence } from "./cash-reconciliation";
@@ -57,6 +59,38 @@ async function saveBank(
   };
 }
 
+async function saveCodBatch(client: PoolClient, key: ScopeKey, row: CodRow | CodAllocationRow) {
+  const isReport = row.kind === "cod_allocations";
+  // Planned allocations can carry reference claims, but only a completed payout supplies a bank match key.
+  const reference = isReport && row.status !== "completed" ? null : row.reference;
+  const date = isReport && row.status !== "completed" ? null : row.date;
+  const scope = [...key, row.provider, row.remittance];
+  await client.query(
+    `insert into cash_fixture.batches
+     (business_id,entity_id,provider_account,courier_remittance,bank_account,settlement_reference,reported_at,id,currency,courier_allocation_report)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,'INR',$9) on conflict do nothing`,
+    [...scope, row.bank, reference, date, randomUUID(), isReport],
+  );
+  const { rows: [batch] } = await client.query<{
+    id: string; bank_account: string; settlement_reference: string | null;
+    reported_at: string | null; courier_allocation_report: boolean;
+  }>(
+    `select id,bank_account,settlement_reference,reported_at,courier_allocation_report from cash_fixture.batches
+     where business_id=$1 and entity_id=$2 and provider_account=$3 and courier_remittance=$4`, scope,
+  );
+  if (!batch || batch.bank_account !== row.bank || batch.courier_allocation_report !== isReport) throw conflict(row.line);
+  // Legacy files carry exact batch facts. Allocation rows may omit a date or reference that another row supplies.
+  if ((batch.settlement_reference !== reference && (!isReport || (batch.settlement_reference && reference))) ||
+    (batch.reported_at !== date && (!isReport || (batch.reported_at && date)))) throw conflict(row.line);
+  if (isReport && ((!batch.settlement_reference && reference) || (!batch.reported_at && date))) {
+    await client.query(
+      `update cash_fixture.batches set settlement_reference=coalesce(settlement_reference,$4),reported_at=coalesce(reported_at,$5)
+       where business_id=$1 and entity_id=$2 and id=$3`, [...key, batch.id, reference, date],
+    );
+  }
+  return batch.id;
+}
+
 async function saveCod(
   client: PoolClient,
   key: ScopeKey,
@@ -64,30 +98,15 @@ async function saveCod(
   digest: string,
   name: string | null,
 ): Promise<ImportResult> {
-  const source = [...key, row.bank, row.provider, row.remittance];
-  await client.query(
-    `insert into cash_fixture.batches
-     (business_id,entity_id,bank_account,provider_account,courier_remittance,settlement_reference,reported_at,id,currency)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,'INR') on conflict do nothing`,
-    [...source, row.reference, row.date, randomUUID()],
-  );
-  // A replay must preserve routing, settlement reference and report date for the courier's ID.
-  const batch = (
-    await client.query<{ id: string }>(
-      `select id from cash_fixture.batches where business_id=$1 and entity_id=$2 and bank_account=$3 and provider_account=$4
-     and courier_remittance=$5 and settlement_reference=$6 and reported_at=$7`,
-      [...source, row.reference, row.date],
-    )
-  ).rows[0];
-  if (!batch) throw conflict(row.line);
+  const batch = await saveCodBatch(client, key, row);
   const elsewhere = await client.query(
     `select 1 from cash_fixture.cod_lines l join cash_fixture.batches b on
      (l.business_id,l.entity_id,l.batch_id)=(b.business_id,b.entity_id,b.id)
      where l.business_id=$1 and l.entity_id=$2 and b.provider_account=$3 and l.order_reference=$4 and b.id<>$5`,
-    [...key, row.provider, row.order, batch.id],
+    [...key, row.provider, row.order, batch],
   );
   if (elsewhere.rowCount) throw conflict(row.line);
-  const id = [...key, batch.id, row.order];
+  const id = [...key, batch, row.order];
   const amounts = [...id, row.collected, row.deduction];
   const saved = await client.query(
     `insert into cash_fixture.cod_lines (business_id,entity_id,batch_id,order_reference,collected_paise,deduction_paise,import_digest,import_line,import_name)
@@ -109,9 +128,45 @@ async function saveCod(
     line: row.line,
     reference: row.order,
     added: Boolean(saved.rowCount),
-    batch: batch.id,
+    batch,
     status: "Courier-reported collection",
   };
+}
+
+async function saveCodAllocation(
+  client: PoolClient,
+  key: ScopeKey,
+  row: CodAllocationRow,
+  digest: string,
+  name: string | null,
+): Promise<ImportResult> {
+  const batch = await saveCodBatch(client, key, row);
+  const facts = [
+    ...key, row.provider, row.allocation, batch, row.shipment, row.collected, row.awaiting,
+    row.deduction, row.remittanceAmount, row.status, row.date, row.reference,
+  ];
+  const saved = await client.query(
+    `insert into cash_fixture.cod_allocations
+     (business_id,entity_id,provider_account,allocation_id,batch_id,shipment_reference,collected_paise,awaiting_paise,
+      deduction_paise,remittance_amount_paise,payout_status,processed_at,bank_reference,import_digest,import_line,import_name)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) on conflict do nothing`,
+    [...facts, digest, row.line, name],
+  );
+  if (!saved.rowCount) {
+    const exact = await client.query(
+      `select 1 from cash_fixture.cod_allocations
+       where business_id=$1 and entity_id=$2 and provider_account=$3 and allocation_id=$4
+         and batch_id=$5 and shipment_reference=$6
+         and collected_paise is not distinct from $7::bigint and awaiting_paise is not distinct from $8::bigint
+         and deduction_paise is not distinct from $9::bigint and remittance_amount_paise is not distinct from $10::bigint
+         and payout_status is not distinct from $11::text and processed_at is not distinct from $12::date
+         and bank_reference is not distinct from $13::text`, facts,
+    );
+    if (!exact.rowCount) throw conflict(row.line);
+  }
+  const status = row.status === "completed" ? "Courier-reported completed payout"
+    : row.status === "pending" ? "Planned payout" : "Payout status unknown";
+  return { line: row.line, reference: row.allocation, added: Boolean(saved.rowCount), batch, status };
 }
 
 type BankReview = {
@@ -177,6 +232,7 @@ export async function importCashFile(
   kind: ImportKind,
   csv: string,
   filename = "",
+  accounts?: ReportScope,
 ) {
   const pool = await cashDatabase(actor, entity);
   const name =
@@ -186,7 +242,7 @@ export async function importCashFile(
       ?.replace(/[\u0000-\u001f\u007f]/g, "")
       .trim()
       .slice(0, 120) || null;
-  const rows = parseCashFile(kind, csv);
+  const rows = parseCashFile(kind, csv, accounts);
   const digest = createHash("sha256").update(csv).digest("hex");
   const client = await pool.connect();
   try {
@@ -194,12 +250,13 @@ export async function importCashFile(
     await lockCashEvidence(client, actor.businessId, entity);
     const key: ScopeKey = [actor.businessId, entity];
     const results: ImportResult[] = [];
-    for (const row of rows)
-      results.push(
-        row.kind === "bank"
-          ? await saveBank(client, key, row, digest, name)
-          : await saveCod(client, key, row, digest, name),
-      );
+    for (const row of rows) {
+      switch (row.kind) {
+        case "bank": results.push(await saveBank(client, key, row, digest, name)); break;
+        case "cod": results.push(await saveCod(client, key, row, digest, name)); break;
+        case "cod_allocations": results.push(await saveCodAllocation(client, key, row, digest, name)); break;
+      }
+    }
     await client.query("commit");
     return { digest, results };
   } catch (error) {

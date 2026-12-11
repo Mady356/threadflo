@@ -1,3 +1,5 @@
+import type { CodAllocation } from "./cod-payout";
+
 export type Allocation = {
   kind: "capture" | "fee" | "refund";
   source_reference: string;
@@ -26,13 +28,16 @@ export function formatPaise(paise: string) {
 }
 
 export function reconcileSettlement(
-  batch: { id: string; settlement_reference: string; reference_matches: number },
+  batch: { id: string; settlement_reference: string | null; reference_matches: number },
   allocations: Allocation[],
   credits: Credit[],
+  codPayout?: { expectedPaise: string | null; pendingOnly: boolean },
 ) {
   const totals = { capture: 0n, fee: 0n, refund: 0n };
   for (const line of allocations) totals[line.kind] += BigInt(line.amount_paise);
-  const expected = totals.capture - totals.fee - totals.refund;
+  const expected = codPayout
+    ? (codPayout.expectedPaise === null ? null : BigInt(codPayout.expectedPaise))
+    : totals.capture - totals.fee - totals.refund;
 
   const linked: Credit[] = [];
   const excluded: { credit: Credit; reason: "unrelated" | "ambiguous" | "reference_conflict" }[] = [];
@@ -54,19 +59,22 @@ export function reconcileSettlement(
   }
   const actual = linked.length ? linked.reduce((sum, credit) => sum + BigInt(credit.amount_paise), 0n) : null;
   const blocked = excluded.some(({ reason }) => reason !== "unrelated");
-  const difference = actual === null || blocked ? null : expected - actual;
-  const status = blocked ? "reference_review" : difference === null ? "awaiting_bank_evidence"
+  const difference = actual === null || expected === null || blocked ? null : expected - actual;
+  const status = blocked ? "reference_review"
+    : expected === null ? (codPayout?.pendingOnly ? "awaiting_courier_payout" : "expected_payout_unknown")
+    : difference === null ? "awaiting_bank_evidence"
     : difference === 0n ? "matched" : "discrepancy";
   return {
     capturePaise: String(totals.capture), feePaise: String(totals.fee), refundPaise: String(totals.refund),
-    expectedPaise: String(expected), actualPaise: actual?.toString() ?? null,
+    expectedPaise: expected?.toString() ?? null, actualPaise: actual?.toString() ?? null,
     differencePaise: difference?.toString() ?? null, linked, excluded, status,
   } as const;
 }
 
 export type SettlementCheck = ReturnType<typeof reconcileSettlement>;
 export type CaseEvidence = Pick<SettlementCheck, "expectedPaise" | "actualPaise" | "differencePaise" | "linked">
-  & Partial<Pick<SettlementCheck, "status" | "excluded">>; // V1 evidence predates these fields.
+  & Partial<Pick<SettlementCheck, "status" | "excluded">>
+  & { courierAllocations?: CodAllocation[] }; // Older cases predate these fields.
 
 export function settlementTransition(previous: "open" | "resolved" | undefined, current: SettlementCheck["status"]) {
   if (previous === "resolved" && current !== "matched") return "reopened";

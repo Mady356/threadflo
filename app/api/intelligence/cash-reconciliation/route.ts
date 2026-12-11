@@ -44,11 +44,14 @@ async function handle(request: Request) {
     const source = url.searchParams.get("import");
     if (source !== null) {
       if (source === "bank" && request.method === "GET") return reply(await recentBankEvidence(actor, entity));
-      if (request.method !== "POST" || (source !== "bank" && source !== "cod")) throw new AuthError("Unknown import.", 400);
-      let filename = "";
-      try { filename = decodeURIComponent(request.headers.get("x-cash-file-name") ?? ""); }
-      catch { throw new InvalidCashFile("Invalid filename."); }
-      return reply(await importCashFile(actor, entity, source, await readCsv(request), filename));
+      if (request.method !== "POST" || (source !== "bank" && source !== "cod" && source !== "cod_allocations")) throw new AuthError("Unknown import.", 400);
+      const header = (name: string) => {
+        try { return decodeURIComponent(request.headers.get(name) ?? ""); }
+        catch { throw new InvalidCashFile("Invalid import details."); }
+      };
+      const accounts = source === "cod_allocations"
+        ? { bank: header("x-cash-bank-account"), provider: header("x-cash-courier-account") } : undefined;
+      return reply(await importCashFile(actor, entity, source, await readCsv(request), header("x-cash-file-name"), accounts));
     }
     const batch = url.searchParams.get("batch");
     const caseId = url.searchParams.get("case");

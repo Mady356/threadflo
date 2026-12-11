@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { readCodPayout, type CodAllocation } from "@/lib/intelligence/cash-reconciliation/cod-payout";
 import {
   caseEvidence, reconcileSettlement, settlementTransition, type Allocation, type CaseEvidence, type Credit,
 } from "@/lib/intelligence/cash-reconciliation/settlement";
@@ -9,8 +10,9 @@ import { scope } from "./intelligence-workspace";
 import type { OperationalActor } from "./operational/authz";
 
 type Batch = {
-  id: string; settlement_reference: string; provider_account: string;
-  courier_remittance: string | null; bank_account: string; currency: "INR"; reported_at: string; reference_matches: number;
+  id: string; settlement_reference: string | null; provider_account: string;
+  courier_remittance: string | null; courier_allocation_report: boolean; bank_account: string;
+  currency: "INR"; reported_at: string | null; reference_matches: number;
 };
 type Case = { id: string; status: "open" | "resolved" };
 type CaseEvent = {
@@ -32,7 +34,7 @@ export async function listSettlementBatches(actor: OperationalActor, entity: str
   const pool = await cashDatabase(actor, entity);
   const result = await pool.query<Pick<Batch, "id" | "settlement_reference" | "provider_account" | "reported_at" | "courier_remittance">>(
     `select id, settlement_reference, provider_account, reported_at, courier_remittance from cash_fixture.batches
-     where business_id=$1 and entity_id=$2 order by reported_at desc, id`, [actor.businessId, entity],
+     where business_id=$1 and entity_id=$2 order by reported_at desc nulls last, id`, [actor.businessId, entity],
   );
   return result.rows;
 }
@@ -59,7 +61,7 @@ async function readBatch(client: PoolClient, business: string, entity: string, b
     `select kind, source_reference, amount_paise, order_id from cash_fixture.allocations
      where business_id=$1 and entity_id=$2 and batch_id=$3 order by kind, source_reference`, key,
   );
-  const codRows = batch.courier_remittance ? (await client.query<{
+  const codRows = batch.courier_remittance && !batch.courier_allocation_report ? (await client.query<{
     order_reference: string; collected_paise: string; deduction_paise: string; import_digest: string; import_name: string | null; import_line: number;
   }>(`select order_reference,collected_paise,deduction_paise,import_digest,import_name,import_line from cash_fixture.cod_lines
        where business_id=$1 and entity_id=$2 and batch_id=$3 order by order_reference`, key)).rows : [];
@@ -67,7 +69,18 @@ async function readBatch(client: PoolClient, business: string, entity: string, b
     allocations.push({ kind: "capture", source_reference: row.order_reference, amount_paise: row.collected_paise, order_id: null });
     if (row.deduction_paise !== "0") allocations.push({ kind: "fee", source_reference: row.order_reference, amount_paise: row.deduction_paise, order_id: null });
   }
-  if (!allocations.some(line => line.kind === "capture"))
+  const payout = batch.courier_allocation_report ? readCodPayout(batch.id, (await client.query<CodAllocation>(
+    `select a.batch_id,b.courier_remittance as remittance,a.allocation_id,a.shipment_reference,
+       a.collected_paise,a.awaiting_paise,a.deduction_paise,a.remittance_amount_paise,
+       a.payout_status,a.processed_at,a.bank_reference,a.import_digest,a.import_line,a.import_name
+     from cash_fixture.cod_allocations a
+     join cash_fixture.batches b on (b.business_id,b.entity_id,b.id)=(a.business_id,a.entity_id,a.batch_id)
+     where a.business_id=$1 and a.entity_id=$2 and a.provider_account=$4
+       and a.shipment_reference in (select shipment_reference from cash_fixture.cod_allocations
+         where business_id=$1 and entity_id=$2 and batch_id=$3)
+     order by a.shipment_reference,a.allocation_id`, [...key, batch.provider_account],
+  )).rows) : null;
+  if (!payout && !allocations.some(line => line.kind === "capture"))
     throw new AuthError("The settlement has no captured-payment evidence yet.", 409);
   const { rows: credits } = await client.query<Credit>(
     `select c.statement_record, c.settlement_reference, c.amount_paise, c.booked_at, c.correction_batch_id,
@@ -88,11 +101,11 @@ async function readBatch(client: PoolClient, business: string, entity: string, b
   const { rows: [item] } = await client.query<Case>(
     "select id, status from cash_fixture.cases where business_id=$1 and entity_id=$2 and batch_id=$3", key,
   );
-  return { batch, key, allocations, codRows, check: reconcileSettlement(batch, allocations, credits), item };
+  return { batch, key, allocations, codRows, payout, check: reconcileSettlement(batch, allocations, credits, payout ?? undefined), item };
 }
 
 async function recordCheck(client: PoolClient, data: Awaited<ReturnType<typeof readBatch>>, user: string) {
-  const { check, key } = data;
+  const { check, key, payout } = data;
   let { item } = data;
   const event = settlementTransition(item?.status, check.status);
   if (!event) return item;
@@ -111,7 +124,10 @@ async function recordCheck(client: PoolClient, data: Awaited<ReturnType<typeof r
     `insert into cash_fixture.case_events (business_id,entity_id,case_id,revision,event,actor_id,evidence)
      select $1,$2,$3,coalesce(max(revision),0)+1,$4,$5,$6 from cash_fixture.case_events
      where business_id=$1 and entity_id=$2 and case_id=$3`,
-    [key[0], key[1], item.id, event, user, caseEvidence(check)],
+    [key[0], key[1], item.id, event, user, {
+      ...caseEvidence(check),
+      ...(payout ? { courierAllocations: payout.installments } : {}),
+    } satisfies CaseEvidence],
   );
   return item;
 }
@@ -138,7 +154,7 @@ export async function settlementDetail(
        where business_id=$1 and entity_id=$2 and case_id=$3 order by revision`, [actor.businessId, entity, item.id],
     )).rows : [];
     await client.query("commit");
-    detail = { batch: data.batch, codRows: data.codRows, allocations: data.allocations, check: data.check, case: item, events };
+    detail = { batch: data.batch, codRows: data.codRows, payout: data.payout, allocations: data.allocations, check: data.check, case: item, events };
   } catch (error) {
     await client.query("rollback");
     throw error;

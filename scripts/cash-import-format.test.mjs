@@ -28,3 +28,23 @@ test("rejects invalid sources, quoting, amounts, dates and oversized imports", (
   assert.throws(() => parseCashFile("bank", bank("a,b,c,d,2026-01-01,1\n".repeat(201))));
   assert.throws(() => parseCashFile("bank", "x".repeat(131073)));
 });
+
+test("parses the synthetic courier allocation report without promoting a planned payout", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const csv = await readFile(new URL("./research/fixtures/logistics/reports/cod-remittance.csv", import.meta.url), "utf8");
+  const accounts = { bank: "Demo INR account", provider: "Demo courier" };
+  const [paid, pending] = parseCashFile("cod_allocations", csv, accounts);
+  assert.deepEqual(
+    [paid.shipment, paid.allocation, paid.collected, paid.awaiting, paid.deduction, paid.remittanceAmount, paid.status, paid.reference, paid.line],
+    ["900000000001", "SYN-COD-ALLOC-01", "150000", "50000", "2000", "98000", "completed", "SYN-UTR-01", 2],
+  );
+  assert.deepEqual(
+    [pending.shipment, pending.allocation, pending.awaiting, pending.remittanceAmount, pending.status, pending.date, pending.reference, pending.line],
+    [paid.shipment, "SYN-COD-ALLOC-02", "50000", "30000", "pending", null, null, 3],
+  );
+  assert.throws(() => parseCashFile("cod_allocations", csv));
+  assert.throws(() => parseCashFile("cod_allocations", csv.replace("SYN-COD-ALLOC-02", ""), accounts));
+  const [unknown] = parseCashFile("cod_allocations", csvHeaders.cod_allocations +
+    "\nALLOC,AWB,1500,1500,,REM,20,,,,", accounts);
+  assert.deepEqual([unknown.awaiting, unknown.remittanceAmount, unknown.status], [null, null, null]);
+});

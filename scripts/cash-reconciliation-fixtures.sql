@@ -103,3 +103,32 @@ create index if not exists cash_import_recent on cash_fixture.bank_credits
 create index if not exists cash_import_credit_reference on cash_fixture.bank_credits
   (business_id,entity_id,bank_account,provider_account,currency,settlement_reference);
 create index if not exists cash_cod_order on cash_fixture.cod_lines (business_id,entity_id,order_reference);
+
+-- Allocation reports can omit the processing date or bank reference, especially for planned payouts.
+alter table cash_fixture.batches alter column settlement_reference drop not null;
+alter table cash_fixture.batches alter column reported_at drop not null;
+alter table cash_fixture.batches add column if not exists courier_allocation_report boolean not null default false;
+
+create table if not exists cash_fixture.cod_allocations (
+  business_id uuid not null,
+  entity_id uuid not null,
+  batch_id uuid not null,
+  provider_account text not null,
+  allocation_id text not null,
+  shipment_reference text not null,
+  collected_paise bigint check (collected_paise >= 0),
+  awaiting_paise bigint check (awaiting_paise >= 0),
+  deduction_paise bigint check (deduction_paise >= 0),
+  remittance_amount_paise bigint check (remittance_amount_paise >= 0),
+  payout_status text check (payout_status in ('completed', 'pending')),
+  processed_at date,
+  bank_reference text,
+  import_digest text not null,
+  import_line integer not null check (import_line >= 2),
+  import_name text,
+  primary key (business_id,entity_id,provider_account,allocation_id),
+  foreign key (business_id,entity_id,batch_id) references cash_fixture.batches
+);
+create index if not exists cash_cod_allocations_batch on cash_fixture.cod_allocations (business_id,entity_id,batch_id);
+create index if not exists cash_cod_allocations_shipment on cash_fixture.cod_allocations
+  (business_id,entity_id,provider_account,shipment_reference);
