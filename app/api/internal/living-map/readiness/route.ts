@@ -10,6 +10,9 @@ import { WorkspaceStore } from "@/scripts/engineering-control-plane/phase4/state
 import { modelTurn } from "@/scripts/engineering-control-plane/phase4/app-server.mjs";
 import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
 
+import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
+import { withHostedLedger } from "@/lib/living-map/hosted-ledger";
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -24,6 +27,13 @@ export async function GET() {
     brainWrite: "setup_required", chatgpt: "unverified", scopedClient: "setup_required", worker: "unavailable",
   };
   if (!founder) return reply(readiness);
+  if (hostedHqConfig()) {
+    try {
+      readiness.brain = await withHostedLedger(false, store => brainStatus(store));
+      readiness.ledger = "available";
+    } catch { /* Report unavailable when the managed ledger cannot be read. */ }
+    return reply(readiness);
+  }
   readiness.scopedClient = scopedClientSetup();
   try {
     const directory = process.env.THREADFLO_ENGINEERING_STATE_DIR!;
@@ -47,6 +57,7 @@ export async function POST(req: NextRequest) {
   const founder = await requireEngineeringFounder();
   if (!founder) return reply({ error: "not_found" }, 404);
   if (!sameOriginEngineeringCommand(req, founder.origin)) return reply({ error: "origin_denied" }, 403);
+  if (hostedHqConfig()) return reply({ state: "probe_unavailable" }, 409);
   if (probing) return reply({ error: "probe_in_progress" }, 409);
   probing = true;
   try {

@@ -7,6 +7,8 @@ import { appUrl, isMarketingHost } from "@/lib/marketing";
 import { inspectionPath, isHostedInspection } from "@/lib/research/inspection-access";
 import { bridgeUrl, isBridgeHost, isBridgePassthroughPath } from "@/lib/bridge/host";
 
+import { hostedHqConfig, isHostedHqDeployment } from "@/lib/observability/hosted-hq-config";
+
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 
 const PUBLIC_ASSETS = new Set([
@@ -60,6 +62,20 @@ function isDevelopmentFallback(request: NextRequest) {
 
 async function handleRequest(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (isHostedHqDeployment()) {
+    const config = hostedHqConfig();
+    const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
+      "/api/internal/engineering/workspace", "/api/internal/living-map/workspace", "/api/internal/living-map/control-room",
+      "/api/internal/living-map/notes", "/api/internal/living-map/sessions", "/api/internal/living-map/readiness",
+      "/api/auth/me", "/api/auth/signout"];
+    const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
+    if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
+    if (pathname === "/") return NextResponse.redirect(new URL("/internal/control-room/map", config.origin));
+    // Each approved HQ route verifies its own session or scoped tool credential.
+    if (pathname === "/api/internal/living-map/mcp") return NextResponse.next();
+    if (!staffRoutes.includes(pathname) && !signin.includes(pathname) &&
+        !isPublicAsset(pathname) && !PUBLIC_ASSETS.has(pathname)) return new NextResponse("Not found", { status: 404 });
+  }
   if (pathname === inspectionPath) {
     const hosted = isHostedInspection(request.headers.get("host"));
     const local = process.env.NODE_ENV === "development" && process.env.RESEARCH_EXPLORER_ENABLED === "1" && !process.env.VERCEL_ENV;

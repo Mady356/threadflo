@@ -1,8 +1,9 @@
+import { isHostedHqDeployment } from "@/lib/observability/hosted-hq-config";
 import {instrumentRoute} from '@/lib/server/performance';
 import { NextResponse } from "next/server";
 import { appEntryBlock } from "@/lib/auth/onboarding";
 import { isTemporaryAuthError } from "@/lib/auth/session-policy";
-import { requireEngineeringFounder } from "@/lib/observability/engineering-access";
+import { getHostedFounder, requireEngineeringFounder } from "@/lib/observability/engineering-access";
 import { AuthError, authErrorResponse, ensureWorkspaceForBusiness, getCurrentUser, provisionVerifiedOwnerFromSession } from "@/lib/server/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -13,6 +14,12 @@ async function handleGET(request: Request) {
   }
 
   try {
+    if (isHostedHqDeployment()) {
+      const user = await getHostedFounder();
+      return NextResponse.json({ configured: true, user, needsRecovery: false }, {
+        headers: { "Cache-Control": "private, no-store" }, status: user ? 200 : 401,
+      });
+    }
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ configured: true, user: null }, { status: 401 });
     if (!user.businessId && user.source === "supabase") {

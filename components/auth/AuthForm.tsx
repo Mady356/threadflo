@@ -31,8 +31,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       router.replace("/auth/recovery");
       return;
     }
-    if (auth.status === "authenticated" && (auth.user?.businessId || auth.user?.localFounder)) {
-      router.replace(signInDestination(next, auth.user.localFounder));
+    if (auth.status === "authenticated" && (auth.user?.businessId || auth.user?.localFounder || auth.user?.controlRoomFounder)) {
+      router.replace(signInDestination(next, auth.user.localFounder || auth.user.controlRoomFounder));
     }
   }, [auth.needsRecovery, auth.status, auth.user, next, router]);
 
@@ -76,7 +76,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         setResendIn(60);
         return;
       }
-      if (result.user) router.replace(signInDestination(next, result.user.localFounder));
+      if (result.user) router.replace(signInDestination(next, result.user.localFounder || result.user.controlRoomFounder));
     } catch {
       setError("Authentication is temporarily unavailable. Please try again.");
     } finally {

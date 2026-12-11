@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { componentRegistry, readComponentWork, workspaceOrigin } from "@/lib/living-map/component-workspace-server";
-import { SharedKnowledge } from "@/lib/living-map/shared-knowledge";
 import { publishedAssessments, publishedItemGoals } from "@/lib/living-map/scoped-session-service";
-import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
+import { withEngineeringLedger } from "@/lib/living-map/engineering-ledger";
 import { requireOperatorUser } from "@/lib/observability/access";
 import { requireEngineeringFounder } from "@/lib/observability/engineering-goals";
 import { engineeringResponseHeaders as headers } from "@/lib/observability/engineering-http";
@@ -19,12 +18,10 @@ export async function GET() {
   let itemGoals = {};
   if (founder) {
     try {
-      const { store } = openState(process.env.THREADFLO_ENGINEERING_STATE_DIR, SharedKnowledge);
-      try {
-        assessments = publishedAssessments(store as SharedKnowledge, { id: founder.id, founder: true }, registry);
-        itemGoals = publishedItemGoals(store as SharedKnowledge);
-      }
-      finally { store.close(); }
+      ({ assessments, itemGoals } = await withEngineeringLedger(false, store => ({
+        assessments: publishedAssessments(store, { id: founder.id, founder: true }, registry),
+        itemGoals: publishedItemGoals(store),
+      })));
     } catch { return NextResponse.json({ error: "knowledge_unavailable" }, { status: 503, headers }); }
   }
   return NextResponse.json({

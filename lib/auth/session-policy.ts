@@ -3,7 +3,7 @@ import type { AuthSessionUser } from "@/lib/auth-types";
 export const SIGN_OUT_SIGNAL = "threadflo:sign-out";
 
 export function needsOrganizationRecovery(user: AuthSessionUser | null, flagged?: boolean): boolean {
-  return Boolean(flagged || (user?.source === "supabase" && !user.businessId && user.localFounder !== true));
+  return Boolean(flagged || (user?.source === "supabase" && !user.businessId && user.localFounder !== true && user.controlRoomFounder !== true));
 }
 
 /** Transport/rate-limit failures must not be interpreted as revoked credentials. */

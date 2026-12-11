@@ -1,8 +1,17 @@
 import { headers } from "next/headers";
-import { getCurrentUser } from "@/lib/server/auth";
+import { AuthError, getCurrentUser } from "@/lib/server/auth";
 import { isOperator } from "@/lib/observability/operators";
 
+import { hostedHqConfig, isHostedHqDeployment } from "./hosted-hq-config";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { isTemporaryAuthError } from "@/lib/auth/session-policy";
+
 export async function requireEngineeringFounder(verifiedUser?: { id: string }) {
+  if (isHostedHqDeployment()) {
+    const config = hostedHqConfig();
+    const founder = config && await getHostedFounder();
+    return founder && { id: founder.id, origin: config.origin };
+  }
   const origin = process.env.THREADFLO_ENGINEERING_ORIGIN;
   if (process.env.SATVASEEKR_APP_ENV !== "development" || process.env.VERCEL || process.env.VERCEL_ENV || !origin || !/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(origin)
     || !process.env.THREADFLO_ENGINEERING_STATE_DIR) return null;
@@ -12,4 +21,18 @@ export async function requireEngineeringFounder(verifiedUser?: { id: string }) {
   return user && isOperator(user.id) && isOperator(user.id, process.env.THREADFLO_ENGINEERING_FOUNDER_IDS ?? "")
     ? { id: user.id.toLowerCase(), origin }
     : null;
+}
+
+export async function getHostedFounder() {
+  const config = hostedHqConfig();
+  if (!config || (await headers()).get("host") !== new URL(config.origin).host) return null;
+  const supabase = await createSupabaseServerClient();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (isTemporaryAuthError(error)) throw new AuthError("Authentication temporarily unavailable", 503);
+  if (error || !user?.email || !user.email_confirmed_at || user.is_anonymous ||
+      !isOperator(user.id) || !isOperator(user.id, process.env.THREADFLO_ENGINEERING_FOUNDER_IDS ?? "")) return null;
+  return {
+    id: user.id.toLowerCase(), email: user.email, phone: null, name: null,
+    businessId: null, businessName: null, role: null, source: "supabase" as const, controlRoomFounder: true as const,
+  };
 }

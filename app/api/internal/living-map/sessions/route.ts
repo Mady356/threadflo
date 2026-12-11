@@ -4,14 +4,15 @@ import { engineeringResponseHeaders as headers, readEngineeringCommand, sameOrig
 import { engineeringTransition } from "@/lib/living-map/engineering-transition";
 import { updateBrainIndex, verifySessionDecisions } from "@/lib/living-map/session-decision-verification";
 import { componentRegistry } from "@/lib/living-map/component-workspace-server";
-import { SharedKnowledge, type DecisionHistoryCursor } from "@/lib/living-map/shared-knowledge";
+import type { DecisionHistoryCursor } from "@/lib/living-map/shared-knowledge";
 import { summarizeDecision, type DecisionHistory } from "@/lib/living-map/scoped-session";
 import { component, id, invalid, object, revision, short, version } from "@/lib/living-map/scoped-session-schema";
 import { brainStatus, clientPrincipal, componentKnowledge, indexedDecisions, contextChanges, handoffNotes, sessionAccess, sessionCommand, sessionFor, sessionView, synchronizeDecision,
   type KnowledgeActor } from "@/lib/living-map/scoped-session-service";
-import { openState } from "@/scripts/engineering-control-plane/local-state.mjs";
+import { withEngineeringLedger } from "@/lib/living-map/engineering-ledger";
 import { currentBaseline } from "@/scripts/engineering-control-plane/phase4/baseline.mjs";
-import { WorkspaceStore } from "@/scripts/engineering-control-plane/phase4/state.mjs";
+import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
+import { origin as repository } from "@/scripts/engineering-control-plane/phase4/workspace-policy.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -51,16 +52,6 @@ async function actorFor(req: NextRequest, write: boolean): Promise<KnowledgeActo
   return { id: founder.id, founder: true };
 }
 
-async function withLedger<T>(run: (store: SharedKnowledge, goals: WorkspaceStore, root: string) => T | Promise<T>) {
-  const directory = process.env.THREADFLO_ENGINEERING_STATE_DIR!;
-  const { store, root } = openState(directory, SharedKnowledge);
-  try {
-    const { store: goalStore } = openState(directory, WorkspaceStore);
-    try { return await run(store as SharedKnowledge, goalStore as WorkspaceStore, root); }
-    finally { goalStore.close(); }
-  } finally { store.close(); }
-}
-
 export async function GET(req: NextRequest) {
   try {
     const actor = await actorFor(req, false);
@@ -76,7 +67,7 @@ export async function GET(req: NextRequest) {
     if (node && !actor.founder && !actor.read?.includes(node)) throw new Error("not_found");
     const detail = params.has("componentDetail") ? component(params.get("componentDetail")) : undefined;
     const after = history === null ? undefined : historyCursor(history);
-    return await withLedger((store, goals) => {
+    return await withEngineeringLedger(false, (store, goals) => {
       if (history !== null) {
         const page = store.decisionHistory(session => sessionAccess(session, actor), actor.session, node, after);
         return reply({
@@ -110,17 +101,20 @@ export async function POST(req: NextRequest) {
     if (!req.headers.get("content-type")?.startsWith("application/json")) return invalid();
     const body = object(await readEngineeringCommand(req, 32 * 1024), ["key", "action", "session", "version", "input"]);
     const key = id(body.key);
+    if (hostedHqConfig() && ["refresh_brain", "authorize_brain_write", "sync", "preview_transition", "approve_transition"].includes(String(body.action))) {
+      return reply({ error: "scope_unsupported" }, 409);
+    }
     if (body.action === "refresh_brain" && body.session === undefined) {
       if (!actor.founder) throw new Error("scope_denied");
       object(body.input ?? {}, []);
-      return await withLedger(async store => {
+      return await withEngineeringLedger(true, async store => {
         await updateBrainIndex(store);
         return reply({ brain: brainStatus(store) });
       });
     }
     const sessionId = id(body.session);
     const registry = componentRegistry();
-    return await withLedger(async (store, goals, root) => {
+    return await withEngineeringLedger(true, async (store, goals, root) => {
       if (body.action === "refresh_brain") {
         if (!actor.founder) throw new Error("scope_denied");
         object(body.input ?? {}, []);
@@ -128,7 +122,7 @@ export async function POST(req: NextRequest) {
         await updateBrainIndex(store);
         return reply(sessionView(store, goals, actor, sessionFor(store, actor, sessionId), registry));
       }
-      if (body.action === "preview_transition" || body.action === "approve_transition") {
+      if (root && (body.action === "preview_transition" || body.action === "approve_transition")) {
         if (!actor.founder) throw new Error("scope_denied");
         const session = sessionFor(store, actor, sessionId);
         const input = object(body.input, ["handoff", "finding", "digest"]);
@@ -168,7 +162,9 @@ export async function POST(req: NextRequest) {
           throw new Error("revalidation_required");
         try { await verifySessionDecisions(store, root, session.pinned); }
         catch { throw new Error("decision_changed"); }
-        const pin = currentBaseline();
+        const pin = root ? currentBaseline() : registry.revision
+          ? { repository, baseline: registry.revision, ref: registry.revision } : null;
+        if (!pin) throw new Error("baseline_configuration_required");
         const goalId = goals.dispatch(actor.id, command, pin, null, {
           session: sessionId, version: session.version,
           pinned: { ...session.pinned, completionCriteria: session.completionCriteria ?? [] },
@@ -176,12 +172,12 @@ export async function POST(req: NextRequest) {
         });
         return reply({ goalId });
       }
-      if (body.action === "sync") {
+      if (root && body.action === "sync") {
         const input = object(body.input, ["id"]);
         await synchronizeDecision(store, root, actor, sessionId, id(input.id));
       } else {
         const receipt = sessionCommand(store, goals, actor, registry, body);
-        if (receipt.decisionId && (body.action === "authorize_brain_write" ||
+        if (root && receipt.decisionId && (body.action === "authorize_brain_write" ||
             (body.action === "approve" && store.decision(receipt.decisionId)?.approval?.authority === "fixture")))
           await synchronizeDecision(store, root, actor, sessionId, receipt.decisionId);
       }
