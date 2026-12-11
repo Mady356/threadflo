@@ -7,7 +7,7 @@
 ## 1. Run it
 
 ```bash
-npm run test:geography                       # 82 assertions, <1 s, no network, no credentials
+npm run test:geography                       # 88 assertions, <1 s, no network, no credentials
 
 npm run geography:pin-lookup -- \
   --directory fixtures/geography/india-pin-directory.synthetic.csv \
@@ -39,6 +39,21 @@ When an authorised copy of the official CSV is available, use the same command w
 Because coverage and the dataset-specific terms could not be confirmed, this PR ships **no public rows**. The fixture uses real state and district names, but its office names, coordinates and office-to-PIN assignments are invented. The source manifest, CLI output, API response and preview all say "synthetic".
 
 **Still needed from a founder:** download the CSV once from the portal (it asks for a name and email), record the "updated" date, and either commit a bounded slice (if the GODL attribution is acceptable) or keep it outside git and run the command above.
+
+### Third-party mirror: Kaggle "All India Pincode Directory(2025)"
+
+Suggested by a founder on 11 Dec 2026: <https://www.kaggle.com/datasets/shibin007/all-india-pincode-directory2025>. Reviewed from its public Kaggle page (Data Card and column preview). The file itself has **not** been downloaded.
+
+| Check | Finding |
+|---|---|
+| Schema | The preview shows the same 11 columns as the OGD file (`circlename … longitude`). The description lists underscored names (`circle_name`, `delivery_status` …), which contradict the preview. The importer now accepts both spellings |
+| Stated source | "India Post, combined with public geolocation datasets". The geolocation sources aren't named, so coordinates may not come from India Post |
+| Licence | **Contradictory.** The sidebar says CC BY-SA 4.0 and the description says CC BY 4.0. An uploader can't relicense India Post data, so the GODL/NDSAP terms still govern the underlying rows |
+| Vintage | Version 1, one 23.07 MB CSV, "updated a year ago", with no update cadence. It is a one-off snapshot, not the monthly official feed |
+| Coverage (from the preview stats) | Office types BO 85%, PO 15%. Delivery 95%, "Non Delivery" 5%. PINs run 110001–900099. About 7% of latitudes are `NA` |
+| Visible quality problems | Telangana rows with latitudes of 79.0, 35.9 and 39.6, which are impossible for that state. Mixed-case districts (`Jagitial` / `JANGOAN`). Office names without the B.O suffix. PIN 506143 split across Hanumakonda and Jangoan districts |
+
+**Verdict:** usable as a **mirror for local testing and coverage checks**, recorded with `provenance: "mirror"`. It is not the authoritative source, and it shouldn't be committed to the repo until the official file's terms are confirmed. Coordinates should not be trusted. The importer already ignores out-of-range points, but plausible-looking wrong points such as 35.9 for Telangana pass the India-wide range check.
 
 ## 3. What the lookup returns
 

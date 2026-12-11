@@ -27,7 +27,7 @@ if (!directoryPath || !sourcePath) {
   process.exit(2);
 }
 const source = JSON.parse(readFileSync(sourcePath, "utf8")) as PinSource;
-if (source.provenance !== "official" && source.provenance !== "synthetic") throw new Error("Source manifest needs provenance official or synthetic.");
+if (!["official", "mirror", "synthetic"].includes(source.provenance)) throw new Error("Source manifest needs provenance official, mirror or synthetic.");
 const directory = importPinDirectory(readFileSync(directoryPath, "utf8"), source, { pinPrefixes: list(arg("prefix")), states: list(arg("state")) });
 const r = directory.report;
 console.log(`Source: ${source.title} [${source.provenance}] version ${source.version}`);

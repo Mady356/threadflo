@@ -44,6 +44,8 @@ export function PinLookupPreview({ source, coverage, importReport, demoCsv }: { 
     <p className="tf-meta">Which places can these orders be grouped into with confidence, and which need review?</p>
     {source.provenance === "synthetic"
       ? <Alert title="Synthetic directory" tone="watch">Office names, coordinates and PIN assignments are invented test data in the official schema. Do not read them as facts about India Post.</Alert>
+      : source.provenance === "mirror"
+      ? <Alert title="Third-party mirror" tone="watch">{source.title}, version {source.version}. Licence and freshness are claims made by the uploader, not by India Post.</Alert>
       : <Alert title="Public source">{source.title}, version {source.version}.</Alert>}
     <div className="tf-card" data-testid="geo-source">
       <p className="tf-eyebrow">Source</p>

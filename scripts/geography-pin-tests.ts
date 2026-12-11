@@ -30,6 +30,18 @@ assert.equal(importPinDirectory(csv, source, { pinPrefixes: ["400", "344"] }).re
 assert.deepEqual(JSON.stringify(importPinDirectory(csv, source, { pinPrefixes: ["400", "344"] }).pins), JSON.stringify(dir.pins), "import is deterministic");
 const byState = importPinDirectory(csv, source, { states: ["RJ"] });
 assert.deepEqual(Object.keys(byState.pins), ["344001", "344022", "344708"]);
+// Mirror header spellings and value variants seen on the Kaggle copy ("Non Delivery", office type "PO")
+const mirrorCsv = "circle_name,region_name,division_name,office_name,pincode,office_type,delivery_status,district,state_name,latitude,longitude\n" +
+  "Telangana Circle,Hyderabad Region,Sample Division,Alpha B.O,506143,BO,Delivery,HANUMAKONDA,TELANGANA,17.79,79.4\n" +
+  "Telangana Circle,Hyderabad Region,Sample Division,Beta B.O,506143,BO,Non Delivery,Jangoan,TELANGANA,79.0,NA\n" +
+  "Telangana Circle,Hyderabad Region,Sample Division,Gamma PO,506001,PO,Delivery,WARANGAL,TELANGANA,17.97,79.59\n";
+const mirror = importPinDirectory(mirrorCsv, { ...source, provenance: "mirror" });
+assert.equal(mirror.report.rowsKept, 3);
+assert.equal(mirror.pins["506143"][1].delivery, false, "\"Non Delivery\" is non-delivery");
+assert.equal(mirror.pins["506143"][1].point, null, "a longitude in the latitude field is treated as missing");
+assert.equal(mirror.pins["506001"][0].type, "PO");
+assert.equal(lookupPin(mirror, "506143").status, "spans_districts");
+assert.equal(lookupPin(mirror, "506001").status, "resolved");
 assert.throws(() => importPinDirectory("pincode,officename\n400001,X\n", source), /missing columns/);
 assert.throws(() => importPinDirectory(csv, source, { pinPrefixes: ["0"] }), /prefixes/);
 

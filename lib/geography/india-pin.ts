@@ -15,7 +15,14 @@ export const PIN_DIRECTORY_COLUMNS = [
   "officetype", "delivery", "district", "statename", "latitude", "longitude",
 ] as const;
 
-export type SourceProvenance = "official" | "synthetic";
+/** official: downloaded from the publisher. mirror: a third-party copy (e.g. Kaggle) whose terms and freshness are the uploader's claims. */
+export type SourceProvenance = "official" | "mirror" | "synthetic";
+
+/** Header spellings seen in third-party mirrors, mapped to the OGD column names. */
+const HEADER_ALIASES: Record<string, (typeof PIN_DIRECTORY_COLUMNS)[number]> = {
+  circle_name: "circlename", region_name: "regionname", division_name: "divisionname", office_name: "officename",
+  pin_code: "pincode", office_type: "officetype", delivery_status: "delivery", state_name: "statename",
+};
 
 export type PinSource = {
   provenance: SourceProvenance;
@@ -119,7 +126,8 @@ export function importPinDirectory(
   source: PinSource,
   coverage: Partial<ImportCoverage> = {},
 ): PinDirectory {
-  const rows = parseCsv(csvText);
+  const rows = parseCsv(csvText).map((row) =>
+    Object.fromEntries(Object.entries(row).map(([key, value]) => [HEADER_ALIASES[key] ?? key, value])));
   const header = rows.length ? Object.keys(rows[0]) : [];
   const missing = PIN_DIRECTORY_COLUMNS.filter((c) => !header.includes(c));
   if (rows.length && missing.length) throw new Error(`Pincode directory is missing columns: ${missing.join(", ")}`);
