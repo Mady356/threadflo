@@ -21,3 +21,7 @@ export function loadDemoDirectory() {
 export function loadDemoOrders() {
   return readFile(path.join(DIR, "sample-orders.synthetic.csv"), "utf8");
 }
+
+export async function loadContextDemo() {
+  return JSON.parse(await readFile(path.join(DIR, "context-demo.synthetic.json"), "utf8"));
+}

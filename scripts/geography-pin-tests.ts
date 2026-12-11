@@ -19,8 +19,8 @@ assert.equal(normalizeState("The Dadra & Nagar Haveli and Daman & Diu"), "DADRA 
 assert.equal(normalizeState("Orissa"), "ODISHA");
 
 // Importer: bounded, reproducible, honest about what it dropped
-assert.equal(dir.report.rowsRead, 18);
-assert.equal(dir.report.rowsOutsideSample, 1, "Karnataka row is outside the 400/344 slice");
+assert.equal(dir.report.rowsRead, 21);
+assert.equal(dir.report.rowsOutsideSample, 4, "Karnataka, Telangana, Palghar (401…) and Jaisalmer (345…) rows are outside the 400/344 slice");
 assert.equal(dir.report.duplicateRowsDropped, 1);
 assert.deepEqual(dir.report.rejected, [{ row: 10, reason: 'invalid pincode "40005"' }]);
 assert.equal(dir.report.officesWithoutPoint, 2, "NA coordinates are kept as missing, not zero");
@@ -29,7 +29,7 @@ assert.equal(dir.report.pinsSpanningDistricts, 2);
 assert.equal(importPinDirectory(csv, source, { pinPrefixes: ["400", "344"] }).report.inputSha256, dir.report.inputSha256);
 assert.deepEqual(JSON.stringify(importPinDirectory(csv, source, { pinPrefixes: ["400", "344"] }).pins), JSON.stringify(dir.pins), "import is deterministic");
 const byState = importPinDirectory(csv, source, { states: ["RJ"] });
-assert.deepEqual(Object.keys(byState.pins), ["344001", "344022", "344708"]);
+assert.deepEqual(Object.keys(byState.pins), ["344001", "344022", "344708", "345001"]);
 // Mirror header spellings and value variants seen on the Kaggle copy ("Non Delivery", office type "PO")
 const mirrorCsv = "circle_name,region_name,division_name,office_name,pincode,office_type,delivery_status,district,state_name,latitude,longitude\n" +
   "Telangana Circle,Hyderabad Region,Sample Division,Alpha B.O,506143,BO,Delivery,HANUMAKONDA,TELANGANA,17.79,79.4\n" +
