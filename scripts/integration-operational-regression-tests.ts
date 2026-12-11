@@ -24,7 +24,8 @@ export async function verifyOperationalFixtures(cluster: Cluster) {
     await root.query(`create database ${name} template threadflo_regression_template`);
     const env = { ...process.env, [variable]: `postgresql://postgres@127.0.0.1:${cluster.port}/${name}` };
     console.log(`RUN npm run ${script} on full canonical migration chain (disposable PG17)`);
-    const child = spawn("npm", ["run", script], { env, stdio: "inherit", cwd: baseline });
+    const args = script === "test:invoice-worker" ? ["run", script, "--", "--full-schema"] : ["run", script];
+    const child = spawn("npm", args, { env, stdio: "inherit", cwd: baseline });
     const code = await new Promise<number | null>((resolve, reject) => {
       child.once("error", reject);
       child.once("exit", resolve);
