@@ -15,7 +15,12 @@ const noActivity = () => false;
 const REFRESH_ROUTES = new Set(["/", "/login", "/more", "/more/settings", "/more/settings/install"]);
 
 async function latestRelease(signal: AbortSignal) {
-  const response = await fetch("/pwa/release", { cache: "no-store", credentials: "same-origin", redirect: "error", signal });
+  const response = await fetch("/pwa/release", {
+    cache: "no-store",
+    credentials: "same-origin",
+    redirect: "error",
+    signal,
+  });
   if (!response.ok || !response.headers.get("Content-Type")?.startsWith("application/json")) {
     throw new Error("Release check unavailable");
   }
