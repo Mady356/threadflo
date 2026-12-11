@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { PinLookupPreview } from "@/components/geography/PinLookupPreview";
 import { geographyPreviewAllowed } from "@/lib/geography/access";
-import { loadDemoDirectory, loadDemoOrders } from "@/lib/geography/demo-directory";
+import { AreaContext } from "@/components/geography/AreaContext";
+import { loadContextDemo, loadDemoDirectory, loadDemoOrders } from "@/lib/geography/demo-directory";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Threadflo · PIN geography preview", robots: { index: false, follow: false } };
@@ -9,5 +10,7 @@ export const metadata = { title: "Threadflo · PIN geography preview", robots: {
 export default async function Page() {
   if (!await geographyPreviewAllowed()) notFound();
   const directory = await loadDemoDirectory();
-  return <PinLookupPreview source={directory.source} coverage={directory.coverage} importReport={directory.report} demoCsv={await loadDemoOrders()} />;
+  return <PinLookupPreview source={directory.source} coverage={directory.coverage} importReport={directory.report} demoCsv={await loadDemoOrders()}>
+    <AreaContext demo={await loadContextDemo()} />
+  </PinLookupPreview>;
 }

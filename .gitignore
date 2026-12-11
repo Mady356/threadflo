@@ -87,3 +87,4 @@ public/design-review-assets/pdf.min.mjs
 /.research-local/
 # External Intelligence local demo database
 .tmp/external-intelligence-pg/
+.cache/geography/

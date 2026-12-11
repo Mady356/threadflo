@@ -246,8 +246,9 @@
     "research:route-inventory": "node --import tsx scripts/route-auth-inventory.mts",
     "test:provider-normalizers": "node --import tsx scripts/provider-normalizers/normalizer-tests.mts && node --import tsx scripts/provider-normalizers/acceptance.mts",
     "test:persistent-intelligence": "node --import tsx scripts/provider-normalizers/lifecycle-tests.mts && node --import tsx scripts/provider-normalizers/report-semantics-tests.mts && node --import tsx scripts/provider-normalizers/persistent-acceptance.mts",
-    "test:geography": "node --import tsx scripts/geography-pin-tests.ts",
-    "geography:pin-lookup": "node --import tsx scripts/geography-pin-lookup.ts"
+    "test:geography": "node --import tsx scripts/geography-pin-tests.ts && node --import tsx scripts/geography-context-tests.ts",
+    "geography:pin-lookup": "node --import tsx scripts/geography-pin-lookup.ts",
+    "geography:context": "node --import tsx scripts/geography-context.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

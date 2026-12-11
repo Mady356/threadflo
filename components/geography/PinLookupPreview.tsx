@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Alert, Badge, Button } from "@/components/threadflo/ui";
 import type { ImportCoverage, ImportReport, LookupStatus, OrderResolution, PinSource } from "@/lib/geography/india-pin";
 
@@ -23,7 +23,7 @@ const title = (s?: string) => (s ? s.toLowerCase().replace(/\b\w/g, (c) => c.toU
 
 type Result = OrderResolution & { demo: boolean };
 
-export function PinLookupPreview({ source, coverage, importReport, demoCsv }: { source: PinSource; coverage: ImportCoverage; importReport: ImportReport; demoCsv: string }) {
+export function PinLookupPreview({ source, coverage, importReport, demoCsv, children }: { source: PinSource; coverage: ImportCoverage; importReport: ImportReport; demoCsv: string; children?: ReactNode }) {
   const [csv, setCsv] = useState(demoCsv);
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState("");
@@ -104,5 +104,6 @@ export function PinLookupPreview({ source, coverage, importReport, demoCsv }: { 
         {result.limitations.map((l) => <p key={l} className="tf-meta">{l}</p>)}
       </div>
     </> : null}
+    {children}
   </div></section>;
 }
