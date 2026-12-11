@@ -9,6 +9,8 @@
  * - A query match is not relevance: false positives (for example a Cleveland
  *   Indians cap for "baseball caps India") are shown but never counted.
  * - A failed retrieval leaves coverage unknown; it is not "no demand".
+ * - Undated buyer posts are shown but never count toward the threshold
+ *   (founder decision, 11 Dec 2026): recency cannot be judged without a date.
  * - Two independent buyer voices plus a verified catalogue gap can support
  *   proposing a test. One voice is a lead. Commercial impact stays unmeasured.
  */
@@ -36,7 +38,10 @@ export type ThemeAnalysis = {
   headline: string;
   reasons: string[];
   rawBuyerMentions: number;
+  /** Dated independent buyer voices: the only ones that count. */
   buyerVoices: Voice[];
+  /** Buyer voices with no publication date on any copy: shown, not counted. */
+  undatedVoices: Voice[];
   contraryVoices: Voice[];
   creatorClaims: ItemRef[];
   sellerPromotions: ItemRef[];
@@ -171,18 +176,25 @@ export function coverage(runs: StoredRun[]): Coverage {
   };
 }
 
+/** A voice is dated when any copy of its content has a publication date. */
+const isDated = (v: Voice) => v.clusters.some((c) => c.items.some((i) => !!i.item.published_at));
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function themeAnalysis(theme: string, relevant: ItemRef[], catalogue: CatalogueEntry[]): ThemeAnalysis {
   const inTheme = relevant.filter((r) => r.item.theme === theme);
   const buyer = inTheme.filter((r) => BUYER_TYPES.includes(r.item.evidence_type) && r.item.stance !== "contradicts");
   const contrary = inTheme.filter((r) => r.item.stance === "contradicts");
-  const buyerVoices = voices(clusterItems(buyer));
+  const allVoices = voices(clusterItems(buyer));
+  const buyerVoices = allVoices.filter(isDated);
+  const undatedVoices = allVoices.filter((v) => !isDated(v));
   const contraryVoices = voices(clusterItems(contrary));
+  const datedContrary = contraryVoices.filter(isDated).length;
   const page = pageStatus(catalogue, theme);
   const n = buyerVoices.length;
   const reasons: string[] = [];
-  if (buyer.length > n) reasons.push(`${plural(buyer.length, "buyer mention")} collapse to ${plural(n, "independent voice")} after removing reposts and repeated authors.`);
+  if (buyer.length > allVoices.length) reasons.push(`${plural(buyer.length, "buyer mention")} collapse to ${plural(allVoices.length, "independent voice")} after removing reposts and repeated authors.`);
+  if (undatedVoices.length) reasons.push(`${plural(undatedVoices.length, "buyer voice")} ha${undatedVoices.length === 1 ? "s" : "ve"} no publication date and do${undatedVoices.length === 1 ? "es" : ""} not count toward the threshold.`);
   reasons.push(
     {
       gap_verified: "A verified product page does not answer this.",
@@ -192,18 +204,18 @@ function themeAnalysis(theme: string, relevant: ItemRef[], catalogue: CatalogueE
       unknown: "No product page was checked for this theme.",
     }[page.status],
   );
-  if (contraryVoices.length) reasons.push(`${plural(contraryVoices.length, "independent voice")} point${contraryVoices.length === 1 ? "s" : ""} the other way.`);
+  if (contraryVoices.length) reasons.push(`${plural(contraryVoices.length, "independent voice")} point${contraryVoices.length === 1 ? "s" : ""} the other way${datedContrary < contraryVoices.length ? ` (${datedContrary} dated)` : ""}.`);
   let outcome: ThemeOutcome;
   if (n >= PROPOSAL_THRESHOLD && page.status === "answered") outcome = "already_answered";
-  else if (n >= PROPOSAL_THRESHOLD && page.status === "gap_verified" && contraryVoices.length < n) outcome = "supports_test";
+  else if (n >= PROPOSAL_THRESHOLD && page.status === "gap_verified" && datedContrary < n) outcome = "supports_test";
   else if (n >= 1) outcome = "lead";
   else outcome = "insufficient";
-  if (outcome === "lead" && n < PROPOSAL_THRESHOLD) reasons.push(`One independent buyer voice is a lead; the threshold is ${PROPOSAL_THRESHOLD}.`);
+  if (outcome === "lead" && n < PROPOSAL_THRESHOLD) reasons.push(`One dated independent buyer voice is a lead; the threshold is ${PROPOSAL_THRESHOLD}.`);
   const headline = {
-    supports_test: `${plural(n, "independent buyer voice")} and a verified page gap support proposing a test.`,
+    supports_test: `${plural(n, "dated independent buyer voice")} and a verified page gap support proposing a test.`,
     already_answered: `Buyers ask about this, but the merchant page already answers it.`,
-    lead: `A lead worth more evidence (${plural(n, "independent buyer voice")}).`,
-    insufficient: `No independent buyer evidence.`,
+    lead: `A lead worth more evidence (${plural(n, "dated independent buyer voice")}).`,
+    insufficient: undatedVoices.length ? `No dated independent buyer evidence.` : `No independent buyer evidence.`,
   }[outcome];
   return {
     theme,
@@ -212,6 +224,7 @@ function themeAnalysis(theme: string, relevant: ItemRef[], catalogue: CatalogueE
     reasons,
     rawBuyerMentions: buyer.length,
     buyerVoices,
+    undatedVoices,
     contraryVoices,
     creatorClaims: inTheme.filter((r) => r.item.evidence_type === "creator_claim"),
     sellerPromotions: inTheme.filter((r) => r.item.evidence_type === "seller_promotion"),
@@ -235,7 +248,7 @@ export function analyse(evidenceClass: EvidenceClass, runs: StoredRun[]): Analys
   if (cov.status === "unknown") limitations.push(`Coverage unknown: ${[...cov.failed, ...cov.notRun].map((r) => `${r.source} "${r.query}" ${r.status === "failed" ? "failed" : "was not run"}`).join("; ")}. Absence of evidence there is not evidence of absence.`);
   if (cov.status === "none") limitations.push("No retrieval log was imported, so coverage cannot be judged.");
   const undated = counted.filter((r) => !r.item.published_at).length;
-  if (undated) limitations.push(`${plural(undated, "buyer item")} ha${undated === 1 ? "s" : "ve"} no publication date; recency is unknown.`);
+  if (undated) limitations.push(`${plural(undated, "buyer item")} ha${undated === 1 ? "s" : "ve"} no publication date; undated buyer voices are shown but not counted.`);
   const located = counted.filter((r) => r.item.geography).length;
   limitations.push(located ? `Explicit geographic context on ${located} of ${counted.length} buyer items; audience location is otherwise unknown.` : "No buyer item states its location; audience location is unknown.");
   limitations.push("Results are a ranked convenience sample: they support discovery, not prevalence or predicted sales.");
@@ -253,7 +266,7 @@ export function analyse(evidenceClass: EvidenceClass, runs: StoredRun[]): Analys
       falsePositives: refs.filter((r) => r.item.relevance === "false_positive").length,
       offTopic: refs.filter((r) => r.item.relevance === "off_topic").length,
       duplicateCopies: relevant.length - clusters.length,
-      buyerVoices: voices(clusterItems(counted.filter((r) => r.item.stance !== "contradicts"))).length,
+      buyerVoices: voices(clusterItems(counted.filter((r) => r.item.stance !== "contradicts"))).filter(isDated).length,
     },
     clusters,
     themes,
@@ -291,7 +304,7 @@ export function compareSources(runs: StoredRun[]): SourceRow[] {
   const refs: ItemRef[] = runs.flatMap((r) => r.evidence.map((item) => ({ run: r.run_key, item })));
   const retrievals = runs.flatMap((r) => r.retrievals);
   const buyer = refs.filter((r) => r.item.relevance === "relevant" && BUYER_TYPES.includes(r.item.evidence_type) && r.item.stance !== "contradicts");
-  const allVoices = voices(clusterItems(buyer));
+  const allVoices = voices(clusterItems(buyer)).filter(isDated);
   const voiceTheme = (v: Voice) => new Set(v.clusters.flatMap((c) => c.items.map((i) => i.item.theme)).filter((t): t is string => !!t));
   const sources = [...new Set([...retrievals.map((r) => r.source), ...refs.map((r) => r.item.source)])].sort();
   return sources.map((source) => {

@@ -66,13 +66,14 @@ test("fit question worth testing: propose a test and it survives refresh", async
 
   await openCase(page, /Washed denim cap/);
   await expect(page.getByTestId("synthetic-banner")).toBeVisible();
-  await expect(page.getByTestId("decision-support")).toContainText("2 independent buyer voices and a verified page gap support proposing a test");
+  await expect(page.getByTestId("decision-support")).toContainText("2 dated independent buyer voices and a verified page gap support proposing a test");
   await expect(page.getByTestId("buyer-voices")).toHaveText("2");
-  await expect(page.getByTestId("people-said")).toContainText("3 buyer mentions → 2 independent voices");
+  await expect(page.getByTestId("people-said")).toContainText("4 buyer mentions → 2 dated independent voices · 1 undated (not counted)");
   await expect(page.getByTestId("people-said")).toContainText("Counted once. Also seen as 1 copy");
+  await expect(page.getByTestId("people-said").locator('[data-undated="true"]')).toContainText("Undated: not counted");
   await expect(page.getByTestId("discarded")).toContainText("Cleveland Indians");
   await expect(page.getByTestId("contrary")).toContainText("strap adjusts");
-  await expect(page.getByTestId("catalogue-vs-external")).toContainText("fit: page does not answer it (verified); research adds 2 independent buyer voices");
+  await expect(page.getByTestId("catalogue-vs-external")).toContainText("fit: page does not answer it (verified); research adds 2 dated independent buyer voices (plus 1 undated, not counted)");
   await expect(page.getByTestId("source-comparison").locator('tr[data-source="youtube"]')).toContainText("10 of 20");
 
   await page.getByLabel("Finding").selectOption("fit");
@@ -105,8 +106,8 @@ test("promising-looking finding is dismissed after deduplication", async ({ page
   await signIn(page);
   await as(page, "operator");
   await openCase(page, /colour fastness/);
-  await expect(page.getByTestId("people-said")).toContainText("4 buyer mentions → 1 independent voice");
-  await expect(page.getByTestId("decision-support")).toContainText("A lead worth more evidence (1 independent buyer voice)");
+  await expect(page.getByTestId("people-said")).toContainText("4 buyer mentions → 1 dated independent voice");
+  await expect(page.getByTestId("decision-support")).toContainText("A lead worth more evidence (1 dated independent buyer voice)");
   await page.getByLabel("Finding").selectOption("colour_fastness");
   await page.getByLabel("Dismiss").check();
   await page.getByLabel("Reason").fill("Four mentions are one buyer: her comment, a repost, a Reddit link to it, and her repeating it. Not enough to act on.");
@@ -147,7 +148,7 @@ test("open an investigation for a merchant with no connected apps", async ({ pag
   await expect(page.getByTestId("scope")).toContainText("Works without Shopify, Meta or chat connections");
   await expect(page.getByTestId("decision-support")).toContainText("Too little evidence to decide.");
   await page.getByLabel("Run file").setInputFiles("fixtures/external-intelligence/fit-question-worth-testing.json");
-  await expect(page.getByTestId("import-status")).toContainText("Imported run demo-fit-2026-12-10 (7 items)");
+  await expect(page.getByTestId("import-status")).toContainText("Imported run demo-fit-2026-12-10 (8 items)");
   await page.reload();
   await expect(page.getByTestId("buyer-voices")).toHaveText("2");
 });

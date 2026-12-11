@@ -80,11 +80,13 @@ function Theme({ t }: { t: ThemeAnalysis }) {
         <Badge tone={OUTCOME[t.outcome].tone}>{OUTCOME[t.outcome].label}</Badge>
       </div>
       <p className="tf-meta">
-        {t.rawBuyerMentions} buyer mention{t.rawBuyerMentions === 1 ? "" : "s"} → {t.buyerVoices.length} independent voice{t.buyerVoices.length === 1 ? "" : "s"}
+        {t.rawBuyerMentions} buyer mention{t.rawBuyerMentions === 1 ? "" : "s"} → {t.buyerVoices.length} dated independent voice{t.buyerVoices.length === 1 ? "" : "s"}
+        {t.undatedVoices.length ? ` · ${t.undatedVoices.length} undated (not counted)` : ""}
         {t.creatorClaims.length ? ` · ${t.creatorClaims.length} creator claim${t.creatorClaims.length === 1 ? "" : "s"} (not counted)` : ""}
       </p>
       <ul className="ei-list" style={{ marginTop: 8 }}>
         {t.buyerVoices.map((v) => <li key={v.key}><VoiceItem v={v} /></li>)}
+        {t.undatedVoices.map((v) => <li key={v.key} data-undated="true"><span className="ei-chip" data-tone="warn">Undated: not counted</span><VoiceItem v={v} /></li>)}
         {t.creatorClaims.map((r) => <li key={r.run + r.item.id}><Item r={r} /></li>)}
         {t.sellerPromotions.map((r) => <li key={r.run + r.item.id}><Item r={r} /></li>)}
       </ul>
@@ -170,7 +172,7 @@ export function ReviewScreen({ view }: { view: InvestigationView }) {
             <div><b>{a.totals.items}</b><span>items reviewed</span></div>
             <div><b>{a.totals.relevant}</b><span>relevant</span></div>
             <div><b>{a.totals.duplicateCopies}</b><span>duplicate copies collapsed</span></div>
-            <div><b data-testid="buyer-voices">{a.totals.buyerVoices}</b><span>independent buyer voices</span></div>
+            <div><b data-testid="buyer-voices">{a.totals.buyerVoices}</b><span>dated independent buyer voices</span></div>
           </div>
           <h3>Coverage</h3>
           <p data-testid="coverage" data-status={a.coverage.status}>
@@ -212,7 +214,7 @@ export function ReviewScreen({ view }: { view: InvestigationView }) {
           <ul className="ei-list" data-testid="catalogue-vs-external">
             {themes.map((t) => (
               <li key={t.theme}>
-                <strong>{human(t.theme)}</strong>: page {t.page.status === "gap_verified" ? "does not answer it (verified)" : t.page.status === "answered" ? "already answers it" : t.page.status === "partial" ? "partly answers it" : t.page.status === "unverified" ? "check is unverified" : "was not checked"}; research adds {t.buyerVoices.length} independent buyer voice{t.buyerVoices.length === 1 ? "" : "s"}.
+                <strong>{human(t.theme)}</strong>: page {t.page.status === "gap_verified" ? "does not answer it (verified)" : t.page.status === "answered" ? "already answers it" : t.page.status === "partial" ? "partly answers it" : t.page.status === "unverified" ? "check is unverified" : "was not checked"}; research adds {t.buyerVoices.length} dated independent buyer voice{t.buyerVoices.length === 1 ? "" : "s"}{t.undatedVoices.length ? ` (plus ${t.undatedVoices.length} undated, not counted)` : ""}.
               </li>
             ))}
           </ul>
@@ -286,7 +288,7 @@ export function ReviewScreen({ view }: { view: InvestigationView }) {
         {sources.length ? (
           <div className="ei-table-wrap">
             <table className="ei-table">
-              <thead><tr><th>Source</th><th>Hits reviewed</th><th>Comments reviewed</th><th>Relevant</th><th>Buyer voices</th><th>Only here</th><th>Themes only here</th><th>Discarded</th><th>Missing fields</th><th>Effort</th></tr></thead>
+              <thead><tr><th>Source</th><th>Hits reviewed</th><th>Comments reviewed</th><th>Relevant</th><th>Dated buyer voices</th><th>Only here</th><th>Themes only here</th><th>Discarded</th><th>Missing fields</th><th>Effort</th></tr></thead>
               <tbody>
                 {sources.map((s) => (
                   <tr key={s.source} data-source={s.source}>
