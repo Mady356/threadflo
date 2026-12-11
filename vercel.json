@@ -6,6 +6,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "codex/storefront-conversion-agent-v1": false,
       "codex/threadflo-pilot-rc": false,
       "codex/merchant-agent-phase1": false,
       "codex/product-stock-agent-v1": false,

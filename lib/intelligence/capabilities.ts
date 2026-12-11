@@ -52,6 +52,36 @@ const report = (kind: string, title: string, domains: string[], sources: string[
 });
 export const CAPABILITIES: Capability[] = [
   {
+    id: "storefront.inspect", title: "Investigate a shopping task", mode: "read", enabled: false,
+    intents: [], contextual: true, owner: "Storefront investigation service", domains: ["inventory", "sales"],
+    input: "Authorized exact store/page and merchant shopping objective",
+    sources: ["Controlled storefront browser observations", "Scoped Product Passport and Product & Stock evidence"],
+    prerequisites: ["Explicit non-production loopback fixture", "Current branch permissions", "Predeclared success condition"],
+    result: "Versioned investigation, browser actions and missing or contradictory evidence",
+    evidence: "Immutable scoped source snapshot and original-page browser witness", effects: "Local investigation history only",
+    blocker: "Available through the explicitly configured local Storefront area; no generic Ask or external storefront execution.",
+  },
+  {
+    id: "storefront.preview", title: "Build a supported storefront preview", mode: "propose", enabled: false,
+    intents: [], contextual: true, owner: "Storefront preview renderer", domains: ["inventory", "sales"],
+    input: "A scoped investigation with verified exact-colourway facts",
+    sources: ["Original page version", "Merchant-confirmed measurements and reviewed attributes"],
+    prerequisites: ["Original browser observation", "Validated supported operations", "Fresh source evidence"],
+    result: "Interactive original/proposed local pages and independent verification",
+    evidence: "Source IDs, page versions, checks and restoration document", effects: "Local preview records only; no theme or inventory writes",
+    blocker: "Controlled local previews only. Shopify publication is not implemented.",
+  },
+  {
+    id: "storefront.review", title: "Review or restore a local storefront preview", mode: "apply", enabled: false,
+    intents: [], contextual: true, owner: "Merchant reviewing a local preview", domains: ["inventory", "sales"],
+    input: "Current investigation revision and explicit review decision",
+    sources: ["Passing independent task verification", "Current source fingerprint"],
+    prerequisites: ["Owner or administrator", "Current permissions and evidence", "Idempotent revision-guarded request"],
+    result: "Accepted, rejected, revision-requested or restored local preview",
+    evidence: "Append-only review events and shared Intelligence audit receipt", effects: "Local review state only; no publication or real purchase",
+    blocker: "Explicit local fixture surface only; a model cannot approve a preview.",
+  },
+  {
     id: "product_stock.profile", title: "Inspect a product and its availability", mode: "read", enabled: true,
     intents: [], contextual: true, owner: "Product & Stock", domains: ["inventory", "sales"],
     input: "Exact branch, location, product or variant, and recorded unit",

@@ -31,6 +31,7 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    "scripts/storefront-*.mts",
     ".next/types/**/*.ts",
     "next-env.d.ts",
     ".next-integration/types/**/*.ts",

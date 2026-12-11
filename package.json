@@ -3,6 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "dev:storefront": "node --import tsx scripts/storefront-dev.mts",
+    "test:storefront:domain": "node --import tsx scripts/storefront-domain-tests.ts",
+    "test:storefront:evidence": "node --import tsx scripts/storefront-product-evidence-tests.ts",
+    "test:storefront:inspection": "node --import tsx scripts/storefront-inspection-tests.ts",
+    "test:storefront:db": "node --import tsx scripts/storefront-db-tests.mts",
+    "test:storefront:browser": "node --import tsx scripts/storefront-browser.ts",
+    "test:storefront": "npm run test:storefront:domain && npm run test:storefront:evidence && npm run test:storefront:db && npm run test:storefront:inspection",
     "test:production:amendments:connected": "node --import tsx scripts/production-amendment-connected-tests.ts && node scripts/production-amendment-browser-tests.cjs && node --import tsx scripts/production-amendment-boundary-tests.ts && node --import tsx scripts/production-amendment-reissue-tests.ts",
     "test:sales:v2:production-edits": "node --import tsx scripts/sales-v2-production-edit-allocation-tests.ts",
     "test:sales:v2:production-navigation": "node --import tsx scripts/production-detail-navigation-tests.ts",
