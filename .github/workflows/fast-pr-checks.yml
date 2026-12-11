@@ -44,5 +44,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      # Several Sales v2 suites write receipts to the macOS default /private/tmp.
+      - name: Provide the macOS temporary path the suites expect
+        run: test -e /private/tmp || { sudo mkdir -p /private && sudo ln -s /tmp /private/tmp; }
       - name: Unit, contract and type checks
         run: node scripts/ci/fast-checks.mjs
