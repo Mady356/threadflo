@@ -145,6 +145,13 @@ function sameObservation(left: CodObservation, right: CodObservation) {
   return observationFields.every(field => left[field] === right[field]);
 }
 
+// Installment facts, excluding the shipment-level balance a later export may restate.
+function sameInstallment(left: CodObservation, right: CodObservation) {
+  return (["deduction_paise", "remittance_amount_paise", "payout_status", "processed_at", "bank_reference"] as const)
+    .every(field => left[field] === right[field]) &&
+    (left.collected_paise === null || right.collected_paise === null || left.collected_paise === right.collected_paise);
+}
+
 async function savePendingObservation(client: PoolClient, id: string[], observation: CodObservation) {
   const {
     collected_paise, awaiting_paise, deduction_paise, remittance_amount_paise,
@@ -191,6 +198,11 @@ async function saveCodAllocation(
     if (sameObservation(current, incoming)) return { ...result, added: false };
     if (current.collected_paise !== null && row.collected !== null && current.collected_paise !== row.collected)
       throw conflict(row.line, "changes the original collection for this allocation");
+
+    // Overlapping exports repeat an installment in the same state with the shipment's balance at export time.
+    // Keep the first evidence for that state; the shipment balance is read from the latest dated completion.
+    if (current.payout_status === row.status && sameInstallment(current, incoming))
+      return { ...result, added: false, status: "Repeated in a later export · first evidence kept" };
 
     // Only pending -> completed advances the current record. File arrival order is irrelevant.
     if (current.payout_status === "completed" && row.status === "pending") {

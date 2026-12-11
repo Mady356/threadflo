@@ -1,0 +1,5 @@
+Payout ID,AWB,Order ID,Customer Name,Customer Phone,Delivery Address,COD Amount,Collected,Balance With Courier,Remittance ID,Deductions,Payout Amount,Payout Status,Payout Date,UTR
+SYN-PAY-01,900000000101,SYN-ORD-101,Test Buyer One,+91 90000 00001,"1 Example Lane, Test City","1,500.00","1,500.00",0.00,SYN-REM-01,20.00,980.00,Paid,10-11-2026,SYN-UTR-0101
+SYN-PAY-02,900000000101,SYN-ORD-101,Test Buyer One,+91 90000 00001,"1 Example Lane, Test City","1,500.00","1,500.00",0.00,SYN-REM-02,0.00,300.00,Paid,11-11-2026,SYN-UTR-0102
+SYN-PAY-03,900000000102,SYN-ORD-102,Test Buyer Two,+91 90000 00002,"2 Example Lane, Test City",800.00,800.00,0.00,SYN-REM-03,15.00,785.00,Paid,10-11-2026,SYN-UTR-0103
+SYN-PAY-04,900000000101,SYN-ORD-101,Test Buyer One,+91 90000 00001,"1 Example Lane, Test City","1,500.00","1,500.00",0.00,SYN-REM-04,0.00,200.00,Paid,11-11-2026,SYN-UTR-0102
