@@ -77,15 +77,33 @@ async function firstTransactions({ post, get, saveDraft, admin, must, owner, sup
   assert(sale.invoice_number);
   await record("first sale issues a real invoice and records cash payment");
 
-  const returned = await post("/api/sales/visits", {
+  const returnCommand = {
     id: saleId, revision: sale.revision, eventId: randomUUID(), action: "return",
     payload: {
       location, accountingDate: date, outcome: "Store credit",
       returnAllocation: { version: 1, dueBefore: 0, returnValue: rate, balanceReduction: 0, excess: rate },
       lines: [{ id: sale.lines[0].id, quantity: 1, condition: "Sellable", disposition: "Back to sale", checked: true }],
     },
-  });
+  };
+  for (const offset of [-1, 1]) {
+    const invalid = new Date(date + "T12:00:00Z");
+    invalid.setUTCDate(invalid.getUTCDate() + offset);
+    await assert.rejects(post("/api/sales/visits", {
+      ...returnCommand, eventId: randomUUID(),
+      payload: { ...returnCommand.payload, accountingDate: invalid.toISOString().slice(0, 10) },
+    }), /400 Choose an accounting date/);
+  }
+  const postReturn = () => post("/api/sales/visits", returnCommand);
+  const returned = await postReturn();
   assert.equal(Number(returned.returned), rate);
+  // The client lost its acknowledgement. Independent retries use the durable event ID.
+  const retries = await Promise.all([postReturn(), postReturn()]);
+  for (const retry of retries) assert.equal(Number(retry.returned), rate);
+  const resolutions = must(await admin.from("sales_return_resolutions")
+    .select("quantity,amount,credit_remaining").eq("event_id", returnCommand.eventId));
+  assert.deepEqual(resolutions.map(row => [Number(row.quantity), Number(row.amount), Number(row.credit_remaining)]),
+    [[1, rate, rate]]);
+  await record("return date guards, concurrent acknowledgement retries and single persisted credit");
   await record("return creates the recorded return and store-credit resolution");
 
   const worker = randomUUID();
