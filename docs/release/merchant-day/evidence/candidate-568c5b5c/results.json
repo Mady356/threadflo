@@ -1,0 +1,141 @@
+{
+  "started": "2026-12-11T08:08:10.570Z",
+  "base": "http://127.0.0.1:3271",
+  "expected": {
+    "onHand": {
+      "Olive": 8,
+      "Rust": 6
+    },
+    "onHandTotal": 14,
+    "soldUnits": 3,
+    "returnedUnits": 1,
+    "netUnits": 2,
+    "saleValue": 1497,
+    "returnValue": 499,
+    "purchaseValue": 3360,
+    "exportRows": 3
+  },
+  "steps": [
+    {
+      "name": "register a new cap business and verify email",
+      "via": "ui",
+      "ok": true,
+      "ms": 2606
+    },
+    {
+      "name": "start with no connected apps",
+      "via": "database",
+      "ok": true,
+      "ms": 21,
+      "detail": {
+        "accounting_connections": 0,
+        "bridge_connections": 0,
+        "erp_connections": 0,
+        "meta_ads_connections": 0,
+        "comms_connections": 0
+      }
+    },
+    {
+      "name": "import the supplier",
+      "via": "ui",
+      "ok": true,
+      "ms": 3880,
+      "detail": [
+        "2. Synthetic Headwear Mill",
+        "Ready to import"
+      ]
+    },
+    {
+      "name": "a one-file catalogue with design and colourways needs two passes",
+      "via": "ui",
+      "ok": true,
+      "ms": 2393,
+      "detail": {
+        "review": [
+          "2. Trail Cap",
+          "Ready to import",
+          "3. Trail Cap Olive",
+          "Needs correction",
+          "Parent code must identify one active design in this branch.",
+          "4. Trail Cap Rust",
+          "Needs correction",
+          "Parent code must identify one active design in this branch."
+        ],
+        "pickerAfterLeaving": false
+      }
+    },
+    {
+      "name": "import the cap design linked to the supplier article",
+      "via": "ui",
+      "ok": true,
+      "ms": 3034,
+      "detail": [
+        "2. Trail Cap",
+        "Ready to import"
+      ]
+    },
+    {
+      "name": "import the two colourways",
+      "via": "ui",
+      "ok": true,
+      "ms": 2652,
+      "detail": [
+        "2. Trail Cap Olive",
+        "Ready to import",
+        "3. Trail Cap Rust",
+        "Ready to import"
+      ]
+    },
+    {
+      "name": "catalogue holds one design and two colourway variants",
+      "via": "database",
+      "ok": true,
+      "ms": 7,
+      "detail": {
+        "design": "8d29d720-93ac-472d-8e7d-56aaeb11d31d",
+        "Olive": "83eee60d-7eaa-427e-83d4-72f1247f4778",
+        "Rust": "abc44306-33cc-48e2-8f9e-87ad8b4a2786"
+      }
+    },
+    {
+      "name": "save business GST registration",
+      "via": "form-endpoint",
+      "ok": true,
+      "ms": 445
+    },
+    {
+      "name": "approve the cap tax review for each catalogue record",
+      "via": "form-endpoint",
+      "ok": true,
+      "ms": 866
+    },
+    {
+      "name": "receive 10 Olive and 6 Rust caps on one purchase",
+      "via": "ui",
+      "ok": false,
+      "ms": 5318,
+      "error": "Could not verify invoice designs after choosing the saved design"
+    }
+  ],
+  "findings": [
+    {
+      "id": "D1",
+      "summary": "Leaving an unconfirmed import review hides the file picker for every list until that file is confirmed",
+      "screen": "More → Import / export",
+      "reproduce": "Review any CSV, press Back to settings, the picker is replaced by Check previous import."
+    },
+    {
+      "id": "D2",
+      "summary": "A manual purchase cannot use a saved item: the selection drops the supplier article and exact matching rejects it",
+      "screen": "Purchase → New purchase → Enter manually → Add invoice item",
+      "responses": [
+        "409 /api/purchase-invoices/identity {\"error\":\"Could not verify invoice designs. Your draft is retained; retry matching.\"}"
+      ]
+    }
+  ],
+  "failures": [
+    "D1: file picker unavailable after leaving an unconfirmed review"
+  ],
+  "pageErrors": [],
+  "finished": "2026-12-11T08:08:31.923Z"
+}

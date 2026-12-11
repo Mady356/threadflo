@@ -157,7 +157,9 @@ export function ListImport({ entity, actor, canImport, children }: {
     </Screen>
   );
 
-  const back = <Button disabled={!!task} onClick={() => leave(false)}>Back to settings</Button>;
+  // Nothing is saved until confirmation starts, so leaving an unconfirmed review frees the file picker.
+  const abandon = () => leave(Boolean(report && !report.confirmed));
+  const back = <Button disabled={!!task} onClick={abandon}>Back to settings</Button>;
   const done = <Button onClick={() => leave(true)}>Done</Button>;
   const file = <div className="tf-import-file">
     <p>{report?.file || filename || "CSV import"}</p>
@@ -181,7 +183,7 @@ export function ListImport({ entity, actor, canImport, children }: {
     const status = { created: "Created", exists: "Already exists", correction: "Needs correction", pending: report.confirmed ? "Not yet confirmed" : "Ready to import" };
     const confirmLabel = report.confirmed ? "Resume import" : pending ? "Confirm " + count(pending, "row") : "Confirm review";
     return (
-      <Screen className="tf-import-task" detail title="Import list" onBack={task ? undefined : () => leave(false)}
+      <Screen className="tf-import-task" detail title="Import list" onBack={task ? undefined : abandon}
         footer={<>{back}<Button variant="primary" loading={task === "confirm"} onClick={confirm}>
           {task === "confirm" ? "Confirming import…" : confirmLabel}
         </Button></>}>
