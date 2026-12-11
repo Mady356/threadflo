@@ -15,12 +15,13 @@ const stored = (raw: unknown): StoredRun => {
   return { ...f, run_key: f.run.id, content_sha: contentSha(f), imported_at: "2026-12-11T00:00:00Z" };
 };
 
-test("fit question: two independent buyers plus a verified gap support a test", () => {
+test("fit question: two dated independent buyers plus a verified gap support a test", () => {
   const a = analyse("synthetic_demo", [stored(load("fit-question-worth-testing"))]);
   const fit = a.themes.find((t) => t.theme === "fit")!;
   assert.equal(fit.outcome, "supports_test");
-  assert.equal(fit.rawBuyerMentions, 3, "question, its repost, and the Reddit observation");
+  assert.equal(fit.rawBuyerMentions, 4, "question, its repost, the undated Reddit post and the dated YouTube return");
   assert.equal(fit.buyerVoices.length, 2, "the repost counts once");
+  assert.deepEqual(fit.undatedVoices.map((v) => v.clusters[0].representative.item.id), ["rd-tight-1"], "undated buyer post is shown, not counted");
   assert.equal(fit.creatorClaims.length, 1, "creator advice is separate evidence");
   assert.equal(fit.sellerPromotions.length, 1);
   assert.equal(fit.contraryVoices.length, 1);
@@ -33,6 +34,19 @@ test("fit question: two independent buyers plus a verified gap support a test", 
   assert.ok(a.limitations.some((l) => /Synthetic/.test(l)));
   assert.ok(a.limitations.some((l) => /no publication date/.test(l)), "undated Reddit post is flagged");
   assert.ok(a.limitations.some((l) => /impact is unmeasured/.test(l)));
+});
+
+test("undated buyer posts never count toward the threshold (founder decision)", () => {
+  const f = load("fit-question-worth-testing");
+  f.evidence = f.evidence.filter((e: { id: string }) => e.id !== "yt-fit-c12");
+  const fit = analyse("synthetic_demo", [stored(f)]).themes.find((t) => t.theme === "fit")!;
+  assert.equal(fit.buyerVoices.length, 1);
+  assert.equal(fit.undatedVoices.length, 1);
+  assert.equal(fit.outcome, "lead", "one dated voice plus one undated voice is still only a lead");
+  assert.ok(fit.reasons.some((r) => /no publication date and does not count/.test(r)));
+  // Dating the same post makes it count.
+  f.evidence.find((e: { id: string }) => e.id === "rd-tight-1").published_at = "2026-11-01";
+  assert.equal(analyse("synthetic_demo", [stored(f)]).themes.find((t) => t.theme === "fit")!.outcome, "supports_test");
 });
 
 test("promising-looking finding collapses to one voice after deduplication", () => {
@@ -88,10 +102,10 @@ test("source comparison reports denominators, unique voices and missing fields",
   const rd = rows.find((r) => r.source === "reddit")!;
   const tt = rows.find((r) => r.source === "tiktok")!;
   assert.deepEqual([yt.hitsReviewed, yt.hitsReturned, yt.commentsReviewed, yt.commentsAvailable, yt.calls], [10, 20, 30, 78, 5]);
-  assert.equal(yt.buyerVoices, 1, "rahul_k's question; the TikTok repost is the same voice");
+  assert.equal(yt.buyerVoices, 2, "rahul_k and ankit_d; the TikTok repost is rahul_k's voice");
   assert.equal(tt.buyerVoices, 1);
   assert.equal(tt.uniqueVoices, 0, "TikTok only reposted YouTube");
-  assert.equal(rd.uniqueVoices, 1);
+  assert.equal(rd.buyerVoices, 0, "Reddit's only buyer post is undated");
   assert.equal(tt.falsePositives, 1);
   assert.deepEqual(rd.missingFields, ["body", "comment_count", "published_at", "score"]);
 });
