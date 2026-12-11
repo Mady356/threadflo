@@ -23,7 +23,9 @@
       "codex/research-tally-zoho": false,
       "codex/research-meta-ads": false,
       "codex/tally-bridge-transport-review": false,
-      "integration/threadflo-unified-v3": false
+      "integration/threadflo-unified-v3": false,
+      "staging": false,
+      "codex/founder-staging-1211": false
     }
   }
 }
