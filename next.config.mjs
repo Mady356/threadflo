@@ -16,7 +16,7 @@ const nextConfig = {
   },
   devIndicators: false,
   // OAuth codes must not enter development request logs; hosted proxy redaction remains a live-access gate.
-  logging: { incomingRequests: { ignore: [/^\/api\/internal\/research(?:[/?]|$)/, /^\/api\/integrations\/meta-ads\/callback(?:[/?]|$)/] } },
+  logging: { incomingRequests: { ignore: [/^\/api\/internal\/research(?:[/?]|$)/, /^\/api\/integrations\/meta-ads\/callback(?:[/?]|$)/, /^\/api\/intelligence\/storefront\/session(?:[/?]|$)/] } },
   distDir: process.env.NEXT_DIST_DIR || ".next",
   // Dev is served as localhost; Playwright uses 127.0.0.1. Allow that origin
   // so /_next assets are not treated as cross-origin.
@@ -24,7 +24,7 @@ const nextConfig = {
   // Preserve the requested origin (including loopback IPs) through redirects.
   skipMiddlewareUrlNormalize: true,
   outputFileTracingRoot: path.join(process.cwd()),
-  serverExternalPackages: ['pdf-lib'],
+  serverExternalPackages: ['pdf-lib', 'playwright', 'playwright-core'],
   images: {
     remotePatterns: [
       ...(publicStorageHost ? [{protocol:"https", hostname:publicStorageHost, pathname:"/storage/v1/object/public/**"}] : []),

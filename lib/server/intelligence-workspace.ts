@@ -5,7 +5,7 @@ import {
 } from "./operational/authz";
 import { adminRole, UUID } from "./sales-workspace";
 import { intelligenceDB, intelligenceLocalDB } from "./intelligence-database";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { timingSafeEqual } from "node:crypto";
 import { canAccessFunction, type FunctionKey } from "@/lib/function-access";
 import {
@@ -82,7 +82,8 @@ export function uuid(value: unknown): string {
 export async function intelligenceActor() {
   if (intelligenceLocalDB()) {
     const token = process.env.THREADFLO_INTELLIGENCE_TEST_TOKEN || "",
-      supplied = (await headers()).get("x-intelligence-test-token") || "";
+      supplied = (await headers()).get("x-intelligence-test-token") ||
+        (process.env.THREADFLO_STOREFRONT_FIXTURES === "1" ? (await cookies()).get("threadflo_storefront_fixture")?.value || "" : "");
     if (
       !token ||
       token.length !== supplied.length ||

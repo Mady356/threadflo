@@ -1,0 +1,233 @@
+{
+  "synthetic": true,
+  "origin": "http://localhost:3198",
+  "browserPlugin": "not available; installed Chrome via Playwright",
+  "authentication": "ticket session route with ordinary cookies",
+  "viewports": [
+    "1440x1100",
+    "390x844"
+  ],
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Unauthenticated requests cannot read storefront investigations",
+      "status": "PASS",
+      "evidence": {
+        "status": 401,
+        "credential_injection": false
+      }
+    },
+    {
+      "name": "Normal ticket sign-in opens the Storefront Intelligence area",
+      "status": "PASS",
+      "evidence": {
+        "page_title": "threadflo local",
+        "page": "/intelligence?view=storefront",
+        "choices": 11,
+        "signed_in_through": "ticket route and ordinary cookies"
+      }
+    },
+    {
+      "name": "Fit task produces a sourced working preview and retains variant/cart behavior",
+      "status": "PASS",
+      "evidence": {
+        "id": "c88662d9-1958-4480-affd-2bb7be7faaa1",
+        "original_task_completed": false,
+        "proposed_task_completed": true,
+        "fit_cm": [
+          56,
+          62
+        ],
+        "exact_measurement_source_retained": true,
+        "different_colourway_price_and_stock_preserved": true,
+        "test_cart": "passed"
+      }
+    },
+    {
+      "name": "The merchant can accept a local preview and restore the original",
+      "status": "PASS",
+      "evidence": {
+        "accepted": true,
+        "restored": true,
+        "live_publication": false,
+        "review_history_preserved": true
+      }
+    },
+    {
+      "name": "Mobile discovery filters only verified purchasable colourways",
+      "status": "PASS",
+      "evidence": {
+        "id": "1da7fc2a-5a2d-4b77-8ad1-75ab16260b8e",
+        "verified_available_colourways_found": true,
+        "unknown_and_sold_out_excluded": true,
+        "mobile_cart": "passed",
+        "screen": "390x844"
+      }
+    },
+    {
+      "name": "The merchant can request revision and reject a preview",
+      "status": "PASS",
+      "evidence": {
+        "revision_feedback_saved": true,
+        "rejected": true,
+        "live_store_changed": false
+      }
+    },
+    {
+      "name": "Reopening an earlier investigation retains its evidence and review history",
+      "status": "PASS",
+      "evidence": {
+        "id": "c88662d9-1958-4480-affd-2bb7be7faaa1",
+        "persisted_after_reload": true,
+        "original_restored": true
+      }
+    },
+    {
+      "name": "Read-only inspection works independently of editing",
+      "status": "PASS",
+      "evidence": {
+        "inspection": true,
+        "proposed_operations": 0,
+        "approval_disabled": true
+      }
+    },
+    {
+      "name": "Missing, unverified, wrong-variant, excluded, visible and conflicting fit evidence are handled",
+      "status": "PASS",
+      "evidence": [
+        {
+          "scenario": "fit-missing",
+          "decision": "needs_evidence",
+          "requests": 1
+        },
+        {
+          "scenario": "fit-unverified",
+          "decision": "needs_evidence",
+          "requests": 1
+        },
+        {
+          "scenario": "fit-other-variant",
+          "decision": "needs_evidence",
+          "requests": 1
+        },
+        {
+          "scenario": "fit-excludes",
+          "decision": "unsupported_fit",
+          "requests": 0
+        },
+        {
+          "scenario": "fit-already-visible",
+          "decision": "no_change",
+          "requests": 0
+        },
+        {
+          "scenario": "fit-conflicting",
+          "decision": "conflict",
+          "requests": 1
+        },
+        {
+          "scenario": "fit-stale",
+          "decision": "needs_evidence",
+          "requests": 1
+        },
+        {
+          "scenario": "fit-storefront-conflict",
+          "decision": "conflict",
+          "requests": 1
+        }
+      ]
+    },
+    {
+      "name": "Changed evidence prevents stale preview acceptance",
+      "status": "PASS",
+      "evidence": {
+        "stale_banner": true,
+        "acceptance_disabled": true,
+        "server_rejection_status": 409
+      }
+    },
+    {
+      "name": "Independent verification rejects a deliberately incorrect proposed fit",
+      "status": "PASS",
+      "evidence": {
+        "deliberate_fault": "wrong fit range in local proposed document",
+        "rejected": true,
+        "acceptance_disabled": true
+      }
+    },
+    {
+      "name": "Keyboard controls, client errors and network boundaries",
+      "status": "PASS",
+      "evidence": {
+        "labelled_keyboard_controls": true,
+        "page_errors": [],
+        "external_requests": [],
+        "synthetic_only": true
+      }
+    }
+  ],
+  "screenshots": [
+    "storefront-task-desktop.png",
+    "storefront-fit-preview-desktop.png",
+    "storefront-discovery-mobile.png",
+    "storefront-conflicting-evidence-mobile.png",
+    "storefront-stale-review-mobile.png",
+    "storefront-faulty-preview-rejected.png",
+    "storefront-compare-desktop.png",
+    "storefront-discovery-filter-mobile.png"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "failedResponses": [
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    },
+    {
+      "path": "/api/item-naming",
+      "status": 503
+    }
+  ],
+  "externalRequests": [],
+  "limitations": [
+    "All products, inventory, measurements and shopping tasks are fictional.",
+    "No live Shopify editing, customer traffic, real cart/order, model calls or commercial outcome measurement.",
+    "Fault injection changes only disposable local storefront fixture records."
+  ],
+  "supplementaryChecks": [
+    {
+      "name": "Side-by-side original/proposed comparison",
+      "status": "PASS",
+      "evidence": "Original omits fit while proposed shows the verified range; both interactive iframes loaded."
+    },
+    {
+      "name": "Mobile verified-closure filter screenshot",
+      "status": "PASS",
+      "evidence": "Adjustable filter and availability control show a purchasable colourway."
+    }
+  ]
+}

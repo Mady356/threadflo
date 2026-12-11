@@ -8,6 +8,7 @@ const CashReconciliation = dynamic(() => import("./CashReconciliation").then(m =
 const OrderOperations=dynamic(()=>import("./OrderOperations").then(m=>m.OrderOperations));
 const ExploreWorkspace=dynamic(()=>import("./ExploreWorkspace").then(m=>m.ExploreWorkspace));
 const ProductStock = dynamic(() => import("./ProductStock").then(m => m.ProductStock));
+const Storefront = dynamic(() => import("./Storefront").then(m => m.Storefront));
 import { ArrowUp, ArrowRight, Menu, Plus, SquarePen, X, ChevronRight, MoreHorizontal, FileText, Package, Scissors, ShoppingBag, Upload, Camera } from "lucide-react";
 import { useWorkspaceBootstrap, type Bootstrap } from "@/lib/workspace-bootstrap";
 import { useAuth } from "@/lib/auth";
@@ -23,11 +24,12 @@ import { DocumentAnswer, type DocumentAnswerData } from "./DocumentAnswer";
 import { CUSTOMER_REPLY_TASK, type ProductEvidence, type prepareCustomerReply } from "@/lib/intelligence/product-evidence";
 import "./intelligence.css";
 import "./creative.css";
-type IntelligenceTab = "Ask" | "Reports" | "Explore" | "Map" | "Product & Stock" | "Orders" | "Cash";
+type IntelligenceTab = "Ask" | "Reports" | "Explore" | "Map" | "Product & Stock" | "Orders" | "Cash" | "Storefront";
 const tabFromView = (view: string | null): IntelligenceTab => {
   switch (view) {
     case "product-stock": return "Product & Stock";
     case "cash": return "Cash";
+    case "storefront": return "Storefront";
     case "orders": return "Orders";
     case "explore": return "Explore";
     case "map": return "Map";
@@ -370,7 +372,7 @@ function AnyProposal(props: Parameters<typeof ProposalCard>[0]) {
     );
   return <ProposalCard {...props} />;
 }
-export default function IntelligenceWorkspace({ cashEnabled }: { cashEnabled: boolean }) {
+export default function IntelligenceWorkspace({ cashEnabled, storefrontEnabled = false }: { cashEnabled: boolean; storefrontEnabled?: boolean }) {
   const bootstrap = useWorkspaceBootstrap(),
     auth = useAuth();
   if(bootstrap.error)return <section className="in-workspace"><h1>Intelligence</h1><p role="alert">{bootstrap.error}</p><button onClick={bootstrap.retry}>Retry store loading</button></section>;
@@ -380,10 +382,11 @@ export default function IntelligenceWorkspace({ cashEnabled }: { cashEnabled: bo
       key={`${auth.user?.id}|${auth.user?.businessId}|${bootstrap.data.activeEntityId}`}
       workspace={bootstrap.data}
       cashEnabled={cashEnabled}
+      storefrontEnabled={storefrontEnabled}
     />
   );
 }
-function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabled: boolean }) {
+function Workspace({ workspace, cashEnabled, storefrontEnabled }: { workspace: Bootstrap; cashEnabled: boolean; storefrontEnabled: boolean }) {
   const workspaceControl = useWorkspaceBootstrap();
   const s = {activeEntityId:workspace.activeEntityId,activeUser:workspace.user,locations:workspace.locations,companyEntities:workspace.entities,businessGroup:workspace.business},
     auth = useAuth(),
@@ -828,8 +831,9 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
         </button>
       </header>
       <nav className="in-tabs in-experience-tabs" aria-label="Intelligence sections">
-        {(["Ask", "Explore", "Map", "Orders", "Product & Stock", "Cash"] as const)
+        {(["Ask", "Explore", "Map", "Orders", "Product & Stock", "Cash", "Storefront"] as const)
           .filter(section => section !== "Cash" || (cashEnabled && canApprove))
+          .filter(section => section !== "Storefront" || storefrontEnabled)
           .map(section => <button key={section} aria-current={tab === section ? "page" : undefined} onClick={() => changeTab(section)}>{section}</button>)}
       </nav>
       {tab === "Ask" && (attached?.kind === "product" || detail?.chat.context?.attachment?.kind === "product") && (() => {
@@ -870,7 +874,11 @@ function Workspace({ workspace, cashEnabled }: { workspace: Bootstrap; cashEnabl
           )}
         </div>
       )}
-      {tab === "Cash" ? (
+      {tab === "Storefront" ? (
+        storefrontEnabled
+          ? <Storefront key={entity} entity={entity} canReview={["owner", "admin"].includes(auth.user?.role || s.activeUser.role)} />
+          : <p role="status" className="in-alert">Storefront investigations are unavailable for this workspace.</p>
+      ) : tab === "Cash" ? (
         cashEnabled && canApprove
           ? <CashReconciliation entity={entity} batch={navigation.get("batch")} caseId={navigation.get("case")} />
           : <p role="status" className="in-alert">Cash reconciliation is unavailable for this workspace.</p>

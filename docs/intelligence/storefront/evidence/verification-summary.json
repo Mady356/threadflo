@@ -1,0 +1,76 @@
+{
+  "synthetic": true,
+  "scope": "controlled local Storefront V1; no hosted merchant/provider writes",
+  "checks": [
+    {
+      "command": "npx tsc --noEmit --pretty false",
+      "exitCode": 0,
+      "scope": "repository-wide"
+    },
+    {
+      "command": "npx eslint app/api/intelligence/storefront app/intelligence/page.tsx components/threadflo/intelligence/Storefront.tsx components/threadflo/intelligence/IntelligenceWorkspace.tsx lib/intelligence/storefront lib/server/storefront.ts lib/server/storefront-inspector.ts lib/server/storefront-product-evidence.ts lib/server/intelligence-workspace.ts lib/intelligence/agent-roles.ts lib/intelligence/capabilities.ts middleware.ts scripts/storefront-*.ts scripts/storefront-*.mts",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run test:storefront:domain",
+      "exitCode": 0,
+      "passedGroups": 10
+    },
+    {
+      "command": "npm run test:storefront:evidence",
+      "exitCode": 0,
+      "passedGroups": 9,
+      "readerMode": "controlled injected callbacks"
+    },
+    {
+      "command": "npm run test:storefront:db",
+      "exitCode": 0,
+      "passedGroups": 10,
+      "verifierMode": "explicit deterministic storage-test double; actual native Passport read also exercised"
+    },
+    {
+      "command": "npm run test:storefront:inspection",
+      "exitCode": 0,
+      "passedGroups": 11,
+      "browserMode": "real installed Chrome through Playwright"
+    },
+    {
+      "command": "npm run test:storefront:browser",
+      "exitCode": 0,
+      "passedGroups": 12,
+      "supplementaryChecks": 2,
+      "browserMode": "signed-in real Chrome; ordinary ticket session cookies"
+    },
+    {
+      "command": "npm run test:intelligence:v4",
+      "exitCode": 0,
+      "fixturePlannerPassed": 34
+    },
+    {
+      "command": "node --import tsx scripts/intelligence-tests.ts",
+      "exitCode": 0
+    },
+    {
+      "command": "node --import tsx scripts/intelligence-workspace-tests.ts",
+      "exitCode": 0
+    },
+    {
+      "command": "node --check next.config.mjs",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "model": {
+    "mode": "deterministic_local",
+    "providerCalls": 0,
+    "syntheticInjectedInterpretationCallbacks": 1
+  },
+  "limitations": [
+    "Fictional product/stock/measurement/storefront/cart data",
+    "Six unrelated item-naming 503s recorded by signed-in shell; no page exceptions or external requests",
+    "No live-model, Shopify publication, physical handset or commercial outcome validation"
+  ]
+}
