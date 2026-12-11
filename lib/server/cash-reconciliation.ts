@@ -72,9 +72,13 @@ async function readBatch(client: PoolClient, business: string, entity: string, b
   const payout = batch.courier_allocation_report ? readCodPayout(batch.id, (await client.query<CodAllocation>(
     `select a.batch_id,b.courier_remittance as remittance,a.allocation_id,a.shipment_reference,
        a.collected_paise,a.awaiting_paise,a.deduction_paise,a.remittance_amount_paise,
-       a.payout_status,a.processed_at,a.bank_reference,a.import_digest,a.import_line,a.import_name
+       a.payout_status,a.processed_at,a.bank_reference,a.import_digest,a.import_line,a.import_name,
+       prior.evidence as prior_pending
      from cash_fixture.cod_allocations a
      join cash_fixture.batches b on (b.business_id,b.entity_id,b.id)=(a.business_id,a.entity_id,a.batch_id)
+     left join cash_fixture.cod_pending_observations prior
+       on (prior.business_id,prior.entity_id,prior.provider_account,prior.allocation_id)=
+          (a.business_id,a.entity_id,a.provider_account,a.allocation_id)
      where a.business_id=$1 and a.entity_id=$2 and a.provider_account=$4
        and a.shipment_reference in (select shipment_reference from cash_fixture.cod_allocations
          where business_id=$1 and entity_id=$2 and batch_id=$3)

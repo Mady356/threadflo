@@ -1,0 +1,2 @@
+Allocation ID,AWB Number,COD Amount,Collected Amount,Awaiting Remittance,Remittance Number,Deductions,Remittance Amount,Status,Processed Date,Bank Transaction ID
+SYN-COD-ALLOC-02,900000000001,1500.00,1500.00,200.00,SYN-REMIT-02,0.00,300.00,Completed,2026-11-11,SYN-UTR-02

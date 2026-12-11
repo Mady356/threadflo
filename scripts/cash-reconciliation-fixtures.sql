@@ -132,3 +132,14 @@ create table if not exists cash_fixture.cod_allocations (
 create index if not exists cash_cod_allocations_batch on cash_fixture.cod_allocations (business_id,entity_id,batch_id);
 create index if not exists cash_cod_allocations_shipment on cash_fixture.cod_allocations
   (business_id,entity_id,provider_account,shipment_reference);
+
+-- The current row stays keyed by the courier's allocation ID. A completion preserves its prior pending report.
+create table if not exists cash_fixture.cod_pending_observations (
+  business_id uuid not null,
+  entity_id uuid not null,
+  provider_account text not null,
+  allocation_id text not null,
+  evidence jsonb not null check (evidence->>'payout_status' is not distinct from 'pending'),
+  primary key (business_id,entity_id,provider_account,allocation_id),
+  foreign key (business_id,entity_id,provider_account,allocation_id) references cash_fixture.cod_allocations
+);

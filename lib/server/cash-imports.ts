@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
+import type { CodObservation } from "../intelligence/cash-reconciliation/cod-payout";
 import {
   parseCashFile,
   type BankRow,
@@ -20,8 +21,8 @@ export type ImportResult = {
   batch: string | null;
   status: string;
 };
-const conflict = (line: number) =>
-  new AuthError(`Row ${line} conflicts with existing evidence. The file was rolled back.`, 409);
+const conflict = (line: number, reason = "conflicts with existing evidence") =>
+  new AuthError(`Row ${line} ${reason}. The file was rolled back.`, 409);
 
 async function saveBank(
   client: PoolClient,
@@ -78,10 +79,12 @@ async function saveCodBatch(client: PoolClient, key: ScopeKey, row: CodRow | Cod
     `select id,bank_account,settlement_reference,reported_at,courier_allocation_report from cash_fixture.batches
      where business_id=$1 and entity_id=$2 and provider_account=$3 and courier_remittance=$4`, scope,
   );
-  if (!batch || batch.bank_account !== row.bank || batch.courier_allocation_report !== isReport) throw conflict(row.line);
+  if (!batch || batch.courier_allocation_report !== isReport) throw conflict(row.line);
+  if (batch.bank_account !== row.bank) throw conflict(row.line, "changes the bank route for this remittance");
   // Legacy files carry exact batch facts. Allocation rows may omit a date or reference that another row supplies.
-  if ((batch.settlement_reference !== reference && (!isReport || (batch.settlement_reference && reference))) ||
-    (batch.reported_at !== date && (!isReport || (batch.reported_at && date)))) throw conflict(row.line);
+  if (batch.settlement_reference !== reference && (!isReport || (batch.settlement_reference && reference)))
+    throw conflict(row.line, "changes the bank reference for this remittance");
+  if (batch.reported_at !== date && (!isReport || (batch.reported_at && date))) throw conflict(row.line);
   if (isReport && ((!batch.settlement_reference && reference) || (!batch.reported_at && date))) {
     await client.query(
       `update cash_fixture.batches set settlement_reference=coalesce(settlement_reference,$4),reported_at=coalesce(reported_at,$5)
@@ -133,6 +136,29 @@ async function saveCod(
   };
 }
 
+const observationFields = [
+  "collected_paise", "awaiting_paise", "deduction_paise", "remittance_amount_paise",
+  "payout_status", "processed_at", "bank_reference",
+] as const satisfies readonly (keyof CodObservation)[];
+
+function sameObservation(left: CodObservation, right: CodObservation) {
+  return observationFields.every(field => left[field] === right[field]);
+}
+
+async function savePendingObservation(client: PoolClient, id: string[], observation: CodObservation) {
+  const {
+    collected_paise, awaiting_paise, deduction_paise, remittance_amount_paise,
+    payout_status, processed_at, bank_reference, import_digest, import_line, import_name,
+  } = observation;
+  // Copy only observation fields; row identity remains in the foreign key.
+  await client.query(
+    `insert into cash_fixture.cod_pending_observations (business_id,entity_id,provider_account,allocation_id,evidence)
+     values ($1,$2,$3,$4,$5)`,
+    [...id, { collected_paise, awaiting_paise, deduction_paise, remittance_amount_paise,
+      payout_status, processed_at, bank_reference, import_digest, import_line, import_name }],
+  );
+}
+
 async function saveCodAllocation(
   client: PoolClient,
   key: ScopeKey,
@@ -141,32 +167,57 @@ async function saveCodAllocation(
   name: string | null,
 ): Promise<ImportResult> {
   const batch = await saveCodBatch(client, key, row);
-  const facts = [
-    ...key, row.provider, row.allocation, batch, row.shipment, row.collected, row.awaiting,
-    row.deduction, row.remittanceAmount, row.status, row.date, row.reference,
-  ];
-  const saved = await client.query(
+  const id = [...key, row.provider, row.allocation];
+  const incoming: CodObservation = {
+    collected_paise: row.collected, awaiting_paise: row.awaiting, deduction_paise: row.deduction,
+    remittance_amount_paise: row.remittanceAmount, payout_status: row.status, processed_at: row.date,
+    bank_reference: row.reference, import_digest: digest, import_line: row.line, import_name: name,
+  };
+  const { rows: [current] } = await client.query<CodObservation & {
+    batch_id: string; shipment_reference: string; prior_pending: CodObservation | null;
+  }>(
+    `select a.batch_id,a.shipment_reference,a.collected_paise,a.awaiting_paise,a.deduction_paise,a.remittance_amount_paise,
+       a.payout_status,a.processed_at,a.bank_reference,a.import_digest,a.import_line,a.import_name,prior.evidence as prior_pending
+     from cash_fixture.cod_allocations a
+     left join cash_fixture.cod_pending_observations prior using (business_id,entity_id,provider_account,allocation_id)
+     where a.business_id=$1 and a.entity_id=$2 and a.provider_account=$3 and a.allocation_id=$4`, id,
+  );
+  const status = row.status === "completed" ? "Courier-reported completed payout"
+    : row.status === "pending" ? "Planned payout" : "Payout status unknown";
+  const result = { line: row.line, reference: row.allocation, batch, status };
+  if (current) {
+    if (current.batch_id !== batch || current.shipment_reference !== row.shipment)
+      throw conflict(row.line, "reuses this allocation ID for another shipment or remittance");
+    if (sameObservation(current, incoming)) return { ...result, added: false };
+    if (current.collected_paise !== null && row.collected !== null && current.collected_paise !== row.collected)
+      throw conflict(row.line, "changes the original collection for this allocation");
+
+    // Only pending -> completed advances the current record. File arrival order is irrelevant.
+    if (current.payout_status === "completed" && row.status === "pending") {
+      if (current.prior_pending && !sameObservation(current.prior_pending, incoming)) throw conflict(row.line);
+      if (!current.prior_pending) await savePendingObservation(client, id, incoming);
+      return { ...result, added: !current.prior_pending, status: "Earlier pending report · payout already completed" };
+    }
+    if (current.payout_status === "completed" && row.status === "completed" &&
+      (current.remittance_amount_paise !== row.remittanceAmount || current.bank_reference !== row.reference))
+      throw conflict(row.line, "contradicts the completed payout amount or bank reference for this allocation");
+    if (current.payout_status !== "pending" || row.status !== "completed") throw conflict(row.line);
+    await savePendingObservation(client, id, current);
+  }
+
+  await client.query(
     `insert into cash_fixture.cod_allocations
      (business_id,entity_id,provider_account,allocation_id,batch_id,shipment_reference,collected_paise,awaiting_paise,
       deduction_paise,remittance_amount_paise,payout_status,processed_at,bank_reference,import_digest,import_line,import_name)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) on conflict do nothing`,
-    [...facts, digest, row.line, name],
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+     on conflict (business_id,entity_id,provider_account,allocation_id) do update set
+       collected_paise=excluded.collected_paise, awaiting_paise=excluded.awaiting_paise,
+       deduction_paise=excluded.deduction_paise, remittance_amount_paise=excluded.remittance_amount_paise,
+       payout_status=excluded.payout_status, processed_at=excluded.processed_at, bank_reference=excluded.bank_reference,
+       import_digest=excluded.import_digest, import_line=excluded.import_line, import_name=excluded.import_name`,
+    [...id, batch, row.shipment, ...observationFields.map(field => incoming[field]), digest, row.line, name],
   );
-  if (!saved.rowCount) {
-    const exact = await client.query(
-      `select 1 from cash_fixture.cod_allocations
-       where business_id=$1 and entity_id=$2 and provider_account=$3 and allocation_id=$4
-         and batch_id=$5 and shipment_reference=$6
-         and collected_paise is not distinct from $7::bigint and awaiting_paise is not distinct from $8::bigint
-         and deduction_paise is not distinct from $9::bigint and remittance_amount_paise is not distinct from $10::bigint
-         and payout_status is not distinct from $11::text and processed_at is not distinct from $12::date
-         and bank_reference is not distinct from $13::text`, facts,
-    );
-    if (!exact.rowCount) throw conflict(row.line);
-  }
-  const status = row.status === "completed" ? "Courier-reported completed payout"
-    : row.status === "pending" ? "Planned payout" : "Payout status unknown";
-  return { line: row.line, reference: row.allocation, added: Boolean(saved.rowCount), batch, status };
+  return { ...result, added: true };
 }
 
 type BankReview = {

@@ -283,8 +283,8 @@ async function main() {
     const total = (label: string, value: string) => check(totals.getByText(label, { exact: true }).locator("..").locator("dd")).toHaveText(value);
     const receiptRow = (allocation: string) => receipt.getByRole("listitem").filter({ hasText: allocation });
     const openCompleted = () => receiptRow("SYN-COD-ALLOC-01").getByRole("link", { name: "View settlement" }).click();
-    const bankRow = (accounts: ReportScope, record: string, paise: string) =>
-      `${accounts.bank},${accounts.provider},${record},SYN-UTR-01,2026-11-10,${paise}`;
+    const bankRow = (accounts: ReportScope, record: string, value: string, reference = "SYN-UTR-01") =>
+      `${accounts.bank},${accounts.provider},${record},${reference},2026-11-11,${value}`;
 
     await allBatches.click();
     const matchedAccounts = { bank: "Partial match bank", provider: "Partial match courier" };
@@ -300,7 +300,7 @@ async function main() {
     await check(remittance).toContainText("Original collections for these shipments · ₹1,500.00");
     const completedAllocation = remittance.getByText("Installment SYN-COD-ALLOC-01 · Completed payout", { exact: true });
     await completedAllocation.click();
-    await check(remittance.getByText("cod-remittance.csv · row 2", { exact: true })).toBeVisible();
+    await check(completedAllocation.locator("..").getByText("cod-remittance.csv · row 2", { exact: true })).toBeVisible();
     await check(remittance).toContainText("Deduction reported₹20.00");
     record("Partial COD matched with balance at courier", await monitor());
 
@@ -314,7 +314,7 @@ async function main() {
     await total("Still with courier", "₹500.00");
     await check(page.getByText("Awaiting courier payout", { exact: true })).toBeVisible();
     await plannedAllocation.click();
-    await check(remittance.getByText("cod-remittance.csv · row 3", { exact: true })).toBeVisible();
+    await check(plannedAllocation.locator("..").getByText("cod-remittance.csv · row 3", { exact: true })).toBeVisible();
     await check(remittance).toContainText("Planned payout amount₹300.00");
     await check(remittance).toContainText("Original collections for these shipments · ₹1,500.00");
     record("Separate planned COD installment", await monitor());
@@ -372,10 +372,109 @@ async function main() {
     record("Partial COD after verified bank correction and replay", partialResolved);
     await page.screenshot({ path: join(output, "cash-04-partial-cod-resolution-mobile.png"), fullPage: true });
 
+    const completionName = "cod-remittance-completed.csv";
+    const completionCsv = await readFile(new URL("./research/fixtures/logistics/reports/" + completionName, import.meta.url), "utf8");
+    const openInstallment = () => receiptRow("SYN-COD-ALLOC-02").getByRole("link", { name: "View settlement" }).click();
+    const completedInstallment = remittance.getByText("Installment SYN-COD-ALLOC-02 · Completed payout", { exact: true });
+    const transitions: Array<{ stage: string; courier: string | null; expectedPaise: string | null;
+      bankPaise: string | null; balancePaise: string | null }> = [];
+    function recordTransition(stage: string, result: Awaited<ReturnType<typeof settlementDetail>>) {
+      transitions.push({ stage, courier: result.payout?.installments[0]?.payout_status ?? null,
+        expectedPaise: result.check.expectedPaise, bankPaise: result.check.actualPaise,
+        balancePaise: result.payout?.awaitingPaise ?? null });
+    }
+
+    await allBatches.click();
+    const courierFirst = { bank: "Transition bank", provider: "Transition courier" };
+    await uploadFile("cod_allocations", reportName, reportCsv, courierFirst);
+    await openInstallment();
+    await total("Expected in this bank payout", "Unknown");
+    await total("Verified bank credits", "Unknown");
+    await total("Still with courier", "₹500.00");
+    await check(page.getByText("Awaiting courier payout", { exact: true })).toBeVisible();
+    recordTransition("Original installment", await monitor());
+
+    await allBatches.click();
+    await uploadFile("cod_allocations", completionName, completionCsv, courierFirst);
+    await openInstallment();
+    await total("Expected in this bank payout", "₹300.00");
+    await total("Verified bank credits", "Unknown");
+    await total("Still with courier", "₹200.00");
+    await check(page.getByText("Awaiting bank evidence", { exact: true })).toBeVisible();
+    await check(remittance).toContainText("Courier balance source · cod-remittance-completed.csv · row 2");
+    await check(remittance).toContainText("Original collections for these shipments · ₹1,500.00");
+    await completedInstallment.click();
+    await check(completedInstallment.locator("..")).toContainText("Courier-reported paid₹300.00");
+    const earlierReport = completedInstallment.locator("..").getByText("Earlier courier report · Planned payout", { exact: true });
+    await earlierReport.click();
+    await check(earlierReport.locator("..").getByText("cod-remittance.csv · row 3", { exact: true })).toBeVisible();
+    await check(earlierReport.locator("..")).toContainText("Awaiting remittance reported₹500.00");
+    const courierPaid = await monitor();
+    assert.equal(courierPaid.payout?.installments.length, 1);
+    assert.equal(courierPaid.check.linked.length, 0);
+    assert.deepEqual(courierPaid.events, []);
+    recordTransition("Courier completion arrives first", courierPaid);
+
+    await allBatches.click();
+    const paidBankRow = bankRow(courierFirst, "INSTALLMENT-300", "300.00", "SYN-UTR-02");
+    await upload("bank", paidBankRow);
+    await receipt.getByRole("link", { name: "View settlement" }).click();
+    await total("Verified bank credits", "₹300.00");
+    await total("Bank difference", "₹0.00");
+    await total("Still with courier", "₹200.00");
+    await check(page.getByText("Payout matched", { exact: true })).toBeVisible();
+    const courierVerified = await monitor();
+    assert.deepEqual(courierVerified.check.linked.map(credit => credit.statement_record), ["INSTALLMENT-300"]);
+    assert.deepEqual(courierVerified.events, []);
+    recordTransition("Corresponding bank credit verified", courierVerified);
+
+    const reportHeaders = { "Content-Type": "text/csv", "X-Cash-Bank-Account": courierFirst.bank,
+      "X-Cash-Courier-Account": courierFirst.provider };
+    const transitionReplays = await Promise.all([
+      page.request.post(`${endpoint}?entity=${entity}&import=cod_allocations`, { data: completionCsv, headers: reportHeaders }),
+      page.request.post(`${endpoint}?entity=${entity}&import=cod_allocations`, { data: reportCsv, headers: reportHeaders }),
+      page.request.post(`${endpoint}?entity=${entity}&import=bank`, {
+        data: csvHeaders.bank + "\n" + paidBankRow, headers: { "Content-Type": "text/csv" },
+      }),
+    ]);
+    for (const response of transitionReplays) {
+      assert.equal(response.status(), 200, await response.text());
+      assert.ok((await response.json() as Awaited<ReturnType<typeof importCashFile>>).results.every(row => !row.added));
+    }
+    assert.deepEqual(await monitor(), courierVerified);
+
+    await allBatches.click();
+    const bankFirst = { bank: "Bank first INR", provider: "Bank first courier" };
+    await uploadFile("cod_allocations", reportName, reportCsv, bankFirst);
+    const pendingLink = await receiptRow("SYN-COD-ALLOC-02").getByRole("link", { name: "View settlement" }).getAttribute("href");
+    assert.ok(pendingLink);
+    await upload("bank", bankRow(bankFirst, "BANK-FIRST-300", "300.00", "SYN-UTR-02"));
+    await check(receipt).toContainText("No matching settlement");
+    await page.goto(origin + pendingLink);
+    await check(page.getByText("Awaiting courier payout", { exact: true })).toBeVisible();
+    await total("Verified bank credits", "Unknown");
+    recordTransition("Bank credit posted first", await monitor());
+    await allBatches.click();
+    const noBalance = completionCsv.replace(",200.00,SYN-REMIT-02", ",,SYN-REMIT-02");
+    await uploadFile("cod_allocations", "completion-without-balance.csv", noBalance, bankFirst);
+    await openInstallment();
+    await total("Expected in this bank payout", "₹300.00");
+    await total("Verified bank credits", "₹300.00");
+    await total("Bank difference", "₹0.00");
+    await total("Still with courier", "Unknown");
+    await check(page.getByText("Payout matched", { exact: true })).toBeVisible();
+    const bankVerified = await monitor();
+    assert.deepEqual(bankVerified.check.linked.map(credit => credit.statement_record), ["BANK-FIRST-300"]);
+    assert.equal(bankVerified.payout?.installments[0]?.prior_pending?.awaiting_paise, "50000");
+    assert.deepEqual(bankVerified.events, []);
+    recordTransition("Later courier completion omits the balance", bankVerified);
+    await page.screenshot({ path: join(output, "cash-05-completed-cod-installment-mobile.png"), fullPage: true });
+
     assert.deepEqual(errors, []);
     assert.deepEqual(failedRequests, []);
     assert.deepEqual(externalRequests, []);
     console.table(stages);
+    console.table(transitions);
     console.log(`PASS signed-in Cash workflow and evidence-only resolution. Case ${initial.case.id}.`);
   } finally {
     await browser.close();

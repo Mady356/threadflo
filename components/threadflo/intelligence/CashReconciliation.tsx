@@ -3,7 +3,7 @@
 import { CashImports } from "./CashImports";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { CodAllocation } from "@/lib/intelligence/cash-reconciliation/cod-payout";
+import type { CodAllocation, CodObservation } from "@/lib/intelligence/cash-reconciliation/cod-payout";
 import { formatPaise, type Credit } from "@/lib/intelligence/cash-reconciliation/settlement";
 import type { listSettlementBatches, settlementDetail } from "@/lib/server/cash-reconciliation";
 
@@ -53,6 +53,24 @@ function BankCredit({ credit, explanation, bank }: { credit: Credit; explanation
   );
 }
 
+function ReportSource({ row }: { row: CodObservation }) {
+  return <span title={row.import_digest}>{row.import_name ?? row.import_digest.slice(0, 12)} · row {row.import_line}</span>;
+}
+
+function CourierObservation({ row }: { row: CodObservation }) {
+  return <>
+    <div><dt>Original collection reported</dt><dd>{amount(row.collected_paise)}</dd></div>
+    <div><dt>Awaiting remittance reported</dt><dd>{amount(row.awaiting_paise)}</dd></div>
+    <div><dt>Deduction reported</dt><dd>{amount(row.deduction_paise)}</dd></div>
+    <div><dt>{row.payout_status === "completed" ? "Courier-reported paid"
+      : row.payout_status === "pending" ? "Planned payout amount" : "Remittance amount reported"}</dt>
+      <dd>{amount(row.remittance_amount_paise)}</dd></div>
+    <div><dt>Processed date</dt><dd>{row.processed_at ? formatDate.format(new Date(row.processed_at)) : "Unknown"}</dd></div>
+    <div><dt>Bank reference reported</dt><dd>{row.bank_reference ?? "Unknown"}</dd></div>
+    <div><dt>Source file</dt><dd><ReportSource row={row} /></dd></div>
+  </>;
+}
+
 function CourierAllocation({ row, batch }: { row: CodAllocation; batch: string }) {
   const status = row.payout_status === "completed" ? "Completed payout"
     : row.payout_status === "pending" ? "Planned payout" : "Payout status unknown";
@@ -61,16 +79,12 @@ function CourierAllocation({ row, batch }: { row: CodAllocation; batch: string }
     <dl className="in-order-states">
       <div><dt>Shipment AWB</dt><dd>{row.shipment_reference}</dd></div>
       <div><dt>Remittance</dt><dd>{row.remittance}</dd></div>
-      <div><dt>Original collection reported</dt><dd>{amount(row.collected_paise)}</dd></div>
-      <div><dt>Awaiting remittance reported</dt><dd>{amount(row.awaiting_paise)}</dd></div>
-      <div><dt>Deduction reported</dt><dd>{amount(row.deduction_paise)}</dd></div>
-      <div><dt>{row.payout_status === "completed" ? "Courier-reported paid"
-        : row.payout_status === "pending" ? "Planned payout amount" : "Remittance amount reported"}</dt>
-        <dd>{amount(row.remittance_amount_paise)}</dd></div>
-      <div><dt>Processed date</dt><dd>{row.processed_at ? formatDate.format(new Date(row.processed_at)) : "Unknown"}</dd></div>
-      <div><dt>Bank reference reported</dt><dd>{row.bank_reference ?? "Unknown"}</dd></div>
-      <div><dt>Source file</dt><dd title={row.import_digest}>{row.import_name ?? row.import_digest.slice(0, 12)} · row {row.import_line}</dd></div>
+      <CourierObservation row={row} />
     </dl>
+    {row.prior_pending && <details className="in-order-source">
+      <summary>Earlier courier report · Planned payout</summary>
+      <dl className="in-order-states"><CourierObservation row={row.prior_pending} /></dl>
+    </details>}
     {row.batch_id !== batch && <Link href={cashLink(`&batch=${row.batch_id}`)}>Open remittance {row.remittance}</Link>}
   </details>;
 }
@@ -140,6 +154,7 @@ function Settlement({ entity, batch, caseId }: { entity: string; batch: string |
           {payout.shipments.map(shipment => <section key={shipment.reference}>
             <h4>Shipment {shipment.reference}</h4>
             <p>Collected {amount(shipment.collectedPaise)} · still with courier {amount(shipment.awaitingPaise)}</p>
+            {shipment.awaitingSource && <p><small>Courier balance source · <ReportSource row={shipment.awaitingSource} /></small></p>}
             {shipment.allocations.map(row => <CourierAllocation key={row.allocation_id} row={row} batch={record.id} />)}
           </section>)}
         </> : <ul>{detail.codRows.map(row => <li key={row.order_reference}>

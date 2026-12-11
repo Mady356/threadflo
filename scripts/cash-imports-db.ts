@@ -189,9 +189,123 @@ async function exercisePartialCod() {
   };
 }
 
+async function exerciseCodCompletion() {
+  const load = (name: string) => readFile(new URL("./research/fixtures/logistics/reports/" + name, import.meta.url), "utf8");
+  const originalName = "cod-remittance.csv";
+  const completionName = "cod-remittance-completed.csv";
+  const [original, completion] = await Promise.all([load(originalName), load(completionName)]);
+  const accountsForTest = () => ({ bank: `COD transition bank ${randomUUID()}`, provider: `COD courier ${randomUUID()}` });
+  type Accounts = ReturnType<typeof accountsForTest>;
+
+  const courier = (accounts: Accounts, csv: string, name: string) =>
+    importCashFile(owner, entity, "cod_allocations", csv, name, accounts);
+  const bank = (accounts: Accounts, id: string, amount: string, reference = "SYN-UTR-02") =>
+    importCashFile(owner, entity, "bank", csvHeaders.bank + "\n" +
+      `${accounts.bank},${accounts.provider},${id},${reference},2026-11-11,${amount}`, "cod-bank.csv");
+  const check = (batch: string) => settlementDetail(owner, entity, { batch }, true);
+  const reportState = (detail: Awaited<ReturnType<typeof check>>) => [
+    detail.payout?.installments[0].payout_status, detail.check.expectedPaise, detail.check.actualPaise, detail.payout?.awaitingPaise,
+  ];
+
+  const accounts = accountsForTest();
+  const originalReceipt = await courier(accounts, original, originalName);
+  const [earlier, installment] = originalReceipt.results.map(row => row.batch!);
+  await bank(accounts, "EARLIER", "930", "SYN-UTR-01");
+  const earlierOpen = await check(earlier);
+  await bank(accounts, "EARLIER-CORRECTION", "50", "SYN-UTR-01");
+  const earlierResolved = await check(earlier);
+  assert.equal(earlierResolved.case?.id, earlierOpen.case?.id);
+  assert.deepEqual(earlierResolved.events.map(event => event.event), ["opened", "resolved"]);
+
+  const pending = await check(installment);
+  assert.deepEqual(reportState(pending), ["pending", null, null, "50000"]);
+  assert.equal(pending.case, null);
+  const receipt = await courier(accounts, completion, completionName);
+  assert.equal(receipt.results[0].batch, installment);
+  assert.ok(receipt.results[0].added);
+  const paid = await check(installment);
+  assert.deepEqual(reportState(paid), ["completed", "30000", null, "20000"]);
+  assert.equal(paid.check.status, "awaiting_bank_evidence");
+  assert.equal(paid.payout?.collectedPaise, "150000");
+  assert.equal(paid.payout?.installments.length, 1);
+  const row = paid.payout?.installments[0];
+  assert.deepEqual([row?.allocation_id, row?.import_name, row?.import_line, row?.import_digest],
+    ["SYN-COD-ALLOC-02", completionName, 2, receipt.digest]);
+  assert.deepEqual([row?.prior_pending?.import_name, row?.prior_pending?.import_line, row?.prior_pending?.import_digest,
+    row?.prior_pending?.payout_status, row?.prior_pending?.awaiting_paise],
+  [originalName, 3, originalReceipt.digest, "pending", "50000"]);
+  assert.equal(paid.payout?.shipments[0].awaitingSource?.import_name, completionName);
+
+  await bank(accounts, "INSTALLMENT", "300");
+  const verified = await check(installment);
+  assert.deepEqual(reportState(verified), ["completed", "30000", "30000", "20000"]);
+  assert.equal(verified.check.differencePaise, "0");
+  assert.deepEqual(verified.check.linked.map(credit => credit.statement_record), ["INSTALLMENT"]);
+  assert.deepEqual(verified.events, []);
+  const reimports = await Promise.all([
+    courier(accounts, completion, completionName), courier(accounts, original, originalName),
+    courier(accounts, completion, completionName), bank(accounts, "INSTALLMENT", "300"),
+  ]);
+  assert.ok(reimports.every(file => file.results.every(line => !line.added)));
+  const replayed = await Promise.all([check(installment), check(installment)]);
+  assert.deepEqual(replayed, [verified, verified]);
+  const unchanged = await check(earlier);
+  assert.deepEqual(unchanged.check, earlierResolved.check);
+  assert.deepEqual(unchanged.events, earlierResolved.events);
+  assert.equal(unchanged.case?.id, earlierResolved.case?.id);
+  assert.equal(unchanged.payout?.awaitingPaise, "20000");
+  await assert.rejects(settlementDetail(owner, otherEntity, { batch: installment }), { status: 404 });
+
+  const [header, completedRow] = completion.trimEnd().split(/\r?\n/);
+  const rollbackRow = completedRow.replace("SYN-COD-ALLOC-02", "ROLLBACK-ALLOC")
+    .replace("SYN-REMIT-02", "ROLLBACK-REMIT").replace("SYN-UTR-02", "ROLLBACK-UTR");
+  const changedFile = (changed: string) => [header, rollbackRow, changed].join("\n");
+  const failures = [
+    { scope: accounts, csv: completedRow.replace("900000000001", "900000000002"), message: /shipment or remittance/ },
+    { scope: accounts, csv: completedRow.replace("SYN-REMIT-02", "OTHER-REMIT"), message: /shipment or remittance/ },
+    { scope: { ...accounts, bank: "Different route" }, csv: completedRow, message: /bank route/ },
+    { scope: accounts, csv: completedRow.replace(",300.00,Completed", ",301.00,Completed"), message: /completed payout amount/ },
+    { scope: accounts, csv: completedRow.replace("SYN-UTR-02", "OTHER-UTR"), message: /bank reference/ },
+  ];
+  for (const failure of failures) {
+    await assert.rejects(courier(failure.scope, changedFile(failure.csv), "conflict.csv"),
+      { status: 409, message: failure.message });
+  }
+  assert.deepEqual((await listSettlementBatches(owner, entity))
+    .filter(batch => batch.provider_account === accounts.provider).map(batch => batch.courier_remittance).sort(),
+  ["SYN-REMIT-01", "SYN-REMIT-02"]);
+  assert.deepEqual(await check(installment), verified);
+
+  const bankFirst = accountsForTest();
+  const secondOriginal = await courier(bankFirst, original, originalName);
+  const second = secondOriginal.results[1].batch!;
+  assert.equal((await bank(bankFirst, "INSTALLMENT", "300")).results[0].batch, null);
+  assert.deepEqual(reportState(await check(second)), ["pending", null, null, "50000"]);
+  const omittedBalance = completion.replace(",200.00,SYN-REMIT-02", ",,SYN-REMIT-02");
+  await courier(bankFirst, omittedBalance, "cod-remittance-no-balance.csv");
+  const unknown = await check(second);
+  assert.deepEqual(reportState(unknown), ["completed", "30000", "30000", null]);
+  assert.equal(unknown.payout?.installments[0].prior_pending?.awaiting_paise, "50000");
+  assert.equal(unknown.payout?.shipments[0].awaitingSource, null);
+  assert.equal(unknown.check.linked.length, 1);
+  assert.equal(unknown.events.length, 0);
+
+  // The completion can be read before the older pending export, even on the same processing day.
+  const completedFirst = accountsForTest();
+  const sameDay = completion.replace("2026-11-11", "2026-11-10");
+  const sameDayReceipt = await courier(completedFirst, sameDay, "same-day-completion.csv");
+  await Promise.all([courier(completedFirst, original, originalName), courier(completedFirst, original, originalName)]);
+  const sameDayCheck = await check(sameDayReceipt.results[0].batch!);
+  assert.deepEqual(reportState(sameDayCheck), ["completed", "30000", null, "20000"]);
+  assert.equal(sameDayCheck.payout?.installments[0].prior_pending?.import_line, 3);
+
+  return { pending: reportState(pending), courierFirst: reportState(paid), verified: reportState(verified),
+    bankFirstWithoutBalance: reportState(unknown), earlierEvents: unchanged.events.map(event => event.event) };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   exerciseCashImports()
-    .then(async legacy => ({ legacy, partial: await exercisePartialCod() }))
+    .then(async legacy => ({ legacy, partial: await exercisePartialCod(), completion: await exerciseCodCompletion() }))
     .then(console.log)
     .catch((error) => {
       console.error(error);
