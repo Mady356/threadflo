@@ -1,0 +1,125 @@
+{
+  "version": "17.10 (Debian 17.10-1.pgdg13+1)",
+  "fixture": {
+    "events": 120000,
+    "signals": 8000,
+    "issues": 20000,
+    "workers": 80
+  },
+  "reports": [
+    {
+      "days": 7,
+      "matchingWorkflowEvents": 70,
+      "workflow": {
+        "samples": 10,
+        "p50Ms": 2.025,
+        "p95Ms": 5.794,
+        "sharedBlocks": 328,
+        "plan": [
+          "Result",
+          "Aggregate",
+          "ops_events_time_idx",
+          "Aggregate",
+          "Subquery Scan",
+          "Limit",
+          "Sort",
+          "ops_events_time_idx"
+        ]
+      },
+      "signals": {
+        "samples": 10,
+        "p50Ms": 0.953,
+        "p95Ms": 2.393,
+        "sharedBlocks": 214,
+        "plan": [
+          "Result",
+          "Aggregate",
+          "Seq Scan",
+          "Aggregate",
+          "Subquery Scan",
+          "Limit",
+          "Sort",
+          "Seq Scan"
+        ]
+      },
+      "integrations": {
+        "samples": 10,
+        "p50Ms": 0.639,
+        "p95Ms": 1.182,
+        "sharedBlocks": 164,
+        "plan": [
+          "Aggregate",
+          "ops_events_time_idx"
+        ]
+      }
+    },
+    {
+      "days": 90,
+      "matchingWorkflowEvents": 900,
+      "workflow": {
+        "samples": 10,
+        "p50Ms": 19.731,
+        "p95Ms": 26.246,
+        "sharedBlocks": 4898,
+        "plan": [
+          "Result",
+          "Aggregate",
+          "Seq Scan",
+          "Aggregate",
+          "Subquery Scan",
+          "Limit",
+          "Sort",
+          "Seq Scan"
+        ]
+      },
+      "signals": {
+        "samples": 10,
+        "p50Ms": 3.087,
+        "p95Ms": 5.541,
+        "sharedBlocks": 214,
+        "plan": [
+          "Result",
+          "Aggregate",
+          "Seq Scan",
+          "Aggregate",
+          "Subquery Scan",
+          "Limit",
+          "Sort",
+          "Seq Scan"
+        ]
+      },
+      "integrations": {
+        "samples": 10,
+        "p50Ms": 12.632,
+        "p95Ms": 23.28,
+        "sharedBlocks": 2449,
+        "plan": [
+          "Aggregate",
+          "Seq Scan"
+        ]
+      }
+    }
+  ],
+  "incidents": {
+    "samples": 10,
+    "p50Ms": 0.694,
+    "p95Ms": 0.912,
+    "sharedBlocks": 366,
+    "plan": [
+      "Aggregate",
+      "Bitmap Heap Scan",
+      "support_issues_status_idx"
+    ]
+  },
+  "heartbeat": {
+    "samples": 10,
+    "p50Ms": 0.022,
+    "p95Ms": 0.048,
+    "sharedBlocks": 1,
+    "plan": [
+      "Limit",
+      "Sort",
+      "Seq Scan"
+    ]
+  }
+}

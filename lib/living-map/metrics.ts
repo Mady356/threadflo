@@ -213,15 +213,22 @@ function finish(metric: MetricDefinition, nodeId: string, inputs: MetricInputs, 
 
 const inWindow = (at: string, window: Window) => at >= window.from && at <= window.to;
 
-function outcomeEvents(node: GraphNode, rows: OpsEventRow[]) {
+function outcomeEvents<Row extends Pick<OpsEventRow, "name">>(node: GraphNode, rows: Row[]) {
   const success = new Set<string>(node.telemetry?.outcomes?.success || []);
   const failure = new Set<string>(node.telemetry?.outcomes?.failure || []);
   return rows.flatMap((row) => success.has(row.name) ? [{ row, failed: false }] : failure.has(row.name) ? [{ row, failed: true }] : []);
 }
 
-function failureRate(node: GraphNode, rows: OpsEventRow[]): MetricCounts {
+export type WorkflowFailureEvent = Pick<OpsEventRow, "name" | "business_id" | "occurred_at">;
+
+function failureRate(node: GraphNode, rows: WorkflowFailureEvent[]): MetricCounts {
   const events = outcomeEvents(node, rows);
   return { numerator: events.filter((event) => event.failed).length, denominator: events.length, sampleSize: events.length, businesses: new Set(events.map((event) => event.row.business_id)) };
+}
+
+export function workflowFailureMetric(node: GraphNode, inputs: MetricInputs, rows: WorkflowFailureEvent[]) {
+  const metric = metricsForNode(node.id).find(definition => definition.id === "workflow.failure_rate");
+  return metric ? finish(metric, node.id, inputs, failureRate(node, rows)) : null;
 }
 
 function retryRate(node: GraphNode, rows: OpsEventRow[]): MetricCounts {

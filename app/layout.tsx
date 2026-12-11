@@ -2,14 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
 import { appDescription, appLabel, pwaEnvironment, releaseId } from "@/lib/pwa-release";
-import { PWAClient } from "@/components/pwa/PWAClient";
 import { AppShell } from "@/components/AppShell";
 import { AuthProvider } from "@/lib/auth";
 import { BRAND } from "@/lib/branding";
-import { OSStoreProvider } from "@/lib/os-store-provider";
-import { WorkspaceBootstrapProvider } from "@/lib/workspace-bootstrap";
-import { PhaseProvider } from "@/lib/phase-context";
-import { PerformanceDiagnostics,PerformanceBoundary } from '@/components/PerformanceDiagnostics';
 import { isMarketingHost } from "@/lib/marketing";
 import { isBridgeHost } from "@/lib/bridge/host";
 import { BridgeSurface } from "@/components/bridge/BridgeSurface";
@@ -97,20 +92,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </>}
       </head>
       <body>
-        {inspection || designReview ? children : marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : isolatedResearch ? <AuthProvider>{children}</AuthProvider> : <>
-          <PerformanceDiagnostics/>
-          <AuthProvider>
-            <PWAClient releaseId={releaseId}>
-              <WorkspaceBootstrapProvider>
-                <PhaseProvider>
-                  <OSStoreProvider>
-                    <PerformanceBoundary><AppShell environment={pwaEnvironment}>{children}</AppShell></PerformanceBoundary>
-                  </OSStoreProvider>
-                </PhaseProvider>
-              </WorkspaceBootstrapProvider>
-            </PWAClient>
-          </AuthProvider>
-        </>}
+        {inspection || designReview || marketing ? children : bridge ? <AuthProvider><BridgeSurface>{children}</BridgeSurface></AuthProvider> : isolatedResearch ? <AuthProvider>{children}</AuthProvider> : (
+          <AppShell environment={pwaEnvironment} releaseId={releaseId}>{children}</AppShell>
+        )}
       </body>
     </html>
   );

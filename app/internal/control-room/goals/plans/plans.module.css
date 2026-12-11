@@ -1,0 +1,7 @@
+.workspace { overflow-wrap: anywhere; }
+.workspace :where(section, article, aside, details, form, label, textarea, select, pre) { min-width: 0; max-width: 100%; }
+.workspace aside ul { display: grid; gap: 8px; padding-left: 0; list-style: none; }
+.workspace aside button { width: 100%; text-align: left; white-space: normal; }
+.workspace article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.workspace article :where(ul, ol) { padding-inline-start: 22px; }
+.workspace pre { overflow-wrap: normal; }

@@ -1,0 +1,799 @@
+{
+  "cli": "0.169.0-alpha.11.1",
+  "transport": "signed-in app-server over stdio with native environments disabled",
+  "image": "sha256:d3da0217bd27294a91acf5bee69e977863bfac24a4d9cb70a23b6fe5d6632b32",
+  "cost": null,
+  "independentReadinessWitness": {
+    "baseline": {
+      "passed": false,
+      "elapsedMs": 41054,
+      "assertionWitness": true
+    },
+    "candidate": {
+      "passed": true,
+      "elapsedMs": 51026,
+      "assertionWitness": true
+    },
+    "candidateSourceHash": "306d698338c89774979e9910dcdf7b79927b615af65c3d2ee950fa8e1984123e",
+    "fixtureSha256": "97b5502215966c01f4d80ef88883966928548a118729dcceaeb97cb48c797384"
+  },
+  "browser": {
+    "founderIntake": 200,
+    "exactApproval": [
+      200,
+      200
+    ],
+    "ordinaryOperator": 404,
+    "wrongOrigin": 403,
+    "desktop": 1320,
+    "mobile": 390,
+    "viewportOverflow": false,
+    "pauseResume": true,
+    "observedOverlap": {
+      "path": "lib/living-map/engineering-coordination.ts",
+      "blockedGoal": "conflictOrder",
+      "owner": "readiness"
+    }
+  },
+  "goals": {
+    "readiness": {
+      "source": "0a76b24af49cefb262a228d43ee9ea1d6a0ea3a8",
+      "objective": "Make the Living Map engineering coordination report explain when selected tasks are ready or blocked. Distinguish a circular dependency from a prerequisite that lacks an accepted and evidenced handoff. Preserve existing overlap and conflict reporting, keep ordering deterministic, and add regression coverage for the two blocked cases.",
+      "status": "completed",
+      "reason": "human_review_accepted",
+      "plan": {
+        "interpretation": "Add a readiness result for each selected task to the operator-only Living Map coordination report. A task is blocked if it belongs to a dependency cycle or if any direct prerequisite lacks an accepted handoff with review evidence. Report both reasons when they apply. Detect cycles across the full task graph and report readiness for selected tasks in registry order.",
+        "systems": [
+          "Living Map engineering coordination owns dependency analysis, path overlaps, and assumption conflicts.",
+          "Living Map engineering health already includes the coordination result in its operator-only report.",
+          "The pinned engineering registry supplies task, handoff, and evidence records."
+        ],
+        "reads": [
+          "lib/living-map/engineering-coordination.ts",
+          "lib/living-map/engineering-health.ts",
+          "lib/living-map/engineering-registry.ts"
+        ],
+        "checks": [
+          "types",
+          "lint",
+          "control-room",
+          "living-map"
+        ],
+        "acceptance": [
+          "Every selected task has a ready or blocked status and a deterministic list of blocker reasons. Changing the order of selected IDs produces the same report.",
+          "A selected member of a cycle reports a cycle blocker even when every cycle member has an accepted, evidenced handoff and another cycle member is outside the selection.",
+          "An acyclic task reports the prerequisite ID when its handoff is absent, has a status other than accepted, or lacks review evidence. The same task is ready once every prerequisite has an accepted, evidenced handoff.",
+          "Existing task, unresolved-dependency, path-overlap, and assumption-conflict results retain their contents and ordering. The existing operator report exposes the additive readiness data."
+        ],
+        "risks": [
+          "Checking only selected tasks would miss cycles that pass through unselected tasks.",
+          "Treating acceptance alone as sufficient would weaken the existing review-evidence requirement.",
+          "Reordering existing report fields could affect consumers that rely on registry order."
+        ],
+        "requirements": "Use source revision 0a76b24af49cefb262a228d43ee9ea1d6a0ea3a8, the local TypeScript test runner, and synthetic task and handoff records. Run the new fixture directly alongside the listed checks. Preserve merchant workflows, operator authorization, evidence scope and provenance, trusted tests, routes, and deployment settings. Use repository-local resources only.",
+        "tasks": [
+          {
+            "id": "readiness",
+            "title": "Add per-task readiness using the existing cycle detector and accepted-handoff evidence rule",
+            "depends": [],
+            "writes": [
+              "lib/living-map/engineering-coordination.ts"
+            ]
+          },
+          {
+            "id": "regression",
+            "title": "Add a fixture for cycle blockers, handoff blockers, and the ready case",
+            "depends": [
+              "readiness"
+            ],
+            "writes": [
+              "scripts/engineering-workspace-fixtures/engineering-coordination-readiness.test.ts"
+            ]
+          }
+        ],
+        "reviewRequired": true
+      },
+      "planDigest": "ca648ba92b05ad7c20af1a08ad6c20c63862ee048fa93b741e302ba8687d5f3c",
+      "tasks": [
+        {
+          "id": "readiness",
+          "status": "complete",
+          "handoff": {
+            "paths": [
+              "lib/living-map/engineering-coordination.ts"
+            ],
+            "digest": "6a5cc65a81a84bc5c09cfadba79007a0b58d16752c42c751231bf15d51f4898c"
+          }
+        },
+        {
+          "id": "regression",
+          "status": "complete",
+          "handoff": {
+            "paths": [
+              "scripts/engineering-workspace-fixtures/engineering-coordination-readiness.test.ts"
+            ],
+            "digest": "202fec204841cf5916cdab2e9b8d94ab0e396ed400219cf324734db35e8fa3fb"
+          }
+        }
+      ],
+      "artifact": "25016e3afed3e0b05a24abd9a189f1e48635bca3b83bbf40afad4934eea441de",
+      "approved": "ca648ba92b05ad7c20af1a08ad6c20c63862ee048fa93b741e302ba8687d5f3c",
+      "review": {
+        "result": "human_review",
+        "finding": "The independent review session did not complete. Inspect the exact patch and passing checks before making a decision."
+      },
+      "sourceContentSha256": "306d698338c89774979e9910dcdf7b79927b615af65c3d2ee950fa8e1984123e",
+      "delivery": {
+        "source": "0a76b24af49cefb262a228d43ee9ea1d6a0ea3a8",
+        "sha256": "25016e3afed3e0b05a24abd9a189f1e48635bca3b83bbf40afad4934eea441de",
+        "candidate": "3a9f61f8bb7eb8eb0ee523c489c196249f520c86",
+        "tree": "5cd9c43ccdcd10003acffcedbb18d6725903a9a8",
+        "branch": "codex/engineering-review/e8337de8-533c-4ba9-8274-b27ed7ca02f4",
+        "files": [
+          "lib/living-map/engineering-coordination.ts",
+          "scripts/engineering-workspace-fixtures/engineering-coordination-readiness.test.ts"
+        ]
+      },
+      "clockElapsedMs": 1424687,
+      "checks": [
+        {
+          "check": "types",
+          "passed": true,
+          "elapsedMs": 142389,
+          "artifact": "25016e3afed3e0b05a24abd9a189f1e48635bca3b83bbf40afad4934eea441de",
+          "candidateAuthored": false
+        },
+        {
+          "check": "lint",
+          "passed": true,
+          "elapsedMs": 12793,
+          "artifact": "25016e3afed3e0b05a24abd9a189f1e48635bca3b83bbf40afad4934eea441de",
+          "candidateAuthored": false
+        },
+        {
+          "check": "control-room",
+          "passed": true,
+          "elapsedMs": 4745,
+          "artifact": "25016e3afed3e0b05a24abd9a189f1e48635bca3b83bbf40afad4934eea441de",
+          "candidateAuthored": false
+        },
+        {
+          "check": "living-map",
+          "passed": true,
+          "elapsedMs": 4063,
+          "artifact": "25016e3afed3e0b05a24abd9a189f1e48635bca3b83bbf40afad4934eea441de",
+          "candidateAuthored": false
+        },
+        {
+          "check": "candidate-test",
+          "passed": true,
+          "elapsedMs": 2759,
+          "artifact": "25016e3afed3e0b05a24abd9a189f1e48635bca3b83bbf40afad4934eea441de",
+          "candidateAuthored": true
+        }
+      ],
+      "usage": [
+        {
+          "stage": "discovery",
+          "task": null,
+          "input": 170305,
+          "output": 1306
+        },
+        {
+          "stage": "discovery",
+          "task": null,
+          "input": 40538,
+          "output": 1482
+        },
+        {
+          "stage": "implementation",
+          "task": "readiness",
+          "input": 121343,
+          "output": 6047
+        },
+        {
+          "stage": "implementation",
+          "task": "regression",
+          "input": 103335,
+          "output": 4140
+        },
+        {
+          "stage": "review",
+          "task": null,
+          "input": 29081,
+          "output": 92
+        }
+      ],
+      "toolSummary": {
+        "workspace_list": 5,
+        "workspace_read": 13,
+        "workspace_search": 11,
+        "workspace_inspect": 3,
+        "workspace_edit": 2,
+        "workspace_check": 2
+      },
+      "chronology": [
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 732,
+          "detail": {
+            "fence": 1
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 2600,
+          "detail": {
+            "stage": "discovery"
+          }
+        },
+        {
+          "event": "goal.stopped",
+          "elapsedMs": 105513,
+          "detail": {
+            "status": "failed",
+            "reason": "model_token_budget"
+          }
+        },
+        {
+          "event": "plan.revised",
+          "elapsedMs": 193692,
+          "detail": {}
+        },
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 193941,
+          "detail": {
+            "fence": 2
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 195319,
+          "detail": {
+            "stage": "discovery"
+          }
+        },
+        {
+          "event": "plan.proposed",
+          "elapsedMs": 230148,
+          "detail": {
+            "digest": "ca648ba92b05ad7c20af1a08ad6c20c63862ee048fa93b741e302ba8687d5f3c"
+          }
+        },
+        {
+          "event": "plan.approved",
+          "elapsedMs": 278394,
+          "detail": {
+            "digest": "ca648ba92b05ad7c20af1a08ad6c20c63862ee048fa93b741e302ba8687d5f3c"
+          }
+        },
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 278926,
+          "detail": {
+            "fence": 3
+          }
+        },
+        {
+          "event": "task.started",
+          "elapsedMs": 279983,
+          "detail": {
+            "task": "readiness",
+            "owner": "Codex workspace"
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 280272,
+          "detail": {
+            "stage": "implementation",
+            "task": "readiness"
+          }
+        },
+        {
+          "event": "task.handoff",
+          "elapsedMs": 444193,
+          "detail": {
+            "task": "readiness",
+            "paths": [
+              "lib/living-map/engineering-coordination.ts"
+            ],
+            "digest": "6a5cc65a81a84bc5c09cfadba79007a0b58d16752c42c751231bf15d51f4898c"
+          }
+        },
+        {
+          "event": "task.started",
+          "elapsedMs": 444208,
+          "detail": {
+            "task": "regression",
+            "owner": "Codex workspace"
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 447042,
+          "detail": {
+            "stage": "implementation",
+            "task": "regression"
+          }
+        },
+        {
+          "event": "task.handoff",
+          "elapsedMs": 555995,
+          "detail": {
+            "task": "regression",
+            "paths": [
+              "scripts/engineering-workspace-fixtures/engineering-coordination-readiness.test.ts"
+            ],
+            "digest": "202fec204841cf5916cdab2e9b8d94ab0e396ed400219cf324734db35e8fa3fb"
+          }
+        },
+        {
+          "event": "goal.stopped",
+          "elapsedMs": 668533,
+          "detail": {
+            "status": "paused",
+            "reason": "pause"
+          }
+        },
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 720626,
+          "detail": {
+            "fence": 4
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 889272,
+          "detail": {
+            "stage": "review"
+          }
+        },
+        {
+          "event": "goal.stopped",
+          "elapsedMs": 897484,
+          "detail": {
+            "status": "failed",
+            "reason": "model_tool_denied"
+          }
+        },
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 1131458,
+          "detail": {
+            "fence": 5
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 1132692,
+          "detail": {
+            "stage": "review"
+          }
+        },
+        {
+          "event": "goal.stopped",
+          "elapsedMs": 1139058,
+          "detail": {
+            "status": "failed",
+            "reason": "workspace_execution_unavailable"
+          }
+        },
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 1319288,
+          "detail": {
+            "fence": 6
+          }
+        },
+        {
+          "event": "review.recorded",
+          "elapsedMs": 1320157,
+          "detail": {
+            "result": "human_review",
+            "finding": "The independent review session did not complete. Inspect the exact patch and passing checks before making a decision."
+          }
+        },
+        {
+          "event": "review.recorded",
+          "elapsedMs": 1419484,
+          "detail": {
+            "decision": "accept"
+          }
+        },
+        {
+          "event": "delivery.recorded",
+          "elapsedMs": 1424687,
+          "detail": {
+            "source": "0a76b24af49cefb262a228d43ee9ea1d6a0ea3a8",
+            "sha256": "25016e3afed3e0b05a24abd9a189f1e48635bca3b83bbf40afad4934eea441de",
+            "candidate": "3a9f61f8bb7eb8eb0ee523c489c196249f520c86",
+            "tree": "5cd9c43ccdcd10003acffcedbb18d6725903a9a8",
+            "branch": "codex/engineering-review/e8337de8-533c-4ba9-8274-b27ed7ca02f4",
+            "files": [
+              "lib/living-map/engineering-coordination.ts",
+              "scripts/engineering-workspace-fixtures/engineering-coordination-readiness.test.ts"
+            ]
+          }
+        }
+      ],
+      "isolation": {
+        "uid": 65534,
+        "hostReadDenied": true,
+        "mountsReadOnly": true,
+        "loopbackOnly": true,
+        "egressDenied": true,
+        "noCredentials": true,
+        "noDockerSocket": true,
+        "workspaceWritable": true
+      }
+    },
+    "conflictOrder": {
+      "source": "0a76b24af49cefb262a228d43ee9ea1d6a0ea3a8",
+      "objective": "Make the Living Map engineering coordination report order its shared-owned-path conflict rows deterministically when the same selected tasks arrive in a different order. Preserve what counts as an overlap and existing unresolved dependencies. Add an isolated order-invariance regression.",
+      "status": "completed",
+      "reason": "human_review_accepted",
+      "plan": {
+        "interpretation": "At pinned revision 0a76b24af49cefb262a228d43ee9ea1d6a0ea3a8, analyzeCoordination emits shared owned-path overlaps in the order it encounters selected tasks. Give the overlaps array a deterministic order while preserving overlap membership, task-to-path pairing, and unresolved dependency behavior.",
+        "systems": [
+          "Living Map engineering coordination report",
+          "Pinned engineering registry and operator-only evidence context",
+          "Local engineering workspace regression fixtures"
+        ],
+        "reads": [
+          "lib/living-map/engineering-coordination.ts",
+          "lib/living-map/engineering-registry.ts"
+        ],
+        "checks": [
+          "types",
+          "lint",
+          "control-room",
+          "living-map"
+        ],
+        "acceptance": [
+          "Permuting the input tasks with the same selection produces identical overlaps arrays, including the order of rows and the alignment of task IDs with their owned paths.",
+          "Exact matches and slash-delimited ancestor paths still overlap. Sibling paths with a common string prefix remain distinct, and each existing match retains its multiplicity.",
+          "The reported task list, unresolved dependencies, and conflicting assumptions retain their current behavior for each input order.",
+          "The isolated fixture compares permutations directly and asserts the expected overlap rows and unresolved dependencies."
+        ],
+        "risks": [
+          "Reordering task IDs without moving their corresponding paths would misattribute ownership.",
+          "Sorting the selected task list in place would also change the order of unrelated report fields.",
+          "Deduplicating overlap rows could hide distinct matches produced by the existing path comparison."
+        ],
+        "requirements": "Use the local TypeScript fixture runner and locked workspace dependencies for verification. The package manifest was outside the approved discovery scope, so its runner command remains unverified. Use synthetic task and handoff data. Preserve evidence provenance and the operator-only authorization boundary. Verification requires no live services or credentials.",
+        "tasks": [
+          {
+            "id": "coordination-order",
+            "title": "Canonicalize each overlap pair by task ID and matched path, then sort the rows lexicographically by both task IDs followed by both paths",
+            "depends": [],
+            "writes": [
+              "lib/living-map/engineering-coordination.ts"
+            ]
+          },
+          {
+            "id": "order-invariance-fixture",
+            "title": "Add an isolated regression that permutes selected tasks and checks overlap order, path matching, and unresolved dependencies",
+            "depends": [
+              "coordination-order"
+            ],
+            "writes": [
+              "scripts/engineering-workspace-fixtures/engineering-coordination-order.test.ts"
+            ]
+          }
+        ],
+        "reviewRequired": true
+      },
+      "planDigest": "50578de1e08df216d1c068cd4337254f283d9aec0f50a11c988834a753822c90",
+      "tasks": [
+        {
+          "id": "coordination-order",
+          "status": "complete",
+          "handoff": {
+            "paths": [
+              "lib/living-map/engineering-coordination.ts"
+            ],
+            "digest": "949a71d81a114d2f8aeed18bdfca8bed9333608d02600e5834b9db1f9919703e"
+          }
+        },
+        {
+          "id": "order-invariance-fixture",
+          "status": "complete",
+          "handoff": {
+            "paths": [
+              "scripts/engineering-workspace-fixtures/engineering-coordination-order.test.ts"
+            ],
+            "digest": "0a901810fa95052eb1d1ed7e15f009c45369bcfe2fe0a1228342e9acc8ae85fb"
+          }
+        }
+      ],
+      "artifact": "da0d27bfead07a2213e8fe00876b7a41aff0f30b1c7e1cd1c7a5efadf4c25939",
+      "approved": "50578de1e08df216d1c068cd4337254f283d9aec0f50a11c988834a753822c90",
+      "review": {
+        "result": "human_review",
+        "finding": "The independent review session did not complete. Inspect the exact patch and passing checks before making a decision."
+      },
+      "sourceContentSha256": "ba43e043c4b75b637a10cdf3cc54c9de7d9dcbd627f992a54a57f166ab86086a",
+      "delivery": {
+        "source": "0a76b24af49cefb262a228d43ee9ea1d6a0ea3a8",
+        "sha256": "da0d27bfead07a2213e8fe00876b7a41aff0f30b1c7e1cd1c7a5efadf4c25939",
+        "candidate": "48497feb54b640f6596c145c35462f0987b24600",
+        "tree": "2eee682274bde78a7493caaf9a70ad07f1f150fd",
+        "branch": "codex/engineering-review/37c2f3b6-3a29-41a5-98dd-e01783039960",
+        "files": [
+          "lib/living-map/engineering-coordination.ts",
+          "scripts/engineering-workspace-fixtures/engineering-coordination-order.test.ts"
+        ]
+      },
+      "clockElapsedMs": 1398946,
+      "checks": [
+        {
+          "check": "types",
+          "passed": true,
+          "elapsedMs": 56516,
+          "artifact": "da0d27bfead07a2213e8fe00876b7a41aff0f30b1c7e1cd1c7a5efadf4c25939",
+          "candidateAuthored": false
+        },
+        {
+          "check": "lint",
+          "passed": true,
+          "elapsedMs": 2080,
+          "artifact": "da0d27bfead07a2213e8fe00876b7a41aff0f30b1c7e1cd1c7a5efadf4c25939",
+          "candidateAuthored": false
+        },
+        {
+          "check": "control-room",
+          "passed": true,
+          "elapsedMs": 1420,
+          "artifact": "da0d27bfead07a2213e8fe00876b7a41aff0f30b1c7e1cd1c7a5efadf4c25939",
+          "candidateAuthored": false
+        },
+        {
+          "check": "living-map",
+          "passed": true,
+          "elapsedMs": 1381,
+          "artifact": "da0d27bfead07a2213e8fe00876b7a41aff0f30b1c7e1cd1c7a5efadf4c25939",
+          "candidateAuthored": false
+        },
+        {
+          "check": "candidate-test",
+          "passed": true,
+          "elapsedMs": 952,
+          "artifact": "da0d27bfead07a2213e8fe00876b7a41aff0f30b1c7e1cd1c7a5efadf4c25939",
+          "candidateAuthored": true
+        }
+      ],
+      "usage": [
+        {
+          "stage": "discovery",
+          "task": null,
+          "input": 154640,
+          "output": 1350
+        },
+        {
+          "stage": "discovery",
+          "task": null,
+          "input": 52771,
+          "output": 1455
+        },
+        {
+          "stage": "implementation",
+          "task": "coordination-order",
+          "input": 114060,
+          "output": 5888
+        },
+        {
+          "stage": "implementation",
+          "task": "order-invariance-fixture",
+          "input": 114595,
+          "output": 2707
+        }
+      ],
+      "toolSummary": {
+        "workspace_search": 14,
+        "workspace_list": 6,
+        "workspace_read": 16,
+        "workspace_inspect": 3,
+        "workspace_edit": 2,
+        "workspace_check": 2
+      },
+      "chronology": [
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 19383,
+          "detail": {
+            "fence": 1
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 20817,
+          "detail": {
+            "stage": "discovery"
+          }
+        },
+        {
+          "event": "goal.stopped",
+          "elapsedMs": 137460,
+          "detail": {
+            "status": "failed",
+            "reason": "model_token_budget"
+          }
+        },
+        {
+          "event": "plan.revised",
+          "elapsedMs": 165094,
+          "detail": {}
+        },
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 165672,
+          "detail": {
+            "fence": 2
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 166323,
+          "detail": {
+            "stage": "discovery"
+          }
+        },
+        {
+          "event": "plan.proposed",
+          "elapsedMs": 201734,
+          "detail": {
+            "digest": "50578de1e08df216d1c068cd4337254f283d9aec0f50a11c988834a753822c90"
+          }
+        },
+        {
+          "event": "plan.approved",
+          "elapsedMs": 250440,
+          "detail": {
+            "digest": "50578de1e08df216d1c068cd4337254f283d9aec0f50a11c988834a753822c90"
+          }
+        },
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 868938,
+          "detail": {
+            "fence": 3
+          }
+        },
+        {
+          "event": "task.started",
+          "elapsedMs": 872824,
+          "detail": {
+            "task": "coordination-order",
+            "owner": "Codex workspace"
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 873160,
+          "detail": {
+            "stage": "implementation",
+            "task": "coordination-order"
+          }
+        },
+        {
+          "event": "task.handoff",
+          "elapsedMs": 1009608,
+          "detail": {
+            "task": "coordination-order",
+            "paths": [
+              "lib/living-map/engineering-coordination.ts"
+            ],
+            "digest": "949a71d81a114d2f8aeed18bdfca8bed9333608d02600e5834b9db1f9919703e"
+          }
+        },
+        {
+          "event": "task.started",
+          "elapsedMs": 1009610,
+          "detail": {
+            "task": "order-invariance-fixture",
+            "owner": "Codex workspace"
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 1010029,
+          "detail": {
+            "stage": "implementation",
+            "task": "order-invariance-fixture"
+          }
+        },
+        {
+          "event": "task.handoff",
+          "elapsedMs": 1074513,
+          "detail": {
+            "task": "order-invariance-fixture",
+            "paths": [
+              "scripts/engineering-workspace-fixtures/engineering-coordination-order.test.ts"
+            ],
+            "digest": "0a901810fa95052eb1d1ed7e15f009c45369bcfe2fe0a1228342e9acc8ae85fb"
+          }
+        },
+        {
+          "event": "goal.stopped",
+          "elapsedMs": 1075332,
+          "detail": {
+            "status": "paused",
+            "reason": "pause"
+          }
+        },
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 1110534,
+          "detail": {
+            "fence": 4
+          }
+        },
+        {
+          "event": "model.session",
+          "elapsedMs": 1173672,
+          "detail": {
+            "stage": "review"
+          }
+        },
+        {
+          "event": "goal.stopped",
+          "elapsedMs": 1212958,
+          "detail": {
+            "status": "failed",
+            "reason": "workspace_execution_unavailable"
+          }
+        },
+        {
+          "event": "dispatch.claimed",
+          "elapsedMs": 1294295,
+          "detail": {
+            "fence": 5
+          }
+        },
+        {
+          "event": "review.recorded",
+          "elapsedMs": 1294903,
+          "detail": {
+            "result": "human_review",
+            "finding": "The independent review session did not complete. Inspect the exact patch and passing checks before making a decision."
+          }
+        },
+        {
+          "event": "review.recorded",
+          "elapsedMs": 1391568,
+          "detail": {
+            "decision": "accept"
+          }
+        },
+        {
+          "event": "delivery.recorded",
+          "elapsedMs": 1398946,
+          "detail": {
+            "source": "0a76b24af49cefb262a228d43ee9ea1d6a0ea3a8",
+            "sha256": "da0d27bfead07a2213e8fe00876b7a41aff0f30b1c7e1cd1c7a5efadf4c25939",
+            "candidate": "48497feb54b640f6596c145c35462f0987b24600",
+            "tree": "2eee682274bde78a7493caaf9a70ad07f1f150fd",
+            "branch": "codex/engineering-review/37c2f3b6-3a29-41a5-98dd-e01783039960",
+            "files": [
+              "lib/living-map/engineering-coordination.ts",
+              "scripts/engineering-workspace-fixtures/engineering-coordination-order.test.ts"
+            ]
+          }
+        }
+      ],
+      "isolation": {
+        "uid": 65534,
+        "hostReadDenied": true,
+        "mountsReadOnly": true,
+        "loopbackOnly": true,
+        "egressDenied": true,
+        "noCredentials": true,
+        "noDockerSocket": true,
+        "workspaceWritable": true
+      }
+    }
+  }
+}

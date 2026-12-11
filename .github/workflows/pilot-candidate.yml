@@ -3,6 +3,25 @@ name: Pilot candidate checks
 on:
   push:
     branches: [codex/threadflo-pilot-rc, codex/merchant-pilot-closure, codex/approved-barcode-scanner]
+  pull_request:
+    branches: [main, codex/threadflo-pilot-rc, codex/continuous-technical-health]
+    paths:
+      - '.github/workflows/pilot-candidate.yml'
+      - 'app/api/internal/living-map/**'
+      - 'docs/architecture/**'
+      - 'lib/living-map/**'
+      - 'lib/observability/**'
+      - 'lib/operational/**'
+      - 'lib/server/**'
+      - 'lib/inventory/**'
+      - 'lib/integrations/accounting/**'
+      - 'lib/canonical/**'
+      - 'lib/research/**'
+      - 'lib/bridge/**'
+      - 'supabase/migrations/**'
+      - 'scripts/living-map-*.ts'
+      - 'scripts/performance/**'
+      - 'package*.json'
 
 permissions:
   contents: read
@@ -12,7 +31,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  repository-health:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - name: Verify repository health controls
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          node --import tsx scripts/living-map-engineering-tests.ts
+          npm run --silent engineering:context -- health "$BASE_SHA"
+          npm run test:branch-facts
+          npm run test:control-room
+
   candidate:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.base.ref == 'codex/threadflo-pilot-rc' &&
+       github.event.pull_request.head.ref == 'codex/engineering-integration-candidate' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -20,19 +67,22 @@ jobs:
       RESEARCH_LIVE_MODE: disabled
       SATVASEEKR_APP_ENV: development
       NEXT_PUBLIC_SATVASEEKR_APP_ENV: development
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
       - name: Record exact source and release inputs
         run: |
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          node -e 'const d = require("./vercel.json").git.deploymentEnabled; if (d.main !== false || d[process.env.GITHUB_REF_NAME] !== false) process.exit(1)'
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          node -e 'const d = require("./vercel.json").git.deploymentEnabled; if (d.main !== false || (process.env.GITHUB_EVENT_NAME === "push" && d[process.env.GITHUB_REF_NAME] !== false) || d["codex/threadflo-pilot-rc"] !== false || (process.env.GITHUB_EVENT_NAME === "pull_request" && d["codex/engineering-integration-candidate"] !== false)) process.exit(1)'
           {
-            echo "Candidate commit: $GITHUB_SHA"
+            echo "Candidate commit: $SOURCE_SHA"
             echo '```'
             sha256sum package-lock.json bridge-desktop/package-lock.json docs/release/pilot-rc-5f509e81/pending-migrations.json
             echo '```'
@@ -42,6 +92,8 @@ jobs:
           npm ci --no-fund --no-audit
           npm audit --audit-level=high
           npm audit --prefix bridge-desktop --audit-level=high
+      - name: Record repository health after dependency checks
+        run: npm run --silent engineering:context -- health
       - name: Verify Living Map metric coverage and access
         run: |
           npm run test:living-map

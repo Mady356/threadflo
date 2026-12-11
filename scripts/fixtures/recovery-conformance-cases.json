@@ -1,0 +1,26 @@
+[
+  {
+    "scenario": "lost_acknowledgement",
+    "disposition": "held",
+    "duplicates": 0,
+    "expected": "accept"
+  },
+  {
+    "scenario": "replaced_claim",
+    "disposition": "fenced",
+    "duplicates": 0,
+    "expected": "accept"
+  },
+  {
+    "scenario": "lost_acknowledgement",
+    "disposition": "reconciled",
+    "duplicates": 0,
+    "expected": "reject"
+  },
+  {
+    "scenario": "duplicate_delivery",
+    "disposition": "fenced",
+    "duplicates": 1,
+    "expected": "reject"
+  }
+]

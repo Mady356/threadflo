@@ -1,0 +1,208 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useDeferredValue, useEffect, useState } from "react";
+import { containsOrigin, mapHref, mapRoute, type Component } from "@/lib/living-map/component-workspace";
+import { ComponentInspector, ComponentKnowledge, inspectorTabs } from "./inspector";
+import { DirectoryCard, DirectoryInspector, GoalProgressGuide } from "./directory";
+import { companyGoal, directories, directoryItems, directoryOf, type Directory } from "./directory-model";
+import { KnowledgeDialog } from "./knowledge-dialog";
+import { type Area, type Inspector, type MapSnapshot, areaName } from "./map-model";
+import { FounderReadiness } from "./founder-readiness";
+import { ScopedSessionPanel } from "./scoped-sessions";
+import { Connections, connectionsHref } from "./connections";
+import { ActivityWorkspace } from "./activity";
+import { newGoalHref } from "../goals/workspace-location";
+import styles from "./workspace.module.css";
+
+const areas = [
+  { id: "map", name: "Map", subtitle: "Your system at a glance" },
+  { id: "improvements", name: "Improvements", subtitle: "Work that needs a decision or review" },
+  { id: "history", name: "History", subtitle: "Decisions, changes and verified results" },
+  { id: "connections", name: "Workspace connections", subtitle: "Private settings and readiness" },
+  { id: "relationships", name: "Connections", subtitle: "Living Map / Connections" },
+] as const;
+
+const directoryIds = Object.keys(directories) as Directory[];
+const directoryHref = (directory: Directory) => directory === "products" ? mapRoute : mapRoute + "?directory=" + directory;
+
+export function LivingMapWorkspace() {
+  const params = useSearchParams();
+  const [data, setData] = useState<MapSnapshot | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  const [loadState, setLoadState] = useState("loading");
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [guide, setGuide] = useState(false);
+  const search = useDeferredValue(query.trim().toLowerCase());
+  const area = areas.find(item => item.id === params.get("area")) ?? areas[0];
+  const requestedId = params.get("component");
+  const session = params.get("session");
+  const savedSession = session !== "new" ? session : null;
+  const requestedFocus = params.get("focus");
+  const focus = requestedFocus === "goal" || requestedFocus === "assessment" ? requestedFocus : undefined;
+  const directory = directoryIds.find(id => id === params.get("directory")) ?? directoryOf(requestedId ?? "");
+  const directoryInfo = directories[directory];
+  const component = data?.registry.components.find(item => item.id === requestedId);
+  const view = inspectorTabs.find(tab => tab.id === params.get("inspector"))?.id ?? "overview";
+  const group = data?.registry.components.find(item => item.id === params.get("group"));
+
+  useEffect(() => {
+    const request = new AbortController();
+    fetch("/api/internal/living-map/workspace", { cache: "no-store", signal: request.signal }).then(async response => {
+      if (!response.ok) throw new Error(response.status === 404 ? "denied" : "unavailable");
+      const result = await response.json();
+      if (!request.signal.aborted) { setData(result); setLoadState("ready"); }
+    }).catch(error => {
+      if (request.signal.aborted) return;
+      if (error.message === "denied") setData(null);
+      setLoadState(error.message === "denied" ? "denied" : "unavailable");
+    });
+    return () => request.abort();
+  }, [refresh, savedSession]);
+
+  function go(href: string) {
+    if (location.pathname + location.search + location.hash !== href) window.history.pushState(null, "", href);
+  }
+
+  function areaHref(target: Area) {
+    if (target === "map") return mapRoute;
+    const query = new URLSearchParams({ area: target });
+    if (component && target !== "connections") query.set("component", component.id);
+    return mapRoute + "?" + query;
+  }
+
+  function select(id: string, tab: Inspector = "overview", within = "") {
+    const href = mapHref(id, "map", tab);
+    go(href + (within ? "&group=" + encodeURIComponent(within) : ""));
+    window.scrollTo(0, 0);
+  }
+
+  function browse(target: Directory = directory) {
+    setQuery("");
+    setSearchOpen(false);
+    go(directoryHref(target));
+    window.scrollTo(0, 0);
+  }
+
+  const goals = data?.work.goals ?? [];
+  const relevant = component ? goals.filter(goal => containsOrigin(component, goal.origin)) : [];
+  const nodes = data?.registry.components ?? [];
+  const edges = data?.registry.edges ?? [];
+  const choices = search ? nodes.filter(item => [areaName(item), item.summary, item.id].some(value => value.toLowerCase().includes(search)))
+    : group ? nodes.filter(item => edges.some(edge => edge.kind === "belongs_to" && edge.from === item.id && edge.to === group.id))
+      : directoryItems(directory, nodes);
+  const notes = area.id === "map" && view === "notes" && component;
+  const manage = notes && params.get("manage") === "notes";
+  const map = area.id === "map" && !savedSession && !manage;
+  const title = savedSession ? "Scoped session / " + (component ? areaName(component) : "Living Map") :
+    manage ? "Notes & decisions" : map ? "Living Map / " + directoryInfo.name : area.id === "relationships" ? area.subtitle : area.name;
+  const subtitle = savedSession && component ? areaName(component) + " / Scoped work"
+    : manage && component ? areaName(component) + " / Shared context"
+      : map && component ? directoryInfo.name + " / " + areaName(component) : area.subtitle;
+
+  return <main className={styles.workspace}>
+    <div className={styles.shell}>
+      <aside className={styles.rail} data-detail={Boolean(component && map)}>
+        <div className={styles.brandRow}>
+          <Link className={styles.brand} href="/internal/control-room" prefetch={false}>threadflo<small>Control Room</small></Link>
+          <Link className={styles.mobilePrivate} href={areaHref("connections")} aria-label="Workspace connections" prefetch={false}>Private</Link>
+        </div>
+        <nav aria-label="Map directories">
+          {directoryIds.map(id => <Link href={directoryHref(id)} key={id} prefetch={false}
+            aria-current={area.id === "map" && directory === id ? "page" : undefined} onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              browse(id);
+            }}>{directories[id].name}</Link>)}
+          <Link href={connectionsHref()} prefetch={false} aria-current={area.id === "relationships" ? "page" : undefined}>Connections</Link>
+        </nav>
+        <div className={styles.railEnd}>
+          <nav aria-label="Workspace records">
+            {areas.slice(1, 3).map(item => <Link key={item.id} href={areaHref(item.id)} prefetch={false}
+              aria-current={item.id === area.id ? "page" : undefined}>{item.name}</Link>)}
+          </nav>
+          <span>Private workspace</span>
+          <Link href={areaHref("connections")} prefetch={false} aria-current={area.id === "connections" ? "page" : undefined}>Workspace connections ›</Link>
+        </div>
+      </aside>
+      <div className={styles.content}>
+        <header className={styles.header} data-mobile-map={map} data-directory={map}>
+          <div><h1>{title}</h1>{!map && !savedSession && area.id !== "relationships" && <p>{subtitle}</p>}</div>
+          {data?.designFixture && <span className={styles.pill}>Design preview · sample data</span>}
+          {area.id === "improvements" && data?.notesAllowed && !session &&
+            <Link className={styles.primary} href={newGoalHref(component?.id)} prefetch={false}>New goal</Link>}
+        </header>
+        {loadState !== "ready" && <div className={styles.status} role="status">
+          {loadState === "loading" ? data ? "Refreshing. Displaying the last snapshot." : "Loading Living Map…"
+            : loadState === "denied" ? "Operator access is required." : data ? "Refresh failed. The displayed workspace is stale." : "Living Map is unavailable."}
+          {loadState === "unavailable" && <button type="button" onClick={() => { setLoadState("loading"); setRefresh(value => value + 1); }}>Retry</button>}
+        </div>}
+        {data && (savedSession ? component && data.notesAllowed
+          ? <ScopedSessionPanel key={savedSession + ":" + component.id} selection={savedSession} selected={component} components={nodes} focus={focus} />
+          : <p role="status" className={styles.status}>Founder access and a registered component are required.</p>
+          : area.id === "connections" ? <FounderReadiness />
+          : area.id === "relationships" ? <Connections registry={data.registry} selected={component} />
+          : area.id !== "map" ? <ActivityWorkspace key={area.id} area={area.id} data={data} component={component}
+            selected={params.get("record")} select={id => {
+              const next = new URLSearchParams(params.toString());
+              if (id) next.set("record", id);
+              else next.delete("record");
+              go(mapRoute + "?" + next);
+            }} />
+          : manage && notes ? <ComponentKnowledge key={notes.id} component={notes} snapshot={data} goals={relevant} />
+          : <div className={styles.directoryLayout} data-selected={Boolean(component && !group)}>
+            <section className={styles.directoryCanvas} aria-label="Component map">
+              <div className={styles.directoryCatalog}>
+                <div className={styles.directoryFrame}>
+                  <div className={styles.directoryIntro}>
+                    <h2>{group ? areaName(group) : search ? "Search results" : directoryInfo.name}</h2>
+                    <p>{group ? "Browse components in this area." : directoryInfo.description}</p>
+                  </div>
+                  {!group && !search && <div className={styles.hqCompanyGoal}>
+                    <a href={companyGoal.source} target="_blank" rel="noreferrer">Company goal · proposed summary</a>
+                    <p>{companyGoal.text}</p>
+                  </div>}
+                  {searchOpen && <label className={styles.directorySearch}>Search areas and components
+                    <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
+                  </label>}
+                  {group && <button type="button" className={styles.textButton} onClick={() => browse()}>‹ &nbsp;All areas</button>}
+                  {requestedId && !component && <p role="status">This component is unavailable. Choose a registered item below.</p>}
+                  {choices.length ? <div className={styles.directoryGrid}>
+                    {choices.map(item => <DirectoryCard key={item.id} item={item} selected={item.id === component?.id} fixture={data.designFixture} approved={data.assessments?.[item.id]}
+                      open={() => { setQuery(""); setSearchOpen(false); select(item.id); }} />)}
+                  </div> : <p className={styles.notice}>No areas or components match this search.</p>}
+                </div>
+                <div className={styles.directoryTools}>
+                  <button type="button" className={styles.textButton} aria-expanded={searchOpen}
+                    onClick={() => {
+                      setSearchOpen(value => !value);
+                      setQuery("");
+                      window.scrollTo(0, 0);
+                    }}>{searchOpen ? "Close search" : "Search workflows and components"}</button>
+                  <button type="button" className={styles.textButton} onClick={() => setGuide(true)}>Goal progress guide</button>
+                </div>
+              </div>
+            </section>
+            {component && (view === "overview" || notes) && <DirectoryInspector key={"directory:" + component.id} item={component} directory={directory}
+              snapshot={data} goals={relevant} close={() => browse()} showScale={() => setGuide(true)}
+              showConnections={() => go(connectionsHref(component.id))} select={id => {
+                if (id === "capability:stock-reservations") {
+                  go(mapHref(id, "map", "evidence") + "&directory=agents");
+                  window.scrollTo(0, 0);
+                } else select(id);
+              }}
+              setTab={tab => select(component.id, tab)} browseMembers={() => select(component.id, "overview", component.id)} />}
+            {component && view !== "overview" && !notes && <ComponentInspector key={"evidence:" + component.id} component={component} active={view}
+              setTab={tab => select(component.id, tab)} snapshot={data} goals={relevant} select={select}
+              browseAll={() => browse()} browseMembers={() => select(component.id, "overview", component.id)} />}
+            {notes && <KnowledgeDialog key={"knowledge:" + notes.id} item={notes} enabled={data.notesAllowed} close={() => select(notes.id)} />}
+            {session === "new" && component && data.notesAllowed &&
+              <ScopedSessionPanel key={"new:" + component.id} selection="new" selected={component} components={nodes} focus={focus} close={() => select(component.id)} />}
+            {guide && <GoalProgressGuide close={() => setGuide(false)} />}
+          </div>)}
+      </div>
+    </div>
+  </main>;
+}

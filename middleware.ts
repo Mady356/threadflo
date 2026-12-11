@@ -104,6 +104,10 @@ async function handleRequest(request: NextRequest) {
   // WhatsApp Cloud API webhooks authenticate with their signature, not a session.
   if (pathname.startsWith("/api/communications/webhooks/")) return NextResponse.next();
   if (pathname === "/api/dev/local-session" && process.env.NODE_ENV !== "production") return NextResponse.next();
+  // This loopback-only route authenticates connector credentials in its handler.
+  if (pathname === "/api/internal/living-map/sessions" && process.env.SATVASEEKR_APP_ENV === "development" &&
+      !process.env.VERCEL && request.headers.has("authorization") &&
+      request.headers.get("host") === process.env.THREADFLO_ENGINEERING_ORIGIN?.replace(/^http:\/\//, "")) return NextResponse.next();
   const bridgeHost = isBridgeHost(request.headers.get("host"));
   // Native APIs stay available; the hosted desktop is explicitly internal-only.
   if (bridgeHost && !pathname.startsWith("/api/bridge/agent/") && process.env.THREADFLO_BRIDGE_PREVIEW_ENABLED !== "true") {

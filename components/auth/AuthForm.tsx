@@ -14,7 +14,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const auth = useAuth();
   const router = useRouter();
   const params = useSearchParams();
-  const destination = signInDestination(params.get("next"));
+  const next = params.get("next");
   const [name, setName] = useState("");
   const [organization, setOrganization] = useState("");
   const [email, setEmail] = useState("");
@@ -31,8 +31,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       router.replace("/auth/recovery");
       return;
     }
-    if (auth.status === "authenticated" && auth.user?.businessId) router.replace(destination);
-  }, [auth.needsRecovery, auth.status, auth.user, destination, router]);
+    if (auth.status === "authenticated" && (auth.user?.businessId || auth.user?.localFounder)) {
+      router.replace(signInDestination(next, auth.user.localFounder));
+    }
+  }, [auth.needsRecovery, auth.status, auth.user, next, router]);
 
   useEffect(() => {
     if (params.get("error") === "verification_failed") {
@@ -74,7 +76,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         setResendIn(60);
         return;
       }
-      if (result.user) router.replace(destination);
+      if (result.user) router.replace(signInDestination(next, result.user.localFounder));
     } catch {
       setError("Authentication is temporarily unavailable. Please try again.");
     } finally {

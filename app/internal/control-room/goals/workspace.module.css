@@ -1,0 +1,9 @@
+.field { display: grid; gap: 5px; font-weight: 650; }
+.field textarea { resize: vertical; }
+.timeline { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+.timeline li { padding: 10px 14px; }
+.timeline li + li { border-top: 1px solid var(--border); }
+.timeline small { display: block; }
+.timeline strong { text-transform: capitalize; }
+.notes { padding-left: 18px; }
+.patch { max-height: 420px; overflow: auto; padding: 12px; margin: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--page); white-space: pre; }

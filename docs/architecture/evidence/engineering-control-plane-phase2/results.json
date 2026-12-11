@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 1,
+  "platform": "local macOS / Docker Desktop Linux arm64",
+  "nodeVersion": "22.22.0",
+  "codexCli": "0.169.0-alpha.11.1",
+  "authentication": "synthetic browser accounts; native signed-in local Codex",
+  "verification": {
+    "image": "node@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94",
+    "checks": [
+      "nonRoot",
+      "hostReadDenied",
+      "writeDenied",
+      "egressDenied",
+      "loopbackOnly",
+      "noDaemonSocket",
+      "noCredentials"
+    ],
+    "hostVerifierOwnsExpectations": true,
+    "patchedFilesApplyCheck": "passed"
+  },
+  "workerRecovery": {
+    "priorOwner": "synthetic exited process",
+    "startup": "real worker",
+    "abandonedAttemptPaused": true,
+    "retainedReportedTokens": 60000,
+    "staleFenceRejected": true,
+    "cancellationPassed": true
+  },
+  "browser": [
+    "anonymous denied",
+    "regular operator denied",
+    "cross-origin POST denied",
+    "stale approval rejected",
+    "founder created approved and started both goals",
+    "completed patch retrieval and digest check",
+    "interrupted refresh recovered",
+    "1360px and 390px layouts verified"
+  ],
+  "goals": [
+    {
+      "profile": "evidence-time",
+      "revision": 1,
+      "baseline": "693b050819728e01d9e97886d6d150848cfce6fd",
+      "status": "completed",
+      "approvalDigest": "3dd5c682e6e9db83cba6a592aa234a02d7c7a3d9ccda83a8a8ab48cf0289c483",
+      "elapsedMs": 32371,
+      "attempts": [
+        {
+          "turn": 1,
+          "status": "verification_failed",
+          "usage": {
+            "input": 12846,
+            "output": 460
+          },
+          "checks": [
+            {
+              "id": "explicit-zone",
+              "passed": true,
+              "checked": 4,
+              "total": 4,
+              "reason": null
+            },
+            {
+              "id": "valid-calendar",
+              "passed": false,
+              "checked": 6,
+              "total": 6,
+              "reason": "unexpected_behavior"
+            },
+            {
+              "id": "valid-utc",
+              "passed": true,
+              "checked": 4,
+              "total": 4,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "turn": 2,
+          "status": "passed",
+          "usage": {
+            "input": 27616,
+            "output": 1008
+          },
+          "checks": [
+            {
+              "id": "explicit-zone",
+              "passed": true,
+              "checked": 4,
+              "total": 4,
+              "reason": null
+            },
+            {
+              "id": "valid-calendar",
+              "passed": true,
+              "checked": 6,
+              "total": 6,
+              "reason": null
+            },
+            {
+              "id": "valid-utc",
+              "passed": true,
+              "checked": 4,
+              "total": 4,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "baselineChecks": [
+        {
+          "id": "explicit-zone",
+          "passed": false,
+          "checked": 4,
+          "total": 4,
+          "reason": "unexpected_behavior"
+        },
+        {
+          "id": "valid-calendar",
+          "passed": false,
+          "checked": 6,
+          "total": 6,
+          "reason": "unexpected_behavior"
+        },
+        {
+          "id": "valid-utc",
+          "passed": true,
+          "checked": 4,
+          "total": 4,
+          "reason": null
+        }
+      ],
+      "reportedTokens": 41930,
+      "dollarCost": null,
+      "artifact": {
+        "path": "app/internal/control-room/control-room-model.ts",
+        "sha256": "5559ac7d546aa03b4e671b20fb5c3096e49072f54835d91f7155b81afef488d7"
+      },
+      "events": [
+        {
+          "kind": "draft.saved",
+          "turn": null
+        },
+        {
+          "kind": "approval.recorded",
+          "turn": null
+        },
+        {
+          "kind": "run.queued",
+          "turn": null
+        },
+        {
+          "kind": "dispatch.claimed",
+          "turn": null
+        },
+        {
+          "kind": "context.loaded",
+          "turn": null
+        },
+        {
+          "kind": "isolation.proved",
+          "turn": null
+        },
+        {
+          "kind": "baseline.checked",
+          "turn": null
+        },
+        {
+          "kind": "attempt.started",
+          "turn": 1
+        },
+        {
+          "kind": "process.started",
+          "turn": 1
+        },
+        {
+          "kind": "thread.started",
+          "turn": 1
+        },
+        {
+          "kind": "turn.started",
+          "turn": 1
+        },
+        {
+          "kind": "proposal.received",
+          "turn": 1
+        },
+        {
+          "kind": "turn.completed",
+          "turn": 1
+        },
+        {
+          "kind": "diff.checked",
+          "turn": 1
+        },
+        {
+          "kind": "verification.recorded",
+          "turn": 1
+        },
+        {
+          "kind": "attempt.started",
+          "turn": 2
+        },
+        {
+          "kind": "process.started",
+          "turn": 2
+        },
+        {
+          "kind": "thread.started",
+          "turn": 2
+        },
+        {
+          "kind": "turn.started",
+          "turn": 2
+        },
+        {
+          "kind": "proposal.received",
+          "turn": 2
+        },
+        {
+          "kind": "turn.completed",
+          "turn": 2
+        },
+        {
+          "kind": "diff.checked",
+          "turn": 2
+        },
+        {
+          "kind": "verification.recorded",
+          "turn": 2
+        },
+        {
+          "kind": "goal.completed",
+          "turn": 2
+        }
+      ],
+      "resumedSameSession": true
+    },
+    {
+      "profile": "task-cycles",
+      "revision": 1,
+      "baseline": "693b050819728e01d9e97886d6d150848cfce6fd",
+      "status": "completed",
+      "approvalDigest": "6a81f45db7e642863ae59660e4c3522402dfb56222d692b2eb35e0b79a1f83fb",
+      "elapsedMs": 20396,
+      "attempts": [
+        {
+          "turn": 1,
+          "status": "passed",
+          "usage": {
+            "input": 12541,
+            "output": 773
+          },
+          "checks": [
+            {
+              "id": "cycle-members",
+              "passed": true,
+              "checked": 11,
+              "total": 11,
+              "reason": null
+            },
+            {
+              "id": "acyclic-excluded",
+              "passed": true,
+              "checked": 2,
+              "total": 2,
+              "reason": null
+            },
+            {
+              "id": "stable-order",
+              "passed": true,
+              "checked": 2,
+              "total": 2,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "baselineChecks": [
+        {
+          "id": "cycle-members",
+          "passed": false,
+          "checked": 11,
+          "total": 11,
+          "reason": "unexpected_behavior"
+        },
+        {
+          "id": "acyclic-excluded",
+          "passed": false,
+          "checked": 2,
+          "total": 2,
+          "reason": "unexpected_behavior"
+        },
+        {
+          "id": "stable-order",
+          "passed": false,
+          "checked": 2,
+          "total": 2,
+          "reason": "unexpected_behavior"
+        }
+      ],
+      "reportedTokens": 13314,
+      "dollarCost": null,
+      "artifact": {
+        "path": "lib/living-map/engineering-coordination.ts",
+        "sha256": "2a2a02e227c97e59567d9b461faa98c01745eca30715e68f147314bc1e1c68bb"
+      },
+      "events": [
+        {
+          "kind": "draft.saved",
+          "turn": null
+        },
+        {
+          "kind": "approval.recorded",
+          "turn": null
+        },
+        {
+          "kind": "run.queued",
+          "turn": null
+        },
+        {
+          "kind": "dispatch.claimed",
+          "turn": null
+        },
+        {
+          "kind": "context.loaded",
+          "turn": null
+        },
+        {
+          "kind": "isolation.proved",
+          "turn": null
+        },
+        {
+          "kind": "baseline.checked",
+          "turn": null
+        },
+        {
+          "kind": "attempt.started",
+          "turn": 1
+        },
+        {
+          "kind": "process.started",
+          "turn": 1
+        },
+        {
+          "kind": "thread.started",
+          "turn": 1
+        },
+        {
+          "kind": "turn.started",
+          "turn": 1
+        },
+        {
+          "kind": "proposal.received",
+          "turn": 1
+        },
+        {
+          "kind": "turn.completed",
+          "turn": 1
+        },
+        {
+          "kind": "diff.checked",
+          "turn": 1
+        },
+        {
+          "kind": "verification.recorded",
+          "turn": 1
+        },
+        {
+          "kind": "goal.completed",
+          "turn": 1
+        }
+      ],
+      "resumedSameSession": false
+    }
+  ]
+}

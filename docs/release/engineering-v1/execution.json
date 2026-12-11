@@ -1,0 +1,529 @@
+{
+  "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+  "approvedContract": "e7b114dd59188feeb623285070c3f5c73eea301fcf3336606f3b17cc521860aa",
+  "mode": "live signed-in Codex app-server, synthetic loopback identity and offline isolated source workspace",
+  "originalCandidateRechecks": {
+    "readiness": {
+      "verifier": {
+        "image": "sha256:9c527394dd587ab4aee2c4434ff878ca17d4b8b8fc6f13319298728fe7f4e63f",
+        "lock": "c42ca93998fe9b9e635b9e35592dea785df8515b550a3afde4a4b7668b7ff534",
+        "manifest": "fecd6d2b8c12fedfdfd3c85539a779646753f2bdeaf1cf5ae4ce471a32b52a01",
+        "recipe": "3b1d3f238995b2042e341de8ef756fcfc2ddacfcf2ed80d942bfdd4c0a077b6e"
+      },
+      "checks": {
+        "coordination-witness": false
+      }
+    },
+    "order": {
+      "verifier": {
+        "image": "sha256:9c527394dd587ab4aee2c4434ff878ca17d4b8b8fc6f13319298728fe7f4e63f",
+        "lock": "c42ca93998fe9b9e635b9e35592dea785df8515b550a3afde4a4b7668b7ff534",
+        "manifest": "fecd6d2b8c12fedfdfd3c85539a779646753f2bdeaf1cf5ae4ce471a32b52a01",
+        "recipe": "3b1d3f238995b2042e341de8ef756fcfc2ddacfcf2ed80d942bfdd4c0a077b6e"
+      },
+      "checks": {
+        "coordination-witness": false
+      }
+    },
+    "combined": {
+      "verifier": {
+        "image": "sha256:9c527394dd587ab4aee2c4434ff878ca17d4b8b8fc6f13319298728fe7f4e63f",
+        "lock": "c42ca93998fe9b9e635b9e35592dea785df8515b550a3afde4a4b7668b7ff534",
+        "manifest": "fecd6d2b8c12fedfdfd3c85539a779646753f2bdeaf1cf5ae4ce471a32b52a01",
+        "recipe": "3b1d3f238995b2042e341de8ef756fcfc2ddacfcf2ed80d942bfdd4c0a077b6e"
+      },
+      "checks": {
+        "isolation": true,
+        "engineering-context": true,
+        "coordination-witness": true
+      }
+    }
+  },
+  "historicalReviewerReplay": {
+    "phase4-prompt": {
+      "error": "model_tool_denied",
+      "denied": [
+        {
+          "event": "mcpToolCall",
+          "boundary": "turn_item"
+        }
+      ]
+    },
+    "v1-packet": {
+      "verdict": {
+        "result": "human_review",
+        "source": "0a76b24af49cefb262a228d43ee9ea1d6a0ea3a8",
+        "artifact": "25016e3afed3e0b05a24abd9a189f1e48635bca3b83bbf40afad4934eea441de",
+        "verification": "e23a34cb3c90579cd7b006c7fb32dd7940a592915169e45184acee6342912d58",
+        "finding": "The diff adds readiness in registry order and preserves the existing unresolved-dependency, overlap, and assumption-conflict calculations. All five checks are reported passing for the supplied artifact. The candidate-authored fixture covers a cycle through an unselected task, each handoff failure case, both blocker types together, and recovery to ready. Full cycle membership and operator-report exposure still need review.",
+        "limitations": [
+          "The packet omits the cycle detector body. The two-task fixture establishes the tested cycle case, while complete membership in branching or overlapping cycles remains unverified.",
+          "The packet omits the operator report assembly. The fixture calls the analyzer directly, leaving end-to-end exposure of readiness in the operator-only report unverified.",
+          "The verifier summaries record pass flags and the artifact ID. They do not establish the exact local test command or independently confirm source-to-artifact provenance."
+        ],
+        "paths": [
+          "lib/living-map/engineering-coordination.ts",
+          "scripts/engineering-workspace-fixtures/engineering-coordination-readiness.test.ts"
+        ]
+      },
+      "usage": {
+        "input": 14469,
+        "output": 1652
+      },
+      "toolCalls": 0,
+      "denied": []
+    }
+  },
+  "liveGoal": {
+    "id": "cc52f382-aeeb-435d-8d23-52a86cde73a2",
+    "objective": "Prevent the Living Map coordination readiness report from treating an unknown prerequisite as satisfied when a stale accepted and evidenced handoff for its former task still exists. A missing task must stay unresolved and block readiness, even if its handoff is reviewed. Preserve valid reviewed prerequisites, cycle detection and deterministic ownership-conflict output. Include a focused regression in the internal scope.",
+    "candidates": [
+      {
+        "digest": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "review": {
+          "result": "ready",
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+          "artifact": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+          "verification": "1f529de75a58fb41560870d47fba3cd4d863d1fbe493361de4f8b0c9b8544d40",
+          "finding": "A prerequisite now requires both full-registry membership and an accepted handoff with review evidence. The fixture confirms that a stale reviewed handoff leaves an absent prerequisite unresolved and blocks readiness with missing_reviewed_handoff, while a registered and reviewed prerequisite outside the selection satisfies the dependency. The diff is confined to the two approved paths and preserves cycle detection, cycle blockers, and deterministic ownership-conflict ordering. The verifier reports that all six required checks and the candidate fixture passed for the supplied candidate.",
+          "limitations": [
+            "Review evidence is limited to the supplied diff, scoped excerpts, and verifier pass summaries. The registry and engineering module excerpts are truncated."
+          ],
+          "paths": []
+        }
+      },
+      {
+        "digest": "8db08d0d7fe2f8d77ae2bf6c9e72ada59d5a30802395fa1e02f40482cda5e579",
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "review": {
+          "result": "ready",
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+          "artifact": "8db08d0d7fe2f8d77ae2bf6c9e72ada59d5a30802395fa1e02f40482cda5e579",
+          "verification": "0d14dbf565ab8ffe87a98dfc89b7531505e634a9176f12b3a4a3b1495f44d981",
+          "finding": "A prerequisite now requires both full registry membership and an accepted handoff with review evidence. The fixture verifies that a stale reviewed handoff leaves an absent prerequisite unresolved and blocks readiness with missing_reviewed_handoff. It also verifies that a registered, reviewed prerequisite outside the selection still resolves. The diff stays within the two approved paths and preserves the report shape, cycle detection, and ownership-conflict ordering. All six required checks and the candidate fixture report passing results tied to the supplied identifiers.",
+          "limitations": [
+            "Review was limited to the supplied diff and verifier summaries. Raw logs and independent reruns were outside the review packet."
+          ],
+          "paths": []
+        }
+      }
+    ],
+    "finalChecks": {
+      "passed": true,
+      "checks": [
+        {
+          "check": "types",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 52848,
+          "candidate": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+          "verification": "1f529de75a58fb41560870d47fba3cd4d863d1fbe493361de4f8b0c9b8544d40"
+        },
+        {
+          "check": "lint",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 2290,
+          "candidate": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+          "verification": "1f529de75a58fb41560870d47fba3cd4d863d1fbe493361de4f8b0c9b8544d40"
+        },
+        {
+          "check": "control-room",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 1235,
+          "candidate": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+          "verification": "1f529de75a58fb41560870d47fba3cd4d863d1fbe493361de4f8b0c9b8544d40"
+        },
+        {
+          "check": "living-map",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 1069,
+          "candidate": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+          "verification": "1f529de75a58fb41560870d47fba3cd4d863d1fbe493361de4f8b0c9b8544d40"
+        },
+        {
+          "check": "engineering-context",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 6617,
+          "candidate": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+          "verification": "1f529de75a58fb41560870d47fba3cd4d863d1fbe493361de4f8b0c9b8544d40"
+        },
+        {
+          "check": "coordination-witness",
+          "lane": "independent_acceptance",
+          "passed": true,
+          "elapsedMs": 1055,
+          "candidate": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+          "verification": "1f529de75a58fb41560870d47fba3cd4d863d1fbe493361de4f8b0c9b8544d40"
+        },
+        {
+          "check": "candidate-test",
+          "lane": "candidate_authored",
+          "passed": true,
+          "elapsedMs": 617,
+          "candidate": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+          "verification": "1f529de75a58fb41560870d47fba3cd4d863d1fbe493361de4f8b0c9b8544d40"
+        }
+      ],
+      "artifact": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+      "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+      "verification": {
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "repository": "https://github.com/Mady356/threadflo.git",
+        "artifact": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+        "inputs": {
+          "image": "sha256:9c527394dd587ab4aee2c4434ff878ca17d4b8b8fc6f13319298728fe7f4e63f",
+          "lock": "c42ca93998fe9b9e635b9e35592dea785df8515b550a3afde4a4b7668b7ff534",
+          "manifest": "fecd6d2b8c12fedfdfd3c85539a779646753f2bdeaf1cf5ae4ce471a32b52a01",
+          "recipe": "0af514dfba61d0e1cd14cce7320fc4ecebed513d389af77779781d1e1653b8ab",
+          "checks": [
+            "types",
+            "lint",
+            "control-room",
+            "living-map",
+            "engineering-context",
+            "coordination-witness",
+            "candidate-test"
+          ]
+        },
+        "key": "1f529de75a58fb41560870d47fba3cd4d863d1fbe493361de4f8b0c9b8544d40"
+      }
+    },
+    "status": "completed",
+    "attempts": [
+      {
+        "status": "planned",
+        "reportedTokens": 54332
+      },
+      {
+        "status": "edit_recorded",
+        "reportedTokens": 98615
+      },
+      {
+        "status": "edit_recorded",
+        "reportedTokens": 105013
+      },
+      {
+        "status": "completed",
+        "reportedTokens": 15265
+      },
+      {
+        "status": "failed",
+        "reportedTokens": 165136
+      },
+      {
+        "status": "failed",
+        "reportedTokens": 48867
+      },
+      {
+        "status": "edit_recorded",
+        "reportedTokens": 46330
+      },
+      {
+        "status": "completed",
+        "reportedTokens": 22380
+      }
+    ],
+    "discovery": {
+      "stage": "discovery",
+      "input": 53269,
+      "output": 1063
+    },
+    "initialCandidateChecks": [
+      {
+        "check": "types",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 63934,
+        "candidate": "8db08d0d7fe2f8d77ae2bf6c9e72ada59d5a30802395fa1e02f40482cda5e579",
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "verification": "0d14dbf565ab8ffe87a98dfc89b7531505e634a9176f12b3a4a3b1495f44d981"
+      },
+      {
+        "check": "lint",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 2279,
+        "candidate": "8db08d0d7fe2f8d77ae2bf6c9e72ada59d5a30802395fa1e02f40482cda5e579",
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "verification": "0d14dbf565ab8ffe87a98dfc89b7531505e634a9176f12b3a4a3b1495f44d981"
+      },
+      {
+        "check": "control-room",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 1302,
+        "candidate": "8db08d0d7fe2f8d77ae2bf6c9e72ada59d5a30802395fa1e02f40482cda5e579",
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "verification": "0d14dbf565ab8ffe87a98dfc89b7531505e634a9176f12b3a4a3b1495f44d981"
+      },
+      {
+        "check": "living-map",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 851,
+        "candidate": "8db08d0d7fe2f8d77ae2bf6c9e72ada59d5a30802395fa1e02f40482cda5e579",
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "verification": "0d14dbf565ab8ffe87a98dfc89b7531505e634a9176f12b3a4a3b1495f44d981"
+      },
+      {
+        "check": "engineering-context",
+        "lane": "trusted_regression",
+        "passed": true,
+        "elapsedMs": 7434,
+        "candidate": "8db08d0d7fe2f8d77ae2bf6c9e72ada59d5a30802395fa1e02f40482cda5e579",
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "verification": "0d14dbf565ab8ffe87a98dfc89b7531505e634a9176f12b3a4a3b1495f44d981"
+      },
+      {
+        "check": "coordination-witness",
+        "lane": "independent_acceptance",
+        "passed": true,
+        "elapsedMs": 2497,
+        "candidate": "8db08d0d7fe2f8d77ae2bf6c9e72ada59d5a30802395fa1e02f40482cda5e579",
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "verification": "0d14dbf565ab8ffe87a98dfc89b7531505e634a9176f12b3a4a3b1495f44d981"
+      },
+      {
+        "check": "candidate-test",
+        "lane": "candidate_authored",
+        "passed": true,
+        "elapsedMs": 564,
+        "candidate": "8db08d0d7fe2f8d77ae2bf6c9e72ada59d5a30802395fa1e02f40482cda5e579",
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "verification": "0d14dbf565ab8ffe87a98dfc89b7531505e634a9176f12b3a4a3b1495f44d981"
+      }
+    ],
+    "recovery": [
+      {
+        "kind": "dispatch.claimed",
+        "at": 1796529929843,
+        "details": {
+          "fence": 1
+        }
+      },
+      {
+        "kind": "dispatch.claimed",
+        "at": 1796530066187,
+        "details": {
+          "fence": 2
+        }
+      },
+      {
+        "kind": "task.handoff",
+        "at": 1796530121902,
+        "details": {
+          "task": "coordination-readiness",
+          "paths": [
+            "lib/living-map/engineering-coordination.ts"
+          ],
+          "digest": "d44144be40ec6f74199d020569543958344bc16cb619723f88dc9e8a476701a6"
+        }
+      },
+      {
+        "kind": "task.handoff",
+        "at": 1796530165029,
+        "details": {
+          "task": "coordination-regression",
+          "paths": [
+            "scripts/engineering-workspace-fixtures/coordination-missing-prerequisite.test.ts"
+          ],
+          "digest": "370d371e8e54186059ba9f93cd06f29371e0e0275a3a3d3800fe867350acea35"
+        }
+      },
+      {
+        "kind": "correction.requested",
+        "at": 1796530414047,
+        "details": {
+          "finding": "Expand the regression to cover one registered prerequisite whose accepted handoff has no review evidence. Assert it stays unresolved and blocks readiness, while a registered prerequisite with review evidence still resolves. The first fixture covers a missing registry entry and a reviewed control but does not pin the independent requirement for review evidence. Keep the approved production behavior and the same two files.",
+          "requestedBy": "founder",
+          "paths": [
+            "lib/living-map/engineering-coordination.ts",
+            "scripts/engineering-workspace-fixtures/coordination-missing-prerequisite.test.ts"
+          ],
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+          "artifact": "8db08d0d7fe2f8d77ae2bf6c9e72ada59d5a30802395fa1e02f40482cda5e579"
+        }
+      },
+      {
+        "kind": "dispatch.claimed",
+        "at": 1796530414074,
+        "details": {
+          "fence": 3
+        }
+      },
+      {
+        "kind": "goal.stopped",
+        "at": 1796530561463,
+        "details": {
+          "status": "failed",
+          "reason": "model_token_budget"
+        }
+      },
+      {
+        "kind": "control.requested",
+        "at": 1796530639217,
+        "details": {
+          "action": "resume"
+        }
+      },
+      {
+        "kind": "dispatch.claimed",
+        "at": 1796530639340,
+        "details": {
+          "fence": 4
+        }
+      },
+      {
+        "kind": "goal.stopped",
+        "at": 1796530668517,
+        "details": {
+          "status": "failed",
+          "reason": "workspace_execution_unavailable"
+        }
+      },
+      {
+        "kind": "control.requested",
+        "at": 1796530742773,
+        "details": {
+          "action": "resume"
+        }
+      },
+      {
+        "kind": "dispatch.claimed",
+        "at": 1796530743082,
+        "details": {
+          "fence": 5
+        }
+      },
+      {
+        "kind": "task.handoff",
+        "at": 1796530771979,
+        "details": {
+          "task": "coordination-readiness",
+          "paths": [
+            "lib/living-map/engineering-coordination.ts"
+          ],
+          "digest": "d44144be40ec6f74199d020569543958344bc16cb619723f88dc9e8a476701a6"
+        }
+      },
+      {
+        "kind": "task.handoff",
+        "at": 1796530771979,
+        "details": {
+          "task": "coordination-regression",
+          "paths": [
+            "scripts/engineering-workspace-fixtures/coordination-missing-prerequisite.test.ts"
+          ],
+          "digest": "918f9caad29e5a0047fbfa61d7c7ee1ba6df70fdb0bc055412b347d85e1edbd5"
+        }
+      },
+      {
+        "kind": "correction.recorded",
+        "at": 1796530771981,
+        "details": {
+          "artifact": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+          "paths": [
+            "lib/living-map/engineering-coordination.ts",
+            "scripts/engineering-workspace-fixtures/coordination-missing-prerequisite.test.ts"
+          ],
+          "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922"
+        }
+      },
+      {
+        "kind": "control.requested",
+        "at": 1796530772167,
+        "details": {
+          "action": "pause"
+        }
+      },
+      {
+        "kind": "goal.stopped",
+        "at": 1796530776074,
+        "details": {
+          "status": "paused",
+          "reason": "pause"
+        }
+      },
+      {
+        "kind": "control.requested",
+        "at": 1796530810009,
+        "details": {
+          "action": "resume"
+        }
+      },
+      {
+        "kind": "dispatch.claimed",
+        "at": 1796530810033,
+        "details": {
+          "fence": 6
+        }
+      },
+      {
+        "kind": "delivery.failed",
+        "at": 1796530963897,
+        "details": {
+          "reason": "workspace_image_unavailable"
+        }
+      },
+      {
+        "kind": "delivery.retry",
+        "at": 1796531017175,
+        "details": {
+          "patch": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83"
+        }
+      }
+    ],
+    "usage": {
+      "activeMs": 482586,
+      "queueMs": 1358,
+      "approvalMs": 107112,
+      "modelReviewMs": 35052,
+      "humanReviewMs": 0,
+      "deliveryMs": 141,
+      "observed": {
+        "input": 545625,
+        "output": 10313
+      },
+      "reserved": 0,
+      "cost": null,
+      "discoveryRetries": 0
+    },
+    "cumulativeIndependentWitness": {
+      "baselinePassed": false,
+      "correctedSourcePassed": true
+    },
+    "delivery": {
+      "mode": "local review branch",
+      "failureWasInjected": true,
+      "receipt": {
+        "source": "ce7df1d839aa9ca095b8abe910b9e87f6c937922",
+        "destination": "local-review",
+        "verification": "1f529de75a58fb41560870d47fba3cd4d863d1fbe493361de4f8b0c9b8544d40",
+        "sha256": "9a84718717b06d3256ac1ed2a81b8ad2d7e2b14a365ff41fdc0ea714c49c4d83",
+        "candidate": "2d3eaba5630471bb3d3b35d6b397a2a5a8b0eafa",
+        "tree": "098983e11861349ec6233da1dbc679dc26279b8b",
+        "branch": "codex/engineering-review/cc52f382-aeeb-435d-8d23-52a86cde73a2-9a84718717b0",
+        "files": [
+          "lib/living-map/engineering-coordination.ts",
+          "scripts/engineering-workspace-fixtures/coordination-missing-prerequisite.test.ts"
+        ]
+      }
+    }
+  },
+  "externalPublisher": {
+    "exercisedWithFixture": true,
+    "demonstratedLive": false
+  }
+}

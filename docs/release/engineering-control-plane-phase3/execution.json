@@ -1,0 +1,593 @@
+{
+  "execution": "actual signed-in local Codex CLI",
+  "cliVersion": "0.169.0-alpha.11.1",
+  "currencyCost": null,
+  "initialControllerDiscovery": [
+    {
+      "goal": "defect",
+      "status": "failed",
+      "reason": "plan_scope_denied",
+      "usage": [
+        {
+          "input": 13602,
+          "output": 470
+        }
+      ]
+    },
+    {
+      "goal": "feature",
+      "status": "failed",
+      "reason": "plan_scope_denied",
+      "usage": [
+        {
+          "input": 13794,
+          "output": 546
+        }
+      ]
+    }
+  ],
+  "goals": {
+    "defect": {
+      "source": "ff62d198c65e90cf2e84d602ef271cbf8523f045",
+      "status": "completed",
+      "policy": "repair",
+      "plan": {
+        "summary": "The Control Room model maps workflow failure rates to `runtime.metrics`. Its `formatRate` helper special-cases tiny positive rates, then passes every other value to `Intl.NumberFormat`, allowing non-finite values and rates outside the valid 0–1 range into the display. Add `if (!Number.isFinite(value) || value < 0 || value > 1) return \"Rate unavailable\";` at the start of `formatRate`. Keep the existing `<0.1%` branch for values strictly between 0 and 0.001 and the English percent formatter with at most one fractional digit for all other valid rates. The change is confined to display text and preserves the response shape, layout, authorization, and evidence metadata. Discovery made no edits.",
+        "files": [
+          "app/internal/control-room/control-room-model.ts"
+        ],
+        "risks": [
+          "Checking bounds after rounding could accept an invalid rate. Apply the guard to the raw value and keep both endpoints inclusive.",
+          "The pinned excerpt omits render call sites, so it cannot establish whether any workflow rate bypasses `formatRate`."
+        ],
+        "verification": "The pinned reproduction reports failures in `formatRate` cases 1–2 and passes in cases 3–8. Run all eight independently approved checks on the exact candidate bytes. Confirm coverage for NaN, both infinities, finite values below 0 or above 1, both endpoints, a tiny positive rate, the 0.001 cutoff, and ordinary rounding. No candidate was produced or verified during discovery."
+      },
+      "planDigest": "9c7daeafad0a254c6e8763ba754bc29e858069addc460e2e08df3b540b9f5bf6",
+      "approvalSurface": "local fixture ledger",
+      "paths": [
+        "app/internal/control-room/control-room-model.ts"
+      ],
+      "sha256": "356734c182f96f10c056cdcc9131bdfbd4ec520d0589b397ced5880c0dbbec35",
+      "elapsedMs": 143563,
+      "implementationThroughCompletionMs": 30973,
+      "discoveryThroughPlanMs": 10688,
+      "baseline": {
+        "passed": false,
+        "cases": [
+          {
+            "index": 1,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": false,
+            "observed": "returned"
+          },
+          {
+            "index": 2,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": false,
+            "observed": "returned"
+          },
+          {
+            "index": 3,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 4,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 5,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 6,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 7,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatTime",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 8,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "releaseEvidenceLabel",
+            "passed": true,
+            "observed": "returned"
+          }
+        ],
+        "isolation": {
+          "image": "node@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94",
+          "checks": [
+            "nonRoot",
+            "hostReadDenied",
+            "writeDenied",
+            "egressDenied",
+            "loopbackOnly",
+            "noDaemonSocket",
+            "noCredentials"
+          ]
+        }
+      },
+      "verification": {
+        "passed": true,
+        "cases": [
+          {
+            "index": 1,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 2,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 3,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 4,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 5,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 6,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 7,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatTime",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 8,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "releaseEvidenceLabel",
+            "passed": true,
+            "observed": "returned"
+          }
+        ],
+        "patch": "356734c182f96f10c056cdcc9131bdfbd4ec520d0589b397ced5880c0dbbec35",
+        "paths": [
+          "app/internal/control-room/control-room-model.ts"
+        ],
+        "isolation": {
+          "image": "node@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94",
+          "checks": [
+            "nonRoot",
+            "hostReadDenied",
+            "writeDenied",
+            "egressDenied",
+            "loopbackOnly",
+            "noDaemonSocket",
+            "noCredentials"
+          ]
+        }
+      },
+      "review": null,
+      "usageTotals": {
+        "input": 27306,
+        "output": 1626
+      },
+      "chronology": [
+        {
+          "kind": "dispatch.claimed",
+          "elapsedMs": 190
+        },
+        {
+          "kind": "baseline.recorded",
+          "elapsedMs": 848
+        },
+        {
+          "kind": "attempt.started",
+          "elapsedMs": 849
+        },
+        {
+          "kind": "model.session",
+          "elapsedMs": 1058,
+          "stage": "discovery"
+        },
+        {
+          "kind": "turn.started",
+          "elapsedMs": 2111
+        },
+        {
+          "kind": "turn.completed",
+          "elapsedMs": 10266,
+          "input": 13650,
+          "output": 334
+        },
+        {
+          "kind": "discovery.finished",
+          "elapsedMs": 10688
+        },
+        {
+          "kind": "scope.approved",
+          "elapsedMs": 112590
+        },
+        {
+          "kind": "dispatch.claimed",
+          "elapsedMs": 112835
+        },
+        {
+          "kind": "attempt.started",
+          "elapsedMs": 113407
+        },
+        {
+          "kind": "thread.started",
+          "elapsedMs": 113764,
+          "stage": "implementation"
+        },
+        {
+          "kind": "turn.started",
+          "elapsedMs": 114776
+        },
+        {
+          "kind": "turn.completed",
+          "elapsedMs": 142381,
+          "input": 13656,
+          "output": 1292
+        },
+        {
+          "kind": "verification.recorded",
+          "elapsedMs": 143562
+        },
+        {
+          "kind": "goal.completed",
+          "elapsedMs": 143563
+        }
+      ]
+    },
+    "feature": {
+      "source": "ff62d198c65e90cf2e84d602ef271cbf8523f045",
+      "status": "completed",
+      "policy": "internal",
+      "plan": {
+        "summary": "The current Control Room label treats a missing build SHA as unavailable, but it can classify a malformed build SHA or a missing or malformed evidence SHA as another revision or aligned evidence. Add a typed releaseEvidenceState(repository) helper using the existing Snapshot repository type. Validate both SHAs as exactly 40 lowercase hexadecimal characters before comparing them. Return unavailable if either SHA is invalid, different_revision if the valid SHAs differ, unverified if they match without exact_revision alignment, and passed or failed from the existing result. Have releaseEvidenceLabel consume the helper and retain the existing text: “Build revision unavailable”, “Passed on another revision” or “Failed on another revision” according to the result, “Revision alignment unverified”, “Passed on this revision”, and “Failed on this revision”. The change is confined to operator-facing classification and label rendering. Discovery made no edits.",
+        "files": [
+          "app/internal/control-room/control-room-model.ts",
+          "app/internal/control-room/release-evidence-state.ts"
+        ],
+        "risks": [
+          "Comparing before validation can present malformed provenance as a different revision or an exact result.",
+          "Reducing label rendering to the state alone would lose the existing pass or fail wording for a different revision."
+        ],
+        "verification": "The pinned reproduction failed cases 1–6 and passed cases 7–10. After implementation, run all ten independently approved checks on the exact candidate bytes. Confirm all five helper states, missing or malformed SHAs on both sides, both labels for a different revision, and the existing formatRate and formatTime behavior. No candidate was produced or verified during discovery."
+      },
+      "planDigest": "2c5363631a16c7857e56bcb3ca09ae0c9c556645cf255db2cad43331a4c8809f",
+      "approvalSurface": "local founder browser",
+      "paths": [
+        "app/internal/control-room/control-room-model.ts",
+        "app/internal/control-room/release-evidence-state.ts"
+      ],
+      "sha256": "5c611ad65b284961b66575a597dbe3d18c1e89909e6b2444052c38a815d3c695",
+      "elapsedMs": 203386,
+      "implementationThroughCompletionMs": 54690,
+      "discoveryThroughPlanMs": 23476,
+      "baseline": {
+        "passed": false,
+        "cases": [
+          {
+            "index": 1,
+            "file": "app/internal/control-room/release-evidence-state.ts",
+            "name": "releaseEvidenceState",
+            "passed": false,
+            "observed": "unavailable"
+          },
+          {
+            "index": 2,
+            "file": "app/internal/control-room/release-evidence-state.ts",
+            "name": "releaseEvidenceState",
+            "passed": false,
+            "observed": "unavailable"
+          },
+          {
+            "index": 3,
+            "file": "app/internal/control-room/release-evidence-state.ts",
+            "name": "releaseEvidenceState",
+            "passed": false,
+            "observed": "unavailable"
+          },
+          {
+            "index": 4,
+            "file": "app/internal/control-room/release-evidence-state.ts",
+            "name": "releaseEvidenceState",
+            "passed": false,
+            "observed": "unavailable"
+          },
+          {
+            "index": 5,
+            "file": "app/internal/control-room/release-evidence-state.ts",
+            "name": "releaseEvidenceState",
+            "passed": false,
+            "observed": "unavailable"
+          },
+          {
+            "index": 6,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "releaseEvidenceLabel",
+            "passed": false,
+            "observed": "returned"
+          },
+          {
+            "index": 7,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "releaseEvidenceLabel",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 8,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 9,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatTime",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 10,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "releaseEvidenceLabel",
+            "passed": true,
+            "observed": "returned"
+          }
+        ],
+        "isolation": {
+          "image": "node@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94",
+          "checks": [
+            "nonRoot",
+            "hostReadDenied",
+            "writeDenied",
+            "egressDenied",
+            "loopbackOnly",
+            "noDaemonSocket",
+            "noCredentials"
+          ]
+        }
+      },
+      "verification": {
+        "passed": true,
+        "cases": [
+          {
+            "index": 1,
+            "file": "app/internal/control-room/release-evidence-state.ts",
+            "name": "releaseEvidenceState",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 2,
+            "file": "app/internal/control-room/release-evidence-state.ts",
+            "name": "releaseEvidenceState",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 3,
+            "file": "app/internal/control-room/release-evidence-state.ts",
+            "name": "releaseEvidenceState",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 4,
+            "file": "app/internal/control-room/release-evidence-state.ts",
+            "name": "releaseEvidenceState",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 5,
+            "file": "app/internal/control-room/release-evidence-state.ts",
+            "name": "releaseEvidenceState",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 6,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "releaseEvidenceLabel",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 7,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "releaseEvidenceLabel",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 8,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatRate",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 9,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "formatTime",
+            "passed": true,
+            "observed": "returned"
+          },
+          {
+            "index": 10,
+            "file": "app/internal/control-room/control-room-model.ts",
+            "name": "releaseEvidenceLabel",
+            "passed": true,
+            "observed": "returned"
+          }
+        ],
+        "patch": "5c611ad65b284961b66575a597dbe3d18c1e89909e6b2444052c38a815d3c695",
+        "paths": [
+          "app/internal/control-room/control-room-model.ts",
+          "app/internal/control-room/release-evidence-state.ts"
+        ],
+        "isolation": {
+          "image": "node@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94",
+          "checks": [
+            "nonRoot",
+            "hostReadDenied",
+            "writeDenied",
+            "egressDenied",
+            "loopbackOnly",
+            "noDaemonSocket",
+            "noCredentials"
+          ]
+        },
+        "review": {
+          "recommendation": "ready",
+          "finding": "The diff stays within the two approved files and preserves the operator boundary. The typed helper validates both SHAs as exactly 40 lowercase hexadecimal characters before comparison, and the Control Room label preserves every existing string, including both outcomes for a different revision. The helper’s import of Snapshot is type-only, so there is no runtime dependency cycle. All ten listed checks report passing, including the formatRate and formatTime regression checks. The pinned record lists test names and outcomes, so individual SHA fixtures could not be inspected."
+        }
+      },
+      "review": {
+        "recommendation": "ready",
+        "finding": "The diff stays within the two approved files and preserves the operator boundary. The typed helper validates both SHAs as exactly 40 lowercase hexadecimal characters before comparison, and the Control Room label preserves every existing string, including both outcomes for a different revision. The helper’s import of Snapshot is type-only, so there is no runtime dependency cycle. All ten listed checks report passing, including the formatRate and formatTime regression checks. The pinned record lists test names and outcomes, so individual SHA fixtures could not be inspected.",
+        "patch": "5c611ad65b284961b66575a597dbe3d18c1e89909e6b2444052c38a815d3c695"
+      },
+      "usageTotals": {
+        "input": 42445,
+        "output": 2769
+      },
+      "chronology": [
+        {
+          "kind": "dispatch.claimed",
+          "elapsedMs": 10689
+        },
+        {
+          "kind": "baseline.recorded",
+          "elapsedMs": 11251
+        },
+        {
+          "kind": "attempt.started",
+          "elapsedMs": 11251
+        },
+        {
+          "kind": "model.session",
+          "elapsedMs": 11448,
+          "stage": "discovery"
+        },
+        {
+          "kind": "turn.started",
+          "elapsedMs": 12391
+        },
+        {
+          "kind": "turn.completed",
+          "elapsedMs": 23151,
+          "input": 13851,
+          "output": 468
+        },
+        {
+          "kind": "discovery.finished",
+          "elapsedMs": 23476
+        },
+        {
+          "kind": "scope.approved",
+          "elapsedMs": 148696
+        },
+        {
+          "kind": "dispatch.claimed",
+          "elapsedMs": 148987
+        },
+        {
+          "kind": "attempt.started",
+          "elapsedMs": 149960
+        },
+        {
+          "kind": "thread.started",
+          "elapsedMs": 150283,
+          "stage": "implementation"
+        },
+        {
+          "kind": "turn.started",
+          "elapsedMs": 151567
+        },
+        {
+          "kind": "turn.completed",
+          "elapsedMs": 184957,
+          "input": 13775,
+          "output": 1578
+        },
+        {
+          "kind": "verification.recorded",
+          "elapsedMs": 185885
+        },
+        {
+          "kind": "attempt.started",
+          "elapsedMs": 185885
+        },
+        {
+          "kind": "model.session",
+          "elapsedMs": 186102,
+          "stage": "review"
+        },
+        {
+          "kind": "turn.started",
+          "elapsedMs": 187194
+        },
+        {
+          "kind": "turn.completed",
+          "elapsedMs": 203039,
+          "input": 14819,
+          "output": 723
+        },
+        {
+          "kind": "review.recorded",
+          "elapsedMs": 203386
+        },
+        {
+          "kind": "verification.recorded",
+          "elapsedMs": 203386
+        },
+        {
+          "kind": "goal.completed",
+          "elapsedMs": 203386
+        }
+      ]
+    }
+  }
+}

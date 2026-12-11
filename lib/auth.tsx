@@ -9,7 +9,7 @@ import {
 } from "@/lib/auth/onboarding";
 import { clearBrowserAuthCookies, createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { isTemporaryAuthError, sessionResponseKind } from "@/lib/auth/session-policy";
+import { isTemporaryAuthError, needsOrganizationRecovery, sessionResponseKind, SIGN_OUT_SIGNAL } from "@/lib/auth/session-policy";
 import { createSessionCheck } from "@/lib/auth/session-check";
 import { verifyBrowserSession } from "@/lib/auth/verify-browser-session";
 import { clearClientCache, purgeLegacyClientCache } from "@/lib/client-cache";
@@ -44,7 +44,6 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 const DEV_USER_KEY = "satvaseekr-dev-auth-user";
-const SIGN_OUT_SIGNAL = "threadflo:sign-out";
 
 const isBrowser = () => typeof window !== "undefined";
 const isDevRuntime = () => process.env.NODE_ENV !== "production";
@@ -157,7 +156,7 @@ async function fetchSessionUser(): Promise<SessionPayload> {
   const user = payload.user ?? null;
   return {
     user,
-    needsRecovery: Boolean(payload.needsRecovery) || Boolean(user && !user.businessId && user.source === "supabase"),
+    needsRecovery: needsOrganizationRecovery(user, payload.needsRecovery),
   };
 }
 

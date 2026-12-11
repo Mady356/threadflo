@@ -8,6 +8,7 @@ import {returnVoucher,purchaseAmountVoucher} from "@/lib/bridge/financial-vouche
  * duplicate-label protection, ERP connector flow and friendly errors.
  */
 import assert from "node:assert/strict";
+import { assertRecovery } from "./recovery-conformance";
 import { MemoryBridgeStore, setBridgeStore, TenantScopeError } from "@/lib/bridge/store";
 import * as svc from "@/lib/bridge/service";
 import { buildAdjustmentXml, buildSettlementXml, buildVoucherXml, parseImportResponse, TallyConnector, classifyTallyError } from "@/lib/bridge/erp/tally";
@@ -572,8 +573,91 @@ test("a Bridge claim failure still delivers the other queue's committed claim", 
     const recovered = await svc.poll(device, { waitSeconds: 0 });
     assert.deepEqual(recovered.printJobs.map(job => [job.id, job.attempt]), failedLane === "print" ? [[print.id, 1]] : []);
     assert.deepEqual(recovered.syncJobs.map(job => [job.id, job.attempt]), failedLane === "sync" ? [[sync.id, 1]] : []);
-    assert.deepEqual(await svc.poll(device, { waitSeconds: 0 }), { printJobs: [], syncJobs: [], discoverPrinters: false });
+    const subsequent = await svc.poll(device, { waitSeconds: 0 });
+    assert.deepEqual(subsequent, { printJobs: [], syncJobs: [], discoverPrinters: false });
+    assertRecovery("partial_execution", recovered.printJobs.length + recovered.syncJobs.length === 1 ? "recovered" : null,
+      subsequent.printJobs.length + subsequent.syncJobs.length);
   }
+});
+
+test("a Bridge poll lost after claiming recovers safe jobs and holds an uncertain ERP write", async () => {
+  fresh();
+  const { device } = await pair(ctxA);
+  await withPrinter(ctxA, device);
+  const connection = await svc.createErpConnection(ctxA, {
+    provider: "tally", deviceId: device.id, config: { company: "Fixture", companyGuid: "fixture-guid", expectedCompanyGuid: "fixture-guid" },
+  });
+  // Finish the setup probe so the second poll contains only the intended fixture work.
+  const probe = await svc.poll(device, { waitSeconds: 0 });
+  for (const job of probe.syncJobs) {
+    await svc.reportSyncJob(device, job.id, {
+      attempt: job.attempt, result: { ok: true, body: '<COMPANY NAME="Fixture"><NAME>Fixture</NAME><GUID>fixture-guid</GUID></COMPANY>' },
+    });
+  }
+  const { job: print } = await svc.createPrintJob(ctxA, { labels: label(2) });
+  const read = await svc.readTallyReceipts(ctxA, connection.id);
+  const write = await svc.postVoucher(ctxA, "sale", {
+    localId: "fixture-lost", number: "SI/10", date: "2026-10-06", party: { name: "Fixture" },
+    lines: [{ itemName: "K", quantity: 1, unit: "pcs", rate: 1, taxable: 1, gstPercent: 0 }],
+    cgst: 0, sgst: 0, igst: 0, roundOff: 0, total: 1,
+  });
+
+  // Both queue claims commit, then a later read aborts the response to the agent.
+  const select = store.select.bind(store);
+  store.select = (...args) => {
+    if (args[0] === "bridge_devices") return Promise.reject(new Error("Fixture interrupted the response after both claims"));
+    return select(...args);
+  };
+  try {
+    await assert.rejects(svc.poll(device, { waitSeconds: 0 }), /response after both claims/);
+  } finally {
+    store.select = select;
+  }
+
+  const scope = { business_id: ctxA.businessId };
+  const printState = () => store.select<PrintJobRow>("print_jobs", { ...scope, id: print.id }).then(([row]) => row);
+  const syncState = (id: string) => store.select<SyncJobRow>("sync_jobs", { ...scope, id }).then(([row]) => row);
+  assert.equal((await printState()).status, "claimed");
+  assert.equal((await printState()).attempt_count, 1);
+  assert.equal((await syncState(read.id)).status, "running");
+  assert.equal((await syncState(read.id)).attempt_count, 1);
+  assert.equal((await syncState(write.id)).status, "running");
+  assert.equal((await syncState(write.id)).attempt_count, 1);
+
+  const expired = { lease_expires_at: new Date(Date.now() - 1000).toISOString() };
+  await store.update("print_jobs", { ...scope, id: print.id }, expired);
+  await store.update("sync_jobs", { ...scope, id: read.id }, expired);
+  await store.update("sync_jobs", { ...scope, id: write.id }, expired);
+  const recovered = await svc.poll(device, { waitSeconds: 0 });
+  assert.deepEqual(recovered.printJobs.map(job => [job.id, job.attempt, job.startAt]), [[print.id, 2, 0]]);
+  assert.deepEqual(recovered.syncJobs.map(job => [job.id, job.attempt]), [[read.id, 2]]);
+  const unsafe = await syncState(write.id);
+  assert.equal(unsafe.status, "failed");
+  assert.equal(unsafe.error_code, "interrupted");
+  assert.equal(unsafe.attempt_count, 1);
+  assertRecovery("lost_acknowledgement", recovered.printJobs[0]?.attempt === 2 && recovered.syncJobs[0]?.attempt === 2 ? "recovered" : null,
+    recovered.syncJobs.filter(job => job.id === write.id).length);
+
+  const stalePrint = await svc.reportPrintJob(device, print.id, { attempt: 1, status: "completed", labelsPrinted: 2 });
+  const staleRead = await svc.reportSyncJob(device, read.id, { attempt: 1, result: { ok: true, body: "<DATA/>" } });
+  assert.equal(stalePrint.accepted, false);
+  assert.equal(staleRead.accepted, false);
+  assertRecovery("replaced_claim", !stalePrint.accepted && !staleRead.accepted ? "fenced" : null, (await printState()).labels_printed);
+  await assert.rejects(svc.syncJobAction(ctxA, write.id, "retry"), /blind resend is blocked/);
+  assert.deepEqual(await syncState(write.id), unsafe);
+
+  const reconciliation = await svc.syncJobAction(ctxA, write.id, "reconcile");
+  assert.equal(reconciliation.is_idempotent, true);
+  assert.equal(reconciliation.entity_id, write.id);
+  assert.equal((await svc.syncJobAction(ctxA, write.id, "reconcile")).id, reconciliation.id);
+  const subsequent = await svc.poll(device, { waitSeconds: 0 });
+  assert.deepEqual(subsequent.printJobs, []);
+  assert.deepEqual(subsequent.syncJobs.map(job => job.id), [reconciliation.id]);
+  assert.deepEqual(await syncState(write.id), unsafe);
+  assertRecovery("human_review", unsafe.error_code === "interrupted" ? "held" : null,
+    subsequent.syncJobs.filter(job => job.id === write.id).length);
+  assertRecovery("duplicate_delivery", subsequent.syncJobs[0]?.id === reconciliation.id ? "fenced" : null,
+    subsequent.syncJobs.length - 1);
 });
 
 test("Bridge poll still fails when neither queue can provide a claim", async () => {
@@ -606,10 +690,11 @@ test("interrupted print: explicit choice between remaining and all", async () =>
   await svc.reportPrintJob(device, job.id, { attempt: 1, status: "printing", labelsPrinted: 6 });
   // Lease lapses (agent crashed mid-print) and another poll releases it.
   await store.update("print_jobs", { business_id: "biz-a", id: job.id }, { lease_expires_at: new Date(Date.now() - 1000).toISOString() });
-  await svc.poll(device, { waitSeconds: 0 });
+  const afterExpiry = await svc.poll(device, { waitSeconds: 0 });
   let row = (await store.select<PrintJobRow>("print_jobs", { business_id: "biz-a", id: job.id }))[0];
   assert.equal(row.status, "failed");
   assert.equal(row.error_code, "interrupted");
+  assertRecovery("human_review", row.error_code === "interrupted" ? "held" : null, afterExpiry.printJobs.length);
   const view = (await svc.listJobs(ctxA, "printing")).find((j) => j.id === job.id)!;
   assert.equal(view.remaining, 4);
   assert.equal(view.error?.action, "Print remaining");
@@ -713,7 +798,9 @@ test("ERP: unreachable Tally retries with backoff, then fails", async () => {
   assert.equal(row.status, "queued");
   assert.ok(new Date(row.next_attempt_at).getTime() > Date.now() + 20_000, "backoff applied");
   // Not claimable until the backoff passes.
-  assert.equal((await svc.poll(device, { waitSeconds: 0 })).syncJobs.length, 0);
+  const duringBackoff = await svc.poll(device, { waitSeconds: 0 });
+  assert.equal(duringBackoff.syncJobs.length, 0);
+  assertRecovery("retryable_failure", row.status === "queued" ? "deferred" : null, duringBackoff.syncJobs.length);
   await store.update("sync_jobs", { business_id: "biz-a", id: job.id }, { next_attempt_at: new Date().toISOString() });
   w = await svc.poll(device, { waitSeconds: 0 });
   await svc.reportSyncJob(device, job.id, { attempt: w.syncJobs[0].attempt, result: { ok: false, code: "connect_refused", retryable: true } });
@@ -749,6 +836,8 @@ test("Tally downtime pauses reads, keeps the printer queue, and does not revive 
   assert.ok(polled.printJobs.some((job) => job.id === printed.id));
   assert.ok(polled.syncJobs.some((job) => job.id === purchase.id));
   assert.ok(!polled.syncJobs.some((job) => job.operation === "get_payments"));
+  assertRecovery("provider_unavailable", held.last_error_code === "tally_not_running" ? "deferred" : null,
+    polled.syncJobs.filter(job => job.operation === "get_payments").length);
   const claimed = polled.syncJobs.find((job) => job.id === purchase.id)!;
   await svc.reportSyncJob(device, purchase.id, { attempt: claimed.attempt, result: { ok: false, code: "timeout", retryable: true } });
   assert.equal((await store.select<SyncJobRow>("sync_jobs", { business_id: "biz-a", id: purchase.id }))[0].status, "failed");
@@ -878,6 +967,8 @@ test("Tally read-back reconciles ambiguous writes without blind resend", async (
   const linked = await scenario(1);
   assert.equal(linked.original.status, "completed");
   assert.equal(linked.original.result?.reconciliation, "linked");
+  const linkedWrites = await store.count("sync_jobs", { business_id: ctxA.businessId, operation: "create_sale" });
+  assertRecovery("reconciliation", linked.original.result?.reconciliation === "linked" ? "reconciled" : null, linkedWrites - 1);
 
   const missing = await scenario(0);
   assert.equal(missing.original.error_code, "reconciliation_not_found");

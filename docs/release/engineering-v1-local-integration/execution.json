@@ -1,0 +1,704 @@
+{
+  "schemaVersion": 1,
+  "reviewBaseline": "42812cbf58553f00833accc36357765c5dbb6f2b",
+  "integratedSource": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+  "environment": "Loopback application and isolated offline verifier with synthetic auth and observations",
+  "tf13": {
+    "originalEvidence": "../engineering-v1-linked-work/execution.json",
+    "firstIntegration": {
+      "id": "dba7e12f-4ca5-42b0-939d-e387efc9c4e0",
+      "subject": {
+        "goal": "cd4db028-8794-442d-9ab9-32c4e557222d",
+        "repository": "https://github.com/Mady356/threadflo.git",
+        "origin": {
+          "kind": "finding",
+          "id": "TF-13",
+          "revision": "0f5951f270b2e4052389c2f8d89714469fb65089",
+          "digest": "4f337929413a71e5f0c1af98fb628a794b3816dcce7ede3c3df1d1025a5582e7",
+          "capturedAt": "2026-12-06T04:55:05.660Z"
+        },
+        "reviewedOrigin": {
+          "kind": "finding",
+          "id": "TF-13",
+          "revision": "0f5951f270b2e4052389c2f8d89714469fb65089",
+          "digest": "4f337929413a71e5f0c1af98fb628a794b3816dcce7ede3c3df1d1025a5582e7",
+          "capturedAt": "2026-12-06T04:55:05.660Z"
+        },
+        "contract": "e76b5cd55d9da7f7b626dc63eb8d31947a4903ddccc0490a7a09263d17ff529d",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+        "candidate": "8beddc488f0c0f660ae74e51e6b3b024336e376b",
+        "candidateTree": "ac5fd1323628ead06361f06cf776277ff3244e15",
+        "candidateVerifier": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc",
+        "review": "independent_ready",
+        "files": [
+          "app/internal/control-room/evidence.tsx",
+          "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts"
+        ],
+        "checks": [
+          "types",
+          "lint",
+          "control-room",
+          "living-map",
+          "engineering-context",
+          "candidate-test"
+        ]
+      },
+      "revision": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+      "observedAt": "2026-12-06T22:38:32.430Z",
+      "environment": "local_offline",
+      "verifier": {
+        "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+        "repository": "https://github.com/Mady356/threadflo.git",
+        "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+        "inputs": {
+          "image": "sha256:9c527394dd587ab4aee2c4434ff878ca17d4b8b8fc6f13319298728fe7f4e63f",
+          "lock": "c42ca93998fe9b9e635b9e35592dea785df8515b550a3afde4a4b7668b7ff534",
+          "manifest": "fecd6d2b8c12fedfdfd3c85539a779646753f2bdeaf1cf5ae4ce471a32b52a01",
+          "recipe": "1b5e3aba28a468e350331ec4fc761ffc842cb0bab350760dc5a5e3e3fe83a5e9",
+          "integration": "240258adaa655e70807e5c27efa638ae17d72d7650fb5615b4631447f8b907c6",
+          "checks": [
+            "types",
+            "lint",
+            "control-room",
+            "living-map",
+            "engineering-context",
+            "candidate-test"
+          ]
+        },
+        "key": "dc02e4551a1c58cd158fc26bc4b28364a98c6f27e58df3a043803f3c05bf1be2"
+      },
+      "checks": [
+        {
+          "check": "types",
+          "passed": true,
+          "elapsedMs": 62546,
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "dc02e4551a1c58cd158fc26bc4b28364a98c6f27e58df3a043803f3c05bf1be2"
+        },
+        {
+          "check": "lint",
+          "passed": true,
+          "elapsedMs": 2952,
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "dc02e4551a1c58cd158fc26bc4b28364a98c6f27e58df3a043803f3c05bf1be2"
+        },
+        {
+          "check": "control-room",
+          "passed": true,
+          "elapsedMs": 1471,
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "dc02e4551a1c58cd158fc26bc4b28364a98c6f27e58df3a043803f3c05bf1be2"
+        },
+        {
+          "check": "living-map",
+          "passed": true,
+          "elapsedMs": 1642,
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "dc02e4551a1c58cd158fc26bc4b28364a98c6f27e58df3a043803f3c05bf1be2"
+        },
+        {
+          "check": "engineering-context",
+          "passed": true,
+          "elapsedMs": 8764,
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "dc02e4551a1c58cd158fc26bc4b28364a98c6f27e58df3a043803f3c05bf1be2"
+        },
+        {
+          "check": "candidate-test",
+          "passed": true,
+          "elapsedMs": 901,
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "dc02e4551a1c58cd158fc26bc4b28364a98c6f27e58df3a043803f3c05bf1be2"
+        }
+      ],
+      "passed": true
+    },
+    "replayReturnedSameReceipt": true,
+    "finalIntegration": {
+      "id": "02da9343-27ba-4912-9037-ae3d7f44965b",
+      "subject": {
+        "goal": "cd4db028-8794-442d-9ab9-32c4e557222d",
+        "repository": "https://github.com/Mady356/threadflo.git",
+        "origin": {
+          "kind": "finding",
+          "id": "TF-13",
+          "revision": "0f5951f270b2e4052389c2f8d89714469fb65089",
+          "digest": "4f337929413a71e5f0c1af98fb628a794b3816dcce7ede3c3df1d1025a5582e7",
+          "capturedAt": "2026-12-06T04:55:05.660Z"
+        },
+        "reviewedOrigin": {
+          "kind": "finding",
+          "id": "TF-13",
+          "revision": "0f5951f270b2e4052389c2f8d89714469fb65089",
+          "digest": "4f337929413a71e5f0c1af98fb628a794b3816dcce7ede3c3df1d1025a5582e7",
+          "capturedAt": "2026-12-06T04:55:05.660Z"
+        },
+        "contract": "e76b5cd55d9da7f7b626dc63eb8d31947a4903ddccc0490a7a09263d17ff529d",
+        "source": "fc69fbe34e7ef846a96f89b138ae02dd3df025c2",
+        "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+        "candidate": "8beddc488f0c0f660ae74e51e6b3b024336e376b",
+        "candidateTree": "ac5fd1323628ead06361f06cf776277ff3244e15",
+        "candidateVerifier": "a21b913c585834002ca46eb5455e4b1679229d5b2fa628d31e0c4cbffe90f6fc",
+        "review": "independent_ready",
+        "files": [
+          "app/internal/control-room/evidence.tsx",
+          "scripts/engineering-workspace-fixtures/control-room-workflow-rate-consistency.test.ts"
+        ],
+        "checks": [
+          "types",
+          "lint",
+          "control-room",
+          "living-map",
+          "engineering-context",
+          "candidate-test"
+        ]
+      },
+      "revision": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+      "observedAt": "2026-12-06T22:48:44.661Z",
+      "environment": "local_offline",
+      "verifier": {
+        "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+        "repository": "https://github.com/Mady356/threadflo.git",
+        "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+        "inputs": {
+          "image": "sha256:9c527394dd587ab4aee2c4434ff878ca17d4b8b8fc6f13319298728fe7f4e63f",
+          "lock": "c42ca93998fe9b9e635b9e35592dea785df8515b550a3afde4a4b7668b7ff534",
+          "manifest": "fecd6d2b8c12fedfdfd3c85539a779646753f2bdeaf1cf5ae4ce471a32b52a01",
+          "recipe": "1b5e3aba28a468e350331ec4fc761ffc842cb0bab350760dc5a5e3e3fe83a5e9",
+          "integration": "240258adaa655e70807e5c27efa638ae17d72d7650fb5615b4631447f8b907c6",
+          "checks": [
+            "types",
+            "lint",
+            "control-room",
+            "living-map",
+            "engineering-context",
+            "candidate-test"
+          ]
+        },
+        "key": "0466b633127bbe42ad23054d1efea1f84841167324bf9b8afd922859f15c71e6"
+      },
+      "checks": [
+        {
+          "check": "types",
+          "passed": true,
+          "elapsedMs": 59534,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "0466b633127bbe42ad23054d1efea1f84841167324bf9b8afd922859f15c71e6"
+        },
+        {
+          "check": "lint",
+          "passed": true,
+          "elapsedMs": 5038,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "0466b633127bbe42ad23054d1efea1f84841167324bf9b8afd922859f15c71e6"
+        },
+        {
+          "check": "control-room",
+          "passed": true,
+          "elapsedMs": 1997,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "0466b633127bbe42ad23054d1efea1f84841167324bf9b8afd922859f15c71e6"
+        },
+        {
+          "check": "living-map",
+          "passed": true,
+          "elapsedMs": 1341,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "0466b633127bbe42ad23054d1efea1f84841167324bf9b8afd922859f15c71e6"
+        },
+        {
+          "check": "engineering-context",
+          "passed": true,
+          "elapsedMs": 37980,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "0466b633127bbe42ad23054d1efea1f84841167324bf9b8afd922859f15c71e6"
+        },
+        {
+          "check": "candidate-test",
+          "passed": true,
+          "elapsedMs": 3348,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "6128753124a448cec44a457449d0dc74b4291ddef6398fa07889820e3d8fa19b",
+          "verification": "0466b633127bbe42ad23054d1efea1f84841167324bf9b8afd922859f15c71e6"
+        }
+      ],
+      "passed": true
+    },
+    "findingStatus": "partial"
+  },
+  "secondGoal": {
+    "purpose": "Label retained overview values stale after a refresh failure and until a successful retry",
+    "finalIntegration": {
+      "id": "d9c4294c-439f-48d6-a76b-8a5ffefe74af",
+      "subject": {
+        "goal": "14c1ab47-9621-4cb1-b4d0-8874ff230cad",
+        "repository": "https://github.com/Mady356/threadflo.git",
+        "origin": {
+          "kind": "finding",
+          "id": "TF-13",
+          "revision": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "digest": "4f337929413a71e5f0c1af98fb628a794b3816dcce7ede3c3df1d1025a5582e7",
+          "capturedAt": "2026-12-06T22:33:48.822Z"
+        },
+        "reviewedOrigin": {
+          "kind": "finding",
+          "id": "TF-13",
+          "revision": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "digest": "4f337929413a71e5f0c1af98fb628a794b3816dcce7ede3c3df1d1025a5582e7",
+          "capturedAt": "2026-12-06T22:33:48.822Z"
+        },
+        "contract": "ed0587af5536568831fa7673b05aea5c6ff680552e8f05380c125a6f6d95a689",
+        "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+        "artifact": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+        "candidate": "0f38fbb2a02e9f7e9664937057302f16a0419186",
+        "candidateTree": "7726178dcef6e55574f08f6da4ddee7685163ade",
+        "candidateVerifier": "c25b03d2fea98ec7145b2fad3d2d47cd039323600838fe1948dfefef2e3a67cb",
+        "review": "independent_ready",
+        "files": [
+          "app/internal/control-room/control-room.tsx",
+          "scripts/engineering-workspace-fixtures/control-room-stale-overview.test.ts"
+        ],
+        "checks": [
+          "types",
+          "lint",
+          "control-room",
+          "living-map",
+          "engineering-context",
+          "candidate-test"
+        ]
+      },
+      "revision": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+      "observedAt": "2026-12-06T22:51:13.093Z",
+      "environment": "local_offline",
+      "verifier": {
+        "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+        "repository": "https://github.com/Mady356/threadflo.git",
+        "artifact": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+        "inputs": {
+          "image": "sha256:9c527394dd587ab4aee2c4434ff878ca17d4b8b8fc6f13319298728fe7f4e63f",
+          "lock": "c42ca93998fe9b9e635b9e35592dea785df8515b550a3afde4a4b7668b7ff534",
+          "manifest": "fecd6d2b8c12fedfdfd3c85539a779646753f2bdeaf1cf5ae4ce471a32b52a01",
+          "recipe": "1b5e3aba28a468e350331ec4fc761ffc842cb0bab350760dc5a5e3e3fe83a5e9",
+          "integration": "240258adaa655e70807e5c27efa638ae17d72d7650fb5615b4631447f8b907c6",
+          "checks": [
+            "types",
+            "lint",
+            "control-room",
+            "living-map",
+            "engineering-context",
+            "candidate-test"
+          ]
+        },
+        "key": "480f800368faa92240d538b7b86c98d69c2ce7d0e7de5ba1e3a608949e5ef3d9"
+      },
+      "checks": [
+        {
+          "check": "types",
+          "passed": true,
+          "elapsedMs": 112008,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "verification": "480f800368faa92240d538b7b86c98d69c2ce7d0e7de5ba1e3a608949e5ef3d9"
+        },
+        {
+          "check": "lint",
+          "passed": true,
+          "elapsedMs": 7352,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "verification": "480f800368faa92240d538b7b86c98d69c2ce7d0e7de5ba1e3a608949e5ef3d9"
+        },
+        {
+          "check": "control-room",
+          "passed": true,
+          "elapsedMs": 2260,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "verification": "480f800368faa92240d538b7b86c98d69c2ce7d0e7de5ba1e3a608949e5ef3d9"
+        },
+        {
+          "check": "living-map",
+          "passed": true,
+          "elapsedMs": 2132,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "verification": "480f800368faa92240d538b7b86c98d69c2ce7d0e7de5ba1e3a608949e5ef3d9"
+        },
+        {
+          "check": "engineering-context",
+          "passed": true,
+          "elapsedMs": 19463,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "verification": "480f800368faa92240d538b7b86c98d69c2ce7d0e7de5ba1e3a608949e5ef3d9"
+        },
+        {
+          "check": "candidate-test",
+          "passed": true,
+          "elapsedMs": 3233,
+          "source": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+          "artifact": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "verification": "480f800368faa92240d538b7b86c98d69c2ce7d0e7de5ba1e3a608949e5ef3d9"
+        }
+      ],
+      "passed": true
+    },
+    "localDeliveryOnly": true,
+    "budget": {
+      "turns": 10,
+      "turnMs": 210000,
+      "wallMs": 960000,
+      "reservePerTurn": 95000,
+      "reportedTokens": 650000
+    },
+    "accounting": {
+      "activeMs": 574436,
+      "queueMs": 1252,
+      "approvalMs": 82191,
+      "modelReviewMs": 53553,
+      "humanReviewMs": 0,
+      "deliveryMs": 3160,
+      "observed": {
+        "input": 488774,
+        "output": 20403
+      },
+      "reserved": 0,
+      "cost": null,
+      "discoveryRetries": 0
+    },
+    "events": [
+      {
+        "at": "2026-12-06T22:36:07.554Z",
+        "kind": "plan.approved",
+        "details": {
+          "digest": "ed0587af5536568831fa7673b05aea5c6ff680552e8f05380c125a6f6d95a689"
+        }
+      },
+      {
+        "at": "2026-12-06T22:38:34.976Z",
+        "kind": "task.handoff",
+        "details": {
+          "task": "overview",
+          "paths": [
+            "app/internal/control-room/control-room.tsx"
+          ],
+          "digest": "8fb55610cf7a866cceb311e6d7bf883baffd294c7059c54d789d8193cc3b784d"
+        }
+      },
+      {
+        "at": "2026-12-06T22:40:46.607Z",
+        "kind": "task.handoff",
+        "details": {
+          "task": "fixture",
+          "paths": [
+            "scripts/engineering-workspace-fixtures/control-room-stale-overview.test.ts"
+          ],
+          "digest": "a30ee47a683a0d9ccabea392f9083f80e415c333218e1864c3eb5913449f9dad"
+        }
+      },
+      {
+        "at": "2026-12-06T22:41:52.874Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "types",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 66152,
+          "candidate": "14085c8dfe0cd31eaa118de23b9231d19c74081650d23e93113b76e16704952c",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "30d990290c18366b4fa5b6ee60b11b559a055c0ae55d4f266255c752cce39ae8"
+        }
+      },
+      {
+        "at": "2026-12-06T22:41:56.708Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "lint",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 3834,
+          "candidate": "14085c8dfe0cd31eaa118de23b9231d19c74081650d23e93113b76e16704952c",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "30d990290c18366b4fa5b6ee60b11b559a055c0ae55d4f266255c752cce39ae8"
+        }
+      },
+      {
+        "at": "2026-12-06T22:41:58.850Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "control-room",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 2142,
+          "candidate": "14085c8dfe0cd31eaa118de23b9231d19c74081650d23e93113b76e16704952c",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "30d990290c18366b4fa5b6ee60b11b559a055c0ae55d4f266255c752cce39ae8"
+        }
+      },
+      {
+        "at": "2026-12-06T22:42:01.292Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "living-map",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 2442,
+          "candidate": "14085c8dfe0cd31eaa118de23b9231d19c74081650d23e93113b76e16704952c",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "30d990290c18366b4fa5b6ee60b11b559a055c0ae55d4f266255c752cce39ae8"
+        }
+      },
+      {
+        "at": "2026-12-06T22:42:19.474Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "engineering-context",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 18182,
+          "candidate": "14085c8dfe0cd31eaa118de23b9231d19c74081650d23e93113b76e16704952c",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "30d990290c18366b4fa5b6ee60b11b559a055c0ae55d4f266255c752cce39ae8"
+        }
+      },
+      {
+        "at": "2026-12-06T22:42:22.912Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "candidate-test",
+          "lane": "candidate_authored",
+          "passed": true,
+          "elapsedMs": 3438,
+          "candidate": "14085c8dfe0cd31eaa118de23b9231d19c74081650d23e93113b76e16704952c",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "30d990290c18366b4fa5b6ee60b11b559a055c0ae55d4f266255c752cce39ae8"
+        }
+      },
+      {
+        "at": "2026-12-06T22:42:50.454Z",
+        "kind": "review.recorded",
+        "details": {
+          "result": "changes_requested",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "artifact": "14085c8dfe0cd31eaa118de23b9231d19c74081650d23e93113b76e16704952c",
+          "verification": "30d990290c18366b4fa5b6ee60b11b559a055c0ae55d4f266255c752cce39ae8",
+          "finding": "Starting a retry sets the request state to loading, which restores the normal labels on all three overview cards while they still display the same stale snapshot. Keep the stale labels until a successful response replaces the retained data, and extend the fixture to check the cards while the retry is pending.",
+          "limitations": [
+            "The packet reports that all five required checks and the candidate fixture passed. The fixture uses synthetic responses and checks the retry only after it settles."
+          ],
+          "paths": [
+            "app/internal/control-room/control-room.tsx",
+            "scripts/engineering-workspace-fixtures/control-room-stale-overview.test.ts"
+          ]
+        }
+      },
+      {
+        "at": "2026-12-06T22:42:50.455Z",
+        "kind": "correction.requested",
+        "details": {
+          "finding": "Starting a retry sets the request state to loading, which restores the normal labels on all three overview cards while they still display the same stale snapshot. Keep the stale labels until a successful response replaces the retained data, and extend the fixture to check the cards while the retry is pending.",
+          "requestedBy": "independent_reviewer",
+          "paths": [
+            "app/internal/control-room/control-room.tsx",
+            "scripts/engineering-workspace-fixtures/control-room-stale-overview.test.ts"
+          ],
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "artifact": "14085c8dfe0cd31eaa118de23b9231d19c74081650d23e93113b76e16704952c"
+        }
+      },
+      {
+        "at": "2026-12-06T22:43:58.842Z",
+        "kind": "task.handoff",
+        "details": {
+          "task": "overview",
+          "paths": [
+            "app/internal/control-room/control-room.tsx"
+          ],
+          "digest": "cbf8ea3029666a68474de6e36f6660ef30e93c1b6ce8d2035fe67b0921a4f050"
+        }
+      },
+      {
+        "at": "2026-12-06T22:43:58.842Z",
+        "kind": "task.handoff",
+        "details": {
+          "task": "fixture",
+          "paths": [
+            "scripts/engineering-workspace-fixtures/control-room-stale-overview.test.ts"
+          ],
+          "digest": "f26320fcb7682bd7b16125fcd45efb1c174bc8a206437473bf78b62add3908ba"
+        }
+      },
+      {
+        "at": "2026-12-06T22:43:58.842Z",
+        "kind": "correction.recorded",
+        "details": {
+          "artifact": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "paths": [
+            "app/internal/control-room/control-room.tsx",
+            "scripts/engineering-workspace-fixtures/control-room-stale-overview.test.ts"
+          ],
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae"
+        }
+      },
+      {
+        "at": "2026-12-06T22:44:57.364Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "types",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 58459,
+          "candidate": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "c25b03d2fea98ec7145b2fad3d2d47cd039323600838fe1948dfefef2e3a67cb"
+        }
+      },
+      {
+        "at": "2026-12-06T22:45:00.964Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "lint",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 3599,
+          "candidate": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "c25b03d2fea98ec7145b2fad3d2d47cd039323600838fe1948dfefef2e3a67cb"
+        }
+      },
+      {
+        "at": "2026-12-06T22:45:02.348Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "control-room",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 1383,
+          "candidate": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "c25b03d2fea98ec7145b2fad3d2d47cd039323600838fe1948dfefef2e3a67cb"
+        }
+      },
+      {
+        "at": "2026-12-06T22:45:03.249Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "living-map",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 901,
+          "candidate": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "c25b03d2fea98ec7145b2fad3d2d47cd039323600838fe1948dfefef2e3a67cb"
+        }
+      },
+      {
+        "at": "2026-12-06T22:45:11.636Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "engineering-context",
+          "lane": "trusted_regression",
+          "passed": true,
+          "elapsedMs": 8387,
+          "candidate": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "c25b03d2fea98ec7145b2fad3d2d47cd039323600838fe1948dfefef2e3a67cb"
+        }
+      },
+      {
+        "at": "2026-12-06T22:45:14.087Z",
+        "kind": "acceptance.check",
+        "details": {
+          "check": "candidate-test",
+          "lane": "candidate_authored",
+          "passed": true,
+          "elapsedMs": 2451,
+          "candidate": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "verification": "c25b03d2fea98ec7145b2fad3d2d47cd039323600838fe1948dfefef2e3a67cb"
+        }
+      },
+      {
+        "at": "2026-12-06T22:45:40.303Z",
+        "kind": "review.recorded",
+        "details": {
+          "result": "ready",
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "artifact": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "verification": "c25b03d2fea98ec7145b2fad3d2d47cd039323600838fe1948dfefef2e3a67cb",
+          "finding": "The diff stays within the approved component and fixture. After a failed 30-day refresh, all three overview cards show “Stale snapshot” and retain their values, window labels, and access to the original evidence. A successful retry restores the observation labels, including “Stale” for a stale heartbeat. The fixture also confirms the initial unavailable message and that a 403 clears the snapshot and inspector. All five required checks and the candidate fixture reported passing for this artifact.",
+          "limitations": [
+            "The review used the supplied diff, scoped excerpts, and verifier results. The fixture uses synthetic responses and simulated hooks, which limit coverage of browser focus, sign-out, and page restoration."
+          ],
+          "paths": []
+        }
+      },
+      {
+        "at": "2026-12-06T22:46:00.959Z",
+        "kind": "publication.approved",
+        "details": {
+          "destination": "local-review",
+          "patch": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee"
+        }
+      },
+      {
+        "at": "2026-12-06T22:46:04.119Z",
+        "kind": "delivery.recorded",
+        "details": {
+          "source": "3b2e3e98549f9ceb02fad10b6982255345b52bae",
+          "destination": "local-review",
+          "verification": "c25b03d2fea98ec7145b2fad3d2d47cd039323600838fe1948dfefef2e3a67cb",
+          "sha256": "968c4f71825ce8e1b21110455ac6b2ba9fdcf2031edd5400b8a54b533abc53ee",
+          "candidate": "0f38fbb2a02e9f7e9664937057302f16a0419186",
+          "tree": "7726178dcef6e55574f08f6da4ddee7685163ade",
+          "branch": "codex/engineering-review/14c1ab47-9621-4cb1-b4d0-8874ff230cad-968c4f71825c",
+          "files": [
+            "app/internal/control-room/control-room.tsx",
+            "scripts/engineering-workspace-fixtures/control-room-stale-overview.test.ts"
+          ]
+        }
+      }
+    ]
+  },
+  "browser": {
+    "receiptMatchesCurrentRevision": true,
+    "revision": "7b769f5abd714ea856daae68a0a75fa424bd1d6b",
+    "passedChecksPerGoal": 6,
+    "bothGoalsVisibleFromFinding": true,
+    "findingStillPartial": true,
+    "historicalReceipt": true,
+    "refreshFailureMarksPriorReadStale": true,
+    "operatorBoundary": true,
+    "ordinaryOperatorApiStatus": 404,
+    "overview": {
+      "cards": 3,
+      "failure": "stale",
+      "retainedValues": true,
+      "retainedWindowDays": 7,
+      "inspection": true,
+      "pendingRetry": "stale",
+      "successfulRetryWindowDays": 30,
+      "staleHeartbeatRetained": true
+    },
+    "priorNavigationFailureReproduced": true,
+    "goalCreationReturnedStableUrl": true,
+    "directNavigationHistoryAndReload": true,
+    "ordinaryAccessUsedSyntheticLogin": true
+  },
+  "earlierRevisionStaleAfterRefAdvance": true,
+  "liveGoalPublication": "unproven",
+  "deploymentEvidence": null,
+  "operationalImprovementEvidence": null
+}

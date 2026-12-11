@@ -13,6 +13,7 @@ import {
   ENGINEERING_RELEASE_EVIDENCE, ENGINEERING_TASKS, INVESTIGATION_HANDOFF,
 } from "../lib/living-map/engineering-registry";
 import { affectedEngineering, analyzeCoordination, pathsOverlap, taskCycles } from "../lib/living-map/engineering-coordination";
+import { engineeringHealth } from "../lib/living-map/engineering-health";
 import { boundaryViolations, repositoryAt } from "./living-map-context";
 
 const paths = (path: string) => path !== "missing.ts";
@@ -46,12 +47,17 @@ try {
     id: "fixture-test", layer: "verified", method: "independent_fixture", result: "pass", revision: repo.revision,
     scope: "One source path", reference: "watched.ts", watches: ["watched.ts"], testPaths: ["fixture-test.ts"],
   } satisfies EngineeringEvidence;
+  assert.equal(repo.releaseAlignment(repo.revision), "exact_revision");
+  assert.deepEqual(repo.changes(repo.revision), []);
+  assert.equal(repo.changes("a".repeat(40)), null);
+  assert.equal(repo.releaseAlignment("a".repeat(40)), "history_unavailable");
   assert.equal(repo.hasPath("watched.ts"), true);
   assert.equal(repo.hasPath("../not-a-repo-file"), false);
   writeFileSync(join(fixture, "not-tracked.ts"), "data");
   assert.equal(repo.hasPath("not-tracked.ts"), false);
   writeFileSync(join(fixture, "unrelated.ts"), "after");
   assert.deepEqual(assessFreshness(record, repo.changedSince), { state: "current" });
+  assert.equal(repo.releaseAlignment(repo.revision), "working_tree_changed");
   writeFileSync(join(fixture, "fixture-test.ts"), "changed test");
   assert.deepEqual(assessFreshness(record, repo.changedSince), { state: "stale", changedPaths: ["fixture-test.ts"] });
   writeFileSync(join(fixture, "fixture-test.ts"), "test");
@@ -65,7 +71,10 @@ try {
   writeFileSync(join(fixture, "watched.ts"), "before");
   assert.deepEqual(assessFreshness(record, repo.changedSince), { state: "stale", changedPaths: ["watched.ts"] });
   git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "relevant change");
-  assert.equal(assessFreshness(record, repositoryAt(fixture).changedSince).state, "stale");
+  const next = repositoryAt(fixture);
+  assert.equal(assessFreshness(record, next.changedSince).state, "stale");
+  assert.equal(next.releaseAlignment(repo.revision), "ancestor_revision");
+  assert.deepEqual(next.changes(repo.revision), ["unrelated.ts", "watched.ts"]);
   assert.deepEqual(assessFreshness({ ...record, revision: "a".repeat(40) }, repo.changedSince), {
     state: "unavailable", reason: "revision_or_footprint_unavailable",
   });
@@ -171,3 +180,42 @@ assert.equal(validateDiagnosticTask({ ...ENGINEERING_DIAGNOSTICS[0],
 }, first, paths), false);
 assert(Object.values(diagnosticDenials).every(value => value === false));
 console.log("PASS partial and unmapped coverage, stale-only evidence, dependency cycles, overlap and contradictory assumptions, evidence impact and diagnostic denials");
+
+const observedRecords = base.evidence.filter(record => record.layer === "verified");
+const report = engineeringHealth({
+  revision: contextInputs.revision,
+  change: { base: ENGINEERING_RELEASE_EVIDENCE.revision, paths: ["lib/living-map/sources.ts"] },
+  problems: changedContract,
+  capabilities: [...ENGINEERING_CAPABILITIES, { ...base, id: "missing-verification", evidence: [] }],
+  findings: contextInputs.findings,
+  tasks: [{ ...first, ownedPaths: ["lib/bridge"] }, { ...second, ownedPaths: ["lib/bridge/service.ts"] }, third],
+  handoffs: ENGINEERING_HANDOFFS,
+  diagnostics: ENGINEERING_DIAGNOSTICS,
+  release: ENGINEERING_RELEASE_EVIDENCE,
+  releaseAlignment: "ancestor_revision",
+  changedSince: revision => {
+    if (revision === observedRecords.find(r => r.result === "fail")?.revision) return [];
+    if (revision === observedRecords.find(r => r.result === "pass")?.revision) return ["lib/living-map/sources.ts"];
+    return null;
+  },
+});
+assert(report.defects.architecturalContracts.some(item => item.code === "missing_path"));
+assert(report.defects.currentFailedVerifications.some(item => item.id === "capped-gateway-witness"));
+assert(report.defects.taskOwnershipConflicts.length === 1);
+assert(report.evidence.stale.includes("bounded-metric-reads-and-scope"));
+assert(report.evidence.missing.includes("missing-verification"));
+assert(report.evidence.unavailable.length > 0);
+assert(report.unresolvedCriticalFindings.some(item => item.id === "TF-02"));
+assert(!report.unresolvedCriticalFindings.some(item => item.id === "TF-C01"));
+assert.equal(report.evidence.release.alignment, "ancestor_revision");
+assert(report.changes.impact?.capabilities.some(item => item.id === "observability" && item.tests.length && item.invariants.length));
+assert(report.controlRoom.outstandingApprovals.some(item => item.finding === "TF-D05"));
+assert.deepEqual(report.controlRoom.metricCoverage.snapshots, []);
+assert.doesNotMatch(JSON.stringify(report), /private fixture text|issueText/);
+assert.equal(engineeringHealth({
+  revision: contextInputs.revision, change: { base: "z".repeat(40), paths: null }, problems: [],
+  capabilities: ENGINEERING_CAPABILITIES, findings: ENGINEERING_FINDINGS, tasks: ENGINEERING_TASKS,
+  handoffs: ENGINEERING_HANDOFFS, diagnostics: ENGINEERING_DIAGNOSTICS,
+  release: ENGINEERING_RELEASE_EVIDENCE, releaseAlignment: "history_unavailable", changedSince: () => null,
+}).changes.impact, null);
+console.log("PASS health snapshot distinguishes failures, stale evidence, absent evidence, unavailable history and control-room references");

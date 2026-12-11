@@ -5,6 +5,7 @@ import {enqueueGarment,claimCapture,claimGarment,garmentRPC,publishGarment,local
 import {executeInvoice} from '../lib/server/invoice-worker';
 import {runOwnedGarment} from '../lib/server/garment-worker';
 import {invoiceFixture} from './fixtures/invoice';
+import {assertRecovery} from './recovery-conformance';
 import {documentExtractionService} from '../lib/server/vision-provider';
 import {mergeTransport} from '../lib/smart-capture/invoice-review';
 const pause=(ms:number)=>new Promise(r=>setTimeout(r,ms));
@@ -63,7 +64,11 @@ async function main(){
  // Synchronize on the database claim, not a guessed process-startup delay.
  const started=Date.now();while((await getGarmentJob(first.job.id))!.status==='queued'){assert(Date.now()-started<30000,'Child worker did not claim');await pause(50);}
  await pause(2100);for(let i=0;i<5;i++){assert.equal(await claimCapture('observer','invoice',2,first.job.id),null);assert.equal((await getGarmentJob(first.job.id))!.attempts,1);await pause(200);}
- const outputs=await Promise.all(results);assert.equal(outputs.filter(s=>s.includes('"claimed":true')).length,1);assert.equal((await getGarmentJob(first.job.id))!.status,'needs_review');
+ const outputs=await Promise.all(results);
+ const claimedWorkers=outputs.filter(s=>s.includes('"claimed":true')).length;
+ assert.equal(claimedWorkers,1);
+ assertRecovery('duplicate_delivery',claimedWorkers===1?'fenced':null,claimedWorkers-1);
+ assert.equal((await getGarmentJob(first.job.id))!.status,'needs_review');
  const persisted=(await localGarmentDB()!.query('select result from capture_runs where id=$1',[first.capture])).rows[0].result;assert.equal(persisted.total,invoiceFixture.totals.grand_total);assert.equal(persisted.line_items.length,1);
  console.log('PASS independent invoice workers, heartbeat, read-only observation, persisted result after request process is absent');
  const checkpoint=await fixture(),claim=await claimCapture('checkpoint','invoice',60,checkpoint.job.id);assert.ok(claim);let calls=0,fail=true;
@@ -71,6 +76,49 @@ async function main(){
  assert.ok((await getGarmentJob(claim.id))!.output.invoice);await garmentRPC('retry_garment_job',{p_business:checkpoint.business,p_id:claim.id});await pause(2100);
  const retried=await claimCapture('checkpoint-retry','invoice',60,claim.id);assert.ok(retried);await runOwnedGarment(retried,ctx=>executeInvoice(retried,ctx,async()=>{throw Error('sources not needed for compatible extraction checkpoint');},async()=>{calls++;throw Error('must not repeat');}));assert.equal(calls,1);assert.equal((await getGarmentJob(claim.id))!.status,'needs_review');
  console.log('PASS extraction checkpoint reused after mapping failure, no duplicate provider call or lines');
+ assertRecovery('partial_execution',(await getGarmentJob(claim.id))!.status==='needs_review'?'recovered':null,calls-1);
+
+ const expired = await fixture();
+ const expiredClaim = await claimCapture('expired-owner','invoice',60,expired.job.id);
+ assert.ok(expiredClaim);
+ const extracted = structuredClone(invoiceFixture);
+ assert.equal(await publishGarment(expiredClaim,'fixture-extraction-saved',{output:{invoice:extracted,source:'images'}}),true);
+ const db = localGarmentDB()!;
+ await db.query("update visual_pipeline_runs set lease_until=clock_timestamp()-interval '1 second' where id=$1",[expiredClaim.id]);
+ assert.equal(await claimCapture('expiry-observer','invoice',60,expiredClaim.id),null);
+ const deferred = await getGarmentJob(expiredClaim.id);
+ assert.equal(deferred?.status,'queued');
+ assert.equal(deferred.error,'worker_interrupted');
+ assert.equal(deferred.attempts,1);
+ assert.deepEqual(deferred.output.invoice,extracted);
+ assert.equal(await claimCapture('before-backoff','invoice',60,expiredClaim.id),null);
+
+ await db.query("update visual_pipeline_runs set next_attempt_at=clock_timestamp()-interval '1 second' where id=$1",[expiredClaim.id]);
+ const newOwner = await claimCapture('replacement-owner','invoice',60,expiredClaim.id);
+ assert.ok(newOwner);
+ assert.equal(newOwner.attempts,2);
+ assert.notEqual(newOwner.claim_token,expiredClaim.claim_token);
+ const accepted = await publishGarment(expiredClaim,'late-owner-publish',{status:'needs_review',output:{result:{total:1}}});
+ assert.equal(accepted,false);
+ assert.deepEqual((await getGarmentJob(newOwner.id))?.output.invoice,extracted);
+ assertRecovery('replaced_claim',accepted?null:'fenced',Number(accepted));
+
+ let extractions = 0;
+ await runOwnedGarment(newOwner,ctx=>executeInvoice(newOwner,ctx,async()=>{
+  throw Error('replacement must reuse the checkpoint');
+ },async()=>{
+  extractions++;
+  throw Error('replacement must not call the provider');
+ }));
+ const finished = await getGarmentJob(newOwner.id);
+ const result = (await db.query('select result from capture_runs where id=$1',[expired.capture])).rows[0].result;
+ assert.equal(finished?.status,'needs_review');
+ assert.deepEqual(finished.attempt_history.filter(entry=>entry.event==='interrupted').map(entry=>entry.attempt),[1]);
+ assert.equal(result.total,invoiceFixture.totals.grand_total);
+ assert.equal(result.line_items.length,1);
+ assertRecovery('expired_claim',finished.status==='needs_review'?'recovered':null,extractions);
+ console.log('PASS expired invoice claim backs off, fences the former owner, and reuses the saved extraction without another provider call');
+
  const originalFetch = globalThis.fetch;
  const faults = [
   { name: 'missing configuration', key: '', code: 'missing_provider_configuration', response: null },

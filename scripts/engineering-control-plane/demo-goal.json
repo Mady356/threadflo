@@ -1,0 +1,44 @@
+{
+  "id": "recovery-negative-controls",
+  "version": 1,
+  "objective": "Add a synthetic negative-control fixture for Threadflo's shared recovery conformance contract.",
+  "rationale": "Make it independently reproducible that the contract rejects incorrect recovery dispositions and duplicate external effects.",
+  "requirements": [
+    "Exercise the existing recovery assertion with both accepted and rejected synthetic outcomes.",
+    "Keep the work to one JSON fixture and retain the existing runtime, conformance assertion, and verifier."
+  ],
+  "acceptance": [
+    "Cover an accepted zero-duplicate lost acknowledgement hold and an accepted zero-duplicate replaced claim fence.",
+    "Cover rejection of a lost acknowledgement incorrectly marked reconciled at zero duplicates.",
+    "Cover rejection of a fenced duplicate delivery with one duplicate external effect.",
+    "A separate verifier must run each fixture against the pinned contract and confirm the expected outcome. The complete fixture must be unique and contain only the four approved observations."
+  ],
+  "invariants": [
+    "An external financial effect cannot be replayed solely because acknowledgement is missing.",
+    "Replacing a claim fences the stale attempt and recovery may never duplicate external effects."
+  ],
+  "repository": {
+    "origin": "https://github.com/Mady356/threadflo.git",
+    "baseline": "462c31ba7ae16f1e938b6f55265b2f52d6ea84a0",
+    "writePath": "scripts/fixtures/recovery-conformance-cases.json"
+  },
+  "authority": {
+    "environment": "isolated_local",
+    "modelTools": [],
+    "verification": "pinned-recovery-contract",
+    "publication": "separate_founder_approval"
+  },
+  "task": {
+    "context": "ENG-005",
+    "dependencies": [],
+    "priority": "normal"
+  },
+  "budget": {
+    "turns": 3,
+    "wallMs": 300000,
+    "turnMs": 90000,
+    "reportedTokens": 150000,
+    "reservePerTurn": 45000
+  },
+  "stop": ["verified", "unchanged_failed_fixture", "budget", "paused", "cancelled", "blocked", "failed"]
+}
