@@ -1,0 +1,10 @@
+{
+  "provenance": "synthetic",
+  "title": "Synthetic sample in the schema of the All India Pincode Directory",
+  "publisher": "Not applicable (synthetic). Schema mirrors India Post's dataset on the Open Government Data Platform India.",
+  "schemaSourceUrl": "https://data.gov.in/resource/all-india-pincode-directory-till-last-month",
+  "licence": "Synthetic test data written for Threadflo. No public records are redistributed.",
+  "version": "synthetic-2026-12-11",
+  "retrievedAt": null,
+  "notes": "District and state names are real public geography. Office names, coordinates and the office-to-PIN assignments are invented to exercise lookup cases. Do not treat any row as a fact about India Post."
+}
