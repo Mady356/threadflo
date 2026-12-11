@@ -166,7 +166,7 @@
     }
   },
   "historicalChainFiles": 191,
-  "candidateChainFiles": 213,
+  "candidateChainFiles": 214,
   "proposedAtomicForwardVersions": [
     "20261127073827",
     "20261127200000",
@@ -189,7 +189,8 @@
     "20261206040000",
     "20261206235247",
     "20261207000504",
-    "20261207002036"
+    "20261207002036",
+    "20261211213901"
   ],
   "heldVersions": [],
   "compatibility": {
@@ -1196,6 +1197,18 @@
       "dependencies": "Existing auth profiles, staff invitations and branch access",
       "risk": "Adds a service-only acceptance routine. Existing memberships and invitations remain untouched during installation.",
       "hostedComparison": []
+    },
+    {
+      "version": "20261211213901",
+      "file": "supabase/migrations/20261211213901_sales_return_accounting_calendar.sql",
+      "sha256": "cc0cde8ab81ed35b2eefcb55576c0da1e9fac40954ec5e8df427ab76882edb15",
+      "sequence": 23,
+      "disposition": "operational",
+      "originalTransactionWrapper": true,
+      "workflow": "India merchant accounting date for Sales returns",
+      "dependencies": "Existing Sales visit payment calendar and linked return document",
+      "risk": "Updates the existing private Sales command without rewriting records or changing its permissions.",
+      "hostedComparison": []
     }
   ],
   "rehearsedImage": "public.ecr.aws/supabase/postgres:17.6.1.095",
@@ -1207,8 +1220,8 @@
   },
   "expectedLedgerRows": {
     "before": 104,
-    "after": 126,
-    "fresh": 213
+    "after": 127,
+    "fresh": 214
   },
   "chain": [
     {
@@ -2275,6 +2288,11 @@
       "version": "20261207002036",
       "file": "supabase/migrations/20261207002036_merchant_staff_invitation_acceptance.sql",
       "sha256": "22e3bcd44304d8d8591f3aa336d7e316cbcc1e72b7aee81d99f725b3de44f988"
+    },
+    {
+      "version": "20261211213901",
+      "file": "supabase/migrations/20261211213901_sales_return_accounting_calendar.sql",
+      "sha256": "cc0cde8ab81ed35b2eefcb55576c0da1e9fac40954ec5e8df427ab76882edb15"
     }
   ]
 }
