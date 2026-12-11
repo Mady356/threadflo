@@ -1,0 +1,24 @@
+{
+  "note": "Synthetic mapping for the invented headers in this folder. A real Palitu export needs its own mapping.",
+  "courier": {
+    "Allocation ID": "Payout ID",
+    "AWB Number": "AWB",
+    "COD Amount": "COD Amount",
+    "Collected Amount": "Collected",
+    "Awaiting Remittance": "Balance With Courier",
+    "Remittance Number": "Remittance ID",
+    "Deductions": "Deductions",
+    "Remittance Amount": "Payout Amount",
+    "Status": "Payout Status",
+    "Processed Date": "Payout Date",
+    "Bank Transaction ID": "UTR"
+  },
+  "bank": {
+    "statement_record": "Txn Ref No",
+    "settlement_reference": "UTR",
+    "booked_at": "Value Date",
+    "credit_inr": "Credit"
+  },
+  "status": { "Paid": "Completed", "Scheduled": "Pending" },
+  "dateFormat": "DD-MM-YYYY"
+}

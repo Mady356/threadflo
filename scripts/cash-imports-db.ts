@@ -303,9 +303,47 @@ async function exerciseCodCompletion() {
     bankFirstWithoutBalance: reportState(unknown), earlierEvents: unchanged.events.map(event => event.event) };
 }
 
+// Two overlapping courier exports and one bank credit, through the same path as scripts/cash-sample-check.ts.
+async function exerciseOverlappingExports() {
+  const { analyzeSample, importSample } = await import("./cash-sample-check");
+  const dir = new URL("./research/fixtures/logistics/palitu-sample/", import.meta.url);
+  const read = async (name: string) => ({ name, text: await readFile(new URL(name, dir), "utf8") });
+  const map = JSON.parse((await read("mapping.json")).text);
+  const run = async (couriers: string[], bank: string) => {
+    const accounts = { bank: `Synthetic INR ${randomUUID()}`, provider: `Courier ${randomUUID()}` };
+    const analysis = analyzeSample(await Promise.all(couriers.map(read)), await read(bank), map, accounts);
+    return { analysis, imported: await importSample(analysis, accounts) };
+  };
+  const state = (r: Awaited<ReturnType<typeof run>>) =>
+    r.imported.settlements.map(s => [s.remittance, s.status, s.expected, s.verified, s.balance, s.case]);
+  const expected = [
+    ["SYN-REM-01", "awaiting_bank_evidence", "98000", null, "20000", "none"],
+    ["SYN-REM-02", "matched", "30000", "30000", "20000", "none"],
+    ["SYN-REM-03", "awaiting_bank_evidence", "78500", null, "0", "none"],
+    ["SYN-REM-04", "awaiting_courier_payout", null, null, "20000", "none"],
+  ];
+  const overlap = await run(["courier-export-1.csv", "courier-export-2.csv"], "bank-credit.csv");
+  // Before the repeat fix the second export returned 409 on its first (already completed) row and rolled back.
+  assert.ok(overlap.imported.steps.every(s => s.outcome === "accepted"), JSON.stringify(overlap.imported.steps));
+  assert.deepEqual(overlap.imported.steps.map(s => [s.added, s.repeated]), [[3, 0], [2, 2], [1, 0], [0, 3], [0, 4], [0, 1]]);
+  assert.deepEqual(state(overlap), expected);
+  assert.deepEqual(overlap.analysis.payouts.map(p => [p.remittance, p.expected, p.credited, p.result]).slice(0, 2),
+    [["SYN-REM-01", "98000", null, "no bank credit in sample"], ["SYN-REM-02", "30000", "30000", "matches"]]);
+  // Arrival order does not change the result.
+  const reversed = await run(["courier-export-2.csv", "courier-export-1.csv"], "bank-credit.csv");
+  assert.deepEqual(state(reversed), expected);
+  // One UTR paying two remittances stays in review rather than being attributed to either.
+  const shared = await run(["courier-export-1.csv", "courier-export-2-shared-utr.csv"], "bank-credit-shared-utr.csv");
+  assert.deepEqual(shared.imported.settlements.filter(s => s.status === "reference_review").map(s => [s.remittance, s.verified]),
+    [["SYN-REM-02", null], ["SYN-REM-04", null]]);
+  assert.equal(shared.analysis.findings[0].kind, "ambiguous_reference");
+  return { overlap: state(overlap).map(r => r.slice(0, 2).join(" ")), shared: shared.imported.settlements.map(s => s.status) };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   exerciseCashImports()
-    .then(async legacy => ({ legacy, partial: await exercisePartialCod(), completion: await exerciseCodCompletion() }))
+    .then(async legacy => ({ legacy, partial: await exercisePartialCod(), completion: await exerciseCodCompletion(),
+      overlapping: await exerciseOverlappingExports() }))
     .then(console.log)
     .catch((error) => {
       console.error(error);
