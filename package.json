@@ -92,6 +92,7 @@
     "dev:service": "node scripts/dev-launchagent.mjs",
     "build": "next build",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "test:fast": "node scripts/ci/fast-checks.mjs",
     "seed": "tsx scripts/seed.ts",
     "seed:generic-store": "tsx scripts/seed-generic-store.ts",
     "seed:palki-demo": "tsx scripts/seed-palki-demo.ts",
