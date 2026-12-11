@@ -73,3 +73,6 @@ public/design-review-assets/pdf.min.mjs
 
 /.playwright-browsers
 /.next-phase7-acceptance/
+
+# External Intelligence local demo database
+.tmp/external-intelligence-pg/

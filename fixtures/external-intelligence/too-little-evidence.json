@@ -1,0 +1,22 @@
+{
+  "schema": "threadflo.external-intelligence.run/v1",
+  "evidence_class": "synthetic_demo",
+  "run": { "id": "demo-thin-2026-12-10", "collected_at": "2026-12-10", "method": "synthetic fixture shaped like Monid free search", "researcher": "fixture", "notes": "Synthetic. One provider timed out." },
+  "catalogue_baseline": [
+    { "product": "Classic cotton cap", "checked_at": "2026-12-10", "verified": false,
+      "answers": { "fit": "not_stated" }, "note": "Storefront identity not verified; recorded from a screenshot." }
+  ],
+  "retrievals": [
+    { "source": "youtube", "query": "baseball caps India", "status": "failed", "calls": 1, "minutes": 2, "missing_fields": [], "note": "Request timed out before the provider answered." },
+    { "source": "reddit", "query": "baseball caps India", "status": "empty", "hits_returned": 0, "hits_reviewed": 0, "calls": 1, "minutes": 1, "missing_fields": [] },
+    { "source": "tiktok", "query": "baseball caps India", "status": "ok", "hits_returned": 10, "hits_reviewed": 5, "comments_available": 0, "comments_reviewed": 0, "calls": 1, "minutes": 4, "missing_fields": [] }
+  ],
+  "evidence": [
+    { "id": "tt-cleveland-2", "source": "tiktok", "query": "baseball caps India", "rank": 1, "url": "https://example.com/synthetic/tiktok/vintagefits/9100", "author": "vintagefits",
+      "evidence_type": "other", "theme": null, "stance": "neutral", "relevance": "false_positive", "relevance_note": "Cleveland Indians cap, not an India shopping result.",
+      "paraphrase": "Unboxes a Cleveland Indians cap." },
+    { "id": "tt-guide-undated", "source": "tiktok", "query": "baseball caps India", "rank": 2, "url": "https://example.com/synthetic/tiktok/styletips/9200", "author": "styletips_in", "published_at": null,
+      "evidence_type": "creator_claim", "theme": "fit", "stance": "supports", "relevance": "relevant",
+      "paraphrase": "Undated India cap-buying guide recommending a curved brim and measuring your head." }
+  ]
+}

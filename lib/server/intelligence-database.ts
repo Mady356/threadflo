@@ -57,6 +57,11 @@ const allowed = new Set([
   "intelligence_insight_evaluations",
   "vision_documents",
   "document_extractions",
+  // External Intelligence V1 (operator-only founder review).
+  "businesses",
+  "external_intelligence_investigations",
+  "external_intelligence_runs",
+  "external_intelligence_reviews",
 ]);
 /** Local-only adapter executes real PostgreSQL, not mocked success responses. */
 export function intelligenceDB(): ReturnType<typeof createSupabaseAdminClient> {
