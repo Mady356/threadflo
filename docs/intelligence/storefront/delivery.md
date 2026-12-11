@@ -39,7 +39,7 @@ All products and shopper tasks below are fictional controlled fixtures. Interact
 | `node --import tsx scripts/intelligence-tests.ts` | Passed |
 | `node --import tsx scripts/intelligence-workspace-tests.ts` | Passed |
 
-The storage suite uses an explicitly labelled deterministic verifier double to isolate transaction/replay behaviour. It is not browser evidence. The inspector suite and signed-in acceptance run actual Chrome through Playwright. The final concurrency fix was independently reviewed and then exercised by the 10-group database suite. The browser UI source was unchanged after its final successful run.
+The storage suite uses an explicitly labelled deterministic verifier double to isolate transaction/replay behaviour. It is not browser evidence. The inspector suite and signed-in acceptance run actual Chrome through Playwright. The final concurrency fix was independently reviewed and then exercised by the 10-group database suite. The browser UI source was unchanged after its final successful run. The main TypeScript configuration now explicitly includes the new `.mts` demo/database harnesses; their environment annotation was corrected and the repository-wide check repeated.
 
 The signed-in run recorded no page exceptions or external requests. It recorded six unrelated `/api/item-naming` 503 responses from existing shell bootstrap; these are retained in the report rather than hidden. There were no Storefront task failures. Desktop was 1440×1100 and mobile 390×844; inspector witnesses use desktop 1440×1000 and mobile 390×844. Technical performance checks are bounded local checks, not production latency benchmarks.
 

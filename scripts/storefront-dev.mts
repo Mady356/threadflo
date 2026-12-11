@@ -9,7 +9,7 @@ const cluster = await startCluster("threadflo_intelligence_redesign_test");
 if (typeof cluster === "string") throw new Error(cluster);
 const port = process.env.PORT || "3198";
 const output = process.env.THREADFLO_STOREFRONT_OUTPUT || join(tmpdir(), "threadflo-storefront-evidence");
-const env = { ...process.env, NODE_ENV: "development", NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", SUPABASE_SERVICE_ROLE_KEY: "",
+const env = { ...process.env, NODE_ENV: "development" as const, NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_ANON_KEY: "", SUPABASE_SERVICE_ROLE_KEY: "",
   DATABASE_URL: "", SUPABASE_DB_URL: "", OPENAI_API_KEY: "", ANTHROPIC_API_KEY: "", NEXT_PUBLIC_OPERATIONAL_BACKEND: "", SATVASEEKR_STRICT_ENV: "",
   SATVASEEKR_APP_ENV: "development", NEXT_PUBLIC_SATVASEEKR_APP_ENV: "development", BRIDGE_USE_MEMORY: "1", THREADFLO_BRIDGE_HOSTS: "127.0.0.1",
   THREADFLO_INTELLIGENCE_TEST_DATABASE_URL: `postgresql://postgres@127.0.0.1:${cluster.port}/threadflo_intelligence_redesign_test`,
