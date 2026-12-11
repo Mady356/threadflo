@@ -70,11 +70,10 @@ test("triage drafts import into the External Intelligence run file and its rules
   const a = analyse("synthetic_demo", [{ ...run, run_key: run.run.id, content_sha: contentSha(run), imported_at: "2026-12-11T00:00:00Z" }]);
   const fit = a.themes.find((t) => t.theme === "fit")!;
   assert.equal(a.falsePositives.length, 4, "two Cleveland results, the market-cap post and the removed video");
-  // #96 counts undated and stale buyer items as voices (and flags them as limitations);
-  // the triage keeps them as needs_more_evidence. Independent voices agree except for those two.
+  // Review counts the dated stale item with a recency limitation. Triage withholds it.
   const supports = evidence.filter((e, i) => decisions[i].label === "support" && e.stance !== "contradicts").length;
   assert.equal(supports, 5);
-  assert.equal(fit.buyerVoices.length, supports + 2, "+ rd-undated and rd-stale, which #96 counts");
+  assert.equal(fit.buyerVoices.length, supports + 1, "only the dated stale voice qualifies beyond the five triage supports");
   assert.equal(fit.contraryVoices.length, 1);
   assert.equal(fit.outcome, "supports_test");
 });
