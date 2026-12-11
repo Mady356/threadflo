@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClothingProfile } from "@/lib/smart-capture/generated/clothing-profile";
+import { currentViews } from "@/lib/smart-capture/views";
 import { captureJSON } from "@/lib/smart-capture/client";
 import { useAnalysisStatus } from "@/lib/passport/use-analysis-status";
 
@@ -219,5 +220,47 @@ export function CapDesignReview({
       {run && <p role="status">Cap comparison queued or processing.</p>}
       {message && <p role="status">{message}</p>}
     </section>
+  );
+}
+
+/** The purchase line owns both IDs. A reused catalogue thumbnail cannot create a draft-photo match. */
+export function PurchaseCapDesignReview({
+  profileId,
+  assetId,
+}: {
+  profileId: string;
+  assetId: string;
+}) {
+  const [profile, setProfile] = useState<ClothingProfile | null>(null);
+  const [generation, setGeneration] = useState(0);
+  const refresh = useCallback(async () => {
+    setGeneration((n) => n + 1);
+  }, []);
+  useEffect(() => {
+    let active = true;
+    void captureJSON("/api/capture/profiles/" + encodeURIComponent(profileId))
+      .then((data) => {
+        if (active) setProfile(data.profile as ClothingProfile);
+      })
+      .catch(() => {
+        if (active) setProfile(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [profileId, generation]);
+  if (
+    profile?.profile_id !== profileId ||
+    !currentViews(profile).some((a) => a.asset_id === assetId)
+  )
+    return null;
+  return (
+    <CapDesignReview
+      key={profileId + assetId}
+      profile={profile}
+      assetId={assetId}
+      editable
+      refresh={refresh}
+    />
   );
 }

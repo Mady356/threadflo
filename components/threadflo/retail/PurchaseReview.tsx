@@ -1,4 +1,5 @@
 "use client";
+import { PurchaseCapDesignReview } from "@/components/vision/CapDesignReview";
 import { unreviewedItemTax } from "@/lib/tax/purchase";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
@@ -397,6 +398,9 @@ export function RetailPurchaseReview({
                 </button>
                 {compactArticle ? <strong className="purchase-article-amount">{money(t.lines[index].taxable)}</strong> : null}
               </div>
+              {expanded === item.id && typeof item.clothingProfileId === "string" && typeof item.visualImageId === "string" && (
+                <PurchaseCapDesignReview key={item.id + item.visualImageId} profileId={item.clothingProfileId} assetId={item.visualImageId}/>
+              )}
               {capturedPurchaseLine(doc, item) && <Button variant="navigation" onClick={() => setCapturedId(item.id)}>Captured details</Button>}
               {expanded === item.id ? (
                 <div
