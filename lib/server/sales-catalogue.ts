@@ -79,6 +79,59 @@ const chunks = <T>(values: T[]) =>
     values.slice(i * CHUNK, (i + 1) * CHUNK),
   );
 
+/** Rows requested per PostgREST call. The server may cap this lower (max_rows); readAll adapts. */
+const PAGE = 1000;
+/** Concurrent reads per catalogue request, kept well inside the Supabase connection pool. */
+const PARALLEL = 4;
+
+async function mapLimit<T, R>(values: T[], limit: number, work: (value: T) => Promise<R>) {
+  const out = new Array<R>(values.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(limit, values.length) }, async () => {
+      while (next < values.length) {
+        const index = next++;
+        out[index] = await work(values[index]);
+      }
+    }),
+  );
+  return out;
+}
+
+/**
+ * Every row of an id-ordered query. Hosted reads learn the exact total from the
+ * first page and fetch the rest concurrently, using the page length the server
+ * actually returned, so a lower max_rows never truncates. The local test
+ * adapter returns no count and keeps sequential paging.
+ */
+async function readAll(build: (count?: "exact") => any, message: string) {
+  const first = await build("exact").order("id").range(0, PAGE - 1);
+  if (first.error) throw fail(message);
+  const rows: Row[] = [...((first.data as Row[]) || [])];
+  const total = typeof first.count === "number" ? first.count : null;
+  if (total === null) {
+    // The local adapter honours the requested limit exactly, so a short page is the last.
+    for (let last = rows.length; last === PAGE; ) {
+      const { data, error } = await build().order("id").range(rows.length, rows.length + PAGE - 1);
+      if (error) throw fail(message);
+      last = data?.length || 0;
+      rows.push(...((data as Row[]) || []));
+    }
+    return rows;
+  }
+  const step = rows.length;
+  if (!step || step >= total) return rows;
+  const offsets: number[] = [];
+  for (let offset = step; offset < total; offset += step) offsets.push(offset);
+  const pages = await mapLimit(offsets, PARALLEL, async (offset) => {
+    const { data, error } = await build().order("id").range(offset, offset + step - 1);
+    if (error) throw fail(message);
+    return (data as Row[]) || [];
+  });
+  for (const page of pages) rows.push(...page);
+  return rows;
+}
+
 async function rowsIn(
   table: string,
   select: string,
@@ -87,20 +140,14 @@ async function rowsIn(
   scope?: [string, string],
 ) {
   const db = salesDatabase();
-  const out: Row[] = [];
-  for (const part of chunks(ids)) {
-    for (let offset = 0; ; offset += CHUNK) {
-      let query = db.from(table).select(select).in(column, part);
+  const parts = await mapLimit(chunks(ids), PARALLEL, (part) =>
+    readAll((count) => {
+      let query = db.from(table).select(select, count ? { count } : undefined).in(column, part);
       if (scope) query = query.eq(scope[0], scope[1]);
-      const { data, error } = await query
-        .order("id")
-        .range(offset, offset + CHUNK - 1);
-      if (error) throw fail(`Could not load ${table.replace(/_/g, " ")}`);
-      out.push(...((data as unknown as Row[]) || []));
-      if (!data || data.length < CHUNK) break;
-    }
-  }
-  return out;
+      return query;
+    }, `Could not load ${table.replace(/_/g, " ")}`),
+  );
+  return parts.flat();
 }
 
 /** Same sellable-unit rule as confirm: in stock, not reserved, no condition hold. */
@@ -174,18 +221,15 @@ export async function assertSellingLocation(entity: string, location: string) {
 }
 
 async function businessProducts(actor: OperationalActor) {
-  const result: Row[] = [];
-  for (let offset = 0; ; offset += CHUNK) {
-    const { data, error } = await salesDatabase()
-      .from("products")
-      .select("*")
-      .eq("business_group_id", actor.businessGroupId)
-      .order("id")
-      .range(offset, offset + CHUNK - 1);
-    if (error) throw fail("Could not load the catalogue");
-    result.push(...((data as Row[]) || []));
-    if (!data || data.length < CHUNK) break;
-  }
+  const db = salesDatabase();
+  const result = await readAll(
+    (count) =>
+      db
+        .from("products")
+        .select("*", count ? { count } : undefined)
+        .eq("business_group_id", actor.businessGroupId),
+    "Could not load the catalogue",
+  );
   return result.filter((p) => p.status !== "archived");
 }
 
@@ -235,8 +279,15 @@ function standardRate(
   );
 }
 
-/** Active colourways by design, from the whole business catalogue. */
+const familyIndex = new WeakMap<Row[], ReturnType<typeof buildFamilies>>();
+/** Active colourways by design, from the whole business catalogue. Built once
+ * per catalogue array, so describing it in parallel chunks stays linear. */
 function familiesOf(catalogue: Row[]) {
+  let index = familyIndex.get(catalogue);
+  if (!index) familyIndex.set(catalogue, (index = buildFamilies(catalogue)));
+  return index;
+}
+function buildFamilies(catalogue: Row[]) {
   const byId = new Map(catalogue.map((p) => [p.id as string, p]));
   const children = new Map<string, Row[]>();
   for (const p of catalogue)
@@ -278,12 +329,16 @@ async function describe(
       actor.businessGroupId,
     ]).catch(() => [] as Row[]),
   ]);
-  const unitsOf = (productId: string) =>
-    units.filter(
-      (u) =>
-        u.product_id === productId &&
-        (!permittedLocations || permittedLocations.has(u.location_id)),
-    );
+  // One pass over the fetched units (from #103) instead of a filter per product,
+  // shared by the design card and its colourway cards (from #102).
+  const unitsByProduct = new Map<string, Row[]>();
+  for (const u of units) {
+    if (permittedLocations && !permittedLocations.has(u.location_id)) continue;
+    const list = unitsByProduct.get(u.product_id);
+    if (list) list.push(u);
+    else unitsByProduct.set(u.product_id, [u]);
+  }
+  const unitsOf = (productId: string) => unitsByProduct.get(productId) || [];
   const count = (rows: Row[]) => {
     const atLocation = rows.filter(
       (u) => u.location_id === location && sellable(u),
@@ -493,19 +548,11 @@ export async function salesCataloguePage(
     })
     .sort(byTitle);
   // Evaluate real variants, source stock and channel prices BEFORE pagination.
-  const described: CatalogueItem[] = [];
-  for (const part of chunks(all))
-    described.push(
-      ...(await describe(
-        actor,
-        part,
-        input.location,
-        masters,
-        undefined,
-        permitted,
-        all,
-      )),
-    );
+  const described: CatalogueItem[] = (
+    await mapLimit(chunks(all), PARALLEL, (part) =>
+      describe(actor, part, input.location, masters, undefined, permitted, all),
+    )
+  ).flat();
   const ids = new Set(matches.map((p) => p.id));
   const filtered = filterCatalogueCandidates(
     described.filter((item) => ids.has(item.product.id)),

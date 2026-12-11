@@ -1,0 +1,900 @@
+{
+  "label": "after-constrained",
+  "base": "http://127.0.0.1:3391",
+  "network": "constrained",
+  "cpuSlowdown": 4,
+  "runs": 5,
+  "fixture": {
+    "scale": {
+      "designs": 400,
+      "colourways": 5,
+      "piecesPerVariant": 10,
+      "workers": 30,
+      "jobsPerWorker": 100
+    },
+    "counts": {
+      "products": 2000,
+      "stock_rows": 20400,
+      "available_rows": 18400,
+      "workers": 38,
+      "jobs": 3000,
+      "events": 8040
+    }
+  },
+  "journeys": {
+    "purchaseStore": {
+      "cold": [
+        {
+          "ms": 4794,
+          "marks": {
+            "purchaseHome": 1750,
+            "form": 3225,
+            "supplierFound": 4256,
+            "itemFound": 4644,
+            "itemSelected": 4787
+          },
+          "appOpen": 2684,
+          "item": "CAP001-BLK",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 164",
+            "/api/visual-decomposition/catalog 158",
+            "/api/visual-decomposition/draft 163",
+            "/api/purchase-invoices/lifecycle 152",
+            "/api/purchase-invoices/masters 156"
+          ]
+        },
+        {
+          "ms": 4609,
+          "marks": {
+            "purchaseHome": 1615,
+            "form": 3097,
+            "supplierFound": 4076,
+            "itemFound": 4482,
+            "itemSelected": 4599
+          },
+          "appOpen": 2590,
+          "item": "CAP015-OLV",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 164",
+            "/api/visual-decomposition/catalog 155",
+            "/api/visual-decomposition/draft 161",
+            "/api/purchase-invoices/lifecycle 158",
+            "/api/purchase-invoices/masters 155"
+          ]
+        },
+        {
+          "ms": 4998,
+          "marks": {
+            "purchaseHome": 1786,
+            "form": 3290,
+            "supplierFound": 4323,
+            "itemFound": 4761,
+            "itemSelected": 4988
+          },
+          "appOpen": 2738,
+          "item": "CAP029-WHT",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 164",
+            "/api/visual-decomposition/catalog 155",
+            "/api/visual-decomposition/draft 161",
+            "/api/purchase-invoices/lifecycle 157",
+            "/api/purchase-invoices/masters 155"
+          ]
+        },
+        {
+          "ms": 4753,
+          "marks": {
+            "purchaseHome": 1782,
+            "form": 3268,
+            "supplierFound": 4254,
+            "itemFound": 4644,
+            "itemSelected": 4747
+          },
+          "appOpen": 2634,
+          "item": "CAP043-NVY",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 171",
+            "/api/visual-decomposition/catalog 157",
+            "/api/visual-decomposition/draft 163",
+            "/api/purchase-invoices/lifecycle 154",
+            "/api/purchase-invoices/masters 153"
+          ]
+        },
+        {
+          "ms": 4583,
+          "marks": {
+            "purchaseHome": 1598,
+            "form": 3064,
+            "supplierFound": 4042,
+            "itemFound": 4419,
+            "itemSelected": 4577
+          },
+          "appOpen": 2589,
+          "item": "CAP007-RED",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 186",
+            "/api/visual-decomposition/catalog 156",
+            "/api/visual-decomposition/draft 162",
+            "/api/purchase-invoices/lifecycle 158",
+            "/api/purchase-invoices/masters 155"
+          ]
+        }
+      ],
+      "repeat": [
+        {
+          "ms": 3681,
+          "marks": {
+            "purchaseHome": 1684,
+            "form": 2141,
+            "supplierFound": 3109,
+            "itemFound": 3519,
+            "itemSelected": 3671
+          },
+          "item": "CAP008-NVY",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 166",
+            "/api/visual-decomposition/catalog 152",
+            "/api/visual-decomposition/draft 155",
+            "/api/purchase-invoices/lifecycle 154",
+            "/api/purchase-invoices/masters 154"
+          ]
+        },
+        {
+          "ms": 3668,
+          "marks": {
+            "purchaseHome": 1634,
+            "form": 2120,
+            "supplierFound": 3105,
+            "itemFound": 3519,
+            "itemSelected": 3658
+          },
+          "item": "CAP022-RED",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 173",
+            "/api/visual-decomposition/catalog 154",
+            "/api/visual-decomposition/draft 159",
+            "/api/purchase-invoices/lifecycle 154",
+            "/api/purchase-invoices/masters 157"
+          ]
+        },
+        {
+          "ms": 3599,
+          "marks": {
+            "purchaseHome": 1610,
+            "form": 2080,
+            "supplierFound": 3043,
+            "itemFound": 3456,
+            "itemSelected": 3588
+          },
+          "item": "CAP036-BLK",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 168",
+            "/api/visual-decomposition/catalog 158",
+            "/api/visual-decomposition/draft 162",
+            "/api/purchase-invoices/lifecycle 157",
+            "/api/purchase-invoices/masters 155"
+          ]
+        },
+        {
+          "ms": 3673,
+          "marks": {
+            "purchaseHome": 1640,
+            "form": 2152,
+            "supplierFound": 3141,
+            "itemFound": 3555,
+            "itemSelected": 3667
+          },
+          "item": "CAP050-OLV",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 170",
+            "/api/visual-decomposition/draft 157",
+            "/api/visual-decomposition/catalog 165",
+            "/api/purchase-invoices/lifecycle 157",
+            "/api/purchase-invoices/masters 156"
+          ]
+        },
+        {
+          "ms": 3675,
+          "marks": {
+            "purchaseHome": 1668,
+            "form": 2102,
+            "supplierFound": 3160,
+            "itemFound": 3568,
+            "itemSelected": 3669
+          },
+          "item": "CAP014-WHT",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 169",
+            "/api/visual-decomposition/catalog 154",
+            "/api/visual-decomposition/draft 159",
+            "/api/purchase-invoices/lifecycle 153",
+            "/api/purchase-invoices/masters 158"
+          ]
+        }
+      ]
+    },
+    "purchaseServer": {
+      "cold": [
+        {
+          "ms": 5737,
+          "marks": {
+            "purchaseHome": 1551,
+            "form": 3538,
+            "supplierFound": 4511,
+            "itemFound": 5596,
+            "itemSelected": 5730
+          },
+          "appOpen": 2590,
+          "item": "CAP021-BLK",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 164",
+            "/api/purchase-invoices/source 420",
+            "/api/visual-decomposition/catalog 157",
+            "/api/visual-decomposition/draft 162",
+            "/api/purchase-invoices/lifecycle 158",
+            "/api/purchase-invoices/masters 152",
+            "/api/purchase-invoices/source 432"
+          ]
+        },
+        {
+          "ms": 5706,
+          "marks": {
+            "purchaseHome": 1560,
+            "form": 3555,
+            "supplierFound": 4522,
+            "itemFound": 5572,
+            "itemSelected": 5700
+          },
+          "appOpen": 2601,
+          "item": "CAP035-OLV",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 178",
+            "/api/purchase-invoices/source 376",
+            "/api/visual-decomposition/catalog 164",
+            "/api/visual-decomposition/draft 169",
+            "/api/purchase-invoices/lifecycle 154",
+            "/api/purchase-invoices/masters 156",
+            "/api/purchase-invoices/source 400"
+          ]
+        },
+        {
+          "ms": 6071,
+          "marks": {
+            "purchaseHome": 1834,
+            "form": 3870,
+            "supplierFound": 4856,
+            "itemFound": 5939,
+            "itemSelected": 6065
+          },
+          "appOpen": 2610,
+          "item": "CAP049-WHT",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 170",
+            "/api/purchase-invoices/source 383",
+            "/api/visual-decomposition/catalog 157",
+            "/api/visual-decomposition/draft 162",
+            "/api/purchase-invoices/lifecycle 155",
+            "/api/purchase-invoices/masters 153",
+            "/api/purchase-invoices/source 407"
+          ]
+        },
+        {
+          "ms": 5993,
+          "marks": {
+            "purchaseHome": 1738,
+            "form": 3783,
+            "supplierFound": 4846,
+            "itemFound": 5877,
+            "itemSelected": 5987
+          },
+          "appOpen": 2589,
+          "item": "CAP013-NVY",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 165",
+            "/api/purchase-invoices/source 445",
+            "/api/visual-decomposition/catalog 157",
+            "/api/visual-decomposition/draft 156",
+            "/api/purchase-invoices/lifecycle 156",
+            "/api/purchase-invoices/masters 158",
+            "/api/purchase-invoices/source 389"
+          ]
+        },
+        {
+          "ms": 5806,
+          "marks": {
+            "purchaseHome": 1698,
+            "form": 3693,
+            "supplierFound": 4637,
+            "itemFound": 5684,
+            "itemSelected": 5800
+          },
+          "appOpen": 2703,
+          "item": "CAP027-RED",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 178",
+            "/api/purchase-invoices/source 440",
+            "/api/visual-decomposition/catalog 158",
+            "/api/visual-decomposition/draft 163",
+            "/api/purchase-invoices/lifecycle 154",
+            "/api/purchase-invoices/masters 156",
+            "/api/purchase-invoices/source 386"
+          ]
+        }
+      ],
+      "repeat": [
+        {
+          "ms": 4930,
+          "marks": {
+            "purchaseHome": 1785,
+            "form": 2762,
+            "supplierFound": 3730,
+            "itemFound": 4820,
+            "itemSelected": 4925
+          },
+          "item": "CAP028-NVY",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 162",
+            "/api/purchase-invoices/source 407",
+            "/api/visual-decomposition/catalog 156",
+            "/api/visual-decomposition/draft 160",
+            "/api/purchase-invoices/lifecycle 159",
+            "/api/purchase-invoices/masters 154",
+            "/api/purchase-invoices/source 444"
+          ]
+        },
+        {
+          "ms": 4886,
+          "marks": {
+            "purchaseHome": 1795,
+            "form": 2766,
+            "supplierFound": 3733,
+            "itemFound": 4763,
+            "itemSelected": 4881
+          },
+          "item": "CAP042-RED",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 170",
+            "/api/purchase-invoices/source 393",
+            "/api/visual-decomposition/catalog 153",
+            "/api/visual-decomposition/draft 152",
+            "/api/purchase-invoices/lifecycle 154",
+            "/api/purchase-invoices/masters 157",
+            "/api/purchase-invoices/source 390"
+          ]
+        },
+        {
+          "ms": 5048,
+          "marks": {
+            "purchaseHome": 1754,
+            "form": 2802,
+            "supplierFound": 3845,
+            "itemFound": 4935,
+            "itemSelected": 5043
+          },
+          "item": "CAP006-BLK",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 169",
+            "/api/purchase-invoices/source 490",
+            "/api/visual-decomposition/catalog 156",
+            "/api/visual-decomposition/draft 165",
+            "/api/purchase-invoices/lifecycle 155",
+            "/api/purchase-invoices/masters 157",
+            "/api/purchase-invoices/source 418"
+          ]
+        },
+        {
+          "ms": 4206,
+          "marks": {
+            "purchaseHome": 1121,
+            "form": 2079,
+            "supplierFound": 3056,
+            "itemFound": 4093,
+            "itemSelected": 4200
+          },
+          "item": "CAP020-OLV",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 169",
+            "/api/purchase-invoices/source 435",
+            "/api/visual-decomposition/catalog 158",
+            "/api/visual-decomposition/draft 162",
+            "/api/purchase-invoices/lifecycle 156",
+            "/api/purchase-invoices/masters 156",
+            "/api/purchase-invoices/source 391"
+          ]
+        },
+        {
+          "ms": 4849,
+          "marks": {
+            "purchaseHome": 1709,
+            "form": 2669,
+            "supplierFound": 3642,
+            "itemFound": 4735,
+            "itemSelected": 4842
+          },
+          "item": "CAP034-WHT",
+          "lookupFailed": false,
+          "api": [
+            "/api/purchase-invoices/worklist 170",
+            "/api/purchase-invoices/source 378",
+            "/api/visual-decomposition/catalog 158",
+            "/api/visual-decomposition/draft 162",
+            "/api/purchase-invoices/lifecycle 155",
+            "/api/purchase-invoices/masters 157",
+            "/api/purchase-invoices/source 409"
+          ]
+        }
+      ]
+    },
+    "productionScan": {
+      "cold": [
+        {
+          "ms": 3534,
+          "marks": {
+            "productionHome": 1649,
+            "scanReady": 2136,
+            "productOpen": 3534
+          },
+          "appOpen": 2582,
+          "item": "PC242D5439-CAP400-OLV-08",
+          "api": [
+            "/api/production/home 157",
+            "/api/scanner/resolve 164",
+            "/api/scanner/resolve 157",
+            "/api/scanner/resolve 193"
+          ]
+        },
+        {
+          "ms": 3535,
+          "marks": {
+            "productionHome": 1653,
+            "scanReady": 2123,
+            "productOpen": 3535
+          },
+          "appOpen": 2576,
+          "item": "PC242D5439-CAP400-OLV-06",
+          "api": [
+            "/api/production/home 152",
+            "/api/scanner/resolve 195",
+            "/api/scanner/resolve 156",
+            "/api/scanner/resolve 229"
+          ]
+        },
+        {
+          "ms": 3597,
+          "marks": {
+            "productionHome": 1723,
+            "scanReady": 2201,
+            "productOpen": 3597
+          },
+          "appOpen": 2606,
+          "item": "PC242D5439-CAP400-OLV-04",
+          "api": [
+            "/api/production/home 156",
+            "/api/scanner/resolve 151",
+            "/api/scanner/resolve 153",
+            "/api/scanner/resolve 208"
+          ]
+        },
+        {
+          "ms": 3510,
+          "marks": {
+            "productionHome": 1648,
+            "scanReady": 2121,
+            "productOpen": 3510
+          },
+          "appOpen": 2617,
+          "item": "PC242D5439-CAP400-OLV-02",
+          "api": [
+            "/api/production/home 158",
+            "/api/scanner/resolve 156",
+            "/api/scanner/resolve 161",
+            "/api/scanner/resolve 215"
+          ]
+        },
+        {
+          "ms": 3649,
+          "marks": {
+            "productionHome": 1763,
+            "scanReady": 2245,
+            "productOpen": 3649
+          },
+          "appOpen": 2625,
+          "item": "PC242D5439-CAP400-NVY-09",
+          "api": [
+            "/api/production/home 152",
+            "/api/scanner/resolve 170",
+            "/api/scanner/resolve 157",
+            "/api/scanner/resolve 187"
+          ]
+        }
+      ],
+      "repeat": [
+        {
+          "ms": 2967,
+          "marks": {
+            "productionHome": 1646,
+            "scanReady": 2093,
+            "productOpen": 2967
+          },
+          "item": "PC242D5439-CAP400-OLV-07",
+          "api": [
+            "/api/production/home 153",
+            "/api/scanner/resolve 152",
+            "/api/scanner/resolve 156",
+            "/api/scanner/resolve 195"
+          ]
+        },
+        {
+          "ms": 3296,
+          "marks": {
+            "productionHome": 1543,
+            "scanReady": 2423,
+            "productOpen": 3296
+          },
+          "item": "PC242D5439-CAP400-OLV-05",
+          "api": [
+            "/api/production/home 153",
+            "/api/scanner/resolve 155",
+            "/api/scanner/resolve 153",
+            "/api/scanner/resolve 210"
+          ]
+        },
+        {
+          "ms": 3009,
+          "marks": {
+            "productionHome": 1692,
+            "scanReady": 2135,
+            "productOpen": 3009
+          },
+          "item": "PC242D5439-CAP400-OLV-03",
+          "api": [
+            "/api/production/home 158",
+            "/api/scanner/resolve 155",
+            "/api/scanner/resolve 154",
+            "/api/scanner/resolve 209"
+          ]
+        },
+        {
+          "ms": 2876,
+          "marks": {
+            "productionHome": 1541,
+            "scanReady": 1987,
+            "productOpen": 2876
+          },
+          "item": "PC242D5439-CAP400-NVY-10",
+          "api": [
+            "/api/production/home 157",
+            "/api/scanner/resolve 172",
+            "/api/scanner/resolve 156",
+            "/api/scanner/resolve 189"
+          ]
+        },
+        {
+          "ms": 2994,
+          "marks": {
+            "productionHome": 1650,
+            "scanReady": 2114,
+            "productOpen": 2994
+          },
+          "item": "PC242D5439-CAP400-NVY-08",
+          "api": [
+            "/api/production/home 152",
+            "/api/scanner/resolve 153",
+            "/api/scanner/resolve 157",
+            "/api/scanner/resolve 193"
+          ]
+        }
+      ]
+    },
+    "salesAdd": {
+      "cold": [
+        {
+          "ms": 2999,
+          "marks": {
+            "salesHome": 1993,
+            "colourwayFound": 2837,
+            "lineVisible": 2999
+          },
+          "appOpen": 2582,
+          "item": "cap 150 Olive",
+          "api": [
+            "/api/sales/visits 157",
+            "/api/sales/drafts 159",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 435",
+            "/api/capture/profiles 153",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 297",
+            "/api/capture/profiles 155",
+            "/api/sales/visits 173"
+          ]
+        },
+        {
+          "ms": 3118,
+          "marks": {
+            "salesHome": 2100,
+            "colourwayFound": 3004,
+            "lineVisible": 3118
+          },
+          "appOpen": 2579,
+          "item": "cap 176 Olive",
+          "api": [
+            "/api/sales/visits 153",
+            "/api/sales/drafts 155",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 315",
+            "/api/capture/profiles 153",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 317",
+            "/api/capture/profiles 156",
+            "/api/sales/visits 164"
+          ]
+        },
+        {
+          "ms": 3091,
+          "marks": {
+            "salesHome": 2107,
+            "colourwayFound": 2975,
+            "lineVisible": 3091
+          },
+          "appOpen": 2599,
+          "item": "cap 202 Olive",
+          "api": [
+            "/api/sales/visits 158",
+            "/api/sales/drafts 160",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 297",
+            "/api/capture/profiles 157",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 326",
+            "/api/capture/profiles 155",
+            "/api/sales/visits 159"
+          ]
+        },
+        {
+          "ms": 3227,
+          "marks": {
+            "salesHome": 2159,
+            "colourwayFound": 3072,
+            "lineVisible": 3227
+          },
+          "appOpen": 2584,
+          "item": "cap 228 Olive",
+          "api": [
+            "/api/sales/visits 153",
+            "/api/sales/drafts 156",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 315",
+            "/api/capture/profiles 152",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 330",
+            "/api/capture/profiles 155",
+            "/api/sales/visits 157"
+          ]
+        },
+        {
+          "ms": 3255,
+          "marks": {
+            "salesHome": 2196,
+            "colourwayFound": 3097,
+            "lineVisible": 3255
+          },
+          "appOpen": 2670,
+          "item": "cap 254 Olive",
+          "api": [
+            "/api/sales/visits 153",
+            "/api/sales/drafts 159",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 336",
+            "/api/capture/profiles 156",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 316",
+            "/api/capture/profiles 154",
+            "/api/sales/visits 165"
+          ]
+        }
+      ],
+      "repeat": [
+        {
+          "ms": 2554,
+          "marks": {
+            "salesHome": 1560,
+            "colourwayFound": 2426,
+            "lineVisible": 2554
+          },
+          "item": "cap 163 Olive",
+          "api": [
+            "/api/sales/visits 155",
+            "/api/sales/drafts 161",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 371",
+            "/api/capture/profiles 161",
+            "/api/sales/visits 178"
+          ]
+        },
+        {
+          "ms": 2589,
+          "marks": {
+            "salesHome": 1609,
+            "colourwayFound": 2469,
+            "lineVisible": 2589
+          },
+          "item": "cap 189 Olive",
+          "api": [
+            "/api/sales/visits 156",
+            "/api/sales/drafts 161",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 294",
+            "/api/capture/profiles 161",
+            "/api/sales/visits 173"
+          ]
+        },
+        {
+          "ms": 2611,
+          "marks": {
+            "salesHome": 1627,
+            "colourwayFound": 2491,
+            "lineVisible": 2611
+          },
+          "item": "cap 215 Olive",
+          "api": [
+            "/api/sales/visits 160",
+            "/api/sales/drafts 162",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 320",
+            "/api/capture/profiles 174",
+            "/api/sales/visits 183"
+          ]
+        },
+        {
+          "ms": 2758,
+          "marks": {
+            "salesHome": 1772,
+            "colourwayFound": 2623,
+            "lineVisible": 2758
+          },
+          "item": "cap 241 Olive",
+          "api": [
+            "/api/sales/visits 157",
+            "/api/sales/drafts 158",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 347",
+            "/api/capture/profiles 160",
+            "/api/sales/visits 188"
+          ]
+        },
+        {
+          "ms": 2613,
+          "marks": {
+            "salesHome": 1617,
+            "colourwayFound": 2476,
+            "lineVisible": 2613
+          },
+          "item": "cap 267 Olive",
+          "api": [
+            "/api/sales/visits 152",
+            "/api/sales/drafts 156",
+            "/api/sales/catalogue?q&category&occasion&sort&channel 349",
+            "/api/capture/profiles 158",
+            "/api/sales/visits 183"
+          ]
+        }
+      ]
+    }
+  },
+  "summary": {
+    "purchaseStore": {
+      "cold": {
+        "samples": 5,
+        "medianMs": 4753,
+        "minMs": 4583,
+        "maxMs": 4998,
+        "medianMarks": {
+          "purchaseHome": 1750,
+          "form": 3225,
+          "supplierFound": 4254,
+          "itemFound": 4644,
+          "itemSelected": 4747
+        },
+        "medianAppOpenMs": 2634
+      },
+      "repeat": {
+        "samples": 5,
+        "medianMs": 3673,
+        "minMs": 3599,
+        "maxMs": 3681,
+        "medianMarks": {
+          "purchaseHome": 1640,
+          "form": 2120,
+          "supplierFound": 3109,
+          "itemFound": 3519,
+          "itemSelected": 3667
+        }
+      }
+    },
+    "purchaseServer": {
+      "cold": {
+        "samples": 5,
+        "medianMs": 5806,
+        "minMs": 5706,
+        "maxMs": 6071,
+        "medianMarks": {
+          "purchaseHome": 1698,
+          "form": 3693,
+          "supplierFound": 4637,
+          "itemFound": 5684,
+          "itemSelected": 5800
+        },
+        "medianAppOpenMs": 2601
+      },
+      "repeat": {
+        "samples": 5,
+        "medianMs": 4886,
+        "minMs": 4206,
+        "maxMs": 5048,
+        "medianMarks": {
+          "purchaseHome": 1754,
+          "form": 2762,
+          "supplierFound": 3730,
+          "itemFound": 4763,
+          "itemSelected": 4881
+        }
+      }
+    },
+    "productionScan": {
+      "cold": {
+        "samples": 5,
+        "medianMs": 3535,
+        "minMs": 3510,
+        "maxMs": 3649,
+        "medianMarks": {
+          "productionHome": 1653,
+          "scanReady": 2136,
+          "productOpen": 3535
+        },
+        "medianAppOpenMs": 2606
+      },
+      "repeat": {
+        "samples": 5,
+        "medianMs": 2994,
+        "minMs": 2876,
+        "maxMs": 3296,
+        "medianMarks": {
+          "productionHome": 1646,
+          "scanReady": 2114,
+          "productOpen": 2994
+        }
+      }
+    },
+    "salesAdd": {
+      "cold": {
+        "samples": 5,
+        "medianMs": 3118,
+        "minMs": 2999,
+        "maxMs": 3255,
+        "medianMarks": {
+          "salesHome": 2107,
+          "colourwayFound": 3004,
+          "lineVisible": 3118
+        },
+        "medianAppOpenMs": 2584
+      },
+      "repeat": {
+        "samples": 5,
+        "medianMs": 2611,
+        "minMs": 2554,
+        "maxMs": 2758,
+        "medianMarks": {
+          "salesHome": 1617,
+          "colourwayFound": 2476,
+          "lineVisible": 2611
+        }
+      }
+    }
+  }
+}
