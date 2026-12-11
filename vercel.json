@@ -8,6 +8,7 @@
       "main": false,
       "codex/threadflo-pilot-rc": false,
       "codex/merchant-pilot-closure": false,
+      "codex/merchant-staging-pwa": false,
       "codex/approved-barcode-scanner": false,
       "codex/engineering-knowledge-foundation": false,
       "feature/pwa-pilot-readiness": false,

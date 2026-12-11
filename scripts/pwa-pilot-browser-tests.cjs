@@ -2,6 +2,8 @@
 const { chromium, devices, expect } = require("@playwright/test");
 const assert = require("node:assert/strict");
 const { mkdirSync } = require("node:fs");
+const { once } = require("node:events");
+const { createServer, request } = require("node:http");
 const path = require("node:path");
 
 const base = process.env.PWA_TEST_URL || "http://127.0.0.1:3239";
@@ -13,9 +15,43 @@ const staticPaths = [
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/offline.html",
 ];
 
-async function checkWorkerAndUpdates(browser) {
+const gateCookie = "threadflo-pwa-test-access";
+const gateValue = "authorized-fixture";
+
+async function startProtectedOrigin() {
+  const upstream = new URL(base);
+  const gateway = createServer((incoming, outgoing) => {
+    const target = new URL(incoming.url, upstream);
+    if (target.origin !== upstream.origin || target.pathname === "/__pwa_sign_in") {
+      outgoing.writeHead(401, { "Content-Type": "text/html" }).end("Sign-in required");
+      return;
+    }
+    const cookies = incoming.headers.cookie?.split(";").map(cookie => cookie.trim()) ?? [];
+    if (!cookies.includes(`${gateCookie}=${gateValue}`)) {
+      outgoing.writeHead(302, { Location: "/__pwa_sign_in", "Cache-Control": "no-store" }).end();
+      return;
+    }
+    const proxy = request(target, { method: incoming.method, headers: incoming.headers }, response => {
+      outgoing.writeHead(response.statusCode, response.headers);
+      response.pipe(outgoing);
+    });
+    proxy.on("error", () => outgoing.writeHead(502).end("Loopback origin unavailable"));
+    incoming.pipe(proxy);
+  });
+  gateway.listen(0, "127.0.0.1");
+  await once(gateway, "listening");
+  return { gateway, origin: `http://127.0.0.1:${gateway.address().port}` };
+}
+
+async function checkWorkerAndUpdates(browser, base) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   try {
+    for (const route of ["/login", "/pwa/manifest.webmanifest", "/pwa/release", "/sw.js", ...staticPaths]) {
+      const anonymous = await fetch(base + route, { redirect: "manual" });
+      assert.equal(anonymous.status, 302, route);
+      assert.equal(anonymous.headers.get("location"), "/__pwa_sign_in", route);
+    }
+    await context.addCookies([{ name: gateCookie, value: gateValue, url: base, httpOnly: true }]);
     const first = await context.newPage();
     const errors = [];
     first.on("pageerror", error => errors.push(error.message));
@@ -25,17 +61,24 @@ async function checkWorkerAndUpdates(browser) {
       await caches.open("other-app-static");
       localStorage.setItem("threadflo:cache:v1:previous-screen", "fixture");
     });
+    const releasePoll = first.waitForResponse(response =>
+      new URL(response.url()).pathname === "/pwa/release" && response.request().resourceType() === "fetch");
     await first.goto(base + "/login");
     await expect(first.getByRole("heading", { name: "Log in", exact: true })).toBeVisible();
+    const currentRelease = await releasePoll;
+    assert.equal(currentRelease.status(), 200);
+    assert.match(currentRelease.headers()["content-type"], /^application\/json/);
+    assert.ok((await currentRelease.json()).releaseId);
     await expect.poll(() => first.evaluate(async () =>
       (await navigator.serviceWorker.getRegistration())?.active?.state
     ), { timeout: 20_000 }).toBe("activated");
     await first.reload();
     await expect.poll(() => first.evaluate(() => navigator.serviceWorker.controller?.scriptURL)).toBe(base + "/sw.js");
-    const manifestHref = await first.locator('head link[rel="manifest"]').getAttribute("href");
-    const manifest = await (await context.request.get(base + manifestHref)).json();
-    await expect(first.locator('head meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", manifest.name);
     const session = await context.newCDPSession(first);
+    const browserManifest = await session.send("Page.getAppManifest");
+    assert.ok(browserManifest.data, "Chromium must fetch the manifest through the cookie gate");
+    const manifest = JSON.parse(browserManifest.data);
+    await expect(first.locator('head meta[name="apple-mobile-web-app-title"]')).toHaveAttribute("content", manifest.name);
     const { installabilityErrors } = await session.send("Page.getInstallabilityErrors");
     assert.deepEqual(installabilityErrors.filter(error => error.errorId !== "in-incognito"), []);
     assert.equal(manifest.id, "/");
@@ -157,9 +200,14 @@ async function checkMobileInstall(browser) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
-    await checkWorkerAndUpdates(browser);
+    const { gateway, origin } = await startProtectedOrigin();
+    try {
+      await checkWorkerAndUpdates(browser, origin);
+    } finally {
+      await new Promise(resolve => gateway.close(resolve));
+    }
     await checkMobileInstall(browser);
-    console.log("PASS Chromium worker, storage, offline recovery, tab-local refresh and mobile install UI.");
+    console.log("PASS protected Chromium manifest, worker, storage, offline recovery, tab-local refresh and mobile install UI.");
   } finally {
     await browser.close();
   }

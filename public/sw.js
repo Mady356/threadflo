@@ -13,7 +13,7 @@ self.addEventListener("install", (event) => {
     const files = await Promise.all([...PUBLIC_FILES].map(async ([path, mime]) => {
       const request = new Request(new URL(path, self.location.origin), {
         cache: "reload",
-        credentials: "omit",
+        credentials: "same-origin",
         redirect: "error",
       });
       const response = await fetch(request);

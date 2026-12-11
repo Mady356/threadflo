@@ -2,7 +2,7 @@ name: Pilot candidate checks
 
 on:
   push:
-    branches: [codex/threadflo-pilot-rc, codex/merchant-pilot-closure, codex/approved-barcode-scanner]
+    branches: [codex/threadflo-pilot-rc, codex/merchant-pilot-closure, codex/merchant-staging-pwa, codex/approved-barcode-scanner]
 
 permissions:
   contents: read
@@ -100,7 +100,7 @@ jobs:
           THREADFLO_GARMENT_DATABASE_URL="$db_base/threadflo_final_fresh" node --import tsx scripts/invoice-worker-tests.ts --full-schema
 
   merchant-journey:
-    if: github.ref_name == 'codex/merchant-pilot-closure'
+    if: github.ref_name == 'codex/merchant-pilot-closure' || github.ref_name == 'codex/merchant-staging-pwa'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
