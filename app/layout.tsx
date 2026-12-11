@@ -88,7 +88,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {operationalApp && <>
           {/* Install clients read the document head. Async Next metadata can stream into the body. */}
-          <link rel="manifest" href={pwaEnvironment === "production" ? "/manifest.json" : "/pwa/manifest.webmanifest"} />
+          <link crossOrigin="use-credentials" rel="manifest" href={pwaEnvironment === "production" ? "/manifest.json" : "/pwa/manifest.webmanifest"} />
           <link rel="apple-touch-icon" href="/icons/icon-192.png" sizes="192x192" />
           <meta name="mobile-web-app-capable" content="yes" />
           <meta name="apple-mobile-web-app-capable" content="yes" />
