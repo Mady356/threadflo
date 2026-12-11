@@ -12,7 +12,8 @@ import type {ClothingProfile} from '@/lib/smart-capture/generated/clothing-profi
 import {ClothingStructure} from './ClothingStructure';
 import {ManualClothingDetail} from './ManualClothingDetail';
 import {ClothingSuggestions} from './ClothingSuggestions';
-import {currentViews,analysisViews} from '@/lib/smart-capture/views';
+import {CapDesignReview} from './CapDesignReview';
+import {currentViews,analysisViews,mainPhoto} from '@/lib/smart-capture/views';
 import vocabulary from '@/lib/smart-capture/contracts/clothing-vocabulary.v1.json';
 import {visionButton,visionInput} from './DocumentCapture';
 import {CategorySuggestion} from '@/components/passport/CategorySuggestion';
@@ -79,6 +80,7 @@ export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,befo
  async function review(body:Record<string,unknown>){if(!latest.current)return false;setBusy(true);setError('');try{const p=latest.current;const r=await captureJSON(`/api/capture/profiles/${p.profile_id}`,{revision:p.revision,...body});received(r.profile as ClothingProfile);return true;}catch(e){setError(e instanceof Error?e.message:'Review not saved');await reload(latest.current.profile_id).catch(()=>undefined);return false;}finally{setBusy(false);}}
  const component=profile?.components.find(c=>c.component_id===componentId)||profile?.components[0];
  const roles=component?.category==='saree'?['overview','body_detail','border_detail','pallu','blouse_piece','label']:['overview','front','back','material_detail','label'];
+ const capPhoto=profile && mainPhoto(profile);
  const caption=failed?'Photo saved · analysis needs attention':stage==='photo_saved'?'Photo saved':stage==='waiting_for_worker'||stage==='asset_saved'?'Photo saved · waiting for analysis':stage==='review_required'?'Analysis finished · review suggested details':stage?'Photo saved · analysing details…':'';
  return <details open className="min-w-0 max-w-full rounded-xl border p-3"><summary className="min-h-11 font-semibold">Item photos & suggested details</summary><div className="grid min-w-0 grid-cols-1 gap-3 pt-3">
   <p className="text-sm">{name||'This item'} · {target.targetType==='draft'?'This purchase line only':'Exact item only'}. You can return to the purchase and save at any time.</p>
@@ -90,6 +92,7 @@ export function ClothingEnrichment({target,name,profileId,onProfile,onPhoto,befo
   {analysisState?<div role="status" className="rounded-xl border bg-slate-50 p-3 text-sm"><strong>{photoProgress(analysisState).title}</strong><p>{photoProgress(analysisState).detail}</p>{stages.length&&['owner','admin'].includes(auth.user?.role||'')?<ol className="mt-2 space-y-1">{stages.map((s,i)=><li key={`${s.id}-${i}`}>{s.status==='completed'?'✓ ':s.status==='processing'?'◌ ':''}{s.id.replaceAll('_',' ')} · {s.status.replaceAll('_',' ')}</li>)}</ol>:null}</div>:caption?<p role="status" className="text-sm">{caption}</p>:null}
   {run&&!failed?<button type="button" className={visionButton} disabled={busy} onClick={()=>{setBusy(true);void captureJSON(`/api/capture/runs/${run}`,{action:'cancel'}).then(()=>{setRun('');setAnalysisState({id:run,status:'cancelled',stage:'photo_saved'});setStage('photo_saved');}).catch(e=>setError(e.message)).finally(()=>setBusy(false));}}>Stop analysis · keep photo</button>:null}
   {profile?<>
+   {capPhoto && <CapDesignReview key={profile.profile_id+capPhoto.asset_id} profile={profile} assetId={capPhoto.asset_id} editable refresh={()=>reload(profile.profile_id)}/>}
    <CategorySuggestion profile={profile} onChanged={()=>void reload(profile.profile_id)}/>
    <div className="flex flex-wrap gap-2">{currentViews(profile).map(a=><a className="w-20 text-xs" key={a.asset_id} href={`/api/capture/assets/${a.asset_id}`} target="_blank" rel="noreferrer"><img className="aspect-square w-20 rounded object-contain bg-gray-50" src={`/api/capture/assets/${a.asset_id}?view=thumbnail`} alt={a.roles.join(', ')}/>{a.roles.join(', ')}</a>)}</div>
    {!run||failed?<button type="button" className={visionButton} disabled={busy||!profile.assets.length} onClick={()=>{setBusy(true);void suggest(profile,failed&&Boolean(run)).catch(e=>setError(e.message)).finally(()=>setBusy(false));}}>{failed?'Retry saved views':'Suggest visible details'}</button>:null}

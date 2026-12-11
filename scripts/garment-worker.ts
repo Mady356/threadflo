@@ -25,6 +25,15 @@ async function main(){
   const expected=process.env.THREADFLO_EXPECTED_SUPABASE_REF,url=process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL;
   if(!localAcceptance&&(!expected||!url||new URL(url).hostname!==`${expected}.supabase.co`))throw Error('Explicit worker project binding required; refusing to claim jobs.');
   const capabilities=kind==='invoice'?null:JSON.parse((await promisify(execFile)(process.env.THREADFLO_VISION_PYTHON||'.venv-vision/bin/python',['scripts/garment-readiness.py'],{timeout:30000,maxBuffer:100000})).stdout);
+  if(kind==='garment' && process.env.THREADFLO_CAP_MATCH_BUSINESS_ID && process.env.THREADFLO_CAP_MATCH_ENTITY_ID){
+   const {readGallery}=await import('../lib/server/cap-match-worker');
+   const {capScopeId}=await import('../lib/server/cap-match-scope');
+   const business=process.env.THREADFLO_CAP_MATCH_BUSINESS_ID,entity=process.env.THREADFLO_CAP_MATCH_ENTITY_ID;
+   await readGallery(business,entity);
+   if(!capabilities.models?.dino?.checkpointVerified || !capabilities.models?.dino?.sourceVerified)
+    throw Error('Cap matching requires the pinned DINO source and checkpoint.');
+   capabilities.capDesignScope=capScopeId(business,entity);
+  }
   let publishing=false;
   const heartbeat=async()=>{if(publishing)return;publishing=true;try{const r=await createSupabaseAdminClient().from('product_worker_heartbeats').upsert({worker_id:workerId,version:'product-photo-integration-v1',capabilities,last_seen:new Date().toISOString()});if(r.error)console.error('[worker-readiness]',{status:'unavailable'});}finally{publishing=false;}};
   if(kind==='garment'){await heartbeat();stopHeartbeat=setInterval(()=>void heartbeat().catch(()=>undefined),30000);}

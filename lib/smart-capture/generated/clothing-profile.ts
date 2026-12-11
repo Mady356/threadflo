@@ -312,6 +312,8 @@ export interface ClothingProfile {
     actor_id: string;
     at: string;
   }[];
+  cap_design_matches?: CapDesignMatch[];
+  cap_design_reviews?: CapDesignReview[];
 }
 /**
  * This interface was referenced by `ClothingProfile`'s JSON-Schema
@@ -569,6 +571,59 @@ export interface Decision {
   observation_id: Id | null;
   actor_user_id: Id;
   at: Timestamp;
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "cap_design_match".
+ */
+export interface CapDesignMatch {
+  run_id: Id;
+  asset_id: Id;
+  source_sha256: string;
+  protocol: Id;
+  gallery_version: Id;
+  created_at: Timestamp;
+  outcome: "suggested" | "manual_review" | "processing_error";
+  suggested_product_id: Id | null;
+  /**
+   * @maxItems 5
+   */
+  candidates:
+    | []
+    | [CapCandidate]
+    | [CapCandidate, CapCandidate]
+    | [CapCandidate, CapCandidate, CapCandidate]
+    | [CapCandidate, CapCandidate, CapCandidate, CapCandidate]
+    | [CapCandidate, CapCandidate, CapCandidate, CapCandidate, CapCandidate];
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "cap_candidate".
+ */
+export interface CapCandidate {
+  product_id: Id;
+  asset_id: Id;
+  reference_sha256: string;
+  title: Text;
+  similarity: number;
+  answer: "same_design" | "different_design" | "insufficient_visible_evidence" | "provider_error" | "unassessed";
+  confidence: number | null;
+  model: Id | null;
+  http_status: number | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+}
+/**
+ * This interface was referenced by `ClothingProfile`'s JSON-Schema
+ * via the `definition` "cap_design_review".
+ */
+export interface CapDesignReview {
+  run_id: Id;
+  asset_id: Id;
+  operation_id: Id;
+  actor_user_id: Id;
+  reviewed_at: Timestamp;
+  product_id: Id | null;
 }
 /**
  * This interface was referenced by `ClothingProfile`'s JSON-Schema
