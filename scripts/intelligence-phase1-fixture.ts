@@ -44,7 +44,7 @@ export async function seedPhase1(pool: Pool) {
   return profile;
 }
 
-export async function fixtureImages(output: string) {
+export async function fixtureImages(output: string, transparent=false) {
   await mkdir(output,{recursive:true});
   const paths = [ "cap-front.png", "cap-side.png", "fixture-logo.png" ].map(name=>join(output,name));
   // Original illustrated inputs for the synthetic cap, in two distinct views.
@@ -55,7 +55,7 @@ export async function fixtureImages(output: string) {
       "M182 299 Q351 273 517 299 C631 321 661 368 595 403 Q351 454 111 402 C57 363 84 323 182 299 Z";
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="490" viewBox="0 0 760 490">
     <defs><linearGradient id="cloth"><stop stop-color="#243d32"/><stop offset=".48" stop-color="#597561"/><stop offset="1" stop-color="#2d4739"/></linearGradient><linearGradient id="brim" x2="0" y2="1"><stop stop-color="#435d4c"/><stop offset="1" stop-color="#1c2f25"/></linearGradient><radialGradient id="bg"><stop stop-color="#e9e7d8"/><stop offset="1" stop-color="#c9cdbc"/></radialGradient></defs>
-    <path fill="url(#bg)" d="M0 0h760v490H0z"/><ellipse cx="382" cy="409" rx="292" ry="39" fill="#788271" opacity=".25"/>
+    ${transparent?"":'<path fill="url(#bg)" d="M0 0h760v490H0z"/><ellipse cx="382" cy="409" rx="292" ry="39" fill="#788271" opacity=".25"/>'}
     <path fill="url(#cloth)" d="${crown}" stroke="#263e31" stroke-width="5"/>
     <path d="M337 100 Q253 174 251 297 M352 100 Q427 153 443 296" fill="none" stroke="#b2bba1" stroke-opacity=".48" stroke-width="2" stroke-dasharray="3 4"/>
     <path d="${brim}" fill="url(#brim)" stroke="#243b2e" stroke-width="5"/>

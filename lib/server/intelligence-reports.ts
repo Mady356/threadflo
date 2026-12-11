@@ -66,6 +66,7 @@ export async function calculateReport(
   entity: string,
   input: unknown,
   now = new Date(),
+  productFilter?: string,
 ): Promise<Omit<ReportResult, "id">> {
   const definition = reportDefinition(input),
     family = REPORTS.find((r) => r.kind === definition.kind)!;
@@ -204,6 +205,8 @@ export async function calculateReport(
             422,
           );
         for (const l of eligible) {
+          if (productFilter && !l.product_id) throw new AuthError("Product coverage is incomplete.",422);
+          if (productFilter && l.product_id!==productFilter) continue;
           const snapshot = l.snapshot || {},
             lineCategory = String(snapshot.category || "Unclassified");
           if (category && lineCategory.toLowerCase() !== category) continue;
