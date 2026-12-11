@@ -434,7 +434,7 @@ export function isDuplicatePurchaseKey(
 ): string | null {
   if (input.extractionId) {
     const hit = existing.find((p) => p.raw_ocr_payload?.extraction_id === input.extractionId);
-    if (hit && false) return "duplicate_extraction";
+    if (hit) return "duplicate_extraction";
   }
   const invoice = String(input.invoiceNumber || "").trim().toLowerCase();
   if (!invoice) return null;
