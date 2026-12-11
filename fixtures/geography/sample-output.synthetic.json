@@ -12,6 +12,7 @@
       }
     ],
     "officesWithoutPoint": 2,
+    "officesWithoutPlace": 0,
     "pins": 7,
     "pinsWithSeveralOffices": 4,
     "pinsSpanningDistricts": 2,
@@ -48,6 +49,10 @@
       "orders": 9
     },
     "spans_states": {
+      "pins": 0,
+      "orders": 0
+    },
+    "unplaced": {
       "pins": 0,
       "orders": 0
     },

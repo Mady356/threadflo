@@ -34,7 +34,7 @@ console.log(`Source: ${source.title} [${source.provenance}] version ${source.ver
 console.log(`Input sha256 ${r.inputSha256}`);
 console.log(`Rows read ${r.rowsRead}, kept ${r.rowsKept}, outside sample ${r.rowsOutsideSample}, duplicates dropped ${r.duplicateRowsDropped}, rejected ${r.rejected.length}`);
 for (const x of r.rejected) console.log(`  rejected row ${x.row}: ${x.reason}`);
-console.log(`PINs ${r.pins}: ${r.pinsWithSeveralOffices} with several offices, ${r.pinsSpanningDistricts} spanning districts, ${r.pinsSpanningStates} spanning states; ${r.officesWithoutPoint} offices without coordinates`);
+console.log(`PINs ${r.pins}: ${r.pinsWithSeveralOffices} with several offices, ${r.pinsSpanningDistricts} spanning districts, ${r.pinsSpanningStates} spanning states; ${r.officesWithoutPoint} offices without coordinates, ${r.officesWithoutPlace} without district or state`);
 const snapshot = arg("snapshot");
 if (snapshot) writeFileSync(snapshot, JSON.stringify(directory, null, 2) + "\n");
 

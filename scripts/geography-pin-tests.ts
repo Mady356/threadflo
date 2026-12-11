@@ -42,6 +42,20 @@ assert.equal(mirror.pins["506143"][1].point, null, "a longitude in the latitude 
 assert.equal(mirror.pins["506001"][0].type, "PO");
 assert.equal(lookupPin(mirror, "506143").status, "spans_districts");
 assert.equal(lookupPin(mirror, "506001").status, "resolved");
+// "NA" district/state placeholders (715 offices in the Kaggle mirror) are unknown, not a place called NA
+const naCsv = mirrorCsv +
+  "Bihar Circle,Patna Region,Sample Division,Delta B.O,800001,BO,Delivery,PATNA,BIHAR,25.6,85.1\n" +
+  "Bihar Circle,Patna Region,Sample Division,Epsilon B.O,800001,BO,Delivery,NA,NA,NA,NA\n" +
+  "Bihar Circle,Patna Region,Sample Division,Zeta B.O,800002,BO,Delivery,NA,NA,NA,NA\n";
+const na = importPinDirectory(naCsv, { ...source, provenance: "mirror" });
+assert.equal(na.report.officesWithoutPlace, 2);
+assert.equal(na.report.pinsSpanningStates, 0, "NA is not a second state");
+const partly = lookupPin(na, "800001");
+assert.equal(partly.status, "several_localities");
+assert.deepEqual(partly.candidates.states, ["BIHAR"]);
+assert.match(partly.notes.join(" "), /1 of 2 offices have no district or state/);
+assert.equal(lookupPin(na, "800002").status, "unplaced");
+assert.equal(lookupPin(na, "800002").confident, false);
 assert.throws(() => importPinDirectory("pincode,officename\n400001,X\n", source), /missing columns/);
 assert.throws(() => importPinDirectory(csv, source, { pinPrefixes: ["0"] }), /prefixes/);
 

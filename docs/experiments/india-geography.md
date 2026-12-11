@@ -7,7 +7,7 @@
 ## 1. Run it
 
 ```bash
-npm run test:geography                       # 88 assertions, <1 s, no network, no credentials
+npm run test:geography                       # 95 assertions, <1 s, no network, no credentials
 
 npm run geography:pin-lookup -- \
   --directory fixtures/geography/india-pin-directory.synthetic.csv \
@@ -52,6 +52,26 @@ Suggested by a founder on 11 Dec 2026: <https://www.kaggle.com/datasets/shibin00
 | Vintage | Version 1, one 23.07 MB CSV, "updated a year ago", with no update cadence. It is a one-off snapshot, not the monthly official feed |
 | Coverage (from the preview stats) | Office types BO 85%, PO 15%. Delivery 95%, "Non Delivery" 5%. PINs run 110001–900099. About 7% of latitudes are `NA` |
 | Visible quality problems | Telangana rows with latitudes of 79.0, 35.9 and 39.6, which are impossible for that state. Mixed-case districts (`Jagitial` / `JANGOAN`). Office names without the B.O suffix. PIN 506143 split across Hanumakonda and Jangoan districts |
+
+**Downloaded and run on 11 Dec 2026** (founder approved; Kaggle sign-in by the founder). File `all_india_pincode_directory_2025.csv`, dated 3 Nov 2025 inside the zip, SHA-256 `701ee84b…f062e5`, kept in the founder's Downloads folder and **not committed**.
+
+| Measure | Whole file | Bounded slice `400,344` |
+|---|---|---|
+| Rows read / kept / rejected | 165,627 / 165,615 / 0 (12 exact duplicates) | 936 kept |
+| PINs | 19,586 | 153 (Mumbai area 125, Barmer area 28) |
+| PINs with several offices | 17,443 (89%) | 102 |
+| PIN status: one office / one district / spans districts / spans states / no place | 2,026 / 16,202 / 1,206 / 52 / 100 | 1 PIN spans districts (400010: Mumbai and Mumbai Suburban) |
+| Offices with `NA` as district or state | 715 | 14 |
+| Offices without usable coordinates | 14,616 (8.8%) | 3 |
+| Coordinates more than 1.5° from their district's median | 5,581 of 150,999 (3.7%) | n/a |
+
+What the real file changed:
+
+1. **Placeholder places.** 715 offices use the literal `NA` as district and state. The first run therefore reported 290 PINs "spanning states", 238 of them caused only by `NA`. The importer now treats such placeholders as unknown. It keeps those offices as localities and adds an `unplaced` status when no office on a PIN has a place. That leaves 52 genuine multi-state PINs, mostly Andhra Pradesh/Telangana and Puducherry/Tamil Nadu.
+2. **District vintage lags.** Every 344 office, including the Balotra town offices on 344022, is filed under **Barmer**, though Balotra district was created in Aug 2023. District groups from this file reflect India Post's district field, not current administrative boundaries.
+3. **The clear single-office case is rare.** Only about 10% of PINs have one office. Most PINs are a head or sub office plus several branch offices in one district, which the lookup groups at district level.
+
+Our synthetic order sample run against the mirror slice: **46 of 56 orders (82%) group with confidence**, against 66% on the synthetic directory. The groups are Barmer 14, Mumbai 14, Mumbai Suburban 14 and Thane 4. The remaining 10 orders are the deliberate conflict, missing, invalid and outside-sample rows. The order counts are synthetic; the places come from the mirror.
 
 **Verdict:** usable as a **mirror for local testing and coverage checks**, recorded with `provenance: "mirror"`. It is not the authoritative source, and it shouldn't be committed to the repo until the official file's terms are confirmed. Coordinates should not be trusted. The importer already ignores out-of-range points, but plausible-looking wrong points such as 35.9 for Telangana pass the India-wide range check.
 

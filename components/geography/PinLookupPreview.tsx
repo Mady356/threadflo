@@ -9,6 +9,7 @@ const STATUS_LABEL: Record<LookupStatus, string> = {
   several_localities: "Several localities, one district",
   spans_districts: "Spans districts",
   spans_states: "Spans states",
+  unplaced: "No place in source",
   conflict: "Conflicts with order",
   not_found: "Not in source",
   outside_sample: "Outside imported sample",

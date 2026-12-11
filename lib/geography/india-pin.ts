@@ -59,6 +59,8 @@ export type ImportReport = {
   duplicateRowsDropped: number;
   rejected: { row: number; reason: string }[];
   officesWithoutPoint: number;
+  /** Offices whose district or state is a placeholder such as "NA". Kept as localities, never used as a place. */
+  officesWithoutPlace: number;
   pins: number;
   pinsWithSeveralOffices: number;
   pinsSpanningDistricts: number;
@@ -104,8 +106,15 @@ const STATE_ALIASES: Record<string, string> = {
   UK: "UTTARAKHAND", UT: "UTTARAKHAND", UTTARANCHAL: "UTTARAKHAND", WB: "WEST BENGAL",
 };
 
+/** Placeholders some exports use for an unknown district or state. */
+const UNKNOWN_PLACE = new Set(["", "NA", "N A", "NULL", "NONE", "UNKNOWN", "NOT AVAILABLE"]);
+
+function knownPlace(value: string) {
+  return UNKNOWN_PLACE.has(value) ? "" : value;
+}
+
 export function normalizeState(value: unknown): string {
-  const place = normalizePlace(value);
+  const place = knownPlace(normalizePlace(value));
   return STATE_ALIASES[place] ?? place;
 }
 
@@ -138,7 +147,7 @@ export function importPinDirectory(
   const report: ImportReport = {
     inputSha256: createHash("sha256").update(csvText).digest("hex"),
     rowsRead: rows.length, rowsKept: 0, rowsOutsideSample: 0, duplicateRowsDropped: 0, rejected: [],
-    officesWithoutPoint: 0, pins: 0, pinsWithSeveralOffices: 0, pinsSpanningDistricts: 0, pinsSpanningStates: 0,
+    officesWithoutPoint: 0, officesWithoutPlace: 0, pins: 0, pinsWithSeveralOffices: 0, pinsSpanningDistricts: 0, pinsSpanningStates: 0,
   };
   const pins: Record<string, PostOffice[]> = {};
   const seen = new Set<string>();
@@ -152,8 +161,8 @@ export function importPinDirectory(
       report.rowsOutsideSample++; return;
     }
     const name = row.officename.trim().replace(/\s+/g, " ");
-    const district = normalizePlace(row.district);
-    if (!name || !district || !state) { report.rejected.push({ row: rowNumber, reason: "missing office, district or state" }); return; }
+    const district = knownPlace(normalizePlace(row.district));
+    if (!name) { report.rejected.push({ row: rowNumber, reason: "missing office name" }); return; }
     const key = [pin, normalizePlace(name), district, state].join("|");
     if (seen.has(key)) { report.duplicateRowsDropped++; return; }
     seen.add(key);
@@ -163,6 +172,7 @@ export function importPinDirectory(
       district, state, point: point(row.latitude, row.longitude),
     };
     if (!office.point) report.officesWithoutPoint++;
+    if (!district || !state) report.officesWithoutPlace++;
     (pins[pin] ??= []).push(office);
     report.rowsKept++;
   });
@@ -173,8 +183,8 @@ export function importPinDirectory(
     ordered[pin] = offices;
     report.pins++;
     if (offices.length > 1) report.pinsWithSeveralOffices++;
-    if (new Set(offices.map((o) => o.district)).size > 1) report.pinsSpanningDistricts++;
-    if (new Set(offices.map((o) => o.state)).size > 1) report.pinsSpanningStates++;
+    if (new Set(offices.map((o) => o.district).filter(Boolean)).size > 1) report.pinsSpanningDistricts++;
+    if (new Set(offices.map((o) => o.state).filter(Boolean)).size > 1) report.pinsSpanningStates++;
   }
   return { source, coverage: { pinPrefixes, states }, report, pins: ordered };
 }
@@ -186,6 +196,7 @@ export type LookupStatus =
   | "several_localities"  // several offices, one district: group at district level
   | "spans_districts"     // offices in several districts of one state: state level only
   | "spans_states"        // offices in several states: no level is safe
+  | "unplaced"            // the source lists offices but no district or state for any of them
   | "conflict"            // the order's own state disagrees with the source
   | "not_found"           // inside the imported coverage, absent from the source
   | "outside_sample"      // the imported slice does not cover this PIN
@@ -223,19 +234,22 @@ export function lookupPin(directory: PinDirectory, input: string, claim: PinClai
       ? { ...base, status: "not_found", level: "none", confident: false, notes: ["PIN is inside the imported coverage but has no post office in this source version."] }
       : { ...base, status: "outside_sample", level: "none", confident: false, notes: ["The imported sample does not cover this PIN. It is not evidence that the PIN is invalid."] };
   }
-  const districts = [...new Set(offices.map((o) => o.district))].sort();
-  const states = [...new Set(offices.map((o) => o.state))].sort();
+  const districts = [...new Set(offices.map((o) => o.district).filter(Boolean))].sort();
+  const states = [...new Set(offices.map((o) => o.state).filter(Boolean))].sort();
+  const unplaced = offices.filter((o) => !o.district || !o.state).length;
   const delivery = offices.filter((o) => o.delivery);
   const notes: string[] = [];
   let status: LookupStatus, level: GeoLevel;
   const place: PinLookup["place"] = {};
-  if (states.length > 1) { status = "spans_states"; level = "none"; }
+  if (!states.length) { status = "unplaced"; level = "none"; }
+  else if (states.length > 1) { status = "spans_states"; level = "none"; }
   else if (districts.length > 1) { status = "spans_districts"; level = "state"; place.state = states[0]; }
-  else if (delivery.length === 1 && offices.length === 1) {
+  else if (delivery.length === 1 && offices.length === 1 && !unplaced) {
     status = "resolved"; level = "post_office";
     place.postOffice = delivery[0].name; place.district = districts[0]; place.state = states[0];
   } else { status = "several_localities"; level = "district"; place.district = districts[0]; place.state = states[0]; }
   if (offices.length > 1) notes.push(`${offices.length} post offices share this PIN (${delivery.length} deliver).`);
+  if (unplaced) notes.push(`${unplaced} of ${offices.length} offices have no district or state in the source; the level comes from the rest.`);
   if (status === "spans_districts") notes.push(`Offices sit in ${districts.join(" and ")}. District boundaries may also have changed since the source version.`);
 
   if (claim.state) {
@@ -248,7 +262,8 @@ export function lookupPin(directory: PinDirectory, input: string, claim: PinClai
   const claimedPlace = normalizePlace(claim.district || claim.city);
   if (claimedPlace) {
     if (districts.includes(claimedPlace)) {
-      if (status === "spans_districts") notes.push(`Order text names ${claimedPlace}, one of the candidate districts. Treat as a hint, not a resolution.`);
+      if (unplaced) notes.push(`${unplaced} of ${offices.length} offices have no district or state in the source; the level comes from the rest.`);
+  if (status === "spans_districts") notes.push(`Order text names ${claimedPlace}, one of the candidate districts. Treat as a hint, not a resolution.`);
     } else notes.push(`Order city "${claim.district || claim.city}" is not a district name in the source. City names often differ from districts; not treated as a conflict.`);
   }
   return { input: base.input, pin, status, level, confident: status === "resolved" || status === "several_localities", place, candidates: { districts, states }, offices, notes };
@@ -289,7 +304,7 @@ export const LIMITATIONS = [
   "Post office coordinates mark the office, not customers. They are not used to place orders.",
 ];
 
-const STATUSES: LookupStatus[] = ["resolved", "several_localities", "spans_districts", "spans_states", "conflict", "not_found", "outside_sample", "invalid"];
+const STATUSES: LookupStatus[] = ["resolved", "several_localities", "spans_districts", "spans_states", "unplaced", "conflict", "not_found", "outside_sample", "invalid"];
 const LEVELS: GeoLevel[] = ["post_office", "district", "state", "none"];
 
 export function parseOrderPinCsv(text: string): OrderPinRow[] {
