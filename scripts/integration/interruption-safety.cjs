@@ -62,6 +62,31 @@ async function mailLink(email) {
   throw new Error("Mailpit did not receive the confirmation");
 }
 
+// Published tables are generated from the run, so the walkthrough cannot drift from the evidence.
+function report(results) {
+  const cell = value => String(value ?? "").replace(/\|/g, "/").replace(/\s+/g, " ").trim();
+  const lines = ["# Interruption run " + (results.fixture?.candidate || "").slice(0, 8), ""];
+  const hand = results.cases["fresh session: stock, payments and jobs match the hand count"];
+  if (hand?.trace) {
+    lines.push("## Hand count", "", "| Step | Cap stock change |", "| --- | ---: |");
+    for (const event of hand.trace) lines.push(`| ${cell(event.step)} | ${event.quantity > 0 ? "+" : ""}${event.quantity} |`);
+    lines.push(`| **In stock** | **${hand.expectedStock}** |`, "",
+      `${hand.purchasedQty} bought − ${hand.soldPieces} sold − ${hand.atWorker} with the karigar = ${hand.expectedStock}. ` +
+      `Fresh-session Sales catalogue: ${hand.catalogueStock}. Database by status: ${JSON.stringify(hand.databaseByStatus)}. ` +
+      `Cash received: ₹${hand.cashReceived}. Completed jobs: ${hand.jobs}. Result: ${hand.result}.`, "");
+  }
+  const rows = Object.entries(results.cases).filter(([, c]) => c.table);
+  if (rows.length) {
+    lines.push("## Interrupted submissions", "", "| Action | Failure point | What staff saw | Before retry | After retry | Can staff tell what to do? | Result |",
+      "| --- | --- | --- | --- | --- | --- | --- |");
+    for (const [, c] of rows) lines.push("| " + [c.table.action, c.table.failure, c.table.staffSaw, c.table.beforeRetry, c.table.afterRetry, c.table.retryClear, c.result].map(cell).join(" | ") + " |");
+    lines.push("");
+  }
+  lines.push("## All cases", "", "| Case | Result | Seconds |", "| --- | --- | ---: |");
+  for (const [name, c] of Object.entries(results.cases)) lines.push(`| ${cell(name)} | ${c.result}${c.error ? ": " + cell(c.error).slice(0, 160) : ""} | ${c.seconds} |`);
+  return lines.join("\n") + "\n";
+}
+
 (async () => {
   await fs.mkdir(output, { recursive: true });
   const db = new Client({ connectionString: raw.DB_URL });
@@ -134,7 +159,7 @@ async function mailLink(email) {
       rule: "apparel", treatment: "standard", source: "manual", reference: "Synthetic fixture",
       evidence: "Reviewed synthetic source document for local interruption tests.",
     });
-    const ledger = { purchases: [], purchasedQty: 0, sales: [], soldPieces: 0, jobs: [], atWorker: 0 };
+    const ledger = { purchases: [], purchasedQty: 0, sales: [], soldPieces: 0, jobs: [], atWorker: 0, events: [] };
     results.fixture = { business: "Synthetic Cap Counter", product: "CAP-01", candidate: process.env.THREADFLO_CANDIDATE_SHA || null };
 
     const pieces = async () => (await db.query(
@@ -143,6 +168,27 @@ async function mailLink(email) {
       "select p.id,p.total from purchase_entries p join purchase_invoice_receipts r on r.purchase_id=p.id where r.document#>>'{h,bill_no}'=$1", [bill])).rows;
     const unitsFor = async purchase => (await db.query(
       "select count(*)::int n, coalesce(sum(quantity),0)::int q from inventory_units where metadata->>'purchaseId'=$1", [purchase])).rows[0];
+
+    // Whole-table counts: the run is the only writer, so any change comes from the attempt under test.
+    async function effects() {
+      const count = async sql => Number((await db.query(sql)).rows[0].n);
+      return {
+        postedPurchases: await count("select count(*) n from purchase_entries"),
+        purchaseReceivingEvents: await count("select count(*) n from purchase_receiving_events"),
+        stockUnits: await count("select count(*) n from inventory_units"),
+        stockMovements: await count("select count(*) n from inventory_movements"),
+        pieceEvents: await count("select count(*) n from retail_piece_events"),
+        confirmedSales: await count("select count(*) n from sales_visits where status='confirmed'"),
+        salesReceipts: await count("select count(*) n from sales_receipts"),
+        purchasePayments: await count("select count(*) n from purchase_payments"),
+        accountingRows: await count("select count(*) n from accounting_transactions"),
+      };
+    }
+    const delta = (after, before) => Object.fromEntries(Object.entries(after).map(([k, v]) => [k, v - before[k]]).filter(([, v]) => v));
+    // The sentences a member of staff actually reads, in order, from a captured screen.
+    const said = text => [...new Set((String(text).match(/Checking your session[^.]*\.|Failed to fetch|Retry with this same purchase[^.]*\.|Result uncertain[^.]*\.|Do not issue a second invoice\.|A previous operation needs reconciliation[^.]*\.|No completed operation found[^.]*\.|Retry uses the same operation ID\.|Original operation confirmed saved\.|Check (?:saved result|invoice status|save status)|Retry (?:same operation|identical request)/g) || []))].map(t => /^(Check|Retry) /.test(t) && !t.endsWith(".") ? "[" + t + "]" : "\u201c" + t + "\u201d").join(" ");
+    const visibleText = async page => (await page.locator("[role=alert], [role=status], .wf-preview-error, .tf-invoice-safeguard, .pe-error")
+      .allInnerTexts()).map(t => t.replace(/\s+/g, " ").trim()).filter(Boolean).join(" | ").slice(0, 400);
 
     async function purchaseDraft(bill, qty) {
       const document = {
@@ -191,7 +237,49 @@ async function mailLink(email) {
       assert.equal(rows.length, 1, "one purchase");
       assert.deepEqual(await unitsFor(rows[0].id), { n: 4, q: 4 });
       ledger.purchasedQty += 4; ledger.purchases.push(bill);
+      ledger.events.push({ step: "Purchase " + bill, quantity: 4 });
       return { requests: seen.length, purchases: rows.length, receivedQuantity: 4 };
+    });
+
+    await check("purchase: connection drops before the server commits, then retry", async () => {
+      const bill = "INT-PRE-" + randomUUID().slice(0, 6);
+      const draft = await purchaseDraft(bill, 3);
+      const { page } = owner;
+      let reached = 0;
+      page.on("request", r => { if (r.method() === "POST" && new URL(r.url()).pathname === "/api/purchase-invoices/share-post") reached++; });
+      await page.route("**/api/purchase-invoices/share-post", route => route.abort("connectionreset"), { times: 1 });
+      const before = await effects();
+      const { confirm } = await openPurchaseReview(page, draft.id);
+      await confirm.click();
+      await page.getByText(/Retry with this same purchase|Posting response unavailable|Could not/i).first().waitFor();
+      await sleep(1000);
+      const staffSaw = said(await visibleText(page));
+      const reachedBefore = reached;
+      await shot(page, "purchase-precommit-failed");
+      const failed = delta(await effects(), before);
+      assert.deepEqual(failed, {}, "nothing posted, no stock, movement or payment from the dropped attempt");
+      assert.equal((await purchasesFor(bill)).length, 0);
+      // Reopen the workflow: the draft must still be there.
+      await page.reload();
+      const reopen = page.getByRole("button", { name: "Review purchase entry", exact: true });
+      await reopen.waitFor();
+      const reopened = (await page.locator("body").innerText()).includes(bill) ? "draft reopened with its invoice number" : "draft reopened";
+      await shot(page, "purchase-precommit-reopened");
+      const { confirm: again } = await openPurchaseReview(page, draft.id);
+      await again.click();
+      await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
+      const rows = await purchasesFor(bill);
+      assert.equal(rows.length, 1, "one purchase");
+      assert.deepEqual(await unitsFor(rows[0].id), { n: 3, q: 3 });
+      const after = delta(await effects(), before);
+      assert.equal(after.postedPurchases, 1);
+      assert.equal(after.stockUnits, 3);
+      ledger.purchasedQty += 3; ledger.purchases.push(bill);
+      ledger.events.push({ step: "Purchase " + bill + " (pre-commit drop, retried)", quantity: 3 });
+      return { table: { action: "Purchase receipt", failure: "Connection dropped before the server received Confirm purchase",
+        staffSaw, beforeRetry: "No purchase, stock, movement or payment (" + reachedBefore + " request sent, dropped before the server); " + reopened,
+        afterRetry: "1 purchase, 3 pieces in stock", retryClear: "Yes: told to retry the same purchase" },
+        changesAfterRetry: after };
     });
 
     await check("purchase: response lost after commit, then retry", async () => {
@@ -204,12 +292,17 @@ async function mailLink(email) {
         committed = response.status();
         await route.abort("connectionreset");
       }, { times: 1 });
+      const before = await effects();
       const { preview, confirm } = await openPurchaseReview(page, draft.id);
       await confirm.click();
       await page.getByText(/Retry with this same purchase|Posting response unavailable|Could not/i).first().waitFor();
       assert.equal(committed, 200, "server committed before the response was dropped");
+      await sleep(1000);
       await shot(page, "purchase-lost-response");
-      const shown = await page.locator("[role=alert], .wf-preview-error, .pe-error").allInnerTexts();
+      const staffSaw = said(await visibleText(page));
+      const committedState = delta(await effects(), before);
+      assert.equal(committedState.postedPurchases, 1, "already recorded before any retry");
+      assert.equal(committedState.stockUnits, 3);
       const visibleConfirm = await preview.getByRole("button", { name: "Confirm purchase", exact: true }).count();
       if (visibleConfirm) await preview.getByRole("button", { name: "Confirm purchase", exact: true }).click();
       else await openPurchaseReview(page, draft.id).then(view => view.confirm.click());
@@ -218,7 +311,12 @@ async function mailLink(email) {
       assert.equal(rows.length, 1, "one purchase");
       assert.deepEqual(await unitsFor(rows[0].id), { n: 3, q: 3 });
       ledger.purchasedQty += 3; ledger.purchases.push(bill);
-      return { message: shown.join(" | ").slice(0, 300) };
+      ledger.events.push({ step: "Purchase " + bill + " (reply lost, retried)", quantity: 3 });
+      const after = delta(await effects(), before);
+      assert.deepEqual(after, committedState, "the retry added nothing");
+      return { table: { action: "Purchase receipt", failure: "Server committed; reply lost",
+        staffSaw, beforeRetry: "1 purchase, 3 pieces already in stock", afterRetry: "Still 1 purchase, 3 pieces; retry returned the original",
+        retryClear: "Told to retry, which is safe, but the screen is identical to the drop before commit, so staff cannot tell the purchase is already recorded" }, changesAfterRetry: after };
     });
 
     await check("purchase: refresh after submit, then reopen and confirm again", async () => {
@@ -256,6 +354,7 @@ async function mailLink(email) {
       assert.equal(rows.length, 1, "one purchase");
       assert.deepEqual(await unitsFor(rows[0].id), { n: 2, q: 2 });
       ledger.purchasedQty += 2; ledger.purchases.push(bill);
+      ledger.events.push({ step: "Purchase " + bill, quantity: 2 });
       return { afterRefresh: recordedAlready ? "shows Purchase recorded" : retried ? "offered Confirm again; replay returned the original" : "neither", };
     });
 
@@ -275,6 +374,7 @@ async function mailLink(email) {
       assert.equal(rows.length, 1, "one purchase");
       assert.deepEqual(await unitsFor(rows[0].id), { n: 5, q: 5 });
       ledger.purchasedQty += 5; ledger.purchases.push(bill);
+      ledger.events.push({ step: "Purchase " + bill, quantity: 5 });
       return { statuses };
     });
 
@@ -284,6 +384,7 @@ async function mailLink(email) {
     const setup = await post("/api/purchase-invoices/share-post", { document: await purchaseDraft("INT-STOCK-" + randomUUID().slice(0, 6), 12) });
     assert.equal(setup.stage, "posted");
     ledger.purchasedQty += 12;
+    ledger.events.push({ step: "Stock purchase for Sales and Production", quantity: 12 });
     let available = (await pieces()).filter(row => row.metadata?.purchaseId === setup.purchaseId);
     const takePiece = () => { const piece = available.shift(); assert(piece, "a purchased piece for this case"); return piece; };
     async function saleVisit(piece, rate = 450) {
@@ -349,6 +450,7 @@ async function mailLink(email) {
       assert.equal(outcome.confirmations, 1, "one confirmation event");
       assert.notEqual(outcome.piece, "in_stock", "piece left stock");
       ledger.soldPieces += 1;
+      ledger.events.push({ step: "Sale " + outcome.invoice, quantity: -1 });
     }
 
     await check("sale: double tap Finalize invoice", async () => {
@@ -364,6 +466,66 @@ async function mailLink(email) {
       return { confirmRequests: seen.length, distinctEventIds: new Set(seen).size, ...outcome };
     });
 
+    await check("sale: connection drops before the server commits, then retry", async () => {
+      const piece = takePiece(), id = await saleVisit(piece);
+      const { page } = owner;
+      const seen = confirms(page, id);
+      let dropped = 0;
+      await page.route("**/api/sales/visits", route => {
+        const body = route.request().method() === "POST" ? route.request().postDataJSON() : null;
+        if (body?.action !== "confirm" || dropped) return route.fallback();
+        dropped++;
+        return route.abort("connectionreset");
+      });
+      const before = await effects();
+      const finalize = await openFinalize(page, id);
+      await finalize.click();
+      for (let i = 0; i < 120 && !dropped; i++) await sleep(250);
+      await sleep(2000);
+      const staffSaw = said(await visibleText(page));
+      await shot(page, "sale-precommit-failed");
+      const failed = delta(await effects(), before);
+      assert.deepEqual(failed, {}, "no invoice, stock movement or payment from the dropped attempt");
+      const unit = (await db.query("select status from inventory_units where id=$1", [piece.id])).rows[0].status;
+      assert.equal(unit, "in_stock");
+      const draftState = (await json(await owner.request.get(base + "/api/sales/visits?" + new URLSearchParams({ id })))).status;
+      assert.equal(draftState, "active", "the sale is still a recoverable draft");
+      await page.unroute("**/api/sales/visits");
+      // Reopen the sale, then follow only what the screen offers.
+      await page.goto(base + "/sales?visit=" + id);
+      await sleep(3000);
+      const steps = ["after reopening: " + said(await visibleText(page))];
+      await shot(page, "sale-precommit-reopened");
+      for (const name of ["Check invoice status", "Check saved result"]) {
+        const button = page.getByRole("button", { name, exact: true }).first();
+        if (await button.isVisible().catch(() => false)) {
+          await button.click(); await sleep(2500);
+          steps.push("after [" + name + "]: " + said(await visibleText(page)));
+          await shot(page, "sale-precommit-" + name.toLowerCase().replaceAll(" ", "-"));
+        }
+      }
+      const unchanged = delta(await effects(), before);
+      assert.deepEqual(unchanged, {}, "checking status posted nothing");
+      const retry = page.getByRole("button", { name: "Retry same operation", exact: true }).first();
+      if (await retry.isVisible().catch(() => false)) { steps.push("staff press [Retry same operation]"); await retry.click(); }
+      else { steps.push("staff press [Review invoice] then [Finalize invoice]"); await (await openFinalize(page, id)).click(); }
+      await page.getByRole("heading", { name: "Sales invoice", exact: true }).first().waitFor({ timeout: 60_000 }).catch(async error => {
+        await shot(page, "sale-precommit-retry-failed");
+        throw new Error("No invoice after retry. Steps: " + steps.join(" ; ") + " NOW " + await visibleText(page));
+      });
+      await sleep(1500);
+      const outcome = await saleOutcome(id, piece);
+      assertSold(outcome);
+      const after = delta(await effects(), before);
+      assert.equal(after.confirmedSales, 1);
+      return { table: { action: "Sale", failure: "Connection dropped before the server received Finalize invoice",
+        staffSaw: staffSaw + "; " + steps.join("; "),
+        beforeRetry: "Draft still active, cap in stock, no invoice, receipt or movement",
+        afterRetry: "1 invoice " + outcome.invoice + ", ₹450 cash once, cap left stock",
+        retryClear: "Yes: the status check says no completed operation and that retry reuses the same operation" },
+        confirmRequests: seen.length, distinctEventIds: new Set(seen).size, changesAfterRetry: after };
+    });
+
     await check("sale: response lost after commit, then check status", async () => {
       const piece = takePiece(), id = await saleVisit(piece);
       const { page } = owner;
@@ -375,18 +537,29 @@ async function mailLink(email) {
         committed = (await route.fetch()).status();
         await route.abort("connectionreset");
       });
+      const before = await effects();
       const finalize = await openFinalize(page, id);
       await finalize.click();
       const recovery = page.locator(".tf-invoice-safeguard");
       await recovery.waitFor({ timeout: 60_000 });
       assert.equal(committed, 200);
+      await sleep(1000);
       await shot(page, "sale-lost-response");
+      const staffSaw = said(await visibleText(page));
+      const committedState = delta(await effects(), before);
+      assert.equal(committedState.confirmedSales, 1, "invoice issued before any check");
+      assert.equal(committedState.salesReceipts, 1);
       await recovery.getByRole("button", { name: "Check invoice status" }).click();
       await recovery.waitFor({ state: "detached" });
       await page.unroute("**/api/sales/visits");
       const outcome = await saleOutcome(id, piece);
       assertSold(outcome);
-      return { confirmRequests: seen.length, ...outcome };
+      const after = delta(await effects(), before);
+      assert.deepEqual(after, committedState, "checking status added nothing");
+      return { table: { action: "Sale", failure: "Server committed; reply lost",
+        staffSaw, beforeRetry: "Invoice " + outcome.invoice + " issued, ₹450 recorded, cap out of stock",
+        afterRetry: "Check invoice status shows the same invoice; nothing added", retryClear: "Yes: told to check status first and not issue a second invoice" },
+        confirmRequests: seen.length, changesAfterRetry: after, ...outcome };
     });
 
     await check("sale: refresh after submit", async () => {
@@ -453,6 +626,7 @@ async function mailLink(email) {
       const outcomes = [await saleOutcome(first, piece), await saleOutcome(other, piece)];
       assert.equal(outcomes.filter(o => o.status === "confirmed").length, 1, "only one sale can take the piece");
       ledger.soldPieces += 1;
+      ledger.events.push({ step: "Sale of one cap raced in two sales (one confirmed)", quantity: -1 });
       return { statuses: statuses.sort(), outcomes: outcomes.map(o => o.status) };
     });
 
@@ -509,6 +683,7 @@ async function mailLink(email) {
       assert.equal(result.status, "completed");
       assert.equal(result.outputQuantity, 1, "exactly one received piece back in stock");
       ledger.jobs.push(job.id);
+      ledger.events.push({ step: "Job " + job.reference + " issued and received back", quantity: 0 });
       return result;
     }
     const bodyText = async page => (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 500);
@@ -555,7 +730,11 @@ async function mailLink(email) {
       const outcome = await jobOutcome(job, piece);
       assert.equal(outcome.receipts, 1, "one receipt record");
       assert.equal(outcome.status, "completed");
-      return { receiveRequests: seen.length, distinct: new Set(seen).size, screen: shown, buttons, after: await bodyText(page), ...outcome };
+      return { table: { action: "Production receive", failure: "Server committed; reply lost",
+        staffSaw: said(shown + " " + buttons.join(" ")),
+        beforeRetry: "1 receipt recorded, cap back in stock", afterRetry: "After [Check save status]: " + said(await bodyText(page)) + " Still 1 receipt",
+        retryClear: "Partly: buttons are right, but \"Failed to fetch\" does not say the receipt may already be saved" },
+        receiveRequests: seen.length, distinct: new Set(seen).size, screen: shown, buttons, ...outcome };
     });
 
     await check("production: refresh after submit", async () => {
@@ -638,6 +817,7 @@ async function mailLink(email) {
       const received = await command(job.id, job.revision, "receive", { location, lines: [{ outputId: job.inputs[0].id, quantity: 1, held: 0 }] });
       assert.equal(received.job.status, "completed");
       ledger.jobs.push(job.id);
+      ledger.events.push({ step: "Job " + job.reference + " issued and received back (scan case)", quantity: 0 });
       const current = (await db.query("select id,barcode from inventory_units where barcode=$1 and status='in_stock'", [piece.barcode])).rows;
       assert.equal(current.length, 1, "one current piece carries the label");
       const history = (await db.query("select count(*)::int n from inventory_units where barcode=$1 and status='archived'", [piece.barcode])).rows[0].n;
@@ -669,6 +849,7 @@ async function mailLink(email) {
     await check("production scan: no camera API, typed job slip opens that job", async () => {
       const job = await issuedJob(takePiece());
       ledger.atWorker += 1;
+      ledger.events.push({ step: "Job " + job.reference + " issued for the job-slip scan; not received, so 1 cap stays with the karigar", quantity: -1 });
       const { client, page, cameraState } = await scanWithoutCamera("absent", job.reference.toLowerCase());
       await page.getByRole("heading", { name: job.reference, exact: true }).waitFor({ timeout: 30_000 });
       assert.equal(new URL(page.url()).searchParams.get("job"), job.id);
@@ -700,8 +881,13 @@ async function mailLink(email) {
       }
       for (const bill of ledger.purchases) assert.equal((await purchasesFor(bill)).length, 1, bill);
       await fresh.context.close();
-      return { purchasedQty: ledger.purchasedQty, soldPieces: ledger.soldPieces, jobs: ledger.jobs.length,
-        expectedStock: expected, catalogueStock: Number(row.stock.here), cashReceived: paid };
+      // Independent database view: where every current piece of the cap is now.
+      const byStatus = Object.fromEntries((await db.query(
+        "select status, sum(quantity)::int q from inventory_units where product_id=$1 and status<>'archived' group by status order by status", [product.id])).rows.map(r => [r.status, r.q]));
+      assert.equal(byStatus.in_production || 0, ledger.atWorker, "pieces with the karigar");
+      assert.equal(ledger.events.reduce((sum, e) => sum + e.quantity, 0), expected, "the event trace adds up");
+      return { purchasedQty: ledger.purchasedQty, soldPieces: ledger.soldPieces, atWorker: ledger.atWorker, jobs: ledger.jobs.length,
+        expectedStock: expected, catalogueStock: Number(row.stock.here), cashReceived: paid, databaseByStatus: byStatus, trace: ledger.events };
     });
 
     // Leave purchased stock for Sales and Production.
@@ -715,6 +901,7 @@ async function mailLink(email) {
   } finally {
     results.pageErrors = [...diagnostics];
     await save();
+    await fs.writeFile(resolve(output, "report.md"), report(results));
     await browser.close();
     await db.end();
     if (results.failures.length) process.exitCode = 1;

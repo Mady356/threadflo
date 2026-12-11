@@ -3,6 +3,7 @@
 # Usage: bash scripts/integration/interruption-acceptance.sh <fresh-evidence-directory>
 # THREADFLO_KEEP_INTERRUPTION_STACK=1 leaves the stack running for inspection.
 # THREADFLO_INTERRUPTION_ONLY="sale,production scan" runs only cases with those prefixes.
+# THREADFLO_INTERRUPTION_HOLD=1 keeps the stack and app up after the run for local iteration.
 # Where public.ecr.aws image layers are blocked, SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io pulls the same images.
 set -euo pipefail
 umask 077
@@ -78,4 +79,9 @@ app_pid=$!
 curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:$port/login -o /dev/null
 kill -0 "$app_pid"
 THREADFLO_CANDIDATE_SHA=$(git rev-parse HEAD) THREADFLO_INTERRUPTION_ORIGIN=http://127.0.0.1:$port \
-  node --import tsx scripts/integration/interruption-safety.cjs "$status" "$results/interruption"
+  node --import tsx scripts/integration/interruption-safety.cjs "$status" "$results/interruption" || status_code=$?
+if [[ ${THREADFLO_INTERRUPTION_HOLD:-0} == 1 ]]; then
+  echo "Holding stack and app on 127.0.0.1:$port. Stop with Ctrl-C."
+  wait "$app_pid"
+fi
+exit ${status_code:-0}
