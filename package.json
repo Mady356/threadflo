@@ -189,6 +189,7 @@
     "test:zoho:e2e": "playwright test e2e/zoho-books.spec.ts --project=chromium --workers=1",
     "dev:design-review": "node scripts/design-review-assets.cjs && THREADFLO_DESIGN_REVIEW=1 NEXT_DIST_DIR=.next-design-review next dev --hostname 127.0.0.1 --port 3105",
     "test:design-review": "node --import tsx scripts/design-review-tests.ts",
+    "test:cap-design-pilot": "node --import tsx scripts/cap-design-pilot-test.ts",
     "test:jev-design-match": "node --import tsx scripts/jev-design-match-tests.ts",
     "test:reviewed-gst": "node --import tsx scripts/reviewed-gst-tests.ts",
     "test:gst-compliance": "node --import tsx scripts/gst-compliance-tests.ts",

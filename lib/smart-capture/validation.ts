@@ -1,3 +1,4 @@
+import {decideCaps} from '../vision/caps/decision';
 import Ajv from 'ajv/dist/2020';
 import addFormats from 'ajv-formats';
 import captureSchema from './contracts/capture-asset.schema.json';
@@ -32,6 +33,17 @@ export function validateProfile(value:unknown):ClothingProfile{
  const category=p.components.find(c=>c.role==='primary')!.category;check(['outfit_set','unknown'].includes(p.catalogue_kind)||category===({kurta_set:'kurta',lehenga_set:'lehenga'} as Record<string,string>)[p.catalogue_kind]||category===p.catalogue_kind,'Catalogue category conflict');
  const regions=new Set<string>();for(const c of p.components)for(const r of c.region_slots){check(!regions.has(r.region_id),'Duplicate region');regions.add(r.region_id);check((registry.category_regions[c.category] as string[]).includes(r.kind),'Region incompatible with category');}
  for(const a of p.assets)check(a.component_ids.every(id=>components.has(id)),'Unknown asset component');
+ const capRuns=indexed(p.cap_design_matches||[],'run_id');
+ for(const match of capRuns.values()){
+  check(assets.get(match.asset_id)?.kind==='image','Unknown cap photo');
+  indexed(match.candidates,'product_id');
+  const verdict=decideCaps(match.candidates);
+  check(match.outcome===verdict.outcome && match.suggested_product_id===verdict.suggested_product_id,'Cap suggestion conflicts with its saved evidence');
+ }
+ for(const review of indexed(p.cap_design_reviews||[],'operation_id').values()){
+  const match=capRuns.get(review.run_id);
+  check(match && match.asset_id===review.asset_id && (review.product_id===null || match.candidates.some(c=>c.product_id===review.product_id)),'Cap review belongs to a different photo or shortlist');
+ }
  for(const v of p.visual_evidence||[])check(assets.has(v.asset_id)&&v.pipeline_version==='surface-v1','Unknown visual source');
  for(const v of p.visual_label_reviews||[]){check((v.observation_id==='category'||observations.has(v.observation_id))&&assets.has(v.asset_id),'Unknown visual label source');check(p.visual_evidence?.some(e=>e.run_id===v.run_id&&e.asset_id===v.asset_id),'Unknown visual analysis');}
  if(p.photo_selection){check(p.photo_selection.active_ids.every(id=>assets.get(id)?.kind==='image'),'Unknown gallery photo');check(p.photo_selection.main_id===null||p.photo_selection.active_ids.includes(p.photo_selection.main_id),'Main photo must be active');}
