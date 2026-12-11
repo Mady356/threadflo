@@ -28,6 +28,12 @@ export async function closeIntelligenceDB() {
 }
 const allowed = new Set([
   "products",
+  "product_stock_cases",
+  "product_stock_reviews",
+  "product_stock_runs",
+  "product_customer_observations",
+  "product_stock_case_events",
+  "product_stock_policies",
   "item_masters",
   "clothing_profiles",
   "customers",
@@ -43,6 +49,12 @@ const allowed = new Set([
   "purchase_invoice_receipts",
   "purchase_entries",
   "sale_entries",
+  "sales_orders",
+  "sales_order_reservations",
+  "order_ops_cases",
+  "order_ops_history",
+  "order_ops_actions",
+  "order_ops_monitor",
   "sales_visits",
   "sales_visit_lines",
   "inventory_units",
@@ -201,7 +213,27 @@ export function intelligenceDB(): ReturnType<typeof createSupabaseAdminClient> {
           "intelligence_search_threads",
           "intelligence_recent_runs",
           "intelligence_report_source",
+          "product_stock_operational",
+          "product_stock_native_read",
+          "product_stock_peer_scopes",
+          "product_stock_prune_points",
+          "product_stock_sales_audit",
+          "product_stock_receipt_evidence",
+          "product_stock_order_allocations",
+          "product_stock_handoff_response",
+          "product_stock_catalogue",
+          "product_stock_enqueue",
+          "product_stock_claim",
+          "product_stock_finish",
+          "product_stock_schedule",
+          "product_stock_history_source",
+          "product_stock_observe",
+          "product_stock_policy_review",
+          "product_stock_detect",
+          "product_stock_case_command",
           "intelligence_record_outcome",
+          "order_ops_case_command",
+          "order_ops_monitor_command",
         ].includes(name)
       )
         throw Error("Unsupported RPC");
@@ -209,7 +241,7 @@ export function intelligenceDB(): ReturnType<typeof createSupabaseAdminClient> {
         const keys = Object.keys(args);
         const r = await local.query(
           `select ${identifier(name)}(${keys.map((k, i) => `${identifier(k)} => $${i + 1}`).join(",")}) result`,
-          Object.values(args),
+          Object.entries(args).map(([key, value]) => name === "product_stock_observe" && ["p_findings", "p_days", "p_evaluable"].includes(key) ? JSON.stringify(value) : value),
         );
         return { data: r.rows[0].result, error: null };
       } catch (e) {

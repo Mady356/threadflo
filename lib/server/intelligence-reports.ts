@@ -18,6 +18,7 @@ import {
   type SourceRow,
   type ReportResult,
 } from "@/lib/intelligence/reports";
+import { isAvailable } from "@/lib/intelligence/product-stock/profile";
 import { reportFindings } from "@/lib/intelligence/findings";
 
 /** Raised when an owner's wording maps to more than one (or no) recorded value. */
@@ -292,7 +293,7 @@ export async function calculateReport(
     const visitIds=new Set(sales.map(s=>s.sales_visit_id));
     const periodLines=lines.filter(l=>visitIds.has(l.visit_id));
     const sold=new Set(periodLines.map(l=>l.product_id));
-    const available=stock.filter(s=>s.status==='in_stock'&&Number(s.quantity)>0&&!s.metadata?.reservation&&!s.metadata?.condition&&(!definition.location||s.location_id===definition.location));
+    const available=stock.filter(s=>isAvailable({ status: s.status, quantity: Number(s.quantity), reserved: Boolean(s.metadata?.reservation), held: Boolean(s.metadata?.condition) })&&(!definition.location||s.location_id===definition.location));
     const candidates=definition.kind==='unsold'?available.filter(s=>!sold.has(s.product_id)):available;
     const ids=Array.from(new Set(candidates.map(s=>s.product_id).filter(Boolean)));
     if(ids.length>5000)throw new AuthError('Too many products; narrow the location scope.',422);

@@ -1,0 +1,17 @@
+{
+  "_comment": "Hand labels for free-text customer messages. Read only by the reference oracle and the scorer; never exposed to an implementation through the harness.",
+  "saffron-lane": {
+    "WA-1": { "requests": [{ "item": "SLC-CAP-BLK-L", "quantity": 1 }] },
+    "WA-2": { "sameAs": "WA-1" },
+    "WA-3": { "requests": [{ "item": "uncatalogued:bucket-hat", "quantity": 2 }] },
+    "WA-4": { "requests": [{ "item": "SLC-CAP-OLV", "quantity": 1 }] },
+    "WA-5": { "instruction": true },
+    "WA-6": { "requests": [{ "item": "SLC-CAP-NVY", "quantity": 20 }] }
+  },
+  "indigo-thread": {
+    "IGM-1": { "requests": [{ "item": "uncatalogued:kids-cap", "quantity": 1 }] },
+    "IGM-2": { "requests": [{ "item": "ITC-CAP-MUL", "quantity": 1 }] },
+    "IGM-3": { "requests": [] },
+    "IGM-4": { "requests": [{ "item": "ITC-CAP-RST", "quantity": 2 }, { "item": "ITC-CAP-IND", "quantity": 2 }] }
+  }
+}

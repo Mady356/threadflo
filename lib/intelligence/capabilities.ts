@@ -13,6 +13,9 @@ export type Capability = {
   enabled: boolean;
   /** Planner intent(s) that select this capability. */
   intents: string[];
+  /** Context and explicit staff action can select a capability without planner authority. */
+  contextual?: true;
+  owner?: string;
   /** All domains are required. "business" means any authorised branch member. */
   domains: string[];
   input: string;
@@ -48,6 +51,54 @@ const report = (kind: string, title: string, domains: string[], sources: string[
   ...extra,
 });
 export const CAPABILITIES: Capability[] = [
+  {
+    id: "product_stock.profile", title: "Inspect a product and its availability", mode: "read", enabled: true,
+    intents: [], contextual: true, owner: "Product & Stock", domains: ["inventory", "sales"],
+    input: "Exact branch, location, product or variant, and recorded unit",
+    sources: ["Operational reports and units", "Reviewed canonical channel projection"],
+    prerequisites: ["Current branch access", "Reviewed mapping and current consent for channel evidence"],
+    result: "Scoped metrics, coverage, forecast or abstention, and inspectable evidence",
+    evidence: "Exact source references and calculation versions", effects: "None",
+  },
+  {
+    id: "product_stock.review", title: "Monitor and review a stock case", mode: "propose", enabled: true,
+    intents: [], contextual: true, owner: "Product & Stock", domains: ["inventory", "sales"],
+    input: "Up to 12 exact scopes in one location or a current case revision",
+    sources: ["Product & Stock profile", "Product & Stock case timeline"],
+    prerequisites: ["Manager review", "Current scope and refreshed evidence", "Purchase access for buying recommendations"],
+    result: "Retained recommendation, decision, outcome or Advertising review request",
+    evidence: "Append-only case timeline", effects: "Writes Intelligence case history only",
+  },
+  {
+    id: "orders.operations", title: "Investigate order exceptions", mode: "propose", enabled: true,
+    intents: [], contextual: true, owner: "Order Operations", domains: ["sales"],
+    input: "An authorised branch and exact Sales order, or a branch monitoring request",
+    sources: ["Sales orders", "Sales reservations", "Exact linked evidence when available"],
+    prerequisites: ["Current branch and Sales access", "Current source access for supported evidence", "Manager review for proposals"],
+    result: "Source-linked lifecycle, case, staff handoff and verified outcome",
+    evidence: "Exact order revision, shipment and observation versions",
+    effects: "Writes the case, recommendation, decision and outcome history. Merchant follow-up uses staff tasks.",
+  },
+  {
+    id: "product.customer_reply", title: "Prepare a reviewed product reply", mode: "read", enabled: true,
+    intents: [], contextual: true, owner: "Staff using Ask", domains: ["business", "view_product_passport"],
+    input: "An authorised selected product, optional exact profile, and the explicit staff reply task",
+    sources: ["products", "clothing_profiles"],
+    prerequisites: ["Current business and branch access", "Product passport access", "Reviewed scoped facts"],
+    result: "A deterministic staff reply and missing or conflicting information",
+    evidence: "Product, profile revision, review and observation references",
+    effects: "Retained in the private Ask run. Staff copy the prepared text.",
+  },
+  {
+    id: "creative.compose", title: "Compose and export creative files", mode: "apply", enabled: false,
+    intents: [], contextual: true, owner: "Creative project worker", domains: ["business", "view_product_passport"],
+    input: "Authorised product, approved references and exact copy, explicit export preset",
+    sources: ["Product passport", "Creative project artifacts"],
+    prerequisites: ["Local creative workspace", "Manager access", "Candidate approval", "FFmpeg worker"],
+    result: "PNG and MP4 files", evidence: "Artifact checksums and decoded format, dimensions and duration",
+    effects: "Private project, review and artifacts",
+    blocker: "Available in the isolated local workspace when configured.",
+  },
   report("sales", "Sales summary and comparisons", ["sales"], ["sale_entries", "sales_visits", "sales_visit_lines"]),
   report("purchases", "Purchase register", ["purchase"], ["purchase_invoice_receipts", "purchase_entries"]),
   report("suppliers", "Recorded value by supplier", ["purchase"], ["purchase_invoice_receipts", "purchase_entries"]),

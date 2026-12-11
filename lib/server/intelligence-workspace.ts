@@ -102,6 +102,7 @@ export async function intelligenceActor() {
 const domainFunction: Record<string, FunctionKey> = {
   purchase: "purchase_entry",
   sales: "sales_entry",
+  finance: "view_analytics",
   production: "job_issue",
   inventory: "view_product_ledger",
 };
@@ -391,6 +392,11 @@ export async function chatDetails(
   before?: string,
 ) {
   const chat = await thread(actor, id);
+  const attachment = chat.context?.attachment;
+  if (attachment?.kind === "product") {
+    const { assertProductContext } = await import("./intelligence-product");
+    await assertProductContext(actor, chat.entity_id, attachment.id, attachment.profileId);
+  }
   // Status polling is read-only. A timed-out response is presented as interrupted,
   // without consuming retries or changing an operation's durable outcome.
   let query = db()
@@ -445,8 +451,16 @@ export async function chatDetails(
         run.answer = { text: "This answer used a document or record you can no longer access. Its contents are hidden." };
       }
     }
-    if(run.answer?.records){const {intelligenceRecord}=await import('./intelligence-records');for(const r of run.answer.records)await intelligenceRecord(actor,chat.entity_id,r.kind,r.id);}
-    if(run.answer?.productId){const {intelligenceRecord}=await import('./intelligence-records');await intelligenceRecord(actor,chat.entity_id,'product',run.answer.productId);}
+    if (run.answer?.productId) {
+      const { assertProductContext } = await import("./intelligence-product");
+      await assertProductContext(actor, chat.entity_id, run.answer.productId, run.answer.productEvidence?.profile?.id);
+    }
+    if (run.answer?.records) {
+      const { intelligenceRecord } = await import("./intelligence-records");
+      for (const record of run.answer.records)
+        if (record.kind !== "product" || record.id !== run.answer.productId)
+          await intelligenceRecord(actor, chat.entity_id, record.kind, record.id);
+    }
     if (run.answer?.report) {
       const kind = run.answer.report.definition?.kind;
       await scope(
@@ -553,6 +567,7 @@ export async function send(
     question: string;
     snapshotId?: string;
     productId?: string;
+    profileId?: string;
     refine?: { category?: string };
   },
 ) {
@@ -572,24 +587,25 @@ export async function send(
     question,
     snapshotId: body.snapshotId || null,
     productId:body.productId||null,
+    ...(body.profileId ? { profileId: body.profileId } : {}),
     recordId: chat.record_id,
     attachment: chat.context?.attachment || null,
     ...(refine ? { refine } : {}),
   });
-  const existing = checked(
-    await db()
-      .from("intelligence_runs")
-      .select("*")
-      .eq("id", runId)
-      .maybeSingle(),
+  const findExisting = async () => checked(
+    await db().from("intelligence_runs").select("*").eq("id", runId).maybeSingle(),
   );
-  if (existing) {
+  const assertSameRequest = (existing: {thread_id:string;question:string;request_hash?:string | null}) => {
     if (
       existing.thread_id !== chat.id ||
       existing.question !== question ||
       (existing.request_hash && existing.request_hash !== requestHash)
     )
       throw new AuthError("Request identity changed.", 409);
+  };
+  const existing = await findExisting();
+  if (existing) {
+    assertSameRequest(existing);
     return chatDetails(actor, chat.id);
   }
   const perMinute = Math.min(
@@ -619,11 +635,17 @@ export async function send(
       context: {
         snapshotId: body.snapshotId || null,
         productId:body.productId||null,
+        ...(body.profileId ? { profileId: body.profileId } : {}),
         recordId: chat.record_id,
         ...(refine ? { refine } : {}),
       },
     });
-  if (inserted.error?.code === "23505") return chatDetails(actor, chat.id);
+  if (inserted.error?.code === "23505") {
+    const winner = await findExisting();
+    if (!winner) throw new AuthError("Request identity changed.", 409);
+    assertSameRequest(winner);
+    return chatDetails(actor, chat.id);
+  }
   checked(inserted);
   let answer: Answer,
     status = "completed";
@@ -632,15 +654,15 @@ export async function send(
   let contextPatch: Record<string, unknown> | null = null;
   const fixture =
     !!intelligenceLocalDB() && process.env.INTELLIGENCE_TEST_PROVIDER === "deterministic";
-  const attachment = chat.context?.attachment as { kind: string; id: string; label?: string } | undefined;
+  const attachment = chat.context?.attachment as { kind: string; id: string; label?: string; profileId?: string } | undefined;
   try {
     if(body.productId || attachment?.kind === 'product'){
-      const {sharedPassport}=await import('./shared-passport');
-      const {productFactsText}=await import('@/lib/passport/resolved');
-      const product=await sharedPassport(actor,uuid(body.productId || attachment!.id));
-      if(product.product.entity!==chat.entity_id)throw new AuthError('Product belongs to another branch.',403);
+      const { answerProduct } = await import("./intelligence-product");
+      if (body.productId && attachment?.kind === "product" && body.productId !== attachment.id)
+        throw new AuthError("The selected product changed.", 409);
+      answer = await answerProduct(actor, chat.entity_id, uuid(body.productId || attachment!.id), question,
+        body.profileId ? uuid(body.profileId) : attachment?.kind === "product" ? attachment.profileId : undefined);
       metrics.intent = "product_facts";
-      answer={text:product.profileError||!product.knowledge ? `${product.product.title}: reviewed product knowledge is unavailable. No material, technique or reason for sales performance was inferred.` : productFactsText(product.product.title,product.knowledge),productFacts:product.knowledge,productId:product.product.id,records:[{id:product.product.id,kind:'product',label:product.product.title,href:`/more/products/${product.product.id}`,detail:product.product.code||'Code pending'}]};
     }else{
     const current =
       chat.record_id && chat.domain === "purchase"

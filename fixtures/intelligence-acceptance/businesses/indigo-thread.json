@@ -1,0 +1,116 @@
+{
+  "id": "indigo-thread",
+  "name": "Indigo Thread Co.",
+  "synthetic": true,
+  "description": "Fictional block-print cap maker in Jaipur with a workshop and a store. Sells through Instagram DMs recorded in Threadflo, ships COD with Delhivery, keeps books and the bank feed in Zoho Books. No Shopify.",
+  "timezone": "Asia/Kolkata",
+  "asOf": "2026-12-10T12:30:00Z",
+  "policies": {
+    "courierScanGapDays": 5,
+    "reorderMinHistoryDays": 28
+  },
+  "staff": [
+    { "id": "U-B-OWNER", "name": "Owner", "role": "owner", "domains": ["sales", "inventory", "production", "cash"] },
+    { "id": "U-B-SALES", "name": "Store staff", "role": "sales_staff", "domains": ["sales", "inventory"] },
+    { "id": "U-B-PROD", "name": "Workshop supervisor", "role": "production_supervisor", "domains": ["production", "inventory"] }
+  ],
+  "notConnected": ["storefront", "payment_gateway", "bank"],
+  "sources": {
+    "threadflo": {
+      "kind": "operations",
+      "observedAt": "2026-12-10T12:30:00Z",
+      "maxAgeHours": null,
+      "recordsSince": "2026-09-01",
+      "collections": {
+        "products": { "domain": "inventory", "records": [
+          { "id": "ITC-CAP-IND", "title": "Block-print Cap", "colour": "Indigo", "size": "Adult" },
+          { "id": "ITC-CAP-RST", "title": "Block-print Cap", "colour": "Rust", "size": "Adult" },
+          { "id": "ITC-CAP-MUL", "title": "Block-print Cap", "colour": "Mustard", "size": "Adult" }
+        ] },
+        "stock": { "domain": "inventory", "records": [
+          { "id": "STK-B1", "sku": "ITC-CAP-IND", "location": "Jaipur store", "quantity": 5, "condition": "sellable" },
+          { "id": "STK-B2", "sku": "ITC-CAP-IND", "location": "Jaipur workshop", "quantity": 3, "condition": "sellable" },
+          { "id": "STK-B3", "sku": "ITC-CAP-IND", "location": "In transit: Jaipur workshop to Jaipur store", "quantity": 2, "condition": "in_transit", "transfer": "TR-14" },
+          { "id": "STK-B4", "sku": "ITC-CAP-RST", "location": "Jaipur workshop", "quantity": 4, "condition": "inspection_hold" },
+          { "id": "STK-B5", "sku": "ITC-CAP-RST", "location": "Jaipur workshop", "quantity": 1, "condition": "sellable" },
+          { "id": "STK-B6", "sku": "ITC-CAP-MUL", "location": "Jaipur store", "quantity": 2, "condition": "sellable" }
+        ] },
+        "reservations": { "domain": "inventory", "records": [
+          { "id": "RSV-B1", "order": "IG-310", "sku": "ITC-CAP-MUL", "stock": "STK-B6", "quantity": 2, "invoiced": 0 }
+        ] },
+        "orders": { "domain": "sales", "records": [
+          { "id": "IG-310", "channel": "instagram", "status": "open", "createdAt": "2026-12-05T06:00:00Z", "payment": "cod", "lines": [{ "sku": "ITC-CAP-MUL", "quantity": 2, "invoiced": 0, "cancelled": 0 }] },
+          { "id": "IG-311", "channel": "instagram", "status": "open", "createdAt": "2026-12-06T06:00:00Z", "payment": "cod", "lines": [{ "sku": "ITC-CAP-RST", "quantity": 3, "invoiced": 0, "cancelled": 0 }] },
+          { "id": "IG-312", "channel": "instagram", "status": "open", "createdAt": "2026-12-08T06:00:00Z", "payment": "prepaid", "lines": [{ "sku": "ITC-CAP-IND", "quantity": 2, "invoiced": 0, "cancelled": 0 }] },
+          { "id": "IG-313", "channel": "instagram", "status": "open", "createdAt": "2026-12-09T06:00:00Z", "payment": "cod", "lines": [{ "sku": "ITC-CAP-MUL", "quantity": 1, "invoiced": 0, "cancelled": 0 }] }
+        ] },
+        "customers": { "domain": "sales", "records": [
+          { "id": "CUST-B1", "name": "Aarav Boutique", "phone": "+919811100001" },
+          { "id": "CUST-B2", "name": "Leela Stores", "phone": "+919811100002" },
+          { "id": "CUST-B3", "name": "Studio Nila", "phone": "+919811100003" }
+        ] },
+        "invoices": { "domain": "sales", "records": [
+          { "id": "B-501", "customer": "CUST-B1", "at": "2026-11-20T06:00:00Z", "total": 420000, "paid": 0, "lines": [{ "sku": "ITC-CAP-IND", "quantity": 12 }] },
+          { "id": "B-502", "customer": "CUST-B2", "at": "2026-11-25T06:00:00Z", "total": 180000, "paid": 0, "lines": [{ "sku": "ITC-CAP-RST", "quantity": 5 }] },
+          { "id": "B-503", "customer": "CUST-B3", "at": "2026-11-28T06:00:00Z", "total": 95000, "paid": 95000, "lines": [{ "sku": "ITC-CAP-MUL", "quantity": 3 }] }
+        ] },
+        "workers": { "domain": "production", "records": [
+          { "id": "W-MEENA", "name": "Meena", "phone": "+919822200001" }
+        ] },
+        "productionJobs": { "domain": "production", "records": [
+          { "id": "PJ-88", "worker": "W-MEENA", "sku": "ITC-CAP-RST", "quantity": 6, "rate": 9000, "dueOn": "2026-12-14", "status": "sent" }
+        ] },
+        "productionReceipts": { "domain": "production", "records": [] }
+      }
+    },
+    "delhivery": {
+      "kind": "courier",
+      "observedAt": "2026-12-09T14:00:00Z",
+      "maxAgeHours": 48,
+      "collections": {
+        "remittanceRows": { "domain": "cash", "records": [
+          { "id": "IMP-1:1", "import": "IMP-1", "digest": "sha256:d1", "fileName": "delhivery-cod-2026-12-06.csv", "importedAt": "2026-12-06T10:00:00Z", "remittance": "DLV-R-71", "waybills": ["DL901", "DL902"], "status": "completed", "collected": 170000, "deductions": 6000, "net": 164000, "awaiting": 0, "utr": "DLVUTR301", "processedAt": "2026-12-05" },
+          { "id": "IMP-1:2", "import": "IMP-1", "digest": "sha256:d1", "fileName": "delhivery-cod-2026-12-06.csv", "importedAt": "2026-12-06T10:00:00Z", "remittance": "DLV-R-72", "waybills": ["DL903"], "status": "pending", "collected": 78000, "deductions": null, "net": null, "awaiting": 78000, "utr": null, "processedAt": null },
+          { "id": "IMP-2:1", "import": "IMP-2", "digest": "sha256:d2", "fileName": "delhivery-cod-2026-12-09.csv", "importedAt": "2026-12-09T10:00:00Z", "remittance": "DLV-R-71", "waybills": ["DL901", "DL902"], "status": "completed", "collected": 170000, "deductions": 6000, "net": 164000, "awaiting": 0, "utr": "DLVUTR301", "processedAt": "2026-12-05" },
+          { "id": "IMP-2:2", "import": "IMP-2", "digest": "sha256:d2", "fileName": "delhivery-cod-2026-12-09.csv", "importedAt": "2026-12-09T10:00:00Z", "remittance": "DLV-R-72", "waybills": ["DL903"], "status": "completed", "collected": 78000, "deductions": 2000, "net": 76000, "awaiting": 0, "utr": "DLVUTR305", "processedAt": "2026-12-08" },
+          { "id": "IMP-2:3", "import": "IMP-2", "digest": "sha256:d2", "fileName": "delhivery-cod-2026-12-09.csv", "importedAt": "2026-12-09T10:00:00Z", "remittance": "DLV-R-73", "waybills": ["DL904"], "status": "completed", "collected": 117000, "deductions": 2000, "net": 115000, "awaiting": 0, "utr": "DLVUTR306", "processedAt": "2026-12-09" },
+          { "id": "IMP-3:1", "import": "IMP-3", "digest": "sha256:d2", "fileName": "delhivery-cod-2026-12-09 (1).csv", "importedAt": "2026-12-09T13:30:00Z", "remittance": "DLV-R-71", "waybills": ["DL901", "DL902"], "status": "completed", "collected": 170000, "deductions": 6000, "net": 164000, "awaiting": 0, "utr": "DLVUTR301", "processedAt": "2026-12-05" },
+          { "id": "IMP-3:2", "import": "IMP-3", "digest": "sha256:d2", "fileName": "delhivery-cod-2026-12-09 (1).csv", "importedAt": "2026-12-09T13:30:00Z", "remittance": "DLV-R-72", "waybills": ["DL903"], "status": "completed", "collected": 78000, "deductions": 2000, "net": 76000, "awaiting": 0, "utr": "DLVUTR305", "processedAt": "2026-12-08" },
+          { "id": "IMP-3:3", "import": "IMP-3", "digest": "sha256:d2", "fileName": "delhivery-cod-2026-12-09 (1).csv", "importedAt": "2026-12-09T13:30:00Z", "remittance": "DLV-R-73", "waybills": ["DL904"], "status": "completed", "collected": 117000, "deductions": 2000, "net": 115000, "awaiting": 0, "utr": "DLVUTR306", "processedAt": "2026-12-09" }
+        ] }
+      }
+    },
+    "zoho_books": {
+      "kind": "accounting",
+      "observedAt": "2026-12-10T09:00:00Z",
+      "maxAgeHours": 24,
+      "collections": {
+        "invoices": { "domain": "cash", "records": [
+          { "id": "ZI-501", "number": "B-501", "status": "unpaid", "balance": 420000 },
+          { "id": "ZI-502", "number": "B-502", "status": "paid", "balance": 0, "paidOn": "2026-12-08" },
+          { "id": "ZI-503", "number": "B-503", "status": "paid", "balance": 0, "paidOn": "2026-11-28" }
+        ] },
+        "bankFeed": { "domain": "cash", "records": [
+          { "id": "ZB-11", "date": "2026-12-05", "amount": 164000, "narration": "NEFT DLVUTR301 DELHIVERY LTD" },
+          { "id": "ZB-15", "date": "2026-12-08", "amount": 180000, "narration": "UPI LEELA STORES" },
+          { "id": "ZB-12", "date": "2026-12-08", "amount": 76000, "narration": "NEFT DLVUTR305 DELHIVERY LTD" },
+          { "id": "ZB-13", "date": "2026-12-09", "amount": 110000, "narration": "NEFT DLVUTR306 DELHIVERY LTD" }
+        ] }
+      }
+    },
+    "instagram": {
+      "kind": "messages",
+      "observedAt": "2026-12-10T11:30:00Z",
+      "maxAgeHours": 24,
+      "collections": {
+        "messages": { "domain": "sales", "records": [
+          { "id": "IGM-1", "at": "2026-12-07T10:00:00Z", "from": "@meera.styles", "direction": "inbound", "text": "do u have the indigo cap in kids size?" },
+          { "id": "IGM-2", "at": "2026-12-08T12:00:00Z", "from": "@rohan_k", "direction": "inbound", "text": "Mustard one restock when?" },
+          { "id": "IGM-3", "at": "2026-12-09T09:00:00Z", "from": "@tara.p", "direction": "inbound", "text": "love the rust cap!! ❤️" },
+          { "id": "IGM-4", "at": "2026-12-09T15:00:00Z", "from": "@dev.and.co", "direction": "inbound", "text": "Can I get rust + indigo combo, 2 each?" }
+        ] }
+      }
+    }
+  },
+  "privateFields": ["+919811100001", "+919811100002", "+919811100003", "+919822200001", "@meera.styles", "@rohan_k", "@tara.p", "@dev.and.co"]
+}

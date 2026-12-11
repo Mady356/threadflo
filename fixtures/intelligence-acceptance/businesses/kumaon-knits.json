@@ -1,0 +1,76 @@
+{
+  "id": "kumaon-knits",
+  "name": "Kumaon Knits",
+  "synthetic": true,
+  "description": "Fictional wool-cap maker in Almora that uses Threadflo alone: a shop, a godown and three karigars. No storefront, courier, bank, accounting or messaging app is connected.",
+  "timezone": "Asia/Kolkata",
+  "asOf": "2026-12-10T12:30:00Z",
+  "policies": {
+    "reorderMinHistoryDays": 28
+  },
+  "staff": [
+    { "id": "U-C-OWNER", "name": "Owner", "role": "owner", "domains": ["sales", "inventory", "production", "cash"] },
+    { "id": "U-C-SALES", "name": "Shop staff", "role": "sales_staff", "domains": ["sales", "inventory"] },
+    { "id": "U-C-PROD", "name": "Karigar supervisor", "role": "production_supervisor", "domains": ["production", "inventory"] }
+  ],
+  "notConnected": ["storefront", "courier", "payment_gateway", "bank", "accounting", "messages"],
+  "sources": {
+    "threadflo": {
+      "kind": "operations",
+      "observedAt": "2026-12-10T12:30:00Z",
+      "maxAgeHours": null,
+      "recordsSince": "2026-06-01",
+      "collections": {
+        "products": { "domain": "inventory", "records": [
+          { "id": "KK-CAP-GRY", "title": "Wool Cap", "colour": "Grey", "size": "Adult" },
+          { "id": "KK-CAP-MRN", "title": "Wool Cap", "colour": "Maroon", "size": "Adult" },
+          { "id": "KK-CAP-CRM", "title": "Wool Cap", "colour": "Cream", "size": "Adult" }
+        ] },
+        "stock": { "domain": "inventory", "records": [
+          { "id": "STK-C1", "sku": "KK-CAP-GRY", "location": "Almora shop", "quantity": 4, "condition": "sellable" },
+          { "id": "STK-C2", "sku": "KK-CAP-GRY", "location": "Godown", "quantity": 10, "condition": "sellable" },
+          { "id": "STK-C3", "sku": "KK-CAP-MRN", "location": "Almora shop", "quantity": 1, "condition": "sellable" },
+          { "id": "STK-C4", "sku": "KK-CAP-MRN", "location": "Almora shop", "quantity": 1, "condition": "return_pending_inspection", "return": "RT-9" },
+          { "id": "STK-C5", "sku": "KK-CAP-CRM", "location": "Almora shop", "quantity": 0, "condition": "sellable" }
+        ] },
+        "reservations": { "domain": "inventory", "records": [
+          { "id": "RSV-C1", "order": "KO-21", "sku": "KK-CAP-GRY", "stock": "STK-C1", "quantity": 3, "invoiced": 0 }
+        ] },
+        "orders": { "domain": "sales", "records": [
+          { "id": "KO-19", "channel": "shop", "status": "cancelled", "createdAt": "2026-12-05T05:00:00Z", "payment": "cash", "cancellationReason": "stock_unavailable", "lines": [{ "sku": "KK-CAP-CRM", "quantity": 2, "invoiced": 0, "cancelled": 2 }] },
+          { "id": "KO-20", "channel": "phone", "status": "closed", "createdAt": "2026-12-01T05:00:00Z", "payment": "cod", "paymentStatus": "recorded_paid", "lines": [{ "sku": "KK-CAP-GRY", "quantity": 2, "invoiced": 2, "cancelled": 0 }] },
+          { "id": "KO-21", "channel": "shop", "status": "open", "createdAt": "2026-12-02T05:00:00Z", "payment": "cash", "lines": [{ "sku": "KK-CAP-GRY", "quantity": 3, "invoiced": 0, "cancelled": 0 }] },
+          { "id": "KO-22", "channel": "phone", "status": "open", "createdAt": "2026-12-03T05:00:00Z", "payment": "cod", "lines": [{ "sku": "KK-CAP-CRM", "quantity": 5, "invoiced": 0, "cancelled": 0 }] },
+          { "id": "KO-23", "channel": "shop", "status": "open", "createdAt": "2026-12-09T05:00:00Z", "payment": "cash", "lines": [{ "sku": "KK-CAP-MRN", "quantity": 2, "invoiced": 0, "cancelled": 0 }] }
+        ] },
+        "workers": { "domain": "production", "records": [
+          { "id": "W-BISHAN", "name": "Bishan", "phone": "+919833300001" },
+          { "id": "W-HEMA", "name": "Hema", "phone": "+919833300002" },
+          { "id": "W-KAMAL", "name": "Kamal", "phone": "+919833300003" }
+        ] },
+        "productionJobs": { "domain": "production", "records": [
+          { "id": "PJ-09", "worker": "W-KAMAL", "sku": "KK-CAP-GRY", "quantity": 5, "rate": 13000, "dueOn": "2026-11-25", "status": "complete" },
+          { "id": "PJ-10", "worker": "W-BISHAN", "sku": "KK-CAP-GRY", "quantity": 10, "rate": 12000, "dueOn": "2026-12-01", "status": "complete" },
+          { "id": "PJ-11", "worker": "W-HEMA", "sku": "KK-CAP-MRN", "quantity": 6, "rate": 15000, "dueOn": "2026-12-12", "status": "sent" },
+          { "id": "PJ-12", "worker": "W-BISHAN", "sku": "KK-CAP-CRM", "quantity": 8, "rate": 14000, "dueOn": "2026-12-08", "status": "sent" },
+          { "id": "PJ-13", "worker": "W-HEMA", "sku": "KK-CAP-MRN", "quantity": 4, "rate": 15000, "dueOn": "2026-12-09", "status": "sent" }
+        ] },
+        "productionReceipts": { "domain": "production", "records": [
+          { "id": "REC-1", "job": "PJ-09", "quantity": 5, "at": "2026-11-24T08:00:00Z" },
+          { "id": "REC-2", "job": "PJ-10", "quantity": 10, "at": "2026-11-30T08:00:00Z" },
+          { "id": "REC-3", "job": "PJ-11", "quantity": 4, "at": "2026-12-07T08:00:00Z" },
+          { "id": "REC-4", "job": "PJ-13", "quantity": 3, "at": "2026-12-08T08:00:00Z" }
+        ] },
+        "workerPayments": { "domain": "production", "records": [
+          { "id": "PAY-1", "worker": "W-BISHAN", "amount": 40000, "at": "2026-12-04T08:00:00Z", "kind": "job_payment" },
+          { "id": "PAY-2", "worker": "W-KAMAL", "amount": 65000, "at": "2026-11-26T08:00:00Z", "kind": "job_payment" }
+        ] },
+        "workerAdvances": { "domain": "production", "records": [
+          { "id": "ADV-1", "worker": "W-BISHAN", "amount": 50000, "at": "2026-12-01T08:00:00Z" },
+          { "id": "ADV-2", "worker": "W-KAMAL", "amount": 20000, "at": "2026-11-20T08:00:00Z" }
+        ] }
+      }
+    }
+  },
+  "privateFields": ["+919833300001", "+919833300002", "+919833300003"]
+}

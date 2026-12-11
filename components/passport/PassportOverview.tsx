@@ -614,7 +614,7 @@ function StandardPassportOverview(props: PassportOverviewProps) {
       <footer className="im-footer">
         <Link href="/more/products">Item Master</Link>
         <Link
-          href={`/intelligence?product=${encodeURIComponent(data.product.id)}`}
+          href={`/intelligence?${new URLSearchParams({product:data.product.id,...(data.profile && data.profiles.some(row => row.id === data.profile?.profile_id) ? {profile:data.profile.profile_id} : {})})}`}
         >
           Ask Threadflo
         </Link>
