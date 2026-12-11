@@ -64,6 +64,11 @@ export type CatalogueItem = {
     variant: string;
     priceOrigin: string;
     pricingChannel?: "Retail" | "Wholesale";
+    /** Active colourways of this design. Each colourway owns its stock and is
+     * sold as itself; the design card shows their sum. */
+    colourways?: number;
+    /** The design this colourway belongs to. */
+    designId?: string;
   };
   stock: { here: number; elsewhere: number; reserved: number; label: string };
 };
@@ -212,14 +217,35 @@ function itemMasters(actor: OperationalActor) {
   };
 }
 
-function standardRate(product: Row, master: Row | undefined, units: Row[]) {
+function standardRate(
+  product: Row,
+  master: Row | undefined,
+  units: Row[],
+  design?: Row,
+  designMaster?: Row,
+) {
   return (
     receiptSellingPrice(
       [...units].sort(stockReceiptOrder)[0],
       product,
       master,
+      design,
+      designMaster,
     ) ?? 0
   );
+}
+
+/** Active colourways by design, from the whole business catalogue. */
+function familiesOf(catalogue: Row[]) {
+  const byId = new Map(catalogue.map((p) => [p.id as string, p]));
+  const children = new Map<string, Row[]>();
+  for (const p of catalogue)
+    if (p.parent_product_id && byId.has(p.parent_product_id))
+      children.set(p.parent_product_id, [
+        ...(children.get(p.parent_product_id) || []),
+        p,
+      ]);
+  return { byId, children };
 }
 
 /** Builds sale lines and availability for one page of products. */
@@ -230,11 +256,18 @@ async function describe(
   masters: Map<string, Row>,
   date = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
   permittedLocations?: Set<string>,
+  catalogue: Row[] = products,
 ) {
   if (!products.length) return [];
   const ids = products.map((p) => p.id as string);
+  const family = familiesOf(catalogue);
+  const colourwayIds = products.flatMap((p) =>
+    (family.children.get(p.id) || []).map((c) => c.id as string),
+  );
   const [units, profiles, media] = await Promise.all([
-    rowsIn("inventory_units", "*", "product_id", ids),
+    rowsIn("inventory_units", "*", "product_id", [
+      ...new Set([...ids, ...colourwayIds]),
+    ]),
     loadTaxProfiles(
       actor.businessGroupId,
       products.map((p) => p.item_master_id || p.id),
@@ -245,27 +278,58 @@ async function describe(
       actor.businessGroupId,
     ]).catch(() => [] as Row[]),
   ]);
-  return products.map((p): CatalogueItem => {
-    const master = masters.get(p.item_master_id);
-    const mine = units.filter(
+  const unitsOf = (productId: string) =>
+    units.filter(
       (u) =>
-        u.product_id === p.id &&
+        u.product_id === productId &&
         (!permittedLocations || permittedLocations.has(u.location_id)),
     );
-    const atLocation = mine.filter(
+  const count = (rows: Row[]) => {
+    const atLocation = rows.filter(
       (u) => u.location_id === location && sellable(u),
     );
-    const here = atLocation.reduce((n, u) => n + number(u.quantity), 0);
-    const elsewhere = mine
-      .filter((u) => u.location_id !== location && sellable(u))
-      .reduce((n, u) => n + number(u.quantity), 0);
-    const reserved = mine
-      .filter(
-        (u) =>
-          u.status === "reserved" ||
-          (u.status === "in_stock" && u.metadata?.reservation),
-      )
-      .reduce((n, u) => n + number(u.quantity), 0);
+    return {
+      atLocation,
+      here: atLocation.reduce((n, u) => n + number(u.quantity), 0),
+      elsewhere: rows
+        .filter((u) => u.location_id !== location && sellable(u))
+        .reduce((n, u) => n + number(u.quantity), 0),
+      reserved: rows
+        .filter(
+          (u) =>
+            u.status === "reserved" ||
+            (u.status === "in_stock" && u.metadata?.reservation),
+        )
+        .reduce((n, u) => n + number(u.quantity), 0),
+    };
+  };
+  return products.map((p): CatalogueItem => {
+    const master = masters.get(p.item_master_id);
+    const design = p.parent_product_id
+      ? family.byId.get(p.parent_product_id)
+      : undefined;
+    const designMaster = design && masters.get(design.item_master_id);
+    const colourways = family.children.get(p.id) || [];
+    const mine = unitsOf(p.id);
+    // A design with colourways shows the sum of its colourways' stock, read
+    // from the same rows as each colourway card. Stock still on the design
+    // itself is reviewed in Items, not sold under an unknown colour.
+    const own = count(mine);
+    const totals = colourways.length
+      ? colourways
+          .map((c) => count(unitsOf(c.id)))
+          .reduce(
+            (a, b) => ({
+              atLocation: [...a.atLocation, ...b.atLocation],
+              here: a.here + b.here,
+              elsewhere: a.elsewhere + b.elsewhere,
+              reserved: a.reserved + b.reserved,
+            }),
+            { atLocation: [] as Row[], here: 0, elsewhere: 0, reserved: 0 },
+          )
+      : own;
+    const { here, elsewhere, reserved } = totals;
+    const atLocation = own.atLocation;
     const profile = profileAt(
       profiles.get(p.item_master_id || p.id) || [],
       date,
@@ -282,24 +346,35 @@ async function describe(
         m.media_type === "image" &&
         ["product_photo", "catalog", "inward_photo"].includes(m.purpose),
     )?.media_url;
+    const variantFacts = (row: Row, rowMaster: Row | undefined, u: Row | null, parent?: Row, parentMaster?: Row) => {
+      const facts = actualVariantFacts(
+        {
+          ...row,
+          colour: u?.metadata?.pieceColour || row.metadata?.colour || row.colour || row.color,
+          size: u?.metadata?.pieceSize || u?.metadata?.size || row.metadata?.size || row.size,
+        },
+        rowMaster,
+      );
+      return {
+        ...facts,
+        price: receiptSellingPrice(u, row, rowMaster, parent, parentMaster),
+        stock:
+          u && sellable(u) ? { [u.location_id]: number(u.quantity) } : {},
+      };
+    };
     return {
       product: salesPublicProduct(p),
-      variants: (mine.length ? mine : [null]).map((u) => {
-        const facts = actualVariantFacts(
-          {
-            ...p,
-            colour: u?.metadata?.pieceColour || p.colour || p.color,
-            size: u?.metadata?.pieceSize || u?.metadata?.size || p.size,
-          },
-          master,
-        );
-        return {
-          ...facts,
-          price: receiptSellingPrice(u, p, master),
-          stock:
-            u && sellable(u) ? { [u.location_id]: number(u.quantity) } : {},
-        };
-      }),
+      variants: colourways.length
+        ? colourways.flatMap((c) => {
+            const rows = unitsOf(c.id);
+            const cm = masters.get(c.item_master_id);
+            return (rows.length ? rows : [null]).map((u) =>
+              variantFacts(c, cm, u, p, master),
+            );
+          })
+        : (mine.length ? mine : [null]).map((u) =>
+            variantFacts(p, master, u, design, designMaster),
+          ),
       line: {
         name: p.title,
         code: businessDisplayCode(
@@ -315,8 +390,10 @@ async function describe(
         itemMasterId: master?.id || p.item_master_id || undefined,
         category: p.category || undefined,
         unit: master?.default_unit || p.metadata?.unit || "pcs",
-        rate: standardRate(p, master, atLocation),
-        retailRate: standardRate(p, master, atLocation),
+        rate: standardRate(p, master, atLocation, design, designMaster),
+        retailRate: standardRate(p, master, atLocation, design, designMaster),
+        colourways: colourways.length || undefined,
+        designId: design?.id,
         wholesaleRate:
           (master?.wholesale_rate ?? p.wholesale_rate) == null
             ? null
@@ -426,6 +503,7 @@ export async function salesCataloguePage(
         masters,
         undefined,
         permitted,
+        all,
       )),
     );
   const ids = new Set(matches.map((p) => p.id));
@@ -462,6 +540,8 @@ export async function salesCatalogueLookup(
     entity: string;
     location: string;
     master?: string;
+    /** A design id: the design and its colourways. */
+    family?: string;
     code?: string;
     ids?: string[];
     taxDate?: string;
@@ -479,6 +559,8 @@ export async function salesCatalogueLookup(
     .filter(
       (p) =>
         (input.master && p.item_master_id === input.master) ||
+        (input.family &&
+          (p.id === input.family || p.parent_product_id === input.family)) ||
         (input.ids && input.ids.includes(p.id)) ||
         (code &&
           [
@@ -500,9 +582,10 @@ export async function salesCatalogueLookup(
       actor,
       found,
       input.location,
-      await itemMasters(actor)(found),
+      await itemMasters(actor)(all),
       input.taxDate,
       new Set(places.data.map((l) => l.id)),
+      all,
     ),
   };
 }

@@ -19,14 +19,21 @@ async function main() {
   for (const value of [null, undefined, "", " ", false, true, {}, [], NaN, -1, 1.001])
     assert.equal(knownSellingPrice(value), null);
   assert.equal(knownSellingPrice(0), 0);
+  // Approved pilot rule: a receipt without its own preset falls back to the
+  // configured catalogue price (Item Master, then the record, then its design).
   assert.equal(
     receiptSellingPrice(
       { selling_price: null },
       { price: 1500 },
       { gst_inclusive_retail_rate: 1800 },
     ),
-    null,
+    1800,
   );
+  const design = { metadata: { gst_inclusive_retail_rate: 599 } };
+  assert.equal(receiptSellingPrice({ selling_price: null }, { metadata: { gst_inclusive_retail_rate: 649 } }, undefined, design), 649, "a colourway price wins over the design default");
+  assert.equal(receiptSellingPrice({ selling_price: null }, { metadata: {} }, undefined, design), 599, "a colourway without a price uses its design price");
+  assert.equal(receiptSellingPrice({ selling_price: 0 }, { metadata: {} }, undefined, design), 0, "a zero receipt preset is a known price");
+  assert.equal(receiptSellingPrice({ selling_price: null }, { metadata: {} }), null, "no configured price stays pending");
   assert.equal(
     receiptSellingPrice(
       { selling_price: 1100 },

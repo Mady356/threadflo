@@ -1,0 +1,37 @@
+{
+  "started": "2026-12-11T10:07:00.218Z",
+  "base": "http://127.0.0.1:3271",
+  "expected": {
+    "onHand": {
+      "Olive": 8,
+      "Rust": 6
+    },
+    "onHandTotal": 14,
+    "soldUnits": 3,
+    "returnedUnits": 1,
+    "netUnits": 2,
+    "saleValue": 1497,
+    "returnValue": 499,
+    "netValue": 998,
+    "purchaseValue": 3360,
+    "exportRows": 3
+  },
+  "steps": [
+    {
+      "name": "sign in on a fresh browser",
+      "via": "ui",
+      "ok": true,
+      "ms": 1917
+    },
+    {
+      "name": "Sales colourway cards, design detail and Items agree with the ledger",
+      "via": "ui",
+      "ok": false,
+      "ms": 19233,
+      "error": "Trail Cap Olive: the colourway card says \"Out of stock\" while its ledger has 8 sellable units\nTrail Cap Rust: the colourway card says \"Out of stock\" while its ledger has 6 sellable units\nSales colourway detail shows {\"Olive\":0,\"Rust\":0}, expected {\"Olive\":8,\"Rust\":6}\nItems by variant shows {\"Olive\":0,\"Rust\":0}, expected {\"Olive\":8,\"Rust\":6}\nSales design detail shows no per-colourway breakdown: Choose colour and size · Colour · Olive · Rust · Size · Not set · 8 pcs available · Main Store Floor\nItems design total null, expected 14"
+    }
+  ],
+  "findings": [],
+  "pageErrors": [],
+  "finished": "2026-12-11T10:07:21.561Z"
+}

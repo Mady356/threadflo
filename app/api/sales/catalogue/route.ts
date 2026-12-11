@@ -17,15 +17,16 @@ async function handleGET(request: Request) {
     if (!UUID.test(location)) throw new AuthError("Choose an authorised selling location", 400);
     const headers = { "Cache-Control": "private, no-store" };
 
-    const master = text(url, "master", 64), code = text(url, "code", 200);
+    const master = text(url, "master", 64), family = text(url, "family", 64), code = text(url, "code", 200);
     const ids = url.searchParams.has("ids") ? text(url, "ids", 4000).split(",").filter(Boolean) : null;
-    if (master || code || ids) {
+    if (family && !UUID.test(family)) throw new AuthError("Invalid design", 400);
+    if (master || family || code || ids) {
       const taxDate = text(url, "taxDate", 20);
       if (taxDate && !validTaxDate(taxDate)) throw new AuthError("Use a valid tax date.", 400);
       if (ids && (ids.length > 40 || ids.some((id) => id.length > 64)))
         throw new AuthError("Choose up to 40 products", 400);
       return NextResponse.json(
-        await salesCatalogueLookup(actor, { entity, location, master: master || undefined, code: code || undefined, ids: ids || undefined, taxDate: taxDate || undefined }),
+        await salesCatalogueLookup(actor, { entity, location, master: master || undefined, family: family || undefined, code: code || undefined, ids: ids || undefined, taxDate: taxDate || undefined }),
         { headers },
       );
     }

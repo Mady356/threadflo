@@ -299,6 +299,16 @@ export function SalesCatalogue({
                         {quantity}
                       </output>
                     ) : null}
+                    {item.line.colourways ? (
+                      <IconButton
+                        icon="plus"
+                        surface="inset"
+                        label={`Choose colourway for ${item.product.title}`}
+                        title="Each colourway is sold from its own stock"
+                        disabled={!item.stock.here || !ready}
+                        onClick={() => details(item)}
+                      />
+                    ) : (
                     <IconButton
                       icon="plus"
                       surface="inset"
@@ -310,6 +320,7 @@ export function SalesCatalogue({
                       }
                       onClick={() => add(item)}
                     />
+                    )}
                   </div>
                 )}
               </article>

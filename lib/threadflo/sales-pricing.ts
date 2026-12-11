@@ -14,20 +14,33 @@ export function knownSellingPrice(value: unknown): number | null {
     ? amount
     : null;
 }
+/** The configured catalogue price for a sellable record: an explicit price on
+ * the record (or its Item Master) first, then the design it belongs to. */
+export function catalogueSellingPrice(
+  product: Record<string, any>,
+  master?: Record<string, any>,
+  design?: Record<string, any> | null,
+  designMaster?: Record<string, any>,
+): number | null {
+  const own = (row: Record<string, any>, m?: Record<string, any>) =>
+    knownSellingPrice(m?.gst_inclusive_retail_rate) ??
+    knownSellingPrice(row.metadata?.gst_inclusive_retail_rate) ??
+    knownSellingPrice(row.price);
+  return own(product, master) ?? (design ? own(design, designMaster) : null);
+}
 export function receiptSellingPrice(
   stock: { selling_price?: unknown } | null | undefined,
   product: Record<string, any>,
   master?: Record<string, any>,
+  design?: Record<string, any> | null,
+  designMaster?: Record<string, any>,
 ): number | null {
-  // A real receipt is authoritative even when its preset is missing. A master
-  // fallback is only a catalogue preview when there is no physical stock row.
-  return stock
-    ? knownSellingPrice(stock.selling_price)
-    : knownSellingPrice(
-        master?.gst_inclusive_retail_rate ??
-          product.metadata?.gst_inclusive_retail_rate ??
-          product.price,
-      );
+  // A price set on the receipt wins. Otherwise the colourway's own configured
+  // price, then its design's. Costs and neighbouring receipts are never used.
+  return (
+    (stock ? knownSellingPrice(stock.selling_price) : null) ??
+    catalogueSellingPrice(product, master, design, designMaster)
+  );
 }
 export function stockReceiptOrder(
   a: Record<string, any>,

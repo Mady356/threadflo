@@ -33,6 +33,9 @@ function describe(
 ): CatalogueItem {
   const base = productLine(s, p, "si"),
     master = s.itemMasters.find((m) => m.id === p.item_master_id),
+    // A colourway without its own price sells at its design's configured price.
+    design = (s.products as any[]).find((d) => d.id === (p as any).parent_product_id),
+    designMaster = s.itemMasters.find((m) => m.id === design?.item_master_id),
     units = s.inventoryUnits.filter(
       (u) =>
         u.product_id === p.id &&
@@ -67,7 +70,7 @@ function describe(
           },
           master,
         ),
-        price: receiptSellingPrice(u, product, master),
+        price: receiptSellingPrice(u, product, master, design, designMaster as any),
         stock: u && saleableUnit(u) ? { [u.location_id]: u.quantity } : {},
       };
     }),
@@ -83,8 +86,8 @@ function describe(
       itemMasterId: base.itemMasterId ? String(base.itemMasterId) : undefined,
       category: base.category ? String(base.category) : undefined,
       unit: String(base.unit || "pcs"),
-      rate: receiptSellingPrice(stockHere, p, master) ?? 0,
-      retailRate: receiptSellingPrice(stockHere, p, master) ?? 0,
+      rate: receiptSellingPrice(stockHere, p, master, design, designMaster as any) ?? 0,
+      retailRate: receiptSellingPrice(stockHere, p, master, design, designMaster as any) ?? 0,
       wholesaleRate:
         (master as any)?.wholesale_rate ?? (p as any).wholesale_rate ?? null,
       hsn: String(base.hsn || ""),

@@ -1,0 +1,25 @@
+PASS register a new cap business and verify email [ui]
+PASS start with no connected apps [database]
+PASS import the supplier [ui]
+PASS a one-file catalogue with design and colourways needs two passes [ui]
+PASS import the cap design linked to the supplier article [ui]
+PASS import the two colourways [ui]
+PASS catalogue holds one design and two colourway variants [database]
+PASS save business GST registration [form-endpoint]
+PASS approve the cap tax review for each catalogue record [form-endpoint]
+PASS receive 10 Olive and 6 Rust caps on one purchase [ui]
+FINDING F1: Purchase receives colours as pieces on the design. The imported colourway variants keep zero stock and show Out of stock in Sales
+PASS stock lands on the design as piece-tracked units, not on the colourway variants [database]
+FINDING F2: The imported ₹499 price is not used for received pieces of the design; Sales asks for an invoice price on every sale
+PASS sell three Olive caps at ₹499 for cash [ui]
+PASS return one Olive cap as saleable with a cash refund [ui]
+PASS sign out from More [ui]
+PASS sign back in on a fresh browser [ui]
+PASS database ground truth matches the hand calculation [database]
+PASS Sales product sheet shows 8 Olive and 6 Rust available [ui]
+FINDING F4: The Sales invoice list still shows 3 pcs · Settled · ₹1,497 after the return; the ₹499 return is visible only inside the invoice
+PASS read the Sales invoice list after the return [ui]
+FINDING F1b: Item details → Stock & movements shows each colourway at its variant record's stock, not the received pieces
+PASS read inventory Stock & movements by colourway [ui]
+FINDING F3: The catalogue export has no quantity column, so exported stock cannot be compared with Sales or inventory
+PASS exported catalogue lists the design and colourways, without quantities [ui]

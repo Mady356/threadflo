@@ -1,0 +1,224 @@
+{
+  "started": "2026-12-11T10:07:35.196Z",
+  "base": "http://127.0.0.1:3271",
+  "expected": {
+    "onHand": {
+      "Olive": 8,
+      "Rust": 6
+    },
+    "onHandTotal": 14,
+    "soldUnits": 3,
+    "returnedUnits": 1,
+    "netUnits": 2,
+    "saleValue": 1497,
+    "returnValue": 499,
+    "netValue": 998,
+    "purchaseValue": 3360,
+    "exportRows": 3
+  },
+  "steps": [
+    {
+      "name": "sign in on a fresh browser",
+      "via": "ui",
+      "ok": true,
+      "ms": 798
+    },
+    {
+      "name": "legacy pieces now belong to their colourways; nothing left on the design",
+      "via": "database",
+      "ok": true,
+      "ms": 12,
+      "detail": {
+        "ledger": {
+          "byColour": {
+            "Olive": {
+              "owned": 8,
+              "onDesign": 0,
+              "ledger": 8
+            },
+            "Rust": {
+              "owned": 6,
+              "onDesign": 0,
+              "ledger": 6
+            }
+          },
+          "unassigned": 0,
+          "total": 14,
+          "review": 0
+        },
+        "reassignmentMovements": 14
+      }
+    },
+    {
+      "name": "after the fix, the legacy colourways read 8 Olive, 6 Rust, 14 total everywhere",
+      "via": "ui",
+      "ok": true,
+      "ms": 4124,
+      "detail": {
+        "ledger": {
+          "Olive": 8,
+          "Rust": 6
+        },
+        "cards": {
+          "Olive": "available",
+          "Rust": "available"
+        },
+        "cardDetail": {
+          "Olive": 8,
+          "Rust": 6
+        },
+        "designDetail": {
+          "Olive": 8,
+          "Rust": 6,
+          "total": 14
+        },
+        "items": {
+          "Olive": 8,
+          "Rust": 6
+        },
+        "itemsTotal": 14,
+        "itemsUnassigned": null,
+        "problems": []
+      }
+    },
+    {
+      "name": "return a second Olive cap that was sold before the fix",
+      "via": "ui",
+      "ok": true,
+      "ms": 1836
+    },
+    {
+      "name": "receive 4 more Rust caps on a new purchase after the fix",
+      "via": "ui",
+      "ok": true,
+      "ms": 3381,
+      "detail": {
+        "failures": []
+      }
+    },
+    {
+      "name": "the returned legacy piece and the new receipt land on their colourways once",
+      "via": "database",
+      "ok": true,
+      "ms": 46,
+      "detail": {
+        "ledger": {
+          "byColour": {
+            "Olive": {
+              "owned": 9,
+              "onDesign": 0,
+              "ledger": 9
+            },
+            "Rust": {
+              "owned": 10,
+              "onDesign": 0,
+              "ledger": 10
+            }
+          },
+          "unassigned": 0,
+          "total": 19,
+          "review": 0
+        },
+        "designRowsByStatus": {
+          "archived": 5,
+          "sold": 1
+        },
+        "money": {
+          "sale": 1497,
+          "lineRate": 499,
+          "refund": 998,
+          "net": 499
+        }
+      }
+    },
+    {
+      "name": "every surface shows 9 Olive, 10 Rust, 19 total with no double count",
+      "via": "ui",
+      "ok": true,
+      "ms": 3903,
+      "detail": {
+        "ledger": {
+          "Olive": 9,
+          "Rust": 10
+        },
+        "cards": {
+          "Olive": "available",
+          "Rust": "available"
+        },
+        "cardDetail": {
+          "Olive": 9,
+          "Rust": 10
+        },
+        "designDetail": {
+          "Olive": 9,
+          "Rust": 10,
+          "total": 19
+        },
+        "items": {
+          "Olive": 9,
+          "Rust": 10
+        },
+        "itemsTotal": 19,
+        "itemsUnassigned": null,
+        "problems": []
+      }
+    }
+  ],
+  "findings": [],
+  "surfaces": {
+    "legacy-after": {
+      "ledger": {
+        "Olive": 8,
+        "Rust": 6
+      },
+      "cards": {
+        "Olive": "available",
+        "Rust": "available"
+      },
+      "cardDetail": {
+        "Olive": 8,
+        "Rust": 6
+      },
+      "designDetail": {
+        "Olive": 8,
+        "Rust": 6,
+        "total": 14
+      },
+      "items": {
+        "Olive": 8,
+        "Rust": 6
+      },
+      "itemsTotal": 14,
+      "itemsUnassigned": null,
+      "problems": []
+    },
+    "legacy-final": {
+      "ledger": {
+        "Olive": 9,
+        "Rust": 10
+      },
+      "cards": {
+        "Olive": "available",
+        "Rust": "available"
+      },
+      "cardDetail": {
+        "Olive": 9,
+        "Rust": 10
+      },
+      "designDetail": {
+        "Olive": 9,
+        "Rust": 10,
+        "total": 19
+      },
+      "items": {
+        "Olive": 9,
+        "Rust": 10
+      },
+      "itemsTotal": 19,
+      "itemsUnassigned": null,
+      "problems": []
+    }
+  },
+  "pageErrors": [],
+  "finished": "2026-12-11T10:07:49.468Z"
+}

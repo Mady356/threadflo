@@ -446,8 +446,14 @@ export async function salesCommand(
         db.from("inventory_units").select("*").eq("location_id", loc).in("product_id", productIds),
       ]);
       if (products.error || stock.error) throw new AuthError("Could not validate stock and pricing", 503);
+      // A colourway without its own price sells at its design's configured price.
+      const designIds = [...new Set((products.data || []).map((p) => p.parent_product_id).filter(Boolean))];
+      const designs = designIds.length
+        ? await db.from("products").select("*").eq("business_group_id", actor.businessGroupId).in("id", designIds)
+        : { data: [], error: null };
+      if (designs.error) throw new AuthError("Could not validate stock and pricing", 503);
       const masterIds =
-        products.data?.map((p) => p.item_master_id).filter(Boolean) || [];
+        [...(products.data || []), ...(designs.data || [])].map((p) => p.item_master_id).filter(Boolean);
       const masters = masterIds.length
         ? await db
             .from("item_masters")
@@ -513,7 +519,8 @@ export async function salesCommand(
         const master = masters.data?.find((m) => m.id === product?.item_master_id);
         line.reviewed_unit = master?.default_unit || product?.metadata?.unit || (line.serviceOnly ? 'service' : "pcs");
         const wholesaleRate = master?.wholesale_rate ?? product?.wholesale_rate;
-        const retailStandard=receiptSellingPrice(units.find(u=>u.id===line.stockId),product||{},master);
+        const design = designs.data?.find((d) => d.id === product?.parent_product_id);
+        const retailStandard=receiptSellingPrice(units.find(u=>u.id===line.stockId),product||{},master,design,masters.data?.find((m) => m.id === design?.item_master_id));
         const standard = (wholesale ? knownSellingPrice(wholesaleRate) : null) ?? retailStandard;
         if (
           !adminRole(actor.role) &&

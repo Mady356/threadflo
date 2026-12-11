@@ -11,6 +11,8 @@ type VariantChoice={item:CatalogueItem;colour:string;size:string;fabric:string};
 function productChoices(items:CatalogueItem[],location:string,channel:unknown):VariantChoice[]{
  const choices:VariantChoice[]=[];
  for(const item of items){
+  // A design with colourways is chosen through its colourways, which own the stock.
+  if(item.line.colourways)continue;
   const facts=item.variants?.length?item.variants:[{colour:String(item.product.colour||item.product.color||""),size:String(item.product.size||""),fabric:String(item.product.fabric||""),category:String(item.product.category||""),price:item.line.priceKnown===false?null:item.line.rate,stock:{[location]:item.stock.here}}];
   for(const fact of facts){
    if(choices.some(c=>c.item.product.id===item.product.id&&c.colour===fact.colour&&c.size===fact.size))continue;
@@ -57,9 +59,10 @@ export function SalesProductDetails({item,variants,location,locationName,visit,b
    <h2>{current.product.title}</h2>
    <p className="sales-v2-product-meta">{[current.line.code,selected?.fabric||current.product.fabric,current.product.occasion].filter(Boolean).join(" · ")||"Item details not set"}</p>
    <div className="sales-v2-product-variants"><h3>Choose colour and size</h3><div>
-    <label>Colour<select aria-label="Product colour" value={colour} disabled={busy} onChange={event=>{setColour(event.target.value);const candidate=choices.find(c=>c.colour===event.target.value&&c.size===size);if(!candidate)setSize("__choose_size__");}}>{colours.map(value=><option key={value} value={value}>{value||"Not set"}</option>)}</select></label>
+    <label>Colour<select aria-label="Product colour" value={colour} disabled={busy} onChange={event=>{setColour(event.target.value);const candidate=choices.find(c=>c.colour===event.target.value&&c.size===size);if(!candidate)setSize("__choose_size__");}}>{colours.includes(colour)?null:<option value={colour}>Choose colour</option>}{colours.map(value=><option key={value} value={value}>{value||"Not set"}</option>)}</select></label>
     <label>Size<select aria-label="Product size" value={size} disabled={busy} onChange={event=>setSize(event.target.value)}>{size==="__choose_size__"?<option value="__choose_size__">Choose size</option>:null}{sizes.map(value=><option key={value} value={value}>{value||"Not set"}</option>)}</select></label>
    </div><small>{selected?`${current.stock.here} ${current.line.unit} available · ${locationName||"Selling location"}`:"Choose a real colour and size combination"}</small></div>
+   {item.line.colourways&&!loading?<p className="sales-v2-colourway-stock" data-testid="design-colourway-stock">{[...choices.map(c=>`${c.colour||"Not set"} ${c.item.stock.here}`),`${item.stock.here} ${item.line.unit} total here`].join(" · ")}</p>:null}
    {loading?<p role="status">Checking other variants…</p>:null}
    {error?<p role="alert">{error}<Button onClick={retry}>Retry variants</Button></p>:null}
    {unknownPrice?<p role="status">{canReviewPrice?"Price pending. Add it to the retained cart, then select its exact stock and set an invoice price before issuing. Item Master prices will not change.":"Selling price is not set. Have an authorised manager review this item before adding it."}</p>:!current.stock.here?<p role="status">{current.stock.label}. The selling location has not changed.</p>:null}

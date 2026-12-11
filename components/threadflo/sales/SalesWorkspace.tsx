@@ -281,14 +281,16 @@ function Workspace({ initial, scope }: { initial: SalesVisit; scope: string }) {
     : null;
   // Variants share an Item Master; load them only when a sheet needs them.
   const lookupVariants = catalogueData.lookup;
+  // A design and its colourways are one family; colourways are sold as themselves.
+  const familyId = sheet === "product" ? (product?.line.colourways ? product.product.id : product?.line.designId) : undefined;
   const variantMaster = String(
-    (sheet === "product" ? product?.line.itemMasterId : editLine?.itemMasterId) || "",
+    (sheet === "product" ? product?.line.itemMasterId : editLine?.itemMasterId) || (familyId ? `family:${familyId}` : ""),
   );
   useEffect(() => {
     if (!variantMaster) return;
     let live = true;
     setVariantLoading(true);setVariantError('');
-    void lookupVariants({ master: variantMaster })
+    void lookupVariants(variantMaster.startsWith("family:") ? { family: variantMaster.slice(7) } : { master: variantMaster })
       .then((items) => { if (live) setVariants({ master: variantMaster, items }); })
       .catch(() => {if(live)setVariantError('Could not check other variants. The current selection is retained.');})
       .finally(()=>{if(live)setVariantLoading(false);});
