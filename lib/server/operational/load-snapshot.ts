@@ -118,6 +118,9 @@ export async function loadOperationalSnapshot(actor: OperationalActor) {
   const ledgerEntities = permitted.filter((id: string) => !ledgerGrants.data?.some(g => g.company_entity_id === id &&
     (g.permissions?.view === false || g.permissions?.view_external_worker_ledger === false)));
   jobs.data=(jobs.data||[]).filter(row=>visibleProductionJob(actor.userId,row)&&(!row.workspace||(readProduction&&ledgerEntities.includes(row.company_entity_id))));
+  // Production V2 reads its committed job state from its own bounded routes; no
+  // client store reader uses it. It was about two thirds of the snapshot's bytes.
+  jobs.data=jobs.data.map(row=>{const slim={...row};delete slim.workspace;delete slim.workspace_search;return slim;});
   const visibleJobs=new Set((jobs.data||[]).map(row=>row.id));
   media.data=(media.data||[]).filter(row=>!row.metadata?.salesVisit&&
     (!row.metadata?.job||(readProduction&&ledgerEntities.includes(row.metadata.entity)&&visibleJobs.has(row.metadata.job))));
