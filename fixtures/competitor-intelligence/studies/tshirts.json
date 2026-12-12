@@ -1,0 +1,157 @@
+{
+  "schema": "threadflo.competitor-study/v1",
+  "id": "tshirts-bluorng-black-basic",
+  "category": "t-shirt",
+  "merchant": {
+    "label": "Bluorng (public D2C streetwear brand)",
+    "real_business": true
+  },
+  "decision": "Is the ₹4,000 black basic tee's page and availability competitive with other premium heavyweight black tees, and what should change first?",
+  "reference_pin": null,
+  "collected_by": "Claude (Threadflo thread 5)",
+  "anchor": {
+    "listing_id": "bluorng.com/products/black-basic-t-shirt",
+    "label": "Bluorng",
+    "capture": "tshirts/bluorng-black-basic.json",
+    "descriptor": {
+      "category": "t-shirt",
+      "attributes": [
+        "colour:black",
+        "graphic:none",
+        "fabric:cotton",
+        "weight:heavyweight"
+      ],
+      "price": 4000,
+      "use_cases": [
+        "everyday",
+        "streetwear"
+      ],
+      "positioning": "premium",
+      "channels": [
+        "own_store"
+      ],
+      "ships_in_india": true,
+      "audience": "adult-unisex",
+      "evidence_source": "listing"
+    },
+    "why": "Merchant product under study."
+  },
+  "candidates": [
+    {
+      "listing_id": "jaywalking.in/products/basics-in-black-unisex",
+      "label": "Jaywalking",
+      "capture": "tshirts/jaywalking-basics-black.json",
+      "descriptor": {
+        "category": "t-shirt",
+        "attributes": [
+          "colour:black",
+          "graphic:none",
+          "fabric:cotton",
+          "weight:heavyweight"
+        ],
+        "price": 3999,
+        "use_cases": [
+          "everyday",
+          "streetwear"
+        ],
+        "positioning": "premium",
+        "channels": [
+          "own_store"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-unisex",
+        "evidence_source": "listing"
+      },
+      "why": "Same price, plain black, 280 GSM cotton, Indian premium streetwear brand."
+    },
+    {
+      "listing_id": "thehouseofrare.com/products/heros-mens-t-shirt-black",
+      "label": "Rare Rabbit",
+      "capture": "tshirts/rare-rabbit-heros-black.json",
+      "descriptor": {
+        "category": "t-shirt",
+        "attributes": [
+          "colour:black",
+          "graphic:none",
+          "fabric:cotton"
+        ],
+        "price": 1241,
+        "use_cases": [
+          "everyday",
+          "streetwear"
+        ],
+        "positioning": "mid",
+        "channels": [
+          "own_store",
+          "retail_stores"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-men",
+        "evidence_source": "listing"
+      },
+      "why": "Plain black oversized tee from a well-known Indian premium label, on sale."
+    },
+    {
+      "listing_id": "almostgods.com/products/almost-gods-est-2018-tee-in-black",
+      "label": "Almost Gods",
+      "capture": "tshirts/almost-gods-est-2018-black.json",
+      "descriptor": {
+        "category": "t-shirt",
+        "attributes": [
+          "colour:black",
+          "graphic:logo",
+          "fabric:cotton",
+          "weight:heavyweight"
+        ],
+        "price": 6720,
+        "use_cases": [
+          "everyday",
+          "streetwear"
+        ],
+        "positioning": "premium",
+        "channels": [
+          "own_store"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-unisex",
+        "evidence_source": "listing"
+      },
+      "why": "Heavyweight black tee from a premium Indian streetwear label; the store has no plain basic (search showed logo tees ₹6,720–10,560)."
+    }
+  ],
+  "rejected_matches": [
+    {
+      "label": "Powerlook black oversized tee",
+      "url": null,
+      "reason": "Not evaluated: the browser asked for a site access approval, which was not requested. Coverage gap, not a rejection on merit."
+    }
+  ],
+  "analyst_checks": [],
+  "collection_log": [
+    {
+      "listing_id": "bluorng.com/products/black-basic-t-shirt",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": null
+    },
+    {
+      "listing_id": "jaywalking.in/products/basics-in-black-unisex",
+      "provider": "browser-capture",
+      "status": "partial",
+      "seconds": null,
+      "note": "Policy sections captured as headings only; returns and delivery terms not read."
+    },
+    {
+      "listing_id": "thehouseofrare.com/products/heros-mens-t-shirt-black",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": null
+    },
+    {
+      "listing_id": "almostgods.com/products/almost-gods-est-2018-tee-in-black",
+      "provider": "browser-capture",
+      "status": "ok",
+      "seconds": null
+    }
+  ]
+}

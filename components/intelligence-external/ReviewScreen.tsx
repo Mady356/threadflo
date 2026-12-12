@@ -161,7 +161,7 @@ export function ReviewScreen({ view }: { view: InvestigationView }) {
       <div className="ei-grid ei-two">
         <article className="tf-card ei-card" data-testid="people-said">
           <p className="tf-eyebrow">What did people actually say?</p>
-          {themes.some((t) => t.rawBuyerMentions || t.creatorClaims.length) ? (
+          {themes.some((t) => t.rawBuyerMentions || t.creatorClaims.length || t.sellerPromotions.length) ? (
             <ul className="ei-list">{themes.filter((t) => t.rawBuyerMentions || t.creatorClaims.length || t.sellerPromotions.length).map((t) => <Theme key={t.theme} t={t} />)}</ul>
           ) : <p>No relevant buyer or creator content was imported.</p>}
         </article>
