@@ -39,6 +39,8 @@ export function journeyState(directory: string | null, selected: string | null) 
   const item = selected ? JOURNEYS[selected] : undefined;
   const group: MapDirectory = item ? directoryFor(item.id)
     : directory === "agents" ? "agents" : directory === "models" ? "tech" : "modules";
-  const focus = item && journeyParents[item.id] && item.kids.length ? item : JOURNEYS[directories[group].initial];
+  // Keep the parent branch on screen when the selected item is a terminal step.
+  const branch = item && !item.kids.length ? JOURNEYS[journeyParents[item.id]] : item;
+  const focus = branch && journeyParents[branch.id] ? branch : JOURNEYS[directories[group].initial];
   return { group, focus, parent: JOURNEYS[journeyParents[focus.id]] };
 }

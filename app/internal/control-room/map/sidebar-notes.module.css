@@ -1,0 +1,62 @@
+.notes { min-width: 0; overflow-wrap: anywhere; }
+.heading, .byline, .controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  justify-content: space-between;
+}
+.heading { margin-bottom: 9px; }
+.notes .heading h2 {
+  margin: 0;
+  color: var(--nav-ink);
+  font-size: 14px;
+  font-weight: 760;
+  letter-spacing: -.18px;
+}
+.notes > p, .byline { color: var(--nav-muted); font-size: 12px; line-height: 1.5; }
+.notes .note p { color: var(--nav-ink); font-size: 13px; line-height: 1.52; white-space: pre-wrap; }
+.byline { margin-top: 5px; font-size: 11.5px; }
+.notes .note + .note { border-top: 1px solid var(--nav-line); padding-top: 8px; margin-top: 8px; }
+.notes button:not([hidden]), .notes summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--nav-accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+.notes button:hover:not(:disabled), .notes summary:hover { text-decoration: underline; }
+.notes details:not([hidden]) { margin-top: 6px; padding: 0; border: none; }
+.notes details summary { display: list-item; }
+.notes .editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.notes .editor :is(textarea,select) { min-width: 0; max-width: 100%; border-color: var(--nav-line); font: inherit; }
+.controls { justify-content: flex-start; gap: 8px 16px; }
+.notes .controls .save { background: var(--nav-accent); color: white; border-radius: 8px; padding: 8px 14px; }
+@media (pointer: coarse) {
+  .notes button:not([hidden]), .notes summary, .notes .controls .save { min-height: 44px; }
+  .notes .editor :is(textarea,select) { font-size: 16px; }
+}
+
+.picker { margin-top: 14px; }
+.picker summary { color: var(--focus); }
+.picker p { font-size: 12px; }
+.picker .choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-block: 7px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.picker input[type="checkbox"] { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--focus); }
+.picker span { white-space: pre-wrap; overflow-wrap: anywhere; }
+.picker .reload { color: var(--focus); background: none; border: 0; min-height: 32px; padding: 4px 0; }
+@media (pointer: coarse) {
+  .picker :is(.reload, .choice, summary) { min-height: 44px; }
+}

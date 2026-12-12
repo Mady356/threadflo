@@ -1,10 +1,18 @@
 # Living Map · Merchant journeys
 
-Open `/internal/control-room/map` in an authenticated Control Room. Pick a branch, follow a step and choose **Details** to read its goal. **Back to map** returns to the relevant branch. Use **Tools → Component index** for the earlier technical explorer. The product goal is available from **Threadflo** in the map or from **Overview**.
+Open `/internal/control-room/map` in an authenticated Control Room. Choose any module or step to open its brief on the right. The selected path stays visible. On a phone the brief fills the screen. **Back to map** returns to the same branch. Use **Tools → Component index** for the technical explorer. The product goal is available from **Threadflo** in the map or from **Overview**.
 
-[Editable map](https://www.figma.com/design/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=107-153) · [Desktop prototype](https://www.figma.com/proto/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=107-153) · [Phone prototype](https://www.figma.com/proto/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=107-2301)
+[Editable sidebar](https://www.figma.com/design/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=116-1677) · [Desktop prototype](https://www.figma.com/proto/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=116-1677&starting-point-node-id=116%3A1677) · [Phone prototype](https://www.figma.com/proto/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=116-3440&starting-point-node-id=116%3A3440) · [Original map](https://www.figma.com/design/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=107-153)
 
-Page 10 contains 19 desktop and 19 phone frames with selected click paths. The prototype shows sample content. The app loads discussions and approved assessments from the authenticated workspace. Page 09 preserves the earlier explorer.
+Page 10 adds 29 frames for the Purchase brief and its interactions. The prototype includes illustrative content. The authenticated workspace supplies the actual discussions, goal revisions and ratings. Page 09 preserves the earlier explorer.
+
+## Read a component brief
+
+- Start with the goal and the next check. Expand the score for the rationale, evidence, criteria and rating guide. Only the founder-approved score fills the meter.
+- Select a design to open its gallery and follow **Open in Figma** to the exact node. The gallery links to 97 distinct frames. The operator-only atlas endpoint resizes 95 existing reference PNGs after checking their registry hashes. Barcode scanning and Vision architecture link directly to Figma. A missing or changed export leaves the original link available.
+- Pull request labels are a snapshot from 12 December 2026. Related pull requests come from the closest parent with a review. Follow the GitHub link for the current state. Recheck the [frame and PR mappings](../../lib/living-map/journey-links.ts) when either source changes.
+- Add a note, or expand earlier notes to edit an observation. Open **Related work & sources** for child steps, cross-links, source files and the full inspector. **Sessions & decisions** leads back to the original discussions.
+- Use **Start session** to set a goal. **Include notes** starts empty and lists open observations among the newest 50 for this exact component. Selected notes remain visible to participants after later edits. If a selected note changes before the session is saved, reload the notes and select again. The session view includes the next check, applicable design frames within scope and direct pull requests. It preserves the existing founder approval and handoff rules.
 
 ## Navigate the product
 

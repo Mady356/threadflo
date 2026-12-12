@@ -151,13 +151,16 @@ export function LivingMapWorkspace() {
   const journey = !catalog && exploring && component && journeyByComponent[component.id];
   const landing = !catalog && map && !requestedId && !session && !group;
   if (inbox || landing || journey) {
-    const selection = journeyState(params.get("directory"), params.get("branch"));
+    const selection = journeyState(params.get("directory"), journey ? journey.id : params.get("branch"));
     return <main className={styles.workspace}>
       <JourneyShell selection={selection} overview={inbox} detail={journey ? component?.id : undefined} fixture={data?.designFixture}>
         {notice}
         {data && (inbox ? <Overview snapshot={data} onAccessChanged={onAccessChanged} />
-          : journey && component ? <JourneyDetail key={component.id} item={component} snapshot={data} goals={relevant} showScale={() => setGuide(true)} />
-          : <JourneyMap selection={selection} snapshot={data} />)}
+          : <>
+            <JourneyMap selection={selection} snapshot={data} detail={journey ? journey.id : undefined} />
+            {journey && component && <JourneyDetail key={JSON.stringify([component.id, data.author])}
+              item={component} snapshot={data} goals={relevant} showScale={() => setGuide(true)} />}
+          </>)}
         {guide && <GoalProgressGuide close={() => setGuide(false)} />}
       </JourneyShell>
     </main>;

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { mapHref, type Component } from "@/lib/living-map/component-workspace";
+import { mapHref, type Component, type ComponentNote } from "@/lib/living-map/component-workspace";
+import { journeyByComponent } from "@/lib/living-map/journeys";
 import { decisionStatusLabel, type BrainReadStatus, type Decision, type DecisionHistory, type DecisionSummary, type ProvenDecision, type TransitionPreview, type ScopedSession, type SessionView } from "@/lib/living-map/scoped-session";
 import { MapDialog } from "./map-dialog";
 import { itemType } from "./directory-model";
@@ -10,6 +11,7 @@ import { areaName } from "./map-model";
 import { goalHref } from "../goals/workspace-location";
 import { formatTime, label } from "../control-room-model";
 import styles from "./workspace.module.css";
+import side from "./sidebar-notes.module.css";
 
 const endpoint = "/api/internal/living-map/sessions";
 const statusMessage: Record<string, string> = {
@@ -186,6 +188,49 @@ function DiscussionPrompt({ session, component }: { session: string; component: 
   </details>;
 }
 
+type NoteChoice = { id: string; component: string; expectedVersion: number };
+
+function SessionNotes({ component, choices, change, busy }: {
+  component: string; choices: NoteChoice[]; change: (choices: NoteChoice[]) => void; busy: boolean;
+}) {
+  const [version, reload] = useState(0);
+  const [page, setPage] = useState<{ notes: ComponentNote[]; more: boolean } | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const request = new AbortController();
+    fetch("/api/internal/living-map/notes?component=" + encodeURIComponent(component), { signal: request.signal, cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error();
+        const { notes, more }: { notes: ComponentNote[]; more: boolean } = await response.json();
+        if (!request.signal.aborted) setPage({ notes: notes.filter(n => n.component === component && n.status === "open"), more });
+      }).catch(() => { if (!request.signal.aborted) setFailed(true); });
+    return () => request.abort();
+  }, [component, version]);
+
+  return <details className={side.picker}>
+    <summary>Include notes {choices.length ? "(" + choices.length + " selected)" : "(optional)"}</summary>
+    {failed ? <p role="status">Notes are unavailable. You can still start a session without them.</p>
+      : !page ? <p role="status">Loading notes…</p>
+      : !page.notes.length ? <p>{page.more ? "No open notes among the newest 50." : "No open notes yet."}</p> : <>
+        <p>Session participants can read the notes you select, including later edits.</p>
+        {page.more && <p>Showing open notes from the newest 50.</p>}
+        {page.notes.map(({ id, version, text }) => {
+          const checked = choices.some(choice => choice.id === id);
+          return <label key={id} className={side.choice}>
+            <input type="checkbox" checked={checked} disabled={busy || (!checked && choices.length >= 40)}
+              onChange={() => change(checked ? choices.filter(choice => choice.id !== id)
+                : [...choices, { id, component, expectedVersion: version }])} />
+            <span>{text}</span>
+          </label>;
+        })}
+        {choices.length >= 40 && <p role="status">You can select up to 40 notes.</p>}
+      </>}
+    {(page || failed) && <button type="button" className={side.reload} disabled={busy} onClick={() => {
+      change([]); setPage(null); setFailed(false); reload(value => value + 1);
+    }}>Reload notes{choices.length > 0 && " and clear selection"}</button>}
+  </details>;
+}
+
 export function ScopedSessionPanel({ selection, selected, components, close, focus, backToMap }: {
   selection: string; selected: Component; components: Component[]; close?: () => void; focus?: SessionFocus; backToMap?: boolean;
 }) {
@@ -205,7 +250,10 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
   const settings = useRef<HTMLDetailsElement>(null);
   const editor = useRef<HTMLDetailsElement>(null);
   const creating = selection === "new";
-  const [objective, setObjective] = useState(focus === "goal" ? "Review the goal for " + areaName(selected) : "");
+  const fromBrief = creating && backToMap && Boolean(journeyByComponent[selected.id]);
+  const displayName = (backToMap && journeyByComponent[selected.id]?.name) || areaName(selected);
+  const [choices, setChoices] = useState<NoteChoice[]>([]);
+  const [objective, setObjective] = useState(focus === "goal" ? "Review the goal for " + displayName : "");
   const focused = useRef(false);
   useEffect(() => {
     if (!view) return;
@@ -249,7 +297,12 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
         if (creating) window.history.replaceState(null, "", sessionHref(selected.id, data.session.id) + (backToMap ? "&explore=1" : "") + (focus ? "&focus=" + focus : ""));
       }
     } catch (error) {
-      setMessage(statusMessage[error instanceof Error ? error.message : ""] ?? "The request failed. Try again or refresh the session.");
+      const code = error instanceof Error ? error.message : "";
+      if (action === "create" && choices.length && code === "note_conflict") {
+        setMessage("A selected note changed or closed. Reload notes and select again.");
+      } else if (action === "create" && choices.length && code === "scope_denied") {
+        setMessage("A note may contain private information or be outside this session. Deselect it and try again.");
+      } else setMessage(statusMessage[code] ?? "The request failed. Try again or refresh the session.");
       throw error;
     } finally { setBusy(false); }
   }
@@ -287,13 +340,14 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
     <h2>Start session</h2>
     <div className={styles.sessionScope}>
       <span className={styles.eyebrow}>Selected scope</span>
-      <p>{itemType(selected)} / {areaName(selected)}</p>
+      <p>{itemType(selected)} / {displayName}</p>
     </div>
     <form className={styles.sessionDraft} onSubmit={event => {
       event.preventDefault();
       const goal = objective.trim();
       const completionCriteria = criteriaFrom(new FormData(event.currentTarget).get("completionCriteria"));
-      if (goal) run("create", { title: goal.slice(0, 100), objective: goal, completionCriteria, components: [selected.id], writable: [selected.id] });
+      if (goal) run("create", { title: goal.slice(0, 100), objective: goal, completionCriteria, components: [selected.id], writable: [selected.id],
+        ...(fromBrief && choices.length > 0 && { notes: choices }) });
     }}>
       <label><span className={styles.eyebrow}>Session goal</span>
         <textarea required maxLength={850} placeholder="What would you like to verify?" value={objective}
@@ -302,6 +356,8 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
       <label><span className={styles.eyebrow}>Completion criteria</span>
         <textarea name="completionCriteria" maxLength={2807} placeholder="What must the final output show? One criterion per line." rows={2} />
       </label>
+      {fromBrief && <SessionNotes key={selected.id} component={selected.id} choices={choices} busy={busy}
+        change={next => { setChoices(next); setMessage(""); }} />}
       {message && <p role="alert">{message}</p>}
       <div className={styles.dialogActions}>
         <button type="button" onClick={close}>Cancel</button>
@@ -326,7 +382,7 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
   return <div className={styles.columns}>
     <section className={styles.canvas} aria-label="Scoped session">
       <div className={styles.sessionBar}>
-        <Link className={styles.backLink} href={mapHref(selected.id) + (backToMap ? "&explore=1" : "")} prefetch={false}>‹ &nbsp;Back to {selected.name}</Link>
+        <Link className={styles.backLink} href={mapHref(selected.id) + (backToMap ? "&explore=1" : "")} prefetch={false}>‹ &nbsp;Back to {backToMap ? displayName : selected.name}</Link>
         <span className={styles.pill}>{sessionLabels[session.status]} · {next}</span>
       </div>
       {message && <p role="alert" className={styles.notice}>{message}</p>}

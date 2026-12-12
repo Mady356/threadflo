@@ -4,6 +4,8 @@ import { WorkspaceStore, followUpFor } from "@/scripts/engineering-control-plane
 import { engineeringGoalId } from "@/lib/observability/engineering-goals";
 import { containsOrigin, type ComponentRegistry } from "./component-workspace";
 import { itemGoal } from "./directory-items";
+import { journeyByComponent } from "./journeys";
+import { journeyFrames, journeyPullRequests, nextCheck } from "./journey-links";
 import { assessmentRevision, goalRevision, verifiedAssessment } from "./assessment-revision";
 import { noteChange } from "./component-notes";
 import { SharedKnowledge } from "./shared-knowledge";
@@ -224,6 +226,7 @@ export function readSessionGoals(goals: WorkspaceStore, session: ScopedSession, 
 export function sessionView(store: SharedKnowledge, goals: WorkspaceStore, actor: KnowledgeActor, session: ScopedSession,
     registry: ComponentRegistry): SessionView {
   const write = noteScope(session, actor);
+  const visible = new Set(session.components);
   const mode = authorityMode();
   const allowedAuthority = mode === "fixture" ? "fixture" : "brain";
   return {
@@ -232,7 +235,16 @@ export function sessionView(store: SharedKnowledge, goals: WorkspaceStore, actor
     components: registry.components.filter(item => session.components.includes(item.id)).map(item => {
       const { id, name, summary } = item;
       const goal = currentItemGoal(store, item);
-      return { id, name, summary, ...(goal && { goal: goal.text, ...(goal.revision && { goalRevision: goal.revision }) }) };
+      // Reading a session never grants access to the rest of the branch.
+      // The current design and review links are advisory, separate from pinned approvals.
+      const entry = journeyByComponent[id];
+      const references = entry && {
+        nextCheck: nextCheck(entry),
+        designs: journeyFrames(entry, visible).map(({ title, href }) => ({ title, href })),
+        pullRequests: journeyPullRequests(entry).filter(pr => !pr.inherited).map(({ title, href }) => ({ title, href })),
+      };
+      return { id, name, summary, ...(references && { references }),
+        ...(goal && { goal: goal.text, ...(goal.revision && { goalRevision: goal.revision }) }) };
     }),
     findings: registry.findings.filter(item => session.findings.includes(item.id)).map(({ id, summary }) => ({ id, title: summary })),
     notes: session.notes.flatMap(ref => {
@@ -373,7 +385,7 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
   if (!actor.founder && !actor.write?.length) throw new Error("scope_denied");
   return store.once(actor.id, key, raw, () => {
     if (action === "create") {
-      const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants"]);
+      const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants", "notes"]);
       if (raw.version !== undefined || store.session(sessionId)) throw new Error("session_conflict");
       const components = list(fields.components, 8, component);
       const writable = list(fields.writable ?? [], 8, component);
@@ -384,13 +396,28 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
       if (!components.length || !subset(writable, components) ||
           (!actor.founder && (participants.length || actor.session || !subset(components, actor.read ?? []) || !subset(writable, actor.write ?? []))))
         throw new Error("scope_denied");
+      // Validate every selected revision in the same transaction as the session.
+      // Store links only, so readers see later edits under the existing note policy.
+      if (fields.notes !== undefined && !actor.founder) throw new Error("scope_denied");
+      const selected = fields.notes === undefined ? [] : list(fields.notes, 40, value => {
+        const ref = object(value, ["id", "component", "expectedVersion"]);
+        const key = component(ref.component);
+        const expected = version(ref.expectedVersion);
+        if (!writable.includes(key)) throw new Error("scope_denied");
+        const note = store.note(key, id(ref.id));
+        if (!note || note.version !== expected || note.status !== "open") throw new Error("note_conflict");
+        if (containsPrivateMaterial(note.text)) throw new Error("scope_denied");
+        return { id: note.id, component: key };
+      });
+      const notes = [...new Map(selected.map(note => [note.id, note])).values()];
       const session: ScopedSession = { id: sessionId, version: 1, creator: actor.id, participants, created: stamp(), updated: stamp(),
         title: safeText(fields.title, 100), objective: safeText(fields.objective, 850),
         completionCriteria: list(fields.completionCriteria ?? [], 8, value => safeText(value, 350)), components, writable, status: "active",
-        decisions: [], findings: [], notes: [], linkedGoals: [], pinned: {} as SessionContext, budget: { modelCalls: 0 } };
+        decisions: [], findings: [], notes, linkedGoals: [], pinned: {} as SessionContext, budget: { modelCalls: 0 } };
       session.pinned = captureSessionContext(store, session, registry);
       store.saveSession(session);
       store.sessionEvent(session.id, actor.id, "session.created", null);
+      for (const note of notes) store.sessionEvent(session.id, actor.id, "attach_note", note.id);
       return { sessionId, decisionId: null };
     }
     const session = sessionFor(store, actor, sessionId);
