@@ -5,7 +5,7 @@ source,out=map(Path,sys.argv[1:3])
 prior=json.loads((source/"attribute-recommendations.json").read_text())
 metrics={r["method"]:r for r in json.loads((out/"metrics.json").read_text())}
 with (out/"attribute-matrix.csv").open("w",newline="") as f:
-    writer=csv.writer(f)
+    writer=csv.writer(f, lineterminator="\n")
     writer.writerow(["attribute","kind","v1.0 original proposals","v1.1 same-cohort proposals","v1.1 heldout exact AI agreement","iteration result","recommended handling"])
     for r in prior:
         a=r["attribute"]
