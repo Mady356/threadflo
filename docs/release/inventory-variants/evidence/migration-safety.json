@@ -1,0 +1,197 @@
+{
+  "ranAt": "2026-12-11T21:39:45.637Z",
+  "results": [
+    {
+      "name": "roll the copy back to before the migrations",
+      "ok": true,
+      "detail": {
+        "units": 395
+      }
+    },
+    {
+      "name": "read-only preview lists exactly the stock that will move, the records for review, and value before and after",
+      "ok": true,
+      "detail": {
+        "businesses": [
+          {
+            "business": "Colourway safety (synthetic)",
+            "groupId": "cb37e5a7-997f-4684-9e94-85c8d6c5d1ba",
+            "designs": 2,
+            "variantsReceiving": 3,
+            "quantityToReassign": 9,
+            "quantityForReview": 8,
+            "quantityLeftHeld": 1,
+            "valueToReassign": 1700
+          }
+        ],
+        "products": [
+          {
+            "product": "Safety Cap",
+            "kind": "design",
+            "id": "c76c801f-daed-43f4-96a0-60205b1eb076",
+            "quantityBefore": 15,
+            "quantityAfter": 6,
+            "valueBefore": 2900,
+            "valueAfter": 1200
+          },
+          {
+            "product": "Safety Cap Navy M",
+            "kind": "variant",
+            "id": "e5c63f02-64f0-4bcc-abe7-a90e7a24da35",
+            "quantityBefore": 0,
+            "quantityAfter": 2,
+            "valueBefore": 0,
+            "valueAfter": 400
+          },
+          {
+            "product": "Safety Cap Olive",
+            "kind": "variant",
+            "id": "9bb2c5ba-7ccb-4363-8003-3383554aa62d",
+            "quantityBefore": 0,
+            "quantityAfter": 2,
+            "valueBefore": 0,
+            "valueAfter": 400
+          },
+          {
+            "product": "Safety Cap Rust",
+            "kind": "variant",
+            "id": "0ebf83a4-e759-467d-9af1-6b6a11e27c02",
+            "quantityBefore": 0,
+            "quantityAfter": 5,
+            "valueBefore": 0,
+            "valueAfter": 900
+          }
+        ],
+        "review": [
+          {
+            "business": "Colourway safety (synthetic)",
+            "design": "Duplicate Cap",
+            "reason": "matches more than one colourway",
+            "colour": "teal",
+            "size": null,
+            "status": "in_stock",
+            "quantity": 3,
+            "barcode": null,
+            "unitId": "c6747392-819e-4a2e-81e4-4e868776e2f1"
+          },
+          {
+            "business": "Colourway safety (synthetic)",
+            "design": "Safety Cap",
+            "reason": "no colour",
+            "colour": null,
+            "size": null,
+            "status": "in_stock",
+            "quantity": 2,
+            "barcode": null,
+            "unitId": "f18993cd-f2f5-4de4-be35-3aa632ad1aad"
+          },
+          {
+            "business": "Colourway safety (synthetic)",
+            "design": "Safety Cap",
+            "reason": "no matching colourway",
+            "colour": "blue",
+            "size": null,
+            "status": "in_stock",
+            "quantity": 1,
+            "barcode": null,
+            "unitId": "e010f131-308b-4bf5-9417-099dfb968335"
+          },
+          {
+            "business": "Colourway safety (synthetic)",
+            "design": "Safety Cap",
+            "reason": "no matching colourway",
+            "colour": "navy",
+            "size": null,
+            "status": "in_stock",
+            "quantity": 1,
+            "barcode": null,
+            "unitId": "f40dbbe8-1898-4da5-bec1-911ff4bd9d2a"
+          },
+          {
+            "business": "Colourway safety (synthetic)",
+            "design": "Safety Cap",
+            "reason": "no matching colourway",
+            "colour": "sand",
+            "size": null,
+            "status": "in_stock",
+            "quantity": 1,
+            "barcode": null,
+            "unitId": "b02404c4-921b-4c25-b3f8-5175599ae61e"
+          }
+        ],
+        "totals": {
+          "rowsToReassign": 4,
+          "quantityToReassign": 9,
+          "rowsForReview": 5,
+          "quantityForReview": 8,
+          "barcodedPiecesKeepingTheirBarcode": 2,
+          "valueToReassign": 1700,
+          "quantityBefore": 15,
+          "quantityAfter": 15,
+          "valueBefore": 2900,
+          "valueAfter": 2900
+        },
+        "moves": [
+          {
+            "unitId": "959898e4-4a33-4013-bbba-a8a02e6a4d5a",
+            "barcode": null,
+            "from": "Safety Cap",
+            "to": "Safety Cap Navy M",
+            "quantity": 2
+          },
+          {
+            "unitId": "2237ba0b-08ec-4ad5-a244-2bda771d2435",
+            "barcode": "UF-2237ba0b-08ec-4ad5-a244-2bda771d2435",
+            "from": "Safety Cap",
+            "to": "Safety Cap Olive",
+            "quantity": 1
+          },
+          {
+            "unitId": "8a02d411-604b-4564-8c07-7d26af7caff0",
+            "barcode": "UF-8a02d411-604b-4564-8c07-7d26af7caff0",
+            "from": "Safety Cap",
+            "to": "Safety Cap Olive",
+            "quantity": 1
+          },
+          {
+            "unitId": "ac429e84-2034-4fcb-89af-3c89c69f930a",
+            "barcode": null,
+            "from": "Safety Cap",
+            "to": "Safety Cap Rust",
+            "quantity": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "apply both migrations: the result matches the preview, barcodes and quantities unchanged",
+      "ok": true,
+      "detail": {
+        "previewAfter": {
+          "rowsToReassign": 0,
+          "quantityToReassign": 0,
+          "rowsForReview": 5,
+          "quantityForReview": 8,
+          "barcodedPiecesKeepingTheirBarcode": 0,
+          "valueToReassign": 0,
+          "quantityBefore": 0,
+          "quantityAfter": 0,
+          "valueBefore": 0,
+          "valueAfter": 0
+        }
+      }
+    },
+    {
+      "name": "apply both migrations again: nothing changes",
+      "ok": true
+    },
+    {
+      "name": "roll back: every unit returns to where it was, with the same barcode, and the old functions are back",
+      "ok": true
+    },
+    {
+      "name": "apply once more after rollback: the same units move to the same colourways",
+      "ok": true
+    }
+  ]
+}
