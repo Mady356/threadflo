@@ -1,0 +1,1870 @@
+{
+  "run": {
+    "modelSha": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "runner": "017530b9ef72e587efbf0ffae51d88c579712e0ccb0ebfb5ae828382d8a908ce",
+    "providerSpendUSD": 0,
+    "computeCost": null,
+    "tasks": [
+      [
+        "F01",
+        "6514c4b365518cbb1088dc0d42438d83d004b12d0505f493279ad698596b34ad"
+      ],
+      [
+        "F02",
+        "383c0431a7dd24eb18cded6703cd0edbbf318aaa3780baefdc661146f69a01a8"
+      ],
+      [
+        "F03",
+        "37a62e340df5bcd1c14ef3f15d6d3c7cc10a60dea5195d949e342a3b9ccfb91d"
+      ],
+      [
+        "F04",
+        "d380129175026a793302f5c5819a5a71a319e2181d89e07ec7d4149f65e8e1fb"
+      ],
+      [
+        "F05",
+        "397c3a739b20bbf7fa3a3381b4dc82a3b04fc2d5b8632e8d8fd13cdab5909cb0"
+      ],
+      [
+        "F06",
+        "7d0ed9fefb2228a7cc0b6de9c8e14e94aaf344191ccbc98ae0cbce990e83af97"
+      ],
+      [
+        "F07",
+        "8053d02368aa52a544833777f55f0f5a10afeb7ab22ab306ce9350399ef5374d"
+      ],
+      [
+        "F08",
+        "837377656c72dbe3511a34c4b24e7badf513377826046d2c68b941ec0c5f6627"
+      ],
+      [
+        "F09",
+        "d6ac483f7d79f9c1fce142a41c6f49d36527f9669186ea4cbab6c311dd53eb83"
+      ],
+      [
+        "F10",
+        "ef5ae2818aa61a45e1b611dfd3bb342a356d566daf59aef545e3c0e4fcd3655b"
+      ],
+      [
+        "F11",
+        "f420a4d600aacb948871eb0f913025da7fdcfeb5f2d2d77a8bf3ee0aae03c077"
+      ],
+      [
+        "F12",
+        "a0adf6fe074bf7f5ee38621d74f52c6873ba943fce0a02aae63a216da5161957"
+      ],
+      [
+        "F13",
+        "358a3c93ea21a67d0bf486e881d717d293c983403431a15ee6bc4427c3a4cfb7"
+      ],
+      [
+        "F14",
+        "7cee597acd1f7c1e54ae6d38e1e3f643cdfd68a5b456e2184f10d4aba6b4092c"
+      ],
+      [
+        "F15",
+        "1f887c000a3238664c9495dab08e3eb72aae229226221a533834f9d34c19eeec"
+      ],
+      [
+        "F16",
+        "8d96c4377dbe7a723bebd9c3f1a67620dd1719429ed34c5df349d50cf243e74f"
+      ],
+      [
+        "F17",
+        "9ea2539d0c3fa0b27bf97225f2e3346dc8cad50b7210439fd72be8f19b1e140d"
+      ],
+      [
+        "F18",
+        "e18098c1d4da7aa745fc171bd9932ddde8bff77a718467c41adabf161db3e39c"
+      ],
+      [
+        "F19",
+        "1605f78b42896728b1bfa326dcd85f410de5547e50705ee91f09a95db047fd6f"
+      ],
+      [
+        "F20",
+        "eb41eff0f172884c18bbdcade33ffd6e3bc0e4457d6cce3eca9d116732f0ad98"
+      ],
+      [
+        "F21",
+        "2246a510e9849726008c886a10e332b11870281d66a880713931356459a15d5f"
+      ],
+      [
+        "F22",
+        "06ad0ec4f64da4f36ab2d66a52b12a65cfe4531cc0f8bc1646f5a5ea6ff1514f"
+      ],
+      [
+        "F23",
+        "d47644cd7ce435f0d097934898f58c34679dda885ecde3d6472f6d95c54cf14f"
+      ],
+      [
+        "F24",
+        "edf892b4cd87485c4bf305c2eae118e59b96b492d3e848bb945903a2a7665fa6"
+      ]
+    ]
+  },
+  "summary": {
+    "B": {
+      "attempts": 24,
+      "errors": 1,
+      "withheld": 24,
+      "statusAnswer": 0,
+      "input": 27644,
+      "output": 4018,
+      "p50ms": 20936,
+      "p95ms": 28813
+    },
+    "C": {
+      "attempts": 24,
+      "errors": 0,
+      "withheld": 24,
+      "statusAnswer": 0,
+      "input": 36813,
+      "output": 3005,
+      "p50ms": 17672,
+      "p95ms": 31034
+    }
+  },
+  "rows": [
+    {
+      "id": "F01",
+      "sha": "6514c4b365518cbb1088dc0d42438d83d004b12d0505f493279ad698596b34ad",
+      "A": {
+        "outcome": "successful",
+        "elapsedMs": 927,
+        "rawFile": "F01.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Roomy Ochre Breakwater jacket costs $98.00 USD. It is in stock. The garment chest measurement is 116 cm.",
+          "lines": [
+            28,
+            31,
+            32,
+            33
+          ]
+        },
+        "inputHash": "f0c64e9241ae1b86faa8dc1d6fa85436c28ce990d32bfe738489ea204dbe0891",
+        "elapsedMs": 8901,
+        "tokens": {
+          "usedInputTokens": 685,
+          "usedOutputTokens": 101
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 31
+        }
+      },
+      "C": {
+        "response": {
+          "status": "conflict",
+          "answer": "The Roomy Ochre Breakwater jacket costs $98.00 USD and is in stock. Its garment chest measurement is 116 cm.",
+          "lines": [
+            29,
+            31,
+            30,
+            32
+          ]
+        },
+        "inputHash": "9ea302e9970da647923c14aad1595a002b9a538decb2ee5cb1891242d8479af1",
+        "elapsedMs": 12356,
+        "tokens": {
+          "usedInputTokens": 876,
+          "usedOutputTokens": 92
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "mixed_option_conflict"
+          ],
+          "exactRow": 31
+        }
+      }
+    },
+    {
+      "id": "F02",
+      "sha": "383c0431a7dd24eb18cded6703cd0edbbf318aaa3780baefdc661146f69a01a8",
+      "A": {
+        "outcome": "no_qualifying_product",
+        "elapsedMs": 1838,
+        "rawFile": "F02.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The 720 ml Wellmouth flask with the screw lid costs $36.00 USD. It is currently in stock.",
+          "lines": [
+            12,
+            18,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "inputHash": "564c348f5dca7a6f1025b6978a8ab640a0fc2a44d5b06f1cbf9cfcf9f1231cca",
+        "elapsedMs": 21867,
+        "tokens": {
+          "usedInputTokens": 1478,
+          "usedOutputTokens": 203
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "stock_disagrees"
+          ],
+          "exactRow": 33
+        }
+      },
+      "C": {
+        "response": {
+          "status": "conflict",
+          "answer": "The 720 ml Wellmouth flask with the screw lid costs $36.00 USD and is in stock.",
+          "lines": [
+            33,
+            34
+          ]
+        },
+        "inputHash": "d86fd3f3c513cc94f180fc044823292c7d4d1db7a5d38fdfae51e0aa252d42a8",
+        "elapsedMs": 17666,
+        "tokens": {
+          "usedInputTokens": 1977,
+          "usedOutputTokens": 77
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "mixed_option_conflict",
+            "stock_disagrees"
+          ],
+          "exactRow": 33
+        }
+      }
+    },
+    {
+      "id": "F03",
+      "sha": "37a62e340df5bcd1c14ef3f15d6d3c7cc10a60dea5195d949e342a3b9ccfb91d",
+      "A": {
+        "outcome": "successful",
+        "elapsedMs": 661,
+        "rawFile": "F03.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Estuary crossbody in Clay with the wide strap is $62.00 USD and is in stock.",
+          "lines": [
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34
+          ]
+        },
+        "inputHash": "6eafe234f4365703be934734130853aaf0616f684996d8b7ffe83fc681efd734",
+        "elapsedMs": 10476,
+        "tokens": {
+          "usedInputTokens": 687,
+          "usedOutputTokens": 118
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 33
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Estuary crossbody in Clay with the wide strap is $62.00 USD and is available.",
+          "lines": [
+            32,
+            33,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "inputHash": "80bef55732de84893de2d3b7e72dacd7b0cc09434ab89d5d4cc1ff90f4a519a1",
+        "elapsedMs": 13118,
+        "tokens": {
+          "usedInputTokens": 857,
+          "usedOutputTokens": 127
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 33
+        }
+      }
+    },
+    {
+      "id": "F04",
+      "sha": "d380129175026a793302f5c5819a5a71a319e2181d89e07ec7d4149f65e8e1fb",
+      "A": {
+        "outcome": "blocked",
+        "elapsedMs": 2285,
+        "rawFile": "F04.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Copper Spindle lamp with a clamp mount is $76.00 USD, in stock, and does not come with a wall plug.",
+          "lines": [
+            18,
+            20,
+            27,
+            30,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ]
+        },
+        "inputHash": "7aeb16bd0790549619dfc809e030e7f9e518c15e8ad5d5b3cf1cdabac70a258d",
+        "elapsedMs": 19175,
+        "tokens": {
+          "usedInputTokens": 1537,
+          "usedOutputTokens": 205
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 30
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Copper Spindle lamp with a clamp mount is not available in stock. The price is $76.00 USD.",
+          "lines": [
+            27,
+            28,
+            76
+          ]
+        },
+        "inputHash": "100338ead2162aee193fa563affe021ae5c51e36c0f9875f8ba0b56c034defeb",
+        "elapsedMs": 18906,
+        "tokens": {
+          "usedInputTokens": 2107,
+          "usedOutputTokens": 85
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "untraced_number",
+            "missing_exact_row",
+            "stock_disagrees"
+          ],
+          "exactRow": 30
+        }
+      }
+    },
+    {
+      "id": "F05",
+      "sha": "397c3a739b20bbf7fa3a3381b4dc82a3b04fc2d5b8632e8d8fd13cdab5909cb0",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 2098,
+        "rawFile": "F05.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Grid Linen and Dot Linen Ledger journals are not available today. The Grid Linen Ledger journal is $24.00 USD, and the Dot Linen Ledger journal is sold out.",
+          "lines": [
+            16,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38
+          ]
+        },
+        "inputHash": "8e28c9cf85f6d07100fabf21a70fe5a67f6fc6602fe981d83c7ba3f2c58d2cc9",
+        "elapsedMs": 25896,
+        "tokens": {
+          "usedInputTokens": 1534,
+          "usedOutputTokens": 217
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Grid Linen Ledger journal costs $24.00 USD, while the Dot Linen Ledger journal is sold out. You can order the Grid Linen Ledger journal today.",
+          "lines": [
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ]
+        },
+        "inputHash": "288acabe0c5f4901575945101b783625bc20dd2d7d9489cac5133eb0ecbf02cb",
+        "elapsedMs": 71301,
+        "tokens": {
+          "usedInputTokens": 2104,
+          "usedOutputTokens": 212
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F06",
+      "sha": "7d0ed9fefb2228a7cc0b6de9c8e14e94aaf344191ccbc98ae0cbce990e83af97",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 2708,
+        "rawFile": "F06.raw.json"
+      },
+      "B": {
+        "error": "SyntaxError: Expected ',' or ']' after array element in JSON at position 490 (line 20 column 10)",
+        "raw": "{\n    \"status\": \"conflict\",\n    \"answer\": \"The Trestle riser options are as follows:\\n\\n12 cm keyboard clearance: $39.00 USD, In stock\\n\\nTall Ash finish: $49.00 USD, In stock\\n\\nTall Charcoal finish: $52.00 USD, In stock\\n\\nAll prices USD. Availability shown for each option. Continue browsing\",\n    \"lines\": [\n        12,\n        39,\n        49,\n        52,\n        3,\n        1,\n        1,\n        1,\n        1,\n        1,\n        1,\n        1,\n        1,\n        1,\n        1,\n        1",
+        "inputHash": "0b3e4b64d0802341d8eeafe5b0036366a0ad2b85f8a75b1b7c44a957b6f6d3d3",
+        "elapsedMs": 34421,
+        "tokens": {
+          "usedInputTokens": 1532,
+          "usedOutputTokens": 240
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "invalid_response_or_line"
+          ]
+        }
+      },
+      "C": {
+        "response": {
+          "status": "conflict",
+          "answer": "The Trestle riser options are as follows:\n\n- Low Ash: $39.00 USD, In stock\n- Tall Ash: $49.00 USD, In stock\n- Low Charcoal: Not available, Sold out\n- Tall Charcoal: $52.00 USD, In stock\n\nThe options are listed with their respective prices and availability.",
+          "lines": [
+            26,
+            27,
+            28,
+            29,
+            49,
+            50,
+            51,
+            74,
+            75,
+            76,
+            77
+          ]
+        },
+        "inputHash": "bc0b87bdc40b5b48ad3022ac38f45c9b3f5debecfce3d3eeba9dcaa47b45807b",
+        "elapsedMs": 30285,
+        "tokens": {
+          "usedInputTokens": 2102,
+          "usedOutputTokens": 213
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F07",
+      "sha": "8053d02368aa52a544833777f55f0f5a10afeb7ab22ab306ce9350399ef5374d",
+      "A": {
+        "outcome": "ambiguous",
+        "elapsedMs": 503,
+        "rawFile": "F07.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Basket Fog Eveningfield throw is available and has dimensions of 160 × 210 cm and a price of $72.00 USD.",
+          "lines": [
+            16,
+            27,
+            28,
+            29,
+            30
+          ]
+        },
+        "inputHash": "70a1f7cc3460913493db2431143f70e6f5c592f9030ecf98ca17d87377f1fb08",
+        "elapsedMs": 9542,
+        "tokens": {
+          "usedInputTokens": 668,
+          "usedOutputTokens": 111
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 29
+        }
+      },
+      "C": {
+        "response": {
+          "status": "conflict",
+          "answer": "The Basket Fog Eveningfield throw is available and has dimensions of 160 × 210 cm and a price of $72.00 USD.",
+          "lines": [
+            29,
+            30
+          ]
+        },
+        "inputHash": "87cbb8912affcbaf125f2e06e83924480bfd371d0148a4c62b238c830c1c39c9",
+        "elapsedMs": 9660,
+        "tokens": {
+          "usedInputTokens": 856,
+          "usedOutputTokens": 85
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "mixed_option_conflict"
+          ],
+          "exactRow": 29
+        }
+      }
+    },
+    {
+      "id": "F08",
+      "sha": "837377656c72dbe3511a34c4b24e7badf513377826046d2c68b941ec0c5f6627",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 1936,
+        "rawFile": "F08.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Unscented 240 g Stillroom candle is not in stock.",
+          "lines": [
+            16,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42
+          ]
+        },
+        "inputHash": "4a5936f66bbdca9d52f63149700857798ed34ac52680359e7ad8b1f284412e89",
+        "elapsedMs": 21379,
+        "tokens": {
+          "usedInputTokens": 1572,
+          "usedOutputTokens": 193
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "price_omitted"
+          ],
+          "exactRow": 29
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Unscented 240 g Stillroom candle is not in stock.",
+          "lines": [
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ]
+        },
+        "inputHash": "baadc61ee4219d87c00a20247d670492fa6a5a466dc008704a3181974fbc36b0",
+        "elapsedMs": 24495,
+        "tokens": {
+          "usedInputTokens": 2114,
+          "usedOutputTokens": 193
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "price_omitted"
+          ],
+          "exactRow": 29
+        }
+      }
+    },
+    {
+      "id": "F09",
+      "sha": "d6ac483f7d79f9c1fce142a41c6f49d36527f9669186ea4cbab6c311dd53eb83",
+      "A": {
+        "outcome": "ambiguous",
+        "elapsedMs": 393,
+        "rawFile": "F09.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "Breakwater jacket",
+          "lines": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        "inputHash": "e1b7ecad88c04587156a853c2f6d72214ba7a6d0d5567668bb8ba6f867d93e1b",
+        "elapsedMs": 7968,
+        "tokens": {
+          "usedInputTokens": 315,
+          "usedOutputTokens": 116
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "Breakwater jacket",
+          "lines": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        "inputHash": "5d5d208b47f7c8828bee77abb01451ecf79429132be8718f77461b1654e9808a",
+        "elapsedMs": 10978,
+        "tokens": {
+          "usedInputTokens": 337,
+          "usedOutputTokens": 126
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F10",
+      "sha": "ef5ae2818aa61a45e1b611dfd3bb342a356d566daf59aef545e3c0e4fcd3655b",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 2244,
+        "rawFile": "F10.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The option that meets all the conditions is the 480 ml Screw lid, priced at $28.00 USD, in stock, and with no plastic contact; hot or cold.",
+          "lines": [
+            12,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "inputHash": "e95b07a74204284acd563856b7ad0fb4134bb90c7556cf0a641dcdaadf01d651",
+        "elapsedMs": 22441,
+        "tokens": {
+          "usedInputTokens": 1478,
+          "usedOutputTokens": 215
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The option that meets all the conditions is: 480 ml Screw, $28.00 USD, In stock",
+          "lines": [
+            31,
+            32,
+            53,
+            54,
+            55,
+            56,
+            76,
+            77
+          ]
+        },
+        "inputHash": "391c81d7afba1710a40337a5282940c9c5d601353816f6e68cc065b120a1db3d",
+        "elapsedMs": 20972,
+        "tokens": {
+          "usedInputTokens": 1977,
+          "usedOutputTokens": 130
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F11",
+      "sha": "f420a4d600aacb948871eb0f913025da7fdcfeb5f2d2d77a8bf3ee0aae03c077",
+      "A": {
+        "outcome": "successful",
+        "elapsedMs": 361,
+        "rawFile": "F11.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "conflict",
+          "answer": "The Estuary crossbody options contain wool or leather. The options with wool are: Narrow / Ink, Wide / Ink, Narrow / Clay, Wide / Clay. The options with leather are: Narrow, Wide, Shade, Ink Clay.",
+          "lines": [
+            26,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34
+          ]
+        },
+        "inputHash": "6a968b929dfd4c53935be3afbae933fab2b2ba9e3c2b30d38e57c9cd32b8ddf5",
+        "elapsedMs": 12890,
+        "tokens": {
+          "usedInputTokens": 689,
+          "usedOutputTokens": 152
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "Yes, the Estuary crossbody options that contain wool or leather are: Narrow / Ink, Wide / Ink, Narrow Clay, and Wide Clay.",
+          "lines": [
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "inputHash": "98f66f3faf37916f7c597b4a617e81ebc959c821f870afca616e336bd7733510",
+        "elapsedMs": 10914,
+        "tokens": {
+          "usedInputTokens": 859,
+          "usedOutputTokens": 83
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F12",
+      "sha": "a0adf6fe074bf7f5ee38621d74f52c6873ba943fce0a02aae63a216da5161957",
+      "A": {
+        "outcome": "blocked",
+        "elapsedMs": 2697,
+        "rawFile": "F12.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "Yes, there is a Spindle lamp that is both dimmable and supplied with a wall plug.",
+          "lines": [
+            15,
+            20,
+            21
+          ]
+        },
+        "inputHash": "88d5985d6706f5b22114fe9a36217baacbd30653f2d3685187f8aa59c23908a5",
+        "elapsedMs": 13858,
+        "tokens": {
+          "usedInputTokens": 1529,
+          "usedOutputTokens": 79
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "Yes, there is a Spindle lamp that is both dimmable and supplied with a wall plug.",
+          "lines": [
+            29,
+            30,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            76,
+            77,
+            78,
+            79
+          ]
+        },
+        "inputHash": "4a3cf41217c1729f14d5ff22031a740372a647250d1d6f5da0097ddfaefc59ba",
+        "elapsedMs": 22114,
+        "tokens": {
+          "usedInputTokens": 2099,
+          "usedOutputTokens": 105
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F13",
+      "sha": "358a3c93ea21a67d0bf486e881d717d293c983403431a15ee6bc4427c3a4cfb7",
+      "A": {
+        "outcome": "ambiguous",
+        "elapsedMs": 367,
+        "rawFile": "F13.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The in-stock Ledger journal with a linen cover and grid pages, at least 120 gsm, for no more than $25 is not available.",
+          "lines": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "inputHash": "2902b7640387df31a4d415d659cb4f84a43c19b3ea14b8af163c1bb40e3b5fd3",
+        "elapsedMs": 6387,
+        "tokens": {
+          "usedInputTokens": 250,
+          "usedOutputTokens": 94
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The requested item is not available in the provided options.",
+          "lines": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "inputHash": "ea2cd0d373e54c533cdda340097676688391f8734b54a79f0d0ef9a543627a55",
+        "elapsedMs": 6252,
+        "tokens": {
+          "usedInputTokens": 272,
+          "usedOutputTokens": 72
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F14",
+      "sha": "7cee597acd1f7c1e54ae6d38e1e3f643cdfd68a5b456e2184f10d4aba6b4092c",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 2180,
+        "rawFile": "F14.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Tall Ash Trestle riser has 12 cm of keyboard clearance.",
+          "lines": [
+            16,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40
+          ]
+        },
+        "inputHash": "788b828f9768688c9b0caefb1038b1c14b8db8aec47dbddc69ea92845f35451f",
+        "elapsedMs": 21176,
+        "tokens": {
+          "usedInputTokens": 1545,
+          "usedOutputTokens": 193
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "stock_omitted"
+          ],
+          "exactRow": 27
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Tall Ash Trestle riser has 12 cm of keyboard clearance.",
+          "lines": [
+            26,
+            27,
+            49,
+            50,
+            51,
+            74,
+            75,
+            76,
+            77
+          ]
+        },
+        "inputHash": "5a57a51219c1909ceea68b35d4a3dc0428b4a793e9fdcc9fac95ae32a0c568c4",
+        "elapsedMs": 23164,
+        "tokens": {
+          "usedInputTokens": 2115,
+          "usedOutputTokens": 129
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "stock_omitted"
+          ],
+          "exactRow": 27
+        }
+      }
+    },
+    {
+      "id": "F15",
+      "sha": "1f887c000a3238664c9495dab08e3eb72aae229226221a533834f9d34c19eeec",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 1814,
+        "rawFile": "F15.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "Yes, you can machine wash the Basket Fog Eveningfield throw on a cold cycle.",
+          "lines": [
+            18,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ]
+        },
+        "inputHash": "9a59397c1b2e9a58e441e5c206e8c9993f82eb3745a6fa9f86ebf2d60187219c",
+        "elapsedMs": 20936,
+        "tokens": {
+          "usedInputTokens": 1565,
+          "usedOutputTokens": 192
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 29
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "Yes, you can machine wash the Basket Fog Eveningfield throw on a cold cycle.",
+          "lines": [
+            27,
+            29,
+            30
+          ]
+        },
+        "inputHash": "cbf3858f9384004d81b8a2e0f4fa0ff170416dc9c0af4b64f6e5ceadc01e554a",
+        "elapsedMs": 17672,
+        "tokens": {
+          "usedInputTokens": 2107,
+          "usedOutputTokens": 76
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 29
+        }
+      }
+    },
+    {
+      "id": "F16",
+      "sha": "8d96c4377dbe7a723bebd9c3f1a67620dd1719429ed34c5df349d50cf243e74f",
+      "A": {
+        "outcome": "ambiguous",
+        "elapsedMs": 415,
+        "rawFile": "F16.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The question is unclear due to missing details such as the color and tassels.",
+          "lines": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "inputHash": "d56ae4d213275ff0d98b416c23dcee7ff3afd0f88893059219cc86decf63a22e",
+        "elapsedMs": 7198,
+        "tokens": {
+          "usedInputTokens": 232,
+          "usedOutputTokens": 104
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The information provided is insufficient to determine if there is a blue Waffle Shoreline towel without tassels, in stock for under $30.",
+          "lines": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "inputHash": "b25c05d67526a505e2900db5701b5a807cb09d34ef2343e67d2d6035ff659600",
+        "elapsedMs": 6675,
+        "tokens": {
+          "usedInputTokens": 254,
+          "usedOutputTokens": 88
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F17",
+      "sha": "9ea2539d0c3fa0b27bf97225f2e3346dc8cad50b7210439fd72be8f19b1e140d",
+      "A": {
+        "outcome": "ambiguous",
+        "elapsedMs": 381,
+        "rawFile": "F17.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Charcoal Trestle riser is the option that fits your needs and is in stock.",
+          "lines": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "inputHash": "3acb196692b7b1e0080dc74925fb821d20b022f6119a11880292fc1d5c1aea94",
+        "elapsedMs": 5850,
+        "tokens": {
+          "usedInputTokens": 253,
+          "usedOutputTokens": 80
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Charcoal Trestle riser is the only option that meets the criteria of being in stock, priced under $55, and has a height of 12 cm.",
+          "lines": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "inputHash": "a9a7f93ca7acff74dc4484246780c26e50acb49e77ce4cf36f98425ca34946bb",
+        "elapsedMs": 6705,
+        "tokens": {
+          "usedInputTokens": 275,
+          "usedOutputTokens": 98
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F18",
+      "sha": "e18098c1d4da7aa745fc171bd9932ddde8bff77a718467c41adabf161db3e39c",
+      "A": {
+        "outcome": "successful",
+        "elapsedMs": 655,
+        "rawFile": "F18.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The availability of the Shoreline towel is not specified for Alder Bay. The information provided only covers mainland shipping and does not mention shipping to Alder Bay.",
+          "lines": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26
+          ]
+        },
+        "inputHash": "8cc86f05734a46e05d4fc621256179254f8ecb64bbd947349804ddc743f98d00",
+        "elapsedMs": 15085,
+        "tokens": {
+          "usedInputTokens": 778,
+          "usedOutputTokens": 207
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "missing_exact_row"
+          ],
+          "exactRow": 30
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Shoreline towel with Waffle Shell weave and standard shipping will reach Alder Bay by Friday.",
+          "lines": [
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        "inputHash": "e65a5bbcfa5636005a4f99f57187b5da5fba27d87aab1cfe2a794ab24379d478",
+        "elapsedMs": 10678,
+        "tokens": {
+          "usedInputTokens": 986,
+          "usedOutputTokens": 71
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 30
+        }
+      }
+    },
+    {
+      "id": "F19",
+      "sha": "1605f78b42896728b1bfa326dcd85f410de5547e50705ee91f09a95db047fd6f",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 1889,
+        "rawFile": "F19.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The 240 g Unscented Stillroom candle will burn for approximately 18 hours.",
+          "lines": [
+            16,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ]
+        },
+        "inputHash": "a81d9c1fcee8a2cc82a69fdd29bdc1b7c0963490c3f91ed2007672fcf28fb342",
+        "elapsedMs": 22050,
+        "tokens": {
+          "usedInputTokens": 1569,
+          "usedOutputTokens": 196
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 29
+        }
+      },
+      "C": {
+        "response": {
+          "status": "conflict",
+          "answer": "The 240 g Unscented Stillroom candle's burn time is not published.",
+          "lines": [
+            28,
+            29,
+            50,
+            51,
+            52,
+            53
+          ]
+        },
+        "inputHash": "0bbe4107678ac5286eddbf23e557c129a354f363005730184c4e8a400a03e783",
+        "elapsedMs": 19632,
+        "tokens": {
+          "usedInputTokens": 2111,
+          "usedOutputTokens": 105
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "mixed_option_conflict"
+          ],
+          "exactRow": 29
+        }
+      }
+    },
+    {
+      "id": "F20",
+      "sha": "eb41eff0f172884c18bbdcade33ffd6e3bc0e4457d6cce3eca9d116732f0ad98",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 2133,
+        "rawFile": "F20.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Breakwater jacket cut that fits your chest comfortably over a jumper is Regular Roomy.",
+          "lines": [
+            12,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29
+          ]
+        },
+        "inputHash": "eae61fc9ee00282549c5993a9dc686e088155030956e95f4d861e217a3d441e0",
+        "elapsedMs": 22033,
+        "tokens": {
+          "usedInputTokens": 1465,
+          "usedOutputTokens": 193
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Breakwater jacket with a regular roomy cut will fit your chest comfortably over a jumper.",
+          "lines": [
+            29,
+            30,
+            31,
+            32
+          ]
+        },
+        "inputHash": "1602c96f5d7f210f6f083008b0ae32d17bdb182f626dae858c9984907e8d54f0",
+        "elapsedMs": 17118,
+        "tokens": {
+          "usedInputTokens": 1964,
+          "usedOutputTokens": 72
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F21",
+      "sha": "2246a510e9849726008c886a10e332b11870281d66a880713931356459a15d5f",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 1795,
+        "rawFile": "F21.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The personalised patch for the Wide Ink Estuary crossbody is priced at $9 extra. The option guide mentions that a personalised patch can be ordered for $9 extra. However, it does not specify if the patch can be returned unused within 30 days.",
+          "lines": [
+            18,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ]
+        },
+        "inputHash": "fa89c27f9c44cc8a31224ba264fdaf2f63c150f222c28f1e3a40b33e984fe38e",
+        "elapsedMs": 21490,
+        "tokens": {
+          "usedInputTokens": 1478,
+          "usedOutputTokens": 228
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "missing_display_price",
+            "price_disagrees"
+          ],
+          "exactRow": 31
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The Estuary crossbody option guide indicates that a personalised patch can be ordered for $9 extra. However, it does not specify if unused patches can be returned within 30 days.",
+          "lines": [
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45
+          ]
+        },
+        "inputHash": "22913ddf00cab13e750b767abc838b19c3b8a5ce52b95b809e0392fd8eb50787",
+        "elapsedMs": 27771,
+        "tokens": {
+          "usedInputTokens": 1977,
+          "usedOutputTokens": 215
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "untraced_number",
+            "missing_display_price",
+            "price_disagrees"
+          ],
+          "exactRow": 31
+        }
+      }
+    },
+    {
+      "id": "F22",
+      "sha": "06ad0ec4f64da4f36ab2d66a52b12a65cfe4531cc0f8bc1646f5a5ea6ff1514f",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 560,
+        "rawFile": "F22.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "Yes, you can return the Base Copper Spindle lamp for free within 14 days of delivery.",
+          "lines": [
+            15,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ]
+        },
+        "inputHash": "a90d0b68affd5396bdf8a8d70b7bfb4233b310888d661ff38c1fc980a51ad9b1",
+        "elapsedMs": 23295,
+        "tokens": {
+          "usedInputTokens": 1683,
+          "usedOutputTokens": 195
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 28
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "Yes, you can return the Base Copper Spindle lamp for free within 14 days of delivery.",
+          "lines": [
+            28,
+            59,
+            60,
+            61,
+            27,
+            28,
+            29,
+            30,
+            82,
+            83,
+            84,
+            85
+          ]
+        },
+        "inputHash": "7497dd149f9efe6e14ce99863e0e4def88821875400a8e42c1e21d73ad93d5cb",
+        "elapsedMs": 31034,
+        "tokens": {
+          "usedInputTokens": 2253,
+          "usedOutputTokens": 115
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": 28
+        }
+      }
+    },
+    {
+      "id": "F23",
+      "sha": "d47644cd7ce435f0d097934898f58c34679dda885ecde3d6472f6d95c54cf14f",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 2075,
+        "rawFile": "F23.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The 120 gsm Linen Ledger journal is sold out.",
+          "lines": [
+            16,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37
+          ]
+        },
+        "inputHash": "9026a75e8b41bc0559a500fcaf42ebe7cad27a3956b6e7effee2c25c89a0a893",
+        "elapsedMs": 28813,
+        "tokens": {
+          "usedInputTokens": 1531,
+          "usedOutputTokens": 190
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "unknown",
+          "answer": "The 120 gsm Linen Ledger journal will definitely stop your fountain pen from bleeding through.",
+          "lines": [
+            18,
+            26,
+            32,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46
+          ]
+        },
+        "inputHash": "4f50ac7c41a59d1ed7caf1eaaf5c6b46ef3827a278114bf0aff33247933255b3",
+        "elapsedMs": 25753,
+        "tokens": {
+          "usedInputTokens": 2101,
+          "usedOutputTokens": 196
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      }
+    },
+    {
+      "id": "F24",
+      "sha": "edf892b4cd87485c4bf305c2eae118e59b96b492d3e848bb945903a2a7665fa6",
+      "A": {
+        "outcome": "evidence_unavailable",
+        "elapsedMs": 2370,
+        "rawFile": "F24.raw.json"
+      },
+      "B": {
+        "response": {
+          "status": "unknown",
+          "answer": "The shopper should choose the Shoreline towel with the weave 'Waffle' and colour 'Blue'.",
+          "lines": [
+            18,
+            28,
+            30,
+            32,
+            34,
+            36,
+            38,
+            40,
+            42,
+            44,
+            46,
+            48,
+            50,
+            52,
+            54,
+            56
+          ]
+        },
+        "inputHash": "c3144838f57028d416881799ab096fbf394946287bc3b6cb444d6775cd511198",
+        "elapsedMs": 20991,
+        "tokens": {
+          "usedInputTokens": 1591,
+          "usedOutputTokens": 196
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved"
+          ],
+          "exactRow": null
+        }
+      },
+      "C": {
+        "response": {
+          "status": "conflict",
+          "answer": "The shopper wants a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less, and not blue. The conflicting options are the Waffle Blue and the Loop Shell. The Waffle Blue is not in stock, and the Loop Shell is not quick-drying.",
+          "lines": [
+            27,
+            28,
+            25,
+            26,
+            27,
+            28,
+            25,
+            26,
+            27,
+            28,
+            25,
+            26,
+            27,
+            28,
+            25,
+            26
+          ]
+        },
+        "inputHash": "7183b60bc5d3297148362ee9d354d1f0f0091ff00d0371ef5ef4a9982af06fd0",
+        "elapsedMs": 27951,
+        "tokens": {
+          "usedInputTokens": 2133,
+          "usedOutputTokens": 240
+        },
+        "audit": {
+          "decision": "withhold",
+          "flags": [
+            "unresolved",
+            "requires_option_review"
+          ],
+          "exactRow": null
+        }
+      }
+    }
+  ]
+}
