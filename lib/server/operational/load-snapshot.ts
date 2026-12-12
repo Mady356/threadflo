@@ -77,9 +77,10 @@ async function rowsForParents(
   const out: SnapshotRow[] = [];
   for (let start = 0; start < chunks.length && out.length < limit; start += 4) {
     const results = await mapConcurrent(chunks.slice(start, start + 4), 4, async chunk => {
-      const res = await perfSpan(`db_${table}`,()=>admin.from(table).select("*").in(column, chunk).limit(limit - out.length));
+      // One chunk can also exceed max_rows (many stock rows per product), so it pages too.
+      const res = await paged(`db_${table}`, (from, to, count) => admin.from(table).select("*", count ? { count: "exact" } : undefined).in(column, chunk).order("id").range(from, to), limit - out.length);
       if (res.error) throw new Error(res.error.message);
-      return (res.data || []) as SnapshotRow[];
+      return res.data as SnapshotRow[];
     });
     out.push(...results.flat());
   }
@@ -91,7 +92,15 @@ async function rowsForParents(
  * /api/operational/query returns it. Child rows are loaded only for parents
  * that belong to that business.
  */
-export async function loadOperationalSnapshot(actor: OperationalActor) {
+export type SnapshotPart = "jobs" | "movements" | "accounting";
+const skipped = async () => ({ data: [] as PagedRow[], error: null as QueryError });
+/**
+ * `skip` leaves out parents a server-side caller does not read (Purchase source
+ * reads products, stock, purchases, sales lines, parties and media). Skipped
+ * parts come back empty; the client snapshot route never skips.
+ */
+export async function loadOperationalSnapshot(actor: OperationalActor, options: { skip?: SnapshotPart[] } = {}) {
+  const skip = new Set(options.skip || []);
   const admin = createSupabaseAdminClient();
   const bg = actor.businessGroupId;
   const peopleTask = loadBusinessPeople(admin,actor);
@@ -101,7 +110,6 @@ export async function loadOperationalSnapshot(actor: OperationalActor) {
 
   const [
     products,
-    units,
     movements,
     purchases,
     sales,
@@ -114,20 +122,21 @@ export async function loadOperationalSnapshot(actor: OperationalActor) {
     businessPeople,
   ] = await Promise.all([
     paged("db_products",(from,to,count)=>admin.from("products").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.products),
-    paged("db_inventory_units",(from,to,count)=>admin.from("inventory_units").select("*, products!inner(business_group_id)",count?{count:"exact"}:undefined).eq("products.business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.units),
-    paged("db_inventory_movements",(from,to,count)=>admin.from("inventory_movements").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.movements),
+    skip.has("movements")?skipped():paged("db_inventory_movements",(from,to,count)=>admin.from("inventory_movements").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.movements),
     paged("db_purchase_entries",(from,to,count)=>admin.from("purchase_entries").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.purchases),
     paged("db_sale_entries",(from,to,count)=>admin.from("sale_entries").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.sales),
-    paged("db_production_jobs",(from,to,count)=>admin.from("production_jobs").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.jobs),
+    skip.has("jobs")?skipped():paged("db_production_jobs",(from,to,count)=>admin.from("production_jobs").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.jobs),
     paged("db_inventory_locations",(from,to,count)=>admin.from("inventory_locations").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.locations),
     paged("db_external_parties",(from,to,count)=>admin.from("external_parties").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.parties),
     paged("db_company_entities",(from,to,count)=>admin.from("company_entities").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.companyEntities),
-    paged("db_accounting_transactions",(from,to,count)=>admin.from("accounting_transactions").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.accounting),
+    skip.has("accounting")?skipped():paged("db_accounting_transactions",(from,to,count)=>admin.from("accounting_transactions").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.accounting),
     paged("db_media_assets",(from,to,count)=>admin.from("media_assets").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.media),
     peopleTask,
   ]);
 
   const groupRow=await groupTask;
+  const unitRows = products.error ? { data: [] as SnapshotRow[], truncated: false } : await rowsForParents(admin, "inventory_units", "product_id", (products.data || []).map((row) => String(row.id)), PARENT_LIMITS.units).catch(() => { throw new SnapshotUnavailable("parents"); });
+  const units = { data: unitRows.data, error: null as QueryError };
   if(groupRow.error)throw new SnapshotUnavailable("group");
   const parentErrors = [products, units, movements, purchases, sales, jobs, locations, parties, companyEntities, accounting, media]
     .map((result) => result.error?.message)
@@ -192,6 +201,7 @@ export async function loadOperationalSnapshot(actor: OperationalActor) {
     { name: "saleLines", rows: saleLines.data.length, limit: CHILD_LIMIT },
   ]);
   if (purchaseLines.truncated) hit.push("purchaseLines");
+  if (unitRows.truncated) hit.push("inventoryUnits");
   if (saleLines.truncated) hit.push("saleLines");
 
   const rawData = {
