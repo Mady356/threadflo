@@ -1,0 +1,478 @@
+{
+  "cases": {
+    "purchase: double tap Confirm purchase": {
+      "result": "pass",
+      "seconds": 3.073,
+      "requests": 1,
+      "purchases": 1,
+      "receivedQuantity": 4
+    },
+    "purchase: connection drops before the server commits, then retry": {
+      "result": "pass",
+      "seconds": 5.102,
+      "table": {
+        "action": "Purchase receipt",
+        "failure": "Connection dropped before the server received Confirm purchase",
+        "staffSaw": "“Not recorded.” “Nothing from this attempt was saved and your draft is kept.”",
+        "beforeRetry": "Nothing posted: no purchase, stock, movement or payment (1 request, dropped before the server); draft reopens after refresh",
+        "afterRetry": "1 purchase, 3 pieces in stock",
+        "retryClear": "Yes: told it was not recorded and to confirm again"
+      },
+      "changesAfterRetry": {
+        "postedPurchases": 1,
+        "stockUnits": 3,
+        "stockMovements": 1,
+        "accountingRows": 1
+      }
+    },
+    "purchase: response lost after commit, then retry": {
+      "result": "pass",
+      "seconds": 3.254,
+      "table": {
+        "action": "Purchase receipt",
+        "failure": "Server committed; reply lost",
+        "staffSaw": "“Purchase recorded” “Already recorded before the connection dropped.” “Nothing was added twice.”",
+        "beforeRetry": "1 purchase, 3 pieces already in stock",
+        "afterRetry": "No retry needed: the app read the saved purchase and opened it; still 1 purchase",
+        "retryClear": "Yes: no retry asked for"
+      },
+      "changesAfterRetry": {
+        "postedPurchases": 1,
+        "stockUnits": 3,
+        "stockMovements": 1,
+        "accountingRows": 1
+      }
+    },
+    "purchase: refresh after submit, then reopen and confirm again": {
+      "result": "pass",
+      "seconds": 3.575,
+      "afterRefresh": "shows Purchase recorded"
+    },
+    "purchase: same draft posted from two tabs at once": {
+      "result": "pass",
+      "seconds": 3.077,
+      "statuses": [
+        200,
+        200
+      ]
+    },
+    "sale: double tap Finalize invoice": {
+      "result": "pass",
+      "seconds": 3.545,
+      "confirmRequests": 1,
+      "distinctEventIds": 1,
+      "status": "confirmed",
+      "invoice": "TF/2627/0000001",
+      "paid": 450,
+      "payments": 1,
+      "confirmations": 1,
+      "piece": "archived",
+      "ledgerRows": 0
+    },
+    "sale: connection drops before the server commits, then retry": {
+      "result": "pass",
+      "seconds": 11.229,
+      "table": {
+        "action": "Sale",
+        "failure": "Connection dropped before the server received Finalize invoice",
+        "staffSaw": "“Check invoice status” “Do not issue a second invoice.”; after reopening: “A previous operation needs reconciliation.” “Check its result before retrying.” “Check saved result” “Retry same operation”; after [Check saved result]: “Retry uses the same operation ID.” “Check saved result” “Retry same operation”; staff press [Retry same operation]",
+        "beforeRetry": "Draft still active, cap in stock, no invoice, receipt or movement",
+        "afterRetry": "1 invoice TF/2627/0000002, ₹450 cash once, cap left stock",
+        "retryClear": "Yes: the status check says no completed operation and that retry reuses the same operation"
+      },
+      "confirmRequests": 2,
+      "distinctEventIds": 1,
+      "changesAfterRetry": {
+        "stockUnits": 1,
+        "stockMovements": 1,
+        "confirmedSales": 1,
+        "salesReceipts": 1,
+        "accountingRows": 2
+      }
+    },
+    "sale: response lost after commit, then check status": {
+      "result": "pass",
+      "seconds": 2.848,
+      "table": {
+        "action": "Sale",
+        "failure": "Server committed; reply lost",
+        "staffSaw": "“Check invoice status” “Do not issue a second invoice.”",
+        "beforeRetry": "Invoice TF/2627/0000003 issued, ₹450 recorded, cap out of stock",
+        "afterRetry": "Check invoice status shows the same invoice; nothing added",
+        "retryClear": "Yes: told to check status first and not issue a second invoice"
+      },
+      "confirmRequests": 1,
+      "changesAfterRetry": {
+        "stockUnits": 1,
+        "stockMovements": 1,
+        "confirmedSales": 1,
+        "salesReceipts": 1,
+        "accountingRows": 2
+      },
+      "status": "confirmed",
+      "invoice": "TF/2627/0000003",
+      "paid": 450,
+      "payments": 1,
+      "confirmations": 1,
+      "piece": "archived",
+      "ledgerRows": 0
+    },
+    "sale: refresh after submit": {
+      "result": "pass",
+      "seconds": 4.737,
+      "confirmRequests": 1,
+      "afterRefresh": "shows the issued invoice",
+      "status": "confirmed",
+      "invoice": "TF/2627/0000004",
+      "paid": 450,
+      "payments": 1,
+      "confirmations": 1,
+      "piece": "archived",
+      "ledgerRows": 0
+    },
+    "sale: same sale finalized from two tabs at once": {
+      "result": "pass",
+      "seconds": 18.635,
+      "statuses": [
+        200,
+        409,
+        200
+      ],
+      "secondTab": "Local preview Sales New sale Sell Sales Orders Another operator changed this visit. Reload the saved version before continuing.Reload saved visit Synthetic Buyer No photo Synthetic baseball cap From ₹450 1 1 pcs · View cart · ₹450 Purchase Production Sales More Checkout Retail Wholesale Synthetic Bu",
+      "status": "confirmed",
+      "invoice": "TF/2627/0000005",
+      "paid": 450,
+      "payments": 1,
+      "confirmations": 1,
+      "piece": "archived",
+      "ledgerRows": 0
+    },
+    "sale: one piece sold in two different sales at once": {
+      "result": "pass",
+      "seconds": 3.746,
+      "statuses": [
+        200,
+        409
+      ],
+      "outcomes": [
+        "active",
+        "confirmed"
+      ]
+    },
+    "sales list: a returned invoice says so": {
+      "result": "pass",
+      "seconds": 3.578,
+      "beforeReturn": "TF/2627/0000007 · Synthetic Buyer 1 pcs · 12 Dec · Paid · Cash ₹450",
+      "afterReturn": "TF/2627/0000007 · Synthetic Buyer 1 pcs · 12 Dec · Returned ₹450 · Settled · Cash ₹450",
+      "capsOnSale": {
+        "beforeReturn": 25,
+        "afterReturn": 26
+      },
+      "accountingRows": {
+        "beforeReturn": 0,
+        "afterReturn": 1
+      },
+      "earlyMorningRefusal": null
+    },
+    "production: double tap Record receipt": {
+      "result": "pass",
+      "seconds": 3.608,
+      "receiveRequests": 1,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "screen": "Local preview JI/F80C77F288C441B6 Synthetic Cap Embroiderer ··· Receipt recorded. Check the original save before submitting edited information. Synthetic Cap Embroiderer · Embroidery Synthetic baseball cap Synthetic baseball cap · Product detail Production complete All 1 pcs accepted 1 pcs sent · 1 pcs returned 1 pcs accepted Finished 2026-12-12 · due was not set Prepare next step Sent 1 pcs · from Main Store Floor › Expected back · 0 references › Job slip · revision 3 For the job worker: work, ",
+      "status": "completed",
+      "revision": 3,
+      "receipts": 1,
+      "sourcePiece": "archived",
+      "outputUnits": 1,
+      "outputQuantity": 1
+    },
+    "production: response lost after commit": {
+      "result": "pass",
+      "seconds": 3.625,
+      "table": {
+        "action": "Production receive",
+        "failure": "Server committed; reply lost",
+        "staffSaw": "“Local preview JI/6547EF983F4148DC Synthetic Cap Embroiderer ··· Receipt recorded.”",
+        "beforeRetry": "1 receipt recorded, cap back in stock",
+        "afterRetry": "No retry needed: the app checked the operation ID by itself. Still 1 receipt",
+        "retryClear": "Yes"
+      },
+      "receiveRequests": 1,
+      "screen": "Local preview JI/6547EF983F4148DC Synthetic Cap Embroiderer ··· Receipt recorded. Synthetic Cap Embroiderer · Embroidery Synthetic baseball cap Synthetic baseball cap · Product detail Production complete All 1 pcs accepted 1 pcs sent · 1 pcs returned 1 pcs accepted Finished 2026-12-12 · due was not set Prepare next step Sent 1 pcs · from Main Store Floor › Expected back · 0 references › Job slip · revision 3 For the job worker: work, quantities, instructions and rate View PDF Print with Bridge S",
+      "status": "completed",
+      "revision": 3,
+      "receipts": 1,
+      "sourcePiece": "archived",
+      "outputUnits": 1,
+      "outputQuantity": 1
+    },
+    "production: connection drops before the server saves": {
+      "result": "pass",
+      "seconds": 4.902,
+      "table": {
+        "action": "Production receive",
+        "failure": "Connection dropped before the server saved",
+        "staffSaw": "“Not saved.” “Nothing from this attempt was recorded.” “Retry identical request to send the same entry again.” “Retry identical request”",
+        "beforeRetry": "0 receipts, cap still at the karigar",
+        "afterRetry": "After [Retry identical request]: 1 receipt, same operation ID",
+        "retryClear": "Yes"
+      },
+      "receiveRequests": 2,
+      "distinct": 1,
+      "screen": "Receive items\nNot saved. Nothing from this attempt was recorded. Retry identical request to send the same entry again.\nCheck save status\nRetry identical request\nSynthetic Cap Embroiderer\n·\nEmbroidery\n·\nJI/A84D8D380C2E4C66\nWhat was sent\nSynthetic baseball cap\n·\n1\npcs\nWhat came back today\nReceive all remaining (\n1 pcs\n)\nScan returned piece\nSynthetic baseball cap\nUF-50799340-05b4-4a27-bfb3-efbb6258ebaa\nHold for inspection\nReceive at\nCancel\nRecord receipt\n·\n1 pcs\n1 pcs\naccepted ·\nNo quantities\nheld",
+      "after": "Local preview JI/A84D8D380C2E4C66 Synthetic Cap Embroiderer ··· Original operation confirmed saved. Synthetic Cap Embroiderer · Embroidery Synthetic baseball cap Synthetic baseball cap · Product detail Production complete All 1 pcs accepted 1 pcs sent · 1 pcs returned 1 pcs accepted Finished 2026-12-12 · due was not set Prepare next step Sent 1 pcs · from Main Store Floor › Expected back · 0 references › Job slip · revision 3 For the job worker: work, quantities, instructions and rate View PDF P",
+      "status": "completed",
+      "revision": 3,
+      "receipts": 1,
+      "sourcePiece": "archived",
+      "outputUnits": 1,
+      "outputQuantity": 1
+    },
+    "production: refresh after submit": {
+      "result": "pass",
+      "seconds": 6.363,
+      "table": {
+        "action": "Production receive",
+        "failure": "Page refreshed while saving",
+        "staffSaw": "“Local preview JI/9BA013098B274F89 Synthetic Cap Embroiderer ··· Original operation confirmed saved.”",
+        "beforeRetry": "1 receipt recorded",
+        "afterRetry": "No retry needed: checked on reopen. Still 1 receipt",
+        "retryClear": "Yes"
+      },
+      "receiveRequests": 1,
+      "screen": "Local preview JI/9BA013098B274F89 Synthetic Cap Embroiderer ··· Original operation confirmed saved. Synthetic Cap Embroiderer · Embroidery Synthetic baseball cap Synthetic baseball cap · Product detail Production complete All 1 pcs accepted 1 pcs sent · 1 pcs returned 1 pcs accepted Finished 2026-12-12 · due was not set Prepare next step Sent 1 pcs · from Main Store Floor › Expected back · 0 references › Job slip · revision 3 For the job worker: work, quantities, instructions and rate View PDF P",
+      "status": "completed",
+      "revision": 3,
+      "receipts": 1,
+      "sourcePiece": "archived",
+      "outputUnits": 1,
+      "outputQuantity": 1
+    },
+    "production: second employee records a job already received on another screen": {
+      "result": "pass",
+      "seconds": 3.962,
+      "statuses": [
+        200,
+        409
+      ],
+      "secondScreenSaw": "“Already received on another screen.” “Nothing was added by this attempt.” “Close this to see the recorded receipt.”",
+      "status": "completed",
+      "revision": 3,
+      "receipts": 1,
+      "sourcePiece": "archived",
+      "outputUnits": 1,
+      "outputQuantity": 1
+    },
+    "production scan: camera blocked, label of a piece back from the karigar opens that exact piece": {
+      "result": "pass",
+      "seconds": 4.359,
+      "cameraState": "Scan for Production Scan an item label to open that item. Job slips open their matching job. Camera access is off Allow camera access for Threadflo in browser or device settings, then try again. Try camera again Manual entry still works Your code and current work are kept. Label or item code Find Fu",
+      "historyRows": 2,
+      "resolver": {
+        "production": "exact piece",
+        "find": "exact piece",
+        "sales": "exact piece"
+      },
+      "opened": "/scan/item/4b417d8f-42ca-40c0-a914-9bf489e3078e"
+    },
+    "production scan: no camera API, typed job slip opens that job": {
+      "result": "pass",
+      "seconds": 4.788,
+      "cameraState": "Scan for Production Scan an item label to open that item. Job slips open their matching job. Live scanning unavailable This device cannot use the camera scanner. Enter the printed code below. Manual entry is ready Enter the printed code below to continue. Label or item code Find Full code under the ",
+      "opened": "JI/E8157797BD0B47ED"
+    },
+    "diagnostics: every posting attempt is traceable by operation ID": {
+      "result": "pass",
+      "seconds": 4.782,
+      "traced": {
+        "purchase": {
+          "operationId": "8a060756-791e-46e7-a568-3833bd60a2ca",
+          "replayStatus": 200,
+          "rows": [
+            "purchase.created first success",
+            "purchase.created replay recovered"
+          ]
+        },
+        "sale": {
+          "operationId": "d141ac97-6b61-4a55-a264-2adbea15c6f0",
+          "replayStatus": 200,
+          "rows": [
+            "sale.completed first success",
+            "sale.completed replay recovered"
+          ]
+        },
+        "production": {
+          "operationId": "cce21ccc-b1ad-4f0c-9730-b21a6a6ef17a",
+          "replayStatus": 200,
+          "rows": [
+            "production.receipt_created first success",
+            "production.receipt_created replay recovered"
+          ]
+        }
+      },
+      "refused": [
+        {
+          "name": "production.receipt_failed",
+          "n": 1
+        },
+        {
+          "name": "sale.failed",
+          "n": 1
+        }
+      ],
+      "totals": [
+        {
+          "name": "production.receipt_created",
+          "kind": "first",
+          "n": 6
+        },
+        {
+          "name": "production.receipt_created",
+          "kind": "replay",
+          "n": 1
+        },
+        {
+          "name": "production.receipt_failed",
+          "kind": "refused",
+          "n": 1
+        },
+        {
+          "name": "purchase.created",
+          "kind": "first",
+          "n": 6
+        },
+        {
+          "name": "purchase.created",
+          "kind": "replay",
+          "n": 1
+        },
+        {
+          "name": "sale.completed",
+          "kind": "first",
+          "n": 7
+        },
+        {
+          "name": "sale.completed",
+          "kind": "replay",
+          "n": 1
+        },
+        {
+          "name": "sale.failed",
+          "kind": "refused",
+          "n": 1
+        }
+      ]
+    },
+    "fresh session: stock, payments and jobs match the hand count": {
+      "result": "pass",
+      "seconds": 1.292,
+      "purchasedQty": 32,
+      "soldPieces": 6,
+      "atWorker": 1,
+      "jobs": 6,
+      "expectedStock": 25,
+      "catalogueStock": 25,
+      "cashReceived": 2700,
+      "databaseByStatus": {
+        "in_production": 1,
+        "in_stock": 25,
+        "sold": 6
+      },
+      "trace": [
+        {
+          "step": "Purchase INT-DBL-df7e23",
+          "quantity": 4
+        },
+        {
+          "step": "Purchase INT-PRE-17dd6d (pre-commit drop, retried)",
+          "quantity": 3
+        },
+        {
+          "step": "Purchase INT-LOST-ff6d44 (reply lost, found automatically)",
+          "quantity": 3
+        },
+        {
+          "step": "Purchase INT-RELOAD-b3b464",
+          "quantity": 2
+        },
+        {
+          "step": "Purchase INT-TABS-2b0ad9",
+          "quantity": 5
+        },
+        {
+          "step": "Stock purchase for Sales and Production",
+          "quantity": 15
+        },
+        {
+          "step": "Sale TF/2627/0000001",
+          "quantity": -1
+        },
+        {
+          "step": "Sale TF/2627/0000002",
+          "quantity": -1
+        },
+        {
+          "step": "Sale TF/2627/0000003",
+          "quantity": -1
+        },
+        {
+          "step": "Sale TF/2627/0000004",
+          "quantity": -1
+        },
+        {
+          "step": "Sale TF/2627/0000005",
+          "quantity": -1
+        },
+        {
+          "step": "Sale of one cap raced in two sales (one confirmed)",
+          "quantity": -1
+        },
+        {
+          "step": "Sale TF/2627/0000007 then returned to stock",
+          "quantity": 0
+        },
+        {
+          "step": "Job JI/F80C77F288C441B6 issued and received back",
+          "quantity": 0
+        },
+        {
+          "step": "Job JI/6547EF983F4148DC issued and received back",
+          "quantity": 0
+        },
+        {
+          "step": "Job JI/A84D8D380C2E4C66 issued and received back",
+          "quantity": 0
+        },
+        {
+          "step": "Job JI/9BA013098B274F89 issued and received back",
+          "quantity": 0
+        },
+        {
+          "step": "Job JI/6EF47E81096C46EB issued and received back",
+          "quantity": 0
+        },
+        {
+          "step": "Job JI/37EB47F4FD594DDE issued and received back (scan case)",
+          "quantity": 0
+        },
+        {
+          "step": "Job JI/E8157797BD0B47ED issued for the job-slip scan; not received, so 1 cap stays with the karigar",
+          "quantity": -1
+        }
+      ]
+    }
+  },
+  "failures": [],
+  "fixture": {
+    "business": "Synthetic Cap Counter",
+    "product": "CAP-01",
+    "candidate": "a07527e416c43f1a96f6facda3d1b38ce5d9dbed"
+  },
+  "stockAfterPurchases": 25,
+  "pageErrors": []
+}
