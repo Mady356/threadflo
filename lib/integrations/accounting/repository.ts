@@ -68,6 +68,15 @@ function isMemoryBackend() {
   return !hasSupabaseAdminClient();
 }
 
+export async function getAccountingConnectionStatus(businessId: string) {
+  if (isMemoryBackend()) return getAccountingConnection(businessId);
+  const { data, error } = await createSupabaseAdminClient().from("accounting_connections")
+    .select("id,status,provider_organization_id,provider_organization_name")
+    .eq("business_id", businessId).eq("provider", "zoho_books").maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export async function getAccountingConnection(
   businessId: string,
   provider: AccountingProvider = "zoho_books",

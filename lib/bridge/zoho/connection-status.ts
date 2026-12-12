@@ -3,10 +3,10 @@ import {
   hasSupabaseAdminClient,
 } from "@/lib/supabase/admin";
 import { AccountingService } from "@/lib/integrations/accounting/service";
-import { getAccountingConnection } from "@/lib/integrations/accounting/repository";
+import { getAccountingConnectionStatus } from "@/lib/integrations/accounting/repository";
 
 export async function readZohoStatus(businessId: string) {
-  const c = await getAccountingConnection(businessId);
+  const c = await getAccountingConnectionStatus(businessId);
   const configured = AccountingService.isZohoConfigured();
   const base = { configured, company: c?.provider_organization_name || null };
   if (!c || c.status === "disconnected")
