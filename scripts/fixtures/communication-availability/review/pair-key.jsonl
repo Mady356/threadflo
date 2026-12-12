@@ -1,0 +1,24 @@
+{"id":"R01","pair":"P05","member":"a","changed":"reply: Haan vs Nahi"}
+{"id":"R02","pair":"P02","member":"b","changed":"reply: adds 'Sirf'"}
+{"id":"R03","pair":"P06","member":"a","changed":"reply: bare count vs count in another colour"}
+{"id":"R04","pair":"P09","member":"b","changed":"reply: 'bhi nahi' vs 'hi'"}
+{"id":"R05","pair":"P10","member":"b","changed":"reply: size"}
+{"id":"R06","pair":"P12","member":"b","changed":"reply: adds another colour"}
+{"id":"R07","pair":"P01","member":"a","changed":"reply: count with another size named vs bare count"}
+{"id":"R08","pair":"P12","member":"a","changed":"reply: adds another colour"}
+{"id":"R09","pair":"P03","member":"b","changed":"reply: adds 'Only'"}
+{"id":"R10","pair":"P07","member":"b","changed":"reply: substitute product with and without a denial"}
+{"id":"R11","pair":"P04","member":"b","changed":"question: colour"}
+{"id":"R12","pair":"P07","member":"a","changed":"reply: substitute product with and without a denial"}
+{"id":"R13","pair":"P11","member":"b","changed":"question: size"}
+{"id":"R14","pair":"P06","member":"b","changed":"reply: bare count vs count in another colour"}
+{"id":"R15","pair":"P02","member":"a","changed":"reply: adds 'Sirf'"}
+{"id":"R16","pair":"P05","member":"b","changed":"reply: Haan vs Nahi"}
+{"id":"R17","pair":"P01","member":"b","changed":"reply: count with another size named vs bare count"}
+{"id":"R18","pair":"P08","member":"b","changed":"question: product"}
+{"id":"R19","pair":"P10","member":"a","changed":"reply: size"}
+{"id":"R20","pair":"P03","member":"a","changed":"reply: adds 'Only'"}
+{"id":"R21","pair":"P08","member":"a","changed":"question: product"}
+{"id":"R22","pair":"P11","member":"a","changed":"question: size"}
+{"id":"R23","pair":"P09","member":"a","changed":"reply: 'bhi nahi' vs 'hi'"}
+{"id":"R24","pair":"P04","member":"a","changed":"question: colour"}

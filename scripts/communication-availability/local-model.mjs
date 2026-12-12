@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { ALIAS, MODEL_SHA, decode, keyFor } from "./candidate.mjs";
 
 export function localPredictor(cache, reply, trace = {}) {
-  return async function predict(request) {
+  return async function predict(request, check = decode) {
     const path = join(cache, keyFor(request) + ".json");
     try {
       const saved = JSON.parse(await readFile(path, "utf8"));
@@ -22,7 +22,7 @@ export function localPredictor(cache, reply, trace = {}) {
     assert.equal(body.model, ALIAS);
     assert.equal(body.choices?.[0]?.finish_reason, "stop");
     const content = body.choices[0].message.content;
-    decode(reply, content);
+    check(reply, content);
     const usage = body.usage;
     trace.usage = usage;
     const temp = path + "." + randomUUID();

@@ -54,13 +54,12 @@ export function decode(reply, content) {
 }
 
 /** Caller supplies only an already attributed question/reply pair. No channel access or writes. */
-export async function assess(pair, predict, { routeExact = true } = {}) {
+export async function assess(pair, predict, { routeExact = true, request: build = requestFor, decode: read = decode } = {}) {
   if (!pair.linked || !pair.question?.trim() || !pair.reply?.trim()) {
     return { status: "unconfirmed", evidence: null, via: "unlinked" };
   }
   const exact = routeExact && exactReply(pair.reply);
   if (exact) return { status: exact, evidence: pair.reply, via: "rule" };
-  const request = requestFor(pair.question, pair.reply);
-  const answer = await predict(request);
-  return { ...decode(pair.reply, answer), via: "model" };
+  const answer = await predict(build(pair.question, pair.reply), read);
+  return { ...read(pair.reply, answer), via: "model" };
 }
