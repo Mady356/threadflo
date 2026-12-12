@@ -40,3 +40,24 @@ test("referent: same attribution gate, exact rule and receipt keys separate from
   for (const output of ['{"excerpt":0,"refers_to":"pickup","status":"available"}', '{"excerpt":9,"refers_to":"requested_item","status":"available"}',
     '{"excerpt":0,"status":"available"}']) assert.throws(() => decodeReferent(pair.reply, output));
 });
+import { createHash } from "node:crypto";
+import { checkLabels, evidenceRight, summarize } from "./score-review.mjs";
+test("review scorer: rejects labels that are not frozen, named and independent", () => {
+  const raw = '{"id":"X1","question":"q","reply":"r"}\n';
+  const ok = { cases_sha256: createHash("sha256").update(raw).digest("hex"), reviewer: "R", independent: true,
+    labels: [{ id: "X1", status: "available", support: "r" }] };
+  assert.equal(checkLabels(ok, raw).length, 1);
+  for (const bad of [{ ...ok, cases_sha256: "0" }, { ...ok, reviewer: " " }, { ...ok, independent: false }, { ...ok, labels: [] }])
+    assert.throws(() => checkLabels(bad, raw));
+});
+test("review scorer: counts each error type, needs evidence for a pair, and leaves blank labels unscored", () => {
+  const labels = [{ id: "A", status: "unconfirmed", support: "Five Large left" }, { id: "B", status: "available", support: "five left" },
+    { id: "C", status: "", ambiguous: true, support: "" }];
+  const key = [{ id: "A", pair: "P1" }, { id: "B", pair: "P1" }, { id: "C", pair: "P2" }];
+  const rows = [{ id: "A", actual: "available", evidence: "Five Large left.", via: "model", cached: false, ms: 5 },
+    { id: "B", actual: "available", evidence: "Yes", via: "model", cached: true, ms: 1 }, { id: "C", actual: "unavailable", evidence: "x", via: "rule" }];
+  const s = summarize(labels, key, rows).summary;
+  assert.deepEqual([s.scored, s.right, s.rightWithEvidence, s.falseAvailabilityClaims, s.falseStockouts, s.pairsDecisionsAndEvidenceRight,
+    s.modelCalls, s.cacheHits, s.exactRule], [2, 1, 0, 1, 0, "0/12", 1, 1, 1]);
+  assert.ok(evidenceRight("Yes, five left.", "five left") && !evidenceRight("Yes", "five left"));
+});
