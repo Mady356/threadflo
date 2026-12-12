@@ -176,6 +176,35 @@ function jsonld(doc: Document): ListingCapture["jsonld"] {
     });
 }
 
+/** Lines of the product description (the merchant's own copy, shown on the product page). */
+export function descriptionLines(html: string): string[] {
+  return html
+    .replace(/<(br|\/p|\/li|\/h\d|\/div|\/tr)[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .split(/\n|(?<=[.!?])\s+(?=[A-Z])/)
+    .map(clean)
+    // Flattened copy ("Size guide IN CM Small 54 cm - 56 cm ...") has no sentence breaks: cut it into readable pieces.
+    .flatMap((l) => (l.length <= 280 ? [l] : (l.match(/.{1,240}(?:\s|$)/g) ?? []).map(clean)))
+    .filter((l) => l.length >= 3);
+}
+
+/**
+ * Fill a capture's text topics from its description when the static page read
+ * found little: most Shopify themes render the description server-side but
+ * their policy and size tabs with JavaScript.
+ */
+export function withDescriptionText<T extends ListingCapture & { description?: string }>(c: T, lines = descriptionLines(c.description ?? "")): T {
+  const text = { ...c.text } as ListingCapture["text"];
+  for (const [k, re] of Object.entries(TOPIC_RE) as [TextTopic, RegExp][]) {
+    const have = new Set(text[k] ?? []);
+    for (const l of lines) if (re.test(l) && have.size < 10) have.add(l);
+    text[k] = [...have];
+  }
+  return { ...c, text };
+}
+
 /** Build a listing capture from the product JSON and the product page HTML. */
 export function captureFromPage(host: string, product: ShopifyProduct, doc: Document, capturedAt: string, extra: { image_colours?: string[] } = {}): ListingCapture & { image_colours?: string[]; description?: string } {
   const ld = jsonld(doc);
@@ -185,8 +214,9 @@ export function captureFromPage(host: string, product: ShopifyProduct, doc: Docu
   const collapsedText = Object.fromEntries(Object.entries(TOPIC_RE).map(([k, re]) => [k, pick(collapsed, re, 6)]).filter(([, v]) => (v as string[]).length)) as ListingCapture["collapsed_text"];
   const price = minPrice(product);
   const v0 = product.variants.find((v) => v.price === price) ?? product.variants[0];
-  return {
+  return withDescriptionText({
     schema: CAPTURE_SCHEMA,
+    rendering: "static_html",
     url: productURL(host, product.handle),
     host: host.replace(/^www\./, ""),
     captured_at: capturedAt,
@@ -211,7 +241,7 @@ export function captureFromPage(host: string, product: ShopifyProduct, doc: Docu
     collapsed_text: collapsedText,
     ...(extra.image_colours ? { image_colours: extra.image_colours } : {}),
     description: clean(product.body_html.replace(/<[^>]+>/g, " ")).slice(0, 2000),
-  };
+  }, descriptionLines(product.body_html));
 }
 
 /** Fetch one product (JSON with availability + page HTML) and capture it. */

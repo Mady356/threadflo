@@ -81,3 +81,16 @@ test("saree and T-shirt studies import as observed evidence with their rejected 
   await expect(page.getByTestId("catalogue")).toContainText("Black Basic T-Shirt");
   await page.screenshot({ path: `${shots}/05-tshirts-review.png`, fullPage: true });
 });
+
+test("automatic V3 study: competitors chosen by the pipeline, unseen sections left unknown", async ({ page }) => {
+  await signInAsOperator(page);
+  await openStudy(page, /Turbo Blaze Cap/);
+  await expect(page.getByTestId("catalogue")).toContainText("Turbo Blaze Cap");
+  // Static HTML cannot see delivery widgets: unknown, not "does not state".
+  await expect(page.getByTestId("catalogue")).toContainText(/delivery: Not checked/i);
+  await expect(page.getByTestId("people-said").locator('[data-theme="sizing"]')).toContainText("Bluorng");
+  await expect(page.getByTestId("discarded")).toContainText("a different market tier");
+  await expect(page.getByTestId("evidence-kinds")).toBeVisible();
+  await expect(page.getByTestId("kind-measured")).toContainText("0");
+  await page.screenshot({ path: `${shots}/06-auto-cap-review.png`, fullPage: true });
+});

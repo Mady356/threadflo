@@ -335,7 +335,25 @@ function descriptionConflict(c: ListingCapture): QualityFlag[] {
   return [];
 }
 
+/**
+ * A static HTML read cannot see what a page renders with JavaScript (policy
+ * tabs, delivery checkers, review widgets). There, "nothing found" is not
+ * "the page does not say": those fields become unknown for a person to check.
+ */
+const STATIC_BLIND = ["sizing", "material", "returns", "delivery", "rating", "promotions"] as const;
+const STATIC_NOTE = "Read from the page's static HTML; sections it renders with JavaScript were not seen. Check in a browser.";
+
 export function normalizeCapture(c: ListingCapture, opts: { provider?: string; category?: string } = {}): ListingObservation {
+  const o = normalizeAll(c, opts);
+  if (c.rendering === "static_html")
+    for (const k of STATIC_BLIND) {
+      const f = o.fields[k] as Field<unknown>;
+      if (f.status === "not_shown") (o.fields[k] as Field<unknown>) = { ...f, status: "unknown", note: STATIC_NOTE };
+    }
+  return o;
+}
+
+function normalizeAll(c: ListingCapture, opts: { provider?: string; category?: string }): ListingObservation {
   const pr = price(c);
   const av = availability(c);
   const sz = sizing(c, opts.category);

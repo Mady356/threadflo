@@ -287,8 +287,10 @@ export function generateHypothesis(study: StudyResult): StudyHypothesis | null {
 
 /**
  * What a store sells and to whom, from its public catalogue: the categories it
- * stocks (at least `minPerCategory` products) and a default audience when at
- * least 85% of the products that state one name the same gender.
+ * stocks (at least `minPerCategory` products) and a default audience. Stores
+ * usually label only their minority audience ("... For Men" on a women's
+ * jewellery store), so a gender becomes the default only when at least half of
+ * the whole catalogue names it and almost none names the other.
  */
 export function storeProfile(products: ShopifyProduct[], minPerCategory = 2): { categories: string[]; audience: string | undefined; products: number } {
   const cats = new Map<string, number>();
@@ -298,9 +300,10 @@ export function storeProfile(products: ShopifyProduct[], minPerCategory = 2): { 
     if (a.category.value) cats.set(a.category.value, (cats.get(a.category.value) ?? 0) + 1);
     if (a.audience.value && a.audience.value in aud) aud[a.audience.value as keyof typeof aud]++;
   }
-  const stated = aud.men + aud.women + aud.unisex;
-  const audience = stated >= 10 && aud.women / stated >= 0.85 ? "adult-women" : stated >= 10 && aud.men / stated >= 0.85 ? "adult-men" : undefined;
-  return { categories: [...cats].filter(([, n]) => n >= minPerCategory).map(([c]) => c).sort(), audience, products: products.length };
+  const n = products.length;
+  const dominant = (g: number, other: number) => n >= 10 && g / n >= 0.5 && other / n <= 0.05;
+  const audience = dominant(aud.women, aud.men) ? "adult-women" : dominant(aud.men, aud.women) ? "adult-men" : undefined;
+  return { categories: [...cats].filter(([, c]) => c >= minPerCategory).map(([c]) => c).sort(), audience, products: n };
 }
 
 /** Build a registry from store hosts: checks /meta.json (India, INR) and profiles the first catalogue page. */

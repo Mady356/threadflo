@@ -1,6 +1,6 @@
 /**
- * Seed the loopback External Intelligence database with the three competitor
- * studies (observed public-listing evidence), so they can be reviewed in the
+ * Seed the loopback External Intelligence database with the competitor
+ * studies (three analyst-assisted V2 studies and one automatic V3 study) (observed public-listing evidence), so they can be reviewed in the
  * existing review screen. Refuses anything but the loopback fixture database.
  *
  *   THREADFLO_INTELLIGENCE_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:55441/threadflo_intelligence_20261001 \
@@ -21,11 +21,13 @@ import { applySchema } from "./external-intelligence-seed";
 
 export const STUDY_MERCHANT = { id: "30000000-0000-4000-8000-0000000000c3", name: "Competitor studies (public listings)" };
 const ROOT = "fixtures/competitor-intelligence";
-export const STUDIES = [
+export const STUDIES: { file: string; recollection: string | null; path?: string; captures?: string }[] = [
   { file: "caps", recollection: `${ROOT}/recollection-2026-12-12` },
   { file: "sarees", recollection: null },
   { file: "tshirts", recollection: null },
-] as const;
+  // V3: a study the automatic pipeline built (evaluation round 2), with no analyst checks.
+  { file: "auto-cap", recollection: null, path: `${ROOT}/eval/round-2/cap-study.json`, captures: `${ROOT}/eval/round-2/captures` },
+];
 const operator = { userId: LOCAL_USERS.operator };
 
 export async function resetStudies() {
@@ -39,8 +41,8 @@ export async function seedStudies() {
   await db.query("delete from external_intelligence_investigations where business_id = $1", [STUDY_MERCHANT.id]);
   const ids: Record<string, string> = {};
   for (const s of STUDIES) {
-    const path = `${ROOT}/studies/${s.file}.json`;
-    const first = loadStudy(path);
+    const path = s.path ?? `${ROOT}/studies/${s.file}.json`;
+    const first = loadStudy(path, s.captures);
     const anchor = first.anchor.observation;
     const inv = await createInvestigation(operator, {
       business_id: STUDY_MERCHANT.id,

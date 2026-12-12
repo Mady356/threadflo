@@ -210,6 +210,26 @@ test("category: the title says what the product is", () => {
   assert.equal(cat("O Haseena Red Velvet Embroidered Potli Bag", "Potli Bags"), "potli-clutch");
 });
 
+// Evaluation round 2 findings (development examples from here on).
+test("category: garments and jewellery that round 2 mismatched", () => {
+  const cat = (title: string, product_type?: string, tags: string[] = []) => extractAttributes({ title, product_type, tags }).category.value;
+  assert.equal(cat("Black Oversized Puffer Jacket", "Clothing-Jackets & Cardigans", ["Pants"]), "jacket");
+  assert.equal(cat("Cargo Utility Black Vest", "Winter | Vest | Jacket | Regular fit"), "jacket");
+  assert.equal(cat("Yellow Extended Sleeve Top", "Clothing-Tops", ["Necklace"]), "top");
+  assert.equal(cat("Black Distressed Barrel Fit Trackpant", "Bottom"), "track-pants");
+  assert.equal(cat("Golden Gossip Beaded Chain Ear Cuff Set of 2", "Earrings"), "earrings");
+  assert.equal(extractAttributes({ title: "Teejh Adwetta Grey Sequin Embroidery Organza Saree" }).fabric.value, "organza");
+});
+
+test("static HTML reads leave unseen sections unknown, not missing", async () => {
+  const { normalizeCapture } = await import("@/lib/intelligence/competitor/normalize");
+  const base = { shopify: null, schema: "threadflo.listing-capture/v1" as const, url: "https://a.test/products/x", host: "a.test", captured_at: "2026-12-12T00:00:00Z", title: "X", jsonld: [], text: { price: [], delivery: [], returns: [], sizing: [], material: [], stock: [], rating: [] } };
+  assert.equal(normalizeCapture(base).fields.returns.status, "not_shown");
+  const o = normalizeCapture({ ...base, rendering: "static_html" });
+  assert.equal(o.fields.returns.status, "unknown");
+  assert.equal(o.fields.delivery.status, "unknown");
+});
+
 test("audience and colour from tags", () => {
   assert.notEqual(extractAttributes({ title: "It Girl Contour Shirt" }).audience.value, "kids");
   assert.equal(extractAttributes({ title: "Cotton Tee", tags: ["Girls"] }).audience.value, "kids");
@@ -223,4 +243,7 @@ test("store profile infers a single-gender store", async () => {
   assert.equal(storeProfile(women).audience, "adult-women");
   assert.deepEqual(storeProfile(women).categories, ["dress"]);
   assert.equal(storeProfile([...women.slice(0, 6), ...Array.from({ length: 6 }, (_, i) => mk(`Tee ${i}`, ["Men"]))]).audience, undefined);
+  // Evaluation round 2 finding: a women's jewellery store labels only its men's sunglasses.
+  const jewellery = [...Array.from({ length: 40 }, (_, i) => mk(`Pearl Earrings ${i}`, [])), ...Array.from({ length: 6 }, (_, i) => mk(`Sporty Frame For Men ${i}`, []))];
+  assert.equal(storeProfile(jewellery).audience, undefined);
 });

@@ -1,5 +1,7 @@
 # Competitor intelligence V2
 
+> **V3:** the automatic pipeline, founder-decision rules and evaluation are in [v3-evaluation.md](v3-evaluation.md). Marketplace options: [providers-amazon-myntra.md](providers-amazon-myntra.md).
+
 A repeatable way to take one merchant product, find the products a shopper would plausibly buy instead, collect what their public pages say, and turn the comparison into a commercial hypothesis the founder can review in the External Intelligence screen (PR #96).
 
 It keeps three things apart throughout:

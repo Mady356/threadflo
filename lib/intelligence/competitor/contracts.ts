@@ -21,6 +21,8 @@ export const OBSERVATION_SCHEMA = "threadflo.listing-observation/v1" as const;
 
 /** Raw, provider-neutral capture of one public product page. */
 export type ListingCapture = {
+  /** "static_html": read without running the page's JavaScript (Shopify storefront source). Absent means a browser capture. */
+  rendering?: "browser" | "static_html";
   schema: typeof CAPTURE_SCHEMA;
   url: string;
   host: string;
