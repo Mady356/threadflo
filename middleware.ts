@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { appEntryBlock, isPublicAuthPath } from "@/lib/auth/onboarding";
+import { appEntryBlock, FOUNDER_INVITE_PATH, isPublicAuthPath } from "@/lib/auth/onboarding";
 import { updateSupabaseSession } from "@/lib/supabase/middleware";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { canonicalAppHref, legacyRouteDestination } from "@/lib/threadflo/routes";
@@ -71,6 +71,7 @@ async function handleRequest(request: NextRequest) {
     const signin = ["/login", "/logout", "/auth/callback", "/auth/reset-password"];
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
     if (pathname === "/") return NextResponse.redirect(new URL("/internal/control-room/map", config.origin));
+    if (pathname === FOUNDER_INVITE_PATH && !config.pilot) return NextResponse.next();
     // Each approved HQ route verifies its own session or scoped tool credential.
     if (pathname === "/api/internal/living-map/mcp") return NextResponse.next();
     if (!staffRoutes.includes(pathname) && !signin.includes(pathname) &&
