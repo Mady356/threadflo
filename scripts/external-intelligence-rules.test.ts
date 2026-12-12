@@ -134,3 +134,56 @@ test("content hash ignores key order and changes with content", () => {
   f.evidence[0].paraphrase += " (edited)";
   assert.notEqual(contentSha(parseRunFile(f)), contentSha(parseRunFile(reordered)));
 });
+
+// ---- Founder decisions of 12 Dec 2026 ------------------------------------------------------
+
+const buyer = (id: string, author: string, published_at: string | null, theme = "fit") => ({
+  id, source: "reddit", url: `https://reddit.example/${id}`, author, published_at, evidence_type: "buyer_question",
+  theme, stance: "supports", relevance: "relevant", paraphrase: `${author} asks about ${theme}`,
+});
+const seller = (id: string, author: string, theme = "fit", source = "competitor_listing") => ({
+  id, source, url: `https://${author}.example/p#${theme}`, author, evidence_type: "seller_promotion",
+  theme, stance: "supports", relevance: "relevant", paraphrase: `${author} states ${theme}`,
+});
+const runWith = (evidence: unknown[], answers: Record<string, string> = { fit: "not_stated" }) => ({
+  schema: "threadflo.external-intelligence.run/v1", evidence_class: "synthetic_demo",
+  run: { id: `r-${evidence.length}-${Object.values(answers).join("")}`, collected_at: "2026-12-12T00:00:00Z", method: "unit" },
+  catalogue_baseline: [{ product: "Cap", checked_at: "2026-12-12", verified: true, answers }],
+  retrievals: [{ source: "reddit", query: "q", status: "ok" }],
+  evidence,
+});
+
+test("buyer evidence older than 24 months is history and does not count (founder decision)", () => {
+  const a = analyse("synthetic_demo", [stored(runWith([buyer("a", "u1", "2024-12-11"), buyer("b", "u2", "2024-12-13"), buyer("c", "u3", "2026-11-01")]))]);
+  const fit = a.themes.find((t) => t.theme === "fit")!;
+  assert.equal(a.asOf, "2026-12-12T00:00:00Z");
+  assert.equal(fit.buyerVoices.length, 2, "13 Dec 2024 is inside the window; 11 Dec 2024 is not");
+  assert.equal(fit.historicalVoices.length, 1);
+  assert.equal(fit.outcome, "supports_test");
+  assert.ok(fit.reasons.some((r) => /older than 24 months/.test(r)));
+  const old = analyse("synthetic_demo", [stored(runWith([buyer("a", "u1", "2023-01-01"), buyer("b", "u2", "2022-06-01")]))]).themes.find((t) => t.theme === "fit")!;
+  assert.equal(old.outcome, "insufficient");
+  assert.equal(old.historicalVoices.length, 2);
+});
+
+test("two verified competitor gaps suggest a low-risk experiment, labelled as competitive observation (founder decision)", () => {
+  const a = analyse("synthetic_demo", [stored(runWith([seller("s1", "brand-a"), seller("s2", "brand-b"), seller("s3", "brand-b", "fit")].map((e, i) => ({ ...e, id: `s${i}` }))))]);
+  const fit = a.themes.find((t) => t.theme === "fit")!;
+  assert.equal(fit.outcome, "competitor_gap_experiment");
+  assert.equal(fit.basis, "competitive_observation");
+  assert.deepEqual(fit.competitorGap.sellers, ["brand-a", "brand-b"]);
+  assert.equal(a.totals.buyerVoices, 0);
+  assert.ok(a.limitations.some((l) => /not on customer demand/.test(l)));
+});
+
+test("competitor gaps need two independent competitors, a verified gap, and real competitor pages", () => {
+  const one = analyse("synthetic_demo", [stored(runWith([seller("s1", "brand-a")]))]).themes.find((t) => t.theme === "fit")!;
+  assert.equal(one.outcome, "insufficient");
+  const answered = analyse("synthetic_demo", [stored(runWith([seller("s1", "brand-a"), seller("s2", "brand-b")], { fit: "answered" }))]).themes.find((t) => t.theme === "fit")!;
+  assert.notEqual(answered.outcome, "competitor_gap_experiment");
+  const promos = analyse("synthetic_demo", [stored(runWith([seller("s1", "brand-a", "fit", "instagram"), seller("s2", "brand-b", "fit", "instagram")]))]).themes.find((t) => t.theme === "fit")!;
+  assert.equal(promos.outcome, "insufficient", "seller posts on social media are not verified competitor pages");
+  const demand = analyse("synthetic_demo", [stored(runWith([seller("s1", "brand-a"), seller("s2", "brand-b"), buyer("a", "u1", "2026-10-01"), buyer("b", "u2", "2026-10-02")]))]).themes.find((t) => t.theme === "fit")!;
+  assert.equal(demand.outcome, "supports_test", "customer demand outranks a competitive gap");
+  assert.equal(demand.basis, "customer_demand");
+});

@@ -1,0 +1,127 @@
+{
+  "schema": "threadflo.competitor-study/v1",
+  "id": "auto-bonkerscorner-com-turbo-blaze-cap",
+  "category": "cap",
+  "merchant": {
+    "label": "Bonkers Corner",
+    "real_business": true,
+    "note": "Automatic study by competitor-pipeline/v3.0; competitors chosen from 3 store catalogues. Captured by the browser bundle at commit 547a8932; text topics rebuilt from the product description and static-HTML rendering marked when saved as a fixture (see README)."
+  },
+  "decision": "What should the \"Turbo Blaze Cap\" page change so a shopper comparing caps around ₹899 chooses it?",
+  "reference_pin": null,
+  "collected_by": "competitor-pipeline/v3.0",
+  "anchor": {
+    "listing_id": "bonkerscorner.com/products/turbo-blaze-cap",
+    "label": "Bonkers Corner",
+    "capture": "bonkerscorner-turbo-blaze-cap.json",
+    "descriptor": {
+      "category": "cap",
+      "attributes": [
+        "fit:free-size"
+      ],
+      "price": 899,
+      "use_cases": [
+        "everyday"
+      ],
+      "positioning": "mid",
+      "channels": [
+        "own_store"
+      ],
+      "ships_in_india": true,
+      "audience": "adult-unisex",
+      "evidence_source": "listing"
+    },
+    "why": "Merchant product under study."
+  },
+  "candidates": [
+    {
+      "listing_id": "urbanmonkey.com/products/urban-monkey-teal-trucker-baseball-cap",
+      "label": "Urban Monkey",
+      "capture": "urbanmonkey-urban-monkey-teal-trucker-baseball-cap.json",
+      "descriptor": {
+        "category": "cap",
+        "attributes": [
+          "colour:blue"
+        ],
+        "price": 1250,
+        "use_cases": [
+          "everyday"
+        ],
+        "positioning": "mid",
+        "channels": [
+          "own_store"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-unisex",
+        "evidence_source": "listing"
+      },
+      "why": "Catalogue match (score 0.85); re-scored on the product page."
+    },
+    {
+      "listing_id": "bluorng.com/products/grey-bg-star-cap",
+      "label": "Bluorng",
+      "capture": "bluorng-grey-bg-star-cap.json",
+      "descriptor": {
+        "category": "cap",
+        "attributes": [
+          "colour:grey"
+        ],
+        "price": 3300,
+        "use_cases": [
+          "everyday"
+        ],
+        "positioning": "premium",
+        "channels": [
+          "own_store"
+        ],
+        "ships_in_india": true,
+        "audience": "adult-unisex",
+        "evidence_source": "listing"
+      },
+      "why": "Catalogue match (score 0.57); re-scored on the product page."
+    }
+  ],
+  "rejected_matches": [
+    {
+      "label": "Almost Gods: Lily Distressed Jacquard Cap (₹13440)",
+      "url": "https://almostgods.com/products/lily-distressed-jacquard-cap",
+      "reason": "Price is 1495% of the anchor: a different market tier, not a substitute."
+    },
+    {
+      "label": "Almost Gods: Alpha Cross Embroidered Cap (₹5280)",
+      "url": "https://almostgods.com/products/alpha-cross-embroidered-cap-in-black",
+      "reason": "Price is 587% of the anchor: a different market tier, not a substitute."
+    },
+    {
+      "label": "Almost Gods: Emberstripe Camouflage Cap (₹6240)",
+      "url": "https://almostgods.com/products/emberstripe-camouflage-cap-in-military-green",
+      "reason": "Price is 694% of the anchor: a different market tier, not a substitute."
+    },
+    {
+      "label": "Bluorng: Bloom Flyer Cap (₹5000)",
+      "url": "https://bluorng.com/products/bloom-flyer-cap",
+      "reason": "Price is 556% of the anchor: a different market tier, not a substitute."
+    }
+  ],
+  "analyst_checks": [],
+  "collection_log": [
+    {
+      "listing_id": "bonkerscorner.com/products/turbo-blaze-cap",
+      "provider": "shopify-public",
+      "status": "ok",
+      "seconds": 0.532
+    },
+    {
+      "listing_id": "urbanmonkey.com/products/urban-monkey-teal-trucker-baseball-cap",
+      "provider": "shopify-public",
+      "status": "ok",
+      "seconds": 1.231
+    },
+    {
+      "listing_id": "bluorng.com/products/grey-bg-star-cap",
+      "provider": "shopify-public",
+      "status": "ok",
+      "seconds": 0.866
+    }
+  ]
+}

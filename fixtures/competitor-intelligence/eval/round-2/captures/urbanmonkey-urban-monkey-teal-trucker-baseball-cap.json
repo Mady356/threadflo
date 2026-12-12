@@ -1,0 +1,74 @@
+{
+  "schema": "threadflo.listing-capture/v1",
+  "url": "https://urbanmonkey.com/products/urban-monkey-teal-trucker-baseball-cap",
+  "host": "urbanmonkey.com",
+  "captured_at": "2026-12-12T07:30:58.007Z",
+  "sections_opened": 0,
+  "title": "Trucker Monkey // 002",
+  "jsonld": [],
+  "shopify": {
+    "handle": "urban-monkey-teal-trucker-baseball-cap",
+    "title": "Trucker Monkey // 002",
+    "vendor": "Urban Monkey",
+    "type": "Baseball Caps",
+    "tags": [
+      "5%",
+      "blue",
+      "bs1",
+      "everyday essentials",
+      "green",
+      "hats & caps",
+      "product_not_on_sale",
+      "selling",
+      "Shop",
+      "teal",
+      "Top Performer",
+      "UM_CORE"
+    ],
+    "price": 1250,
+    "mrp": null,
+    "options": [
+      {
+        "name": "Title",
+        "values": [
+          "Default Title"
+        ]
+      }
+    ],
+    "variants": [
+      {
+        "id": "34125817286",
+        "title": "Default Title",
+        "price": 1250,
+        "mrp": null,
+        "available": true
+      }
+    ],
+    "images": [
+      "reshoot_trucker_monkey_teal_2026_01.jpg",
+      "reshoot_trucker_monkey_teal_2026_03.jpg",
+      "reshoot_trucker_monkey_teal_2026_02.jpg",
+      "reshoot_trucker_monkey_teal_2026_04.jpg"
+    ],
+    "created_at": "2017-01-12T13:41:52+05:30",
+    "published_at": "2026-10-29T14:05:07+05:30"
+  },
+  "text": {
+    "price": [],
+    "delivery": [],
+    "returns": [],
+    "sizing": [
+      "Finished with stitched eyelets at the front panels for breathability and an adjustable buckle strap for the perfect fit.",
+      "TRUCKER-Baseball cap Fitting: M/L, one size fits most, 55.5–58.5 cm (±0.2 cm), adjustable buckle strap"
+    ],
+    "material": [],
+    "stock": [],
+    "rating": []
+  },
+  "collapsed_text": {},
+  "image_colours": [
+    "blue"
+  ],
+  "description": "Our best seller design now in baseball trucker cap silhouette for all of our fans. This cap features tonal embroidered Monkey Logo at the front and Urban Monkey branding. Finished with stitched eyelets at the front panels for breathability and an adjustable buckle strap for the perfect fit. This cap was designed for the ultimate street wear look. TRUCKER-Baseball cap Fitting: M/L, one size fits most, 55.5–58.5 cm (±0.2 cm), adjustable buckle strap",
+  "rendering": "static_html"
+}

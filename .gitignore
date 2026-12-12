@@ -26,7 +26,7 @@ env.local.staging
 
 # Local vision experiments (weights, SAM checkout, Python env)
 models/
-external/
+/external/
 .venv-vision/
 
 # Durable local visual workflow (photographs, jobs, corrections). Not a hosted database.
@@ -88,3 +88,4 @@ public/design-review-assets/pdf.min.mjs
 # External Intelligence local demo database
 .tmp/external-intelligence-pg/
 .cache/geography/
+scripts/.competitor-pipeline.bundle.js
