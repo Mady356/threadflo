@@ -273,6 +273,17 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
   }catch(e){setError(e instanceof Error?e.message:"Could not save. Your draft is retained.");}
   finally{saving.current=false;setBusy(false);}
  }
+ /** The posted purchase for this draft, null when nothing is posted, 'unknown' when it cannot be read. */
+ async function postedPurchase(draftId:string):Promise<VoucherDocument|null|'unknown'>{
+  try{
+   await new Promise(resolve=>setTimeout(resolve,1200));
+   const response=await fetch(`/api/purchase-invoices/lifecycle?id=${encodeURIComponent(draftId)}`,{cache:'no-store'});
+   if(response.status===404)return null;
+   if(!response.ok)return 'unknown';
+   const body=await response.json() as {document?:VoucherDocument;stage?:string};
+   return body.stage==='posted'&&body.document?body.document:null;
+  }catch{return 'unknown';}
+ }
  async function sharePostInvoice():Promise<VoucherDocument|null>{
   if(!doc||saving.current)return null;
   if(doc.confirmed)return doc;
@@ -286,11 +297,19 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
    const outgoing=stripTransientPhotos(doc,src.businessId);
    if(Number(outgoing.h.item_identity_version)===2)Object.assign(outgoing.h,{prepared_by:src.userName,received_at_name:src.locationName(String(outgoing.h.godown||''))});
    writeLocalDraft(localStorage,draftKey,{savedAt:Date.now(),doc:outgoing});
-   const response=await fetch('/api/purchase-invoices/share-post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:outgoing})});
-   const result=await readJsonResponse(response);
-   if(!response.ok&&Array.isArray(result.duplicates)&&result.duplicates.length){setDuplicateInvoices(result.duplicates as DuplicateInvoice[]);return null;}
-   if(!response.ok||!result.document)throw Error(typeof result.error==='string'?result.error:'Could not confirm posting. Your draft is retained.');
+   let response:Response|null=null,result:Record<string,unknown>={};
+   try{response=await fetch('/api/purchase-invoices/share-post',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({document:outgoing})});result=await readJsonResponse(response);}catch{response=null;}
+   if(response&&!response.ok&&Array.isArray(result.duplicates)&&result.duplicates.length){setDuplicateInvoices(result.duplicates as DuplicateInvoice[]);return null;}
+   // No usable answer: read the saved purchase before telling staff anything.
+   let recovered=false;
+   if(!response||response.status>=500||(response.ok&&!result.document)){
+    const saved=await postedPurchase(String(outgoing.h.purchase_draft_id||outgoing.id));
+    if(saved==='unknown'){setError('Connection lost. We could not check whether this purchase was recorded. Press Confirm purchase again: if it was already recorded, the same purchase opens and nothing is added.');return null;}
+    if(!saved){setError('Not recorded. Nothing from this attempt was saved and your draft is kept. Press Confirm purchase to record it.');return null;}
+    result={document:saved};recovered=true;
+   }else if(!response.ok||!result.document)throw Error(typeof result.error==='string'?result.error:'Could not confirm posting. Your draft is retained.');
    const posted=result.document as VoucherDocument;
+   if(recovered)setToast('Already recorded before the connection dropped. Nothing was added twice.');
    setDoc(posted);keepDraft.current=false;clearDraft();
    // Keep a local recovery pointer until the user leaves, including after a
    // share-sheet/browser restart. It is never treated as another new purchase.
