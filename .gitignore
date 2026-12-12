@@ -73,3 +73,11 @@ public/design-review-assets/pdf.min.mjs
 
 /.playwright-browsers
 /.next-phase7-acceptance/
+
+# Storage hygiene (scripts/storage-audit.mjs)
+.DS_Store
+.storage-quarantine/
+blob-report/
+__pycache__/
+*.pyc
+.eslintcache

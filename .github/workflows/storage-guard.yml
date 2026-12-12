@@ -1,0 +1,30 @@
+name: Storage guard
+
+# Fails a pull request that adds generated output, model weights, databases,
+# env files or any file over 5 MB. Read only, no install, no secrets.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  storage-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check added and changed files
+        run: node scripts/check-tracked-storage.mjs --base "origin/${{ github.base_ref || 'main' }}"
+      - name: Storage audit utility tests
+        run: node scripts/storage-audit-tests.mjs
