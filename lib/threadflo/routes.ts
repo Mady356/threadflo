@@ -1,5 +1,6 @@
 /** One URL policy shared by middleware, sign-in, and client navigation. */
 export const LEGACY_ROUTES: Record<string, string> = {
+  "/accounting": "/more/integrations",
   "/owner": "/", "/my-work": "/", "/legacy": "/", "/os": "/", "/flow": "/",
   "/owner/sales": "/sales", "/owner/production": "/production", "/owner/more": "/more",
   "/owner/inventory": "/more/products", "/owner/inventory/items": "/more/products",
@@ -31,7 +32,7 @@ export const LEGACY_ROUTES: Record<string, string> = {
 };
 
 const UNAVAILABLE_ROUTES = new Set([
-  "/accounting", "/finance", "/gst", "/payments", "/rates", "/messages",
+  "/finance", "/gst", "/payments", "/rates", "/messages",
   "/alterations", "/approvals", "/boards", "/orders", "/requests", "/vocabulary",
   "/onboarding", "/settings/phase-readiness", "/customer/me",
   "/inventory/wip", "/inventory/movements", "/production/wip", "/production/timeline",
