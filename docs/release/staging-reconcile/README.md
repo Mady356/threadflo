@@ -88,3 +88,34 @@ Hosted staging needs only two pending migrations, both sorting after its newest 
 16 suites, and the upgrade rehearsal passes unchanged. The connected runs above were not repeated, because the merge does
 not touch Sales, Purchase, Production, inventory or migrations. Hosted staging still needs the grant script applied
 separately; that belongs to #106.
+
+## Follow-up: #110 head `06733342` (Performance V3), release line confirmed
+
+The founder confirmed this branch as the single release line in place of #110, with #105's `827181fc` kept off staging.
+
+#110 advanced to `06733342`: the operational snapshot reads past PostgREST's 1,000-row cap and leaves out Production job
+state, stock rows are read by product, and the Purchase source skips unused parents. It has no migrations. It merged cleanly
+as `b8086242`. The connected runs below happened at 00:30 to 00:46 IST (19:00 to 19:16 UTC), inside the window where UTC
+is still the previous day. Evidence is in `after-110-06733342/`.
+
+| Check on `b8086242` plus the two test changes below | Result |
+| --- | --- |
+| `tsc --noEmit`, upgrade rehearsal (fresh, 213, 223, parity) | Pass |
+| Database regression suites | 14 of 14 |
+| Interruption and recovery | 21 of 21. A same-day return at 00:30 IST was accepted with status 200, and stock matched the hand count (25) |
+| Merchant release acceptance plus scanner | 26 of 26 |
+| Palitu merchant day, Indian phone timezone | 31 of 31 at 00:45 IST |
+
+Two test scripts assumed the old behaviour and were corrected:
+
+* `interruption-safety.cjs` expected a same-day return before 05:30 IST to be **refused**, and counted that cap as sold.
+  With the India calendar the return succeeds, so the first run failed only its hand count (25 on hand, 24 expected).
+  The script now requires the return to be accepted.
+* `palitu-merchant-day.cjs` ran Chromium in UTC. At 00:44 IST the Sales draft dated the invoice 2026-12-12 from the
+  device clock (`lib/threadflo/data.ts`), so the tax approval effective 2026-12-13 did not apply yet, and checkout stopped
+  at "HSN or SAC not verified" (`merchant-day-utc-browser.txt`). The script now uses an Indian phone timezone by default
+  (`THREADFLO_BROWSER_TZ` overrides it). It passes 31 of 31.
+
+**New finding, not fixed here:** the Sales invoice date comes from the device's timezone, not India's business day. A
+phone or laptop set to another timezone dates invoices differently from the server's accounting calendar. Changing it is
+a workflow decision about which date an invoice records.

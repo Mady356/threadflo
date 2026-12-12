@@ -670,8 +670,9 @@ function report(results) {
       return { statuses: statuses.sort(), outcomes: outcomes.map(o => o.status) };
     });
 
-    // The return API takes "today" in UTC (lib/server/sales-workspace.ts), so between midnight and
-    // 05:30 in India a return dated today is refused. Record that, then use a date both clocks accept.
+    // Between midnight and 05:30 in India the UTC date is still the previous day. Returns now use India's
+    // business day, so a same-day return in that window is checked as accepted; the case below then uses a
+    // date both clocks accept.
     const utcToday = new Date().toISOString().slice(0, 10);
     await check("sales list: a returned invoice says so", async () => {
       const returnPayload = (sold, on) => ({
@@ -680,17 +681,19 @@ function report(results) {
           returnAllocation: { version: 1, dueBefore: 0, returnValue: 450, balanceReduction: 0, excess: 450 },
           lines: [{ id: sold.lines[0].id, quantity: 1, condition: "Sellable", disposition: "Back to sale", checked: true }] },
       });
-      let earlyMorningRefusal = null;
+      let earlyMorningReturn = null;
       if (utcToday < date) {
         const early = takePiece(), earlyId = await saleVisit(early);
         await (await openFinalize(owner.page, earlyId)).click();
         await owner.page.getByRole("heading", { name: "Sales invoice", exact: true }).first().waitFor();
         const earlySale = await json(await owner.request.get(base + "/api/sales/visits?" + new URLSearchParams({ id: earlyId })));
         if (earlySale.status === "confirmed") {
-          ledger.sales.push(earlyId); ledger.soldPieces += 1;
-          ledger.events.push({ step: "Sale " + earlySale.invoice_number + " (return refused before 05:30 IST)", quantity: -1 });
           const r = await owner.request.post(base + "/api/sales/visits", { data: returnPayload(earlySale, date) });
-          earlyMorningRefusal = { indiaDate: date, serverUtcDate: utcToday, status: r.status(), message: (await r.json().catch(() => ({}))).error };
+          earlyMorningReturn = { indiaDate: date, serverUtcDate: utcToday, status: r.status(), message: (await r.json().catch(() => ({}))).error };
+          // Every dated Sales action uses India's business day (20261212100000 and collectionToday()),
+          // so a same-day return before 05:30 IST must now be accepted and the cap is back on sale.
+          assert(r.ok(), "same-day return before 05:30 IST is accepted: " + r.status() + " " + earlyMorningReturn.message);
+          ledger.events.push({ step: "Sale " + earlySale.invoice_number + " returned the same India day before 05:30 IST", quantity: 0 });
         } else available.unshift(early);
       }
       const piece = takePiece(), id = await saleVisit(piece, 450, utcToday < date ? utcToday : date);
@@ -721,7 +724,7 @@ function report(results) {
       const accountingAfter = (await db.query("select count(*)::int n from accounting_transactions where transaction_type='return' and related_entity_type='sales_return'")).rows[0].n;
       assert.equal(accountingAfter - accountingBefore, 1, "one return entry in the accounts");
       ledger.events.push({ step: "Sale " + sold.invoice_number + " then returned to stock", quantity: 0 });
-      return { beforeReturn, afterReturn, capsOnSale: { beforeReturn: onSaleBefore, afterReturn: onSaleAfter }, accountingRows: { beforeReturn: accountingBefore, afterReturn: accountingAfter }, earlyMorningRefusal };
+      return { beforeReturn, afterReturn, capsOnSale: { beforeReturn: onSaleBefore, afterReturn: onSaleAfter }, accountingRows: { beforeReturn: accountingBefore, afterReturn: accountingAfter }, earlyMorningReturn };
     });
 
 

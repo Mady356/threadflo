@@ -95,7 +95,9 @@ async function mailLink(email, subject) {
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   const errors = new Set();
   async function session() {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+    // A merchant phone in India. The Sales draft dates invoices by the device clock (lib/threadflo/data.ts),
+    // so a UTC browser between 00:00 and 05:30 IST dates the invoice a day early. Override to test other devices.
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, timezoneId: process.env.THREADFLO_BROWSER_TZ || "Asia/Kolkata" });
     await context.route("**/*", route => {
       const url = new URL(route.request().url());
       return url.hostname === "127.0.0.1" || /^(data|blob):$/.test(url.protocol) ? route.continue() : route.abort();
