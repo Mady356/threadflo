@@ -43,8 +43,8 @@ const shopifyLine = (i: ReviewItem) => [optionText(i.options), i.sku ? `SKU ${i.
 const shortAccount = (a: string) => a.replace(/^gid:\/\/shopify\/Shop\//, "Shop ");
 const when = (at: string) => new Date(at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
-export function ShopifyVariantReview() {
-  const [state, setState] = useState<State | null>(null);
+export function ShopifyVariantReview({ initial = null }: { initial?: State | null } = {}) {
+  const [state, setState] = useState<State | null>(initial);
   const [account, setAccount] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
