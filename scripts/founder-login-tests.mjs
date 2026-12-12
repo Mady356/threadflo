@@ -3,7 +3,7 @@ import { mock, test } from "node:test";
 
 const { AuthError, authErrorResponse } = await import("../lib/server/auth.ts");
 const { needsOrganizationRecovery } = await import("../lib/auth/session-policy.ts");
-const { signInDestination } = await import("../lib/threadflo/routes.ts");
+const { isControlRoomPath, signInDestination } = await import("../lib/threadflo/routes.ts");
 
 const founderId = "12345678-1234-4123-8123-123456789abc";
 const user = {
@@ -146,4 +146,12 @@ test("founder redirects stay in the Control Room and merchant redirects are unch
   assert.equal(signInDestination("/internal/control-room?days=7", true), "/internal/control-room?days=7");
   assert.equal(signInDestination("/sales?source=login"), "/sales?source=login");
   assert.equal(signInDestination("/auth/recovery"), "/");
+});
+
+test("ChatGPT founder consent renders outside the merchant shell and resumes after sign-in", () => {
+  const path = "/internal/control-room/chatgpt-consent";
+  const consent = path + "?authorization_id=Ab3_-Fg8Yk2Mn6QwBx7Lp1CzTs5Ur4Je";
+  assert.equal(isControlRoomPath(path), true);
+  assert.equal(isControlRoomPath(path + "/other"), false);
+  assert.equal(signInDestination(consent, true), consent);
 });

@@ -18,17 +18,11 @@ function authorizationId(value: unknown) {
   return value;
 }
 
-function invalidConsent(reason: string): never {
-  console.warn("HQ OAuth consent refused", reason);
-  notFound();
-}
-
 function callback(url: string) {
   const expected = process.env.THREADFLO_HQ_CHATGPT_CALLBACK ?? "";
   const target = new URL(url);
   if (!/^https:\/\/chatgpt\.com\/(?:connector_platform_oauth_redirect|connector\/oauth\/[A-Za-z0-9_-]+)$/.test(expected) ||
-      target.origin + target.pathname !== expected || target.hash || target.username || target.password)
-    invalidConsent("callback");
+      target.origin + target.pathname !== expected || target.hash || target.username || target.password) notFound();
   return target.href;
 }
 
@@ -46,15 +40,12 @@ async function authorization(value: string) {
 
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(value);
-  if (error || !data) invalidConsent("authorization_details");
+  if (error || !data) notFound();
   if ("redirect_url" in data) redirect(callback(data.redirect_url));
   const scopes = data.scope.trim().split(/\s+/);
-  if (data.authorization_id !== value) invalidConsent("authorization_id");
-  if (data.client.id !== client) invalidConsent("client");
-  if (data.user.id !== owner) invalidConsent("founder");
-  if (data.redirect_uri !== process.env.THREADFLO_HQ_CHATGPT_CALLBACK) invalidConsent("registered_callback");
-  if (!scopes.includes("openid") || scopes.some(scope => !["openid", "offline_access"].includes(scope)))
-    invalidConsent("scope");
+  if (data.authorization_id !== value || data.client.id !== client || data.user.id !== owner ||
+      data.redirect_uri !== process.env.THREADFLO_HQ_CHATGPT_CALLBACK ||
+      !scopes.includes("openid") || scopes.some(scope => !["openid", "offline_access"].includes(scope))) notFound();
   return supabase;
 }
 
@@ -67,7 +58,7 @@ async function decide(form: FormData) {
   const { data, error } = decision === "approve"
     ? await supabase.auth.oauth.approveAuthorization(value, { skipBrowserRedirect: true })
     : await supabase.auth.oauth.denyAuthorization(value, { skipBrowserRedirect: true });
-  if (error || !data) invalidConsent("provider_consent");
+  if (error || !data) notFound();
   redirect(callback(data.redirect_url));
 }
 

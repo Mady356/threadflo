@@ -77,12 +77,12 @@ export function canonicalAppHref(href: string): string {
 
 export function isControlRoomPath(path: string): boolean {
   return ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
-    "/internal/control-room/goals/plans"].includes(path);
+    "/internal/control-room/goals/plans", "/internal/control-room/chatgpt-consent"].includes(path);
 }
 
 export function signInDestination(next: string | null, localFounder = false): string {
   const destination = canonicalAppHref(next || "/");
   const path = destination.split(/[?#]/)[0];
-  if (localFounder) return isControlRoomPath(path) || path === "/internal/control-room/chatgpt-consent" ? destination : "/internal/control-room/map";
+  if (localFounder) return isControlRoomPath(path) ? destination : "/internal/control-room/map";
   return ["/login", "/signup", "/logout"].includes(path) || path.startsWith("/auth/") || path.startsWith("/api/") ? "/" : destination;
 }
