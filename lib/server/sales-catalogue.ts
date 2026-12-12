@@ -8,6 +8,9 @@ import { salesDatabase, salesLocalDB } from "./sales-database";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { validateProfile } from "@/lib/smart-capture/validation";
 import { resolveProductKnowledge } from "@/lib/passport/resolved";
+import { captureMedia } from "@/lib/passport/media";
+import { canAccessFunction } from "@/lib/function-access";
+import { legacyMediaForAuthorizedProducts } from "./product-media";
 import { number } from "@/lib/threadflo/voucher-config";
 import {
   actualVariantFacts,
@@ -299,6 +302,78 @@ function buildFamilies(catalogue: Row[]) {
   return { byId, children };
 }
 
+/**
+ * Main photo for each card on the returned page, from the same sources and with
+ * the same checks as /api/capture/profiles: one reviewed design/variant profile
+ * for this branch, otherwise legacy product media. Only exact current-branch
+ * products of a role that may view passports get a photo; every image request
+ * is reauthorised by the passport photo routes. A failure leaves cards without
+ * photos rather than failing the catalogue.
+ */
+async function withPhotos(
+  actor: OperationalActor,
+  entity: string,
+  items: CatalogueItem[],
+) {
+  if (salesLocalDB() || !items.length) return items;
+  if (!canAccessFunction(actor.role, "view_product_passport")) return items;
+  const ids = Array.from(
+    new Set(
+      items
+        .filter((item) => item.product.current_entity_id === entity)
+        .map((item) => item.product.id as string),
+    ),
+  ).slice(0, 100);
+  if (!ids.length) return items;
+  const photos = new Map<string, string>();
+  try {
+    const db = createSupabaseAdminClient();
+    const grants = await db
+      .from("entity_access")
+      .select("permissions")
+      .eq("user_id", actor.userId)
+      .eq("company_entity_id", entity);
+    if (grants.error) throw grants.error;
+    if ((grants.data || []).some((g) => g.permissions?.view === false))
+      return items;
+    const { data, error } = await db
+      .from("clothing_profiles")
+      .select("target_id,document")
+      .eq("business_id", actor.businessId)
+      .eq("entity_id", entity)
+      .eq("target_type", "product")
+      .in("target_id", ids);
+    if (error) throw error;
+    const profiled = new Set((data || []).map((row) => row.target_id as string));
+    for (const id of profiled) {
+      const scoped = (data || []).filter(
+        (row) =>
+          row.target_id === id &&
+          ["design", "variant"].includes(row.document?.subject?.scope),
+      );
+      if (scoped.length !== 1) continue;
+      const main = captureMedia(id, validateProfile(scoped[0].document)).find(
+        (m) => m.main,
+      )?.thumbnail;
+      if (main) photos.set(id, main);
+    }
+    const legacy = await legacyMediaForAuthorizedProducts(
+      actor,
+      ids.filter((id) => !profiled.has(id)),
+    );
+    legacy.forEach((media, id) => {
+      const main = media.find((m) => m.main)?.thumbnail;
+      if (main) photos.set(id, main);
+    });
+  } catch {
+    return items;
+  }
+  return items.map((item) => {
+    const photo = photos.get(item.product.id);
+    return photo ? { ...item, line: { ...item.line, photo } } : item;
+  });
+}
+
 /** Builds sale lines and availability for one page of products. */
 async function describe(
   actor: OperationalActor,
@@ -315,7 +390,7 @@ async function describe(
   const colourwayIds = products.flatMap((p) =>
     (family.children.get(p.id) || []).map((c) => c.id as string),
   );
-  const [units, profiles, media] = await Promise.all([
+  const [units, profiles] = await Promise.all([
     rowsIn("inventory_units", "*", "product_id", [
       ...new Set([...ids, ...colourwayIds]),
     ]),
@@ -324,10 +399,6 @@ async function describe(
       products.map((p) => p.item_master_id || p.id),
       date,
     ),
-    rowsIn("media_assets", "*", "product_id", ids, [
-      "business_group_id",
-      actor.businessGroupId,
-    ]).catch(() => [] as Row[]),
   ]);
   // One pass over the fetched units (from #103) instead of a filter per product,
   // shared by the design card and its colourway cards (from #102).
@@ -395,12 +466,6 @@ async function describe(
       evidence: profile.status === "approved" ? "Reviewed" : "",
       reviewedBy: undefined,
     };
-    const photo = media.find(
-      (m) =>
-        m.product_id === p.id &&
-        m.media_type === "image" &&
-        ["product_photo", "catalog", "inward_photo"].includes(m.purpose),
-    )?.media_url;
     const variantFacts = (row: Row, rowMaster: Row | undefined, u: Row | null, parent?: Row, parentMaster?: Row) => {
       const facts = actualVariantFacts(
         {
@@ -441,7 +506,6 @@ async function describe(
           p.barcode_value,
           p.barcode,
         ),
-        photo: photo || undefined,
         itemMasterId: master?.id || p.item_master_id || undefined,
         category: p.category || undefined,
         unit: master?.default_unit || p.metadata?.unit || "pcs",
@@ -560,7 +624,11 @@ export async function salesCataloguePage(
     input.location,
     f.channel,
   );
-  const items = filtered.slice(input.offset, input.offset + CATALOGUE_PAGE);
+  const items = await withPhotos(
+    actor,
+    input.entity,
+    filtered.slice(input.offset, input.offset + CATALOGUE_PAGE),
+  );
   const next =
     input.offset + CATALOGUE_PAGE < filtered.length
       ? input.offset + CATALOGUE_PAGE
@@ -625,14 +693,18 @@ export async function salesCatalogueLookup(
     .sort(byTitle)
     .slice(0, CATALOGUE_PAGE);
   return {
-    items: await describe(
+    items: await withPhotos(
       actor,
-      found,
-      input.location,
-      await itemMasters(actor)(all),
-      input.taxDate,
-      new Set(places.data.map((l) => l.id)),
-      all,
+      input.entity,
+      await describe(
+        actor,
+        found,
+        input.location,
+        await itemMasters(actor)(all),
+        input.taxDate,
+        new Set(places.data.map((l) => l.id)),
+        all,
+      ),
     ),
   };
 }
