@@ -25,3 +25,18 @@ test("edited text changes the receipt key; repeated input reuses it", () => {
   assert.equal(key(pair.reply), key(pair.reply));
   assert.notEqual(key(pair.reply), key("Only navy is available."));
 });
+import { assessReferent, decodeReferent, referentRequest } from "./referent.mjs";
+test("referent: a claim about pickup or another variant cannot settle the requested item", async () => {
+  const r = await assessReferent(pair, async () => '{"excerpt":1,"refers_to":"different_colour_or_size","status":"unavailable"}');
+  assert.deepEqual(r, { status:"unconfirmed", evidence:"navy sold out.", refersTo:"different_colour_or_size", modelStatus:"unavailable", via:"model" });
+  assert.equal(decodeReferent("Pickup is full.", '{"excerpt":0,"refers_to":"pickup_delivery_or_packaging","status":"unavailable"}').status, "unconfirmed");
+  assert.equal(decodeReferent(pair.reply, '{"excerpt":0,"refers_to":"requested_item","status":"available"}').status, "available");
+});
+test("referent: same attribution gate, exact rule and receipt keys separate from the existing reader", async () => {
+  const unused = () => assert.fail("Unexpected inference");
+  assert.equal((await assessReferent({ ...pair, linked:false }, unused)).via, "unlinked");
+  assert.equal((await assessReferent({ ...pair, reply:"Sold out." }, unused)).via, "rule");
+  assert.notEqual(keyFor(referentRequest(pair.question, pair.reply)), keyFor(requestFor(pair.question, pair.reply)));
+  for (const output of ['{"excerpt":0,"refers_to":"pickup","status":"available"}', '{"excerpt":9,"refers_to":"requested_item","status":"available"}',
+    '{"excerpt":0,"status":"available"}']) assert.throws(() => decodeReferent(pair.reply, output));
+});

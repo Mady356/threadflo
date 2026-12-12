@@ -12,3 +12,11 @@ Follow-up to [07](07-pretrained-availability.md). Local and synthetic. This sect
 - Keep the candidate only if, on the fresh set, it has more correct cases than the existing reader, no more false stockouts or premature closures, and no fewer genuine stockouts or available items recognized. Otherwise the existing reader stays the default experiment.
 
 The same author wrote the cases and the candidate, so the fresh set is unseen by the model and excluded from prompt runs, but it is not independently labelled.
+
+## Frozen candidate
+
+`scripts/communication-availability/referent.mjs`, SHA-256 `8be699c00b6a73a3148f41d2835f429944ffe76788738d4c6a3d4f8a509bfdd9`. It is committed before its first fresh-case call. It uses the same weights, server, excerpt splitter, attribution gate, exact-answer rule and receipt cache, and makes one call that returns the excerpt, what the excerpt is about (`requested_item`, `different_colour_or_size`, `different_product` or `pickup_delivery_or_packaging`), and the status. Code accepts available or unavailable only when the excerpt is about the requested item. Anything else becomes unconfirmed.
+
+Development on the 36 earlier cases took three prompt versions: 30/36, then 27/36, then 36/36. The first two marked plain negatives ("We don’t have it.") as having no stock statement, so that label was dropped. The prompt names "ek piece pada hai" and "available for dispatch today", which come from H08 and D23, so 36/36 is fit on development data and says nothing about the fresh set.
+
+Reproduction of the existing reader on this machine (llama.cpp b7875, verified GGUF, `-ngl 0`, and again on Metal) matched the recorded v1 output on 35 of 36 cases with identical prompt token counts. D09 ("Blue is available." for a white visor) is now unavailable, a false stockout, where v1 recorded unconfirmed. The fresh comparison runs both versions on the same server.
