@@ -53,7 +53,7 @@ Hosted staging needs only two pending migrations, both sorting after its newest 
 | Colourway rollback leaves the calendar fix in place | Pass | — |
 | India calendar around midnight (libfaketime DB clock at 23:59:59, 00:00:00, 00:00:01, 02:50, 05:29:59, 05:30 IST): Sales confirm, payment, return, Purchase return, API `collectionToday()` | 78 of 78 | `checks/midnight.txt` |
 | Same cases on #106 (223) | Sales confirm and Purchase return still use UTC between 00:00 and 05:30 IST | `checks/midnight-on-223-staging.txt` |
-| Unit and vision suites | 23 of 23 pass. `test:sales:catalogue` needs a database and passes in the database set. The two SQL vision suites need a non-root user for `initdb` | `checks/unit-suites.txt` |
+| Unit and vision suites | 22 of 22 pass. `test:sales:catalogue` needs a database, fails without one, and passes in the database set. The two SQL vision suites failed as root (`initdb` refuses root) and passed as a non-root user | `checks/unit-suites.txt` |
 | Database regression suites (`run-db-suites.sh`) | 14 of 14 on PostgreSQL 16 | `checks/db-suites.txt` |
 | Transaction interruption and recovery (Purchase, Sale, Production, scan) | 21 of 21 | `interruption/` |
 | Merchant release acceptance plus scanner barcode case | 25 of 25 | `merchant-release/` |
