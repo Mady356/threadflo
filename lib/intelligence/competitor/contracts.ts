@@ -100,7 +100,14 @@ export type QualityFlag = {
     | "description_contradicts_title"
     | "rating_count_ambiguous"
     | "price_tag_mismatch"
-    | "few_sizes_available";
+    | "few_sizes_available"
+    | "price_sources_disagree"
+    | "price_unit_suspect"
+    | "extreme_discount"
+    | "sold_out"
+    | "currency_not_inr"
+    | "variant_price_spread"
+    | "title_template_placeholder";
   detail: string;
 };
 
@@ -145,6 +152,10 @@ export type ProductDescriptor = {
   same_product_as?: string | null;
   /** "listing" means the product page itself was read; "snippet_only" means only a search result. */
   evidence_source: "listing" | "snippet_only";
+  /** Units sold together (V4). Prices are compared per unit when packs differ. */
+  pack?: number;
+  /** Where the seller's whole range sits for this category (V4), from the store's median price. */
+  store_tier?: "value" | "mid" | "premium";
 };
 
 export type CandidateRole = "direct" | "price_challenger" | "premium_peer" | "adjacent" | "not_a_competitor";

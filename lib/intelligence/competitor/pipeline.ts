@@ -19,7 +19,7 @@
  * storefront endpoints through the supplied `SourceEnv`.
  */
 import type { RunFile } from "@/lib/intelligence/external-research/contracts";
-import { extractAttributes, deriveDescriptor, type AttributeInput, type AttributeSet } from "./attributes";
+import { extractAttributes, deriveDescriptor, packSize, PRICE_BANDS, type AttributeInput, type AttributeSet } from "./attributes";
 import type { ComparisonTheme, ListingCapture, ProductDescriptor, StudyCandidate, StudyHypothesis, StudySpec } from "./contracts";
 import { STUDY_SCHEMA } from "./contracts";
 import { scoreCandidate } from "./discovery";
@@ -29,7 +29,7 @@ import { normalizeCapture } from "./normalize";
 import { captureProduct, catalogue, minPrice, productURL, storeMeta, type ShopifyProduct, type SourceEnv } from "./shopify-source";
 import { runStudy, type StudyResult } from "./study";
 
-export const PIPELINE_VERSION = "competitor-pipeline/v3.0";
+export const PIPELINE_VERSION = "competitor-pipeline/v4.0";
 
 export type StoreEntry = {
   host: string;
@@ -38,6 +38,10 @@ export type StoreEntry = {
   categories: string[];
   /** Who the store sells to, from its catalogue (see `storeProfile`); used when a product does not say. */
   audience?: string;
+  /** Where the store's range sits per category (V4), from its median price against the category bands. */
+  tiers?: Record<string, "value" | "mid" | "premium">;
+  /** How the store was found (V4): the seed list, or another store's catalogue vendors. */
+  found_via?: string;
   /** Last check that the store sells to India in INR (from /meta.json). */
   verified?: { country: string | null; currency: string | null; checked_at: string };
 };
@@ -97,6 +101,18 @@ export function attributesFromCapture(c: Capture): AttributeInput {
   };
 }
 
+/** Quality flags that make a listing's numbers unsafe to compare without a person (V4). */
+export const SUSPICIOUS = new Set(["price_sources_disagree", "price_unit_suspect", "extreme_discount", "currency_not_inr", "variant_price_spread", "title_template_placeholder", "compare_at_below_price"]);
+
+/** Store tier for a category from the median price of its products there (needs at least 3). */
+export function tierOf(category: string, prices: number[]): "value" | "mid" | "premium" | undefined {
+  const band = PRICE_BANDS[category];
+  const xs = prices.filter((x) => Number.isFinite(x) && x > 0).sort((a, b) => a - b);
+  if (!band || xs.length < 3) return undefined;
+  const med = xs[Math.floor(xs.length / 2)];
+  return med < band[0] ? "value" : med > band[1] ? "premium" : "mid";
+}
+
 const priceOf = (c: Capture) => c.shopify?.price ?? c.jsonld[0]?.offers.find((o) => o.price)?.price ?? 0;
 const idOf = (host: string, handle: string) => `${host.replace(/^www\./, "")}/products/${handle}`;
 const available = (p: ShopifyProduct) => p.variants.some((v) => v.available !== false);
@@ -122,6 +138,10 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
   const attributes = extractAttributes(attributesFromCapture(anchorCap));
   const anchorEntry = opts.registry.stores.find((s) => s.host === host.replace(/^www\./, ""));
   const { descriptor, review: anchorReview } = deriveDescriptor(attributes, { price: priceOf(anchorCap), default_audience: anchorEntry?.audience });
+  descriptor.pack = packSize(anchorCap.shopify?.title ?? anchorCap.title);
+  if (anchorEntry?.tiers?.[descriptor.category]) descriptor.store_tier = anchorEntry.tiers[descriptor.category];
+  const anchorFlags = normalizeCapture(anchorCap, { provider: "shopify-public", category: descriptor.category }).flags;
+  for (const f of anchorFlags.filter((f) => SUSPICIOUS.has(f.code))) review.push(`Anchor data to check: ${f.detail}`);
   review.push(...anchorReview.map((r) => `Anchor attribute to confirm: ${r}`));
   const category = descriptor.category;
 
@@ -145,11 +165,14 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
     }
     let same = 0;
     const scored: PoolEntry[] = [];
+    const storeTier = store.tiers?.[category] ?? tierOf(category, products.filter((p) => deriveDescriptor(extractAttributes(attributesFromProduct(p)), { price: minPrice(p) }).descriptor.category === category).map(minPrice));
     for (const p of products) {
       const price = minPrice(p);
       if (!Number.isFinite(price) || !available(p)) continue;
       const d = deriveDescriptor(extractAttributes(attributesFromProduct(p)), { price, default_audience: store.audience }).descriptor;
       if (d.category !== category) continue;
+      d.pack = packSize(p.title);
+      if (storeTier) d.store_tier = storeTier;
       same++;
       const r = scoreCandidate(idOf(store.host, p.handle), descriptor, d);
       scored.push({ host: store.host, label: store.label, handle: p.handle, title: p.title, price, descriptor: d, score: r.score, qualifies: r.qualifies, reasons: r.reasons, misleading: r.misleading });
@@ -176,7 +199,11 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
       captures[id] = cap;
       const store = opts.registry.stores.find((x) => x.host === s.host);
       const d = deriveDescriptor(extractAttributes(attributesFromCapture(cap)), { price: priceOf(cap), default_audience: store?.audience }).descriptor;
-      candidates.push({ listing_id: id, label: s.label, capture: id, descriptor: d, why: `Catalogue match (score ${s.score}); re-scored on the product page.` });
+      d.pack = packSize(cap.shopify?.title ?? cap.title);
+      if (s.descriptor.store_tier) d.store_tier = s.descriptor.store_tier;
+      const flags = normalizeCapture(cap, { provider: "shopify-public", category }).flags.filter((f) => SUSPICIOUS.has(f.code));
+      for (const f of flags) review.push(`${s.label} data to check: ${f.detail}`);
+      candidates.push({ listing_id: id, label: s.label, capture: id, descriptor: d, why: `Catalogue match (score ${s.score}); re-scored on the product page.${flags.length ? ` Data flags: ${flags.map((f) => f.code).join(", ")}.` : ""}` });
       log.push({ listing_id: id, provider: "shopify-public", status: "ok", seconds: (Date.now() - c0) / 1000 });
     } catch (e) {
       candidates.push({ listing_id: id, label: s.label, capture: null, capture_failure: String((e as Error)?.message ?? e).slice(0, 200), descriptor: s.descriptor, why: "Catalogue match; the product page could not be read." });
@@ -292,22 +319,32 @@ export function generateHypothesis(study: StudyResult): StudyHypothesis | null {
  * jewellery store), so a gender becomes the default only when at least half of
  * the whole catalogue names it and almost none names the other.
  */
-export function storeProfile(products: ShopifyProduct[], minPerCategory = 2): { categories: string[]; audience: string | undefined; products: number } {
+export function storeProfile(products: ShopifyProduct[], minPerCategory = 2): { categories: string[]; audience: string | undefined; products: number; tiers: Record<string, "value" | "mid" | "premium"> } {
   const cats = new Map<string, number>();
+  const prices = new Map<string, number[]>();
   const aud = { men: 0, women: 0, kids: 0, unisex: 0 };
   for (const p of products) {
     const a = extractAttributes(attributesFromProduct(p));
     if (a.category.value) cats.set(a.category.value, (cats.get(a.category.value) ?? 0) + 1);
+    if (a.category.value) prices.set(a.category.value, [...(prices.get(a.category.value) ?? []), minPrice(p)]);
     if (a.audience.value && a.audience.value in aud) aud[a.audience.value as keyof typeof aud]++;
   }
   const n = products.length;
   const dominant = (g: number, other: number) => n >= 10 && g / n >= 0.5 && other / n <= 0.05;
-  const audience = dominant(aud.women, aud.men) ? "adult-women" : dominant(aud.men, aud.women) ? "adult-men" : undefined;
-  return { categories: [...cats].filter(([, c]) => c >= minPerCategory).map(([c]) => c).sort(), audience, products: n };
+  // A children's store: most products are sized by age or say kids; adult women/men lines are rare.
+  const kidsStore = n >= 10 && aud.kids / n >= 0.5;
+  const audience = kidsStore ? "kids-unisex" : dominant(aud.women, aud.men) ? "adult-women" : dominant(aud.men, aud.women) ? "adult-men" : undefined;
+  const categories = [...cats].filter(([c, k]) => k >= minPerCategory && c !== "non-product").map(([c]) => c).sort();
+  const tiers: Record<string, "value" | "mid" | "premium"> = {};
+  for (const c of categories) {
+    const t = tierOf(c, prices.get(c) ?? []);
+    if (t) tiers[c] = t;
+  }
+  return { categories, audience, products: n, tiers };
 }
 
 /** Build a registry from store hosts: checks /meta.json (India, INR) and profiles the first catalogue page. */
-export async function buildRegistry(env: SourceEnv, stores: { host: string; label: string }[], checkedAt: string): Promise<{ registry: StoreRegistry; excluded: { host: string; reason: string }[] }> {
+export async function buildRegistry(env: SourceEnv, stores: { host: string; label: string; found_via?: string }[], checkedAt: string, pages = 1): Promise<{ registry: StoreRegistry; excluded: { host: string; reason: string }[] }> {
   const out: StoreEntry[] = [];
   const excluded: { host: string; reason: string }[] = [];
   for (const s of stores) {
@@ -317,12 +354,12 @@ export async function buildRegistry(env: SourceEnv, stores: { host: string; labe
         excluded.push({ host: s.host, reason: `Store reports ${m.country ?? "?"}/${m.currency ?? "?"}, not India/INR.` });
         continue;
       }
-      const prof = storeProfile(await catalogue(env, s.host, 1));
+      const prof = storeProfile(await catalogue(env, s.host, pages));
       if (!prof.categories.length) {
         excluded.push({ host: s.host, reason: `No recognised product category in ${prof.products} catalogue products.` });
         continue;
       }
-      out.push({ host: s.host, label: s.label, categories: prof.categories, ...(prof.audience ? { audience: prof.audience } : {}), verified: { country: m.country, currency: m.currency, checked_at: checkedAt } });
+      out.push({ host: s.host, label: s.label, categories: prof.categories, ...(prof.audience ? { audience: prof.audience } : {}), tiers: prof.tiers, ...(s.found_via ? { found_via: s.found_via } : {}), verified: { country: m.country, currency: m.currency, checked_at: checkedAt } });
     } catch (e) {
       excluded.push({ host: s.host, reason: `Not readable as a public Shopify store (${String((e as Error)?.message ?? e).slice(0, 80)}).` });
     }

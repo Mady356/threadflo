@@ -15,7 +15,7 @@
  */
 import type { ProductDescriptor } from "./contracts";
 
-export type AttributeKey = "category" | "colour" | "fabric" | "pattern" | "fit" | "audience" | "graphic" | "occasion" | "sleeve" | "closure";
+export type AttributeKey = "category" | "colour" | "fabric" | "pattern" | "fit" | "audience" | "graphic" | "occasion" | "sleeve" | "closure" | "construction";
 export type AttributeSource = "tag" | "option" | "product_type" | "jsonld" | "title" | "description" | "image";
 export type AttributeValue = {
   value: string | null;
@@ -43,8 +43,10 @@ const WEIGHT: Record<AttributeSource, number> = { tag: 0.9, option: 0.9, jsonld:
 /** Vocabulary: canonical value → patterns. Order matters inside a key (more specific first). */
 const VOCAB: Record<AttributeKey, [string, RegExp][]> = {
   category: [
+    // Things a store sells that are not products a shopper compares: gift cards, wrapping, add-ons, samples.
+    ["non-product", /\b(e-?)?gift ?cards?|gift ?vouchers?|gift ?wrap(ping)?|shipping protection|order protection|insurance|customi[sz]ation|personali[sz]ation charges?|add-?ons?|swatch(es)?|fabric samples?|test product|do not (buy|delete)\b/i],
     // Accessories that name the product they go with ("cap sweat liner", "bag charm") are not that product.
-    ["accessory", /\bsweat ?(guard|liner)s?|cap liners?|bag charms?|charms?|key ?chains?|key ?rings?\b/i],
+    ["accessory", /\bsweat ?(guard|liner)s?|cap liners?|bag charms?|charms?|key ?chains?|key ?rings?|shoe ?laces?|shoe care|shoe cleaner|insoles?\b/i],
     ["saree-blouse", /\b(saree )?blouse\b(?! piece)/i],
     ["saree", /\bsar(ee|i)s?\b/i],
     ["co-ord-set", /\bco-?ords?( sets?)?|coord ?sets?\b/i],
@@ -63,8 +65,14 @@ const VOCAB: Record<AttributeKey, [string, RegExp][]> = {
     ["trousers", /\btrousers?\b|\bpants\b|\bchinos?\b|\bcargos?\b/i],
     ["jumpsuit", /\bjumpsuits?|playsuits?\b/i],
     ["dress", /\bdress(es)?\b/i],
-    ["sneakers", /\bsneakers?\b|\btrainers?\b/i],
-    ["sandals", /\bsandals?\b|\bslides?\b|\bflip-?flops?\b/i],
+    ["sneakers", /\bsneakers?\b|\btrainers?\b|\brunning shoes?\b/i],
+    ["loafers", /\bloafers?|moccasins?|slip-?ons?|boat shoes?|derbys?|oxfords?|brogues?\b/i],
+    ["boots", /\bboots?|chelsea\b/i],
+    ["heels", /\bheels?|stilettos?|pumps|wedges?|block heels?\b/i],
+    ["ethnic-footwear", /\bjuttis?|mojaris?|kolhapuris?\b/i],
+    ["flats", /\bballerinas?|ballet flats?|flats\b/i],
+    ["sandals", /\bsandals?\b|\bslides?\b|\bflip-?flops?\b|\bslippers?\b|\bclogs?\b/i],
+    ["shoes", /\bshoes?\b|\bfootwear\b/i],
     ["backpack", /\bbackpacks?|laptop (bags?|sleeves?)\b/i],
     ["potli-clutch", /\bpotlis?( bags?)?|clutch(es)?\b/i],
     ["travel-bag", /\bduff(le|el)s?( bags?)?|trolley|luggage|suitcases?|weekender\b/i],
@@ -72,7 +80,49 @@ const VOCAB: Record<AttributeKey, [string, RegExp][]> = {
     ["tote-bag", /\btotes?( bag)?\b/i],
     ["bag", /\bbags?\b/i],
     ["earrings", /\bearrings?\b|\bjhumkas?\b|\bstuds?\b|\bear ?cuffs?\b|\bhoops?\b/i],
-    ["necklace", /\bnecklaces?\b|\bpendants?\b|\bchains?\b/i],
+    ["necklace", /\bnecklaces?\b|\bpendants?\b|\bchains?\b|\bchokers?\b|\bmangalsutras?\b/i],
+    ["bracelet", /\bbracelets?|bangles?|kadas?|cuffs?\b/i],
+    ["ring", /\brings?\b/i],
+    ["anklet", /\banklets?|payals?\b/i],
+    // Home furnishings.
+    ["bedsheet", /\bbed ?sheets?|bedding sets?|fitted sheets?|bed ?spreads?|bed ?covers?\b/i],
+    ["quilt", /\bquilts?|dohars?|comforters?|razais?|duvets?( covers?)?\b/i],
+    ["curtain", /\bcurtains?|drapes?\b/i],
+    ["table-linen", /\btable ?(runners?|cloths?|covers?|linen|mats?)|place ?mats?|napkins?\b/i],
+    ["rug", /\brugs?|dhurries?|durries?|carpets?|door ?mats?\b/i],
+    ["towel", /\b(bath |hand )?towels?\b/i],
+    ["cushion-cover", /\bcushion( covers?)?|pillow ?covers?|throw pillows?\b/i],
+    // Small accessories.
+    ["belt", /\bbelts?\b/i],
+    ["wallet", /\bwallets?|card ?holders?|card ?cases?\b/i],
+    ["sunglasses", /\bsunglass(es)?|eyewear\b/i],
+    ["watch", /\bwatch(es)?\b(?! ?(strap|band))/i],
+    ["socks", /\bsocks?\b/i],
+    ["scarf-stole", /\bscarf|scarves|stoles?|dupattas?|shawls?|mufflers?\b/i],
+    ["hair-accessory", /\bscrunchies?|hair ?(clips?|bands?|pins?|ties?)|claw clips?|headbands?\b/i],
+  ],
+  construction: [
+    // Caps
+    ["trucker", /\btrucker|mesh back\b/i],
+    ["snapback", /\bsnap-?back|flat ?brim\b/i],
+    ["dad-cap", /\bdad ?caps?|unstructured|curved (brim|visor)\b/i],
+    ["beanie", /\bbeanies?|knit caps?\b/i],
+    ["visor", /\bvisors?\b/i],
+    // Earrings
+    ["ear-cuff", /\bear ?cuffs?|ear ?climbers?\b/i],
+    ["jhumka", /\bjhumk(a|i)s?\b/i],
+    ["hoop", /\bhoops?|huggies?\b/i],
+    ["stud", /\bstuds?\b/i],
+    ["drop", /\bdrops?|danglers?|dangles?\b/i],
+    // Footwear and bags
+    ["high-top", /\bhigh-?tops?\b/i],
+    ["low-top", /\blow-?tops?\b/i],
+    ["cabin", /\bcabin\b/i],
+    ["check-in", /\bcheck-?in|large luggage\b/i],
+    // Home
+    ["single", /\bsingle (bed|size)\b/i],
+    ["double", /\bdouble (bed|size)|queen( size)?\b/i],
+    ["king", /\bking( size)?\b/i],
   ],
   colour: [
     ["black", /\bblack|jet|onyx|charcoal black\b/i],
@@ -120,7 +170,7 @@ const VOCAB: Record<AttributeKey, [string, RegExp][]> = {
     ["free-size", /\bfree ?size|one ?size\b/i],
   ],
   audience: [
-    ["kids", /\bkids?|for (boys|girls)|infants?|toddlers?|bab(y|ies)\b/i],
+    ["kids", /\bkids?|for (boys|girls)|infants?|toddlers?|bab(y|ies)|new-?borns?|onesies?|rompers?|\d{1,2} ?-? ?\d{1,2} ?(y|yrs?|years?|m|months?)\b/i],
     ["unisex", /\bunisex\b/i],
     ["women", /\bwom[ae]n'?s?|ladies|female\b/i],
     ["men", /\bmen'?s?\b|\bmale\b/i],
@@ -151,6 +201,17 @@ const VOCAB: Record<AttributeKey, [string, RegExp][]> = {
 // Every pattern is a set of alternatives; wrap them so word boundaries apply to each ("teal" must not match "stealth").
 for (const list of Object.values(VOCAB))
   for (const entry of list) entry[1] = new RegExp(`\\b(?:${entry[1].source.replace(/^\\b/, "").replace(/\\b$/, "")})\\b`, entry[1].flags);
+
+/** A size that is an age: "2-3Y", "6-12M", "3-4 Years", "0-3 months". */
+export const KIDS_SIZE = /^\s*\d{1,2}\s*(-|to)\s*\d{1,2}\s*(y|yrs?|years?|m|mths?|months?)\s*$/i;
+
+/** Units sold together: "Pack of 3", "Set of 2", "(3 pcs)", "Combo". Returns 1 when single. */
+export function packSize(title: string): number {
+  const m = title.match(/\b(?:pack|set|combo|box) of (\d{1,2})\b/i) ?? title.match(/\b(\d{1,2}) ?(?:pcs|pieces|pack|pairs)\b/i) ?? title.match(/\(\s*(\d{1,2})\s*(?:pcs?|pieces?)?\s*\)/i);
+  if (m) return Math.max(1, Number(m[1]));
+  if (/\bcombo\b/i.test(title)) return 2;
+  return 1;
+}
 
 const strip = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
@@ -201,6 +262,9 @@ export function extractAttributes(input: AttributeInput): AttributeSet {
   for (const o of input.options ?? []) {
     if (/colou?r|shade/i.test(o.name) && o.values.length === 1) vote("colour", matchKey("colour", o.values[0]), "option", `${o.name}: ${o.values[0]}`);
     if (/size/i.test(o.name) && o.values.length === 1) vote("fit", matchKey("fit", o.values[0]), "option", `${o.name}: ${o.values[0]}`);
+    // Sizes given as ages ("2-3Y", "6-12 M", "3-4 Years") mean children's clothing, whatever the title says.
+    if (/size|age/i.test(o.name) && o.values.length && o.values.filter((v) => KIDS_SIZE.test(v)).length >= Math.ceil(o.values.length / 2))
+      vote("audience", "kids", "option", `${o.name}: ${o.values.slice(0, 4).join(", ")}`);
   }
   if (input.product_type) for (const key of ["category", "fabric", "pattern"] as AttributeKey[]) vote(key, matchKey(key, input.product_type), "product_type", input.product_type);
   for (const j of input.jsonld ?? []) {
@@ -285,6 +349,29 @@ export const PRICE_BANDS: Record<string, [number, number]> = {
   "travel-bag": [2000, 8000],
   handbag: [1200, 4000],
   accessory: [200, 1000],
+  "non-product": [0, 0],
+  loafers: [2000, 5000],
+  boots: [3000, 7000],
+  heels: [1500, 4000],
+  "ethnic-footwear": [800, 2500],
+  flats: [1000, 3000],
+  "cushion-cover": [400, 1500],
+  bedsheet: [1200, 4000],
+  quilt: [2000, 6000],
+  curtain: [1000, 3500],
+  "table-linen": [500, 2000],
+  rug: [1500, 8000],
+  towel: [400, 1500],
+  belt: [600, 2000],
+  wallet: [700, 2500],
+  sunglasses: [1000, 4000],
+  watch: [2000, 8000],
+  socks: [200, 800],
+  "scarf-stole": [800, 3000],
+  "hair-accessory": [200, 900],
+  bracelet: [800, 3000],
+  ring: [600, 2500],
+  anklet: [600, 2000],
   jacket: [2000, 5000],
   top: [800, 2500],
   "track-pants": [1000, 2500],
@@ -298,6 +385,7 @@ export const PRICE_BANDS: Record<string, [number, number]> = {
   dress: [1500, 4500],
   sneakers: [2500, 6000],
   sandals: [1000, 3000],
+  shoes: [1500, 5000],
   bag: [1500, 5000],
   "tote-bag": [800, 2500],
   earrings: [800, 2500],
@@ -314,7 +402,7 @@ export type DerivedDescriptor = { descriptor: ProductDescriptor; review: string[
 export function deriveDescriptor(attrs: AttributeSet, opts: { price: number; channel?: string; ships_in_india?: boolean; default_audience?: string }): DerivedDescriptor {
   const review: string[] = [];
   const tokens: string[] = [];
-  for (const key of ["colour", "fabric", "pattern", "fit", "graphic", "closure", "sleeve"] as AttributeKey[]) {
+  for (const key of ["colour", "fabric", "pattern", "fit", "graphic", "closure", "sleeve", "construction"] as AttributeKey[]) {
     const a = attrs[key];
     if (a.status === "confident" && a.value) tokens.push(`${key}:${a.value}`);
     else if (a.status === "needs_review") review.push(`${key}: ${a.value} (${a.sources.join(", ")}${a.alternatives.length ? `; also ${a.alternatives.map((x) => x.value).join(", ")}` : ""})`);
