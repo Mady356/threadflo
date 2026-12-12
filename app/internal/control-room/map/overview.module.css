@@ -1,0 +1,51 @@
+.surface {
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100%;
+}
+
+.body {
+  box-sizing: border-box;
+  margin-inline: auto;
+  max-width: 810px;
+  padding: 28px 30px 36px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.body h1 { font-size: 26px; line-height: 1.24; letter-spacing: -.8px; margin-bottom: 9px; }
+.body p { color: var(--muted); max-width: 64ch; }
+.section { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 18px; }
+.section h2 { font-size: 15px; font-weight: 700; letter-spacing: -.2px; margin-bottom: 9px; }
+.section .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  min-height: 44px;
+  padding-block: 11px;
+  text-decoration: none;
+}
+.row + .row { border-top: 1px solid var(--border); }
+.section .row strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 650;
+}
+.section .row:hover { text-decoration: none; }
+.section .row:hover strong { text-decoration: underline; }
+.row small { display: block; font-size: 12px; margin-bottom: 4px; color: var(--muted); }
+.action, .links a, .section > a { font-size: 13px; font-weight: 650; }
+.section button { margin: 8px 8px 0 0; }
+.links { display: flex; gap: 4px 22px; flex-wrap: wrap; margin-top: 8px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 735px) {
+  .body { padding: 20px 18px; }
+  .body h1 { font-size: 23px; }
+  .section .row { grid-template-columns: 1fr; gap: 4px; }
+}

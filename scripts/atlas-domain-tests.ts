@@ -1,0 +1,176 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import inventory from "../docs/implementation/2026-11-27-v3/parity/figma-inventory.json";
+import { atlas, childrenOf, frameTitles, ROOT_ID, trail } from "../lib/living-map/atlas";
+import { cards, itemGoal } from "../lib/living-map/directory-items";
+import { GRAPH_NODES, getNode, memberIds, validateGraph } from "../lib/living-map/graph";
+import { JOURNEYS, journeyByComponent, journeyParents, journeyReferences } from "../lib/living-map/journeys";
+import { journeyEvidence } from "../lib/living-map/journey-evidence";
+
+test("each graph node has a single path, an outcome, evidence and a next step", () => {
+  assert.deepEqual(validateGraph(), []);
+  assert.deepEqual(new Set(Object.keys(atlas)), new Set(GRAPH_NODES.map(node => node.id)));
+  assert.deepEqual(childrenOf(ROOT_ID), [...Object.keys(cards), "module:more"]);
+  assert.equal(childrenOf(ROOT_ID).filter(id => id.startsWith("module:")).length, 11);
+  assert.deepEqual(memberIds(ROOT_ID), [ROOT_ID]);
+  for (const node of GRAPH_NODES) {
+    const entry = atlas[node.id];
+    const path = trail(node.id);
+    assert.equal(path[0], ROOT_ID);
+    assert.equal(path.at(-1), node.id);
+    assert.equal(path.length, new Set(path).size);
+    assert.equal(entry.parent, path.at(-2) ?? null);
+    if (entry.parent) assert.ok(childrenOf(entry.parent).includes(node.id));
+    assert.ok(entry.name && entry.overview && entry.goal && entry.proof && entry.next, node.id);
+    assert.ok(entry.sources.length > 0);
+    assert.ok(entry.criteria.length > 0, node.id);
+    for (const link of entry.sources) assert.ok(link.label && new URL(link.href).protocol === "https:");
+    assert.equal(itemGoal(node), entry.proposed ? null : entry.goal, node.id);
+  }
+  assert.deepEqual(trail("__proto__"), []);
+  assert.deepEqual(childrenOf("constructor"), []);
+});
+
+test("a purchase return is independently scoped, with nested invoice and receiving steps", () => {
+  const purchase = "module:purchase", returns = "workflow:purchase.return";
+  const example = "step:purchase.return-two-locations";
+  assert.deepEqual(trail(example), [ROOT_ID, purchase, returns, example]);
+  assert.deepEqual(childrenOf(returns), [
+    "step:purchase.return-source", "step:purchase.return-one", example, "step:purchase.return-unavailable",
+    "step:purchase.return-credit", "step:purchase.return-pieces", "step:purchase.return-confirm",
+  ]);
+  assert.deepEqual(memberIds(example), [example]);
+  assert.deepEqual(trail("step:purchase.partial-receipt"), [ROOT_ID, purchase, "workflow:purchase.inward", "step:purchase.partial-receipt"]);
+  assert.deepEqual(trail("step:invoice.review"), [ROOT_ID, purchase, "workflow:purchase.invoice-capture", "step:invoice.review"]);
+  assert.ok(childrenOf(purchase).includes("entity:purchase"));
+  assert.ok(childrenOf(purchase).includes("workflow:purchase.review"));
+  assert.ok(!childrenOf(purchase).includes("workflow:sales.orders"));
+  assert.ok(!childrenOf(purchase).includes("workflow:production.orders"));
+  const children = childrenOf(returns);
+  children.pop();
+  assert.equal(childrenOf(returns).length, 7);
+});
+
+test("supplier orders are proposals with no implied code, score or design", () => {
+  const orders = "workflow:purchase.orders";
+  assert.equal(childrenOf(orders).length, 2);
+  for (const id of [orders, ...childrenOf(orders), "agent:storefront-conversion"]) {
+    const node = getNode(id)!;
+    assert.equal(node.status, "proposed");
+    assert.equal(itemGoal(node), null);
+    assert.ok(atlas[id].goal);
+    assert.deepEqual(node.evidence.code, []);
+    assert.deepEqual(atlas[id].families, []);
+    assert.deepEqual(atlas[id].frames, []);
+  }
+  const proposal = getNode(orders)!;
+  const invalid = { ...proposal, evidence: { code: ["unrelated.ts"] } };
+  assert.ok(validateGraph([invalid], []).some(problem => problem.code === "proposal_claims_implementation"));
+});
+
+test("curated design labels and links correspond exactly to the approved inventory", () => {
+  const labels = new Map(inventory.map(frame => [frame.node, frame.state.replace(/^APPROVED · /, "")]));
+  const curated = new Set(Object.values(atlas).flatMap(entry => entry.frames));
+  assert.deepEqual(curated, new Set(Object.keys(frameTitles)));
+  for (const id of curated) {
+    assert.ok(labels.has(id), id);
+    assert.equal(frameTitles[id], labels.get(id));
+  }
+  assert.equal(frameTitles["2873:92844"], "Review return · two locations");
+  assert.deepEqual(atlas["step:purchase.return-two-locations"].frames, ["2873:92803", "2873:92844", "2873:92370"]);
+});
+
+test("the original directory goals stay compatible with pinned approvals", () => {
+  for (const [id, [label]] of Object.entries(cards)) {
+    const node = getNode(id)!;
+    if (node.kind === "module") {
+      assert.equal(itemGoal(node), id === "module:production"
+        ? "Track every piece from issue to receipt and reconcile its movement." : label + ".");
+    }
+  }
+  const model = getNode("model:visual-matching")!;
+  assert.equal(itemGoal({ ...model, summary: "Revised goal" }), "Revised goal");
+});
+
+test("the product map mirrors the merchant journeys and hides proposed supplier ordering", () => {
+  const labels = (key: string) => JOURNEYS[key].kids.map(id => JOURNEYS[id].name);
+  assert.deepEqual(labels("modules"), ["Purchase", "Production", "Sales", "More", "Bridge"]);
+  assert.deepEqual(labels("purchase"), ["New purchase", "Purchase return"]);
+  assert.deepEqual(labels("newpurchase"), ["Add an invoice", "Review items", "Receive stock", "Confirm purchase"]);
+  assert.deepEqual(labels("production"), ["Jobs", "Production Orders", "Transfers", "Job Receive"]);
+  assert.deepEqual(labels("sales"), ["Sell", "Sales Orders", "Returns & exchanges"]);
+  assert.deepEqual(labels("more"), ["Records", "Masters", "Inventory & locations", "Connections"]);
+  assert.deepEqual(labels("tech"), ["Invoice capture", "Barcode scanning", "Vision models"]);
+  assert.equal(JOURNEYS.bridge.badge, "Unfinished");
+  assert.equal(getNode(JOURNEYS.bridge.componentId)?.status, "partial");
+  assert.equal(getNode(JOURNEYS.whatsapp.componentId)?.kind, "workflow");
+  assert.equal(JOURNEYS.agents.kids.filter(id => getNode(JOURNEYS[id].componentId)?.kind === "agent").length, 6);
+  assert.equal(journeyByComponent["workflow:purchase.orders"], undefined);
+  assert.ok(atlas["workflow:purchase.orders"].proposed);
+});
+
+test("every map entry has an unambiguous identity and a finite primary path independent of cross-links", () => {
+  const roots = ["modules", "agents", "tech"];
+  assert.equal(JOURNEYS.modules.componentId, ROOT_ID);
+  assert.equal(JOURNEYS.__proto__, undefined);
+  assert.equal(journeyParents.__proto__, undefined);
+  assert.equal(journeyByComponent.__proto__, undefined);
+  for (const entry of Object.values(JOURNEYS)) {
+    const { id, componentId, kids, related } = entry;
+    assert.ok(entry.name && entry.icon && entry.goal && entry.check, id);
+    assert.ok(kids.concat(related).every(target => target !== id && JOURNEYS[target]), id);
+    const seen = new Set<string>();
+    let cursor = id;
+    while (journeyParents[cursor]) {
+      assert.ok(!seen.has(cursor), id);
+      seen.add(cursor);
+      const parent = journeyParents[cursor];
+      assert.ok(JOURNEYS[parent].kids.includes(cursor), id);
+      cursor = parent;
+    }
+    assert.ok(roots.includes(cursor), id);
+    if (id === "agents" || id === "tech") assert.equal(componentId, "");
+    else {
+      assert.ok(atlas[componentId] && getNode(componentId), id);
+      assert.equal(journeyByComponent[componentId], entry);
+    }
+  }
+  assert.equal(JOURNEYS.invoice.componentId, "model:invoice-extraction");
+  assert.equal(JOURNEYS.receive.componentId, "workflow:purchase.inward");
+  assert.equal(JOURNEYS.match.componentId, "model:visual-matching");
+  assert.deepEqual(JOURNEYS.scanner.kids, ["jobs", "cart", "pieces"]);
+  assert.deepEqual(JOURNEYS.scanner.kids.map(id => journeyParents[id]), ["production", "sell", "supplierreturn"]);
+  assert.deepEqual(memberIds(JOURNEYS.scanner.componentId), [JOURNEYS.scanner.componentId]);
+  assert.ok(!memberIds("module:more").includes("module:inventory"));
+  assert.ok(!memberIds("module:production").includes(JOURNEYS.scanner.componentId));
+});
+
+test("all journey evidence is sourced and ratings remain separate from registered goals", () => {
+  assert.deepEqual(new Set(Object.keys(journeyEvidence)), new Set(Object.keys(JOURNEYS)));
+  for (const journey of Object.values(JOURNEYS)) {
+    const { id, componentId, frame } = journey;
+    const evidence = journeyEvidence[id];
+    assert.ok(evidence.observed.trim(), id);
+    assert.ok(evidence.url.startsWith("https://github.com/Mady356/threadflo/"), id);
+    if (evidence.score !== undefined) {
+      assert.ok(Number.isInteger(evidence.score) && evidence.score >= 1 && evidence.score <= 5, id);
+    }
+    assert.ok(!("score" in journey));
+    if (componentId) assert.ok(!("score" in atlas[componentId]));
+    const links = journeyReferences(journey);
+    assert.ok([1, 2, 3, 4, 6, 8].includes(journey.book), id);
+    assert.ok(links.every(link => !link.href.includes("docs.google.com")), id);
+    assert.ok(links.some(link => link.href.startsWith("https://github.com/Mady356/threadflo/")), id);
+    if (!frame) continue;
+    assert.ok(links.some(link => link.href.endsWith("?node-id=" + frame)), id);
+    if (id === "scanner") {
+      assert.equal(frame, "3022-2431");
+      assert.deepEqual(atlas[componentId].frames, []);
+    } else {
+      assert.ok(atlas[componentId].frames.includes(frame.replace("-", ":")), id);
+    }
+  }
+  const production = getNode(JOURNEYS.production.componentId)!;
+  assert.notEqual(JOURNEYS.production.goal, itemGoal(production));
+  assert.equal(itemGoal(production), "Track every piece from issue to receipt and reconcile its movement.");
+});

@@ -181,6 +181,7 @@ export async function systemOverview(options: { days?: unknown; businessId?: unk
           implemented: members.filter((node) => node.status === "implemented").length,
           partial: members.filter((node) => node.status === "partial").length,
           disabled: members.filter((node) => node.status === "disabled").length,
+          proposed: members.filter((node) => node.status === "proposed").length,
         },
         failureRates: members.map((node) => failure(node.id)).filter((result): result is MetricResult => Boolean(result))
           .map(({ nodeId, state, reason, value, numerator, denominator, sampleSize }) => ({ nodeId, state, reason, value, numerator, denominator, sampleSize })),

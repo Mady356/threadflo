@@ -10,7 +10,7 @@ import type { OpsEventName } from "@/lib/observability/model";
  * Every evidence path must exist in this repository (checked by tests). Status is
  * what the code on this branch shows. It says nothing about any hosted deployment.
  */
-export const GRAPH_VERSION = 2;
+export const GRAPH_VERSION = 4;
 
 export const NODE_KINDS = ["module", "workflow", "step", "entity", "agent", "model", "capability", "integration", "infrastructure"] as const;
 export const EDGE_KINDS = ["depends_on", "reads_from", "writes_to", "triggers", "produces", "belongs_to", "evaluated_by"] as const;
@@ -18,8 +18,8 @@ export const EDGE_KINDS = ["depends_on", "reads_from", "writes_to", "triggers", 
 export type NodeKind = (typeof NODE_KINDS)[number];
 export type EdgeKind = (typeof EDGE_KINDS)[number];
 
-/** implemented: code on this branch. partial: some declared parts are absent. disabled: present but switched off with a blocker. */
-export type ImplementationStatus = "implemented" | "partial" | "disabled";
+/** implemented: code on this branch. partial: some declared parts are absent. disabled: present but switched off with a blocker. proposed: no implementation in this snapshot. */
+export type ImplementationStatus = "implemented" | "partial" | "disabled" | "proposed";
 
 export type NodeEvidence = {
   code: string[];
@@ -47,7 +47,7 @@ export type GraphNode = {
   name: string;
   summary: string;
   status: ImplementationStatus;
-  /** Why a node is partial or disabled. Required for those states. */
+  /** Explain every state other than implemented. */
   gap?: string;
   evidence: NodeEvidence;
   telemetry?: NodeTelemetry;
@@ -75,6 +75,9 @@ export const EDGE_RULES: Record<EdgeKind, { from: NodeKind[]; to: NodeKind[] }> 
 const M = "supabase/migrations/";
 
 export const GRAPH_NODES: GraphNode[] = [
+  // An app-level goal is an independent scope. No member inherits access from it.
+  { id: "infra:threadflo", kind: "infrastructure", name: "Threadflo", summary: "Let staff record work as it happens, trace every piece, and help owners run the shop from those same records.", status: "partial",
+    gap: "Reconciliation with a connected accounting company is still unverified.", evidence: { code: ["app/purchase", "app/production", "app/sales", "components/threadflo/More.tsx"], specs: ["PRODUCT.md"] } },
   { id: "agent:order-operations", kind: "agent", name: "Order Operations", summary: "Flag order exceptions and guide staff to the right follow-up.", status: "partial",
     gap: "A hosted order exception has not been verified.", evidence: { code: ["lib/server/sales-workspace.ts"], specs: ["docs/architecture/future-agent-roadmap.md"] } },
   { id: "agent:product-stock", kind: "agent", name: "Product & Stock", summary: "Help staff verify stock availability and review purchase recommendations.", status: "partial",
@@ -83,6 +86,11 @@ export const GRAPH_NODES: GraphNode[] = [
     gap: "Agent-level acceptance is not recorded.", evidence: { code: ["lib/integrations/meta-ads"], specs: ["docs/architecture/future-agent-roadmap.md"] } },
   { id: "agent:customer-assistance", kind: "agent", name: "Customer Assistance", summary: "Help staff answer questions using product evidence.", status: "partial",
     gap: "Agent-level acceptance is not recorded.", evidence: { code: ["lib/intelligence"], specs: ["docs/architecture/future-agent-roadmap.md"] } },
+  { id: "agent:cash-reconciliation", kind: "agent", name: "Cash & Reconciliation", summary: "Explain where each payment went and which differences still need action.", status: "partial",
+    gap: "A labelled statement still needs to be reconciled against a real discrepancy.",
+    evidence: { code: ["app/api/intelligence/cash-reconciliation/route.ts", "lib/server/cash-reconciliation.ts"], tests: ["scripts/cash-reconciliation-v2.test.mjs"] } },
+  { id: "agent:storefront-conversion", kind: "agent", name: "Storefront & Conversion", summary: "Explain a specific shopping obstacle with evidence the merchant can review.", status: "proposed",
+    gap: "The storefront draft is separate from this branch.", evidence: { code: [] } },
   { id: "model:visual-matching", kind: "model", name: "Visual matching", summary: "Recognize the same cap design across new product photos.", status: "partial",
     gap: "Exploratory checks do not verify the 27-pair benchmark.", evidence: { code: ["lib/vision/jev-experiment"], specs: ["docs/vision/JEV_DESIGN_MATCH_EXPERIMENT.md"] } },
   { id: "model:internal-intelligence", kind: "model", name: "Internal intelligence", summary: "Explain business outcomes through profiles traceable to their source records.", status: "partial",
@@ -108,14 +116,43 @@ export const GRAPH_NODES: GraphNode[] = [
     evidence: { code: ["app/api/intelligence/workspace/route.ts", "lib/intelligence/capabilities.ts"], specs: ["docs/INTELLIGENCE_V4.md"], tests: ["scripts/intelligence-v4-unit-tests.ts"], migrations: [`${M}029_intelligence_workspace.sql`, `${M}060_intelligence_insights_actions.sql`] } },
   { id: "module:vision", kind: "module", name: "Vision / OCR", summary: "Invoice extraction and garment image analysis.", status: "implemented",
     evidence: { code: ["lib/server/invoice-ingestion.ts", "lib/server/garment-worker.ts", "lib/server/vision-provider.ts"], specs: ["docs/invoice-ingestion.md", "docs/GARMENT_WORKER.md"], tests: ["scripts/vision-tests.ts"], migrations: [`${M}009_vision_review.sql`, `${M}016_visual_decomposition.sql`] } },
-  { id: "module:bridge", kind: "module", name: "Threadflo Bridge", summary: "Desktop agent for printing, ERP sync and shop import.", status: "implemented",
+  { id: "module:bridge", kind: "module", name: "Threadflo Bridge", summary: "Desktop agent for printing, ERP sync and shop import.", status: "partial",
+    gap: "Desktop setup, printing and accounting delivery still need a complete review on the intended devices.",
     evidence: { code: ["lib/bridge", "app/api/bridge", "bridge-desktop/main.cjs"], specs: ["docs/bridge/README.md", "docs/bridge/IMPLEMENTATION_STATUS.md"], tests: ["scripts/bridge-tests.ts"], migrations: [`${M}053_threadflo_bridge.sql`] } },
   { id: "module:accounting", kind: "module", name: "Accounting integrations", summary: "Outbox-driven sync of posted documents to accounting providers.", status: "implemented",
     evidence: { code: ["lib/integrations/accounting/sync-engine.ts", "app/api/integrations/accounting"], specs: ["docs/accounting/DEPLOYMENT.md"], tests: ["scripts/accounting-integration-tests.ts"], migrations: [`${M}008_accounting_integrations.sql`, `${M}017_accounting_outbox.sql`] } },
   { id: "module:observability", kind: "module", name: "Observability", summary: "Diagnostic events, error signals, support reports and the Living Map.", status: "implemented",
     evidence: { code: ["lib/observability/model.ts", "lib/observability/record.ts", "lib/living-map/graph.ts"], specs: ["docs/architecture/observability-and-agent-foundation.md", "docs/architecture/living-map-phase1.md"], tests: ["scripts/observability-tests.ts", "scripts/living-map-tests.ts"], migrations: [`${M}072_observability_foundation.sql`, `${M}073_observability_retention.sql`] } },
 
+  // Customer orders and work plans already have their own code paths.
+  { id: "workflow:sales.orders", kind: "workflow", name: "Sales Orders", summary: "Track customer orders and their fulfilment.", status: "implemented",
+    evidence: { code: ["app/sales/orders/page.tsx", "app/api/sales/orders/route.ts"], tests: ["scripts/sales-order-tests.ts"] } },
+  { id: "workflow:production.orders", kind: "workflow", name: "Production Orders", summary: "Plan production against demand and track work in progress.", status: "implemented",
+    evidence: { code: ["lib/server/production-orders.ts"], tests: ["scripts/production-order-progress-tests.ts"] } },
+
+  // Supplier orders are proposals. Invoice receipts are a different workflow.
+  { id: "workflow:purchase.orders", kind: "workflow", name: "Purchase Orders", summary: "Track what the shop requested before the supplier sends it.", status: "proposed",
+    gap: "A dedicated supplier ordering flow is still a proposal.", evidence: { code: [] } },
+  { id: "step:purchase.order-create", kind: "step", name: "Create a supplier order", summary: "Ask a supplier for specific items and a delivery date.", status: "proposed",
+    gap: "Who can confirm or revise the order is undecided.", evidence: { code: [] } },
+  { id: "step:purchase.order-match", kind: "step", name: "Match a delivery", summary: "Compare the delivered goods with an earlier order.", status: "proposed",
+    gap: "The invoice receipt flow does not establish a link to an earlier order.", evidence: { code: [] } },
+
   // Purchase
+  { id: "workflow:purchase.review", kind: "workflow", name: "Review a purchase", summary: "Check supplier, items, quantities and tax before posting.", status: "implemented",
+    evidence: { code: ["app/purchase/purchase-entry/page.tsx", "lib/server/retail-purchase.ts"], tests: ["scripts/retail-purchase-tests.ts"] } },
+  { id: "step:purchase.partial-receipt", kind: "step", name: "Partial receipt by size", summary: "Separate arrived and outstanding goods by size.", status: "implemented",
+    evidence: { code: ["lib/threadflo/purchase-receiving.ts", "app/more/purchases/[id]/page.tsx"] } },
+  { id: "step:purchase.return-source", kind: "step", name: "Find the original invoice", summary: "Choose the recorded purchase that supplied the piece.", status: "implemented",
+    evidence: { code: ["app/api/purchase-invoices/return-origins/route.ts", "app/purchase/purchase-returns/page.tsx"] } },
+  { id: "step:purchase.return-one", kind: "step", name: "Return one piece", summary: "Confirm a single piece against its original purchase.", status: "implemented",
+    evidence: { code: ["app/purchase/purchase-returns/page.tsx", "lib/threadflo/purchase-return-basis.ts"], tests: ["scripts/purchase-return-safety-tests.ts"] } },
+  { id: "step:purchase.return-two-locations", kind: "step", name: "Return from two locations", summary: "Review a supplier return that includes goods from two locations.", status: "implemented",
+    evidence: { code: ["app/api/purchase-invoices/return-batch/route.ts"], tests: ["scripts/purchase-return-batch-tests.ts"] } },
+  { id: "step:purchase.return-unavailable", kind: "step", name: "Unavailable pieces", summary: "Prevent the return of unavailable stock.", status: "implemented",
+    evidence: { code: ["lib/threadflo/purchase-return-basis.ts", "app/api/purchase-invoices/return-batch/route.ts"], tests: ["scripts/purchase-return-safety-tests.ts"] } },
+  { id: "step:purchase.return-credit", kind: "step", name: "Link a supplier credit note", summary: "Attach the supplier document to the recorded return.", status: "implemented",
+    evidence: { code: ["app/api/purchase-invoices/supplier-credit/route.ts", "lib/server/purchase-credit-evidence.ts"], tests: ["scripts/purchase-credit-evidence-target-tests.ts"] } },
   { id: "workflow:purchase.inward", kind: "workflow", name: "Post purchase inward", summary: "Commits a purchase and its stock through commit_purchase_inward.", status: "implemented",
     evidence: { code: ["lib/server/operational/mutations.ts"], tests: ["scripts/purchase-flow-tests.ts"], migrations: [`${M}019_operational_commit.sql`] },
     telemetry: { operations: ["purchase_inward"], opsEvents: ["purchase.created"], reservedOpsEvents: ["purchase.updated"], tables: ["operational_mutation_log"] } },
@@ -162,6 +199,12 @@ export const GRAPH_NODES: GraphNode[] = [
     telemetry: { opsEvents: ["inventory.search_completed", "system.api_error"] } },
 
   // Masters
+  { id: "workflow:masters.settings", kind: "workflow", name: "Business settings", summary: "Find business details and the rules used to name and identify items.", status: "implemented",
+    evidence: { code: ["components/threadflo/MoreSettings.tsx", "app/more/settings/page.tsx"] } },
+  { id: "step:masters.business", kind: "step", name: "Business details", summary: "Review and update the selected business record.", status: "implemented",
+    evidence: { code: ["components/threadflo/BusinessDetails.tsx", "app/more/settings/business/page.tsx"] } },
+  { id: "step:masters.naming", kind: "step", name: "Codes and names", summary: "Configure item names and preview how codes identify catalogue records.", status: "implemented",
+    evidence: { code: ["components/threadflo/CodeRules.tsx", "app/more/naming-logic/page.tsx"] } },
   { id: "workflow:masters.item-catalogue", kind: "workflow", name: "Maintain item catalogue", summary: "Create and edit catalogue items and their operations.", status: "partial",
     gap: "Catalogue operations are stored in catalogue_operations but emit no ops_events.",
     evidence: { code: ["lib/server/item-master-catalogue.ts", "app/api/item-master/route.ts"], tests: ["scripts/item-master-local-tests.ts"], migrations: [`${M}056_item_master_catalogue.sql`] },
@@ -265,12 +308,147 @@ export const GRAPH_NODES: GraphNode[] = [
     evidence: { code: ["lib/server/intelligence-actions.ts"], migrations: [`${M}029_intelligence_workspace.sql`, `${M}060_intelligence_insights_actions.sql`] }, telemetry: { tables: ["intelligence_proposals", "intelligence_audit"] } },
   { id: "entity:accounting-sync-event", kind: "entity", name: "Accounting sync event", summary: "Outbox rows and their attempts.", status: "implemented",
     evidence: { code: ["lib/integrations/accounting/repository.ts"], migrations: [`${M}008_accounting_integrations.sql`, `${M}017_accounting_outbox.sql`] }, telemetry: { tables: ["accounting_sync_events", "accounting_sync_attempts"] } },
+
+  // Additional merchant journeys. A map shortcut never creates a membership.
+  { id: "workflow:purchase.new", kind: "workflow", name: "New purchase", status: "implemented",
+    summary: "Turn a supplier invoice into an accurate record of the goods received, even when the delivery is incomplete.",
+    evidence: { code: ["components/threadflo/purchase-entry/PurchaseEntry.tsx", "components/threadflo/purchase-entry/PurchaseReview.tsx"], tests: ["scripts/integration/v3-captured-purchase.cjs"] } },
+  { id: "step:purchase.confirm", kind: "step", name: "Confirm purchase", status: "implemented",
+    summary: "Save the purchase once and keep the original invoice available for corrections and returns.",
+    evidence: { code: ["components/threadflo/retail/RecordedPurchase.tsx", "lib/server/operational/mutations.ts"], tests: ["scripts/purchase-flow-tests.ts"] } },
+  { id: "step:purchase.return-pieces", kind: "step", name: "Choose pieces", status: "implemented",
+    summary: "Let staff find eligible pieces by scan or search and see where each one is held.",
+    evidence: { code: ["components/threadflo/retail/PurchaseReturnPiecePicker.tsx"], tests: ["scripts/integration/v3-purchase-selected-pieces.cjs"] } },
+  { id: "step:purchase.return-confirm", kind: "step", name: "Confirm return", status: "implemented",
+    summary: "Show the exact stock and balance change before saving the return.",
+    evidence: { code: ["components/threadflo/retail/PurchaseReturn.tsx", "app/api/purchase-invoices/return-batch/route.ts"], tests: ["scripts/purchase-atomic-return-tests.ts"] } },
+  { id: "step:production.customer-order", kind: "step", name: "For a customer", status: "implemented",
+    summary: "Preserve the customer’s exact requirements through production.",
+    evidence: { code: ["components/threadflo/production/FulfilmentDemandPlan.tsx"], tests: ["scripts/integration/v3-production-source-selection.cjs"] } },
+  { id: "step:production.stock-order", kind: "step", name: "For stock", status: "implemented",
+    summary: "Plan the quantity to make for the shop without counting planned pieces as available.",
+    evidence: { code: ["components/threadflo/production/DirectDemandPlan.tsx"], tests: ["scripts/production-order-progress-tests.ts"] } },
+  { id: "step:production.dispatch-transfer", kind: "step", name: "Dispatch stock", status: "implemented",
+    summary: "Record which pieces left and where they are going.",
+    evidence: { code: ["components/threadflo/production/TransferWorkspace.tsx"], tests: ["scripts/integration/v3-transfer-states.cjs"] } },
+  { id: "step:production.receive-transfer", kind: "step", name: "Receive transfer", status: "implemented",
+    summary: "Record what arrived and keep shortages visible for follow-up.",
+    evidence: { code: ["components/threadflo/production/TransferPieceArrival.tsx"], tests: ["scripts/integration/v3-transfer-states.cjs"] } },
+  { id: "step:production.select-issue", kind: "step", name: "Select issues", status: "implemented",
+    summary: "Link returned work to the correct issue slip, even when multiple jobs come back together.",
+    evidence: { code: ["components/threadflo/production/MultiIssueReceive.tsx"], tests: ["scripts/production-receipt-tests.ts"] } },
+  { id: "step:production.reconcile-receipt", kind: "step", name: "Check quantities", status: "implemented",
+    summary: "Account for finished output, unused material and remaining work before closing the job.",
+    evidence: { code: ["components/threadflo/production/IncrementalReceive.tsx"], tests: ["scripts/integration/v3-production-output-locations.cjs"] } },
+  { id: "step:sales.select-pieces", kind: "step", name: "Select pieces", status: "implemented",
+    summary: "Help staff find an available variant quickly by search or barcode.",
+    evidence: { code: ["components/threadflo/sales/ExactPieceSelectionRow.tsx"], tests: ["scripts/integration/v3-sales-piece-scanner.cjs"] } },
+  { id: "step:sales.checkout", kind: "step", name: "Issue invoice", status: "implemented",
+    summary: "Show what was sold, how much was paid and what is still due.",
+    evidence: { code: ["components/threadflo/sales/SalesCheckout.tsx"], tests: ["scripts/sales-v2-checkout-receipt-tests.ts"] } },
+  { id: "step:sales.record-order", kind: "step", name: "Take the order", status: "implemented",
+    summary: "Capture ready and made-to-order pieces with their requirements and expected dates.",
+    evidence: { code: ["components/threadflo/sales/SalesOrders.tsx"], tests: ["scripts/sales-v2-mixed-order-stock-api-tests.ts"] } },
+  { id: "step:sales.fulfil-order", kind: "step", name: "Fulfil the order", status: "implemented",
+    summary: "Distinguish what is ready, what has been invoiced and what the customer actually received.",
+    evidence: { code: ["components/threadflo/sales/OrderPhysicalHandover.tsx"], tests: ["scripts/integration/v3-sales-partial-order.cjs"] } },
+  { id: "step:sales.inspect-return", kind: "step", name: "Inspect pieces", status: "implemented",
+    summary: "Separate items that can return to sale from those that need inspection.",
+    evidence: { code: ["components/threadflo/sales/SalesReturns.tsx"], tests: ["scripts/sales-v2-return-source-tests.ts"] } },
+  { id: "step:sales.settle-return", kind: "step", name: "Refund or replace", status: "implemented",
+    summary: "Record the replacement invoice, credit or actual refund against the return.",
+    evidence: { code: ["components/threadflo/sales/ReturnSettlement.tsx", "components/threadflo/sales/SalesExchange.tsx"], tests: ["scripts/sales-v2-exchange-browser-tests.cjs"] } },
+  { id: "module:more", kind: "module", name: "More", status: "implemented",
+    summary: "Give staff one place to find past work, maintain shared details, locate stock and check connections.",
+    evidence: { code: ["components/threadflo/More.tsx", "components/threadflo/MoreConnections.tsx"], tests: ["scripts/integration/v3-more-job-history.cjs"] } },
+  { id: "workflow:more.records", kind: "workflow", name: "Records", status: "implemented",
+    summary: "Reopen the original document and trace later changes without redoing a transaction.",
+    evidence: { code: ["components/threadflo/More.tsx"], tests: ["scripts/integration/v3-more-invoice-returns.cjs"] } },
+  { id: "workflow:more.production-records", kind: "workflow", name: "Production records", status: "implemented",
+    summary: "Trace orders, issues and receipts back to the work that produced them.",
+    evidence: { code: ["components/threadflo/production/ProductionRecords.tsx"], tests: ["scripts/integration/v3-existing-production-register.cjs"] } },
+  { id: "workflow:masters.customers", kind: "workflow", name: "Customers", status: "implemented",
+    summary: "Keep a shared customer record linked to orders and balances.",
+    evidence: { code: ["components/threadflo/Customers.tsx"], tests: ["scripts/integration/v3-customer-master.cjs"] } },
+  { id: "workflow:masters.employees", kind: "workflow", name: "Employees", status: "implemented",
+    summary: "Keep each employee’s role and location up to date, with sign-in access managed separately.",
+    evidence: { code: ["app/more/staff/page.tsx", "components/threadflo/Masters.tsx"], tests: ["scripts/integration/v3-employee-master.cjs"] } },
+  { id: "workflow:masters.job-workers", kind: "workflow", name: "Job workers", status: "implemented",
+    summary: "Keep each worker’s contact details, work history and outstanding jobs together.",
+    evidence: { code: ["app/more/karigars/page.tsx", "components/threadflo/Masters.tsx"], tests: ["scripts/retail-master-browser-tests.cjs"] } },
+  { id: "workflow:masters.suppliers", kind: "workflow", name: "Suppliers", status: "implemented",
+    summary: "Identify the supplier behind each purchase and return.",
+    evidence: { code: ["app/more/suppliers/page.tsx", "components/threadflo/Masters.tsx"], tests: ["scripts/retail-master-browser-tests.cjs"] } },
+  { id: "workflow:inventory.godowns", kind: "workflow", name: "Godowns", status: "implemented",
+    summary: "Find the available quantity in a specific location.",
+    evidence: { code: ["components/threadflo/Godowns.tsx"], tests: ["scripts/integration/v3-godown-master.cjs"] } },
+  { id: "workflow:more.connections", kind: "workflow", name: "Connections", status: "implemented",
+    summary: "Show which services are connected, what is waiting and where a failure needs attention.",
+    evidence: { code: ["components/threadflo/MoreConnections.tsx"] } },
+  { id: "step:more.bridge-status", kind: "step", name: "Bridge status", status: "implemented",
+    summary: "See which desktop is paired and whether it is available.",
+    evidence: { code: ["app/more/settings/bridge/page.tsx"], tests: ["scripts/bridge-tests.ts"] } },
+  { id: "workflow:communications.whatsapp", kind: "workflow", name: "WhatsApp", status: "partial",
+    summary: "Attach a worker’s update to the right production job while leaving the physical receipt to staff.",
+    gap: "Only a local provider simulation has been verified.",
+    evidence: { code: ["lib/communications/production.ts", "lib/communications/inbound.ts"], specs: ["docs/communications/README.md"], tests: ["scripts/communications-tests.ts"] } },
+  { id: "capability:barcode-scanning", kind: "capability", name: "Barcode scanning", status: "partial",
+    summary: "Use one scan to find the correct job or piece in the task staff are doing.",
+    gap: "Camera checks on physical phones are still outstanding.",
+    evidence: { code: ["app/api/scanner/resolve/route.ts", "components/scanner/useLabelCamera.ts"], specs: ["docs/release/approved-barcode-scanner/README.md"], tests: ["scripts/scanner-resolution-db-tests.mts"] } },
 ];
 
 const B = (from: string, to: string): GraphEdge => ({ from, kind: "belongs_to", to });
 
 export const GRAPH_EDGES: GraphEdge[] = [
+  B("workflow:purchase.new", "module:purchase"),
+  B("step:purchase.confirm", "workflow:purchase.new"),
+  B("step:purchase.return-pieces", "workflow:purchase.return"),
+  B("step:purchase.return-confirm", "workflow:purchase.return"),
+  B("step:production.customer-order", "workflow:production.orders"),
+  B("step:production.stock-order", "workflow:production.orders"),
+  B("step:production.dispatch-transfer", "workflow:inventory.godown-transfer"),
+  B("step:production.receive-transfer", "workflow:inventory.godown-transfer"),
+  B("step:production.select-issue", "workflow:production.job-receive"),
+  B("step:production.reconcile-receipt", "workflow:production.job-receive"),
+  B("step:sales.select-pieces", "workflow:sales.sale"),
+  B("step:sales.checkout", "workflow:sales.sale"),
+  B("step:sales.record-order", "workflow:sales.orders"),
+  B("step:sales.fulfil-order", "workflow:sales.orders"),
+  B("step:sales.inspect-return", "workflow:sales.return"),
+  B("step:sales.settle-return", "workflow:sales.return"),
+  B("workflow:more.records", "module:more"),
+  B("workflow:more.production-records", "workflow:more.records"),
+  B("workflow:masters.customers", "module:masters"),
+  B("workflow:masters.employees", "module:masters"),
+  B("workflow:masters.job-workers", "module:masters"),
+  B("workflow:masters.suppliers", "module:masters"),
+  B("workflow:inventory.godowns", "module:inventory"),
+  B("workflow:more.connections", "module:more"),
+  B("step:more.bridge-status", "workflow:more.connections"),
+  B("workflow:communications.whatsapp", "module:production"),
+  B("capability:barcode-scanning", "module:vision"),
+  { from: "workflow:communications.whatsapp", kind: "reads_from", to: "entity:production-job" },
+  { from: "workflow:purchase.new", kind: "depends_on", to: "workflow:purchase.inward" },
+  { from: "workflow:more.production-records", kind: "reads_from", to: "entity:production-job" },
+  { from: "workflow:more.records", kind: "reads_from", to: "entity:purchase" },
+  { from: "workflow:more.records", kind: "reads_from", to: "entity:sale" },
+  { from: "step:more.bridge-status", kind: "depends_on", to: "module:bridge" },
+  { from: "step:sales.select-pieces", kind: "depends_on", to: "capability:barcode-scanning", note: "When selecting a piece by scan." },
+  { from: "step:purchase.return-pieces", kind: "depends_on", to: "capability:barcode-scanning", note: "When choosing a return by scan." },
+  { from: "workflow:production.workspace", kind: "depends_on", to: "capability:barcode-scanning", note: "When opening a job by scan." },
   { from: "agent:order-operations", kind: "depends_on", to: "capability:stock-reservations" },
+  B("agent:cash-reconciliation", "module:intelligence"),
+  B("agent:storefront-conversion", "module:intelligence"),
+  B("workflow:sales.orders", "module:sales"),
+  B("workflow:production.orders", "module:production"),
+  B("workflow:purchase.review", "module:purchase"),
+  B("workflow:purchase.orders", "module:purchase"),
+  B("step:purchase.order-create", "workflow:purchase.orders"),
+  B("step:purchase.order-match", "workflow:purchase.orders"),
+  B("step:purchase.partial-receipt", "workflow:purchase.inward"),
+  ...["step:purchase.return-source", "step:purchase.return-one", "step:purchase.return-two-locations",
+    "step:purchase.return-unavailable", "step:purchase.return-credit"].map(id => B(id, "workflow:purchase.return")),
   B("agent:order-operations", "module:sales"),
   B("agent:product-stock", "module:inventory"),
   B("agent:advertising", "module:intelligence"),
@@ -284,6 +462,9 @@ export const GRAPH_EDGES: GraphEdge[] = [
   ...["workflow:production.job-issue", "workflow:production.job-receive", "workflow:production.workspace", "entity:production-job"].map((id) => B(id, "module:production")),
   ...["workflow:sales.sale", "workflow:sales.return", "entity:sale"].map((id) => B(id, "module:sales")),
   ...["workflow:inventory.godown-transfer", "workflow:inventory.product-search", "entity:inventory-movement"].map((id) => B(id, "module:inventory")),
+  B("workflow:masters.settings", "module:masters"),
+  B("step:masters.business", "workflow:masters.settings"),
+  B("step:masters.naming", "workflow:masters.settings"),
   ...["workflow:masters.item-catalogue", "entity:product"].map((id) => B(id, "module:masters")),
   ...["workflow:vision.garment-analysis", "model:invoice-extraction", "model:garment-attributes", "entity:invoice-document"].map((id) => B(id, "module:vision")),
   ...["workflow:intelligence.ask", "workflow:intelligence.reports", "workflow:intelligence.insight-evaluation", "entity:insight", "entity:proposal",
@@ -407,7 +588,11 @@ export function validateGraph(nodes: GraphNode[] = GRAPH_NODES, edges: GraphEdge
     if (nodeKindOfId(node.id) !== node.kind) problems.push({ code: "kind_prefix_mismatch", detail: node.id });
     if (byId.has(node.id)) problems.push({ code: "duplicate_node", detail: node.id });
     if (node.status !== "implemented" && !node.gap) problems.push({ code: "missing_gap", detail: node.id });
-    if (!node.evidence.code.length) problems.push({ code: "missing_code_evidence", detail: node.id });
+    if (node.status === "proposed") {
+      if (node.evidence.code.length || node.evidence.tests?.length || node.evidence.migrations?.length || node.telemetry) {
+        problems.push({ code: "proposal_claims_implementation", detail: node.id });
+      }
+    } else if (!node.evidence.code.length) problems.push({ code: "missing_code_evidence", detail: node.id });
     byId.set(node.id, node);
   }
   const seen = new Set<string>();
