@@ -8,6 +8,7 @@ import { inspectionPath, isHostedInspection } from "@/lib/research/inspection-ac
 import { bridgeUrl, isBridgeHost, isBridgePassthroughPath } from "@/lib/bridge/host";
 
 import { hostedHqConfig, isHostedHqDeployment } from "@/lib/observability/hosted-hq-config";
+import { hostedHqChatGptReader, hqChatGptConsentPath, hqChatGptMcpPath, hqChatGptMetadataPath } from "@/lib/observability/hosted-hq-chatgpt-config";
 
 const DEV_AUTH_COOKIE = "satvaseekr_dev_auth";
 
@@ -62,6 +63,14 @@ function isDevelopmentFallback(request: NextRequest) {
 
 async function handleRequest(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (process.env.THREADFLO_HQ_CHATGPT_READER === "1") {
+    const reader = hostedHqChatGptReader();
+    const route = pathname === hqChatGptMetadataPath && request.method === "GET" ||
+      pathname === hqChatGptMcpPath && request.method === "POST";
+    return reader && route && request.headers.get("host") === new URL(reader.origin).host
+      ? NextResponse.next()
+      : new NextResponse("Not found", { status: 404 });
+  }
   if (isHostedHqDeployment()) {
     const config = hostedHqConfig();
     const staffRoutes = ["/internal/control-room", "/internal/control-room/map", "/internal/control-room/goals",
@@ -72,6 +81,7 @@ async function handleRequest(request: NextRequest) {
     if (!config || request.headers.get("host") !== new URL(config.origin).host) return new NextResponse("Not found", { status: 404 });
     if (pathname === "/") return NextResponse.redirect(new URL("/internal/control-room/map", config.origin));
     if (pathname === FOUNDER_INVITE_PATH && !config.pilot) return NextResponse.next();
+    if (pathname === hqChatGptConsentPath && !config.pilot) return NextResponse.next();
     // Each approved HQ route verifies its own session or scoped tool credential.
     if (pathname === "/api/internal/living-map/mcp") return NextResponse.next();
     if (!staffRoutes.includes(pathname) && !signin.includes(pathname) &&

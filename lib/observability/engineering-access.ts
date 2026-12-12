@@ -27,9 +27,15 @@ export async function getHostedFounder() {
   const config = hostedHqConfig();
   if (!config || (await headers()).get("host") !== new URL(config.origin).host) return null;
   const supabase = await createSupabaseServerClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
+  const authorization = (await headers()).get("authorization");
+  const bearer = authorization?.startsWith("Bearer ") ? authorization.slice(7).trim() : undefined;
+  const { data: verified, error: claimsError } = await supabase.auth.getClaims(bearer);
+  if (isTemporaryAuthError(claimsError)) throw new AuthError("Authentication temporarily unavailable", 503);
+  // An OAuth token grants the connector a narrow audience. It never opens founder screens or actions.
+  if (claimsError || !verified?.claims || "client_id" in verified.claims) return null;
+  const { data: { user }, error } = await supabase.auth.getUser(bearer);
   if (isTemporaryAuthError(error)) throw new AuthError("Authentication temporarily unavailable", 503);
-  if (error || !user?.email || !user.email_confirmed_at || user.is_anonymous ||
+  if (error || user?.id !== verified.claims.sub || !user?.email || !user.email_confirmed_at || user.is_anonymous ||
       (config.pilot && (!isHqPilotIdentity(user.email) || user.app_metadata?.threadflo_hq_fixture !== true)) ||
       !isOperator(user.id) || !isOperator(user.id, process.env.THREADFLO_ENGINEERING_FOUNDER_IDS ?? "")) return null;
   return {

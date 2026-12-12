@@ -71,6 +71,21 @@ export class SharedKnowledge extends ComponentNotes {
     return rows.map(decode<ScopedSession>);
   }
 
+  authorizedSessionPage(owner: string, query: string, after?: { updated: string; id: string }) {
+    const limit = 20;
+    const rows = this.all(`
+      SELECT record FROM scoped_sessions
+      WHERE (json_extract(record, '$.creator') = :owner OR EXISTS(
+        SELECT 1 FROM json_each(record, '$.participants') WHERE value = :owner
+      )) AND instr(lower(json_extract(record, '$.title')), lower(:query)) > 0
+      AND (:updated IS NULL OR updated < :updated OR (updated = :updated AND id > :id))
+      ORDER BY updated DESC,id ASC LIMIT :limit
+    `, { owner, query, updated: after?.updated ?? null, id: after?.id ?? null, limit: limit + 1 });
+    const sessions = rows.slice(0, limit).map(decode<ScopedSession>);
+    const last = sessions[sessions.length - 1];
+    return { sessions, next: rows.length > limit ? `${last.updated}|${last.id}` : null };
+  }
+
   saveSession(value: ScopedSession) {
     this.write("INSERT INTO scoped_sessions VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET updated=excluded.updated,record=excluded.record",
       value.id, value.updated, encode(value));

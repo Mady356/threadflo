@@ -83,6 +83,6 @@ export function isControlRoomPath(path: string): boolean {
 export function signInDestination(next: string | null, localFounder = false): string {
   const destination = canonicalAppHref(next || "/");
   const path = destination.split(/[?#]/)[0];
-  if (localFounder) return isControlRoomPath(path) ? destination : "/internal/control-room/map";
+  if (localFounder) return isControlRoomPath(path) || path === "/internal/control-room/chatgpt-consent" ? destination : "/internal/control-room/map";
   return ["/login", "/signup", "/logout"].includes(path) || path.startsWith("/auth/") || path.startsWith("/api/") ? "/" : destination;
 }

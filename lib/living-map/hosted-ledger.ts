@@ -16,9 +16,10 @@ function database() {
   if (!config || !process.env.THREADFLO_HQ_DATABASE_URL) throw new Error("workspace_unavailable");
   if (pool) return pool;
   const url = new URL(process.env.THREADFLO_HQ_DATABASE_URL);
-  const direct = url.hostname === `db.${config.ref}.supabase.co` && url.username === "threadflo_hq_runtime" && url.port === "5432";
+  const login = process.env.THREADFLO_HQ_CHATGPT_READER === "1" ? "threadflo_hq_chatgpt_reader" : "threadflo_hq_runtime";
+  const direct = url.hostname === `db.${config.ref}.supabase.co` && url.username === login && url.port === "5432";
   const pooled = /^[a-z0-9-]+\.pooler\.supabase\.com$/.test(url.hostname) &&
-    url.username === `threadflo_hq_runtime.${config.ref}` && ["5432", "6543"].includes(url.port);
+    url.username === `${login}.${config.ref}` && ["5432", "6543"].includes(url.port);
   if (!["postgres:", "postgresql:"].includes(url.protocol) || (!direct && !pooled) ||
       url.pathname !== "/postgres" || !url.password || url.search || url.hash) throw new Error("workspace_unavailable");
   pool = new Pool({ connectionString: url.href, ssl: { rejectUnauthorized: true,
@@ -90,5 +91,6 @@ export async function withPostgresLedger<T>(db: Pool, write: boolean,
 }
 
 export function withHostedLedger<T>(write: boolean, run: (store: SharedKnowledge, goals: WorkspaceStore) => T | Promise<T>) {
+  if (write && process.env.THREADFLO_HQ_CHATGPT_READER === "1") throw new Error("scope_denied");
   return withPostgresLedger(database(), write, run);
 }
