@@ -70,11 +70,13 @@ test("triage drafts import into the External Intelligence run file and its rules
   const a = analyse("synthetic_demo", [{ ...run, run_key: run.run.id, content_sha: contentSha(run), imported_at: "2026-12-11T00:00:00Z" }]);
   const fit = a.themes.find((t) => t.theme === "fit")!;
   assert.equal(a.falsePositives.length, 4, "two Cleveland results, the market-cap post and the removed video");
-  // #96 no longer counts undated buyer items (founder-approved rule). It still counts a stale
-  // (2019) buyer item, which the triage keeps as needs_more_evidence; that is the one difference.
+  // Undated buyer items do not count (founder decision, 11 Dec 2026), and since 12 Dec buyer
+  // items older than 24 months are history (founder decision), so the stale 2019 post that the
+  // triage keeps as needs_more_evidence no longer counts either: the rules and triage now agree.
   const supports = evidence.filter((e, i) => decisions[i].label === "support" && e.stance !== "contradicts").length;
   assert.equal(supports, 5);
-  assert.equal(fit.buyerVoices.length, supports + 1, "+ rd-stale, which #96 still counts");
+  assert.equal(fit.buyerVoices.length, supports);
+  assert.equal(fit.historicalVoices.length, 1, "rd-stale is kept as history");
   assert.equal(fit.contraryVoices.length, 1);
   assert.equal(fit.outcome, "supports_test");
 });

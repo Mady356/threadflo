@@ -214,13 +214,16 @@ describe("export to External Intelligence", () => {
       assert.ok(run.evidence.every((e) => e.evidence_type !== "buyer_question"));
     });
   }
-  it("competitor statements never become buyer demand, so the rules do not propose a test from them", () => {
+  it("competitor statements never become buyer demand, but two verified competitor gaps suggest a low-risk experiment", () => {
     const run = parseRunFile(studyToRunFile(loadStudy(`${ROOT}/studies/caps.json`)));
     const a = analyse("observed", [stored(run)]);
     assert.equal(a.totals.buyerVoices, 0);
     const sizing = a.themes.find((t) => t.theme === "sizing")!;
     assert.equal(sizing.page.status, "gap_verified");
-    assert.equal(sizing.outcome, "insufficient");
+    assert.equal(sizing.outcome, "competitor_gap_experiment");
+    assert.equal(sizing.basis, "competitive_observation");
+    assert.deepEqual(sizing.competitorGap.sellers, ["bewakoof", "the souled store"]);
+    assert.equal(sizing.buyerVoices.length, 0);
     assert.equal(sizing.contraryVoices.length, 1, "the positive fit reviews point the other way");
     assert.ok(sizing.sellerPromotions.length >= 2);
     assert.ok(a.falsePositives.some((r) => /Snippets are never used/.test(r.item.relevance_note ?? "")));

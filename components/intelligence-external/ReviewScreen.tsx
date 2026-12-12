@@ -11,6 +11,7 @@ import "./external-intelligence.css";
 
 const OUTCOME: Record<ThemeOutcome, { label: string; tone: "healthy" | "watch" | "neutral" | "urgent" }> = {
   supports_test: { label: "Supports proposing a test", tone: "healthy" },
+  competitor_gap_experiment: { label: "Competitive gap: low-risk experiment", tone: "watch" },
   already_answered: { label: "Page already answers", tone: "neutral" },
   lead: { label: "Lead: needs more evidence", tone: "watch" },
   insufficient: { label: "Too little evidence", tone: "neutral" },
@@ -82,11 +83,14 @@ function Theme({ t }: { t: ThemeAnalysis }) {
       <p className="tf-meta">
         {t.rawBuyerMentions} buyer mention{t.rawBuyerMentions === 1 ? "" : "s"} → {t.buyerVoices.length} dated independent voice{t.buyerVoices.length === 1 ? "" : "s"}
         {t.undatedVoices.length ? ` · ${t.undatedVoices.length} undated (not counted)` : ""}
+        {t.historicalVoices.length ? ` · ${t.historicalVoices.length} older than 24 months (history, not counted)` : ""}
+        {t.competitorGap.sellers.length ? ` · ${t.competitorGap.sellers.length} competitor page${t.competitorGap.sellers.length === 1 ? "" : "s"} answer it (competitive observation)` : ""}
         {t.creatorClaims.length ? ` · ${t.creatorClaims.length} creator claim${t.creatorClaims.length === 1 ? "" : "s"} (not counted)` : ""}
       </p>
       <ul className="ei-list" style={{ marginTop: 8 }}>
         {t.buyerVoices.map((v) => <li key={v.key}><VoiceItem v={v} /></li>)}
         {t.undatedVoices.map((v) => <li key={v.key} data-undated="true"><span className="ei-chip" data-tone="warn">Undated: not counted</span><VoiceItem v={v} /></li>)}
+        {t.historicalVoices.map((v) => <li key={v.key} data-historical="true"><span className="ei-chip" data-tone="warn">Older than 24 months: history</span><VoiceItem v={v} /></li>)}
         {t.creatorClaims.map((r) => <li key={r.run + r.item.id}><Item r={r} /></li>)}
         {t.sellerPromotions.map((r) => <li key={r.run + r.item.id}><Item r={r} /></li>)}
       </ul>
@@ -99,7 +103,7 @@ export function ReviewScreen({ view }: { view: InvestigationView }) {
   const router = useRouter();
   const themes = a.themes;
   const [theme, setTheme] = useState<string>(a.overall.theme || "");
-  const [verdict, setVerdict] = useState<Verdict>(a.overall.outcome === "supports_test" ? "propose_test" : a.overall.outcome === "insufficient" ? "dismiss" : "investigate");
+  const [verdict, setVerdict] = useState<Verdict>(a.overall.outcome === "supports_test" || a.overall.outcome === "competitor_gap_experiment" ? "propose_test" : a.overall.outcome === "insufficient" ? "dismiss" : "investigate");
   const [reason, setReason] = useState("");
   const [measure, setMeasure] = useState("");
   const [comparison, setComparison] = useState("");
@@ -140,6 +144,16 @@ export function ReviewScreen({ view }: { view: InvestigationView }) {
         <p className="tf-meta">
           {view.runs.length} run{view.runs.length === 1 ? "" : "s"} imported{view.runs.length ? `: ${view.runs.map((r) => `${r.run_key} (${day(r.collected_at)}, ${r.method}, ${r.evidence} items)`).join("; ")}` : ""}. Works without Shopify, Meta or chat connections.
         </p>
+      </article>
+
+      <article className="tf-card ei-card" data-testid="evidence-kinds">
+        <p className="tf-eyebrow">What kind of evidence is this?</p>
+        <div className="ei-numbers">
+          <div><b data-testid="kind-demand">{a.totals.buyerVoices}</b><span>customer demand: dated buyer voices within 24 months</span></div>
+          <div><b data-testid="kind-competitive">{themes.reduce((n, t) => n + t.competitorGap.sellers.length, 0)}</b><span>competitive observations: competitor pages answering a gap</span></div>
+          <div><b data-testid="kind-hypotheses">{themes.filter((t) => t.outcome === "supports_test" || t.outcome === "competitor_gap_experiment").length}</b><span>hypotheses worth a test</span></div>
+          <div><b data-testid="kind-measured">0</b><span>measured outcomes: none until a merchant test runs</span></div>
+        </div>
       </article>
 
       <article className="tf-card ei-card" data-testid="decision-support">

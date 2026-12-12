@@ -232,13 +232,13 @@ export async function reviewedFindings(businessId: string): Promise<ReviewedFind
     const view = await investigationView(inv.id);
     for (const r of view.current) {
       const t = r.theme ? view.analysis.themes.find((x) => x.theme === r.theme) : null;
-      const refs = t ? [...t.buyerVoices, ...t.contraryVoices].flatMap((v) => v.clusters.map((c) => c.representative)) : [];
+      const refs = t ? [...[...t.buyerVoices, ...t.contraryVoices].flatMap((v) => v.clusters.map((c) => c.representative)), ...t.competitorGap.items] : [];
       out.push({
         merchant: { business_id: inv.business_id, label: inv.merchant_label },
         investigation_id: inv.id,
         decision: inv.decision,
         evidence_class: inv.evidence_class,
-        finding: { theme: r.theme, verdict: r.verdict, reason: r.reason, rule_outcome: r.analysis_outcome, reviewed_at: r.created_at },
+        finding: { theme: r.theme, verdict: r.verdict, reason: r.reason, rule_outcome: r.analysis_outcome, basis: t?.basis ?? "none", reviewed_at: r.created_at },
         evidence: refs.map((x) => ({ run: x.run, item: x.item.id, url: x.item.url, source: x.item.source, evidence_type: x.item.evidence_type, collected_at: x.item.collected_at, published_at: x.item.published_at })),
         limitations: [...(t ? t.reasons : []), ...view.analysis.limitations],
         proposed_measure: r.proposed_measure ? { measure: r.proposed_measure, comparison: r.comparison } : null,
