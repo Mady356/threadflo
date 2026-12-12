@@ -80,3 +80,11 @@ Hosted staging needs only two pending migrations, both sorting after its newest 
    worker (no `.venv-vision`), photo visibility for roles without passport access, and the merchant day run inside the
    00:00 to 05:30 IST window through the UI. The window is covered at the database and API layers.
 8. #110 had not moved from `13c00f6a` when this ran. If it advances, merge the new head and rerun these checks.
+
+## Follow-up: #106 head `dab365e5`
+
+#106 advanced to `dab365e5` (Bridge status reads and accounting navigation; a staging-only grant script under
+`deploy/staging/`, no migrations). It merged cleanly. On the merged head: `tsc` passes, `npm run test:fast` passes 16 of
+16 suites, and the upgrade rehearsal passes unchanged. The connected runs above were not repeated, because the merge does
+not touch Sales, Purchase, Production, inventory or migrations. Hosted staging still needs the grant script applied
+separately; that belongs to #106.
