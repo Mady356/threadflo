@@ -113,13 +113,20 @@ async function main() {
   assert.equal(by.get(units[1].id).barcode, "UF-UPGRADE-0001", "barcode identity preserved");
   const after = (await up.query(`select sum(quantity)::numeric q from inventory_units where company_entity_id=$1`, [entity])).rows[0].q;
   assert.equal(String(after), String(before), "total quantity preserved");
-  const moves = (await up.query(`select product_id, sum(quantity)::numeric q, count(*)::int n from inventory_movements where business_group_id=$1 and related_entity_type='colourway_reassignment' group by 1`, [group])).rows;
-  const moved = Object.fromEntries(moves.map((m) => [m.product_id, Number(m.q)]));
-  assert.deepEqual(moved, { [olive]: 9, [rust]: 6 }, "one adjustment movement per reassigned row");
+  // Each reassigned row is recorded as an inflow on its colourway; from 20261212090000 the design-side outflow too.
+  const moves = (await up.query(`select product_id, (to_location_id is not null) inflow, sum(quantity)::numeric q from inventory_movements
+    where business_group_id=$1 and related_entity_type='colourway_reassignment' group by 1, 2`, [group])).rows;
+  const inflow = Object.fromEntries(moves.filter((m) => m.inflow).map((m) => [m.product_id, Number(m.q)]));
+  const outflow = Object.fromEntries(moves.filter((m) => !m.inflow).map((m) => [m.product_id, Number(m.q)]));
+  assert.deepEqual(inflow, { [olive]: 9, [rust]: 6 }, "colourway inflow per reassigned row");
+  if (added.some((f) => f >= "20261212090000")) assert.deepEqual(outflow, { [design]: 15 }, "matching design outflow");
+  const net = (id: string) => (inflow[id] || 0) - (outflow[id] || 0);
+  const onHand = async (id: string) => Number((await up.query(`select coalesce(sum(quantity),0)::numeric q from inventory_units where product_id=$1 and status='in_stock'`, [id])).rows[0].q);
+  assert.equal(net(olive), (await onHand(olive))); assert.equal(net(rust), (await onHand(rust)));
   const again = (await up.query(`select public.reassign_colourway_stock($1) r`, [group])).rows[0].r;
   assert.equal(again.moved, 0, "repeat backfill moves nothing");
   assert.equal(again.needsReview, 2);
-  console.log(`PASS upgrade: Olive 9, Rust 6 reassigned with movements; 5 on design held for review (2 rows); total ${after} unchanged; barcode kept; repeat call moved 0`);
+  console.log(`PASS upgrade: Olive 9, Rust 6 reassigned, colourway inflows and design outflows reconcile with units; 5 on design held for review (2 rows); total ${after} unchanged; barcode kept; repeat call moved 0`);
 
   const [a, b] = [await schema(freshDb), await schema(up)];
   const onlyFresh = a.filter((k) => !b.includes(k)), onlyUp = b.filter((k) => !a.includes(k));
