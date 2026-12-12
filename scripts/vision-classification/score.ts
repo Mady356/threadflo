@@ -18,14 +18,16 @@ import { decomposeImage } from "../../lib/visual-decomposition/surface-engine";
 
 const csv = (rows: Record<string, unknown>[]) => {
   const keys = [...new Set(rows.flatMap(Object.keys))];
+  const quote = (value: unknown) =>
+    '"' + String(value ?? "").replaceAll('"', '""') + '"';
   return (
-    keys.map((k) => JSON.stringify(k)).join(",") +
+    keys.map(quote).join(",") +
     "\n" +
     rows
       .map((r) =>
         keys
           .map((k) =>
-            JSON.stringify(
+            quote(
               r[k] === null || r[k] === undefined
                 ? ""
                 : typeof r[k] === "object"
