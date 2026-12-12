@@ -1,0 +1,59 @@
+attribute,kind,v1.0 original proposals,v1.1 same-cohort proposals,v1.1 heldout exact AI agreement,iteration result,recommended handling
+cap.headwear_type,observable,54/57,56/57,45/46,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.style,observable,19/57,36/57,1/14,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.crown.structure,observable,54/57,55/57,20/33,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.crown.profile,observable,5/57,31/57,12/23,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.crown.shape,observable,0/57,53/57,4/9,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.panel_count,observable,1/57,6/57,0/0,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.visor.shape,observable,6/57,53/57,30/36,No new paired classification score,Optional human-review proposal only; retain whole-photo Jev
+cap.visor.length,observable,0/57,54/57,27/29,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.back.construction,observable,2/57,3/57,0/1,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.closure,observable,0/57,2/57,0/1,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.eyelets,observable,0/57,27/57,0/22,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.top_button,observable,0/57,44/57,17/17,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.construction.details,observable,0/57,21/57,0/6,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.sweatband,observable,0/57,2/57,0/0,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.colour.primary,observable,54/57,57/57,34/41,No new paired classification score,Optional human-review proposal only; retain whole-photo Jev
+cap.colour.secondary,observable,0/57,57/57,25/44,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.colour.crown,observable,0/57,56/57,33/39,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.colour.visor,observable,0/57,54/57,29/38,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.colour.artwork,observable,0/57,57/57,11/41,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.colour.distribution,observable,0/57,57/57,28/43,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.colour.contrast,calculated,0/57,0/57,0/0,No new paired classification score,Deterministic photo measurement only after mask review; no calibrated product colour claim
+cap.colour.saturation,calculated,0/57,0/57,0/0,No new paired classification score,Deterministic photo measurement only after mask review; no calibrated product colour claim
+cap.colour.palette,calculated,0/57,0/57,0/0,No new paired classification score,Deterministic photo measurement only after mask review; no calibrated product colour claim
+cap.pattern,observable,0/57,57/57,40/47,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.texture,observable,0/57,51/57,5/29,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.finish,observable,9/57,53/57,38/43,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.decoration.presence,observable,55/57,55/57,46/46,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.decoration.type,observable,0/57,51/57,0/31,"Same development cohort A vs D: 0/14 vs 4/14 exact AI agreement, 29/103 vs 26/58 label precision",Retain routed Jev for internal review research pending founder labels
+cap.decoration.technique,observable,1/57,15/57,2/17,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.decoration.placement,observable,0/57,51/57,0/45,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.decoration.coverage,calculated,0/57,0/57,0/0,No new paired classification score,Region-area proxy after reviewed cap/artwork masks; not measured reliably by present automatic masks
+cap.decoration.typography,observable,0/57,45/57,0/31,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.decoration.visible_text,observable,0/57,0/57,0/0,"Whole-photo, saved SAM crop, box-guided Tesseract: each 0/21 exact vs AI transcription",Use human transcription or retest dedicated OCR on verified artwork crops
+cap.decoration.text_treatment,observable,0/57,48/57,0/25,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.decoration.composition,observable,0/57,57/57,0/33,No new paired classification score,"Optional proposal for human review; no automatic acceptance. Development choice is provisional, not selected on heldout labels."
+cap.decoration.complexity,inferred,0/57,53/57,31/37,No new paired classification score,Internal qualified association only; subjective and AI agreement is not a commercial fact
+cap.decoration.theme,inferred,0/57,44/57,1/20,No new paired classification score,Internal qualified association only; subjective and AI agreement is not a commercial fact
+cap.decoration.branding_prominence,inferred,0/57,52/57,21/29,No new paired classification score,Internal qualified association only; subjective and AI agreement is not a commercial fact
+cap.decoration.instances,observable,0/57,0/57,0/0,Whole-cap box IoU measured separately; decoration masks and instances not validated,"Box presence and separate regions as proposals only; one independent AI provides boxes, no dual-review localisation reference"
+cap.aesthetic.styles,inferred,0/57,55/57,0/29,No new paired classification score,Internal qualified association only; subjective and AI agreement is not a commercial fact
+cap.aesthetic.mood,inferred,0/57,52/57,1/29,No new paired classification score,Internal qualified association only; subjective and AI agreement is not a commercial fact
+cap.aesthetic.design_language,inferred,0/57,55/57,0/38,No new paired classification score,Internal qualified association only; subjective and AI agreement is not a commercial fact
+cap.aesthetic.density,inferred,54/57,57/57,27/40,No new paired classification score,Internal qualified association only; subjective and AI agreement is not a commercial fact
+cap.aesthetic.styling,inferred,0/57,57/57,12/41,No new paired classification score,Internal qualified association only; subjective and AI agreement is not a commercial fact
+cap.material.composition,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.material.name,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.size.label,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.fit,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.head_circumference_cm,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.brand,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.collection,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.manufacturer,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.country_of_origin,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.official_colourway,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.performance,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.care,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.dimensions_cm,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
+cap.certifications,supplied,0/57,0/57,0/0,No new paired classification score,Supplier/staff/physical record only; never infer from image
