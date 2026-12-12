@@ -116,7 +116,7 @@ try {
     const cls = Object.fromEntries(plan.items.map((i) => [i.path, i.cls]));
     assert.equal(cls[".next"], "regenerable");
     assert.equal(cls[".next-preview"], "regenerable");
-    assert.equal(cls["test-results"], "regenerable");
+    assert.equal(cls["test-results"], "review", "a trace.zip may be the only copy of a run's evidence");
     assert.equal(cls["scripts/.owner-test.bundle.cjs"], "regenerable");
     assert.equal(cls["models"], "protected");
     assert.equal(cls[".env.local"], "protected");
@@ -218,7 +218,7 @@ try {
     sh(wt, "add", ".");
     sh(wt, "commit", "-q", "-m", "local only");
     write(wt, "src/app.ts", "changed\n");
-    write(wt, ".next/c", "c");
+    write(wt, ".next/cache/c", "c");
     ageAll(path.join(wt, ".next"));
     fs.utimesSync(path.join(wt, ".next"), OLD, OLD);
     const plan = audit({ root });
@@ -239,6 +239,104 @@ try {
     const plan = audit({ root, tracked: true });
     assert.equal(plan.tracked.duplicateGroups, 1);
     assert.ok(plan.tracked.generatedLike.some((f) => f.path === ".DS_Store"));
+  });
+
+  test("hand-written files, test media and database files inside generated folders force review", () => {
+    const { root } = makeRepo();
+    write(root, ".next-staff-diagnostics/BUILD_ID", "b");
+    write(root, ".next-staff-diagnostics/run-acceptance.sh", "#!/bin/sh");
+    write(root, ".next-notes/server/app/page.js", "p");
+    write(root, ".next-notes/README.md", "kept by hand");
+    write(root, ".next-pg/cache/PG_VERSION", "16");
+    write(root, ".next-ok/server/app/evidence/page.js", "a route called evidence is fine");
+    write(root, ".next-ok/static/chunks/a.js", "a");
+    write(root, "test-results/run/screenshot.png", "png");
+    write(root, ".next-route/types/app/api/vision/dataset/route.ts", "compiled route mirror");
+    write(root, ".next-route/server/app/models/page.js", "compiled route");
+    write(root, ".next-weights/cache/model.safetensors", "w");
+    const by = Object.fromEntries(audit({ root, activity: { cwds: [], files: [] } }).items.map((i) => [i.path, i]));
+    assert.equal(by[".next-staff-diagnostics"].cls, "review");
+    assert.match(by[".next-staff-diagnostics"].reasons.join(), /would not write.*run-acceptance\.sh/);
+    assert.equal(by[".next-notes"].cls, "review");
+    assert.equal(by[".next-pg"].cls, "review");
+    assert.match(by[".next-pg"].reasons.join(), /protected files/);
+    assert.equal(by["test-results"].cls, "review");
+    assert.equal(by[".next-ok"].cls, "regenerable", JSON.stringify(by[".next-ok"].reasons));
+    assert.equal(by[".next-route"].cls, "regenerable", "route names like dataset/models inside compiled output are not data");
+    assert.equal(by[".next-weights"].cls, "review", "weights are caught anywhere");
+  });
+
+  test("evidence, research output and local databases are protected", () => {
+    for (const p of ["evidence", "docs/acceptance", ".research-local", "research-output", "inference-results", "pgdata", "tmp/postgres-data", "screenshots"])
+      assert.equal(classify(p, true).cls, "protected", p);
+    assert.equal(classify(".next", true).cls, "regenerable");
+  });
+
+  test("open files, running processes and failed checks force review", () => {
+    const { root } = makeRepo();
+    write(root, ".next/cache/a", "a");
+    write(root, ".next-busy/cache/a", "a");
+    const realRoot = fs.realpathSync(root);
+    const run = (activity) => Object.fromEntries(audit({ root, activity }).items.map((i) => [i.path, i]));
+    let by = run({ cwds: [], files: [path.join(realRoot, ".next-busy/cache/a")] });
+    assert.equal(by[".next"].cls, "regenerable");
+    assert.equal(by[".next-busy"].cls, "review");
+    assert.match(by[".next-busy"].reasons.join(), /open file/);
+    by = run({ cwds: [path.join(realRoot, "src")], files: [] });
+    assert.equal(by[".next"].cls, "review");
+    assert.match(by[".next"].reasons.join(), /process is running/);
+    by = run(null);
+    assert.equal(by[".next"].cls, "review");
+    assert.match(by[".next"].reasons.join(), /could not check/);
+  });
+
+  test("dependencies another worktree links to are never eligible", () => {
+    const { base, root } = makeRepo();
+    write(root, "node_modules/react/index.js", "r");
+    const wt = path.join(base, "wt-linked");
+    sh(root, "worktree", "add", "-q", "-b", "linked", wt);
+    fs.symlinkSync(path.join(root, "node_modules"), path.join(wt, "node_modules"));
+    const plan = audit({ root, includeDeps: true, activity: { cwds: [], files: [] } });
+    const nm = plan.items.find((i) => i.worktree === fs.realpathSync(root) && i.path === "node_modules");
+    assert.equal(nm.cls, "review");
+    assert.match(nm.reasons.join(), /shared: 1 symlink/);
+  });
+
+  test("protected worktrees: by --protect and by .storage-protect", () => {
+    const { base, root } = makeRepo();
+    write(root, ".next/cache/a", "a");
+    const wt = path.join(base, "wt-keep");
+    sh(root, "worktree", "add", "-q", "-b", "keep", wt);
+    write(wt, ".next/cache/a", "a");
+    let plan = audit({ root, protect: ["keep"], activity: { cwds: [], files: [] } });
+    const keep = (p) => p.items.find((i) => i.worktree === fs.realpathSync(wt) && i.path === ".next");
+    assert.equal(keep(plan).cls, "protected");
+    assert.ok(plan.worktrees.find((w) => w.branch === "keep").protectedWorktree);
+    assert.equal(plan.items.find((i) => i.worktree === fs.realpathSync(root) && i.path === ".next").cls, "regenerable");
+    const release = path.join(base, ".research-local", "web", "abc123");
+    sh(root, "worktree", "add", "-q", "-b", "release", release);
+    write(release, ".next/cache/a", "a");
+    plan = audit({ root, activity: { cwds: [], files: [] } });
+    assert.equal(plan.items.find((i) => i.worktree === fs.realpathSync(release) && i.path === ".next").cls, "protected", "worktrees under research folders");
+    fs.writeFileSync(path.join(root, ".storage-protect"), "# keep this one\n" + wt + "\n");
+    plan = audit({ root, activity: { cwds: [], files: [] } });
+    assert.equal(keep(plan).cls, "protected");
+  });
+
+  test("apply re-checks activity and protection at move time", () => {
+    const { root } = makeRepo();
+    write(root, ".next/cache/a", "a");
+    write(root, ".next-two/cache/a", "a");
+    const plan = audit({ root, activity: { cwds: [], files: [] } });
+    assert.equal(plan.items.filter((i) => i.cls === "regenerable").length, 2);
+    const open = path.join(fs.realpathSync(root), ".next/cache/a");
+    let res = applyPlan(plan, { yes: true, log: () => {}, activity: { cwds: [], files: [] }, protect: ["main"] });
+    assert.ok(res.every((r) => r.action === "skipped"), "protected after the plan was made");
+    assert.ok(fs.existsSync(path.join(root, ".next-two/cache/a")));
+    res = applyPlan(plan, { yes: true, log: () => {}, activity: { cwds: [], files: [open] } });
+    assert.equal(res.find((r) => r.path === ".next").action, "skipped", "opened after the plan was made");
+    assert.ok(fs.existsSync(path.join(root, ".next/cache/a")));
+    assert.equal(res.find((r) => r.path === ".next-two").action, "moved");
   });
 } finally {
   for (const r of tmpRoots) fs.rmSync(r, { recursive: true, force: true });

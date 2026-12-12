@@ -5,11 +5,16 @@
 // ignored and untracked files, and classifies each entry:
 //
 //   protected    never moved: models, datasets, virtualenvs, local databases,
-//                backups, env files, and any untracked (uncommitted) work
+//                backups, env files, evidence and research output, everything in
+//                a protected worktree, and any untracked (uncommitted) work
 //   regenerable  build output, test output, esbuild bundles, caches that the
 //                repository's own scripts recreate (eligible for quarantine)
 //   dependencies node_modules (eligible only with --include-deps)
-//   review       everything else: reported, never moved
+//   review       everything else: reported, never moved. A regenerable entry is
+//                also downgraded to review when anything about it is uncertain:
+//                hand-written files inside it, test media, open files, a running
+//                process in its worktree, another checkout linking into it, or a
+//                check that could not run.
 //
 // Nothing is deleted. `--apply <plan.json> --yes` *moves* eligible entries into
 // <worktree>/.storage-quarantine/<timestamp>/ on the same disk, re-checking every
@@ -23,6 +28,7 @@
 //   node scripts/storage-audit.mjs --apply plan.json   # show what would move (still a dry run)
 //   node scripts/storage-audit.mjs --apply plan.json --yes
 //   node scripts/storage-audit.mjs --restore <worktree>/.storage-quarantine/<timestamp>
+//   node scripts/storage-audit.mjs --protect <path|branch>   # repeatable; also read from .storage-protect
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -31,6 +37,7 @@ import path from "node:path";
 
 export const PLAN_VERSION = 1;
 const QUARANTINE_DIR = ".storage-quarantine";
+const PROTECT_FILE = ".storage-protect";
 
 // ---------------------------------------------------------------- rules
 
@@ -50,6 +57,16 @@ const PROTECTED_SEGMENTS = [
   /^weights$/i,
   /^checkpoints?$/i,
   /^\.?supabase-backups?$/i,
+  /^\.research-local$/,
+  /^\.?(pg|postgres|postgresql)[-_]?data$/i,
+];
+
+// Evidence and research output, matched on the audited entry's own path only (a
+// build folder may legitimately contain a route called "evidence").
+const EVIDENCE_SEGMENTS = [
+  /^(evidence|proofs?|acceptance|receipts?|screenshots?|recordings?|artifacts?)$/i,
+  /^research([-_.].*)?$/i,
+  /^(inference|predictions?|results?)([-_.].*)?$/i,
 ];
 
 // Files with these names or extensions are protected wherever they appear,
@@ -63,7 +80,26 @@ const PROTECTED_FILE = [
   /\.(pt|pth|onnx|safetensors|ckpt|gguf|h5|tflite|mlmodel|pkl|joblib|npz|npy)$/i,
   /\.(parquet|feather|arrow|csv|tsv|jsonl)$/i,
   /\.(key|pem|p12|pfx)$/i,
+  /^(PG_VERSION|postmaster\.pid|postgresql\.conf)$/, // a Postgres data folder
 ];
+
+// Files a build never writes: their presence inside generated output means a person
+// or agent put them there (e.g. acceptance scripts kept in a .next-* folder).
+const HANDWRITTEN_FILE = /\.(sh|bash|zsh|md|mdx|py|ipynb|sql|ya?ml|toml|txt|cjs|mjs|ts|tsx)$/i;
+// Folders inside a Next.js dist dir where generated code legitimately lives.
+const NEXT_GENERATED_SUBTREES = /^(cache|server|static|types|dev|build|standalone|turbopack|diagnostics)(\/|$)/;
+// Top-level names a Next.js dist dir is known to contain.
+const NEXT_TOP_LEVEL = new Set([
+  "app-build-manifest.json", "app-path-routes-manifest.json", "build-manifest.json", "BUILD_ID", "cache", "server",
+  "static", "types", "trace", "trace-build", "package.json", "prerender-manifest.json", "routes-manifest.json",
+  "react-loadable-manifest.json", "export-marker.json", "images-manifest.json", "next-server.js.nft.json",
+  "next-minimal-server.js.nft.json", "diagnostics", "required-server-files.json", "required-server-files.js",
+  "fallback-build-manifest.json", "build", "dev", "turbopack", "middleware-manifest.json", "middleware-build-manifest.js",
+  "middleware-react-loadable-manifest.js", "next-font-manifest.json", "next-font-manifest.js",
+  "interception-route-rewrite-manifest.js", "prefetch-hints.json", "server-reference-manifest.json", "standalone", "lock",
+]);
+// Test media and traces: often the only copy of a run's evidence.
+const TEST_EVIDENCE_FILE = /\.(png|jpe?g|webp|gif|webm|mp4|mov|zip|har|trace)$/i;
 
 // Regenerable entries: [category, test(relativePosixPath, isDir)].
 const REGENERABLE = [
@@ -94,16 +130,19 @@ export function segmentsOf(rel) {
   return rel.split("/").filter(Boolean);
 }
 
+export function isProtectedFile(rel) {
+  return PROTECTED_FILE.some((r) => r.test(path.basename(rel)));
+}
+
 export function isProtectedPath(rel) {
-  const segs = segmentsOf(rel);
-  if (segs.some((s) => PROTECTED_SEGMENTS.some((r) => r.test(s)))) return true;
-  const base = segs[segs.length - 1] || "";
-  return PROTECTED_FILE.some((r) => r.test(base));
+  if (segmentsOf(rel).some((s) => PROTECTED_SEGMENTS.some((r) => r.test(s)))) return true;
+  return isProtectedFile(rel);
 }
 
 export function classify(rel, isDir, { includeDeps = false } = {}) {
   const clean = rel.replace(/\/+$/, "");
   if (isProtectedPath(clean)) return { cls: "protected", category: "model, data, database, backup or secret" };
+  if (segmentsOf(clean).some((s) => EVIDENCE_SEGMENTS.some((r) => r.test(s)))) return { cls: "protected", category: "evidence or research output" };
   for (const [category, test] of REGENERABLE) if (test(clean, isDir)) return { cls: "regenerable", category };
   if (DEPENDENCIES(clean, isDir)) return { cls: includeDeps ? "regenerable" : "dependencies", category: "dependencies" };
   for (const [r, note] of REVIEW_HINTS) if (r.test(clean)) return { cls: "review", category: note };
@@ -174,13 +213,117 @@ export function worktreeState(wt) {
   return state;
 }
 
+// ---------------------------------------------------------------- activity, sharing, protection
+
+// One lsof call for the whole user: process working directories and open files.
+// Returns null when lsof cannot run, which callers treat as "could not check".
+export function activitySnapshot() {
+  try {
+    const out = execFileSync("lsof", ["-nP", "-w", "-Fftn", "-u", String(os.userInfo().uid)], {
+      encoding: "utf8", maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"], timeout: 120_000,
+    });
+    return activityFrom(out);
+  } catch (e) {
+    // lsof exits 1 when some processes could not be read but still prints the rest.
+    if (e.stdout) return activityFrom(e.stdout);
+    return null;
+  }
+}
+
+function activityFrom(out) {
+  const cwds = [];
+  const files = [];
+  let fd = "";
+  for (const line of String(out).split("\n")) {
+    if (line[0] === "f") fd = line.slice(1);
+    else if (line[0] === "n" && line[1] === "/") (fd === "cwd" ? cwds : files).push(line.slice(1));
+  }
+  return { cwds, files };
+}
+
+const within = (p, dir) => p === dir || p.startsWith(dir + path.sep);
+
+function real(p) {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    return path.resolve(p);
+  }
+}
+
+// Symlinks among every worktree's untracked and ignored entries (e.g. node_modules -> ../../node_modules),
+// resolved, so an entry another checkout depends on is never treated as disposable.
+// shortcut: only symlinks inside registered worktrees are seen; links from folders
+// outside the repository (other tools' checkouts) are not, so moves still need review.
+export function collectLinks(worktrees) {
+  const links = [];
+  for (const wt of worktrees) {
+    if (!fs.existsSync(wt.path) || wt.bare) continue;
+    let names = [];
+    try {
+      // Ignored and untracked alike: a "node_modules/" ignore rule does not match a symlink.
+      names = nulList(git(wt.path, ["ls-files", "-z", "--others", "--directory"]));
+    } catch {
+      continue;
+    }
+    for (const raw of names) {
+      const abs = path.join(wt.path, raw.replace(/\/$/, ""));
+      try {
+        if (fs.lstatSync(abs).isSymbolicLink()) links.push({ from: abs, to: real(abs) });
+      } catch {}
+    }
+  }
+  return links;
+}
+
+export function readProtectList(root, extra = []) {
+  const list = [...extra];
+  try {
+    for (const l of fs.readFileSync(path.join(root, PROTECT_FILE), "utf8").split("\n")) {
+      const t = l.replace(/#.*/, "").trim();
+      if (t) list.push(t);
+    }
+  } catch {}
+  return list;
+}
+
+export function isProtectedWorktree(wt, protectList) {
+  // A worktree that lives inside research, evidence or data folders (e.g. release
+  // builds under .research-local/web/<commit>) belongs to that folder.
+  const segs = segmentsOf(real(wt.path));
+  if (segs.some((x) => PROTECTED_SEGMENTS.some((r) => r.test(x)) || EVIDENCE_SEGMENTS.some((r) => r.test(x)))) return true;
+  return protectList.some((x) => (x.startsWith("/") ? within(real(wt.path), real(x)) : wt.branch === x || path.basename(wt.path) === x));
+}
+
+// Reasons an entry that looks regenerable must still be reviewed by a person.
+export function activityReasons(abs, wtPath, { activity, links = [] } = {}) {
+  const reasons = [];
+  const r = real(abs);
+  if (activity === null) reasons.push("could not check for open files (lsof failed)");
+  else if (activity) {
+    if (activity.cwds.some((c) => within(c, real(wtPath)))) reasons.push("a process is running in this worktree");
+    const open = activity.files.filter((f) => within(f, r)).length;
+    if (open) reasons.push(`${open} open file(s) inside`);
+  }
+  const users = links.filter((l) => within(l.to, r) && !within(l.from, r));
+  if (users.length) reasons.push(`shared: ${users.length} symlink(s) point into it, e.g. ${users[0].from}`);
+  return reasons;
+}
+
 // ---------------------------------------------------------------- size walk
 
 // Walks without following symlinks. Records protected files found inside, symlinks,
 // and the newest mtime, so a regenerable folder that holds anything unexpected is
 // downgraded to review.
-export function measure(abs, { maxEntries = 2_000_000 } = {}) {
-  const r = { bytes: 0, entries: 0, newestMtimeMs: 0, symlinks: 0, protectedInside: [], truncated: false };
+export function measure(abs, { maxEntries = 2_000_000, category = null } = {}) {
+  const r = { bytes: 0, entries: 0, newestMtimeMs: 0, symlinks: 0, protectedInside: [], unexpectedInside: [], truncated: false };
+  const note = (rel) => r.unexpectedInside.length < 5 && r.unexpectedInside.push(rel);
+  const isNext = category === "build output" && /(^|\/)\.next(-[^/]+)?$/.test(abs);
+  if (isNext) {
+    try {
+      for (const n of fs.readdirSync(abs)) if (!NEXT_TOP_LEVEL.has(n)) note(n);
+    } catch {}
+  }
   const stack = [abs];
   while (stack.length) {
     const p = stack.pop();
@@ -212,7 +355,14 @@ export function measure(abs, { maxEntries = 2_000_000 } = {}) {
       // Allocated blocks when available (sparse files, APFS clones still count once per file).
       r.bytes += typeof st.blocks === "number" && st.blocks > 0 ? st.blocks * 512 : st.size;
       const rel = path.relative(abs, p);
-      if (rel && r.protectedInside.length < 5 && isProtectedPath(rel)) r.protectedInside.push(rel);
+      const relPosix = rel.split(path.sep).join("/");
+      // Compiled route mirrors (.next/types/app/api/dataset/...) and package folders
+      // (node_modules/x/benchmarks/...) reuse protected folder names; there only the
+      // file itself (weights, databases, secrets) decides.
+      const generatedTree = (isNext && NEXT_GENERATED_SUBTREES.test(relPosix)) || category === "dependencies";
+      if (rel && r.protectedInside.length < 5 && (generatedTree ? isProtectedFile(rel) : isProtectedPath(rel))) r.protectedInside.push(rel);
+      if (rel && isNext && HANDWRITTEN_FILE.test(rel) && !NEXT_GENERATED_SUBTREES.test(relPosix)) note(rel);
+      if (rel && category === "test output" && TEST_EVIDENCE_FILE.test(rel)) note(rel);
     }
   }
   return r;
@@ -247,15 +397,19 @@ export function auditWorktree(wt, opts) {
         continue;
       }
       const isDir = st.isDirectory();
-      const m = measure(abs);
       let { cls, category } = kind === "untracked"
         ? { cls: "protected", category: "uncommitted work (untracked, not ignored)" }
-        : classify(rel, isDir, opts);
+        : opts.protectedWorktree
+          ? { cls: "protected", category: "in a protected worktree" }
+          : classify(rel, isDir, opts);
+      const m = measure(abs, { category });
       const reasons = [];
       if (cls === "regenerable") {
         if (st.isSymbolicLink()) reasons.push("is a symlink");
         if (m.symlinks) reasons.push(`contains ${m.symlinks} symlink(s)`);
         if (m.protectedInside.length) reasons.push(`contains protected files, e.g. ${m.protectedInside[0]}`);
+        if (m.unexpectedInside.length) reasons.push(`contains files a build would not write, e.g. ${m.unexpectedInside[0]}`);
+        reasons.push(...activityReasons(abs, wt.path, opts));
         if (nowMs - m.newestMtimeMs < minAgeMs) reasons.push(`changed within ${opts.minAgeHours ?? 24}h (may be in use)`);
         if (m.truncated) reasons.push("too many entries to verify");
         if (wt.locked) reasons.push("worktree is locked");
@@ -284,13 +438,17 @@ export function auditWorktree(wt, opts) {
 export function audit(opts = {}) {
   const root = repoRoot(opts.root || process.cwd());
   const allWorktrees = listWorktrees(root);
+  const protectList = readProtectList(root, opts.protect);
+  const activity = "activity" in opts ? opts.activity : activitySnapshot();
+  const links = collectLinks(allWorktrees);
   const worktrees = [];
   const items = [];
   for (const wt of allWorktrees) {
     const state = worktreeState(wt);
-    worktrees.push({ ...wt, ...state });
+    const protectedWorktree = isProtectedWorktree(wt, protectList);
+    worktrees.push({ ...wt, ...state, protectedWorktree });
     if (!state.exists || wt.bare) continue;
-    items.push(...auditWorktree(wt, { ...opts, allWorktrees }));
+    items.push(...auditWorktree(wt, { ...opts, allWorktrees, protectedWorktree, activity, links }));
   }
   const plan = { version: PLAN_VERSION, generatedAt: new Date(opts.nowMs ?? Date.now()).toISOString(), root, worktrees, items };
   if (opts.tracked) plan.tracked = trackedReport(root, opts);
@@ -385,9 +543,13 @@ export function verifyForMove(item, opts = {}) {
   if (!gitOk(wtAbs, ["check-ignore", "-q", "--", item.path])) problems.push("is no longer ignored by git");
   const again = classify(item.path, st.isDirectory(), opts);
   if (again.cls !== "regenerable") problems.push(`now classifies as ${again.cls}`);
-  const m = measure(abs);
+  const m = measure(abs, { category: again.category });
   if (m.symlinks) problems.push("contains symlinks");
   if (m.protectedInside.length) problems.push(`contains protected files (${m.protectedInside[0]})`);
+  if (m.unexpectedInside.length) problems.push(`contains files a build would not write (${m.unexpectedInside[0]})`);
+  const wt = { path: wtAbs, branch: item.branch };
+  if (isProtectedWorktree(wt, opts.protectList || [])) problems.push("worktree is protected");
+  problems.push(...activityReasons(abs, wtAbs, opts));
   const minAgeMs = (opts.minAgeHours ?? 24) * 3600_000;
   if ((opts.nowMs ?? Date.now()) - m.newestMtimeMs < minAgeMs) problems.push("changed recently (may be in use)");
   return problems;
@@ -397,6 +559,10 @@ export function applyPlan(plan, { yes = false, nowMs = Date.now(), log = console
   if (plan.version !== PLAN_VERSION) throw new Error(`plan version ${plan.version} is not ${PLAN_VERSION}`);
   const eligible = plan.items.filter((i) => i.cls === "regenerable");
   const ts = stamp(nowMs);
+  // Activity, links and the protect list are read fresh: the plan may be hours old.
+  if (!("activity" in opts)) opts.activity = activitySnapshot();
+  if (!opts.links) opts.links = collectLinks(listWorktrees(plan.root));
+  if (!opts.protectList) opts.protectList = readProtectList(plan.root, opts.protect);
   const results = [];
   for (const item of eligible) {
     const problems = verifyForMove(item, { ...opts, nowMs });
@@ -473,6 +639,7 @@ export function render(plan, { top = 15 } = {}) {
     const flags = [];
     if (!w.exists) flags.push("missing on disk (prunable)");
     if (w.locked) flags.push("locked");
+    if (w.protectedWorktree) flags.push("protected");
     if (w.dirtyTracked) flags.push(`${w.dirtyTracked} modified tracked file(s)`);
     if (w.untracked) flags.push(`${w.untracked} untracked entr${w.untracked === 1 ? "y" : "ies"}`);
     if (w.unpushed) flags.push(`${w.unpushed} unpushed commit(s)`);
@@ -485,13 +652,16 @@ export function render(plan, { top = 15 } = {}) {
     review: "Review by hand (never moved)",
     protected: "Protected (never moved)",
   };
+  const names = plan.worktrees.map((w) => path.basename(w.path));
+  const dupNames = new Set(names.filter((n, k) => names.indexOf(n) !== k));
   for (const cls of order) {
     const xs = plan.items.filter((i) => i.cls === cls).sort((a, b) => b.bytes - a.bytes);
     const total = xs.reduce((s, i) => s + i.bytes, 0);
     out.push("");
     out.push(`${titles[cls]}: ${fmt(total)} in ${xs.length} entr${xs.length === 1 ? "y" : "ies"}`);
     for (const i of xs.slice(0, top)) {
-      const where = plan.worktrees.length > 1 ? `${path.basename(i.worktree)}:` : "";
+      const base = path.basename(i.worktree);
+      const where = plan.worktrees.length <= 1 ? "" : `${dupNames.has(base) ? i.worktree : base}:`;
       const why = i.reasons.length ? `  (${i.reasons.join("; ")})` : "";
       out.push(`  ${fmt(i.bytes).padStart(9)}  ${where}${i.path}${i.isDir ? "/" : ""}  - ${i.category}${why}`);
     }
@@ -535,6 +705,7 @@ function parseArgs(argv) {
     else if (k === "--apply") a.apply = next();
     else if (k === "--restore") a.restore = next();
     else if (k === "--yes") a.yes = true;
+    else if (k === "--protect") (a.protect ||= []).push(next());
     else if (k === "--top") a.top = Number(next());
     else if (k === "--min-age-hours") a.minAgeHours = Number(next());
     else if (k === "--min-size") a.minBytes = parseSize(next());
@@ -554,7 +725,7 @@ async function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help) {
     const src = fs.readFileSync(new URL(import.meta.url), "utf8");
-    console.log(src.split("\n").slice(1, 26).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+    console.log(src.split("\n").slice(1, 32).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
     return;
   }
   if (a.restore) {
@@ -563,7 +734,7 @@ async function main() {
   }
   if (a.apply) {
     const plan = JSON.parse(fs.readFileSync(a.apply, "utf8"));
-    applyPlan(plan, { yes: !!a.yes, includeDeps: a.includeDeps, minAgeHours: a.minAgeHours });
+    applyPlan(plan, { yes: !!a.yes, includeDeps: a.includeDeps, minAgeHours: a.minAgeHours, protect: a.protect });
     return;
   }
   const plan = audit(a);
