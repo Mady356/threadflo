@@ -23,6 +23,8 @@ const nextConfig = {
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   // Preserve the requested origin (including loopback IPs) through redirects.
   skipMiddlewareUrlNormalize: true,
+  // Serve independently authored local fixture URLs exactly; hosted routing keeps its existing behavior.
+  skipTrailingSlashRedirect: process.env.NODE_ENV !== "production" && process.env.THREADFLO_STOREFRONT_FIXTURES === "1",
   outputFileTracingRoot: path.join(process.cwd()),
   serverExternalPackages: ['pdf-lib', 'playwright', 'playwright-core'],
   images: {

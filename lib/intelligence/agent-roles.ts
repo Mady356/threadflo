@@ -8,7 +8,7 @@ export const AGENT_ROLES = [
   { id: "cash_reconciliation", title: "Cash & Reconciliation", capabilities: ["report.payments"],
     owner: "Accounting domain", prerequisite: "Customer balances use recorded sales. Existing deterministic connected reconciliation needs a granted source and exact order, payment, settlement and bank references." },
   { id: "storefront_conversion", title: "Storefront & Conversion", capabilities: ["storefront.inspect", "storefront.preview", "storefront.review"],
-    owner: "Storefront local preview service", prerequisite: "Authorized exact store, source-backed product facts and independent task verification. Local previews only; publication requires a separate adapter and approval." },
+    owner: "Storefront investigation and local preview services", prerequisite: "Authorized exact store and read-only destination, bounded task inspection and scoped product facts. Supported local demonstrations retain independent verification; publication requires a separate adapter and approval." },
   { id: "customer_assistance", title: "Staff-first Customer Assistance", capabilities: ["product.customer_reply"],
     owner: "Staff using Ask Threadflo", prerequisite: "An authorized product and reviewed evidence for its exact scope." },
 ] as const;

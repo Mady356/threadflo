@@ -1,0 +1,35 @@
+{
+  "synthetic": true,
+  "liveProviderCalls": 0,
+  "database": "disposable local PostgreSQL 17",
+  "results": [
+    {
+      "name": "Concurrent provider factories share one durable grant call ceiling",
+      "passed": true
+    },
+    {
+      "name": "Unregistered, expanded and cross-scope grants cannot reach the transport",
+      "passed": true
+    },
+    {
+      "name": "Atomic monetary reservations remain held after completion and across fresh ledger instances",
+      "passed": true
+    },
+    {
+      "name": "Uncertain network outcomes retain budget with no automatic retry or refund",
+      "passed": true
+    },
+    {
+      "name": "Reservation identity replay cannot dispatch again or be rebound",
+      "passed": true
+    },
+    {
+      "name": "Current revocation and expiry block new reservations without provider calls",
+      "passed": true
+    },
+    {
+      "name": "Grant/reservation identity and settlement history are immutable; anonymous SQL is denied",
+      "passed": true
+    }
+  ]
+}

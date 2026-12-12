@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "frozenAt": "2026-12-11T22:27:59.063545+00:00",
+  "benchmark": "independent-synthetic-storefront-v2",
+  "taskCount": 48,
+  "heldOutCount": 9,
+  "siteCount": 3,
+  "sha256": "c45fd0610a990f62a7a73c59e6cc04a2ba4aa799b38fcd12598dbdf3d74d9fe3",
+  "files": [
+    {
+      "path": "lib/storefront-lab/fixtures.ts",
+      "sha256": "4d1f6c6c5a4195fd050492262bc4835c4430e55d12feced137615de840ba07cc"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2/benchmark-tasks.json",
+      "sha256": "19ca1bb0d8e985a0e6e29d7d91ad48a20968f33eae169171be2567acc578f766"
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2/benchmark-expected.json",
+      "sha256": "ffba76d4d0272e2a76d3d735f8e827028a082bb88b77c925388318a0cb72ae6f"
+    }
+  ],
+  "authoringIsolation": "Benchmark author did not read V1 renderer, V2 investigator implementation, objective parser or investigation rules before freezing. Held-out tasks authored independently of those rules.",
+  "inputBoundary": "Investigator receives only task objective, start URL, viewport and separately authorized merchant records. Expected outcomes and categories are evaluator-only.",
+  "evaluationStatusAtFreeze": "No investigator runs evaluated before freeze."
+}

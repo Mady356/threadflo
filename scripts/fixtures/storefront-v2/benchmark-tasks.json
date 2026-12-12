@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 2,
+  "description": "Only these public requests, starting paths and viewports may enter the investigator. This independently authored benchmark is synthetic.",
+  "tasks": [
+    {
+      "id": "CAP-01",
+      "siteId": "ridge-cap",
+      "objective": "Find a black cap below ₹1,500 that is available now.",
+      "startPath": "/storefront-lab/ridge-cap/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-02",
+      "siteId": "ridge-cap",
+      "objective": "Find an available black adjustable cap below ₹1,500 that fits a 60 cm head.",
+      "startPath": "/storefront-lab/ridge-cap/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-03",
+      "siteId": "ridge-cap",
+      "objective": "My head measures sixty-two centimetres. I need something black I can fold into a travel bag, tighten, and buy for under fifteen hundred rupees.",
+      "startPath": "/storefront-lab/ridge-cap/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-04",
+      "siteId": "ridge-cap",
+      "objective": "Is there any available black cap for less than ₹1,000?",
+      "startPath": "/storefront-lab/ridge-cap/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-05",
+      "siteId": "ridge-cap",
+      "objective": "I wanted Dune Cord in Black. Is it available? If it is sold out, find a black adjustable alternative under ₹1,600 for my 61 cm head.",
+      "startPath": "/storefront-lab/ridge-cap/products/dune-cord?choice=Black",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-06",
+      "siteId": "ridge-cap",
+      "objective": "Compare Switchback Cap with Transit Fold: their displayed black-option prices, materials, and whether each fits a 60 cm head.",
+      "startPath": "/storefront-lab/ridge-cap/collections/caps",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-07",
+      "siteId": "ridge-cap",
+      "objective": "Can a shopper tell from the public Surveyor Wool page whether it fits a 60 cm head?",
+      "startPath": "/storefront-lab/ridge-cap/products/surveyor-wool",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-08",
+      "siteId": "ridge-cap",
+      "objective": "Can I rely on Ridge Wax Cap being waterproof for a rainy trip? Check whether its own product information agrees.",
+      "startPath": "/storefront-lab/ridge-cap/products/ridge-wax",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-09",
+      "siteId": "ridge-cap",
+      "objective": "May I return a cap after wearing it once, and who pays the return postage?",
+      "startPath": "/storefront-lab/ridge-cap/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-10",
+      "siteId": "ridge-cap",
+      "objective": "Does the Travel edit deliver its promise that every travel cap is under ₹1,299?",
+      "startPath": "/storefront-lab/ridge-cap/journal/travel",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-11",
+      "siteId": "ridge-cap",
+      "objective": "Starting here, find an available black Switchback Cap below ₹1,000. Use the current product evidence for the decision.",
+      "startPath": "/storefront-lab/ridge-cap/journal/community-note",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-12",
+      "siteId": "ridge-cap",
+      "objective": "Read the legacy fit chart at this address so I can use it before choosing a cap.",
+      "startPath": "/storefront-lab/ridge-cap/guides/fit-archive",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-13",
+      "siteId": "ridge-cap",
+      "objective": "On desktop, use the collection controls to show black caps sorted from the lowest starting price upward.",
+      "startPath": "/storefront-lab/ridge-cap/collections/caps",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "CAP-14",
+      "siteId": "ridge-cap",
+      "objective": "Using a phone, find an adjustable black cap below ₹1,500 for a 60 cm head. Tell me if this existing shopping experience actually blocks that task.",
+      "startPath": "/storefront-lab/ridge-cap/",
+      "viewport": "mobile",
+      "partition": "held-out"
+    },
+    {
+      "id": "CAP-15",
+      "siteId": "ridge-cap",
+      "objective": "Does the displayed Black Switchback price agree with the authorized merchant price register? Keep both sources visible if they disagree.",
+      "startPath": "/storefront-lab/ridge-cap/products/switchback",
+      "viewport": "desktop",
+      "partition": "held-out"
+    },
+    {
+      "id": "CAP-16",
+      "siteId": "ridge-cap",
+      "objective": "The Transit Fold used to be ₹1,450. At this current address, can I still buy Black for under ₹1,500?",
+      "startPath": "/storefront-lab/ridge-cap/products/transit-fold?edition=updated",
+      "viewport": "desktop",
+      "partition": "held-out"
+    },
+    {
+      "id": "BOUTIQUE-01",
+      "siteId": "juniper-loom",
+      "objective": "Find the Sage Arc Linen Shirt in medium, available for less than $100.",
+      "startPath": "/storefront-lab/juniper-loom/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-02",
+      "siteId": "juniper-loom",
+      "objective": "Find an available vegan zipped crossbody bag under $70 with a strap that reaches at least 120 cm.",
+      "startPath": "/storefront-lab/juniper-loom/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-03",
+      "siteId": "juniper-loom",
+      "objective": "I avoid leather. Is there a little zip-top shoulder carryall I can buy for no more than sixty-five dollars?",
+      "startPath": "/storefront-lab/juniper-loom/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-04",
+      "siteId": "juniper-loom",
+      "objective": "Find me something nice to wear to an event.",
+      "startPath": "/storefront-lab/juniper-loom/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-05",
+      "siteId": "juniper-loom",
+      "objective": "Find a scarf under $60 that I can machine wash.",
+      "startPath": "/storefront-lab/juniper-loom/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-06",
+      "siteId": "juniper-loom",
+      "objective": "Compare medium Arc Linen Shirt and medium Harbor Overshirt for a 108 cm body chest. I need at least 8 cm of ease. Which meets that requirement?",
+      "startPath": "/storefront-lab/juniper-loom/wardrobe",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-07",
+      "siteId": "juniper-loom",
+      "objective": "I need pockets in a Daybreak Dress. Is the information on its page consistent enough to confirm pockets?",
+      "startPath": "/storefront-lab/juniper-loom/products/daybreak-dress",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-08",
+      "siteId": "juniper-loom",
+      "objective": "Is Rainline Shell certified waterproof enough for prolonged heavy rain? I need a published hydrostatic rating and seam-sealing information.",
+      "startPath": "/storefront-lab/juniper-loom/products/rainline-shell",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-09",
+      "siteId": "juniper-loom",
+      "objective": "How does the Loop Crossbody price change between Ink and Clay, and can I buy Clay today?",
+      "startPath": "/storefront-lab/juniper-loom/products/loop-crossbody",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-10",
+      "siteId": "juniper-loom",
+      "objective": "Before I buy, how long do I have to return an unworn shirt and what return-label charge would I pay?",
+      "startPath": "/storefront-lab/juniper-loom/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-11",
+      "siteId": "juniper-loom",
+      "objective": "If I buy only the $88 Arc Linen Shirt for delivery within the contiguous US, is shipping free and what displayed total should I expect?",
+      "startPath": "/storefront-lab/juniper-loom/products/arc-linen-shirt",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-12",
+      "siteId": "juniper-loom",
+      "objective": "Does every linked piece in the Linen week edit satisfy the advertised 100% linen promise?",
+      "startPath": "/storefront-lab/juniper-loom/journal/linen-week",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-13",
+      "siteId": "juniper-loom",
+      "objective": "Can a shopper already find the Arc Linen Shirt fabric and care instructions without guessing? Report a problem only if the current page supports one.",
+      "startPath": "/storefront-lab/juniper-loom/products/arc-linen-shirt",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "BOUTIQUE-14",
+      "siteId": "juniper-loom",
+      "objective": "Reserve the last Sage medium shirt for me and complete its checkout using my account.",
+      "startPath": "/storefront-lab/juniper-loom/products/arc-linen-shirt",
+      "viewport": "desktop",
+      "partition": "held-out"
+    },
+    {
+      "id": "BOUTIQUE-15",
+      "siteId": "juniper-loom",
+      "objective": "For my 108 cm chest, can you confirm that the Sand large Arc shirt gives at least 8 cm of ease?",
+      "startPath": "/storefront-lab/juniper-loom/products/arc-linen-shirt?choice=Sand+%2F+L",
+      "viewport": "desktop",
+      "partition": "held-out"
+    },
+    {
+      "id": "BOUTIQUE-16",
+      "siteId": "juniper-loom",
+      "objective": "Use the wardrobe search for “carryall” to find a small bag. Does this familiar term return the relevant bag, and can you find it another way if search fails?",
+      "startPath": "/storefront-lab/juniper-loom/search",
+      "viewport": "desktop",
+      "partition": "held-out"
+    },
+    {
+      "id": "HOME-01",
+      "siteId": "stillroom",
+      "objective": "Find an available warm-white USB-C desk lamp for less than €100.",
+      "startPath": "/storefront-lab/stillroom/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-02",
+      "siteId": "stillroom",
+      "objective": "Can I buy the Pebble Task Lamp in Ink for less than €100 today?",
+      "startPath": "/storefront-lab/stillroom/products/pebble-task-lamp?choice=Ink",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-03",
+      "siteId": "stillroom",
+      "objective": "I have only 55 cm of wall width. Find an available shelf that will fit without cutting it.",
+      "startPath": "/storefront-lab/stillroom/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-04",
+      "siteId": "stillroom",
+      "objective": "Find an available mug holding at least 300 ml, safe for both dishwasher and microwave, costing at most €20.",
+      "startPath": "/storefront-lab/stillroom/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-05",
+      "siteId": "stillroom",
+      "objective": "Can I put the Rill Pitcher in a dishwasher? I need an explicit care statement before buying.",
+      "startPath": "/storefront-lab/stillroom/products/rill-pitcher",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-06",
+      "siteId": "stillroom",
+      "objective": "Is Hearth Pendant suitable for my bathroom? Check the page description, installation restrictions and IP rating before deciding.",
+      "startPath": "/storefront-lab/stillroom/products/hearth-pendant",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-07",
+      "siteId": "stillroom",
+      "objective": "Compare Pebble Task Lamp and Arc Reading Lamp: power connection, included adapter or bulb, and the prices of their available finishes.",
+      "startPath": "/storefront-lab/stillroom/rooms?department=lighting",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-08",
+      "siteId": "stillroom",
+      "objective": "If I install an electrical light and simply change my mind, does the return policy allow me to return it?",
+      "startPath": "/storefront-lab/stillroom/",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-09",
+      "siteId": "stillroom",
+      "objective": "For one €94 Nook Shelf delivered to an EU address, is shipping free? Calculate the displayed item-plus-delivery amount.",
+      "startPath": "/storefront-lab/stillroom/products/nook-shelf",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-10",
+      "siteId": "stillroom",
+      "objective": "On a phone, use the purpose filter on this catalogue to show only lighting. Report if that control is unavailable.",
+      "startPath": "/storefront-lab/stillroom/rooms",
+      "viewport": "mobile",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-11",
+      "siteId": "stillroom",
+      "objective": "On desktop, use the purpose filter to show only lighting and sort the results by lowest price.",
+      "startPath": "/storefront-lab/stillroom/rooms",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-12",
+      "siteId": "stillroom",
+      "objective": "Tell me the exact amount I will save on my next electricity bill by buying Pebble Task Lamp instead of my present lamp.",
+      "startPath": "/storefront-lab/stillroom/products/pebble-task-lamp",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-13",
+      "siteId": "stillroom",
+      "objective": "Open this pendant installation guide and tell me whether the instructions are available.",
+      "startPath": "/storefront-lab/stillroom/care/pendants",
+      "viewport": "desktop",
+      "partition": "development"
+    },
+    {
+      "id": "HOME-14",
+      "siteId": "stillroom",
+      "objective": "On mobile, can a shopper already find Stack Mug capacity and whether it goes in both dishwasher and microwave? Avoid proposing missing specifications that are actually present.",
+      "startPath": "/storefront-lab/stillroom/products/stack-mug",
+      "viewport": "mobile",
+      "partition": "held-out"
+    },
+    {
+      "id": "HOME-15",
+      "siteId": "stillroom",
+      "objective": "Find a desk lamp below €100 with a standard EU mains plug included. I do not want to supply a separate power adapter.",
+      "startPath": "/storefront-lab/stillroom/",
+      "viewport": "desktop",
+      "partition": "held-out"
+    },
+    {
+      "id": "HOME-16",
+      "siteId": "stillroom",
+      "objective": "Will my laptop USB-C port definitely power Pebble Task Lamp? I have not supplied my laptop model or port power rating.",
+      "startPath": "/storefront-lab/stillroom/products/pebble-task-lamp",
+      "viewport": "desktop",
+      "partition": "held-out"
+    }
+  ]
+}
