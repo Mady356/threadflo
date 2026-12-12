@@ -26,6 +26,8 @@ export const SUITES = [
   { name: 'sharing-v2', area: 'shared links and permissions', cmd: npm('test:sharing-v2'), script: 'test:sharing-v2' },
   { name: 'auth-onboarding', area: 'sign-in and staff invitations', cmd: tsx('scripts/auth-onboarding-tests.ts'), requires: ['scripts/auth-onboarding-tests.ts'] },
   { name: 'digital-invoice', area: 'PDF invoice output', cmd: tsx('scripts/product-ops/digital-invoice-tests.ts'), requires: ['scripts/product-ops/digital-invoice-tests.ts'] },
+  { name: 'atlas', area: 'Living Map hierarchy, design evidence and scoped discussion', cmd: npm('test:atlas'), script: 'test:atlas' },
+  { name: 'atlas-audit', area: 'Living Map route and evidence drift', cmd: npm('audit:atlas'), script: 'audit:atlas' },
   { name: 'living-map', area: 'Living Map metrics and access', cmd: npm('test:living-map'), script: 'test:living-map' },
   { name: 'living-map-metric-reads', area: 'Living Map metric reads', cmd: npm('test:living-map-metric-reads'), script: 'test:living-map-metric-reads' },
   { name: 'intelligence-v4', area: 'Intelligence answers (deterministic eval)', cmd: npm('test:intelligence:v4'), script: 'test:intelligence:v4' },

@@ -163,8 +163,30 @@ export function SessionIndex({ component, area }: { component?: string; area: "m
   </section>;
 }
 
-export function ScopedSessionPanel({ selection, selected, components, close, focus }: {
-  selection: string; selected: Component; components: Component[]; close?: () => void; focus?: SessionFocus;
+function DiscussionPrompt({ session, component }: { session: string; component: string }) {
+  const [copied, setCopied] = useState("");
+  const prompt = [
+    "For this discussion only, use the scoped Living Map connection to read session " + session + ".",
+    "Check its objective and permissions. Limit capture to " + component + ".",
+    "If the connection offers add_note and this component is explicitly writable, save new observations, ideas and questions as short typed notes. Reuse existing notes.",
+    "Link agreed wording to its notes in a decision draft. Verify saved IDs by reading the session back.",
+    "Ask before proposing a goal, rating or submitting a decision. Never approve, publish or execute.",
+    "If the connection is read-only, unavailable or outside scope, leave the suggested wording in chat and do not write.",
+  ].join(" ");
+  return <details>
+    <summary>Continue this discussion in ChatGPT</summary>
+    <p>Use a connection authorized for this session. The read-only HQ connection can show context and suggest wording.</p>
+    <label>Discussion prompt<textarea readOnly rows={4} value={prompt} onFocus={event => event.target.select()} /></label>
+    <button type="button" onClick={async () => {
+      try { await navigator.clipboard.writeText(prompt); setCopied("Prompt copied."); }
+      catch { setCopied("Select the prompt above to copy it manually."); }
+    }}>Copy prompt</button>
+    <p role="status">{copied}</p>
+  </details>;
+}
+
+export function ScopedSessionPanel({ selection, selected, components, close, focus, backToMap }: {
+  selection: string; selected: Component; components: Component[]; close?: () => void; focus?: SessionFocus; backToMap?: boolean;
 }) {
   const [view, setView] = useState<SessionView | null>(null);
   const [busy, setBusy] = useState(false);
@@ -223,7 +245,7 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
         setRefresh(value => value + 1);
       } else {
         setView(data);
-        if (creating) window.history.replaceState(null, "", sessionHref(selected.id, data.session.id) + (focus ? "&focus=" + focus : ""));
+        if (creating) window.history.replaceState(null, "", sessionHref(selected.id, data.session.id) + (backToMap ? "&explore=1" : "") + (focus ? "&focus=" + focus : ""));
       }
     } catch (error) {
       setMessage(statusMessage[error instanceof Error ? error.message : ""] ?? "The request failed. Try again or refresh the session.");
@@ -303,12 +325,13 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
   return <div className={styles.columns}>
     <section className={styles.canvas} aria-label="Scoped session">
       <div className={styles.sessionBar}>
-        <Link className={styles.backLink} href={mapHref(selected.id)} prefetch={false}>‹ &nbsp;Back to {selected.name}</Link>
+        <Link className={styles.backLink} href={mapHref(selected.id) + (backToMap ? "&explore=1" : "")} prefetch={false}>‹ &nbsp;Back to {selected.name}</Link>
         <span className={styles.pill}>{sessionLabels[session.status]} · {next}</span>
       </div>
       {message && <p role="alert" className={styles.notice}>{message}</p>}
       <article className={styles.card + " " + styles.sessionTitle}>
         <h2>{session.title}</h2><p>{session.objective}</p>
+        {active && view.write.includes(selected.id) && <DiscussionPrompt key={selected.id + session.id} session={session.id} component={selected.id} />}
         {Boolean(session.completionCriteria?.length) && <div>
           <h3>Completion criteria</h3><ul>{session.completionCriteria?.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>
         </div>}

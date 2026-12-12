@@ -76,6 +76,14 @@ function safeText(value: unknown, max: number) {
   return text;
 }
 
+// Keep labels readable in component history and pinned handoffs, which store plain text.
+function captureNoteText(kind: unknown, value: unknown) {
+  if (kind === undefined) return safeText(value, 2000);
+  if (kind !== "idea" && kind !== "observation" && kind !== "question") return invalid();
+  const prefix = kind[0].toUpperCase() + kind.slice(1) + " · ";
+  return prefix + safeText(value, 2000 - prefix.length);
+}
+
 const proven = (decision: Decision): ProvenDecision => {
   const { id, text, criteria, components, rationale, previous, authority } = decision;
   const assessment = decision.assessment && verifiedAssessment(decision, authorityMode() === "fixture");
@@ -362,6 +370,7 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
   const key = id(raw.key);
   const sessionId = id(raw.session);
   const input = raw.input ?? {};
+  if (!actor.founder && !actor.write?.length) throw new Error("scope_denied");
   return store.once(actor.id, key, raw, () => {
     if (action === "create") {
       const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants"]);
@@ -400,11 +409,11 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
       const writable = noteScope(session, actor);
       switch (action) {
         case "edit": {
+          if (!actor.founder && !writable.length) throw new Error("scope_denied");
           const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants"]);
           if (fields.title !== undefined) next.title = safeText(fields.title, 100);
           if (fields.objective !== undefined) next.objective = safeText(fields.objective, 850);
           if (fields.completionCriteria !== undefined) {
-            if (!actor.founder && !writable.length) throw new Error("scope_denied");
             next.completionCriteria = list(fields.completionCriteria, 8, value => safeText(value, 350));
           }
           if (fields.components !== undefined || fields.writable !== undefined || fields.participants !== undefined) {
@@ -426,11 +435,18 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           break;
         }
         case "note": {
-          const fields = object(input, ["id", "component", "expectedVersion", "text", "status"]);
-          const change = noteChange({ ...fields, text: safeText(fields.text, 2000), status: fields.status ?? "open", links: {} });
+          const { kind, ...fields } = object(input, ["id", "component", "expectedVersion", "text", "status", "kind"]);
+          if (kind !== undefined && fields.expectedVersion !== 0) return invalid();
+          const change = noteChange({ ...fields, text: captureNoteText(kind, fields.text), status: fields.status ?? "open", links: {} });
           const attached = session.notes.some(note => note.id === change.id && note.component === change.component);
           if (!writable.includes(change.component) || (!attached && (change.expectedVersion || session.notes.length >= 40)) ||
               (!actor.founder && change.expectedVersion && store.note(change.component, change.id)?.createdBy !== actor.id)) throw new Error("scope_denied");
+          // The same key is replayed by store.once. Catch another attempt with a fresh ID too.
+          if (kind !== undefined && session.notes.some(ref => {
+            if (ref.component !== change.component) return false;
+            const prior = store.note(ref.component, ref.id);
+            return prior?.createdBy === actor.id && prior.status === "open" && prior.text === change.text;
+          })) throw new Error("note_conflict");
           const { note, conflict } = store.save(actor.id, change, false);
           if (conflict || !note) throw new Error("note_conflict");
           if (!attached) next.notes = [...session.notes, { id: note.id, component: note.component }];
@@ -536,8 +552,9 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
           const created = stamp();
           store.saveDecision({ id: decisionId, sessionId, version: 1, status: fields.draft ? "draft" : "proposed",
             text: safeText(fields.text, 1500), rationale: safeText(fields.rationale, 900), components,
-            criteria: list(fields.criteria ?? [], 8, item => safeText(item, 350)), evidence: list(fields.evidence ?? [], 8, link),
-            discussion: list(fields.discussion ?? [], 8, link), author: actor.id, created, updated: created, previous, sources,
+            criteria: list(fields.criteria ?? [], 8, item => safeText(item, 350)),
+            evidence: list(fields.evidence ?? [], 8, item => link(safeText(item, 500))),
+            discussion: list(fields.discussion ?? [], 8, item => link(safeText(item, 500))), author: actor.id, created, updated: created, previous, sources,
             approval: null, authority: null, syncError: null });
           reference = decisionId;
           break;
@@ -558,7 +575,8 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
             store.saveDecision({ ...decision, version: decision.version + 1, updated: stamp(),
               writeAuthorization: { founder: actor.id, approvedVersion: decision.approval.version, at: stamp() } });
           } else {
-            if (!["draft", "proposed"].includes(decision.status) || (!actor.founder && (decision.author !== actor.id || (decision.assessment && !writable.includes(decision.assessment.item)))))
+            if (!actor.founder && !subset(decision.components, writable)) throw new Error("scope_denied");
+            if (!["draft", "proposed"].includes(decision.status) || (!actor.founder && decision.author !== actor.id))
               throw new Error("invalid_transition");
             store.saveDecision({ ...decision, version: decision.version + 1, updated: stamp(), status: "awaiting_approval" });
           }

@@ -74,6 +74,12 @@ async function scoreOnMap(page, item, score) {
   await navigate(page, locationFor(item));
   await expect(page.locator(`[data-component="${item}"]`)).toContainText(score);
   await expect(inspector(page).locator("[data-assessment]")).toContainText(score);
+  // Every score must agree across the legacy deep link, the overview and the card.
+  await inspector(page).getByRole("link", { name: /^Explore / }).click();
+  await expect(page.locator('[data-atlas-id="' + item + '"]')).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Progress and discussion" }).locator("[data-assessment]")).toContainText(score);
+  await page.getByRole("link", { name: "Open inspector", exact: true }).click();
+  await expect(inspector(page).locator("[data-assessment]")).toContainText(score);
 }
 async function openSession(page, item, title, participant) {
   await navigate(page, locationFor(item));

@@ -13,7 +13,7 @@ export type MapSnapshot = {
   work: ComponentWork;
   origins: (ComponentOrigin & { executable: boolean })[];
 };
-export type Area = "map" | "improvements" | "history" | "connections" | "relationships";
+export type Area = "map" | "improvements" | "history" | "connections" | "relationships" | "designs" | "audit";
 const areaNames: Record<string, string> = {
   "module:masters": "Masters", "module:vision": "Vision", "module:bridge": "Bridge", "module:accounting": "Accounting",
 };
@@ -24,7 +24,7 @@ export const verificationLabel: Record<string, string> = {
   insufficient: "Insufficient evidence", unverified: "Unverified",
 };
 export const implementationLabel = (component: Component) =>
-  component.status === "implemented" ? "Implemented" : component.status === "partial" ? "Partially implemented" : "Implemented · disabled";
+  component.status === "proposed" ? "Proposed" : component.status === "implemented" ? "Implemented" : component.status === "partial" ? "Partially implemented" : "Implemented · disabled";
 
 const active = new Set(["queued", "planning", "awaiting_approval", "executing", "verifying", "human_review"]);
 export const activeGoal = (goal: ComponentGoal) => active.has(goal.status);

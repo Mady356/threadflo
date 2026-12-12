@@ -64,6 +64,8 @@ try {
   await page.goto(path);
   await expect(page).toHaveTitle("Living Map | Threadflo");
   await page.locator('[data-component="' + production + '"]').click({ timeout: 40000 });
+  await expect(page.locator('[data-atlas-id="module:production"]')).toBeVisible();
+  await page.getByRole("link", { name: "Open inspector", exact: true }).click();
   await page.getByRole("link", { name: "Start session", exact: true }).click();
   await page.getByRole("dialog", { name: "Start session" }).getByLabel("Session goal").fill(title);
   await button(page, "Save session").click();

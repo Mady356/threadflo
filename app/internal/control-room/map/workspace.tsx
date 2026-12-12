@@ -7,6 +7,9 @@ import { containsOrigin, mapHref, mapRoute, type Component } from "@/lib/living-
 import { ComponentInspector, ComponentKnowledge, inspectorTabs } from "./inspector";
 import { DirectoryCard, DirectoryInspector, GoalProgressGuide } from "./directory";
 import { companyGoal, directories, directoryItems, directoryOf, type Directory } from "./directory-model";
+import { atlas, ROOT_ID, trail } from "@/lib/living-map/atlas";
+import { AtlasIndex } from "./atlas-index";
+import { AtlasPage, explorerHref } from "./atlas-page";
 import { KnowledgeDialog } from "./knowledge-dialog";
 import { type Area, type Inspector, type MapSnapshot, areaName } from "./map-model";
 import { FounderReadiness } from "./founder-readiness";
@@ -21,6 +24,8 @@ const areas = [
   { id: "improvements", name: "Improvements", subtitle: "Work that needs a decision or review" },
   { id: "history", name: "History", subtitle: "Decisions, changes and verified results" },
   { id: "connections", name: "Workspace connections", subtitle: "Private settings and readiness" },
+  { id: "designs", name: "Designs", subtitle: "Figma frames and reviewed app captures" },
+  { id: "audit", name: "Coverage audit", subtitle: "Implementation, verification and missing evidence" },
   { id: "relationships", name: "Connections", subtitle: "Living Map / Connections" },
 ] as const;
 
@@ -34,6 +39,7 @@ export function LivingMapWorkspace() {
   const [loadState, setLoadState] = useState("loading");
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [guide, setGuide] = useState(false);
   const search = useDeferredValue(query.trim().toLowerCase());
   const area = areas.find(item => item.id === params.get("area")) ?? areas[0];
@@ -42,6 +48,7 @@ export function LivingMapWorkspace() {
   const savedSession = session !== "new" ? session : null;
   const requestedFocus = params.get("focus");
   const focus = requestedFocus === "goal" || requestedFocus === "assessment" ? requestedFocus : undefined;
+  const overview = requestedId === ROOT_ID;
   const directory = directoryIds.find(id => id === params.get("directory")) ?? directoryOf(requestedId ?? "");
   const directoryInfo = directories[directory];
   const component = data?.registry.components.find(item => item.id === requestedId);
@@ -96,29 +103,39 @@ export function LivingMapWorkspace() {
   const notes = area.id === "map" && view === "notes" && component;
   const manage = notes && params.get("manage") === "notes";
   const map = area.id === "map" && !savedSession && !manage;
+  const exploring = map && !session && view === "overview" && !group && component && Object.hasOwn(atlas, component.id) &&
+    params.get("explore") === "1";
+  const pathway = component && exploring ? trail(component.id) : [];
   const title = savedSession ? "Scoped session / " + (component ? areaName(component) : "Living Map") :
     manage ? "Notes & decisions" : map ? "Living Map / " + directoryInfo.name : area.id === "relationships" ? area.subtitle : area.name;
   const subtitle = savedSession && component ? areaName(component) + " / Scoped work"
     : manage && component ? areaName(component) + " / Shared context"
       : map && component ? directoryInfo.name + " / " + areaName(component) : area.subtitle;
 
+  useEffect(() => { setMenu(false); }, [requestedId, directory, area.id]);
+
   return <main className={styles.workspace}>
     <div className={styles.shell}>
-      <aside className={styles.rail} data-detail={Boolean(component && map)}>
+      <aside className={styles.rail} data-menu={menu} data-exploring={Boolean(exploring)} data-detail={Boolean(component && map)}>
         <div className={styles.brandRow}>
           <Link className={styles.brand} href="/internal/control-room" prefetch={false}>threadflo<small>Control Room</small></Link>
+          {exploring && <button type="button" className={styles.mapMenu} aria-expanded={menu}
+            aria-controls="map-directories map-records" onClick={() => setMenu(value => !value)}>{menu ? "Close" : "Menu"}</button>}
           <Link className={styles.mobilePrivate} href={areaHref("connections")} aria-label="Workspace connections" prefetch={false}>Private</Link>
         </div>
-        <nav aria-label="Map directories">
+        <nav id="map-directories" aria-label="Map directories">
+          <Link href={explorerHref(ROOT_ID)} prefetch={false} aria-current={exploring && overview ? "page" : undefined}>Overview</Link>
           {directoryIds.map(id => <Link href={directoryHref(id)} key={id} prefetch={false}
-            aria-current={area.id === "map" && directory === id ? "page" : undefined} onClick={event => {
+            aria-current={area.id === "map" && !overview && directory === id ? "page" : undefined} onClick={event => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               browse(id);
             }}>{directories[id].name}</Link>)}
           <Link href={connectionsHref()} prefetch={false} aria-current={area.id === "relationships" ? "page" : undefined}>Connections</Link>
+          <Link href={mapRoute + "?area=designs"} prefetch={false} aria-current={area.id === "designs" ? "page" : undefined}>Designs</Link>
+          <Link href={mapRoute + "?area=audit"} prefetch={false} aria-current={area.id === "audit" ? "page" : undefined}>Audit</Link>
         </nav>
-        <div className={styles.railEnd}>
+        <div id="map-records" className={styles.railEnd}>
           <nav aria-label="Workspace records">
             {areas.slice(1, 3).map(item => <Link key={item.id} href={areaHref(item.id)} prefetch={false}
               aria-current={item.id === area.id ? "page" : undefined}>{item.name}</Link>)}
@@ -128,29 +145,45 @@ export function LivingMapWorkspace() {
         </div>
       </aside>
       <div className={styles.content}>
-        <header className={styles.header} data-mobile-map={map} data-directory={map}>
+        {exploring ? <header className={styles.pathHeader}>
+          <nav aria-label="Component path">{pathway.map((id, index) => {
+            const label = index === 0 ? "Living Map" : atlas[id].name;
+            return index === pathway.length - 1 ? <strong key={id} aria-current="page">{label}</strong>
+              : <Link key={id} href={explorerHref(id)} prefetch={false}>{label}</Link>;
+          })}</nav>
+          {data?.designFixture && <span className={styles.pill}>Design preview · sample data</span>}
+        </header> : <header className={styles.header} data-mobile-map={map} data-directory={map}>
           <div><h1>{title}</h1>{!map && !savedSession && area.id !== "relationships" && <p>{subtitle}</p>}</div>
           {data?.designFixture && <span className={styles.pill}>Design preview · sample data</span>}
           {area.id === "improvements" && data?.notesAllowed && !session &&
             <Link className={styles.primary} href={newGoalHref(component?.id)} prefetch={false}>New goal</Link>}
-        </header>
+        </header>}
         {loadState !== "ready" && <div className={styles.status} role="status">
           {loadState === "loading" ? data ? "Refreshing. Displaying the last snapshot." : "Loading Living Map…"
             : loadState === "denied" ? "Operator access is required." : data ? "Refresh failed. The displayed workspace is stale." : "Living Map is unavailable."}
           {loadState === "unavailable" && <button type="button" onClick={() => { setLoadState("loading"); setRefresh(value => value + 1); }}>Retry</button>}
         </div>}
         {data && (savedSession ? component && data.notesAllowed
-          ? <ScopedSessionPanel key={savedSession + ":" + component.id} selection={savedSession} selected={component} components={nodes} focus={focus} />
+          ? <ScopedSessionPanel key={savedSession + ":" + component.id} selection={savedSession} selected={component} components={nodes} focus={focus} backToMap={params.get("explore") === "1"} />
           : <p role="status" className={styles.status}>Founder access and a registered component are required.</p>
+          : area.id === "designs" || area.id === "audit" ? <AtlasIndex key={area.id + requestedId} mode={area.id} component={requestedId ?? undefined} snapshot={data} />
           : area.id === "connections" ? <FounderReadiness />
           : area.id === "relationships" ? <Connections registry={data.registry} selected={component} />
           : area.id !== "map" ? <ActivityWorkspace key={area.id} area={area.id} data={data} component={component}
-            selected={params.get("record")} select={id => {
+            filter={id => {
+              const next = new URLSearchParams({ area: area.id });
+              if (id) next.set("component", id);
+              go(mapRoute + "?" + next);
+            }} selected={params.get("record")} select={id => {
               const next = new URLSearchParams(params.toString());
               if (id) next.set("record", id);
               else next.delete("record");
               go(mapRoute + "?" + next);
             }} />
+          : exploring && component ? <>
+              <AtlasPage key={component.id} snapshot={data} item={component} goals={relevant} showScale={() => setGuide(true)} />
+              {guide && <GoalProgressGuide close={() => setGuide(false)} />}
+            </>
           : manage && notes ? <ComponentKnowledge key={notes.id} component={notes} snapshot={data} goals={relevant} />
           : <div className={styles.directoryLayout} data-selected={Boolean(component && !group)}>
             <section className={styles.directoryCanvas} aria-label="Component map">
@@ -161,8 +194,8 @@ export function LivingMapWorkspace() {
                     <p>{group ? "Browse components in this area." : directoryInfo.description}</p>
                   </div>
                   {!group && !search && <div className={styles.hqCompanyGoal}>
-                    <a href={companyGoal.source} target="_blank" rel="noreferrer">Company goal · proposed summary</a>
-                    <p>{companyGoal.text}</p>
+                    <a href={companyGoal.source} target="_blank" rel="noreferrer">{data.itemGoals?.[ROOT_ID]?.revision ? "Company goal · approved" : "Company goal"}</a>
+                    <p>{data.itemGoals?.[ROOT_ID]?.text ?? atlas[ROOT_ID].goal ?? companyGoal.text}</p>
                   </div>}
                   {searchOpen && <label className={styles.directorySearch}>Search areas and components
                     <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
@@ -171,7 +204,7 @@ export function LivingMapWorkspace() {
                   {requestedId && !component && <p role="status">This component is unavailable. Choose a registered item below.</p>}
                   {choices.length ? <div className={styles.directoryGrid}>
                     {choices.map(item => <DirectoryCard key={item.id} item={item} selected={item.id === component?.id} fixture={data.designFixture} approved={data.assessments?.[item.id]}
-                      open={() => { setQuery(""); setSearchOpen(false); select(item.id); }} />)}
+                      open={() => { setQuery(""); setSearchOpen(false); go(explorerHref(item.id)); window.scrollTo(0, 0); }} />)}
                   </div> : <p className={styles.notice}>No areas or components match this search.</p>}
                 </div>
                 <div className={styles.directoryTools}>
@@ -199,7 +232,7 @@ export function LivingMapWorkspace() {
               browseAll={() => browse()} browseMembers={() => select(component.id, "overview", component.id)} />}
             {notes && <KnowledgeDialog key={"knowledge:" + notes.id} item={notes} enabled={data.notesAllowed} close={() => select(notes.id)} />}
             {session === "new" && component && data.notesAllowed &&
-              <ScopedSessionPanel key={"new:" + component.id} selection="new" selected={component} components={nodes} focus={focus} close={() => select(component.id)} />}
+              <ScopedSessionPanel key={"new:" + component.id} selection="new" selected={component} components={nodes} focus={focus} backToMap={params.get("explore") === "1"} close={() => params.get("explore") === "1" ? go(explorerHref(component.id)) : select(component.id)} />}
             {guide && <GoalProgressGuide close={() => setGuide(false)} />}
           </div>)}
       </div>

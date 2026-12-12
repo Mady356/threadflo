@@ -51,6 +51,7 @@ export function DirectoryInspector({ item, directory, snapshot, goals, close, sh
       <h2>{areaName(item)}</h2>
       <button type="button" className={styles.textButton} onClick={showConnections}>Connections →</button>
     </div>
+    <Link href={mapHref(item.id) + "&explore=1"} prefetch={false}>Explore {areaName(item)} →</Link>
     {snapshot.notesAllowed && <Link className={styles.hqPrimary} href={session} prefetch={false}>Open scoped session</Link>}
     <div className={styles.hqProgress}>
       <div className={styles.hqSectionHeading}>
