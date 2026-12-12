@@ -26,7 +26,7 @@ import { scoreCandidate } from "./discovery";
 import { diffObservations, type ListingDiff } from "./diff";
 import { studyToRunFile } from "./export-run";
 import { normalizeCapture } from "./normalize";
-import { captureProduct, catalogue, minPrice, productURL, type ShopifyProduct, type SourceEnv } from "./shopify-source";
+import { captureProduct, catalogue, minPrice, productURL, storeMeta, type ShopifyProduct, type SourceEnv } from "./shopify-source";
 import { runStudy, type StudyResult } from "./study";
 
 export const PIPELINE_VERSION = "competitor-pipeline/v3.0";
@@ -36,6 +36,8 @@ export type StoreEntry = {
   label: string;
   /** Attribute categories this store sells (same vocabulary as `extractAttributes`). */
   categories: string[];
+  /** Who the store sells to, from its catalogue (see `storeProfile`); used when a product does not say. */
+  audience?: string;
   /** Last check that the store sells to India in INR (from /meta.json). */
   verified?: { country: string | null; currency: string | null; checked_at: string };
 };
@@ -119,7 +121,7 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
   log.push({ listing_id: anchorId, provider: "shopify-public", status: "ok", seconds: (Date.now() - a0) / 1000 });
   const attributes = extractAttributes(attributesFromCapture(anchorCap));
   const anchorEntry = opts.registry.stores.find((s) => s.host === host.replace(/^www\./, ""));
-  const { descriptor, review: anchorReview } = deriveDescriptor(attributes, { price: priceOf(anchorCap) });
+  const { descriptor, review: anchorReview } = deriveDescriptor(attributes, { price: priceOf(anchorCap), default_audience: anchorEntry?.audience });
   review.push(...anchorReview.map((r) => `Anchor attribute to confirm: ${r}`));
   const category = descriptor.category;
 
@@ -146,7 +148,7 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
     for (const p of products) {
       const price = minPrice(p);
       if (!Number.isFinite(price) || !available(p)) continue;
-      const d = deriveDescriptor(extractAttributes(attributesFromProduct(p)), { price, default_audience: descriptor.audience }).descriptor;
+      const d = deriveDescriptor(extractAttributes(attributesFromProduct(p)), { price, default_audience: store.audience }).descriptor;
       if (d.category !== category) continue;
       same++;
       const r = scoreCandidate(idOf(store.host, p.handle), descriptor, d);
@@ -172,7 +174,8 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
     try {
       const cap = (await captureProduct(env, s.host, s.handle)) as Capture;
       captures[id] = cap;
-      const d = deriveDescriptor(extractAttributes(attributesFromCapture(cap)), { price: priceOf(cap), default_audience: descriptor.audience }).descriptor;
+      const store = opts.registry.stores.find((x) => x.host === s.host);
+      const d = deriveDescriptor(extractAttributes(attributesFromCapture(cap)), { price: priceOf(cap), default_audience: store?.audience }).descriptor;
       candidates.push({ listing_id: id, label: s.label, capture: id, descriptor: d, why: `Catalogue match (score ${s.score}); re-scored on the product page.` });
       log.push({ listing_id: id, provider: "shopify-public", status: "ok", seconds: (Date.now() - c0) / 1000 });
     } catch (e) {
@@ -282,12 +285,54 @@ export function generateHypothesis(study: StudyResult): StudyHypothesis | null {
   };
 }
 
+/**
+ * What a store sells and to whom, from its public catalogue: the categories it
+ * stocks (at least `minPerCategory` products) and a default audience when at
+ * least 85% of the products that state one name the same gender.
+ */
+export function storeProfile(products: ShopifyProduct[], minPerCategory = 2): { categories: string[]; audience: string | undefined; products: number } {
+  const cats = new Map<string, number>();
+  const aud = { men: 0, women: 0, kids: 0, unisex: 0 };
+  for (const p of products) {
+    const a = extractAttributes(attributesFromProduct(p));
+    if (a.category.value) cats.set(a.category.value, (cats.get(a.category.value) ?? 0) + 1);
+    if (a.audience.value && a.audience.value in aud) aud[a.audience.value as keyof typeof aud]++;
+  }
+  const stated = aud.men + aud.women + aud.unisex;
+  const audience = stated >= 10 && aud.women / stated >= 0.85 ? "adult-women" : stated >= 10 && aud.men / stated >= 0.85 ? "adult-men" : undefined;
+  return { categories: [...cats].filter(([, n]) => n >= minPerCategory).map(([c]) => c).sort(), audience, products: products.length };
+}
+
+/** Build a registry from store hosts: checks /meta.json (India, INR) and profiles the first catalogue page. */
+export async function buildRegistry(env: SourceEnv, stores: { host: string; label: string }[], checkedAt: string): Promise<{ registry: StoreRegistry; excluded: { host: string; reason: string }[] }> {
+  const out: StoreEntry[] = [];
+  const excluded: { host: string; reason: string }[] = [];
+  for (const s of stores) {
+    try {
+      const m = await storeMeta(env, s.host);
+      if (m.country !== "IN" || m.currency !== "INR") {
+        excluded.push({ host: s.host, reason: `Store reports ${m.country ?? "?"}/${m.currency ?? "?"}, not India/INR.` });
+        continue;
+      }
+      const prof = storeProfile(await catalogue(env, s.host, 1));
+      if (!prof.categories.length) {
+        excluded.push({ host: s.host, reason: `No recognised product category in ${prof.products} catalogue products.` });
+        continue;
+      }
+      out.push({ host: s.host, label: s.label, categories: prof.categories, ...(prof.audience ? { audience: prof.audience } : {}), verified: { country: m.country, currency: m.currency, checked_at: checkedAt } });
+    } catch (e) {
+      excluded.push({ host: s.host, reason: `Not readable as a public Shopify store (${String((e as Error)?.message ?? e).slice(0, 80)}).` });
+    }
+  }
+  return { registry: { schema: "threadflo.competitor-registry/v1", updated_at: checkedAt.slice(0, 10), stores: out }, excluded };
+}
+
 /** Storefront start: candidate anchor products grouped by derived category. */
-export async function listAnchors(env: SourceEnv, host: string, opts: { pages?: number; perCategory?: number } = {}) {
+export async function listAnchors(env: SourceEnv, host: string, opts: { pages?: number; perCategory?: number; exclude?: string[] } = {}) {
   const products = await catalogue(env, host, opts.pages ?? 1);
   const byCat = new Map<string, { handle: string; title: string; price: number; review: string[] }[]>();
   for (const p of products) {
-    if (!available(p)) continue;
+    if (!available(p) || opts.exclude?.includes(idOf(host, p.handle))) continue;
     const price = minPrice(p);
     if (!Number.isFinite(price)) continue;
     const d = deriveDescriptor(extractAttributes(attributesFromProduct(p)), { price });

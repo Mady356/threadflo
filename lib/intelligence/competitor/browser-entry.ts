@@ -4,7 +4,7 @@
  * storefront endpoints. Build with `npm run build:competitor-browser`.
  */
 import { dominantColour } from "./colour";
-import { listAnchors, monitor, runPipeline, type PipelineOptions } from "./pipeline";
+import { buildRegistry, listAnchors, monitor, runPipeline, type PipelineOptions } from "./pipeline";
 import type { SourceEnv } from "./shopify-source";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -46,7 +46,8 @@ export function browserEnv(opts: { delayMs?: number } = {}): SourceEnv {
 const api = {
   browserEnv,
   run: (o: Omit<PipelineOptions, "env"> & { env?: SourceEnv }) => runPipeline({ ...o, env: o.env ?? browserEnv() }),
-  listAnchors: (host: string, o?: { pages?: number; perCategory?: number }) => listAnchors(browserEnv(), host, o),
+  listAnchors: (host: string, o?: { pages?: number; perCategory?: number; exclude?: string[] }) => listAnchors(browserEnv(), host, o),
+  buildRegistry: (stores: { host: string; label: string }[], checkedAt: string) => buildRegistry(browserEnv(), stores, checkedAt),
   monitor: (prev: Parameters<typeof monitor>[0]) => monitor(prev, browserEnv()),
 };
 (globalThis as unknown as { ThreadfloCompetitor: typeof api }).ThreadfloCompetitor = api;

@@ -192,3 +192,35 @@ test("image colour alone stays a weak signal", () => {
   const b = extractAttributes({ title: "Classic Black Cotton Tee", image_colours: ["blue"] });
   assert.equal(b.colour.value, "black");
 });
+
+// Regression cases from evaluation round 1 (these titles are now development examples, not evaluation ones).
+test("category: the title says what the product is", () => {
+  const cat = (title: string, product_type?: string, tags: string[] = []) => extractAttributes({ title, product_type, tags }).category.value;
+  assert.equal(cat("Cap Sweat Guard // Pack of 5", "Accessories"), "accessory");
+  assert.equal(cat("Udaan Bag Charm", "Apparel & Accessories"), "accessory");
+  assert.equal(cat("Black Regular Fit Cargo", "Bottom", ["Jeans & Cargo"]), "trousers");
+  assert.equal(cat("Wine Satin Pleated Pants", "Clothing-Bottoms", ["Earrings"]), "trousers");
+  assert.equal(cat("Dildaar White Hand Block Print Bamboo T- Shirt - TOF", "Shirts"), "t-shirt");
+  assert.equal(cat("UM Street Polo // 001", "Apparel Shirt"), "polo");
+  assert.equal(cat("Anjuman Maroon Handblock Print Cotton Kurta Set - RSH", "Kurtis & Bottoms"), "kurta-set");
+  assert.equal(cat("Oon Woon", "Co-ord Set"), "co-ord-set");
+  assert.equal(cat("Okhai \"Smokey Geode\" Pure Cotton Ikkat Black Jumpsuit", "Okhai Apparels", ["Dresses"]), "jumpsuit");
+  assert.equal(cat("GeoOptics Baguette", "Baguette"), "handbag");
+  assert.equal(cat("Laptop Bag // 002", "Acc_bags"), "backpack");
+  assert.equal(cat("O Haseena Red Velvet Embroidered Potli Bag", "Potli Bags"), "potli-clutch");
+});
+
+test("audience and colour from tags", () => {
+  assert.notEqual(extractAttributes({ title: "It Girl Contour Shirt" }).audience.value, "kids");
+  assert.equal(extractAttributes({ title: "Cotton Tee", tags: ["Girls"] }).audience.value, "kids");
+  assert.equal(extractAttributes({ title: "JAMAY-GY", product_type: "Trousers", tags: ["Grey", "Black Friday"] }).colour.value, "grey");
+});
+
+test("store profile infers a single-gender store", async () => {
+  const { storeProfile } = await import("@/lib/intelligence/competitor/pipeline");
+  const mk = (title: string, tags: string[]) => ({ id: 1, handle: title, title, vendor: "", product_type: "", tags, body_html: "", options: [], variants: [{ id: 1, title: "", price: 999, compare_at_price: null, available: true }], images: [], published_at: null, created_at: null });
+  const women = Array.from({ length: 12 }, (_, i) => mk(`Linen Dress ${i}`, ["Women"]));
+  assert.equal(storeProfile(women).audience, "adult-women");
+  assert.deepEqual(storeProfile(women).categories, ["dress"]);
+  assert.equal(storeProfile([...women.slice(0, 6), ...Array.from({ length: 6 }, (_, i) => mk(`Tee ${i}`, ["Men"]))]).audience, undefined);
+});

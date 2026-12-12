@@ -43,22 +43,31 @@ const WEIGHT: Record<AttributeSource, number> = { tag: 0.9, option: 0.9, jsonld:
 /** Vocabulary: canonical value → patterns. Order matters inside a key (more specific first). */
 const VOCAB: Record<AttributeKey, [string, RegExp][]> = {
   category: [
+    // Accessories that name the product they go with ("cap sweat liner", "bag charm") are not that product.
+    ["accessory", /\bsweat ?(guard|liner)s?|cap liners?|bag charms?|charms?|key ?chains?|key ?rings?\b/i],
     ["saree-blouse", /\b(saree )?blouse\b(?! piece)/i],
     ["saree", /\bsar(ee|i)s?\b/i],
-    ["kurta-set", /\bkurta (set|pant set)|co-?ord set\b/i],
+    ["co-ord-set", /\bco-?ords?( sets?)?|coord ?sets?\b/i],
+    ["kurta-set", /\bkurt(a|i)s? (set|pant set|palazzo set)|kurt(a|i)s? (&|and|with) (bottoms?|pants?|palazzos?|dupatta)|suit sets?|salwar suits?\b/i],
     ["kurta", /\bkurt(a|i|is|as)\b/i],
     ["cap", /\b(baseball |trucker |dad |snapback )?caps?\b(?! sleeve)/i],
     ["bucket-hat", /\bbucket hats?\b/i],
-    ["t-shirt", /\bt-?shirts?\b|\btees?\b/i],
+    ["polo", /\bpolos?( t-? ?shirts?)?\b/i],
+    ["t-shirt", /\bt-? ?shirts?\b|\btees?\b/i],
     ["shirt", /\bshirts?\b/i],
     ["hoodie", /\bhoodies?\b|\bsweatshirts?\b/i],
     ["jeans", /\bjeans\b|\bdenims?\b(?= (pants|jeans))/i],
-    ["trousers", /\btrousers?\b|\bpants\b|\bchinos?\b/i],
+    ["trousers", /\btrousers?\b|\bpants\b|\bchinos?\b|\bcargos?\b|\btrack ?pants?\b|\bjoggers?\b/i],
+    ["jumpsuit", /\bjumpsuits?|playsuits?\b/i],
     ["dress", /\bdress(es)?\b/i],
     ["sneakers", /\bsneakers?\b|\btrainers?\b/i],
     ["sandals", /\bsandals?\b|\bslides?\b|\bflip-?flops?\b/i],
+    ["backpack", /\bbackpacks?|laptop (bags?|sleeves?)\b/i],
+    ["potli-clutch", /\bpotlis?( bags?)?|clutch(es)?\b/i],
+    ["travel-bag", /\bduff(le|el)s?( bags?)?|trolley|luggage|suitcases?|weekender\b/i],
+    ["handbag", /\bbaguettes?|handbags?|shoulder bags?|sling bags?|cross-?body( bags?)?|hobo( bags?)?\b/i],
     ["tote-bag", /\btotes?( bag)?\b/i],
-    ["bag", /\b(hand|sling|shoulder|crossbody)? ?bags?\b|\bbackpacks?\b/i],
+    ["bag", /\bbags?\b/i],
     ["earrings", /\bearrings?\b|\bjhumkas?\b|\bstuds?\b/i],
     ["necklace", /\bnecklaces?\b|\bpendants?\b|\bchains?\b/i],
   ],
@@ -107,7 +116,7 @@ const VOCAB: Record<AttributeKey, [string, RegExp][]> = {
     ["free-size", /\bfree ?size|one ?size\b/i],
   ],
   audience: [
-    ["kids", /\bkids?|boys?|girls?|infants?|toddlers?\b/i],
+    ["kids", /\bkids?|for (boys|girls)|infants?|toddlers?|bab(y|ies)\b/i],
     ["unisex", /\bunisex\b/i],
     ["women", /\bwom[ae]n'?s?|ladies|female\b/i],
     ["men", /\bmen'?s?\b|\bmale\b/i],
@@ -167,7 +176,8 @@ export function extractAttributes(input: AttributeInput): AttributeSet {
   const vote = (key: AttributeKey, value: string | null, source: AttributeSource, evidence: string) => {
     if (!value) return;
     const v = votes[key].get(value) ?? { score: 0, sources: new Set<AttributeSource>(), evidence: [] };
-    if (!v.sources.has(source)) v.score += WEIGHT[source];
+    // The title says what the product is; tags are often collection names ("Jeans & Cargo", "Earrings" on a pair of pants).
+    if (!v.sources.has(source)) v.score += key === "category" && source === "title" ? 1 : WEIGHT[source];
     v.sources.add(source);
     if (v.evidence.length < 3) v.evidence.push(`${source}: ${evidence.slice(0, 120)}`);
     votes[key].set(value, v);
@@ -180,6 +190,9 @@ export function extractAttributes(input: AttributeInput): AttributeSet {
   for (const t of tags.filter((t) => !keyed.some((k) => k.raw === t))) {
     if (/^(rs\.?|₹|\d|sale|new|bestsell|offer|[a-z]{2,4}\d)/i.test(t)) continue;
     for (const key of ["category", "fabric", "occasion", "audience"] as AttributeKey[]) vote(key, matchKey(key, t), "tag", t);
+    // A tag that is only a colour word ("Grey") names the colour; longer tags ("Black Friday") do not.
+    if (/^[a-z]+$/i.test(t.trim())) vote("colour", matchKey("colour", t), "tag", t);
+    if (/^(boys|girls)$/i.test(t.trim())) vote("audience", "kids", "tag", t);
   }
   for (const o of input.options ?? []) {
     if (/colou?r|shade/i.test(o.name) && o.values.length === 1) vote("colour", matchKey("colour", o.values[0]), "option", `${o.name}: ${o.values[0]}`);
@@ -206,6 +219,15 @@ export function extractAttributes(input: AttributeInput): AttributeSet {
   }
   for (const c of input.image_colours ?? []) vote("colour", matchKey("colour", c), "image", c);
 
+  // A set named in the title is a set, even where the product type says "Kurtis".
+  for (const [child, parent] of [["kurta-set", "kurta"], ["co-ord-set", "trousers"]] as const) {
+    const c = votes.category.get(child);
+    const p = votes.category.get(parent);
+    if (c?.sources.has("title") && p) {
+      for (const src of p.sources) if (!c.sources.has(src)) (c.sources.add(src), (c.score += WEIGHT[src]));
+      votes.category.delete(parent);
+    }
+  }
   // A specific value and its parent agree ("mul cotton" is cotton): fold the parent's votes into the child.
   for (const [child, parent] of [["mul-cotton", "cotton"], ["chanderi", "cotton"], ["denim", "cotton"]] as const) {
     const c = votes.fabric.get(child);
@@ -251,6 +273,14 @@ export const PRICE_BANDS: Record<string, [number, number]> = {
   "bucket-hat": [600, 1500],
   saree: [1500, 4000],
   "saree-blouse": [800, 2500],
+  "co-ord-set": [1500, 4500],
+  polo: [800, 2500],
+  jumpsuit: [1500, 4500],
+  backpack: [1500, 5000],
+  "potli-clutch": [600, 2000],
+  "travel-bag": [2000, 8000],
+  handbag: [1200, 4000],
+  accessory: [200, 1000],
   kurta: [1200, 3500],
   "kurta-set": [2000, 5000],
   "t-shirt": [800, 2500],
