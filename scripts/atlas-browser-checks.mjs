@@ -19,32 +19,73 @@ export async function checkExplorer(page) {
   const trunk = await page.locator("[data-trunk]").isVisible();
   await expect(page.locator("[data-wires] path")).toHaveCount(trunk ? 7 : 2);
   await checkLayout();
+  const narrow = await page.evaluate(() => matchMedia("(max-width: 665px)").matches);
+  const close = () => click(narrow ? "Back to map" : "Close details");
+  const tools = page.locator("summary").filter({ hasText: /^Tools$/ });
+  const map = page.getByRole("region", { name: "Journey map" });
+  await page.locator('[data-branch="purchase"]').click();
+  await opened("module:purchase");
+  await expect(content.getByRole("heading", { name: "Goal", exact: false })).toBeVisible();
+  await expect(content.locator('a[href$="/pull/21"]')).toBeVisible();
+  const scan = content.locator('button[data-frame="2873-90094"]');
+  await expect(scan).toBeVisible();
+  await scan.click();
+  await expect(content.getByRole("link", { name: "Open in Figma" })).toHaveAttribute("href", /node-id=2873-90094$/);
+  await expect.poll(() => content.locator("figure img").evaluateAll(images => images.filter(i => i.naturalWidth > 0).length)).toBe(1);
+  await content.getByRole("button", { name: "Back to details" }).click();
+  if (narrow) {
+    await expect(page.locator("[data-branch=purchase]")).toBeHidden();
+    await close();
+  } else {
+    await expect(map).toBeVisible();
+    await content.getByRole("button", { name: "Expand details" }).click();
+    await expect(page.locator("[data-branch=purchase]")).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(map).toBeVisible();
+  }
   await page.locator('[data-child="newpurchase"]').click();
+  await opened("workflow:purchase.new");
+  if (narrow) await close();
   await page.locator('[data-child="receive"]').click();
   await opened("workflow:purchase.inward");
-  const tools = page.locator("summary").filter({ hasText: /^Tools$/ });
-  assert.equal(await tools.evaluate(element => {
-    const text = document.createRange();
-    text.selectNodeContents(element);
-    return text.getClientRects().length;
-  }), 1, "The Tools label should fit on a single line beside a long path");
-  await expect(content.getByRole("link", { name: /Figma · 2873:92178/ })).toHaveAttribute("href", /node-id=2873-92178$/);
+  if (!narrow) {
+    await expect(page.locator('[data-child="receive"]')).toHaveAttribute("aria-current", "true");
+    assert.equal(await tools.evaluate(element => {
+      const text = document.createRange();
+      text.selectNodeContents(element);
+      return text.getClientRects().length;
+    }), 1, "The Tools label fits beside a long path");
+  }
+  await content.locator("summary").first().click();
   await expect(content.getByRole("heading", { name: "Evidence review" })).toBeVisible();
+  await content.getByRole("button", { name: "Rating guide" }).click();
+  await expect(page.getByRole("dialog", { name: "Goal progress" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await content.getByText("Related work & sources", { exact: true }).click();
+  await expect(content.getByRole("link", { name: /Figma · 2873:92178/ })).toHaveAttribute("href", /node-id=2873-92178$/);
   await expect(content.getByRole("link", { name: /^(Start|Resume) session$/ })).toHaveAttribute("href", /workflow%3Apurchase.inward/);
+  await content.getByRole("button", { name: "Sessions & decisions" }).click();
+  await expect(content.getByRole("heading", { name: "Recent decisions" })).toBeVisible();
+  await expect(content.getByText("Loading decisions…")).toHaveCount(0);
+  await expect(content.getByText("Decision history is unavailable.")).toHaveCount(0);
+  await expect(content.getByRole("link", { name: "Full history" })).toHaveAttribute("href", /workflow%3Apurchase.inward/);
+  await content.getByRole("button", { name: "Back to details" }).click();
   await checkLayout();
-  await click("Back to map");
+  await close();
   await expect(page.locator('[data-detail="newpurchase"]')).toBeVisible();
   await page.getByRole("navigation", { name: "Component path" }).getByRole("link", { name: "Purchase" }).click();
   await page.locator('[data-branch="more"]').click();
-  await expect(page.locator('[data-detail="more"]')).toBeVisible();
+  await opened("module:more");
   assert.deepEqual(await keys("data-child"), ["records", "masters", "inventory", "connections"]);
   await choose("Agents");
   await expect(page.locator('[data-detail="whatsapp"]')).toBeVisible();
   await checkLayout();
   await choose("Technologies");
   await page.locator('[data-branch="scanner"]').click();
+  await opened("capability:barcode-scanning");
+  if (narrow) await close();
   await page.locator('[data-child="jobs"]').click();
-  await expect(page.locator('[data-detail="jobs"]')).toBeVisible();
+  await opened("workflow:production.workspace");
   await checkLayout();
   await choose("Overview");
   await expect(page.getByRole("heading", { name: "Waiting for approval" })).toBeVisible();

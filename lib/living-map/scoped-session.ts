@@ -82,7 +82,9 @@ export type SessionGoal = { id: string; title: string; status: string; candidate
 };
 export type SessionView = {
   session: ScopedSession; read: string[]; write: string[]; founder: boolean;
-  components: { id: string; name: string; summary: string; goal?: string; goalRevision?: string }[];
+  components: { id: string; name: string; summary: string; goal?: string; goalRevision?: string;
+    references?: { nextCheck: string; designs: { title: string; href: string }[]; pullRequests: { title: string; href: string }[] };
+  }[];
   findings: { id: string; title: string }[];
   notes: ComponentNote[]; decisions: Decision[]; goals: SessionGoal[];
   activity: SessionActivity[];

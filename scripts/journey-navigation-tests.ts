@@ -21,6 +21,9 @@ test("each journey can be restored from its own URL and details return to the co
     const link = params(detailUrl(entry));
     assert.equal(link.get("component"), entry.componentId);
     assert.equal(link.get("explore"), "1");
+    const selected = journeyState(null, entry.id);
+    assert.equal(selected.focus.id, entry.kids.length ? entry.id : journeyParents[entry.id]);
+    assert.equal(selected.group, directoryFor(entry.id));
     const back = params(backToMap(entry.componentId));
     const branch = journeyState(back.get("directory"), back.get("branch"));
     assert.equal(branch.focus.id, entry.kids.length ? entry.id : journeyParents[entry.id]);
