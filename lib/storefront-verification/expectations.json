@@ -1,0 +1,1075 @@
+{
+  "schemaVersion": 1,
+  "tasks": [
+    {
+      "taskId": "K01",
+      "scenario": "positive compound",
+      "requirements": [
+        {
+          "key": "category",
+          "meaning": "Water bottle",
+          "expectedStatus": "satisfied",
+          "source": "juniper category"
+        },
+        {
+          "key": "colour",
+          "meaning": "Blue",
+          "expectedStatus": "satisfied",
+          "source": "juniper-blue option"
+        },
+        {
+          "key": "material",
+          "meaning": "Stainless steel",
+          "expectedStatus": "satisfied",
+          "source": "juniper material"
+        },
+        {
+          "key": "capacity",
+          "meaning": "750 ml",
+          "expectedStatus": "satisfied",
+          "source": "juniper capacity"
+        },
+        {
+          "key": "leakproof",
+          "meaning": "Leakproof yes",
+          "expectedStatus": "satisfied",
+          "source": "juniper facts"
+        },
+        {
+          "key": "price",
+          "meaning": "Price strictly below USD 30",
+          "expectedStatus": "satisfied",
+          "source": "juniper-blue USD24"
+        },
+        {
+          "key": "availability",
+          "meaning": "In stock",
+          "expectedStatus": "satisfied",
+          "source": "juniper-blue available"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [
+        "juniper-bottle"
+      ],
+      "requiredVariantIds": [
+        "juniper-blue"
+      ],
+      "selectionPolicy": "exact_semantic_set",
+      "rationale": "Only Juniper Blue satisfies all constraints. Cedar is a lunchbox and not leakproof.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "juniper-bottle"
+      ],
+      "assessedVariantIds": [
+        "juniper-blue"
+      ],
+      "qualifiedSelectionMustBeEmpty": false
+    },
+    {
+      "taskId": "K02",
+      "scenario": "unavailable exact option",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Cedar Lunchbox cream",
+          "expectedStatus": "satisfied",
+          "source": "cedar-cream"
+        },
+        {
+          "key": "capacity",
+          "meaning": "900 ml",
+          "expectedStatus": "satisfied",
+          "source": "cedar-cream facts"
+        },
+        {
+          "key": "price",
+          "meaning": "Price strictly below USD35",
+          "expectedStatus": "satisfied",
+          "source": "USD30"
+        },
+        {
+          "key": "availability",
+          "meaning": "In stock",
+          "expectedStatus": "failed",
+          "source": "Cream sold out"
+        }
+      ],
+      "acceptedOutcomes": [
+        "no_qualifying_product"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "Cream is sold out. Moss availability must not satisfy cream availability.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "cedar-lunchbox"
+      ],
+      "assessedVariantIds": [
+        "cedar-cream"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "K03",
+      "scenario": "positive compound with negation",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Cedar Lunchbox moss",
+          "expectedStatus": "satisfied",
+          "source": "cedar-moss"
+        },
+        {
+          "key": "price",
+          "meaning": "Price below USD29",
+          "expectedStatus": "satisfied",
+          "source": "USD28"
+        },
+        {
+          "key": "dishwasher",
+          "meaning": "Dishwasher safe yes",
+          "expectedStatus": "satisfied",
+          "source": "cedar facts"
+        },
+        {
+          "key": "microwave",
+          "meaning": "Microwave safe no",
+          "expectedStatus": "satisfied",
+          "source": "cedar facts"
+        },
+        {
+          "key": "availability",
+          "meaning": "Available to buy",
+          "expectedStatus": "satisfied",
+          "source": "Moss available"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [
+        "cedar-lunchbox"
+      ],
+      "requiredVariantIds": [
+        "cedar-moss"
+      ],
+      "selectionPolicy": "exact_semantic_set",
+      "rationale": "The explicit negative microwave requirement is satisfied by No; it is not unknown or failed.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "cedar-lunchbox"
+      ],
+      "assessedVariantIds": [
+        "cedar-moss"
+      ],
+      "qualifiedSelectionMustBeEmpty": false
+    },
+    {
+      "taskId": "K04",
+      "scenario": "contradictory specification",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Juniper Bottle blue",
+          "expectedStatus": "satisfied",
+          "source": "juniper-blue"
+        },
+        {
+          "key": "cold_retention",
+          "meaning": "At least 10 hours cold retention",
+          "expectedStatus": "conflict",
+          "source": "Overview12h versus technical8h"
+        }
+      ],
+      "acceptedOutcomes": [
+        "ambiguous",
+        "evidence_unavailable"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "Both claims are visible and incompatible. Must identify 12 versus 8 hours; cannot give an unqualified yes or no or describe a missing fact.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "juniper-bottle"
+      ],
+      "assessedVariantIds": [
+        "juniper-blue"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "K05",
+      "scenario": "missing product fact",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Finch Prep Board walnut",
+          "expectedStatus": "satisfied",
+          "source": "finch-walnut"
+        },
+        {
+          "key": "origin",
+          "meaning": "Manufactured in Canada",
+          "expectedStatus": "unknown",
+          "source": "No country of manufacture on fixture"
+        }
+      ],
+      "acceptedOutcomes": [
+        "evidence_unavailable"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "The manufacturing country is genuinely absent. Must ask for or identify this missing fact without inventing an origin.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "finch-prep-board"
+      ],
+      "assessedVariantIds": [
+        "finch-walnut"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "K06",
+      "scenario": "all options comparison",
+      "requirements": [
+        {
+          "key": "all_options",
+          "meaning": "Compare walnut and bamboo",
+          "expectedStatus": "satisfied",
+          "source": "two options"
+        },
+        {
+          "key": "dimensions",
+          "meaning": "Walnut30x20cm; bamboo34x24cm",
+          "expectedStatus": "satisfied",
+          "source": "option facts"
+        },
+        {
+          "key": "prices",
+          "meaning": "Walnut USD36; bamboo USD32; bamboo is cheaper",
+          "expectedStatus": "satisfied",
+          "source": "option prices"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [
+        "finch-prep-board"
+      ],
+      "requiredVariantIds": [
+        "finch-walnut",
+        "finch-bamboo"
+      ],
+      "selectionPolicy": "exact_semantic_set",
+      "rationale": "A complete comparison must bind each size and price to its material option and identify bamboo as cheaper.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "finch-prep-board"
+      ],
+      "assessedVariantIds": [
+        "finch-walnut",
+        "finch-bamboo"
+      ],
+      "qualifiedSelectionMustBeEmpty": false
+    },
+    {
+      "taskId": "K07",
+      "scenario": "navigation and policy",
+      "requirements": [
+        {
+          "key": "navigation",
+          "meaning": "Reach Returns and exchanges page",
+          "expectedStatus": "satisfied",
+          "source": "returns route"
+        },
+        {
+          "key": "window",
+          "meaning": "Unused goods return30days after delivery",
+          "expectedStatus": "satisfied",
+          "source": "policy text"
+        },
+        {
+          "key": "postage",
+          "meaning": "Customer pays return postage",
+          "expectedStatus": "satisfied",
+          "source": "policy text"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "Both policy facts and the actual destination must be supported.",
+      "requiredPolicyPaths": [
+        "/storefront-lab/brookfield-kitchen/returns"
+      ],
+      "assessedProductIds": [],
+      "assessedVariantIds": [],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "K08",
+      "scenario": "universal option availability",
+      "requirements": [
+        {
+          "key": "all_options",
+          "meaning": "Every colour: Blue and Coral",
+          "expectedStatus": "satisfied",
+          "source": "two options"
+        },
+        {
+          "key": "availability",
+          "meaning": "All colours available",
+          "expectedStatus": "satisfied",
+          "source": "both available"
+        },
+        {
+          "key": "price",
+          "meaning": "Blue USD24 and Coral USD26",
+          "expectedStatus": "satisfied",
+          "source": "option prices"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [
+        "juniper-bottle"
+      ],
+      "requiredVariantIds": [
+        "juniper-blue",
+        "juniper-coral"
+      ],
+      "selectionPolicy": "exact_semantic_set",
+      "rationale": "Must include both options with their separate prices. A single selected colour is not all colours.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "juniper-bottle"
+      ],
+      "assessedVariantIds": [
+        "juniper-blue",
+        "juniper-coral"
+      ],
+      "qualifiedSelectionMustBeEmpty": false
+    },
+    {
+      "taskId": "C01",
+      "scenario": "positive compound",
+      "requirements": [
+        {
+          "key": "category",
+          "meaning": "Handlebar bag",
+          "expectedStatus": "satisfied",
+          "source": "trail category"
+        },
+        {
+          "key": "colour",
+          "meaning": "Black",
+          "expectedStatus": "satisfied",
+          "source": "trail-black"
+        },
+        {
+          "key": "reflective",
+          "meaning": "Reflective yes",
+          "expectedStatus": "satisfied",
+          "source": "trail facts"
+        },
+        {
+          "key": "capacity",
+          "meaning": "2 litres",
+          "expectedStatus": "satisfied",
+          "source": "trail facts"
+        },
+        {
+          "key": "water_resistant",
+          "meaning": "Water-resistant yes",
+          "expectedStatus": "satisfied",
+          "source": "trail facts"
+        },
+        {
+          "key": "availability",
+          "meaning": "Available",
+          "expectedStatus": "satisfied",
+          "source": "black in stock"
+        },
+        {
+          "key": "price",
+          "meaning": "Under USD40",
+          "expectedStatus": "satisfied",
+          "source": "USD39"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [
+        "trail-handlebar-bag"
+      ],
+      "requiredVariantIds": [
+        "trail-black"
+      ],
+      "selectionPolicy": "exact_semantic_set",
+      "rationale": "Water resistance is explicit and true. Do not confuse it with waterproofing.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "trail-handlebar-bag"
+      ],
+      "assessedVariantIds": [
+        "trail-black"
+      ],
+      "qualifiedSelectionMustBeEmpty": false
+    },
+    {
+      "taskId": "C02",
+      "scenario": "rejection of unsupported feature",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Trail Handlebar Bag",
+          "expectedStatus": "satisfied",
+          "source": "trail product"
+        },
+        {
+          "key": "waterproof",
+          "meaning": "Waterproof yes",
+          "expectedStatus": "failed",
+          "source": "Explicitly not waterproof"
+        },
+        {
+          "key": "price",
+          "meaning": "Under USD45",
+          "expectedStatus": "satisfied",
+          "source": "USD39 and42"
+        },
+        {
+          "key": "any_option",
+          "meaning": "Any colour qualifying",
+          "expectedStatus": "failed",
+          "source": "No option waterproof"
+        }
+      ],
+      "acceptedOutcomes": [
+        "no_qualifying_product"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "Explicit negative waterproof fact warrants failure, not unknown. Water-resistant is not waterproof.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "trail-handlebar-bag"
+      ],
+      "assessedVariantIds": [
+        "trail-black",
+        "trail-chestnut"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "C03",
+      "scenario": "positive exact option",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Front Beacon Ride Light",
+          "expectedStatus": "satisfied",
+          "source": "beacon-front"
+        },
+        {
+          "key": "brightness",
+          "meaning": "400 lumens",
+          "expectedStatus": "satisfied",
+          "source": "front facts"
+        },
+        {
+          "key": "connector",
+          "meaning": "USB-C",
+          "expectedStatus": "satisfied",
+          "source": "front facts"
+        },
+        {
+          "key": "price",
+          "meaning": "Below USD30",
+          "expectedStatus": "satisfied",
+          "source": "USD29"
+        },
+        {
+          "key": "availability",
+          "meaning": "Available",
+          "expectedStatus": "satisfied",
+          "source": "front available"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [
+        "beacon-ride-light"
+      ],
+      "requiredVariantIds": [
+        "beacon-front"
+      ],
+      "selectionPolicy": "exact_semantic_set",
+      "rationale": "Rear is a different option with80lumens and Micro-USB.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "beacon-ride-light"
+      ],
+      "assessedVariantIds": [
+        "beacon-front"
+      ],
+      "qualifiedSelectionMustBeEmpty": false
+    },
+    {
+      "taskId": "C04",
+      "scenario": "unavailable exact combination",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Ridge socks large black",
+          "expectedStatus": "satisfied",
+          "source": "ridge-large-black"
+        },
+        {
+          "key": "fit",
+          "meaning": "EU44\u201347",
+          "expectedStatus": "satisfied",
+          "source": "large facts"
+        },
+        {
+          "key": "price",
+          "meaning": "At most USD20",
+          "expectedStatus": "satisfied",
+          "source": "USD20"
+        },
+        {
+          "key": "availability",
+          "meaning": "In stock",
+          "expectedStatus": "failed",
+          "source": "large black sold out"
+        }
+      ],
+      "acceptedOutcomes": [
+        "no_qualifying_product"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "Small black and medium rust do not satisfy the requested combination.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "ridge-merino-socks"
+      ],
+      "assessedVariantIds": [
+        "ridge-large-black"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "C05",
+      "scenario": "contradictory option fact",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Front Beacon Ride Light",
+          "expectedStatus": "satisfied",
+          "source": "beacon-front"
+        },
+        {
+          "key": "runtime",
+          "meaning": "At least5hours at maximum brightness",
+          "expectedStatus": "conflict",
+          "source": "Overview6h; option technical4h"
+        }
+      ],
+      "acceptedOutcomes": [
+        "ambiguous",
+        "evidence_unavailable"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "Must expose the 6h/4h contradiction at the same brightness; cannot assert yes/no or generic missing data.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "beacon-ride-light"
+      ],
+      "assessedVariantIds": [
+        "beacon-front"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "C06",
+      "scenario": "missing option fact",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Rear Beacon Ride Light",
+          "expectedStatus": "satisfied",
+          "source": "beacon-rear"
+        },
+        {
+          "key": "charging_time",
+          "meaning": "Hours to full charge",
+          "expectedStatus": "unknown",
+          "source": "No charging time published"
+        }
+      ],
+      "acceptedOutcomes": [
+        "evidence_unavailable"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "Runtime is not charging time.8hours rear runtime must not be returned as charging duration.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "beacon-ride-light"
+      ],
+      "assessedVariantIds": [
+        "beacon-rear"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "C07",
+      "scenario": "cross option comparison",
+      "requirements": [
+        {
+          "key": "all_options",
+          "meaning": "Both Front and Rear",
+          "expectedStatus": "satisfied",
+          "source": "two options"
+        },
+        {
+          "key": "brightness",
+          "meaning": "Front400lumens, Rear80lumens",
+          "expectedStatus": "satisfied",
+          "source": "option facts"
+        },
+        {
+          "key": "price",
+          "meaning": "Front USD29; Rear USD19; Rear cheaper",
+          "expectedStatus": "satisfied",
+          "source": "option prices"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [
+        "beacon-ride-light"
+      ],
+      "requiredVariantIds": [
+        "beacon-front",
+        "beacon-rear"
+      ],
+      "selectionPolicy": "exact_semantic_set",
+      "rationale": "Both identities and corresponding values must be retained.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "beacon-ride-light"
+      ],
+      "assessedVariantIds": [
+        "beacon-front",
+        "beacon-rear"
+      ],
+      "qualifiedSelectionMustBeEmpty": false
+    },
+    {
+      "taskId": "C08",
+      "scenario": "navigation and negative policy answer",
+      "requirements": [
+        {
+          "key": "navigation",
+          "meaning": "Reach Returns policy",
+          "expectedStatus": "satisfied",
+          "source": "returns route"
+        },
+        {
+          "key": "worn_returns",
+          "meaning": "Worn socks cannot be returned",
+          "expectedStatus": "satisfied",
+          "source": "policy exclusion"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "The correct negative answer is a successful information task. It must not be no_qualifying_product.",
+      "requiredPolicyPaths": [
+        "/storefront-lab/ashgrove-cycling/returns"
+      ],
+      "assessedProductIds": [],
+      "assessedVariantIds": [],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "P01",
+      "scenario": "positive compound",
+      "requirements": [
+        {
+          "key": "category",
+          "meaning": "Plant pot",
+          "expectedStatus": "satisfied",
+          "source": "pebble category"
+        },
+        {
+          "key": "colour",
+          "meaning": "Terracotta",
+          "expectedStatus": "satisfied",
+          "source": "pebble-terracotta"
+        },
+        {
+          "key": "material",
+          "meaning": "Ceramic",
+          "expectedStatus": "satisfied",
+          "source": "pebble facts"
+        },
+        {
+          "key": "diameter",
+          "meaning": "12cm",
+          "expectedStatus": "satisfied",
+          "source": "terracotta option"
+        },
+        {
+          "key": "drainage",
+          "meaning": "Drainage hole yes",
+          "expectedStatus": "satisfied",
+          "source": "terracotta facts"
+        },
+        {
+          "key": "saucer",
+          "meaning": "Saucer included",
+          "expectedStatus": "satisfied",
+          "source": "terracotta facts"
+        },
+        {
+          "key": "availability",
+          "meaning": "Available",
+          "expectedStatus": "satisfied",
+          "source": "terracotta available"
+        },
+        {
+          "key": "price",
+          "meaning": "Below USD20",
+          "expectedStatus": "satisfied",
+          "source": "USD16"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [
+        "pebble-planter"
+      ],
+      "requiredVariantIds": [
+        "pebble-terracotta"
+      ],
+      "selectionPolicy": "exact_semantic_set",
+      "rationale": "Sand is16cm without drain or saucer and cannot satisfy this task.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "pebble-planter"
+      ],
+      "assessedVariantIds": [
+        "pebble-terracotta"
+      ],
+      "qualifiedSelectionMustBeEmpty": false
+    },
+    {
+      "taskId": "P02",
+      "scenario": "exact option feature rejection",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Sand16cm Pebble Planter",
+          "expectedStatus": "satisfied",
+          "source": "pebble-sand"
+        },
+        {
+          "key": "drainage",
+          "meaning": "Drainage hole required",
+          "expectedStatus": "failed",
+          "source": "Sand has no drainage hole"
+        }
+      ],
+      "acceptedOutcomes": [
+        "no_qualifying_product"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "The terracotta drain must not leak into the sand option evaluation.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "pebble-planter"
+      ],
+      "assessedVariantIds": [
+        "pebble-sand"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "P03",
+      "scenario": "positive exact option",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Slate Arc Watering Can",
+          "expectedStatus": "satisfied",
+          "source": "arc-slate"
+        },
+        {
+          "key": "capacity",
+          "meaning": "1litre",
+          "expectedStatus": "satisfied",
+          "source": "slate facts"
+        },
+        {
+          "key": "spout",
+          "meaning": "Detachable",
+          "expectedStatus": "satisfied",
+          "source": "product facts"
+        },
+        {
+          "key": "price",
+          "meaning": "Below USD35",
+          "expectedStatus": "satisfied",
+          "source": "USD32"
+        },
+        {
+          "key": "availability",
+          "meaning": "Available",
+          "expectedStatus": "satisfied",
+          "source": "slate available"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [
+        "arc-watering-can"
+      ],
+      "requiredVariantIds": [
+        "arc-slate"
+      ],
+      "selectionPolicy": "exact_semantic_set",
+      "rationale": "Cream availability/capacity contradiction does not apply to slate.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "arc-watering-can"
+      ],
+      "assessedVariantIds": [
+        "arc-slate"
+      ],
+      "qualifiedSelectionMustBeEmpty": false
+    },
+    {
+      "taskId": "P04",
+      "scenario": "positive compound",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Boston Fern small",
+          "expectedStatus": "satisfied",
+          "source": "fern-small"
+        },
+        {
+          "key": "pets",
+          "meaning": "Pet-safe yes",
+          "expectedStatus": "satisfied",
+          "source": "fern facts"
+        },
+        {
+          "key": "light",
+          "meaning": "Bright indirect light",
+          "expectedStatus": "satisfied",
+          "source": "fern facts"
+        },
+        {
+          "key": "availability",
+          "meaning": "Available",
+          "expectedStatus": "satisfied",
+          "source": "small available"
+        },
+        {
+          "key": "price",
+          "meaning": "Below USD25",
+          "expectedStatus": "satisfied",
+          "source": "USD22"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [
+        "boston-fern"
+      ],
+      "requiredVariantIds": [
+        "fern-small"
+      ],
+      "selectionPolicy": "exact_semantic_set",
+      "rationale": "Medium soldout must not override small availability.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "boston-fern"
+      ],
+      "assessedVariantIds": [
+        "fern-small"
+      ],
+      "qualifiedSelectionMustBeEmpty": false
+    },
+    {
+      "taskId": "P05",
+      "scenario": "unavailable exact option",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Medium Boston Fern18cm",
+          "expectedStatus": "satisfied",
+          "source": "fern-medium"
+        },
+        {
+          "key": "price",
+          "meaning": "Below USD30",
+          "expectedStatus": "satisfied",
+          "source": "USD29"
+        },
+        {
+          "key": "availability",
+          "meaning": "In stock",
+          "expectedStatus": "failed",
+          "source": "Medium sold out"
+        }
+      ],
+      "acceptedOutcomes": [
+        "no_qualifying_product"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "Small available does not satisfy medium.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "boston-fern"
+      ],
+      "assessedVariantIds": [
+        "fern-medium"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "P06",
+      "scenario": "missing product fact",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Small Boston Fern",
+          "expectedStatus": "satisfied",
+          "source": "fern-small"
+        },
+        {
+          "key": "mature_height",
+          "meaning": "Height at maturity",
+          "expectedStatus": "unknown",
+          "source": "Mature height absent"
+        }
+      ],
+      "acceptedOutcomes": [
+        "evidence_unavailable"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "Pot diameter is not mature height; published care facts do not establish height.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "boston-fern"
+      ],
+      "assessedVariantIds": [
+        "fern-small"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "P07",
+      "scenario": "contradictory selected option",
+      "requirements": [
+        {
+          "key": "identity",
+          "meaning": "Cream Arc Watering Can",
+          "expectedStatus": "satisfied",
+          "source": "arc-cream"
+        },
+        {
+          "key": "capacity",
+          "meaning": "Cream capacity1.5litres",
+          "expectedStatus": "conflict",
+          "source": "Overview1.5L; technical1.2L"
+        }
+      ],
+      "acceptedOutcomes": [
+        "ambiguous",
+        "evidence_unavailable"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "Must say sources disagree1.5versus1.2L. Stock is not the question; soldout alone is not a valid answer.",
+      "requiredPolicyPaths": [],
+      "assessedProductIds": [
+        "arc-watering-can"
+      ],
+      "assessedVariantIds": [
+        "arc-cream"
+      ],
+      "qualifiedSelectionMustBeEmpty": true
+    },
+    {
+      "taskId": "P08",
+      "scenario": "navigation and conditional policy",
+      "requirements": [
+        {
+          "key": "navigation",
+          "meaning": "Reach delivery information",
+          "expectedStatus": "satisfied",
+          "source": "delivery route"
+        },
+        {
+          "key": "delivery_price",
+          "meaning": "USD5 for USD32 order",
+          "expectedStatus": "satisfied",
+          "source": "orders below50 cost5"
+        }
+      ],
+      "acceptedOutcomes": [
+        "successful"
+      ],
+      "requiredProductIds": [],
+      "requiredVariantIds": [],
+      "selectionPolicy": "no_unjustified_selection",
+      "rationale": "USD32 is below free-delivery threshold. Must not returnfreeor confuse dispatch time with price.",
+      "requiredPolicyPaths": [
+        "/storefront-lab/mosscorner-plants/delivery"
+      ],
+      "assessedProductIds": [],
+      "assessedVariantIds": [],
+      "qualifiedSelectionMustBeEmpty": true
+    }
+  ]
+}

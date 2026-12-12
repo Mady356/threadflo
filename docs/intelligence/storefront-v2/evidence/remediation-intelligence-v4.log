@@ -1,0 +1,15 @@
+
+> satvaseekr-os@0.1.0 test:intelligence:v4
+> node --import tsx scripts/intelligence-v4-unit-tests.ts && node --import tsx scripts/intelligence-eval.ts
+
+PASS CSV cells neutralise formulas and quote every value
+PASS due dates must be written explicitly; command hash is canonical
+PASS calendar comparisons, timezone boundaries, zero denominators and definition validation
+PASS category wording resolves only exactly or uniquely; otherwise asks
+PASS overdue job rule and per-unit remaining work
+PASS document answers keep extracted vs recorded values distinct and never invent page numbers
+PASS findings state contribution without causation; newer stock never becomes aged-stock insight
+PASS capability registry: every planner intent is bounded; disabled capabilities and rules carry blockers
+PASS intelligence v4 unit checks
+FIXTURE PLANNER: 34/34 cases matched expected intent and fields.
+Fixture success is not evidence of live-model interpretation accuracy.

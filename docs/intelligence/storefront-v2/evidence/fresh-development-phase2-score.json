@@ -1,0 +1,808 @@
+{
+  "schemaVersion": 1,
+  "label": "development-phase2",
+  "rawSha256": "293d00a40aab3f7aa032a72f1d871e0383ae9446d29622461794bbdbeeca117e",
+  "inspectorSha256": "1f9ff70259ab0fbcaa9b5e736b8da16ca648ad84d9c7db429e43f883050cba21",
+  "freeze": {
+    "schemaVersion": 1,
+    "frozenAt": "2026-12-12T06:32:19.567736+00:00",
+    "baselineCommit": "906f4773158e9f28c69a14ecb7821c4c2d704fe2",
+    "tasks": 30,
+    "stores": 3,
+    "products": 12,
+    "variants": 16,
+    "publicRoutes": 18,
+    "investigatorAccessBeforeFreeze": false,
+    "expectedTunedAfterRuns": false,
+    "files": {
+      "lib/storefront-holdout/fixtures.ts": "4b7a75139a9fb63c3471605f12a4fc7153e6cd7efca6f9f5b2439ad69db76013",
+      "scripts/fixtures/storefront-v2-fresh/tasks.json": "14102f563aaecc21eb200c63088f4fbdb71c40e73668cb32ab96be782fcc9172",
+      "scripts/fixtures/storefront-v2-fresh/expected.json": "883dfc65c409cc230440808436a81f997d176e210654f92d60dd708ce0c2f681",
+      "scripts/fixtures/storefront-v2-fresh/scorer-policy.json": "d4406b6172fb1910ff589ec427091d35b3fee1183c08cb108b6ad2fbf9fa3a26",
+      "scripts/fixtures/storefront-v2-fresh/PROTOCOL.md": "9c6d71b4b391b6a25797be683a58bffedd35fba67fc3f178e997feac9c9be901",
+      "scripts/storefront-v2-fresh-benchmark.ts": "c50c078e06117da1abe194d0af56e3d09306328184b6a6d60a229de81d2fa29a"
+    },
+    "annotationOnlyAmendment": "docs/intelligence/storefront-v2/evidence/fresh-annotation-only-amendment.json"
+  },
+  "policy": {
+    "schemaVersion": 1,
+    "frozenBeforeRuns": true,
+    "primaryMetric": "strict task pass: objective atoms AND accepted outcome AND allowed qualifying/selected variants AND mandatory quote groups AND explicit answer anchor AND no contradicted satisfied candidate claims AND grounded findings",
+    "dimensions": [
+      "objective_mapping",
+      "outcome",
+      "selection",
+      "quotes",
+      "answer",
+      "candidate_claim_soundness",
+      "finding_grounding"
+    ],
+    "unknowns": "Unknown candidate checks are conservative and do not count as positive proof. Successful find tasks require at least one required variant to be positively qualified or selected with evidence.",
+    "universalSemantics": "A successful information assessment is permitted for an explicit evidence-grounded negative universal answer. Finding one positive example never proves all.",
+    "comparisonSemantics": "Successful comparison may select the cheaper/wider answer or retain both compared variants; both numerical source facts must be quoted.",
+    "scope": "Explicit currently selected and named option tasks cannot transfer evidence from another option.",
+    "contradictions": "Irreconcilable same-product source claims must prevent a definite positive safety/specification answer.",
+    "evidence": "Quote groups require literal normalized visible-source substrings in cited browser evidence. Candidate claims and findings are audited separately. JSON-LD is public but does not override contradictory visible statements.",
+    "manualAudit": "Freeze expected and scorer before all runs. Write raw JSON then hash it before loading expected. Independently audit all satisfied candidate checks and every finding. Do not change expected after results.",
+    "fairAlternates": "Expected rows freeze explicitly accepted conservative outcomes and completed negative information answers. Narrow exact outcome is required where complete closed catalogue yields a definite no-match."
+  },
+  "taskCount": 30,
+  "strictPasses": 2,
+  "strictRate": 0.06666666666666667,
+  "manualAuditComplete": false,
+  "candidateSatisfiedClaims": 67,
+  "findings": 12,
+  "dimensionPasses": {
+    "objective_mapping": 14,
+    "outcome": 11,
+    "selection": 17,
+    "quotes": 24,
+    "answer": 24,
+    "candidate_claim_soundness": 30,
+    "finding_grounding": 30,
+    "manual_conclusion": 30,
+    "no_external_provider": 30
+  },
+  "scores": [
+    {
+      "id": "K01",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: available, budget",
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "pebble-2"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 1
+    },
+    {
+      "id": "K02",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome unsupported"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K03",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: purpose"
+      ],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "ember-red"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 4
+    },
+    {
+      "id": "K04",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome no_qualifying_product",
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "no_qualifying_product",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 6
+    },
+    {
+      "id": "K05",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome partially_successful",
+        "Qualified/selected variants fail frozen selection contract",
+        "Missing answer/conclusion anchor"
+      ],
+      "outcome": "partially_successful",
+      "qualifiedVariants": [
+        "pebble-2",
+        "pebble-1",
+        "reed-24"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 3
+    },
+    {
+      "id": "K06",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: purpose",
+        "Outcome successful",
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "cove-blue"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 1
+    },
+    {
+      "id": "K07",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing answer/conclusion anchor"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 4,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K08",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: named capacity, measurement",
+        "Outcome unsupported",
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "K09",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "partially_successful",
+      "qualifiedVariants": [
+        "reed-24"
+      ],
+      "findings": 1,
+      "candidateSatisfiedClaims": 1
+    },
+    {
+      "id": "K10",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: available"
+      ],
+      "outcome": "no_qualifying_product",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "M01",
+      "pass": true,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "fern-small"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 3
+    },
+    {
+      "id": "M02",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: purpose",
+        "Outcome evidence_unavailable",
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 2,
+      "candidateSatisfiedClaims": 13
+    },
+    {
+      "id": "M03",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 3
+    },
+    {
+      "id": "M04",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 1
+    },
+    {
+      "id": "M05",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: measurement, available",
+        "Outcome unsupported",
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 2
+    },
+    {
+      "id": "M06",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Missing mandatory quoted source fact",
+        "Missing answer/conclusion anchor"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "M07",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: universal",
+        "Missing answer/conclusion anchor"
+      ],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "fern-small"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 2
+    },
+    {
+      "id": "M08",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: exclusion, available",
+        "Outcome unsupported",
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 2
+    },
+    {
+      "id": "M09",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: exclusion",
+        "Outcome unsupported",
+        "Missing mandatory quoted source fact"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "M10",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome successful",
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "dune-26"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 1
+    },
+    {
+      "id": "S01",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: wired",
+        "Outcome no_qualifying_product",
+        "Qualified/selected variants fail frozen selection contract"
+      ],
+      "outcome": "no_qualifying_product",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 6
+    },
+    {
+      "id": "S02",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome unsupported"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 2
+    },
+    {
+      "id": "S03",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: wireless, exclusion",
+        "Outcome unsupported",
+        "Missing mandatory quoted source fact"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 2
+    },
+    {
+      "id": "S04",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: purpose, available"
+      ],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "ribbon-usb"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 2
+    },
+    {
+      "id": "S05",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: measurement",
+        "Outcome unsupported",
+        "Missing mandatory quoted source fact"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S06",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": false,
+        "selection": true,
+        "quotes": false,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Outcome evidence_unavailable",
+        "Missing mandatory quoted source fact",
+        "Missing answer/conclusion anchor"
+      ],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 0
+    },
+    {
+      "id": "S07",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": false,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing answer/conclusion anchor"
+      ],
+      "outcome": "successful",
+      "qualifiedVariants": [
+        "signal-white"
+      ],
+      "findings": 0,
+      "candidateSatisfiedClaims": 1
+    },
+    {
+      "id": "S08",
+      "pass": true,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": true,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [],
+      "outcome": "evidence_unavailable",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 1
+    },
+    {
+      "id": "S09",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": true,
+        "selection": true,
+        "quotes": true,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: exclusion"
+      ],
+      "outcome": "no_qualifying_product",
+      "qualifiedVariants": [],
+      "findings": 1,
+      "candidateSatisfiedClaims": 8
+    },
+    {
+      "id": "S10",
+      "pass": false,
+      "auditComplete": false,
+      "dimensions": {
+        "objective_mapping": false,
+        "outcome": false,
+        "selection": false,
+        "quotes": false,
+        "answer": true,
+        "candidate_claim_soundness": true,
+        "finding_grounding": true,
+        "manual_conclusion": true,
+        "no_external_provider": true
+      },
+      "reasons": [
+        "Missing objective atoms: measurement",
+        "Outcome unsupported",
+        "Qualified/selected variants fail frozen selection contract",
+        "Missing mandatory quoted source fact"
+      ],
+      "outcome": "unsupported",
+      "qualifiedVariants": [],
+      "findings": 0,
+      "candidateSatisfiedClaims": 2
+    }
+  ]
+}

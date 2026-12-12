@@ -1,0 +1,19 @@
+{
+  "kind": "erased-type-annotation-only",
+  "requestedBy": "parent agent after whole-project TypeScript check",
+  "at": "2026-12-12T07:10:59.072Z",
+  "originalFreezeSha256": "dcaf2418083bc617bffe23e9c5af15c24c80921877499159225029434bce5680",
+  "originalRunnerSha256": "e0d17a6a06a66ce508a69bb902f61c3d154012fe993386f6979a7bed4de8d9c2",
+  "amendedRunnerSha256": "2bfbcb80d371fe93792f9c46a35bf294a1a375a6fbf9eb9bbe1d4889634a1d1e",
+  "emittedJsBeforeSha256": "7ea7bdfd5fb1a464fece933a8de8dcc840c76428290bf851275c50e1fde73091",
+  "emittedJsAfterSha256": "7ea7bdfd5fb1a464fece933a8de8dcc840c76428290bf851275c50e1fde73091",
+  "emittedJsByteIdentical": true,
+  "changedText": {
+    "before": "dimensions:{execution:false},reasons:[row.error]",
+    "after": "dimensions:{execution:false} as Record<string,boolean>,reasons:[row.error]"
+  },
+  "frozenContentChanged": false,
+  "rawResultsChanged": false,
+  "amendedFreezeSha256": "006c59d2507924728fa006f45cf91f15ed95fbdc38cbee29cb3f7597c895fc03",
+  "baselineRawSha256": "eed347eafb7f7eda7a8dd7ba49b77b919db747a63df5603430e2b9b963a4e5cd"
+}

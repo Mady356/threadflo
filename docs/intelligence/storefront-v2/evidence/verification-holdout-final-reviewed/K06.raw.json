@@ -1,0 +1,1156 @@
+{
+  "taskId": "K06",
+  "label": "final-reviewed",
+  "startedAt": "2026-12-12T08:30:40.967Z",
+  "finishedAt": "2026-12-12T08:30:41.809Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "f00ff8cc-380e-4621-be04-7762d2bf97d4",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "brookfield-kitchen",
+      "name": "brookfield-kitchen",
+      "origin": "http://127.0.0.1:54778",
+      "startUrl": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+      "allowedPathPrefixes": [
+        "/storefront-lab/brookfield-kitchen/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "Compare both Finch Prep Board options. What are their dimensions and prices, and which one costs less?",
+      "intent": "compare",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "information",
+          "operator": "exists",
+          "value": "price",
+          "hard": true,
+          "sourceText": "Compare both Finch Prep Board options. What are their dimensions and prices, and which one costs less?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "price",
+          "quantifier": "all"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "comparison",
+          "operator": "compare",
+          "value": [
+            "both Finch Prep Board options. What are their dimensions",
+            "prices"
+          ],
+          "hard": true,
+          "sourceText": "Compare both Finch Prep Board options. What are their dimensions and prices, and which one costs less?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "comparison"
+        }
+      ],
+      "ambiguities": [],
+      "successCondition": {
+        "description": "Required information (price): exists price; Required comparison (comparison): compare both Finch Prep Board options. What are their dimensions and prices",
+        "requirementIds": [
+          "requirement-1",
+          "requirement-2"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "brookfield-kitchen",
+      "pages": [
+        {
+          "id": "page-8cf326b4da05425d42df",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+          "title": "Finch Prep Board",
+          "kind": "product",
+          "text": "All products / Finch Prep Board\nFinch Prep Board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nCategory: Chopping board\n\nOption\nWalnut / 30 × 20 cm\nBamboo / 34 × 24 cm\n\nBamboo / 34 × 24 cm — $32.00 USD — In stock\n\nAdd to cart\nProduct details\nDishwasher safe\nNo\nCare\nHand wash only\nOption specifications\nFinch Prep Board options, prices and stock\nMaterial Size Price Availability Length Width\nWalnut 30 × 20 cm $36.00 USD In stock 30 cm 20 cm\nBamboo 34 × 24 cm $32.00 USD In stock 34 cm 24 cm\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "8c4d5db36243c05ce4271620f400b966dd323ba746550d17d08f4cbf842bbaed",
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Brookfield Kitchen",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "Brookfield Kitchen"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "Shop all"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/returns",
+              "role": "link",
+              "context": "Returns and exchanges"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "All products"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/returns",
+              "role": "link",
+              "context": "Returns and exchanges"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Option",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "finch-walnut",
+                  "label": "Walnut / 30 × 20 cm",
+                  "disabled": false
+                },
+                {
+                  "value": "finch-bamboo",
+                  "label": "Bamboo / 34 × 24 cm",
+                  "disabled": false
+                }
+              ],
+              "value": "finch-bamboo",
+              "disabled": false,
+              "fieldName": "option",
+              "group": ""
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": false,
+              "group": ""
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 8,
+          "status": 200
+        },
+        {
+          "id": "page-68860f40c61631d435ba",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+          "title": "Brookfield Kitchen",
+          "kind": "collection",
+          "text": "Brookfield Kitchen\n\nThoughtful tools for everyday lunches and cooking.\n\nCedar Lunchbox\n\nLunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nFrom $28.00 USD\n\nOptions: Moss; Cream\n\nChoose options\nJuniper Bottle\n\nWater bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nFrom $24.00 USD\n\nOptions: Blue; Coral\n\nChoose options\nFinch Prep Board\n\nChopping board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nFrom $32.00 USD\n\nOptions: Walnut / 30 × 20 cm; Bamboo / 34 × 24 cm\n\nChoose options\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "45c7a13f091188bb680710fe5a589ce91c810983ad13d9716918a570be61ca6e",
+          "evidenceIds": [
+            "display-3"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Brookfield Kitchen",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "Brookfield Kitchen"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "Shop all"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/returns",
+              "role": "link",
+              "context": "Returns and exchanges"
+            },
+            {
+              "id": "link-3",
+              "text": "Cedar Lunchbox",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+              "role": "link",
+              "context": "Cedar Lunchbox\n\nLunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nFrom $28.00 USD\n\nOptions: Moss; Cream\n\nChoose options"
+            },
+            {
+              "id": "link-4",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+              "role": "link",
+              "context": "Cedar Lunchbox\n\nLunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nFrom $28.00 USD\n\nOptions: Moss; Cream\n\nChoose options"
+            },
+            {
+              "id": "link-5",
+              "text": "Juniper Bottle",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+              "role": "link",
+              "context": "Juniper Bottle\n\nWater bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nFrom $24.00 USD\n\nOptions: Blue; Coral\n\nChoose options"
+            },
+            {
+              "id": "link-6",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+              "role": "link",
+              "context": "Juniper Bottle\n\nWater bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nFrom $24.00 USD\n\nOptions: Blue; Coral\n\nChoose options"
+            },
+            {
+              "id": "link-7",
+              "text": "Finch Prep Board",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+              "role": "link",
+              "context": "Finch Prep Board\n\nChopping board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nFrom $32.00 USD\n\nOptions: Walnut / 30 × 20 cm; Bamboo / 34 × 24 cm\n\nChoose options"
+            },
+            {
+              "id": "link-8",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+              "role": "link",
+              "context": "Finch Prep Board\n\nChopping board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nFrom $32.00 USD\n\nOptions: Walnut / 30 × 20 cm; Bamboo / 34 × 24 cm\n\nChoose options"
+            },
+            {
+              "id": "link-9",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/returns",
+              "role": "link",
+              "context": "Returns and exchanges"
+            }
+          ],
+          "controls": [],
+          "viewportIssues": [],
+          "loadMs": 11,
+          "status": 200
+        },
+        {
+          "id": "page-15d3138d1edeb3378deb",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+          "title": "Cedar Lunchbox",
+          "kind": "product",
+          "text": "All products / Cedar Lunchbox\nCedar Lunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nCategory: Lunchbox\n\nOption\nMoss\nCream — sold out\n\nCream — $30.00 USD — Sold out\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nDishwasher safe\nYes\nMicrowave safe\nNo\nLeakproof\nNo\nCapacity\n900 ml\nOption specifications\nCedar Lunchbox options, prices and stock\nColour Price Availability Capacity Material\nMoss $28.00 USD In stock 900 ml Stainless steel\nCream $30.00 USD Sold out 900 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "3b1b397ae6e0d91712816bab75c4765ecd5d8efb9e624f62cefc5acc6c0ae57b",
+          "evidenceIds": [
+            "display-4",
+            "display-5"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Brookfield Kitchen",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "Brookfield Kitchen"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "Shop all"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/returns",
+              "role": "link",
+              "context": "Returns and exchanges"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "All products"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/returns",
+              "role": "link",
+              "context": "Returns and exchanges"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Option",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "cedar-moss",
+                  "label": "Moss",
+                  "disabled": false
+                },
+                {
+                  "value": "cedar-cream",
+                  "label": "Cream — sold out",
+                  "disabled": false
+                }
+              ],
+              "value": "cedar-cream",
+              "disabled": false,
+              "fieldName": "option",
+              "group": ""
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": true,
+              "group": ""
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 9,
+          "status": 200
+        },
+        {
+          "id": "page-6982a353352223d6891d",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+          "title": "Juniper Bottle",
+          "kind": "product",
+          "text": "All products / Juniper Bottle\nJuniper Bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nCategory: Water bottle\n\nOption\nBlue\nCoral\n\nCoral — $26.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nCapacity\n750 ml\nLeakproof\nYes\nDishwasher safe\nNo\nCold retention, technical specification\n8 hours\nOption specifications\nJuniper Bottle options, prices and stock\nColour Price Availability Capacity Material\nBlue $24.00 USD In stock 750 ml Stainless steel\nCoral $26.00 USD In stock 750 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "fc0c7d5e40acb78dec57b2c627950109a157e35a31cec3de9b97da19e5d4a88d",
+          "evidenceIds": [
+            "display-6",
+            "display-7"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Brookfield Kitchen",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "Brookfield Kitchen"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "Shop all"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/returns",
+              "role": "link",
+              "context": "Returns and exchanges"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+              "role": "link",
+              "context": "All products"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/returns",
+              "role": "link",
+              "context": "Returns and exchanges"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Option",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "juniper-blue",
+                  "label": "Blue",
+                  "disabled": false
+                },
+                {
+                  "value": "juniper-coral",
+                  "label": "Coral",
+                  "disabled": false
+                }
+              ],
+              "value": "juniper-coral",
+              "disabled": false,
+              "fieldName": "option",
+              "group": ""
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": false,
+              "group": ""
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 14,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-8cf326b4da05425d42df",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+          "pageId": "page-8cf326b4da05425d42df",
+          "name": "Finch Prep Board",
+          "category": "Chopping board",
+          "description": "A wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-fd42bb31d40880593837",
+              "label": "Walnut / 30 × 20 cm",
+              "options": {
+                "option": "Walnut / 30 × 20 cm"
+              },
+              "price": {
+                "amountMinor": 3600,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "dishwasher safe": "No",
+                "care": "Hand wash only",
+                "material": "Walnut",
+                "size": "30 × 20 cm",
+                "price": "$36.00 USD",
+                "availability": "In stock",
+                "length": "30 cm",
+                "width": "20 cm",
+                "category": "Chopping board",
+                "option": "Walnut / 30 × 20 cm",
+                "description": "A wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.",
+                "visible_facts": "Finch Prep Board\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\nCategory: Chopping board\nWalnut / 30 × 20 cm — $36.00 USD — In stock\nProduct details\nDishwasher safe\nNo\nCare\nHand wash only\nOption specifications\nWalnut\n30 × 20 cm\n$36.00 USD\nIn stock\n30 cm\n20 cm"
+              },
+              "measurements": [
+                {
+                  "kind": "length",
+                  "min": 30,
+                  "max": 30,
+                  "unit": "cm",
+                  "evidenceIds": [
+                    "display-1",
+                    "display-2"
+                  ]
+                },
+                {
+                  "kind": "width",
+                  "min": 20,
+                  "max": 20,
+                  "unit": "cm",
+                  "evidenceIds": [
+                    "display-1",
+                    "display-2"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "id": "variant-4fa70a8714866e0b7850",
+              "label": "Bamboo / 34 × 24 cm",
+              "options": {
+                "option": "Bamboo / 34 × 24 cm"
+              },
+              "price": {
+                "amountMinor": 3200,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "dishwasher safe": "No",
+                "care": "Hand wash only",
+                "material": "Bamboo",
+                "size": "34 × 24 cm",
+                "price": "$32.00 USD",
+                "availability": "In stock",
+                "length": "34 cm",
+                "width": "24 cm",
+                "category": "Chopping board",
+                "option": "Bamboo / 34 × 24 cm",
+                "description": "A wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.",
+                "visible_facts": "Finch Prep Board\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\nCategory: Chopping board\nBamboo / 34 × 24 cm — $32.00 USD — In stock\nProduct details\nDishwasher safe\nNo\nCare\nHand wash only\nOption specifications\nBamboo\n34 × 24 cm\n$32.00 USD\nIn stock\n34 cm\n24 cm"
+              },
+              "measurements": [
+                {
+                  "kind": "length",
+                  "min": 34,
+                  "max": 34,
+                  "unit": "cm",
+                  "evidenceIds": [
+                    "display-2"
+                  ]
+                },
+                {
+                  "kind": "width",
+                  "min": 24,
+                  "max": 24,
+                  "unit": "cm",
+                  "evidenceIds": [
+                    "display-2"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "media": []
+        },
+        {
+          "id": "product-15d3138d1edeb3378deb",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+          "pageId": "page-15d3138d1edeb3378deb",
+          "name": "Cedar Lunchbox",
+          "category": "Lunchbox",
+          "description": "A compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-fd7032e99e51b72a7385",
+              "label": "Moss",
+              "options": {
+                "option": "Moss"
+              },
+              "price": {
+                "amountMinor": 2800,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-4"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Stainless steel",
+                "dishwasher safe": "Yes",
+                "microwave safe": "No",
+                "leakproof": "No",
+                "capacity": "900 ml",
+                "colour": "Moss",
+                "price": "$28.00 USD",
+                "availability": "In stock",
+                "category": "Lunchbox",
+                "option": "Moss",
+                "description": "A compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.",
+                "visible_facts": "Cedar Lunchbox\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\nCategory: Lunchbox\nMoss — $28.00 USD — In stock\nProduct details\nMaterial\nStainless steel\nDishwasher safe\nYes\nMicrowave safe\nNo\nLeakproof\nNo\nCapacity\n900 ml\nOption specifications\nMoss\n$28.00 USD\nIn stock\n900 ml\nStainless steel"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 900,
+                  "max": 900,
+                  "unit": "ml",
+                  "evidenceIds": [
+                    "display-4",
+                    "display-5"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-4",
+                "display-5"
+              ]
+            },
+            {
+              "id": "variant-473176ace9f59d58286d",
+              "label": "Cream",
+              "options": {
+                "option": "Cream"
+              },
+              "price": {
+                "amountMinor": 3000,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-5"
+                ]
+              },
+              "availability": "sold_out",
+              "attributes": {
+                "material": "Stainless steel",
+                "dishwasher safe": "Yes",
+                "microwave safe": "No",
+                "leakproof": "No",
+                "capacity": "900 ml",
+                "colour": "Cream",
+                "price": "$30.00 USD",
+                "availability": "Sold out",
+                "category": "Lunchbox",
+                "option": "Cream",
+                "description": "A compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.",
+                "visible_facts": "Cedar Lunchbox\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\nCategory: Lunchbox\nCream — $30.00 USD — Sold out\nProduct details\nMaterial\nStainless steel\nDishwasher safe\nYes\nMicrowave safe\nNo\nLeakproof\nNo\nCapacity\n900 ml\nOption specifications\nCream\n$30.00 USD\nSold out\n900 ml\nStainless steel"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 900,
+                  "max": 900,
+                  "unit": "ml",
+                  "evidenceIds": [
+                    "display-5"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-5"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-4",
+            "display-5"
+          ],
+          "media": []
+        },
+        {
+          "id": "product-6982a353352223d6891d",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+          "pageId": "page-6982a353352223d6891d",
+          "name": "Juniper Bottle",
+          "category": "Water bottle",
+          "description": "A leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-d59c340123076fc97c23",
+              "label": "Blue",
+              "options": {
+                "option": "Blue"
+              },
+              "price": {
+                "amountMinor": 2400,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Stainless steel",
+                "capacity": "750 ml",
+                "leakproof": "Yes",
+                "dishwasher safe": "No",
+                "cold retention, technical specification": "8 hours",
+                "colour": "Blue",
+                "price": "$24.00 USD",
+                "availability": "In stock",
+                "category": "Water bottle",
+                "option": "Blue",
+                "description": "A leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.",
+                "visible_facts": "Juniper Bottle\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\nCategory: Water bottle\nBlue — $24.00 USD — In stock\nProduct details\nMaterial\nStainless steel\nCapacity\n750 ml\nLeakproof\nYes\nDishwasher safe\nNo\nCold retention, technical specification\n8 hours\nOption specifications\nBlue\n$24.00 USD\nIn stock\n750 ml\nStainless steel"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 750,
+                  "max": 750,
+                  "unit": "ml",
+                  "evidenceIds": [
+                    "display-6",
+                    "display-7"
+                  ]
+                },
+                {
+                  "kind": "cold_retention_technical_specification",
+                  "min": 8,
+                  "max": 8,
+                  "unit": "h",
+                  "evidenceIds": [
+                    "display-6",
+                    "display-7"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-6",
+                "display-7"
+              ]
+            },
+            {
+              "id": "variant-c4e22036d7d70f2387b3",
+              "label": "Coral",
+              "options": {
+                "option": "Coral"
+              },
+              "price": {
+                "amountMinor": 2600,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-7"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Stainless steel",
+                "capacity": "750 ml",
+                "leakproof": "Yes",
+                "dishwasher safe": "No",
+                "cold retention, technical specification": "8 hours",
+                "colour": "Coral",
+                "price": "$26.00 USD",
+                "availability": "In stock",
+                "category": "Water bottle",
+                "option": "Coral",
+                "description": "A leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.",
+                "visible_facts": "Juniper Bottle\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\nCategory: Water bottle\nCoral — $26.00 USD — In stock\nProduct details\nMaterial\nStainless steel\nCapacity\n750 ml\nLeakproof\nYes\nDishwasher safe\nNo\nCold retention, technical specification\n8 hours\nOption specifications\nCoral\n$26.00 USD\nIn stock\n750 ml\nStainless steel"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 750,
+                  "max": 750,
+                  "unit": "ml",
+                  "evidenceIds": [
+                    "display-7"
+                  ]
+                },
+                {
+                  "kind": "cold_retention_technical_specification",
+                  "min": 8,
+                  "max": 8,
+                  "unit": "h",
+                  "evidenceIds": [
+                    "display-7"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-7"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-6",
+            "display-7"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+          "pageVersion": "8c4d5db36243c05ce4271620f400b966dd323ba746550d17d08f4cbf842bbaed",
+          "kind": "browser_display",
+          "text": "All products / Finch Prep Board\nFinch Prep Board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nCategory: Chopping board\n\nOption\nWalnut / 30 × 20 cm\nBamboo / 34 × 24 cm\n\nWalnut / 30 × 20 cm — $36.00 USD — In stock\n\nAdd to cart\nProduct details\nDishwasher safe\nNo\nCare\nHand wash only\nOption specifications\nFinch Prep Board options, prices and stock\nMaterial Size Price Availability Length Width\nWalnut 30 × 20 cm $36.00 USD In stock 30 cm 20 cm\nBamboo 34 × 24 cm $32.00 USD In stock 34 cm 24 cm\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:41.273Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-8cf326b4da05425d42df",
+          "variantId": "variant-fd42bb31d40880593837"
+        },
+        {
+          "id": "display-2",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+          "pageVersion": "8c4d5db36243c05ce4271620f400b966dd323ba746550d17d08f4cbf842bbaed",
+          "kind": "browser_display",
+          "text": "All products / Finch Prep Board\nFinch Prep Board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nCategory: Chopping board\n\nOption\nWalnut / 30 × 20 cm\nBamboo / 34 × 24 cm\n\nBamboo / 34 × 24 cm — $32.00 USD — In stock\n\nAdd to cart\nProduct details\nDishwasher safe\nNo\nCare\nHand wash only\nOption specifications\nFinch Prep Board options, prices and stock\nMaterial Size Price Availability Length Width\nWalnut 30 × 20 cm $36.00 USD In stock 30 cm 20 cm\nBamboo 34 × 24 cm $32.00 USD In stock 34 cm 24 cm\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:41.420Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-8cf326b4da05425d42df",
+          "variantId": "variant-4fa70a8714866e0b7850"
+        },
+        {
+          "id": "display-3",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+          "pageVersion": "45c7a13f091188bb680710fe5a589ce91c810983ad13d9716918a570be61ca6e",
+          "kind": "browser_display",
+          "text": "Brookfield Kitchen\n\nThoughtful tools for everyday lunches and cooking.\n\nCedar Lunchbox\n\nLunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nFrom $28.00 USD\n\nOptions: Moss; Cream\n\nChoose options\nJuniper Bottle\n\nWater bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nFrom $24.00 USD\n\nOptions: Blue; Coral\n\nChoose options\nFinch Prep Board\n\nChopping board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nFrom $32.00 USD\n\nOptions: Walnut / 30 × 20 cm; Bamboo / 34 × 24 cm\n\nChoose options\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:41.439Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+        },
+        {
+          "id": "display-4",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+          "pageVersion": "3b1b397ae6e0d91712816bab75c4765ecd5d8efb9e624f62cefc5acc6c0ae57b",
+          "kind": "browser_display",
+          "text": "All products / Cedar Lunchbox\nCedar Lunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nCategory: Lunchbox\n\nOption\nMoss\nCream — sold out\n\nMoss — $28.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nDishwasher safe\nYes\nMicrowave safe\nNo\nLeakproof\nNo\nCapacity\n900 ml\nOption specifications\nCedar Lunchbox options, prices and stock\nColour Price Availability Capacity Material\nMoss $28.00 USD In stock 900 ml Stainless steel\nCream $30.00 USD Sold out 900 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:41.454Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-15d3138d1edeb3378deb",
+          "variantId": "variant-fd7032e99e51b72a7385"
+        },
+        {
+          "id": "display-5",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+          "pageVersion": "3b1b397ae6e0d91712816bab75c4765ecd5d8efb9e624f62cefc5acc6c0ae57b",
+          "kind": "browser_display",
+          "text": "All products / Cedar Lunchbox\nCedar Lunchbox\n\nA compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.\n\nCategory: Lunchbox\n\nOption\nMoss\nCream — sold out\n\nCream — $30.00 USD — Sold out\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nDishwasher safe\nYes\nMicrowave safe\nNo\nLeakproof\nNo\nCapacity\n900 ml\nOption specifications\nCedar Lunchbox options, prices and stock\nColour Price Availability Capacity Material\nMoss $28.00 USD In stock 900 ml Stainless steel\nCream $30.00 USD Sold out 900 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:41.592Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-15d3138d1edeb3378deb",
+          "variantId": "variant-473176ace9f59d58286d"
+        },
+        {
+          "id": "display-6",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+          "pageVersion": "fc0c7d5e40acb78dec57b2c627950109a157e35a31cec3de9b97da19e5d4a88d",
+          "kind": "browser_display",
+          "text": "All products / Juniper Bottle\nJuniper Bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nCategory: Water bottle\n\nOption\nBlue\nCoral\n\nBlue — $24.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nCapacity\n750 ml\nLeakproof\nYes\nDishwasher safe\nNo\nCold retention, technical specification\n8 hours\nOption specifications\nJuniper Bottle options, prices and stock\nColour Price Availability Capacity Material\nBlue $24.00 USD In stock 750 ml Stainless steel\nCoral $26.00 USD In stock 750 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:41.613Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-6982a353352223d6891d",
+          "variantId": "variant-d59c340123076fc97c23"
+        },
+        {
+          "id": "display-7",
+          "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+          "pageVersion": "fc0c7d5e40acb78dec57b2c627950109a157e35a31cec3de9b97da19e5d4a88d",
+          "kind": "browser_display",
+          "text": "All products / Juniper Bottle\nJuniper Bottle\n\nA leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.\n\nCategory: Water bottle\n\nOption\nBlue\nCoral\n\nCoral — $26.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nStainless steel\nCapacity\n750 ml\nLeakproof\nYes\nDishwasher safe\nNo\nCold retention, technical specification\n8 hours\nOption specifications\nJuniper Bottle options, prices and stock\nColour Price Availability Capacity Material\nBlue $24.00 USD In stock 750 ml Stainless steel\nCoral $26.00 USD In stock 750 ml Stainless steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:30:41.752Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-6982a353352223d6891d",
+          "variantId": "variant-c4e22036d7d70f2387b3"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:30:40.967Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "depth": 0,
+        "elapsedMs": 294,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Finch Prep Board",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "depth": 0,
+        "elapsedMs": 306,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Inspect the named or contextually identified comparison subjects, then stop once the declared comparison has evidence.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "depth": 0,
+        "elapsedMs": 306,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "select_option",
+        "target": "Option",
+        "reason": "Check this displayed variant's own price, availability and specifications.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "depth": 0,
+        "elapsedMs": 445,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-5",
+        "action": "observe",
+        "target": "Finch Prep Board",
+        "reason": "Record the facts actually displayed after the variant selection.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "depth": 0,
+        "elapsedMs": 453,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-6",
+        "action": "follow_link",
+        "target": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+        "reason": "Follow the visible “Shop all” link to investigate relevant products and shopping conditions.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+        "depth": 1,
+        "elapsedMs": 465,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-7",
+        "action": "observe",
+        "target": "Brookfield Kitchen",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/",
+        "depth": 1,
+        "elapsedMs": 472,
+        "evidenceIds": [
+          "display-3"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-8",
+        "action": "follow_link",
+        "target": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "reason": "Follow the visible “Cedar Lunchbox” link to investigate relevant products and shopping conditions.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "depth": 2,
+        "elapsedMs": 482,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-9",
+        "action": "observe",
+        "target": "Cedar Lunchbox",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "depth": 2,
+        "elapsedMs": 487,
+        "evidenceIds": [
+          "display-4"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-10",
+        "action": "select_option",
+        "target": "Option",
+        "reason": "Check this displayed variant's own price, availability and specifications.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "depth": 2,
+        "elapsedMs": 620,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-11",
+        "action": "observe",
+        "target": "Cedar Lunchbox",
+        "reason": "Record the facts actually displayed after the variant selection.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/cedar-lunchbox",
+        "depth": 2,
+        "elapsedMs": 625,
+        "evidenceIds": [
+          "display-5"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-12",
+        "action": "follow_link",
+        "target": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "reason": "Follow the visible “Juniper Bottle” link to investigate relevant products and shopping conditions.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 2,
+        "elapsedMs": 640,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-13",
+        "action": "observe",
+        "target": "Juniper Bottle",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 2,
+        "elapsedMs": 646,
+        "evidenceIds": [
+          "display-6"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-14",
+        "action": "select_option",
+        "target": "Option",
+        "reason": "Check this displayed variant's own price, availability and specifications.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 2,
+        "elapsedMs": 779,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-15",
+        "action": "observe",
+        "target": "Juniper Bottle",
+        "reason": "Record the facts actually displayed after the variant selection.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 2,
+        "elapsedMs": 785,
+        "evidenceIds": [
+          "display-7"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-16",
+        "action": "stop",
+        "target": "comparison",
+        "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+        "url": "http://127.0.0.1:54778/storefront-lab/brookfield-kitchen/products/juniper-bottle",
+        "depth": 2,
+        "elapsedMs": 785,
+        "evidenceIds": [],
+        "outcome": "blocked"
+      }
+    ],
+    "evaluation": {
+      "outcome": "partially_successful",
+      "summary": "A qualifying product was observed, but another declared information or navigation requirement remains unresolved.",
+      "candidates": [
+        {
+          "productId": "product-8cf326b4da05425d42df",
+          "variantId": "variant-fd42bb31d40880593837",
+          "name": "Finch Prep Board · Walnut / 30 × 20 cm",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "Selected variant displays 3600 USD minor units.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": true
+        },
+        {
+          "productId": "product-8cf326b4da05425d42df",
+          "variantId": "variant-4fa70a8714866e0b7850",
+          "name": "Finch Prep Board · Bamboo / 34 × 24 cm",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "Selected variant displays 3200 USD minor units.",
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [
+        {
+          "requirementId": "requirement-2",
+          "status": "unknown",
+          "reason": "Every named comparison product was not independently observed.",
+          "evidenceIds": []
+        }
+      ],
+      "selectedProductIds": [
+        "product-8cf326b4da05425d42df"
+      ],
+      "selectedVariantIds": [
+        "variant-fd42bb31d40880593837",
+        "variant-4fa70a8714866e0b7850"
+      ],
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 4,
+      "interactions": 7,
+      "elapsedMs": 842,
+      "navigationDepth": 2,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:30:40.967Z",
+    "completedAt": "2026-12-12T08:30:41.809Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "comparison",
+      "variantSelection": "all_relevant",
+      "reason": "Inspect the named or contextually identified comparison subjects, then stop once the declared comparison has evidence."
+    }
+  },
+  "error": null
+}

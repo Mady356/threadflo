@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "promotedAt": "2026-12-12T08:00:33.101869+00:00",
+  "status": "development_after_failed_confirmation",
+  "failedConfirmationManifestSha256": "9e2b0b976d10998be007521ce8053a7a60debb9bbb1d2def7ab0a579b49ff656",
+  "preserveAllHistoricalAttempts": true,
+  "parentReportedAccessBeforeThisPromotion": "After corrected raw capture and unsealing, parent reported reading unsealed score/audit raw and two fixture HTML files.",
+  "parentAttestedNoCoreEditsBeforeReportFreeze": true,
+  "futureUse": "Any further implementation use of this disclosed dataset is development work and cannot be represented as a fresh blind confirmation. A new independently authored blind set is required for the next confirmation.",
+  "noThirdCandidateOrDatasetAccessByThisAuthor": true
+}

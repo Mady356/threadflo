@@ -1,0 +1,15 @@
+{
+  "label": "final-reviewed",
+  "modulePath": "/private/tmp/threadflo-storefront-v2-baseline/.reviewed-final-inspector.cjs",
+  "moduleSha256": "0a991977cca99c8e8829a5e41ca2c546747c6ed563e53effe016028015cb7378",
+  "freezeSha256": "900f8f4213acf8b615e606462f78ca11846c07695e4a6f2f078915ca6712a663",
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "phase": "RUN; expected answers not parsed",
+  "startedAt": "2026-12-12T08:30:38.108Z"
+}

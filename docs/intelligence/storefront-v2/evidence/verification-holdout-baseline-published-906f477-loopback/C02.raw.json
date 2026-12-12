@@ -1,0 +1,384 @@
+{
+  "taskId": "C02",
+  "label": "baseline-published-906f477-loopback",
+  "startedAt": "2026-12-12T08:24:04.294Z",
+  "finishedAt": "2026-12-12T08:24:04.789Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "5063394d-a293-444a-a698-74a28710ca6f",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "ashgrove-cycling",
+      "name": "ashgrove-cycling",
+      "origin": "http://127.0.0.1:53738",
+      "startUrl": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+      "allowedPathPrefixes": [
+        "/storefront-lab/ashgrove-cycling/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "I need the Trail Handlebar Bag to be waterproof and under $45. Does any colour qualify?",
+      "intent": "find",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "attribute",
+          "operator": "contains",
+          "value": "waterproof",
+          "hard": true,
+          "sourceText": "I need the Trail Handlebar Bag to be waterproof and under $45. Does any colour qualify?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "waterproof"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "price",
+          "operator": "lt",
+          "value": 4500,
+          "hard": true,
+          "sourceText": "I need the Trail Handlebar Bag to be waterproof and under $45. Does any colour qualify?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "price"
+        },
+        {
+          "id": "requirement-3",
+          "kind": "attribute",
+          "operator": "contains",
+          "value": "Trail Handlebar Bag",
+          "hard": true,
+          "sourceText": "I need the Trail Handlebar Bag to be waterproof and under $45. Does any colour qualify?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "product_query"
+        }
+      ],
+      "ambiguities": [
+        "Which currency should the price limit use? An explicit storefront currency declaration may resolve it."
+      ],
+      "successCondition": {
+        "description": "Required attribute (waterproof): contains waterproof; Required price (price): lt 4500; Required attribute (product_query): contains Trail Handlebar Bag",
+        "requirementIds": [
+          "requirement-1",
+          "requirement-2",
+          "requirement-3"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "ashgrove-cycling",
+      "pages": [
+        {
+          "id": "page-37424e99d44356258a89",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+          "title": "Trail Handlebar Bag",
+          "kind": "product",
+          "text": "All products / Trail Handlebar Bag\nTrail Handlebar Bag\n\nA reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.\n\nCategory: Handlebar bag\n\nChoose an option\n Black — $39.00 USD — In stock\n Chestnut — $42.00 USD — Sold out\nAdd to basket\nProduct details\nCapacity\n2 L\nReflective\nYes\nWater-resistant\nYes\nWaterproof\nNo\nOption specifications\nTrail Handlebar Bag options, prices and stock\nColour Price Availability Capacity Reflective Waterproof\nBlack $39.00 USD In stock 2 L Yes No\nChestnut $42.00 USD Sold out 2 L Yes No\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "2cc05fdcee8ec0fe13217d1263a74fce3638bd4f72ca32c9c4230ebb12e07910",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Ashgrove Cycling",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "radio",
+              "name": "Black — $39.00 USD — In stock",
+              "type": "radio",
+              "value": "trail-black",
+              "checked": true,
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "radio",
+              "name": "Chestnut — $42.00 USD — Sold out",
+              "type": "radio",
+              "value": "trail-chestnut",
+              "checked": false,
+              "disabled": false
+            },
+            {
+              "id": "control-2",
+              "role": "button",
+              "name": "Add to basket",
+              "type": "button",
+              "value": "",
+              "disabled": false
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 18,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-37424e99d44356258a89",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+          "pageId": "page-37424e99d44356258a89",
+          "name": "Trail Handlebar Bag",
+          "category": "Handlebar bag",
+          "description": "A reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-e55c0e344210ae64e977",
+              "label": "Black",
+              "options": {
+                "option": "Black"
+              },
+              "price": {
+                "amountMinor": 3900,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "capacity": "2 L",
+                "reflective": "Yes",
+                "water-resistant": "Yes",
+                "waterproof": "No",
+                "category": "Handlebar bag",
+                "option": "Black",
+                "description": "A reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.",
+                "availability": "In stock"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 2,
+                  "max": 2,
+                  "unit": "l",
+                  "evidenceIds": [
+                    "display-1"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+          "pageVersion": "2cc05fdcee8ec0fe13217d1263a74fce3638bd4f72ca32c9c4230ebb12e07910",
+          "kind": "browser_display",
+          "text": "All products / Trail Handlebar Bag\nTrail Handlebar Bag\n\nA reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.\n\nCategory: Handlebar bag\n\nChoose an option\n Black — $39.00 USD — In stock\n Chestnut — $42.00 USD — Sold out\nAdd to basket\nProduct details\nCapacity\n2 L\nReflective\nYes\nWater-resistant\nYes\nWaterproof\nNo\nOption specifications\nTrail Handlebar Bag options, prices and stock\nColour Price Availability Capacity Reflective Waterproof\nBlack $39.00 USD In stock 2 L Yes No\nChestnut $42.00 USD Sold out 2 L Yes No\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:04.672Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-37424e99d44356258a89",
+          "variantId": "variant-e55c0e344210ae64e977"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:24:04.294Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+        "depth": 0,
+        "elapsedMs": 369,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Trail Handlebar Bag",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+        "depth": 0,
+        "elapsedMs": 378,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+        "depth": 0,
+        "elapsedMs": 378,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "stop",
+        "target": "selected_product",
+        "reason": "No further decision-relevant public link or requested option remains for this selected product. Preserve missing or conflicting facts instead of searching unrelated products.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+        "depth": 0,
+        "elapsedMs": 379,
+        "evidenceIds": [],
+        "outcome": "blocked"
+      }
+    ],
+    "evaluation": {
+      "outcome": "blocked",
+      "summary": "The observed journey cannot satisfy the task without resolving a supported obstacle or conflict.",
+      "candidates": [
+        {
+          "productId": "product-37424e99d44356258a89",
+          "variantId": "variant-e55c0e344210ae64e977",
+          "name": "Trail Handlebar Bag · Black",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "failed",
+              "reason": "The selected-variant waterproof field explicitly states No.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "Displayed 3900 USD minor units; limit lt 4500.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "The visible product identity and selected options match the requested literal product terms “Trail Handlebar Bag”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 1,
+      "interactions": 1,
+      "elapsedMs": 495,
+      "navigationDepth": 0,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:24:04.294Z",
+    "completedAt": "2026-12-12T08:24:04.789Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    }
+  },
+  "error": null
+}

@@ -7,6 +7,9 @@ export type Requirement = {
   id: string; kind: RequirementKind; key?: string; operator: "is" | "contains" | "not" | "lte" | "lt" | "gte" | "between" | "exists" | "compare";
   value: string | number | boolean | string[]; maxValue?: number; context?: { measurementKey: string; referenceValue: number; unit: string }; currency?: string; unit?: string;
   hard: boolean; sourceText: string; evidenceRequired: string[];
+  scope?: { product?: string; variant?: string; component?: string };
+  sourceScope?: "cross_source";
+  quantifier?: "any" | "all";
 };
 export type GeneralObjective = {
   text: string; intent: "find" | "assess" | "compare" | "information" | "navigate" | "campaign" | "unsupported";
@@ -42,8 +45,8 @@ export type ProductObservation = {
 export type PageObservation = {
   id: string; url: string; title: string; kind: "home" | "collection" | "product" | "policy" | "search" | "other";
   text: string; version: string; evidenceIds: string[];
-  links: { id: string; text: string; url: string; role?: string }[];
-  controls: { id: string; role: string; name: string; type?: string; options?: { value: string; label: string; disabled?: boolean }[]; value?: string; checked?: boolean; disabled?: boolean }[];
+  links: { id: string; text: string; url: string; role?: string; context?: string }[];
+  controls: { id: string; role: string; name: string; type?: string; options?: { value: string; label: string; disabled?: boolean }[]; value?: string; checked?: boolean; disabled?: boolean; fieldName?: string; group?: string }[];
   viewportIssues: string[]; loadMs: number; status?: number;
 };
 export type PolicyObservation = { id: string; kind: "returns" | "shipping" | "purchase" | "other"; url: string; title: string; text: string; evidenceIds: string[] };
@@ -56,7 +59,7 @@ export type JourneyStep = {
   target: string; reason: string; url: string; depth: number; elapsedMs: number; evidenceIds: string[];
   outcome: "succeeded" | "blocked" | "failed"; detail?: string;
 };
-export type RequirementCheck = { requirementId: string; status: "satisfied" | "failed" | "unknown" | "conflict" | "unsupported"; reason: string; evidenceIds: string[] };
+export type RequirementCheck = { requirementId: string; status: "satisfied" | "failed" | "unknown" | "conflict" | "unsupported" | "not_applicable"; reason: string; evidenceIds: string[] };
 export type CandidateEvaluation = { productId: string; variantId: string; name: string; checks: RequirementCheck[]; qualifies: boolean };
 export type ObjectiveEvaluation = {
   outcome: InvestigationOutcome; summary: string; candidates: CandidateEvaluation[]; checks: RequirementCheck[];

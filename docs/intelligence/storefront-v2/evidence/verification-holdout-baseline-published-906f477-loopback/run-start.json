@@ -1,0 +1,15 @@
+{
+  "label": "baseline-published-906f477-loopback",
+  "modulePath": "/private/tmp/threadflo-storefront-v2-baseline/.baseline-inspector.cjs",
+  "moduleSha256": "bc7871ae24015116fcff2f8e7922174bc28e1bcd4a777df08fd6e9c2847c5adb",
+  "freezeSha256": "900f8f4213acf8b615e606462f78ca11846c07695e4a6f2f078915ca6712a663",
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "phase": "RUN; expected answers not parsed",
+  "startedAt": "2026-12-12T08:23:58.803Z"
+}

@@ -1,0 +1,58 @@
+{
+  "summary": {
+    "label": "final",
+    "rawSha256": "c03305dfeea961d9738f3090c70066277477bd7a4f723bd99d1677b69a0e3a72",
+    "totalChecks": 0,
+    "applicableChecks": 0,
+    "notApplicableChecks": 0,
+    "statusValidApplicable": 0,
+    "factualClaimsValid": 0,
+    "reasonsValid": 0,
+    "mappingValid": 0,
+    "scopeValid": 0,
+    "fullyValidApplicable": 0,
+    "byEmittedStatus": {
+      "satisfied": {
+        "total": 0,
+        "applicable": 0,
+        "notApplicable": 0,
+        "statusValid": 0,
+        "factualClaimsValid": 0,
+        "reasonsValid": 0
+      },
+      "failed": {
+        "total": 0,
+        "applicable": 0,
+        "notApplicable": 0,
+        "statusValid": 0,
+        "factualClaimsValid": 0,
+        "reasonsValid": 0
+      },
+      "unknown": {
+        "total": 0,
+        "applicable": 0,
+        "notApplicable": 0,
+        "statusValid": 0,
+        "factualClaimsValid": 0,
+        "reasonsValid": 0
+      },
+      "conflict": {
+        "total": 0,
+        "applicable": 0,
+        "notApplicable": 0,
+        "statusValid": 0,
+        "factualClaimsValid": 0,
+        "reasonsValid": 0
+      },
+      "unsupported": {
+        "total": 0,
+        "applicable": 0,
+        "notApplicable": 0,
+        "statusValid": 0,
+        "factualClaimsValid": 0,
+        "reasonsValid": 0
+      }
+    }
+  },
+  "rows": []
+}

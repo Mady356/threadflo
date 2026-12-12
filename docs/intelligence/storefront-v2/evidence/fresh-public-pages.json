@@ -1,0 +1,113 @@
+{
+  "routes": 18,
+  "pages": [
+    {
+      "pathname": "/storefront-lab/kiln-kettle/collections/all",
+      "status": 200,
+      "bytes": 2565,
+      "sha256": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f"
+    },
+    {
+      "pathname": "/storefront-lab/kiln-kettle/policies",
+      "status": 200,
+      "bytes": 1538,
+      "sha256": "da163544a9ad256d4f9310ab22b3bc2b2ef859560ac8a9c1bf430c978821e2cf"
+    },
+    {
+      "pathname": "/storefront-lab/kiln-kettle/products/pebble-saucepan",
+      "status": 200,
+      "bytes": 4603,
+      "sha256": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a"
+    },
+    {
+      "pathname": "/storefront-lab/kiln-kettle/products/ember-roaster",
+      "status": 200,
+      "bytes": 4006,
+      "sha256": "45a7b72a3d795b61b9f5148f8f13a57fe1e20842ee80b14f48290d5442ab3d6e"
+    },
+    {
+      "pathname": "/storefront-lab/kiln-kettle/products/cove-casserole",
+      "status": 200,
+      "bytes": 4205,
+      "sha256": "e61ed5c967db5000ccf682faa39336e19d96ca48002f2820f084586e849491ff"
+    },
+    {
+      "pathname": "/storefront-lab/kiln-kettle/products/reed-steamer",
+      "status": 200,
+      "bytes": 3968,
+      "sha256": "85f8344d4f8b454973485b7acadd1349a02a5dfc1acc0bb71bc69646b021b2b5"
+    },
+    {
+      "pathname": "/storefront-lab/mossline/collections/all",
+      "status": 200,
+      "bytes": 2343,
+      "sha256": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145"
+    },
+    {
+      "pathname": "/storefront-lab/mossline/policies",
+      "status": 200,
+      "bytes": 1492,
+      "sha256": "ec45e09fce00921a6f530afc0197e5ca0f621a48cb99dbaa34afc154aa9003f7"
+    },
+    {
+      "pathname": "/storefront-lab/mossline/products/fern-planter",
+      "status": 200,
+      "bytes": 4666,
+      "sha256": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0"
+    },
+    {
+      "pathname": "/storefront-lab/mossline/products/dune-pot",
+      "status": 200,
+      "bytes": 4009,
+      "sha256": "3332fb2aa2dabe83b1dbb98462ce3a54c2ef48c43594e0ac83d73a1d1637ceb4"
+    },
+    {
+      "pathname": "/storefront-lab/mossline/products/sprout-tray",
+      "status": 200,
+      "bytes": 4004,
+      "sha256": "6bcf66c8ca8d577fc8fed4413c7a16eba897c56c3a2621bf5909a667b47852dd"
+    },
+    {
+      "pathname": "/storefront-lab/mossline/products/bramble-gloves",
+      "status": 200,
+      "bytes": 4567,
+      "sha256": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3"
+    },
+    {
+      "pathname": "/storefront-lab/switchyard-audio/collections/all",
+      "status": 200,
+      "bytes": 2601,
+      "sha256": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0"
+    },
+    {
+      "pathname": "/storefront-lab/switchyard-audio/policies",
+      "status": 200,
+      "bytes": 1541,
+      "sha256": "eb866ffe8cd076b2892ba83fb6a662c10745b9ba47831f21fcf01eb891ada977"
+    },
+    {
+      "pathname": "/storefront-lab/switchyard-audio/products/signal-headphones",
+      "status": 200,
+      "bytes": 4657,
+      "sha256": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f"
+    },
+    {
+      "pathname": "/storefront-lab/switchyard-audio/products/orbit-headphones",
+      "status": 200,
+      "bytes": 4056,
+      "sha256": "c48a7aed5ed0f9e408c1e80986812a368adbe0246fc0810b5fa6f6b326ec0de9"
+    },
+    {
+      "pathname": "/storefront-lab/switchyard-audio/products/ribbon-microphone",
+      "status": 200,
+      "bytes": 4269,
+      "sha256": "7dfdecd5d687bc8e0e6a4c90b5abc4cd8301b68ca70ab2c517410e5ac78d31f5"
+    },
+    {
+      "pathname": "/storefront-lab/switchyard-audio/products/pocket-recorder",
+      "status": 200,
+      "bytes": 4037,
+      "sha256": "ad97ff948e5f223cdc63013a7365b6089c6085277d592330bd3e05ecfda01598"
+    }
+  ]
+}

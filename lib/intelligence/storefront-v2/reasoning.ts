@@ -17,19 +17,27 @@ const own = <T>(dictionary: Record<string, T>, key: string): T | undefined => Ob
 function object(value: unknown): value is Record<string, unknown> { return Boolean(value && typeof value === "object" && !Array.isArray(value)); }
 function onlyKeys(value: Record<string, unknown>, allowed: string[]) { return Object.keys(value).every(key => allowed.includes(key)); }
 function boundedText(value: unknown, max = 500): value is string { return typeof value === "string" && value.length > 0 && value.length <= max && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value); }
+function literalMention(text: string, value: string) { const words=(input:string)=>input.toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();return Boolean(words(value))&&(` ${words(text)} `).includes(` ${words(value)} `); }
 const kinds = new Set<RequirementKind>(["category", "attribute", "colour", "price", "availability", "fit", "use", "comparison", "information", "discovery", "navigation", "campaign", "purchase_readiness", "exclusion", "unknown"]);
 const operators = new Set(["is", "contains", "not", "lte", "lt", "gte", "between", "exists", "compare"]);
 const intents = new Set(["find", "assess", "compare", "information", "navigate", "campaign", "unsupported"]);
 function validateRequirement(raw: unknown, text: string): Requirement | null {
-  if (!object(raw) || !onlyKeys(raw, ["id", "kind", "key", "operator", "value", "maxValue", "currency", "unit", "hard", "sourceText", "evidenceRequired"]) || !kinds.has(raw.kind as RequirementKind) || !operators.has(String(raw.operator)) || typeof raw.hard !== "boolean" || !boundedText(raw.sourceText, 2000) || !text.includes(raw.sourceText)) return null;
+  if (!object(raw) || !onlyKeys(raw, ["id", "kind", "key", "operator", "value", "maxValue", "currency", "unit", "hard", "sourceText", "evidenceRequired", "scope", "quantifier", "sourceScope"]) || !kinds.has(raw.kind as RequirementKind) || !operators.has(String(raw.operator)) || typeof raw.hard !== "boolean" || !boundedText(raw.sourceText, 2000) || !text.includes(raw.sourceText)) return null;
+  if (raw.quantifier !== undefined && (!["any","all"].includes(String(raw.quantifier)) || raw.quantifier === "all" && !/\b(?:all|every|each|both)\b/i.test(text))) return null;
+  if (raw.scope !== undefined && (!object(raw.scope) || !Object.keys(raw.scope).length || !onlyKeys(raw.scope, ["product", "variant", "component"]) || Object.values(raw.scope).some(value => !boundedText(value, 160) || !literalMention(text,value)))) return null;
+  if (object(raw.scope) && raw.scope.component !== undefined && (!["attribute","exclusion"].includes(String(raw.kind)) || raw.key !== "material" || typeof raw.value !== "string" || !literalMention(text,raw.value) || !parseObjective(text).requirements.some(requirement=>requirement.kind===raw.kind&&requirement.operator===raw.operator&&requirement.key==="material"&&String(requirement.value).toLowerCase()===String(raw.value).toLowerCase()&&["product","variant","component"].every(key=>(requirement.scope?.[key as keyof NonNullable<Requirement["scope"]>]||"").toLowerCase()===String((raw.scope as Record<string,unknown>)[key]||"").toLowerCase())))) return null;
+  if (raw.key === "media_size" && !parseObjective(text).requirements.some(requirement=>requirement.kind===raw.kind&&requirement.key===raw.key&&requirement.value===raw.value&&requirement.unit===raw.unit)) return null;
+  if (raw.sourceScope !== undefined && (raw.sourceScope !== "cross_source" || !parseObjective(text).requirements.some(requirement => requirement.kind === raw.kind && requirement.key === raw.key && requirement.value === raw.value && requirement.sourceScope === "cross_source"))) return null;
   if (raw.key !== undefined && (!boundedText(raw.key, 80) || ["__proto__", "constructor", "prototype", "tostring", "valueof", "hasownproperty"].includes(String(raw.key).toLowerCase())) || raw.unit !== undefined && !boundedText(raw.unit, 20) || raw.currency !== undefined && (typeof raw.currency !== "string" || !/^[A-Z]{3}$/.test(raw.currency))) return null;
   if (raw.maxValue !== undefined && (typeof raw.maxValue !== "number" || !Number.isFinite(raw.maxValue))) return null;
-  if (!(typeof raw.value === "boolean" || typeof raw.value === "number" && Number.isFinite(raw.value) || boundedText(raw.value, 180) || Array.isArray(raw.value) && raw.value.length <= 8 && raw.value.every(value => boundedText(value, 80)))) return null;
+  if (!(typeof raw.value === "boolean" || typeof raw.value === "number" && Number.isFinite(raw.value) || boundedText(raw.value, 180) || Array.isArray(raw.value) && raw.value.length > 0 && raw.value.length <= 8 && raw.value.every(value => boundedText(value, 80)))) return null;
+  if (Array.isArray(raw.value) && raw.value.some(value => !literalMention(text,String(value)))) return null;
   if (!Array.isArray(raw.evidenceRequired) || raw.evidenceRequired.length > 8 || !raw.evidenceRequired.every(value => boundedText(value, 160))) return null;
-  if (typeof raw.value === "number" && !["price", "fit"].includes(String(raw.kind))) return null;
+  if (typeof raw.value === "number" && !["price", "fit"].includes(String(raw.kind)) &&
+      !(raw.kind === "attribute" && typeof raw.unit === "string" && parseObjective(text).requirements.some(requirement=>requirement.kind==="attribute"&&requirement.key===raw.key&&requirement.value===raw.value&&requirement.maxValue===raw.maxValue&&requirement.unit===raw.unit&&requirement.operator===raw.operator))) return null;
   if (raw.kind === "price") {
     // The model may interpret intent, but cannot calculate or invent monetary constraints.
-    const amounts = [...text.matchAll(/(?:₹|Rs\.?\s*|INR\s*|USD\s*|EUR\s*|GBP\s*|£|€|\$)\s*(\d[\d,]*(?:\.\d{1,2})?)|(\d[\d,]*(?:\.\d{1,2})?)\s*(?:INR|USD|EUR|GBP|rupees?)\b/gi)].map(m => moneyMinor(m[1] || m[2]));
+    const amounts = [...text.matchAll(/(?:₹|Rs\.?\s*|INR\s*|USD\s*|EUR\s*|GBP\s*|£|€|\$)\s*(\d+(?:[,.]\d+)*)|(\d+(?:[,.]\d+)*)\s*(?:INR|USD|EUR|GBP|rupees?)\b/gi)].map(m => moneyMinor(m[1] || m[2]));
     if (typeof raw.value !== "number" || !Number.isSafeInteger(raw.value) || !amounts.includes(raw.value)) return null;
     if (raw.operator === "between" && (typeof raw.maxValue !== "number" || !amounts.includes(raw.maxValue) || raw.maxValue < raw.value)) return null;
     const code = raw.currency === undefined ? /\$/ : raw.currency === "INR" ? /₹|\b(?:INR|Rs\.?|rupees?)\b/i : raw.currency === "GBP" ? /£|\bGBP\b/i : raw.currency === "EUR" ? /€|\bEUR\b/i : new RegExp(`\\b${raw.currency}\\b`);
@@ -54,7 +62,7 @@ export function validateObjectiveOutput(output: unknown, text: string, source: S
   const baseline = parseObjective(text);
   if (baseline.intent === "unsupported") return baseline;
   // Explicit deterministic hard constraints cannot be dropped or relaxed by model interpretation.
-  const merged = [...requirements as Requirement[], ...baseline.requirements.filter(r => r.hard && r.kind !== "unknown")];
+  const merged = [...baseline.requirements.filter(r => r.hard && r.kind !== "unknown"), ...requirements as Requirement[]];
   return finalizeObjective(text, output.intent as GeneralObjective["intent"], merged, [...output.ambiguities as string[], ...baseline.ambiguities.filter(ambiguity => !ambiguity.includes("concrete observable"))], source, provider);
 }
 export async function runReasoning(reasoner: StorefrontReasoner, request: Omit<ReasoningRequest, "maxOutputTokens">, usage: ModelUsage, budget: InvestigationBudget, timeoutMs = 8000): Promise<ReasoningResponse | null> {

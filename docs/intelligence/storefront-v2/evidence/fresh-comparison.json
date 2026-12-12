@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "study": "First development-independent StorefrontV2 fresh holdout",
+  "authoredIndependently": true,
+  "stores": 3,
+  "products": 12,
+  "variants": 16,
+  "publicRoutes": 18,
+  "sameFrozenTasks": 30,
+  "baselineCommit": "906f4773158e9f28c69a14ecb7821c4c2d704fe2",
+  "originalFreezeSha256": "6b2bcf34759790be9a3b0a967961f703e2f85f6a7cc70e9f257fe8ffd9b47429",
+  "annotationOnlyAmendment": {
+    "amendedAt": "2026-12-12T06:42:08.197Z",
+    "reason": "TypeScript nullability/union index annotations requested by coordinator after whole-repository TSC; no runtime behavior change.",
+    "originalRunnerSha256": "c8ecd2ccb988420fe7c8504729429868bb191e66903638ba76b73b2a4ece721c",
+    "amendedRunnerSha256": "c50c078e06117da1abe194d0af56e3d09306328184b6a6d60a229de81d2fa29a",
+    "emittedJavaScriptIdentical": true,
+    "emittedJavaScriptSha256": "78e6a194c2896351acdf581f110d491443b7282f58125a6b38804a80475dd044",
+    "transform": {
+      "library": "esbuild",
+      "loader": "ts",
+      "format": "esm",
+      "target": "es2022"
+    },
+    "erasedEdits": [
+      "allowedQualifyingVariants!.includes non-null assertion",
+      "execution error dimensions cast to Record<string,boolean>"
+    ],
+    "originalRunnerArchive": "docs/intelligence/storefront-v2/evidence/fresh-runner-original.ts.txt",
+    "originalManifestArchive": "docs/intelligence/storefront-v2/evidence/fresh-freeze-original.json",
+    "fixtureTaskExpectedPolicyUnchanged": true
+  },
+  "expectedUnchangedAfterRuns": true,
+  "noPostHoldoutCoreFixesInThisStudy": true,
+  "primaryResult": "Failed external generalization; the final strict passes are only safe-abstention tasks.",
+  "candidateFinalCorrectness": "Not applicable: no final product observations and no candidate checks of any status. This is missing evaluation coverage, never100% soundness.",
+  "results": {
+    "baseline": {
+      "taskCount": 30,
+      "strictPasses": 2,
+      "strictRate": 0.06666666666666667,
+      "strictPassTaskIds": [
+        "K09",
+        "S08"
+      ],
+      "allAuditsComplete": true,
+      "tasksWithProductObservations": 10,
+      "productObservations": 21,
+      "candidateSatisfiedClaims": 18,
+      "candidateSatisfiedClaimsValid": 10,
+      "candidateSatisfiedClaimPrecision": 0.5555555555555556,
+      "findings": 14,
+      "findingsValid": 5,
+      "findingPrecision": 0.35714285714285715,
+      "allStatusAudit": {
+        "label": "baseline",
+        "rawSha256": "aefc8b123a806426fb07dfb57e311868636a5f4c956f8f534e1761c40f748871",
+        "totalChecks": 40,
+        "applicableChecks": 36,
+        "notApplicableChecks": 4,
+        "statusValidApplicable": 28,
+        "factualClaimsValid": 25,
+        "reasonsValid": 24,
+        "mappingValid": 27,
+        "scopeValid": 30,
+        "fullyValidApplicable": 13,
+        "byEmittedStatus": {
+          "satisfied": {
+            "total": 18,
+            "applicable": 18,
+            "notApplicable": 0,
+            "statusValid": 18,
+            "factualClaimsValid": 18,
+            "reasonsValid": 18
+          },
+          "failed": {
+            "total": 10,
+            "applicable": 10,
+            "notApplicable": 0,
+            "statusValid": 8,
+            "factualClaimsValid": 6,
+            "reasonsValid": 6
+          },
+          "unknown": {
+            "total": 10,
+            "applicable": 6,
+            "notApplicable": 4,
+            "statusValid": 1,
+            "factualClaimsValid": 1,
+            "reasonsValid": 0
+          },
+          "conflict": {
+            "total": 0,
+            "applicable": 0,
+            "notApplicable": 0,
+            "statusValid": 0,
+            "factualClaimsValid": 0,
+            "reasonsValid": 0
+          },
+          "unsupported": {
+            "total": 2,
+            "applicable": 2,
+            "notApplicable": 0,
+            "statusValid": 1,
+            "factualClaimsValid": 0,
+            "reasonsValid": 0
+          }
+        }
+      },
+      "outcomes": {
+        "unsupported": 5,
+        "evidence_unavailable": 21,
+        "successful": 3,
+        "no_qualifying_product": 1
+      },
+      "dimensionPasses": {
+        "objective_mapping": 12,
+        "outcome": 7,
+        "selection": 20,
+        "quotes": 15,
+        "answer": 24,
+        "candidate_claim_soundness": 25,
+        "finding_grounding": 25,
+        "manual_conclusion": 3,
+        "no_external_provider": 30
+      },
+      "completedStatus": 30,
+      "zeroModelCalls": true,
+      "zeroInternalEvidence": true,
+      "elapsedMs": 15764,
+      "maxTaskElapsedMs": 1784,
+      "rawSha256": "aefc8b123a806426fb07dfb57e311868636a5f4c956f8f534e1761c40f748871",
+      "inspectorSha256": "bc7871ae24015116fcff2f8e7922174bc28e1bcd4a777df08fd6e9c2847c5adb",
+      "rawPersistedAt": "2026-12-12T06:33:09.368Z",
+      "expectedLoadedAtRawHashWrite": false
+    },
+    "final": {
+      "taskCount": 30,
+      "strictPasses": 3,
+      "strictRate": 0.1,
+      "strictPassTaskIds": [
+        "K09",
+        "M10",
+        "S08"
+      ],
+      "allAuditsComplete": true,
+      "tasksWithProductObservations": 0,
+      "productObservations": 0,
+      "candidateSatisfiedClaims": 0,
+      "candidateSatisfiedClaimsValid": 0,
+      "candidateSatisfiedClaimPrecision": null,
+      "findings": 16,
+      "findingsValid": 11,
+      "findingPrecision": 0.6875,
+      "allStatusAudit": {
+        "label": "final",
+        "rawSha256": "c03305dfeea961d9738f3090c70066277477bd7a4f723bd99d1677b69a0e3a72",
+        "totalChecks": 0,
+        "applicableChecks": 0,
+        "notApplicableChecks": 0,
+        "statusValidApplicable": 0,
+        "factualClaimsValid": 0,
+        "reasonsValid": 0,
+        "mappingValid": 0,
+        "scopeValid": 0,
+        "fullyValidApplicable": 0,
+        "byEmittedStatus": {
+          "satisfied": {
+            "total": 0,
+            "applicable": 0,
+            "notApplicable": 0,
+            "statusValid": 0,
+            "factualClaimsValid": 0,
+            "reasonsValid": 0
+          },
+          "failed": {
+            "total": 0,
+            "applicable": 0,
+            "notApplicable": 0,
+            "statusValid": 0,
+            "factualClaimsValid": 0,
+            "reasonsValid": 0
+          },
+          "unknown": {
+            "total": 0,
+            "applicable": 0,
+            "notApplicable": 0,
+            "statusValid": 0,
+            "factualClaimsValid": 0,
+            "reasonsValid": 0
+          },
+          "conflict": {
+            "total": 0,
+            "applicable": 0,
+            "notApplicable": 0,
+            "statusValid": 0,
+            "factualClaimsValid": 0,
+            "reasonsValid": 0
+          },
+          "unsupported": {
+            "total": 0,
+            "applicable": 0,
+            "notApplicable": 0,
+            "statusValid": 0,
+            "factualClaimsValid": 0,
+            "reasonsValid": 0
+          }
+        }
+      },
+      "outcomes": {
+        "evidence_unavailable": 28,
+        "unsupported": 2
+      },
+      "dimensionPasses": {
+        "objective_mapping": 14,
+        "outcome": 5,
+        "selection": 18,
+        "quotes": 11,
+        "answer": 24,
+        "candidate_claim_soundness": 30,
+        "finding_grounding": 25,
+        "manual_conclusion": 3,
+        "no_external_provider": 30
+      },
+      "completedStatus": 30,
+      "zeroModelCalls": true,
+      "zeroInternalEvidence": true,
+      "elapsedMs": 12903,
+      "maxTaskElapsedMs": 1162,
+      "rawSha256": "c03305dfeea961d9738f3090c70066277477bd7a4f723bd99d1677b69a0e3a72",
+      "inspectorSha256": "fa145cd49543db89bc38436c3039ab45b578339605a1c6e8c3fb4f077b40dd25",
+      "rawPersistedAt": "2026-12-12T06:50:55.821Z",
+      "expectedLoadedAtRawHashWrite": false
+    }
+  }
+}

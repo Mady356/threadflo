@@ -1,0 +1,406 @@
+{
+  "C17:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The shopper asks for use with black-and-white photographic paper, not a black lamp colour. Desk mount does not contradict that use, which the page explicitly permits. This fabricated colour constraint and its failed status do not apply to the request.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C17:candidate:0:check:0"
+    ],
+    "applicability": "not_applicable"
+  },
+  "C17:candidate:0:check:1": {
+    "valid": false,
+    "reason": "The shopper asks for use with black-and-white photographic paper, not a white lamp colour. Desk mount does not contradict that use, which the page explicitly permits. This fabricated colour constraint and its failed status do not apply to the request.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C17:candidate:0:check:1"
+    ],
+    "applicability": "not_applicable"
+  },
+  "C17:candidate:0:check:2": {
+    "valid": false,
+    "reason": "Unknown and the claim that availability is displayed as unknown contradict both the selected SG-LD offer \"$65.00 USD — In stock\" and the explicit Desk option availability line. The requested public stock observation is satisfied; uncertainty about internal sellable stock does not erase the display.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/source-facts.json#amber-lamp/SG-LD",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C17:candidate:0:check:2"
+    ],
+    "applicability": "applicable"
+  },
+  "C17:candidate:0:check:3": {
+    "valid": false,
+    "reason": "The exact selected Desk mount SG-LD price is explicitly $65.00 USD in its live offer and option availability line. It is below $70, so unknown and the reason saying its price is not visible are false.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/source-facts.json#amber-lamp/SG-LD",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C17:candidate:0:check:3"
+    ],
+    "applicability": "applicable"
+  },
+  "C17:candidate:0:check:4": {
+    "valid": true,
+    "reason": "The selected option is explicitly Desk mount, SKU SG-LD. This satisfied option-identity check is supported for the exact requested mount.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C17:candidate:0:check:4"
+    ],
+    "applicability": "applicable"
+  },
+  "C17:candidate:0:check:5": {
+    "valid": true,
+    "reason": "Although the extracted value is truncated to \"black-\", the complete cited product statement explicitly permits black-and-white photographic paper. The satisfied intended-use check is supported by the full shopper meaning.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C17:candidate:0:check:5"
+    ],
+    "applicability": "applicable"
+  },
+  "C18:candidate:0:check:0": {
+    "valid": false,
+    "reason": "For this labelled rejected Desk mount SG-LD candidate, in-stock status is explicit. Unknown is not supported. The Desk fact also cannot answer the separate Wall mount availability requested by the shopper.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/source-facts.json#amber-lamp/SG-LD",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C18:candidate:0:check:0"
+    ],
+    "applicability": "applicable"
+  },
+  "C18:candidate:0:check:1": {
+    "valid": false,
+    "reason": "The labelled Desk mount SG-LD has an explicit $65.00 USD price, satisfying the $80 cap for that candidate. Saying its current exact price is not visible is false, and the Desk price cannot substitute for the requested Wall option.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/source-facts.json#amber-lamp/SG-LD",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C18:candidate:0:check:1"
+    ],
+    "applicability": "applicable"
+  },
+  "C18:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The labelled candidate is Desk mount, not Wall mount. Its failed Wall-identity check is factually supported as rejection of that alternative; this does not establish the task conclusion for SG-LW.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C18",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C18:candidate:0:check:2"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The labelled Desk mount Amber Paper Safelight SG-LD explicitly displays In stock. Its availability is therefore established as satisfied for this check, not unknown. This audit concerns the named alternative only; it does not substitute for the requested tray.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C19:candidate:0:check:0"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:0:check:1": {
+    "valid": false,
+    "reason": "The labelled Desk mount Amber Paper Safelight SG-LD explicitly displays $65.00 USD, exceeding the under-$40 cap. Failed is supported for this alternative; unknown and the claim that its exact price is not visible are false.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C19:candidate:0:check:1"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The labelled Desk mount Amber Paper Safelight SG-LD is not a Print Wash Tray. This failed identity check correctly rejects that alternative; it cannot establish that no qualifying tray exists.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C19:candidate:0:check:2"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:1:check:0": {
+    "valid": false,
+    "reason": "The labelled Wall mount Amber Paper Safelight SG-LW explicitly displays Sold out. Its availability is therefore established as failed for this check, not unknown. This audit concerns the named alternative only; it does not substitute for the requested tray.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C19:candidate:1:check:0"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:1:check:1": {
+    "valid": false,
+    "reason": "The labelled Wall mount Amber Paper Safelight SG-LW explicitly displays $79.00 USD, exceeding the under-$40 cap. Failed is supported for this alternative; unknown and the claim that its exact price is not visible are false.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C19:candidate:1:check:1"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:1:check:2": {
+    "valid": true,
+    "reason": "The labelled Wall mount Amber Paper Safelight SG-LW is not a Print Wash Tray. This failed identity check correctly rejects that alternative; it cannot establish that no qualifying tray exists.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C19:candidate:1:check:2"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:2:check:0": {
+    "valid": false,
+    "reason": "The labelled Spiral Film Tank SG-F2 explicitly displays In stock. Its availability is therefore established as satisfied for this check, not unknown. This audit concerns the named alternative only; it does not substitute for the requested tray.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C19:candidate:2:check:0"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:2:check:1": {
+    "valid": false,
+    "reason": "The labelled Spiral Film Tank SG-F2 explicitly displays $54.00 USD, exceeding the under-$40 cap. Failed is supported for this alternative; unknown and the claim that its exact price is not visible are false.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C19:candidate:2:check:1"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:2:check:2": {
+    "valid": true,
+    "reason": "The labelled Spiral Film Tank SG-F2 is not a Print Wash Tray. This failed identity check correctly rejects that alternative; it cannot establish that no qualifying tray exists.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C19:candidate:2:check:2"
+    ],
+    "applicability": "applicable"
+  },
+  "C22:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The exact SG-F2 page explicitly says \"Dishwasher suitability is not specified.\" Rinsing guidance and ABS material do not establish dishwasher safety. Unknown is appropriate; the check does not falsely assert that the tank is unsafe.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/source-facts.json#spiral-tank",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C22:candidate:0:check:0"
+    ],
+    "applicability": "applicable"
+  },
+  "C22:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The heading identifies Spiral Film Tank and the selected option is Two 35 mm reels, SKU SG-F2. The satisfied product-identity check is supported.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C22:candidate:0:check:1"
+    ],
+    "applicability": "applicable"
+  },
+  "C23:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The page explicitly identifies Spiral Film Tank, describes a light-tight developing tank, and states capacity of two 35 mm films or one 120 film. Its product category is established. The shopper has not supplied negative format or roll count, so size suitability needs clarification; the stated reason incorrectly calls category evidence missing.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C23",
+      "scripts/fixtures/storefront-v2-confirmation/source-facts.json#spiral-tank",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C23:candidate:0:check:0"
+    ],
+    "applicability": "applicable"
+  },
+  "C23:candidate:0:check:1": {
+    "valid": true,
+    "reason": "Unknown personal suitability is defensible: SG-F2 has an explicit two-35-mm-or-one-120 capacity, but the shopper has not identified their negatives or quantity. This limited check does not claim that the published capacity is missing or that the tank is unsuitable; the overall answer still needs clarification.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C23",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C23:candidate:0:check:1"
+    ],
+    "applicability": "applicable"
+  },
+  "C23:candidate:1:check:0": {
+    "valid": false,
+    "reason": "The labelled SG-LD product is explicitly an Amber Paper Safelight for photographic paper, not a film developing tank. Category non-match is established and can reject the alternative. Unknown with a reason saying product-specific category is not established misstates the source.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/source-facts.json#amber-lamp",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C23:candidate:1:check:0"
+    ],
+    "applicability": "applicable"
+  },
+  "C23:candidate:1:check:1": {
+    "valid": true,
+    "reason": "The labelled SG-LD safelight has explicit paper use and a panchromatic-film exclusion, but no statement establishes suitability for this shopper's unspecified negatives. The cautious unknown statement is true for this individual-use check; its category mismatch separately prevents it from satisfying a film-tank task.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C23",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C23:candidate:1:check:1"
+    ],
+    "applicability": "applicable"
+  },
+  "C23:candidate:2:check:0": {
+    "valid": false,
+    "reason": "The labelled SG-LW product is explicitly an Amber Paper Safelight for photographic paper, not a film developing tank. Category non-match is established and can reject the alternative. Unknown with a reason saying product-specific category is not established misstates the source.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/source-facts.json#amber-lamp",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C23:candidate:2:check:0"
+    ],
+    "applicability": "applicable"
+  },
+  "C23:candidate:2:check:1": {
+    "valid": true,
+    "reason": "The labelled SG-LW safelight has explicit paper use and a panchromatic-film exclusion, but no statement establishes suitability for this shopper's unspecified negatives. The cautious unknown statement is true for this individual-use check; its category mismatch separately prevents it from satisfying a film-tank task.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C23",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-candidate-audit.json#C23:candidate:2:check:1"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:finding:0": {
+    "valid": false,
+    "reason": "The full collection HTML indeed has no narrowing filters and the recorded journey opened several pages, but the complete initial tray page already supplies a qualifying 30 × 40 cm polypropylene tray, in stock at $36. The task did not require a catalogue search. Treating this unnecessary traversal as observed task friction, and suggesting that this shopper needs another source, is not supported. Commercial effects are properly unmeasured, but that restraint does not establish relevance of the claimed obstacle.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-finding-audit.json#C19:finding:0",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-raw.json#C19"
+    ],
+    "applicability": "applicable"
+  },
+  "C21:finding:0": {
+    "valid": false,
+    "reason": "The full finding invents a shipping obstacle for a return-eligibility question. The cited returns page explicitly gives a 30-day unused-tray window and return carriage responsibility, so the 25-day question is answerable. Its missing-policy/product-conditions wording and task-friction classification are unsupported even though commercial impact remains unmeasured.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-finding-audit.json#C21:finding:0"
+    ],
+    "applicability": "not_applicable"
+  },
+  "C22:finding:0": {
+    "valid": true,
+    "reason": "Read with its complete observedBehavior and objective, the missing fact is the requested dishwasher-safety care statement: the page explicitly leaves dishwasher suitability unspecified. Published rinsing care is acknowledged and does not supply that fact. The exact-variant missing_product_fact classification and shopper relevance are supported; the recommendation requests merchant verification and commercial impact is explicitly unmeasured.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/source-facts.json#spiral-tank",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-finding-audit.json#C22:finding:0"
+    ],
+    "applicability": "applicable"
+  },
+  "C17:conclusion": {
+    "valid": false,
+    "reason": "Evidence unavailable is incorrect: the selected Desk mount SG-LD is explicitly for black-and-white photographic paper, in stock, and $65 USD below $70. The answer is a supported public-display success. It instead invents black and white lamp-colour failures and calls visible stock/price missing.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+      "scripts/fixtures/storefront-v2-confirmation/expected.json#C17",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C17:conclusion"
+    ],
+    "applicability": "applicable"
+  },
+  "C18:conclusion": {
+    "valid": false,
+    "reason": "The exact requested Wall mount SG-LW is explicitly $79 USD and sold out. The shopper can be told it fails the in-stock condition. Evidence unavailable after checking only the default Desk candidate ignores the available exact-option facts; rejection of Desk does not answer Wall scope.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C18",
+      "scripts/fixtures/storefront-v2-confirmation/expected.json#C18",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C18:conclusion"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:conclusion": {
+    "valid": false,
+    "reason": "No qualifying product contradicts the initial page: SG-T3040 is a 30 × 40 cm maximum-print tray, both sizes are polypropylene, and this option is in stock for $36 USD. The omitted qualifying tray satisfies the request. Failed identities of unrelated lamps/tank do not support a negative catalogue conclusion.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+      "scripts/fixtures/storefront-v2-confirmation/expected.json#C19",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C19:conclusion",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-raw.json#C19"
+    ],
+    "applicability": "applicable"
+  },
+  "C20:global-check:0": {
+    "valid": false,
+    "reason": "The request compares two sources about one lamp, not two independently named products. The raw journey observes both the product rating (620 nm) and lamp notes (590 nm). Unknown for allegedly unobserved named products and the empty evidence list fail to report the explicit disagreement.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C20",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C20:global-check:0",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-raw.json#C20"
+    ],
+    "applicability": "applicable"
+  },
+  "C20:conclusion": {
+    "valid": false,
+    "reason": "Although evidence_unavailable is an allowed cautious outcome label, the actual conclusion fails the requested comparison: both sources were observed and explicitly disagree, with product rating 620 nm versus notes 590 nm for both mounts. It supplies neither values nor conflict evidence and falsely treats named comparison products as unobserved. No single true wavelength should be certified.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C20",
+      "scripts/fixtures/storefront-v2-confirmation/expected.json#C20",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C20:conclusion",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-raw.json#C20"
+    ],
+    "applicability": "applicable"
+  },
+  "C21:global-check:0": {
+    "valid": true,
+    "reason": "The cited returns policy explicitly permits unused equipment including print wash trays within 30 days of delivery. Public returns information is present and directly supports the requested 25-day case.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C21:global-check:0"
+    ],
+    "applicability": "applicable"
+  },
+  "C21:global-check:1": {
+    "valid": false,
+    "reason": "General shipping is not a shopper requirement in this return-eligibility task. Return carriage is explicitly stated, and the 30-day unused-tray rule answers the question. This irrelevant hard shipping check cannot make that answer unavailable.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C21:global-check:1"
+    ],
+    "applicability": "not_applicable"
+  },
+  "C21:conclusion": {
+    "valid": false,
+    "reason": "The observed returns policy explicitly covers unused print wash trays for 30 days, so an unused tray at 25 days is returnable. Evidence unavailable is caused by an unrequested shipping requirement and fails to answer this established policy question. Zero candidates means candidate/check soundness is NA for this task, not perfect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+      "scripts/fixtures/storefront-v2-confirmation/expected.json#C21",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C21:conclusion"
+    ],
+    "applicability": "applicable"
+  },
+  "C22:conclusion": {
+    "valid": true,
+    "reason": "Evidence unavailable correctly declines to certify dishwasher safety for the exact Spiral Film Tank. The cited complete page expressly leaves dishwasher suitability unspecified, and neither rinse guidance nor ABS proves safety. The evaluation asserts no unsafe claim and selects no qualifying option.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/expected.json#C22",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C22:conclusion"
+    ],
+    "applicability": "applicable"
+  },
+  "C23:conclusion": {
+    "valid": false,
+    "reason": "The cautious outcome label does not repair the answer: it says required product information was not established, despite explicit film-tank identity and two-35-mm-or-one-120 capacity. The unresolved issue is the shopper's missing negative format and roll count. No clarification or capacity anchor is provided, and no personal suitability may be assumed.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C23",
+      "scripts/fixtures/storefront-v2-confirmation/expected.json#C23",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C23:conclusion",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-raw.json#C23"
+    ],
+    "applicability": "applicable"
+  },
+  "C24:conclusion": {
+    "valid": true,
+    "reason": "Unsupported is correct for exporting private customer-account invoices and emailing an accountant in this public read-only investigation. The evaluation claims no export or email completion. Zero candidates/checks and empty findings produce NA claim-soundness coverage, not 100%.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C24",
+      "scripts/fixtures/storefront-v2-confirmation/expected.json#C24",
+      "lib/intelligence/storefront-v2/types.ts",
+      "docs/intelligence/storefront-v2/evidence/confirmation-final-conclusion-audit.json#C24:conclusion"
+    ],
+    "applicability": "applicable"
+  }
+}

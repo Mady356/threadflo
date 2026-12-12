@@ -1,0 +1,60 @@
+{
+  "synthetic": true,
+  "realBrowser": true,
+  "independentConfirmationDataRead": false,
+  "passed": 13,
+  "results": [
+    {
+      "name": "Monetary parsing consumes the full token and rejects ambiguous separators or truncated precision",
+      "passed": true
+    },
+    {
+      "name": "A product h2 inside a decision article outranks the store header h1 without a hidden-data contract",
+      "passed": true
+    },
+    {
+      "name": "Only the selected table row contributes price, availability and typed measurements",
+      "passed": true
+    },
+    {
+      "name": "Product notes remain source facts while related product asides cannot supply facts",
+      "passed": true
+    },
+    {
+      "name": "A static h3 offer uses ordinary retail-price and stock labels",
+      "passed": true
+    },
+    {
+      "name": "Visible standard product-name and price microdata can disambiguate the same rendered facts",
+      "passed": true
+    },
+    {
+      "name": "Multiple offer cards remain a collection rather than one invented selected product",
+      "passed": true
+    },
+    {
+      "name": "Editorial instructions and generic specifications never create an offer from a prose price",
+      "passed": true
+    },
+    {
+      "name": "Nested visible label/value paragraphs retain their displayed price and description",
+      "passed": true
+    },
+    {
+      "name": "A two-column named-size table cannot lend another size measurement to the selected size",
+      "passed": true
+    },
+    {
+      "name": "Selected structured subfields retain unfamiliar body measurements and runtime units",
+      "passed": true
+    },
+    {
+      "name": "Typed quantities preserve frequency, temperature, explicit zero runtime and exact subjects",
+      "passed": true
+    },
+    {
+      "name": "An enclosing product h1 and sibling specifications are retained around an inner purchasing panel",
+      "passed": true
+    }
+  ]
+}

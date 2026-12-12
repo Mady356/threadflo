@@ -1,5 +1,7 @@
 # Storefront V2 delivery and verification
 
+This is the original published V2 delivery at `906f477`. See [the subsequent objective/contradiction/variant remediation and independent confirmation](remediation.md) for the continuation. Historical measurements below are preserved.
+
 V2 implements a working local merchant investigation workflow, independently authored storefront inspection, typed evidence-based diagnosis and a prepared, budget-controlled model boundary. All stores and merchant records in this delivery are synthetic. The draft PR and exact final commit are recorded in the delivery message and PR metadata. It is stacked on PR #107 at `a385664cfbbf3e2c33e83fe481c6b43a8a1abe41`, and remains unmerged and undeployed.
 
 ## Working merchant walkthrough

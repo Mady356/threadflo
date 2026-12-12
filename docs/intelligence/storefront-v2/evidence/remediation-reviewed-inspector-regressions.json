@@ -1,0 +1,48 @@
+{
+  "synthetic": true,
+  "realBrowser": true,
+  "freshHoldout": false,
+  "passed": 10,
+  "results": [
+    {
+      "name": "Only observed option controls may remove semantic identity query keys",
+      "passed": true
+    },
+    {
+      "name": "Model objective scopes require literal request identities and reject nested authority",
+      "passed": true
+    },
+    {
+      "name": "Instructional prose plus a currency amount does not create a product offer",
+      "passed": true
+    },
+    {
+      "name": "A static single-option offer is recognized from explicit price and specifications",
+      "passed": true
+    },
+    {
+      "name": "Quantity is excluded from variant identity while native Style remains selected-option evidence",
+      "passed": true
+    },
+    {
+      "name": "The investigator follows the actual offer instead of succeeding from a note's invented price",
+      "passed": true
+    },
+    {
+      "name": "The actual variant walkthrough captures both requested styles and each option's own facts",
+      "passed": true
+    },
+    {
+      "name": "A universal option condition traverses every offered option and retains a counterexample",
+      "passed": true
+    },
+    {
+      "name": "A static positive selection does not establish an unbounded all-options claim",
+      "passed": true
+    },
+    {
+      "name": "An unrecognized offered-product page prevents a complete negative catalogue conclusion",
+      "passed": true
+    }
+  ]
+}

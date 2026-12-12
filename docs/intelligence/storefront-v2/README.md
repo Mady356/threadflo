@@ -1,6 +1,6 @@
 # Storefront & Conversion V2 — general investigation
 
-Broad shopping-task reliability remains unestablished: the final frozen benchmark accepted **18/48 tasks**. A separate source-only review found **185 supported, 17 unsupported and 2 inconclusive** candidate checks out of 204. The working local merchant flow, deterministic limits, prepared model boundary and remaining semantic failures are documented in [delivery](delivery.md).
+The objective, contradiction and exact-option follow-up is documented in [remediation and independent confirmation](remediation.md). The original benchmark improved from **18/48 to 21/48** on reused development cases. The final independent holdout accepted **0/24 → 1/24**, while sound conclusions declined **9/24 → 2/24**; verification failed. Broad shopping-task reliability remains unestablished. Historical results and the original source-only audit remain in [delivery](delivery.md).
 
 V2 adds anonymous, read-only shopping investigation on independently authored storefronts. It preserves V1's strictly controlled renderer, two editing operations, independent preview verifier, merchant review, history and restoration. Products, stock, measurements and stores in the delivered demonstration are synthetic. A browser result is not evidence of customer frequency, conversion loss or commercial uplift.
 

@@ -1,0 +1,306 @@
+[
+  {
+    "store": "morrow-proof",
+    "slug": "coil-basket",
+    "name": "Coil Proofing Basket",
+    "common": {
+      "category": "proofing basket",
+      "use": "final rise; not for baking"
+    },
+    "variants": [
+      {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      },
+      {
+        "sku": "MP-O1000",
+        "label": "Oval 1 kg — bleached willow",
+        "options": {
+          "Shape and dough capacity": "Oval 1 kg — bleached willow"
+        },
+        "price": 34,
+        "available": true,
+        "attributes": {
+          "material": "bleached willow",
+          "shape": "oval",
+          "dough capacity": "1 kg",
+          "inside length": "27 cm"
+        }
+      },
+      {
+        "sku": "MP-R1500",
+        "label": "Round 1.5 kg — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 1.5 kg — unbleached rattan"
+        },
+        "price": 39,
+        "available": false,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "1.5 kg",
+          "inside diameter": "28 cm"
+        }
+      }
+    ]
+  },
+  {
+    "store": "morrow-proof",
+    "slug": "glass-cloche",
+    "name": "Hearth Glass Cloche",
+    "common": {
+      "category": "baking cloche",
+      "collectionPrice": 79,
+      "oven temperature": "240 °C",
+      "microwave safe": false
+    },
+    "variants": [
+      {
+        "sku": "MP-C28",
+        "label": "28 cm base",
+        "options": {
+          "Cloche size": "28 cm base"
+        },
+        "price": 89,
+        "available": true,
+        "attributes": {
+          "material": "borosilicate glass lid and cordierite base",
+          "size": "28 cm"
+        }
+      }
+    ]
+  },
+  {
+    "store": "morrow-proof",
+    "slug": "linen-liner",
+    "name": "Linen Basket Liner",
+    "common": {
+      "category": "basket liner",
+      "care": "Machine wash at 30 °C and air dry.",
+      "shrinkage percentage": null
+    },
+    "variants": [
+      {
+        "sku": "MP-L21",
+        "label": "Round 21 cm",
+        "options": {
+          "Liner size": "Round 21 cm"
+        },
+        "price": 18,
+        "available": true,
+        "attributes": {
+          "material": "100% unbleached flax linen",
+          "size": "21 cm"
+        }
+      }
+    ]
+  },
+  {
+    "store": "marsh-hive",
+    "slug": "reed-veil",
+    "name": "Reed Beekeeping Veil",
+    "common": {
+      "category": "beekeeping veil",
+      "use": "beekeeping; no sting guarantee",
+      "care": "Hand wash the mesh. Do not tumble dry."
+    },
+    "variants": [
+      {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      },
+      {
+        "sku": "MH-VL",
+        "label": "Large — polyester rim",
+        "options": {
+          "Head fit": "Large"
+        },
+        "price": 48,
+        "available": true,
+        "attributes": {
+          "rim": "polyester",
+          "head circumference": "59–62 cm",
+          "size": "Large"
+        }
+      }
+    ]
+  },
+  {
+    "store": "marsh-hive",
+    "slug": "canvas-gloves",
+    "name": "Canvas Cuff Gloves",
+    "common": {
+      "category": "beekeeping gloves",
+      "catalogue availability": true,
+      "latex free": null
+    },
+    "variants": [
+      {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    ]
+  },
+  {
+    "store": "marsh-hive",
+    "slug": "bellows-smoker",
+    "name": "Bellows Bee Smoker",
+    "common": {
+      "category": "bee smoker",
+      "use": "producing cool smoke around a hive",
+      "fuel included": false
+    },
+    "variants": [
+      {
+        "sku": "MH-S10",
+        "label": "10 cm chamber",
+        "options": {
+          "Chamber size": "10 cm chamber"
+        },
+        "price": 68,
+        "available": true,
+        "attributes": {
+          "chamber": "stainless steel",
+          "bellows": "leather",
+          "diameter": "10 cm",
+          "weight": "720 g"
+        }
+      }
+    ]
+  },
+  {
+    "store": "silver-grains",
+    "slug": "amber-lamp",
+    "name": "Amber Paper Safelight",
+    "common": {
+      "category": "photographic safelight",
+      "material": "powder-coated aluminium",
+      "use": "black-and-white paper",
+      "excluded use": [
+        "colour paper",
+        "panchromatic film"
+      ],
+      "rated wavelength": "620 nm",
+      "notes wavelength": "590 nm"
+    },
+    "variants": [
+      {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      },
+      {
+        "sku": "SG-LW",
+        "label": "Wall mount",
+        "options": {
+          "Mounting option": "Wall mount"
+        },
+        "price": 79,
+        "available": false,
+        "attributes": {
+          "mount": "wall",
+          "weight": "1.2 kg"
+        }
+      }
+    ]
+  },
+  {
+    "store": "silver-grains",
+    "slug": "wash-tray",
+    "name": "Print Wash Tray",
+    "common": {
+      "category": "photographic print wash tray",
+      "material": "polypropylene"
+    },
+    "variants": [
+      {
+        "sku": "SG-T3040",
+        "label": "30 × 40 cm",
+        "options": {
+          "Maximum print size": "30 × 40 cm"
+        },
+        "price": 36,
+        "available": true,
+        "attributes": {
+          "maximum print size": "30 × 40 cm"
+        }
+      },
+      {
+        "sku": "SG-T4050",
+        "label": "40 × 50 cm",
+        "options": {
+          "Maximum print size": "40 × 50 cm"
+        },
+        "price": 49,
+        "available": true,
+        "attributes": {
+          "maximum print size": "40 × 50 cm"
+        }
+      }
+    ]
+  },
+  {
+    "store": "silver-grains",
+    "slug": "spiral-tank",
+    "name": "Spiral Film Tank",
+    "common": {
+      "category": "film developing tank",
+      "dishwasher suitability": null,
+      "care": "Rinse thoroughly after each processing session."
+    },
+    "variants": [
+      {
+        "sku": "SG-F2",
+        "label": "Two 35 mm reels",
+        "options": {
+          "Tank capacity": "Two 35 mm reels"
+        },
+        "price": 54,
+        "available": true,
+        "attributes": {
+          "capacity": "two 35 mm films or one 120 film",
+          "material": "opaque ABS plastic"
+        }
+      }
+    ]
+  }
+]

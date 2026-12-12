@@ -9,7 +9,7 @@
     "test:storefront:v2:inspection": "node --import tsx scripts/storefront-v2-inspection-tests.ts",
     "test:storefront:v2:benchmark": "node --import tsx scripts/storefront-v2-benchmark.ts",
     "test:storefront:v2:browser": "node --import tsx scripts/storefront-v2-browser.ts",
-    "test:storefront:v2": "npm run test:storefront:v2:domain && npm run test:storefront:v2:model-reasoning && npm run test:storefront:v2:db && npm run test:storefront:v2:inspection && npm run test:storefront:v2:shopify && npm run test:storefront:v2:model-ledger",
+    "test:storefront:v2": "npm run test:storefront:v2:domain && npm run test:storefront:v2:objectives:regression && npm run test:storefront:v2:reasoning:regression && npm run test:storefront:v2:model-reasoning && npm run test:storefront:v2:db && npm run test:storefront:v2:inspection && npm run test:storefront:v2:inspector:regression && npm run test:storefront:v2:layout:regression && npm run test:storefront:v2:shopify && npm run test:storefront:v2:model-ledger",
     "dev:storefront": "node --import tsx scripts/storefront-dev.mts",
     "test:storefront:domain": "node --import tsx scripts/storefront-domain-tests.ts",
     "test:storefront:evidence": "node --import tsx scripts/storefront-product-evidence-tests.ts",
@@ -246,7 +246,13 @@
     "test:persistent-intelligence": "node --import tsx scripts/provider-normalizers/lifecycle-tests.mts && node --import tsx scripts/provider-normalizers/report-semantics-tests.mts && node --import tsx scripts/provider-normalizers/persistent-acceptance.mts",
     "test:storefront:v2:shopify": "node --import tsx scripts/storefront-v2-shopify-tests.ts",
     "test:storefront:v2:model-ledger": "node --import tsx scripts/storefront-v2-model-ledger-tests.mts",
-    "test:storefront:v2:model-reasoning": "node --import tsx scripts/storefront-v2-model-reasoning-tests.ts"
+    "test:storefront:v2:model-reasoning": "node --import tsx scripts/storefront-v2-model-reasoning-tests.ts",
+    "test:storefront:v2:objectives:regression": "node --import tsx scripts/storefront-v2-objective-regression-tests.ts",
+    "test:storefront:v2:reasoning:regression": "node --import tsx scripts/storefront-v2-reasoning-regression-tests.ts",
+    "test:storefront:v2:inspector:regression": "node --import tsx scripts/storefront-v2-inspector-regression-tests.ts",
+    "test:storefront:v2:fresh:benchmark": "node --import tsx scripts/storefront-v2-fresh-benchmark.ts",
+    "test:storefront:v2:layout:regression": "node --import tsx scripts/storefront-v2-layout-regression-tests.ts",
+    "test:storefront:v2:confirmation:benchmark": "node --import tsx scripts/storefront-v2-confirmation-benchmark.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

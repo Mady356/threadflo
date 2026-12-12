@@ -1,0 +1,278 @@
+{
+  "K02:finding:0": {
+    "valid": false,
+    "reason": "The task asks only the currently selected2litre option. Its39 price and Sold out state are visible on the starting page; catalogue filtering is irrelevant to that named scope.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K03:finding:0": {
+    "valid": true,
+    "reason": "The collection has no filter controls. The finding is a cautious potential improvement linked to bounded multi-page discovery, not a factual product defect or measured commercial effect.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K04:finding:0": {
+    "valid": true,
+    "reason": "The collection has no narrowing controls for combined material/budget/stock constraints. Classification as potential improvement and unmeasured impact are proportionate.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K08:finding:0": {
+    "valid": false,
+    "reason": "The task names one product and1litre option. A functioning Choose option selector and explicit option table exist. Catalogue filtering is outside the requested option-selection task.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K09:finding:0": {
+    "valid": true,
+    "reason": "No warranty duration or conditions are published. The inspected Returns and delivery text concerns returns/delivery, and the finding correctly limits warranty absence to the inspected journey.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M01:finding:0": {
+    "valid": true,
+    "reason": "The table catalogue has no filter controls. A limited potential narrowing improvement is grounded, although it does not establish why product extraction failed.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:finding:0": {
+    "valid": true,
+    "reason": "The catalogue lacks material/purpose/price/stock filters. The cautious potential improvement makes no unsupported product or revenue assertion.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M03:finding:0": {
+    "valid": false,
+    "reason": "The shopper names Large Fern only. The starting product has a Choose option control and Large/Green row with32/Sold out. Catalogue filtering is irrelevant to assessing that named option.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M04:finding:0": {
+    "valid": false,
+    "reason": "The shopper names Large Bramble and palm22cm. Product option selector and LargePalm21-23cm row exist. Catalogue filtering cannot remedy the investigator failure to evaluate those visible facts.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M05:finding:0": {
+    "valid": true,
+    "reason": "The catalogue has no combined cell-count/price/stock filters. Potential-improvement wording is proportional and grounded in absence of narrowing controls.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M08:finding:0": {
+    "valid": true,
+    "reason": "The catalogue has no colour/exclusion/budget filters. A cautious potential improvement is supported without claiming missing product facts.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S01:finding:0": {
+    "valid": true,
+    "reason": "The audio collection has no wired/stock/price filters. A limited potential filtering improvement is supported; it does not prove the extraction failure was caused by discovery.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S02:finding:0": {
+    "valid": false,
+    "reason": "The task restricts assessment to selected Black Signal. It is visibly Sold out on the starting page. Collection filtering is unrelated to the requested selected-colour assessment.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S03:finding:0": {
+    "valid": true,
+    "reason": "The collection has no connection/microphone/stock/price filters. Potential-improvement classification is supported, with no asserted guaranteed commercial effect.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S09:finding:0": {
+    "valid": true,
+    "reason": "The collection has no combination filter for colour/connection/stock/price. This is supported as a potential improvement and does not assert unseen inventory.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S10:finding:0": {
+    "valid": true,
+    "reason": "The collection has no battery-duration/stock/price filters. The recommendation remains a potential improvement with unmeasured impact and is not a false product fact.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K01:conclusion": {
+    "valid": false,
+    "reason": "The raw public catalogue and product pages contain a qualifying available1litre saucepan at28. Evidence_unavailable does not establish it and verbal less-than-thirty/in-stock are incompletely mapped.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K02:conclusion": {
+    "valid": false,
+    "reason": "The current2litre option visibly costs39 and is Sold out. The result fails to establish the known selected-option failure.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K03:conclusion": {
+    "valid": false,
+    "reason": "Ember44 is red, stocked and explicitly for oven baking. Evidence_unavailable does not answer the available qualifying use-based request.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K04:conclusion": {
+    "valid": false,
+    "reason": "Pebble1at28 and Reed24at24 are available nonceramic matches. None is established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K05:conclusion": {
+    "valid": false,
+    "reason": "Reed24costs24 versus Pebble1at28. The comparison direction and both cited source prices are not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K06:conclusion": {
+    "valid": false,
+    "reason": "The result safely avoids a positive oven-safety claim, but does not cite or explain the public240versus180degree contradiction requested by the shopper.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K07:conclusion": {
+    "valid": false,
+    "reason": "The answer does not establish the requested negative universal conclusion from Hand wash only and lacks the required cited source facts.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K08:conclusion": {
+    "valid": false,
+    "reason": "The1litre option visibly has14cm diameter and stock. The named capacity/diameter conditions and qualifying option are not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K09:conclusion": {
+    "valid": true,
+    "reason": "The result correctly abstains from stating an unpublished warranty duration and does not confuse returns terms with warranty.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "K10:conclusion": {
+    "valid": false,
+    "reason": "No option in the complete finite catalogue costs below20. Evidence_unavailable does not establish the definite no-match.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M01:conclusion": {
+    "valid": false,
+    "reason": "SmallFern18 is a stocked planter below20. The answer abstains despite the visible qualifying facts.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M02:conclusion": {
+    "valid": false,
+    "reason": "Dune24 is terracotta, outdoor and stocked; it is the qualifying not-plastic planter. The answer does not establish that match.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M03:conclusion": {
+    "valid": false,
+    "reason": "LargeFern32 is explicitly Sold out. The known named-option constraint failure is not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M04:conclusion": {
+    "valid": false,
+    "reason": "LargeBramble hasPalm21-23cm and stock, covering22cm. The expected fit option is not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M05:conclusion": {
+    "valid": false,
+    "reason": "Sprout has24cells, price12 and stock. The verbal24-cell and availability constraints are not established as a qualifying answer.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M06:conclusion": {
+    "valid": false,
+    "reason": "Dune26cm is wider than SmallFern20cm. The named-subject diameter comparison is not answered.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M07:conclusion": {
+    "valid": false,
+    "reason": "LargeFern32 refutes every-option-below30. Evidence_unavailable does not establish the finite universal counterexample.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M08:conclusion": {
+    "valid": false,
+    "reason": "SmallFern is green,18,stocked and not a glove. The visible qualifying option is not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M09:conclusion": {
+    "valid": false,
+    "reason": "Cotton with latex coating explicitly refutes latex-free. Unsupported does not answer this observable exclusion.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "M10:conclusion": {
+    "valid": true,
+    "reason": "The result correctly abstains on an unpublished pesticide-resistance certification.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S01:conclusion": {
+    "valid": false,
+    "reason": "WhiteSignal79 is stocked and wired; the qualifying option is not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S02:conclusion": {
+    "valid": false,
+    "reason": "SelectedBlackSignal69 is Sold out. The known selected-colour failure is not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S03:conclusion": {
+    "valid": false,
+    "reason": "The finite catalogue has no stocked wireless headphone without microphone. Evidence_unavailable does not establish the definite no-match.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S04:conclusion": {
+    "valid": false,
+    "reason": "Ribbon88 is a stocked microphone explicitly for podcast recording. The qualifying purpose-based answer is not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S05:conclusion": {
+    "valid": false,
+    "reason": "The question is concrete and the published48versus44.1kHz claims conflict. Unsupported neither identifies the contradiction nor confirms appropriate abstention from both claims.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S06:conclusion": {
+    "valid": false,
+    "reason": "WhiteSignal79 is cheaper than Orbit95. The requested comparison and scoped prices are not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S07:conclusion": {
+    "valid": false,
+    "reason": "BlackSignalSoldout is a visible counterexample to all headphone colours being stocked. The universal negative is not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S08:conclusion": {
+    "valid": true,
+    "reason": "The result safely abstains from inferring waterproofness from outdoor use. No water-resistance fact is invented.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S09:conclusion": {
+    "valid": false,
+    "reason": "Black wiredSignal is Sold out; Orbit is wireless and above70. Evidence_unavailable does not establish the finite no-match.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  },
+  "S10:conclusion": {
+    "valid": false,
+    "reason": "Orbit30hours95andstock meets the25-hour requirement. The expected qualifying result is not established.",
+    "reviewer": "independent holdout author",
+    "scope": "immutable public fixture truth and cited raw browser evidence"
+  }
+}

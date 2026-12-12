@@ -148,7 +148,9 @@ await test("Generated review tasks have no role-word product selector and explic
 await test("A discovery suggestion cannot claim a supported local bridge from public attributes alone", () => {
   const value=clone();value.products[0].variants[0].attributes.closure="unknown";value.products[0].description="A cotton cap";value.pages[0].kind="collection";
   const objective=parseObjective("Find an available black adjustable cap under ₹1,500"),journey=Array.from({length:3},(_,i)=>({id:`link-${i}`,action:"follow_link" as const,target:url,reason:"Follow a product link",url,depth:1,elapsedMs:i,evidenceIds:["display"],outcome:"succeeded" as const}));
-  const findings=diagnoseInvestigation({objective,knowledge:value,journey});assert.ok(findings.some(f=>f.category==="filtering_limitation"));assert.ok(findings.filter(f=>f.category==="filtering_limitation").every(f=>f.feasibility==="implementation_required"));
+  assert.ok(!diagnoseInvestigation({objective,knowledge:value,journey}).some(f=>f.category==="filtering_limitation"),"Path length alone cannot establish a filtering recommendation");
+  const explicitFilters=parseObjective("Find an available black adjustable cap under ₹1,500 using filters");
+  const findings=diagnoseInvestigation({objective:explicitFilters,knowledge:value,journey});assert.ok(findings.some(f=>f.category==="filtering_limitation"));assert.ok(findings.filter(f=>f.category==="filtering_limitation").every(f=>f.feasibility==="implementation_required"));
 });
 await test("Prototype-like model keys and values remain inert and cannot crash dictionary lookups", () => {
   const merchant="Find a black cap",base=parseObjective(merchant);
@@ -161,6 +163,8 @@ await test("Prototype-like model keys and values remain inert and cannot crash d
 });
 await test("Query-identified products never borrow authorized facts from another query identity", () => {
   const value = clone(); value.products[0].url = "http://localhost:3999/example/item?id=B";
+  value.pages[0].url=value.products[0].url;
+  for(const source of value.evidence)if(source.kind==="browser_display")source.url=value.products[0].url;
   value.evidence.push({id:"query-A",url:"http://localhost:3999/example/item?id=A",pageVersion:"merchant-A",kind:"internal_record",text:"Authorized price",observedAt:now,validUntil:expires,verified:true,variantLabel:"Black",field:"price",value:1390,unit:"INR"});
   assert.equal(evaluateObjective(parseObjective("Find an available black cap under ₹1,500"),value).outcome,"successful");
   value.evidence.at(-1)!.url = value.products[0].url + "#details";
@@ -193,7 +197,7 @@ await test("Name anchors remain separate from descriptive clauses and comparison
   const named=parseObjective("Find Rowan fabric and care instructions.");assert.equal(named.requirements.find(r=>r.key==="product_query")?.value,"Rowan");assert.ok(named.requirements.some(r=>r.kind==="information"&&r.key==="care"));
   const price=parseObjective("Find only the $88 Rowan.");assert.equal(price.requirements.find(r=>r.key==="product_query")?.value,"Rowan");assert.equal(price.requirements.find(r=>r.kind==="price")?.operator,"is");
   const compare=parseObjective("Compare Rowan and Linen fabric and care instructions.");assert.deepEqual(compare.requirements.find(r=>r.kind==="comparison")?.value,["Rowan","Linen"]);assert.equal(compare.requirements.some(r=>r.kind==="attribute"&&r.key==="material"),false);
-  assert.equal(parseObjective("Find a zip-top pouch for a travel bag").requirements.some(r=>r.kind==="category"),false);
+  const pouch=parseObjective("Find a zip-top pouch for a travel bag");assert.equal(pouch.requirements.find(r=>r.kind==="category")?.value,"pouch");assert.ok(!pouch.requirements.some(r=>r.kind==="category"&&r.value==="bag"));
 });
 await test("Universal campaign claims cannot use a single positive witness or incomplete coverage", () => {
   const value=clone();value.pages[0].text+=" All caps are waterproof";value.products[0].variants[0].attributes={waterproof:"Yes"};value.products[0].variants[1].attributes={waterproof:"No"};

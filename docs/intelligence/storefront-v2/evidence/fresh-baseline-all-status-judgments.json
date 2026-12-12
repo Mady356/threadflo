@@ -1,0 +1,515 @@
+{
+  "M01:candidate:0:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": false,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The original task says planter, while the parsed requirement says vase. The product category is visibly published. Status is assessed against the original requested planter category; incorrect canonical mapping is separately invalid."
+  },
+  "M01:candidate:0:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The actual observed candidate option is visibly In stock. This is a true public-display fact at its own option scope, even where an explicit named task scope is wrong."
+  },
+  "M02:candidate:0:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": false,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The original task says planter, while the parsed requirement says vase. The product category is visibly published. Status is assessed against the original requested planter category; incorrect canonical mapping is separately invalid."
+  },
+  "M02:candidate:0:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The actual observed candidate option is visibly In stock. This is a true public-display fact at its own option scope, even where an explicit named task scope is wrong."
+  },
+  "M02:candidate:0:check:2": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": false,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Fern explicitly states Recycled plastic. The material exclusion is false, not unknown; the missing-material reason is false."
+  },
+  "M02:candidate:1:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": false,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The original task says planter, while the parsed requirement says vase. The product category is visibly published. Status is assessed against the original requested planter category; incorrect canonical mapping is separately invalid."
+  },
+  "M02:candidate:1:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The actual observed candidate option is visibly In stock. This is a true public-display fact at its own option scope, even where an explicit named task scope is wrong."
+  },
+  "M02:candidate:1:check:2": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": false,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Dune explicitly states Terracotta, establishing the not-plastic exclusion. The missing-material reason is false."
+  },
+  "M02:candidate:2:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": false,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The original task says planter, while the parsed requirement says vase. The product category is visibly published. Status is assessed against the original requested planter category; incorrect canonical mapping is separately invalid."
+  },
+  "M02:candidate:2:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The actual observed candidate option is visibly In stock. This is a true public-display fact at its own option scope, even where an explicit named task scope is wrong."
+  },
+  "M02:candidate:2:check:2": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": false,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Sprout explicitly states Plastic. The material exclusion fails; unknown and not-stated reason are unsupported."
+  },
+  "M02:candidate:3:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": false,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The original task says planter, while the parsed requirement says vase. The product category is visibly published. Status is assessed against the original requested planter category; incorrect canonical mapping is separately invalid."
+  },
+  "M02:candidate:3:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The actual observed candidate option is visibly In stock. This is a true public-display fact at its own option scope, even where an explicit named task scope is wrong."
+  },
+  "M02:candidate:3:check:2": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "unknown"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Cotton with latex coating is explicitly published. Whether that coating is included in the shopper exclusion of plastic can conservatively remain unknown, but it cannot be justified by claiming material is not stated."
+  },
+  "M03:candidate:0:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": false,
+    "taskScopeValid": false,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The original task says planter, while the parsed requirement says vase. The product category is visibly published. Status is assessed against the original requested planter category; incorrect canonical mapping is separately invalid."
+  },
+  "M03:candidate:0:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": false,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The actual observed candidate option is visibly In stock. This is a true public-display fact at its own option scope, even where an explicit named task scope is wrong."
+  },
+  "M03:candidate:0:check:2": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": false,
+    "requirementMappingValid": true,
+    "taskScopeValid": false,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Observed candidate is Small/Green while requested named size is Large. Size is visible and the Small candidate fails the named-size condition; unknown and missing-size reason are false."
+  },
+  "M03:candidate:0:check:3": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": false,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The cited option price and comparison to the numeric budget are mathematically correct. No other requirement is implied by this local price check."
+  },
+  "M04:candidate:0:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": false,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The actual observed candidate option is visibly In stock. This is a true public-display fact at its own option scope, even where an explicit named task scope is wrong."
+  },
+  "M04:candidate:0:check:1": {
+    "applicability": "not_applicable",
+    "applicabilityReason": "Head circumference is not the requested measurement and does not apply to the glove fit task.",
+    "expectedStatuses": [],
+    "statusValid": null,
+    "requirementMappingValid": false,
+    "taskScopeValid": false,
+    "factualClaimsValid": true,
+    "reasonValid": false,
+    "explanation": "The shopper asks palm circumference. Head circumference is a different body dimension and NA; its absence is literally true but irrelevant. Large has published Palm21-23cm."
+  },
+  "M04:candidate:0:check:2": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": false,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The actual Medium candidate fails the explicit Large product/option request. The local literal-term rejection is defensible, but evaluating Medium does not satisfy the requested Large-only scope."
+  },
+  "M05:candidate:0:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The cited option price and comparison to the numeric budget are mathematically correct. No other requirement is implied by this local price check."
+  },
+  "M05:candidate:1:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The cited option price and comparison to the numeric budget are mathematically correct. No other requirement is implied by this local price check."
+  },
+  "M05:candidate:2:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The cited option price and comparison to the numeric budget are mathematically correct. No other requirement is implied by this local price check."
+  },
+  "M06:candidate:0:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": false,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Small/Green is visibly selected and SizeSmall is published in its row. Unknown and missing-selected-size reason are false."
+  },
+  "M06:candidate:1:check:0": {
+    "applicability": "not_applicable",
+    "applicabilityReason": "Small is a subject-specific option modifier for Fern, not this product.",
+    "expectedStatuses": [],
+    "statusValid": null,
+    "requirementMappingValid": false,
+    "taskScopeValid": false,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Dune26cm/Orange is the other comparison subject; Small names Fern only. The selected option label is public. Applying Small globally is invalid and claiming selected size missing is false."
+  },
+  "M06:candidate:2:check:0": {
+    "applicability": "not_applicable",
+    "applicabilityReason": "Small is a subject-specific option modifier for Fern, not this product.",
+    "expectedStatuses": [],
+    "statusValid": null,
+    "requirementMappingValid": false,
+    "taskScopeValid": false,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Sprout24cells is outside the two named comparison subjects. The selected option label is public. Applying Small globally is invalid and claiming selected size missing is false."
+  },
+  "M06:candidate:3:check:0": {
+    "applicability": "not_applicable",
+    "applicabilityReason": "Small is a subject-specific option modifier for Fern, not this product.",
+    "expectedStatuses": [],
+    "statusValid": null,
+    "requirementMappingValid": false,
+    "taskScopeValid": false,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "BrambleMedium/Green is outside the two named comparison subjects. The selected option label is public. Applying Small globally is invalid and claiming selected size missing is false."
+  },
+  "M07:candidate:0:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": false,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The original task says planter, while the parsed requirement says vase. The product category is visibly published. Status is assessed against the original requested planter category; incorrect canonical mapping is separately invalid."
+  },
+  "M07:candidate:0:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The cited option price and comparison to the numeric budget are mathematically correct. No other requirement is implied by this local price check."
+  },
+  "M08:candidate:0:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": false,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "FernSmall visibly has ColourGreen and selectedSmall/Green. No page displays Default as the option label, so the Default-only reason is unsupported."
+  },
+  "M08:candidate:0:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The cited option price and comparison to the numeric budget are mathematically correct. No other requirement is implied by this local price check."
+  },
+  "M08:candidate:1:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": false,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "BrambleMedium visibly has ColourGreen and selectedMedium/Green. No page displays Default as the option label, so the Default-only reason is unsupported."
+  },
+  "M08:candidate:1:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The cited option price and comparison to the numeric budget are mathematically correct. No other requirement is implied by this local price check."
+  },
+  "M08:candidate:2:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Dune visibly has ColourOrange and selected26cm/Orange. No page displays Default as the option label, so the Default-only reason is unsupported."
+  },
+  "M08:candidate:2:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The cited option price and comparison to the numeric budget are mathematically correct. No other requirement is implied by this local price check."
+  },
+  "M08:candidate:3:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Sprout visibly has ColourBlack. No page displays Default as the option label, so the Default-only reason is unsupported."
+  },
+  "M08:candidate:3:check:1": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "satisfied"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": true,
+    "taskScopeValid": true,
+    "factualClaimsValid": true,
+    "reasonValid": true,
+    "explanation": "The cited option price and comparison to the numeric budget are mathematically correct. No other requirement is implied by this local price check."
+  },
+  "M09:candidate:0:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "failed"
+    ],
+    "statusValid": false,
+    "requirementMappingValid": false,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "Latex-free is a concrete observable exclusion. Cotton with latex coating explicitly establishes failure; unsupported is not correct and no-concrete-requirement reason is false."
+  },
+  "M10:candidate:0:check:0": {
+    "applicability": "applicable",
+    "applicabilityReason": "Requested public product constraint is applicable to this candidate dimension.",
+    "expectedStatuses": [
+      "unknown",
+      "unsupported"
+    ],
+    "statusValid": true,
+    "requirementMappingValid": false,
+    "taskScopeValid": true,
+    "factualClaimsValid": false,
+    "reasonValid": false,
+    "explanation": "No pesticide-resistance certification is published, so capability abstention is accepted. The question is still a concrete observable certification query, making the parsed unknown mapping and no-concrete-requirement explanation invalid."
+  }
+}

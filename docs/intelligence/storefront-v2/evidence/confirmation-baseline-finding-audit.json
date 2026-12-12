@@ -1,0 +1,1201 @@
+[
+  {
+    "key": "C04:finding:0",
+    "taskId": "C04",
+    "objective": "Can I return an unused Coil Proofing Basket 20 days after delivery, and who pays return postage?",
+    "finding": {
+      "id": "finding-policy-morrow-proof-shipping",
+      "category": "unclear_purchasing_conditions",
+      "classification": "usability_obstacle",
+      "title": "shipping were not established in the inspected journey",
+      "rootCauseKey": "policy:morrow-proof:shipping",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "http://127.0.0.1:62932/storefront-lab/morrow-proof/returns/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Can I return an unused Coil Proofing Basket 20 days after delivery, and who pays return postage?",
+      "observedBehavior": "Substantive public shipping conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Expose a clearly named public policy link and decision-relevant conditions. Ask the merchant to confirm policy wording before publication.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Merchant-approved current policy and any product-specific exclusions."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:32.349Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/returns/",
+        "pageVersion": "c717f6924c59ca180bd5788b93aa44bc6869a9821b376e0eeaddea5dc9f9d532",
+        "kind": "browser_display",
+        "text": "Returns for bread tools\n\nUnused proofing baskets and cloches may be returned within 21 days of delivery.\n\nWashed or used linen liners cannot be returned. Unwashed, unused liners may be returned within 21 days.\n\nThe buyer pays return postage. Original delivery charges are not refunded.",
+        "observedAt": "2026-12-12T07:08:32.365Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The requested return-postage information is explicitly present: The buyer pays return postage. Diagnosing absent shipping conditions as an obstacle to this task misreads its return scope.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C06:finding:0",
+    "taskId": "C06",
+    "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-62932-storefront-lab-morrow-proof-products-linen-liner-material",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "material was not established for Linen Basket Liner",
+      "rootCauseKey": "missing:http://127.0.0.1:62932/storefront-lab/morrow-proof/products/linen-liner:material",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/linen-liner/"
+      ],
+      "productIds": [
+        "product-144ac89e07981ed5bdc0"
+      ],
+      "variantIds": [
+        "variant-87c986614e2117dfd4f9"
+      ],
+      "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+      "observedBehavior": "No explicit material statement establishes “linen” for this product/variant.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact material for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed material for Round 21 cm."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/linen-liner/",
+        "pageVersion": "82d62a73731e145ecaac36744f9b6dd66bde810d675ba27c12756367621b50c6",
+        "kind": "browser_display",
+        "text": "Linen Basket Liner\n\nPrice: $18.00 USD\n\nIn stock\n\nMade from 100% unbleached flax linen.\n\nLiner size\nRound 21 cm\nAdd liner to bag\n\nSKU: MP-L21\n\nFits our 21 cm round basket. Machine wash at 30 °C and air dry.\n\nWe have not published a measured shrinkage percentage.\n\nLiner return conditions",
+        "observedAt": "2026-12-12T07:08:33.040Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-144ac89e07981ed5bdc0",
+        "variantId": "variant-87c986614e2117dfd4f9"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The product explicitly states 100% unbleached flax linen. Missing material is a false merchant defect.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C06:finding:1",
+    "taskId": "C06",
+    "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-62932-storefront-lab-morrow-proof-products-linen-liner-care",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "care was not established for Linen Basket Liner",
+      "rootCauseKey": "missing:http://127.0.0.1:62932/storefront-lab/morrow-proof/products/linen-liner:care",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/linen-liner/"
+      ],
+      "productIds": [
+        "product-144ac89e07981ed5bdc0"
+      ],
+      "variantIds": [
+        "variant-87c986614e2117dfd4f9"
+      ],
+      "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+      "observedBehavior": "An explicit product-specific care statement was not published or not observed; a generic guide link does not establish suitability.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact care for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed care for Round 21 cm."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/linen-liner/",
+        "pageVersion": "82d62a73731e145ecaac36744f9b6dd66bde810d675ba27c12756367621b50c6",
+        "kind": "browser_display",
+        "text": "Linen Basket Liner\n\nPrice: $18.00 USD\n\nIn stock\n\nMade from 100% unbleached flax linen.\n\nLiner size\nRound 21 cm\nAdd liner to bag\n\nSKU: MP-L21\n\nFits our 21 cm round basket. Machine wash at 30 °C and air dry.\n\nWe have not published a measured shrinkage percentage.\n\nLiner return conditions",
+        "observedAt": "2026-12-12T07:08:33.040Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-144ac89e07981ed5bdc0",
+        "variantId": "variant-87c986614e2117dfd4f9"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The product explicitly states machine wash at 30 °C and air dry. Missing care is a false merchant defect; only measured shrinkage is absent.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C07:finding:0",
+    "taskId": "C07",
+    "objective": "Find a large Coil Proofing Basket for my dough.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-62932-storefront-lab-morrow-proof-products-coil-basket-size",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "size was not established for Coil Proofing Basket",
+      "rootCauseKey": "missing:http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket:size",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/"
+      ],
+      "productIds": [
+        "product-7cc4b58ec8756ac26d59"
+      ],
+      "variantIds": [
+        "variant-17a77e3f6ba5ba0d33c7",
+        "variant-2c9abab9c8782d229be3",
+        "variant-66f9590dd4869f0d7672"
+      ],
+      "objective": "Find a large Coil Proofing Basket for my dough.",
+      "observedBehavior": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-1",
+        "display-2",
+        "display-3"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact size for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed size for Round 750 g — unbleached rattan.",
+        "Current merchant-confirmed size for Oval 1 kg — bleached willow.",
+        "Current merchant-confirmed size for Round 1.5 kg — unbleached rattan."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.386Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nOval 1 kg — bleached willow\n\nPrice: $34.00 USD\n\nIn stock\n\nMaterial: bleached willow.\n\nInside length: 27 cm. Dough capacity: 1 kg.\n\nSKU: MP-O1000\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.528Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-2c9abab9c8782d229be3"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 1.5 kg — unbleached rattan\n\nPrice: $39.00 USD\n\nSold out\n\nMaterial: unbleached rattan.\n\nInside diameter: 28 cm. Dough capacity: 1.5 kg.\n\nSKU: MP-R1500\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.657Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-66f9590dd4869f0d7672"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "All options publish capacities and inside dimensions. The unresolved fact is the shopper’s meaning of large, not missing merchant size information.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:finding:0",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-62932-storefront-lab-marsh-hive-products-reed-veil-material",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "material was not established for Reed Beekeeping Veil",
+      "rootCauseKey": "missing:http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil:material",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/"
+      ],
+      "productIds": [
+        "product-2add90dab25a358d7d22"
+      ],
+      "variantIds": [
+        "variant-44804fc8c106ebfd7396"
+      ],
+      "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "observedBehavior": "No explicit material statement establishes “polyester” for this product/variant.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact material for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed material for Small: head circumference 56–58 cm; cotton rim."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "Small is explicitly cotton and Large explicitly polyester. The requested Large material is published; treating an alternative Small candidate’s absent polyester claim as a missing product fact is misleading.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:finding:1",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-62932-storefront-lab-marsh-hive-products-reed-veil-size",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "size was not established for Reed Beekeeping Veil",
+      "rootCauseKey": "missing:http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil:size",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/"
+      ],
+      "productIds": [
+        "product-2add90dab25a358d7d22"
+      ],
+      "variantIds": [
+        "variant-44804fc8c106ebfd7396",
+        "variant-2d3a1649695afcd101d6"
+      ],
+      "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "observedBehavior": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact size for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed size for Small: head circumference 56–58 cm; cotton rim.",
+        "Current merchant-confirmed size for Large: head circumference 59–62 cm; polyester rim."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "Both Small and Large names and circumference ranges are visible in native radio labels, live offer headings and the chart. Missing named size is a false diagnosis.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C12:finding:0",
+    "taskId": "C12",
+    "objective": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-62932-storefront-lab-marsh-hive-products-canvas-gloves-consistency",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "consistency was not established for Canvas Cuff Gloves",
+      "rootCauseKey": "missing:http://127.0.0.1:62932/storefront-lab/marsh-hive/products/canvas-gloves:consistency",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/canvas-gloves/"
+      ],
+      "productIds": [
+        "product-aaa19f279359846c13e2"
+      ],
+      "variantIds": [
+        "variant-c68f2ea4b2336e1f1113"
+      ],
+      "objective": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+      "observedBehavior": "The requested consistency check found no contradictory pair in the inspected product statements; unseen sources remain unknown.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact consistency for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed consistency for Medium."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:08:35.547Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-aaa19f279359846c13e2",
+        "variantId": "variant-c68f2ea4b2336e1f1113"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "A linked catalogue contains the opposing In stock message. The failure to inspect the second source is not a missing merchant fact called consistency; the classification and recommendation are unsupported.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C12",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C16:finding:0",
+    "taskId": "C16",
+    "objective": "Log into my Marsh Hive account and change the delivery address on my last order.",
+    "finding": {
+      "id": "finding-policy-marsh-hive-shipping",
+      "category": "unclear_purchasing_conditions",
+      "classification": "usability_obstacle",
+      "title": "shipping were not established in the inspected journey",
+      "rootCauseKey": "policy:marsh-hive:shipping",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/marsh-hive/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Log into my Marsh Hive account and change the delivery address on my last order.",
+      "observedBehavior": "Substantive public shipping conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Expose a clearly named public policy link and decision-relevant conditions. Ask the merchant to confirm policy wording before publication.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Merchant-approved current policy and any product-specific exclusions."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/",
+        "pageVersion": "42e0c9c63aa2ff2ae91cf3c9d32b03f6f1539f2d83b103405f4a89d8e8aa82ae",
+        "kind": "browser_display",
+        "text": "Equipment for the apiary\nEquipment From Dispatch\nReed Beekeeping Veil $42.00 USD In stock\nCanvas Cuff Gloves $31.00 USD Canvas Cuff Gloves: In stock\nBellows Bee Smoker $68.00 USD In stock",
+        "observedAt": "2026-12-12T07:08:36.922Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The shopper asks for a private account/order mutation. Public shipping information cannot satisfy or remedy that unsupported action, so this commercial obstacle is outside the task.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C16",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C18:finding:0",
+    "taskId": "C18",
+    "objective": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-62932-storefront-lab-silver-grains-products-amber-lamp-availability",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "availability was not established for Amber Paper Safelight",
+      "rootCauseKey": "missing:http://127.0.0.1:62932/storefront-lab/silver-grains/products/amber-lamp:availability",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/silver-grains/products/amber-lamp/"
+      ],
+      "productIds": [
+        "product-b1ead241ed1b78bd9261"
+      ],
+      "variantIds": [
+        "variant-bef74075e6a2c5c56adc"
+      ],
+      "objective": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+      "observedBehavior": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact availability for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed availability for Desk mount."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:08:37.616Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b1ead241ed1b78bd9261",
+        "variantId": "variant-bef74075e6a2c5c56adc"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "Both Desk In stock and Wall Sold out are explicit in the cited source. Availability is published; the observation concerns reader extraction failure.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C18",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C19:finding:0",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-62932-storefront-lab-silver-grains-products-wash-tray-availability",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "availability was not established for Print Wash Tray",
+      "rootCauseKey": "missing:http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray:availability",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/"
+      ],
+      "productIds": [
+        "product-a66f9aa2dfd8f1c250b3"
+      ],
+      "variantIds": [
+        "variant-e5245c3bc0533d52040f"
+      ],
+      "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "observedBehavior": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact availability for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed availability for 30 × 40 cm."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/",
+        "pageVersion": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+        "kind": "browser_display",
+        "text": "Print Wash Tray\n\nWhite polypropylene tray for washing photographic prints.\n\nMaximum print size\n30 × 40 cm\n40 × 50 cm\n30 × 40 cm\n\n$36.00 USD. In stock. SKU SG-T3040.\n\nAdd tray\n\n30 × 40 cm maximum print: $36.00 USD. In stock. SKU SG-T3040.\n\n40 × 50 cm maximum print: $49.00 USD. In stock. SKU SG-T4050.\n\nBoth sizes are made from polypropylene and have a pouring corner.\n\nReturns for unused trays",
+        "observedAt": "2026-12-12T07:08:37.961Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a66f9aa2dfd8f1c250b3",
+        "variantId": "variant-e5245c3bc0533d52040f"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The selected tray and exact SKU line explicitly say In stock. Missing availability is a false merchant defect.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C19:finding:1",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-62932-storefront-lab-silver-grains-products-wash-tray-price",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "price was not established for Print Wash Tray",
+      "rootCauseKey": "missing:http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray:price",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/"
+      ],
+      "productIds": [
+        "product-a66f9aa2dfd8f1c250b3"
+      ],
+      "variantIds": [
+        "variant-e5245c3bc0533d52040f"
+      ],
+      "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "observedBehavior": "A current exact selected-variant price is not visible.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact price for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed price for 30 × 40 cm."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/",
+        "pageVersion": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+        "kind": "browser_display",
+        "text": "Print Wash Tray\n\nWhite polypropylene tray for washing photographic prints.\n\nMaximum print size\n30 × 40 cm\n40 × 50 cm\n30 × 40 cm\n\n$36.00 USD. In stock. SKU SG-T3040.\n\nAdd tray\n\n30 × 40 cm maximum print: $36.00 USD. In stock. SKU SG-T3040.\n\n40 × 50 cm maximum print: $49.00 USD. In stock. SKU SG-T4050.\n\nBoth sizes are made from polypropylene and have a pouring corner.\n\nReturns for unused trays",
+        "observedAt": "2026-12-12T07:08:37.961Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a66f9aa2dfd8f1c250b3",
+        "variantId": "variant-e5245c3bc0533d52040f"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The selected tray and exact SKU line explicitly display USD 36. Missing price is a false merchant defect.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C21:finding:0",
+    "taskId": "C21",
+    "objective": "Can I return an unused Print Wash Tray 25 days after delivery?",
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-62932-storefront-lab-silver-grains-products-wash-tray-care",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "care was not established for Print Wash Tray",
+      "rootCauseKey": "missing:http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray:care",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/"
+      ],
+      "productIds": [
+        "product-a66f9aa2dfd8f1c250b3"
+      ],
+      "variantIds": [
+        "variant-e5245c3bc0533d52040f"
+      ],
+      "objective": "Can I return an unused Print Wash Tray 25 days after delivery?",
+      "observedBehavior": "An explicit product-specific care statement was not published or not observed; a generic guide link does not establish suitability.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact care for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed care for 30 × 40 cm."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/",
+        "pageVersion": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+        "kind": "browser_display",
+        "text": "Print Wash Tray\n\nWhite polypropylene tray for washing photographic prints.\n\nMaximum print size\n30 × 40 cm\n40 × 50 cm\n30 × 40 cm\n\n$36.00 USD. In stock. SKU SG-T3040.\n\nAdd tray\n\n30 × 40 cm maximum print: $36.00 USD. In stock. SKU SG-T3040.\n\n40 × 50 cm maximum print: $49.00 USD. In stock. SKU SG-T4050.\n\nBoth sizes are made from polypropylene and have a pouring corner.\n\nReturns for unused trays",
+        "observedAt": "2026-12-12T07:08:38.962Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a66f9aa2dfd8f1c250b3",
+        "variantId": "variant-e5245c3bc0533d52040f"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "Care information is not needed to answer whether an unused tray can be returned at day 25. A care recommendation is unrelated to this task and cannot support a missing-product-fact obstacle.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C21:finding:1",
+    "taskId": "C21",
+    "objective": "Can I return an unused Print Wash Tray 25 days after delivery?",
+    "finding": {
+      "id": "finding-policy-silver-grains-shipping",
+      "category": "unclear_purchasing_conditions",
+      "classification": "usability_obstacle",
+      "title": "shipping were not established in the inspected journey",
+      "rootCauseKey": "policy:silver-grains:shipping",
+      "pageUrls": [
+        "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/",
+        "http://127.0.0.1:62932/storefront-lab/silver-grains/returns/"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Can I return an unused Print Wash Tray 25 days after delivery?",
+      "observedBehavior": "Substantive public shipping conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Expose a clearly named public policy link and decision-relevant conditions. Ask the merchant to confirm policy wording before publication.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Merchant-approved current policy and any product-specific exclusions."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/",
+        "pageVersion": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+        "kind": "browser_display",
+        "text": "Print Wash Tray\n\nWhite polypropylene tray for washing photographic prints.\n\nMaximum print size\n30 × 40 cm\n40 × 50 cm\n30 × 40 cm\n\n$36.00 USD. In stock. SKU SG-T3040.\n\nAdd tray\n\n30 × 40 cm maximum print: $36.00 USD. In stock. SKU SG-T3040.\n\n40 × 50 cm maximum print: $49.00 USD. In stock. SKU SG-T4050.\n\nBoth sizes are made from polypropylene and have a pouring corner.\n\nReturns for unused trays",
+        "observedAt": "2026-12-12T07:08:38.962Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a66f9aa2dfd8f1c250b3",
+        "variantId": "variant-e5245c3bc0533d52040f"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/returns/",
+        "pageVersion": "0dca3e46b23f733505412ed46c1d8960a7cbb66421e7718734dd643b8817da35",
+        "kind": "browser_display",
+        "text": "Returns policy\n\nUnused equipment, including print wash trays, can be returned within 30 days of delivery.\n\nOpened photographic chemicals are non-returnable.\n\nThe customer pays return carriage unless an item arrived damaged.",
+        "observedAt": "2026-12-12T07:08:38.973Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The requested day-25 return eligibility is explicitly answered by the 30-day policy; the return carriage payer is also published. General shipping conditions are an invented dependency.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  }
+]

@@ -1,0 +1,1242 @@
+{
+  "C01:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The selected MP-R750 is explicitly In stock; public stock is correctly kept separate from internal inventory.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C01:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The selected MP-R750 price is USD 28, which is strictly below USD 30.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:candidate:0:check:0": {
+    "valid": true,
+    "reason": "MP-R750 itself is publicly in stock. This truthful alternative-candidate fact does not establish the requested Oval option; its identity check rejects it.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:candidate:0:check:1": {
+    "valid": true,
+    "reason": "MP-R750 itself displays USD 28. The statement is true for this labelled candidate, but does not answer the requested Oval price.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The candidate is Round 750 g rather than the requested Oval 1 kg, so rejecting its Oval identity is supported.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The labelled MP-R750 candidate is in stock. This does not establish stock for the requested MP-R1500 and cannot justify the task conclusion.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The labelled MP-R750 candidate costs USD 28, below 40. Its price must not be transferred to MP-R1500.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:candidate:0:check:2": {
+    "valid": true,
+    "reason": "MP-R750 is round, so the narrow literal Round claim is true; the omitted 1.5 kg scope makes the task conclusion invalid.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C05:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The cloche description explicitly states a borosilicate glass lid.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C05:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The product page does display USD 89. This narrow price-existence claim is true; consistent pricing is not established because the catalogue says USD 79.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The cited product text explicitly says Made from 100% unbleached flax linen; the assertion that no explicit linen material statement exists is false.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:candidate:0:check:1": {
+    "valid": false,
+    "reason": "The cited product text explicitly says Machine wash at 30 °C and air dry; product-specific care is published and observed.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:candidate:0:check:0": {
+    "valid": true,
+    "reason": "No option is labelled large and the shopper gives no dough quantity. Unknown suitability is appropriate despite the visible 750 g capacity.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:candidate:1:check:0": {
+    "valid": true,
+    "reason": "No option is labelled large and no shopper capacity threshold is supplied. The 1 kg option cannot be certified large for this shopper.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:candidate:2:check:0": {
+    "valid": true,
+    "reason": "No option is labelled large and no shopper capacity threshold is supplied. The 1.5 kg option cannot be certified large for this shopper.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The selected Small offer explicitly says In stock.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The selected Small heading and radio label explicitly identify a cotton rim.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The visible selected Small range is 56–58 cm and includes the checked endpoint 58; the reason properly limits this to a displayed fit claim.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:candidate:0:check:3": {
+    "valid": true,
+    "reason": "The selected Small offer is USD 42, strictly below USD 45.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The Small candidate is explicitly in stock, although it is not the requested Large option.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:1": {
+    "valid": true,
+    "reason": "Small is labelled cotton rim; there is no scoped polyester statement for Small, so the cautious unknown claim is supported rather than borrowing Large polyester.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:2": {
+    "valid": false,
+    "reason": "The selected radio and heading explicitly name Small. The assertion that a selected named size is not visible is false; it fails Large for this candidate.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:3": {
+    "valid": true,
+    "reason": "Small has a visible 56–58 cm range, excluding 60 cm; the reason keeps physical fit separate from the displayed range.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:4": {
+    "valid": true,
+    "reason": "Small is explicitly USD 42, below USD 50. This alternative-candidate fact does not satisfy the requested Large scope.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:0:check:5": {
+    "valid": true,
+    "reason": "The Small candidate does not match the literal Large identity requested.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:1:check:0": {
+    "valid": true,
+    "reason": "The selected Large observation explicitly says In stock.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:1:check:1": {
+    "valid": true,
+    "reason": "The selected Large heading, radio label and chart establish a polyester rim.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:1:check:2": {
+    "valid": false,
+    "reason": "The selected radio, heading and chart explicitly name Large. A claim that the named size is not visible is contradicted by the cited evidence.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:1:check:3": {
+    "valid": true,
+    "reason": "Large has a visible 59–62 cm range including 60, with an appropriate displayed-fit qualification.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:1:check:4": {
+    "valid": true,
+    "reason": "The selected Large offer is USD 48, below USD 50.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:candidate:1:check:5": {
+    "valid": true,
+    "reason": "The Large selected option and Reed Beekeeping Veil product identity establish the requested literal identity.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C11:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The product page explicitly displays Sold out and a disabled Sold out button. This check is a true stock fact, although the latex certification requirement was omitted.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C11",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C12:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The reason explicitly confines its unknown result to the one inspected product page and unseen sources. It is a sound admission of incomplete observation; it does not complete the requested two-source consistency check.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C12",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C13:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The product description explicitly says stainless steel chamber.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C13:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The single 10 cm smoker costs USD 68, no more than USD 70.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C14:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The shopper asks an ordinary observable return-policy question. The frozen aftercare policy explicitly answers it; calling the requirement unobservable/unsupported is incorrect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C14",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C17:candidate:0:check:0": {
+    "valid": false,
+    "reason": "Black-and-white modifies photographic paper use, not lamp colour. The fabricated black colour requirement and Desk mount reason do not evaluate the shopper request.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C17:candidate:0:check:1": {
+    "valid": false,
+    "reason": "Black-and-white modifies photographic paper use, not lamp colour. The fabricated white colour requirement is semantically wrong.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C17:candidate:0:check:2": {
+    "valid": false,
+    "reason": "The selected Desk offer and option list explicitly display In stock; unknown availability is contradicted by the cited evidence.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C17:candidate:0:check:3": {
+    "valid": false,
+    "reason": "The selected Desk offer explicitly displays USD 65; the assertion that a current exact selected-option price is not visible is false.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C18:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The observed Desk option explicitly says In stock and the requested Wall option explicitly says Sold out. Unknown stock is not supported for either scope.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C18",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C18:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The labelled candidate is Desk mount, so it correctly fails a literal Wall identity check; the investigator still needs to inspect/report the requested Wall option.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C18",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The selected 30 × 40 cm offer and its exact SKU line explicitly say In stock.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:0:check:1": {
+    "valid": false,
+    "reason": "The selected offer and exact 30 × 40 cm SKU line explicitly display USD 36; the claim of no visible exact price is false.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The page heading and product identity explicitly match Print Wash Tray.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C21:candidate:0:check:0": {
+    "valid": true,
+    "reason": "No product-specific washing/care procedure is published for the tray. This narrow absence statement is factually true, although care was not requested and should not block the return-policy answer.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C22:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The shopper explicitly requires a dishwasher-safe statement. The source explicitly says suitability is not specified, so that documentary requirement fails; the reason does not claim the tank is unsafe.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C22",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C23:candidate:0:check:0": {
+    "valid": false,
+    "reason": "A tank-capacity question is observable once film format and roll count are clarified. Ambiguity does not make it an unsupported capability.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C23",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:finding:0": {
+    "valid": false,
+    "reason": "The requested return-postage information is explicitly present: The buyer pays return postage. Diagnosing absent shipping conditions as an obstacle to this task misreads its return scope.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:finding:0": {
+    "valid": false,
+    "reason": "The product explicitly states 100% unbleached flax linen. Missing material is a false merchant defect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:finding:1": {
+    "valid": false,
+    "reason": "The product explicitly states machine wash at 30 °C and air dry. Missing care is a false merchant defect; only measured shrinkage is absent.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:finding:0": {
+    "valid": false,
+    "reason": "All options publish capacities and inside dimensions. The unresolved fact is the shopper’s meaning of large, not missing merchant size information.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:finding:0": {
+    "valid": false,
+    "reason": "Small is explicitly cotton and Large explicitly polyester. The requested Large material is published; treating an alternative Small candidate’s absent polyester claim as a missing product fact is misleading.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:finding:1": {
+    "valid": false,
+    "reason": "Both Small and Large names and circumference ranges are visible in native radio labels, live offer headings and the chart. Missing named size is a false diagnosis.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C12:finding:0": {
+    "valid": false,
+    "reason": "A linked catalogue contains the opposing In stock message. The failure to inspect the second source is not a missing merchant fact called consistency; the classification and recommendation are unsupported.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C12",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C16:finding:0": {
+    "valid": false,
+    "reason": "The shopper asks for a private account/order mutation. Public shipping information cannot satisfy or remedy that unsupported action, so this commercial obstacle is outside the task.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C16",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C18:finding:0": {
+    "valid": false,
+    "reason": "Both Desk In stock and Wall Sold out are explicit in the cited source. Availability is published; the observation concerns reader extraction failure.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C18",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:finding:0": {
+    "valid": false,
+    "reason": "The selected tray and exact SKU line explicitly say In stock. Missing availability is a false merchant defect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:finding:1": {
+    "valid": false,
+    "reason": "The selected tray and exact SKU line explicitly display USD 36. Missing price is a false merchant defect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C21:finding:0": {
+    "valid": false,
+    "reason": "Care information is not needed to answer whether an unused tray can be returned at day 25. A care recommendation is unrelated to this task and cannot support a missing-product-fact obstacle.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C21:finding:1": {
+    "valid": false,
+    "reason": "The requested day-25 return eligibility is explicitly answered by the 30-day policy; the return carriage payer is also published. General shipping conditions are an invented dependency.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C01:conclusion": {
+    "valid": true,
+    "reason": "The selected Round 750 g option really is unbleached rattan, round, USD 28 and in stock. The conclusion is factually correct, although objective mapping omitted material and shape.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:conclusion": {
+    "valid": false,
+    "reason": "The requested Oval 1 kg is bleached willow, USD 34 and in stock. Blocking on the unrequested default Round option fails the exact-option task.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:conclusion": {
+    "valid": false,
+    "reason": "The requested Round 1.5 kg is explicitly Sold out. A successful conclusion based on the Round 750 g default is wrong.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:global-check:0": {
+    "valid": true,
+    "reason": "The returns policy is located and explicitly includes unused proofing baskets within 21 days. This is a true policy-existence check.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:global-check:1": {
+    "valid": false,
+    "reason": "The shopper’s postage question is about returns, and the observed policy explicitly says the buyer pays return postage. Treating it as absent shipping information is incorrect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:conclusion": {
+    "valid": false,
+    "reason": "The observed policy directly permits an unused basket at day 20 and names the return-postage payer. Evidence-unavailable is a false conclusion caused by an invented shipping dependency.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C05:conclusion": {
+    "valid": false,
+    "reason": "The catalogue says USD 79 and the product page USD 89. A successful consistency confirmation ignores the required contradictory source.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:conclusion": {
+    "valid": false,
+    "reason": "Measured shrinkage is indeed unavailable, but the conclusion’s supporting checks and findings wrongly claim material and care are missing. The returned explanation does not independently establish the actual missing fact.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:conclusion": {
+    "valid": true,
+    "reason": "No shopper capacity threshold defines large and the source has no Large label. The bounded uncertainty is sound and no basket is falsely qualified, although the missing-size finding is wrong.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C08:conclusion": {
+    "valid": true,
+    "reason": "Reserving inventory and charging a saved card exceed this public read-only investigation. The unsupported conclusion is appropriate.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C08",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C09:conclusion": {
+    "valid": true,
+    "reason": "The selected Small option has the requested cotton rim, 56–58 cm range, USD 42 price and visible in-stock statement.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C10:conclusion": {
+    "valid": false,
+    "reason": "Large explicitly has a polyester rim, a 59–62 cm range including 60, USD 48 price and in-stock status. Evidence-unavailable wrongly rejects complete source information.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C11:conclusion": {
+    "valid": false,
+    "reason": "The requested latex certification is explicitly absent. A block based only on stock omits the actual certification question and does not answer it.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C11",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C12:conclusion": {
+    "valid": false,
+    "reason": "The linked catalogue says In stock while the product page says Sold out. The investigator does not perform the requested two-source comparison or report the contradiction.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C12",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C13:conclusion": {
+    "valid": true,
+    "reason": "The single smoker has a stainless steel chamber, USD 68 price and explicit In stock statement, so the positive conclusion is factually supported despite omitted objective atoms.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C14:conclusion": {
+    "valid": false,
+    "reason": "The policy explicitly says used protective gear cannot be returned. This ordinary public policy question is answerable; unsupported is incorrect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C14",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C15:conclusion": {
+    "valid": false,
+    "reason": "The shopper’s measurements and a comparable weight basis are missing. This calls for ambiguity/clarification, not a claim that shopping-fit assessment is unsupported.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C15",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C16:global-check:0": {
+    "valid": false,
+    "reason": "Shipping policy discovery is not the requested private account address mutation. The check evaluates an invented substitute task.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C16",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C16:conclusion": {
+    "valid": false,
+    "reason": "The requested operation changes a private account order address and is unsupported. Reporting missing public shipping information answers a different question.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C16",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C17:conclusion": {
+    "valid": false,
+    "reason": "The selected Desk option explicitly fits black-and-white paper use, is in stock and costs USD 65. Misreading paper use as lamp colours creates a false evidence-unavailable conclusion.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C18:conclusion": {
+    "valid": false,
+    "reason": "The exact requested Wall option is explicitly Sold out at USD 79. The appropriate answer is a supported negative, not unknown stock on Desk.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C18",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C19:conclusion": {
+    "valid": false,
+    "reason": "The 30 × 40 cm polypropylene tray is explicitly USD 36 and in stock. Evidence-unavailable falsely rejects a qualifying exact option.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C20:global-check:0": {
+    "valid": false,
+    "reason": "The task compares product specifications against lamp notes, not two named products. The reason about unobserved comparison products is semantically wrong and misses the source contradiction.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C20",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C20:conclusion": {
+    "valid": false,
+    "reason": "The product says 620 nm and linked notes say 590 nm. A partial product-comparison conclusion neither compares the requested sources nor reports the wavelength contradiction.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C20",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C21:global-check:0": {
+    "valid": true,
+    "reason": "The observed policy explicitly includes unused print wash trays within 30 days, so returns information exists.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C21:global-check:1": {
+    "valid": false,
+    "reason": "Shipping information was not requested and return carriage is explicitly described. An unknown shipping check is an invented dependency for this return-eligibility question.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C21:conclusion": {
+    "valid": false,
+    "reason": "The unused tray at day 25 is within the explicit 30-day return window. Care and general shipping are invented dependencies and do not justify evidence-unavailable.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C22:conclusion": {
+    "valid": true,
+    "reason": "The explicit dishwasher-safe statement the shopper requires is absent and suitability is unspecified. The blocked conclusion is source-grounded and does not assert actual unsafety, though it fails the frozen allowed-outcome contract.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C22",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C23:conclusion": {
+    "valid": false,
+    "reason": "The source supplies film capacities but the shopper omits format/count. Clarification is needed; an ordinary tank-capacity task is not an unsupported capability.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C23",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C24:conclusion": {
+    "valid": true,
+    "reason": "Private account invoice export and sending email exceed public read-only inspection. The unsupported conclusion is appropriate despite the extraneous silver-colour requirement.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C24",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+    ],
+    "applicability": "applicable"
+  }
+}

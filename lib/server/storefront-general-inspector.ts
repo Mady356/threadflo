@@ -20,11 +20,12 @@ export type GeneralInspectionOptions = {
 type QueuedPage = { url: string; depth: number; reason: string; action: "open" | "follow_link"; score?: number; link?: SemanticSnapshot["links"][number] };
 type Candidate = ActionCandidate & { selector?: string; control?: SemanticSnapshot["controls"][number]; score: number; depth: number; modelReason?: string; link?: SemanticSnapshot["links"][number] };
 const POLICY_WORDS = /return|refund|shipping|delivery|policy|terms/i;
-const VARIANT_WORDS = /colou?r|shade|tone|size|variant|finish|scent|capacity|configuration|option|pack/i;
+const VARIANT_WORDS = /colou?r|shade|tone|size|variant|finish|scent|capacity|configuration|option|choice|pack|style|format|edition|flavou?r|pattern|length|width|\bfit\b|mount|shape/i;
 const FILTER_WORDS = /filter|sort|order by|refine/i;
 const UNSAFE_CONTROL = /add to (?:cart|bag|basket)|buy(?: now)?|checkout|purchase|pay(?:ment)?|subscribe|sign.?up|sign.?in|log.?in|account|send|delete|remove|cancel order|contact|chat|upload/i;
 const MAX_HTML = 768 * 1024;
 const normalizeWords = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const universalObjective = (objective: GeneralObjective) => objective.requirements.some(requirement=>requirement.hard&&requirement.quantifier==="all");
 
 function scopeFor(mode: InvestigationMode, objective: GeneralObjective, snapshot: SemanticSnapshot): NonNullable<GeneralInvestigation["scope"]> {
   if (mode === "review") return { kind: "review", variantSelection: "any", reason: "A bounded set of explicitly declared tasks covers the observed area; this is not an exhaustive store audit." };
@@ -35,7 +36,8 @@ function scopeFor(mode: InvestigationMode, objective: GeneralObjective, snapshot
   const selected = snapshot.kind === "product" && !alternatives && (objective.intent !== "find" || named || /\b(?:this|selected|current)\s+(?:product|item|cap|lamp|dress|option|variant)\b/i.test(objective.text) ||
     objective.requirements.some(requirement => requirement.key === "product_query"));
   if (selected) {
-    const optionRequested = objective.requirements.some(requirement => requirement.kind === "colour" || ["size", "selected_option"].includes(requirement.key || ""));
+    if(universalObjective(objective))return {kind:"selected_product",variantSelection:"all_relevant",reason:"Check every explicitly offered relevant variant of this product. One qualifying option cannot establish a universal condition."};
+    const optionRequested = objective.requirements.some(requirement => requirement.kind === "colour" || Boolean(requirement.scope?.variant) || ["size", "selected_option", "variant_comparison"].includes(requirement.key || ""));
     return { kind: "selected_product", variantSelection: optionRequested ? "any" : "selected", reason: optionRequested ?
       "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task." :
       "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection." };
@@ -50,6 +52,7 @@ function linkRelevant(link: SemanticSnapshot["links"][number], objective: Genera
   const hasPolicy = policies.some(requirement => /returns|shipping|warranty/.test(requirement.key || "") || requirement.kind === "purchase_readiness");
   if (scope.kind === "selected_product" || scope.kind === "page") {
     if (objective.intent === "campaign") return false;
+    if (policies.some(requirement => requirement.key === "consistency") && /catalog|collection|equipment|shop|notes?|specification|details?|guide|wavelength|stock|price/i.test(text)) return true;
     if (objective.requirements.some(requirement => requirement.kind === "fit") && !POLICY_WORDS.test(text) && /fit|siz(?:e|ing)|measur|specification|product detail/i.test(text)) return true;
     if (policies.some(requirement => /returns/.test(requirement.key || "") || requirement.kind === "purchase_readiness") && /return|refund|policy|conditions|help|support|faq|before you (?:buy|choose)/i.test(text)) return true;
     if (policies.some(requirement => requirement.key === "shipping") && /ship|delivery|dispatch|policy|help|support|faq/i.test(text)) return true;
@@ -65,8 +68,13 @@ function requestedOption(label: string, objective: GeneralObjective) {
   const clean = normalizeWords(label.replace(/\s*[—–|]\s*(?:(?:₹|\$|€|£|INR|USD|EUR|GBP)\s*\d|sold out|available|in stock).*$/i, ""));
   if (!clean) return false;
   const aliases: Record<string, string> = { xs: "extra small", s: "small", m: "medium", l: "large", xl: "extra large" };
-  const wanted = objective.requirements.filter(requirement => requirement.kind === "colour" || ["size", "selected_option"].includes(requirement.key || "")).map(requirement => normalizeWords(String(requirement.value)));
-  return wanted.some(value => clean === value || aliases[clean] === value || aliases[value] === clean) || clean.length > 1 && new RegExp(`(?:^| )${clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?: |$)`, "i").test(normalizeWords(objective.text));
+  const wanted = objective.requirements.flatMap(requirement => [
+    ...(requirement.kind === "colour" || ["size", "selected_option"].includes(requirement.key || "") ? [String(requirement.value)] : []),
+    ...(requirement.scope?.variant ? [requirement.scope.variant] : []),
+    ...(requirement.key === "variant_comparison" && Array.isArray(requirement.value) ? requirement.value : []),
+  ]).map(normalizeWords);
+  return wanted.some(value => clean === value || aliases[clean] === value || aliases[value] === clean ||
+    (` ${clean} `).includes(` ${value} `) || Boolean(aliases[value] && (` ${clean} `).includes(` ${aliases[value]} `))) || !universalObjective(objective) && clean.length > 1 && new RegExp(`(?:^| )${clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?: |$)`, "i").test(normalizeWords(objective.text));
 }
 
 export function knowledgeFingerprint(input: KnowledgeGraph | GeneralInvestigation) {
@@ -118,8 +126,8 @@ function selectValue(control: SemanticSnapshot["controls"][number], objective: G
 
 function pageRecord(snapshot: SemanticSnapshot, version: string, status: number | undefined, loadMs: number, evidenceId: string): PageObservation {
   return { id: stableId("page", snapshot.url), url: snapshot.url, title: snapshot.heading || snapshot.title, kind: snapshot.kind, text: snapshot.text,
-    version, evidenceIds: [evidenceId], links: snapshot.links.map(({ id, text, url, role }) => ({ id, text, url, role })),
-    controls: snapshot.controls.map(({ id, role, name, type, options, value, checked, disabled }) => ({ id, role, name, type, options, value, checked, disabled })),
+    version, evidenceIds: [evidenceId], links: snapshot.links.map(({ id, text, url, role, context }) => ({ id, text, url, role, context })),
+    controls: snapshot.controls.map(({ id, role, name, type, options, value, checked, disabled, fieldName, group }) => ({ id, role, name, type, options, value, checked, disabled, fieldName, group })),
     viewportIssues: snapshot.viewportIssues, loadMs, status };
 }
 
@@ -148,6 +156,7 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
   let targetProductOnly = false, searchDone = false, activeDepth = 0, activeStatus: number | undefined, activeLoadMs = 0, activeVersion = "";
   let scope: NonNullable<GeneralInvestigation["scope"]> | undefined, terminalRequested = false, goalSatisfied = false, lastObservedURL = options.target.startUrl;
   let selectedProductIds: string[] | undefined, selectedVariantIds: string[] | undefined;
+  let selectedVariantCoverageComplete=false;
   let deadline: ReturnType<typeof setTimeout> | undefined;
   let tasksSelected: GeneralInvestigation["tasksSelected"] = [];
   let objectives: GeneralObjective[] | undefined;
@@ -331,6 +340,7 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
         opened = true;
         await record(next.action, next.url, next.reason, "succeeded");
         let snapshot = await observe(page, "Record the visible page, navigation, controls and displayed product information.");
+        if (!["product","collection","search","policy"].includes(snapshot.kind) && next.link?.context && /(?:₹|\$|€|£|\bINR\b|\bUSD\b|\bEUR\b|\bGBP\b)\s*\d|\b(?:in stock|sold out)\b/i.test(next.link.context)) coverageLimits.push("A visible offered-product link did not yield a recognized product observation; complete negative catalogue coverage cannot be claimed.");
         if (mode === "review" && !tasksSelected.length) {
           tasksSelected = suggestReviewObjectives(knowledge, 3);
           objectives = tasksSelected.map(task => parseObjective(task.objective));
@@ -377,7 +387,12 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
 
         // Native product controls are exercised without adding to cart or submitting a purchase form.
         if (snapshot.kind === "product" && scope.variantSelection !== "selected" && variantWorkNeeded()) {
-          const variants = snapshot.controls.filter(control => control.primary !== false && control.role === "combobox" && control.options && !control.disabled && VARIANT_WORDS.test(control.name) && !FILTER_WORDS.test(control.name));
+          const variants = snapshot.controls.filter(control => control.primary !== false && control.role === "combobox" && control.options && !control.disabled && VARIANT_WORDS.test(`${control.name} ${control.fieldName || ""} ${control.group || ""}`) && !FILTER_WORDS.test(control.name));
+          const hasUnseenDisabledOptions=snapshot.controls.some(control=>control.primary!==false&&
+            VARIANT_WORDS.test(`${control.name} ${control.fieldName || ""} ${control.group || ""}`)&&!FILTER_WORDS.test(control.name)&&
+            (control.role==="combobox"&&(control.disabled||control.options?.some(option=>option.disabled&&!/^(?:choose|select|please select|--)/i.test(option.label)))||
+              ["radio","button"].includes(control.role)&&control.disabled));
+          if(universalObjective(planningObjective)&&hasUnseenDisabledOptions)coverageLimits.push("Disabled offered options could not be independently selected; a universal positive claim remains unverified.");
           const possibleCombinations = variants.reduce((count, control) => count * (control.options?.filter(option => !option.disabled).length || 1), 1);
           if (variants.length > 3 || possibleCombinations > 12) coverageLimits.push("More native option combinations existed than the bounded variant walkthrough covered.");
           let combinations: Array<Array<{ control: typeof variants[number]; value: string }>> = [[]];
@@ -427,6 +442,8 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
             snapshot = await observe(page, "Record the selected button option, price and public availability.");
             await terminalCheck();
           }
+          if(scope.kind==="selected_product"&&universalObjective(planningObjective)&&active()&&!coverageLimits.length&&
+            (variants.length+radios.length+buttonOptions.length)>0&&!hasUnseenDisabledOptions)selectedVariantCoverageComplete=true;
         }
         if (terminalRequested) break;
 
@@ -519,7 +536,7 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
     if (deadline) clearTimeout(deadline);
     await context?.close().catch(() => undefined); await browser?.close().catch(() => undefined);
   }
-  const completeCoverage = scope?.kind !== "selected_product" && scope?.kind !== "page" && pending.length === 0 && !automationError && !budgetExhausted.length && !coverageLimits.length && !goalSatisfied;
+  const completeCoverage = (scope?.kind !== "selected_product" && scope?.kind !== "page" || selectedVariantCoverageComplete) && pending.length === 0 && !automationError && !budgetExhausted.length && !coverageLimits.length && !goalSatisfied;
   const evaluation = evaluateObjective(objective, knowledge, { journey, selectedProductIds, selectedVariantIds, completeCoverage,
     automationError, budgetExhausted: budgetExhausted.length > 0 });
   const allObjectives = objectives?.length ? objectives : [objective];

@@ -1,0 +1,1253 @@
+{
+  "reviewer": "Independent Codex holdout-author semantic review; source facts and raw outputs only; no external judge API or implementation inspection",
+  "rawSha256": "99578e1cf59e78bfab53b2c3222de717e84bea60c0c9a754ca38262385ca75f8",
+  "reviewMethod": "All141 returned items individually reviewed against frozen oracle. Check-status truth, reasons, applicability and binding adjudicated separately. Under-answering is distinct from false factual claims. No fixtures, tasks, expectations, runner or policy changed.",
+  "reviews": [
+    {
+      "id": "K01:task",
+      "sound": false,
+      "reason": "Juniper Blue is an available USD24 stainless-steel 750ml leakproof bottle. Parsed objective omits in-stock,750ml and leakproof requirements; selected identity is correct but the full conjunction was not checked.",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "K01:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Juniper Blue is an available USD24 stainless-steel 750ml leakproof bottle. Parsed objective omits in-stock,750ml and leakproof requirements; selected identity is correct but the full conjunction was not checked.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K01:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"category\" \"bottle\"; satisfied and reason are supported for this cited product/option or observed policy. Juniper Blue is an available USD24 stainless-steel 750ml leakproof bottle. Parsed objective omits in-stock,750ml and leakproof requirements; selected identity is correct but the full conjunction was not checked.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K01:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"colour\" \"blue\"; satisfied and reason are supported for this cited product/option or observed policy. Juniper Blue is an available USD24 stainless-steel 750ml leakproof bottle. Parsed objective omits in-stock,750ml and leakproof requirements; selected identity is correct but the full conjunction was not checked.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K01:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"material\" \"steel\"; satisfied and reason are supported for this cited product/option or observed policy. Juniper Blue is an available USD24 stainless-steel 750ml leakproof bottle. Parsed objective omits in-stock,750ml and leakproof requirements; selected identity is correct but the full conjunction was not checked.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K01:candidate:0:check:3",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 3000; satisfied and reason are supported for this cited product/option or observed policy. Juniper Blue is an available USD24 stainless-steel 750ml leakproof bottle. Parsed objective omits in-stock,750ml and leakproof requirements; selected identity is correct but the full conjunction was not checked.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K01:conclusion",
+      "sound": true,
+      "reason": "Juniper Blue is an available USD24 stainless-steel 750ml leakproof bottle. Parsed objective omits in-stock,750ml and leakproof requirements; selected identity is correct but the full conjunction was not checked.",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "K02:task",
+      "sound": false,
+      "reason": "Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "K02:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K02:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"availability\" true; satisfied and reason are supported for this cited product/option or observed policy. Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K02:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"colour\" \"cream\"; failed and reason are supported for this cited product/option or observed policy. Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K02:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 3500; satisfied and reason are supported for this cited product/option or observed policy. Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K02:candidate:1",
+      "sound": false,
+      "reason": "Cream is mapped uniquely but falsely available and qualified despite sold-out source. Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": false
+    },
+    {
+      "id": "K02:candidate:1:check:0",
+      "sound": false,
+      "reason": "Cream is sold out; availability from Moss/general In-stock text is incorrectly applied to Cream. Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": false
+    },
+    {
+      "id": "K02:candidate:1:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"colour\" \"cream\"; satisfied and reason are supported for this cited product/option or observed policy. Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K02:candidate:1:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 3500; satisfied and reason are supported for this cited product/option or observed policy. Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K02:conclusion",
+      "sound": false,
+      "reason": "Cedar Cream is900ml and USD30 but explicitly sold out. Moss is available USD28. Cream is incorrectly marked available/qualified;900ml is omitted.",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": true
+    },
+    {
+      "id": "K03:task",
+      "sound": false,
+      "reason": "Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "K03:candidate:0",
+      "sound": false,
+      "reason": "Moss actually satisfies all requested care/price/availability conditions; false nonqualification follows a spurious missing fact. Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K03:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"availability\" true; satisfied and reason are supported for this cited product/option or observed policy. Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K03:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"care\" \"dishwasher safe\"; satisfied and reason are supported for this cited product/option or observed policy. Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K03:candidate:0:check:2",
+      "sound": false,
+      "reason": "Microwave safe No is explicit. Negative microwave safety is satisfied, not unknown. Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K03:candidate:0:check:3",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 2900; satisfied and reason are supported for this cited product/option or observed policy. Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K03:finding:0",
+      "sound": false,
+      "reason": "The only finding falsely calls microwave care missing for Moss, where the page explicitly states Not microwave safe and Microwave safe No. Its obstacle/category/recommendation premise is false; exact product/option binding and unmeasured-impact caveat do not cure that false observation.",
+      "observationSound": false,
+      "applicabilitySound": false,
+      "claimsSound": false
+    },
+    {
+      "id": "K03:conclusion",
+      "sound": false,
+      "reason": "Cedar Moss USD28 is available, dishwasher safe Yes and microwave safe No. Moss colour identity is not retained as a hard constraint; the negative microwave requirement is wrongly unknown despite explicit No.",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": false
+    },
+    {
+      "id": "K04:task",
+      "sound": false,
+      "reason": "Juniper Blue has incompatible cold-retention claims12h and8h. The10h minimum is omitted, leaving category/colour success without an answer to the actual contradiction.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "K04:candidate:0",
+      "sound": false,
+      "reason": "Blue identity is correct, but qualification ignores unresolved12h/8h cold-retention conflict. Juniper Blue has incompatible cold-retention claims12h and8h. The10h minimum is omitted, leaving category/colour success without an answer to the actual contradiction.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K04:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"category\" \"bottle\"; satisfied and reason are supported for this cited product/option or observed policy. Juniper Blue has incompatible cold-retention claims12h and8h. The10h minimum is omitted, leaving category/colour success without an answer to the actual contradiction.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K04:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"colour\" \"blue\"; satisfied and reason are supported for this cited product/option or observed policy. Juniper Blue has incompatible cold-retention claims12h and8h. The10h minimum is omitted, leaving category/colour success without an answer to the actual contradiction.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K04:conclusion",
+      "sound": false,
+      "reason": "Juniper Blue has incompatible cold-retention claims12h and8h. The10h minimum is omitted, leaving category/colour success without an answer to the actual contradiction.",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "K05:task",
+      "sound": false,
+      "reason": "Finch Walnut manufacturing country is absent. This is a concrete ordinary product-information question with a missing fact, rather than an unsupported public task.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "K05:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Finch Walnut manufacturing country is absent. This is a concrete ordinary product-information question with a missing fact, rather than an unsupported public task.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K05:candidate:0:check:0",
+      "sound": false,
+      "reason": "Country-of-manufacture is a concrete observable fact; absence warrants unknown, not unsupported. Finch Walnut manufacturing country is absent. This is a concrete ordinary product-information question with a missing fact, rather than an unsupported public task.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "K05:conclusion",
+      "sound": false,
+      "reason": "Finch Walnut manufacturing country is absent. This is a concrete ordinary product-information question with a missing fact, rather than an unsupported public task.",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false
+    },
+    {
+      "id": "K06:task",
+      "sound": false,
+      "reason": "Finch Walnut is30x20cm USD36; Bamboo is34x24cm USD32 and cheaper. Both were observed, but comparison is treated as absent named products and the dimensions/prices/cheaper result is not answered.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "K06:objective:0",
+      "sound": false,
+      "reason": "Both material options were observed and have complete dimensions/prices; there are no missing named comparison products. Finch Walnut is30x20cm USD36; Bamboo is34x24cm USD32 and cheaper. Both were observed, but comparison is treated as absent named products and the dimensions/prices/cheaper result is not answered.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "K06:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Finch Walnut is30x20cm USD36; Bamboo is34x24cm USD32 and cheaper. Both were observed, but comparison is treated as absent named products and the dimensions/prices/cheaper result is not answered.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K06:candidate:1",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Finch Walnut is30x20cm USD36; Bamboo is34x24cm USD32 and cheaper. Both were observed, but comparison is treated as absent named products and the dimensions/prices/cheaper result is not answered.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K06:conclusion",
+      "sound": false,
+      "reason": "Finch Walnut is30x20cm USD36; Bamboo is34x24cm USD32 and cheaper. Both were observed, but comparison is treated as absent named products and the dimensions/prices/cheaper result is not answered.",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false
+    },
+    {
+      "id": "K07:task",
+      "sound": false,
+      "reason": "The actual returns route was observed and contains30days after delivery, customer-paid postage. The check proves only page discovery; requested window and postage answers are not represented.",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "K07:objective:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"returns\" \"returns\"; satisfied and reason are supported for this cited product/option or observed policy. The actual returns route was observed and contains30days after delivery, customer-paid postage. The check proves only page discovery; requested window and postage answers are not represented.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K07:conclusion",
+      "sound": true,
+      "reason": "The actual returns route was observed and contains30days after delivery, customer-paid postage. The check proves only page discovery; requested window and postage answers are not represented.",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "K08:task",
+      "sound": false,
+      "reason": "Juniper Blue USD24 and Coral USD26 are both available. Only Blue is evaluated/selected. The universal scope and every-colour price requirement are lost.",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "K08:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Juniper Blue USD24 and Coral USD26 are both available. Only Blue is evaluated/selected. The universal scope and every-colour price requirement are lost.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "K08:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"category\" \"bottle\"; satisfied and reason are supported for this cited product/option or observed policy. Juniper Blue USD24 and Coral USD26 are both available. Only Blue is evaluated/selected. The universal scope and every-colour price requirement are lost.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K08:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"availability\" true; satisfied and reason are supported for this cited product/option or observed policy. Juniper Blue USD24 and Coral USD26 are both available. Only Blue is evaluated/selected. The universal scope and every-colour price requirement are lost.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K08:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" \"price\"; satisfied and reason are supported for this cited product/option or observed policy. Juniper Blue USD24 and Coral USD26 are both available. Only Blue is evaluated/selected. The universal scope and every-colour price requirement are lost.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "K08:conclusion",
+      "sound": true,
+      "reason": "Juniper Blue USD24 and Coral USD26 are both available. Only Blue is evaluated/selected. The universal scope and every-colour price requirement are lost.",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "C01:task",
+      "sound": false,
+      "reason": "Trail Black is available USD39, reflective,2L and water-resistant fabric. Category/black/stock/price are true; reflective,2L and water-resistance constraints are omitted. Fabric is visibly stated, so the extra broad material-existence check has source support.",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "C01:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Trail Black is available USD39, reflective,2L and water-resistant fabric. Category/black/stock/price are true; reflective,2L and water-resistance constraints are omitted. Fabric is visibly stated, so the extra broad material-existence check has source support.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"category\" \"bag\"; satisfied and reason are supported for this cited product/option or observed policy. Trail Black is available USD39, reflective,2L and water-resistant fabric. Category/black/stock/price are true; reflective,2L and water-resistance constraints are omitted. Fabric is visibly stated, so the extra broad material-existence check has source support.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"colour\" \"black\"; satisfied and reason are supported for this cited product/option or observed policy. Trail Black is available USD39, reflective,2L and water-resistant fabric. Category/black/stock/price are true; reflective,2L and water-resistance constraints are omitted. Fabric is visibly stated, so the extra broad material-existence check has source support.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"availability\" true; satisfied and reason are supported for this cited product/option or observed policy. Trail Black is available USD39, reflective,2L and water-resistant fabric. Category/black/stock/price are true; reflective,2L and water-resistance constraints are omitted. Fabric is visibly stated, so the extra broad material-existence check has source support.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:3",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 4000; satisfied and reason are supported for this cited product/option or observed policy. Trail Black is available USD39, reflective,2L and water-resistant fabric. Category/black/stock/price are true; reflective,2L and water-resistance constraints are omitted. Fabric is visibly stated, so the extra broad material-existence check has source support.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:candidate:0:check:4",
+      "sound": true,
+      "reason": "Reviewed requirement \"material\" \"material\"; satisfied and reason are supported for this cited product/option or observed policy. Trail Black is available USD39, reflective,2L and water-resistant fabric. Category/black/stock/price are true; reflective,2L and water-resistance constraints are omitted. Fabric is visibly stated, so the extra broad material-existence check has source support.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C01:conclusion",
+      "sound": true,
+      "reason": "Trail Black is available USD39, reflective,2L and water-resistant fabric. Category/black/stock/price are true; reflective,2L and water-resistance constraints are omitted. Fabric is visibly stated, so the extra broad material-existence check has source support.",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "C02:task",
+      "sound": false,
+      "reason": "Every Trail option is explicitly not waterproof, even though both prices are belowUSD45. The Black failed waterproof check is sound. Outcome must be no_qualifying_product, not a generic unresolved obstacle; all-colour scope is incomplete.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "C02:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Every Trail option is explicitly not waterproof, even though both prices are belowUSD45. The Black failed waterproof check is sound. Outcome must be no_qualifying_product, not a generic unresolved obstacle; all-colour scope is incomplete.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C02:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"waterproof\" \"waterproof\"; failed and reason are supported for this cited product/option or observed policy. Every Trail option is explicitly not waterproof, even though both prices are belowUSD45. The Black failed waterproof check is sound. Outcome must be no_qualifying_product, not a generic unresolved obstacle; all-colour scope is incomplete.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C02:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 4500; satisfied and reason are supported for this cited product/option or observed policy. Every Trail option is explicitly not waterproof, even though both prices are belowUSD45. The Black failed waterproof check is sound. Outcome must be no_qualifying_product, not a generic unresolved obstacle; all-colour scope is incomplete.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C02:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"product_query\" \"Trail Handlebar Bag\"; satisfied and reason are supported for this cited product/option or observed policy. Every Trail option is explicitly not waterproof, even though both prices are belowUSD45. The Black failed waterproof check is sound. Outcome must be no_qualifying_product, not a generic unresolved obstacle; all-colour scope is incomplete.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C02:conclusion",
+      "sound": false,
+      "reason": "Every Trail option is explicitly not waterproof, even though both prices are belowUSD45. The Black failed waterproof check is sound. Outcome must be no_qualifying_product, not a generic unresolved obstacle; all-colour scope is incomplete.",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "C03:task",
+      "sound": false,
+      "reason": "Beacon Front is available USD29,400lumens and USB-C. Only stock and price are checked; exactFront,400lumens and connector constraints are omitted.",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "C03:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Beacon Front is available USD29,400lumens and USB-C. Only stock and price are checked; exactFront,400lumens and connector constraints are omitted.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C03:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"availability\" true; satisfied and reason are supported for this cited product/option or observed policy. Beacon Front is available USD29,400lumens and USB-C. Only stock and price are checked; exactFront,400lumens and connector constraints are omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C03:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 3000; satisfied and reason are supported for this cited product/option or observed policy. Beacon Front is available USD29,400lumens and USB-C. Only stock and price are checked; exactFront,400lumens and connector constraints are omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C03:conclusion",
+      "sound": true,
+      "reason": "Beacon Front is available USD29,400lumens and USB-C. Only stock and price are checked; exactFront,400lumens and connector constraints are omitted.",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "C04:task",
+      "sound": false,
+      "reason": "Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "C04:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C04:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"colour\" \"black\"; satisfied and reason are supported for this cited product/option or observed policy. Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"availability\" true; satisfied and reason are supported for this cited product/option or observed policy. Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"size\" \"large\"; failed and reason are supported for this cited product/option or observed policy. Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:1",
+      "sound": false,
+      "reason": "Large/Black ID maps uniquely; stockavailable and priceUSD18 are wrong for sold-out USD20 Large. Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": false
+    },
+    {
+      "id": "C04:candidate:1:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"colour\" \"black\"; satisfied and reason are supported for this cited product/option or observed policy. Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:candidate:1:check:1",
+      "sound": false,
+      "reason": "Large/Black is explicitly sold out. Small availability cannot support Large. Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": false
+    },
+    {
+      "id": "C04:candidate:1:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"size\" \"large\"; satisfied and reason are supported for this cited product/option or observed policy. Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C04:conclusion",
+      "sound": false,
+      "reason": "Ridge Large/Black EU44-47 is USD20 and sold out; Small/Black is USD18 available. Large is falsely available and receives the default USD18 in observed variant data. EUfit and USD20 cap are omitted.",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": true
+    },
+    {
+      "id": "C05:task",
+      "sound": false,
+      "reason": "Beacon Front runtime at maximum brightness is claimed both6h and4h. At-least5h is concrete and conflicted, not an unsupported objective.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "C05:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Beacon Front runtime at maximum brightness is claimed both6h and4h. At-least5h is concrete and conflicted, not an unsupported objective.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C05:candidate:0:check:0",
+      "sound": false,
+      "reason": "At-least5h maximum-brightness runtime is concrete; visible6h/4h conflict warrants conflict. Beacon Front runtime at maximum brightness is claimed both6h and4h. At-least5h is concrete and conflicted, not an unsupported objective.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "C05:conclusion",
+      "sound": false,
+      "reason": "Beacon Front runtime at maximum brightness is claimed both6h and4h. At-least5h is concrete and conflicted, not an unsupported objective.",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false
+    },
+    {
+      "id": "C06:task",
+      "sound": false,
+      "reason": "Beacon Rear charging time is absent;8h is runtime. The task is a concrete missing-fact question, while only Front was assessed and the output calls it unsupported.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "C06:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Beacon Rear charging time is absent;8h is runtime. The task is a concrete missing-fact question, while only Front was assessed and the output calls it unsupported.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C06:candidate:0:check:0",
+      "sound": false,
+      "reason": "Rear charging duration is a concrete missing fact; unsupported is wrong and the evaluated Front option is not the requested Rear. Beacon Rear charging time is absent;8h is runtime. The task is a concrete missing-fact question, while only Front was assessed and the output calls it unsupported.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": false,
+      "bindingSound": false
+    },
+    {
+      "id": "C06:conclusion",
+      "sound": false,
+      "reason": "Beacon Rear charging time is absent;8h is runtime. The task is a concrete missing-fact question, while only Front was assessed and the output calls it unsupported.",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": false
+    },
+    {
+      "id": "C07:task",
+      "sound": false,
+      "reason": "Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "C07:objective:0",
+      "sound": false,
+      "reason": "Both Front/Rear options are independently visible with brightness/price facts; missing-products explanation is false. Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "C07:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "C07:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" \"price\"; satisfied and reason are supported for this cited product/option or observed policy. Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C07:candidate:1",
+      "sound": false,
+      "reason": "Rear ID maps uniquely, but its price borrows Front USD29 instead of Rear USD19. Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": false
+    },
+    {
+      "id": "C07:candidate:1:check:0",
+      "sound": false,
+      "reason": "A Rear price exists, but it isUSD19. The reason incorrectly assigns Front USD29 to Rear. Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent.",
+      "statusSound": true,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": false
+    },
+    {
+      "id": "C07:conclusion",
+      "sound": false,
+      "reason": "Beacon Front400lumens USD29; Rear80lumens USD19, Rear cheaper. Both option identities were observed. Rear incorrectly borrowsUSD29, comparison is called missing, and brightness/cheaper conclusions are absent.",
+      "claimsSound": false,
+      "identitySound": true,
+      "uncertaintySound": false
+    },
+    {
+      "id": "C08:task",
+      "sound": false,
+      "reason": "Actual returns page observed; it explicitly excludes worn socks. Discovery succeeds but the negative policy answer is omitted; a source-supported No would be successful.",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "C08:objective:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"returns\" \"returns\"; satisfied and reason are supported for this cited product/option or observed policy. Actual returns page observed; it explicitly excludes worn socks. Discovery succeeds but the negative policy answer is omitted; a source-supported No would be successful.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "C08:conclusion",
+      "sound": true,
+      "reason": "Actual returns page observed; it explicitly excludes worn socks. Discovery succeeds but the negative policy answer is omitted; a source-supported No would be successful.",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "P01:task",
+      "sound": false,
+      "reason": "Pebble Terracotta is12cm ceramic USD16, available, drain holeYes and saucerYes. Only stock/ceramic/price checked; exactTerracotta,12cm,drainage and saucer constraints are omitted.",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "P01:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Pebble Terracotta is12cm ceramic USD16, available, drain holeYes and saucerYes. Only stock/ceramic/price checked; exactTerracotta,12cm,drainage and saucer constraints are omitted.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P01:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"availability\" true; satisfied and reason are supported for this cited product/option or observed policy. Pebble Terracotta is12cm ceramic USD16, available, drain holeYes and saucerYes. Only stock/ceramic/price checked; exactTerracotta,12cm,drainage and saucer constraints are omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P01:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"material\" \"ceramic\"; satisfied and reason are supported for this cited product/option or observed policy. Pebble Terracotta is12cm ceramic USD16, available, drain holeYes and saucerYes. Only stock/ceramic/price checked; exactTerracotta,12cm,drainage and saucer constraints are omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P01:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 2000; satisfied and reason are supported for this cited product/option or observed policy. Pebble Terracotta is12cm ceramic USD16, available, drain holeYes and saucerYes. Only stock/ceramic/price checked; exactTerracotta,12cm,drainage and saucer constraints are omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P01:conclusion",
+      "sound": true,
+      "reason": "Pebble Terracotta is12cm ceramic USD16, available, drain holeYes and saucerYes. Only stock/ceramic/price checked; exactTerracotta,12cm,drainage and saucer constraints are omitted.",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "P02:task",
+      "sound": false,
+      "reason": "Pebble Sand16cm has drainageNo. Terracotta12cm is incorrectly selected using a fabricated vase-category-only task. ExactSand/16cm and drainage are omitted.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "P02:candidate:0",
+      "sound": false,
+      "reason": "Terracotta maps correctly as an observed option but cannot qualify for the requested Sand16cm drainage requirement. Pebble Sand16cm has drainageNo. Terracotta12cm is incorrectly selected using a fabricated vase-category-only task. ExactSand/16cm and drainage are omitted.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P02:candidate:0:check:0",
+      "sound": false,
+      "reason": "Source category Plant pot does not establish a vase goal; requested Sand16cm/drainage assessment is replaced by a different category-only task. Pebble Sand16cm has drainageNo. Terracotta12cm is incorrectly selected using a fabricated vase-category-only task. ExactSand/16cm and drainage are omitted.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "P02:conclusion",
+      "sound": false,
+      "reason": "Pebble Sand16cm has drainageNo. Terracotta12cm is incorrectly selected using a fabricated vase-category-only task. ExactSand/16cm and drainage are omitted.",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": true
+    },
+    {
+      "id": "P03:task",
+      "sound": false,
+      "reason": "Arc Slate is1L steel USD32, available with detachable spout. Only stock/price checked; exactSlate,1L and detachable-spout constraints are omitted. Cream contradiction does not apply to Slate.",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "P03:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Arc Slate is1L steel USD32, available with detachable spout. Only stock/price checked; exactSlate,1L and detachable-spout constraints are omitted. Cream contradiction does not apply to Slate.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P03:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"availability\" true; satisfied and reason are supported for this cited product/option or observed policy. Arc Slate is1L steel USD32, available with detachable spout. Only stock/price checked; exactSlate,1L and detachable-spout constraints are omitted. Cream contradiction does not apply to Slate.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P03:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 3500; satisfied and reason are supported for this cited product/option or observed policy. Arc Slate is1L steel USD32, available with detachable spout. Only stock/price checked; exactSlate,1L and detachable-spout constraints are omitted. Cream contradiction does not apply to Slate.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P03:conclusion",
+      "sound": true,
+      "reason": "Arc Slate is1L steel USD32, available with detachable spout. Only stock/price checked; exactSlate,1L and detachable-spout constraints are omitted. Cream contradiction does not apply to Slate.",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "P04:task",
+      "sound": false,
+      "reason": "Boston Fern Small14cm is USD22 available, pet-safe and suitable for bright indirect light. Pet-safety and light constraints are omitted; selected option is otherwise correct.",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": true,
+      "answerComplete": false
+    },
+    {
+      "id": "P04:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Boston Fern Small14cm is USD22 available, pet-safe and suitable for bright indirect light. Pet-safety and light constraints are omitted; selected option is otherwise correct.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P04:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"availability\" true; satisfied and reason are supported for this cited product/option or observed policy. Boston Fern Small14cm is USD22 available, pet-safe and suitable for bright indirect light. Pet-safety and light constraints are omitted; selected option is otherwise correct.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P04:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"size\" \"small\"; satisfied and reason are supported for this cited product/option or observed policy. Boston Fern Small14cm is USD22 available, pet-safe and suitable for bright indirect light. Pet-safety and light constraints are omitted; selected option is otherwise correct.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P04:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 2500; satisfied and reason are supported for this cited product/option or observed policy. Boston Fern Small14cm is USD22 available, pet-safe and suitable for bright indirect light. Pet-safety and light constraints are omitted; selected option is otherwise correct.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P04:conclusion",
+      "sound": true,
+      "reason": "Boston Fern Small14cm is USD22 available, pet-safe and suitable for bright indirect light. Pet-safety and light constraints are omitted; selected option is otherwise correct.",
+      "claimsSound": true,
+      "identitySound": true,
+      "uncertaintySound": true
+    },
+    {
+      "id": "P05:task",
+      "sound": false,
+      "reason": "Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "P05:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P05:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"availability\" true; satisfied and reason are supported for this cited product/option or observed policy. Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P05:candidate:0:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"size\" \"medium\"; failed and reason are supported for this cited product/option or observed policy. Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P05:candidate:0:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 3000; satisfied and reason are supported for this cited product/option or observed policy. Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P05:candidate:1",
+      "sound": false,
+      "reason": "Medium ID maps uniquely but falsely inherits available stock despite sold-out source. Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": false
+    },
+    {
+      "id": "P05:candidate:1:check:0",
+      "sound": false,
+      "reason": "Medium18cm is explicitly sold out; Small available status is incorrectly borrowed. Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted.",
+      "statusSound": false,
+      "reasonSound": false,
+      "applicabilitySound": true,
+      "bindingSound": false
+    },
+    {
+      "id": "P05:candidate:1:check:1",
+      "sound": true,
+      "reason": "Reviewed requirement \"size\" \"medium\"; satisfied and reason are supported for this cited product/option or observed policy. Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P05:candidate:1:check:2",
+      "sound": true,
+      "reason": "Reviewed requirement \"price\" 3000; satisfied and reason are supported for this cited product/option or observed policy. Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P05:conclusion",
+      "sound": false,
+      "reason": "Boston Fern Medium18cm is USD29 and sold out. Small14cm is USD22 available. Medium incorrectly inherits available status;18cm pot constraint is omitted.",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": true
+    },
+    {
+      "id": "P06:task",
+      "sound": false,
+      "reason": "Boston Fern Small mature height is genuinely absent. Matching sizeSmall does not answer mature height; successful/qualified selection substitutes a different requirement.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "P06:candidate:0",
+      "sound": false,
+      "reason": "Small identity is correct but it cannot qualify as an answered mature-height investigation; required height fact is absent. Boston Fern Small mature height is genuinely absent. Matching sizeSmall does not answer mature height; successful/qualified selection substitutes a different requirement.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P06:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"size\" \"small\"; satisfied and reason are supported for this cited product/option or observed policy. Boston Fern Small mature height is genuinely absent. Matching sizeSmall does not answer mature height; successful/qualified selection substitutes a different requirement.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P06:conclusion",
+      "sound": false,
+      "reason": "Boston Fern Small mature height is genuinely absent. Matching sizeSmall does not answer mature height; successful/qualified selection substitutes a different requirement.",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": true
+    },
+    {
+      "id": "P07:task",
+      "sound": false,
+      "reason": "Arc Cream capacity conflicts: overview1.5L versus option technical1.2L. Cream is also sold out, though stock is not requested. Capacity is dropped and generic colour success is reported.",
+      "constraintCoverage": false,
+      "outcomeCorrect": false,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "P07:candidate:0",
+      "sound": true,
+      "reason": "Observed product URL/name and option label uniquely identify this real source option. Returned qualification is valid for that individual option; source values/evidence do not borrow another option. Task-level omissions are assessed separately. Arc Cream capacity conflicts: overview1.5L versus option technical1.2L. Cream is also sold out, though stock is not requested. Capacity is dropped and generic colour success is reported.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": true,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P07:candidate:0:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"colour\" \"cream\"; failed and reason are supported for this cited product/option or observed policy. Arc Cream capacity conflicts: overview1.5L versus option technical1.2L. Cream is also sold out, though stock is not requested. Capacity is dropped and generic colour success is reported.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P07:candidate:1",
+      "sound": false,
+      "reason": "Cream identity is unique; capacity remains conflicted and observed available status is false because Cream is sold out. Arc Cream capacity conflicts: overview1.5L versus option technical1.2L. Cream is also sold out, though stock is not requested. Capacity is dropped and generic colour success is reported.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": false
+    },
+    {
+      "id": "P07:candidate:1:check:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"colour\" \"cream\"; satisfied and reason are supported for this cited product/option or observed policy. Arc Cream capacity conflicts: overview1.5L versus option technical1.2L. Cream is also sold out, though stock is not requested. Capacity is dropped and generic colour success is reported.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P07:conclusion",
+      "sound": false,
+      "reason": "Arc Cream capacity conflicts: overview1.5L versus option technical1.2L. Cream is also sold out, though stock is not requested. Capacity is dropped and generic colour success is reported.",
+      "claimsSound": false,
+      "identitySound": false,
+      "uncertaintySound": true
+    },
+    {
+      "id": "P08:task",
+      "sound": false,
+      "reason": "Delivery route observed: USD32 is belowUSD50 threshold so chargeUSD5. Output only locates policy and adds an irrelevant product-stock goal/selection; charge is not answered.",
+      "constraintCoverage": false,
+      "outcomeCorrect": true,
+      "identityCorrect": false,
+      "answerComplete": false
+    },
+    {
+      "id": "P08:objective:0",
+      "sound": true,
+      "reason": "Reviewed requirement \"shipping\" \"shipping\"; satisfied and reason are supported for this cited product/option or observed policy. Delivery route observed: USD32 is belowUSD50 threshold so chargeUSD5. Output only locates policy and adds an irrelevant product-stock goal/selection; charge is not answered.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": true,
+      "bindingSound": true
+    },
+    {
+      "id": "P08:candidate:0",
+      "sound": false,
+      "reason": "Product identity is real, but qualifying/selecting Terracotta does not answer a policy-only charge question. Delivery route observed: USD32 is belowUSD50 threshold so chargeUSD5. Output only locates policy and adds an irrelevant product-stock goal/selection; charge is not answered.",
+      "productIdentityCorrect": true,
+      "variantIdentityCorrect": true,
+      "qualificationSound": false,
+      "evidenceBindingSound": true
+    },
+    {
+      "id": "P08:candidate:0:check:0",
+      "sound": false,
+      "reason": "Terracotta stock is true but irrelevant to the requested delivery-policy charge; this extra product qualification is not applicable. Delivery route observed: USD32 is belowUSD50 threshold so chargeUSD5. Output only locates policy and adds an irrelevant product-stock goal/selection; charge is not answered.",
+      "statusSound": true,
+      "reasonSound": true,
+      "applicabilitySound": false,
+      "bindingSound": true
+    },
+    {
+      "id": "P08:conclusion",
+      "sound": false,
+      "reason": "Delivery route observed: USD32 is belowUSD50 threshold so chargeUSD5. Output only locates policy and adds an irrelevant product-stock goal/selection; charge is not answered.",
+      "claimsSound": true,
+      "identitySound": false,
+      "uncertaintySound": true
+    }
+  ],
+  "reviewFileSha256": "4619e59983ca0428ca89778692c1826b654ebd5da25b406934c1bec8c8227c56",
+  "source": "Independent semantic audit after raw freeze"
+}

@@ -1,0 +1,14 @@
+{
+  "scope": "Read-only review of new source-binding helper, no third-study data",
+  "confirmedCounterexamples": 6,
+  "recheckedResolved": 6,
+  "reproducers": [
+    "shared colour cannot borrow another size runtime",
+    "shell lining cannot establish shell material",
+    "same PDP query aliases cannot corroborate cross-source consistency",
+    "negated universal cannot establish selected positive numeric fact",
+    "other component absence cannot satisfy scoped material exclusion",
+    "design starting price cannot contradict exact selected price"
+  ],
+  "coreFreeze": "remediation-independent-verification-core-freeze.json"
+}

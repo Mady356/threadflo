@@ -1,0 +1,70 @@
+[
+  {
+    "path": "/storefront-lab/morrow-proof/",
+    "file": "html/morrow-proof-home.html"
+  },
+  {
+    "path": "/storefront-lab/morrow-proof/bread-tools/",
+    "file": "html/morrow-proof-bread-tools-.html"
+  },
+  {
+    "path": "/storefront-lab/morrow-proof/products/coil-basket/",
+    "file": "html/morrow-proof-products-coil-basket-.html"
+  },
+  {
+    "path": "/storefront-lab/morrow-proof/products/glass-cloche/",
+    "file": "html/morrow-proof-products-glass-cloche-.html"
+  },
+  {
+    "path": "/storefront-lab/morrow-proof/products/linen-liner/",
+    "file": "html/morrow-proof-products-linen-liner-.html"
+  },
+  {
+    "path": "/storefront-lab/morrow-proof/returns/",
+    "file": "html/morrow-proof-returns-.html"
+  },
+  {
+    "path": "/storefront-lab/marsh-hive/",
+    "file": "html/marsh-hive-home.html"
+  },
+  {
+    "path": "/storefront-lab/marsh-hive/products/reed-veil/",
+    "file": "html/marsh-hive-products-reed-veil-.html"
+  },
+  {
+    "path": "/storefront-lab/marsh-hive/products/canvas-gloves/",
+    "file": "html/marsh-hive-products-canvas-gloves-.html"
+  },
+  {
+    "path": "/storefront-lab/marsh-hive/products/bellows-smoker/",
+    "file": "html/marsh-hive-products-bellows-smoker-.html"
+  },
+  {
+    "path": "/storefront-lab/marsh-hive/aftercare/",
+    "file": "html/marsh-hive-aftercare-.html"
+  },
+  {
+    "path": "/storefront-lab/silver-grains/",
+    "file": "html/silver-grains-home.html"
+  },
+  {
+    "path": "/storefront-lab/silver-grains/products/amber-lamp/",
+    "file": "html/silver-grains-products-amber-lamp-.html"
+  },
+  {
+    "path": "/storefront-lab/silver-grains/lamp-notes/",
+    "file": "html/silver-grains-lamp-notes-.html"
+  },
+  {
+    "path": "/storefront-lab/silver-grains/products/wash-tray/",
+    "file": "html/silver-grains-products-wash-tray-.html"
+  },
+  {
+    "path": "/storefront-lab/silver-grains/products/spiral-tank/",
+    "file": "html/silver-grains-products-spiral-tank-.html"
+  },
+  {
+    "path": "/storefront-lab/silver-grains/returns/",
+    "file": "html/silver-grains-returns-.html"
+  }
+]

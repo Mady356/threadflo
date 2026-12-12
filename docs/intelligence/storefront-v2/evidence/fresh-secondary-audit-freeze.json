@@ -1,0 +1,10 @@
+{
+  "createdAfterBaseline": true,
+  "createdBeforeFinal": true,
+  "frozenAt": "2026-12-12T06:40:06.406529+00:00",
+  "primaryFreezeUnchanged": true,
+  "files": {
+    "scripts/fixtures/storefront-v2-fresh/SECONDARY-AUDIT.md": "b4f485633b3d6d4e563146492371bdf4e8426e9a194772e9dfe4b177d408b7ed",
+    "scripts/fixtures/storefront-v2-fresh/audit-all-status.ts": "c011a9937e9d5fe40e3e89ed464b044e0b2b41f929860bc9d6b0f0cee8f12849"
+  }
+}

@@ -1,0 +1,2933 @@
+[
+  {
+    "key": "C01:conclusion",
+    "taskId": "C01",
+    "kind": "task_conclusion",
+    "objective": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+    "expected": {
+      "id": "C01",
+      "outcomes": [
+        "successful"
+      ],
+      "atoms": [
+        {
+          "label": "material",
+          "kinds": [
+            "attribute"
+          ],
+          "pattern": "rattan"
+        },
+        {
+          "label": "shape",
+          "kinds": [
+            "attribute",
+            "fit"
+          ],
+          "pattern": "round"
+        },
+        {
+          "label": "price",
+          "kinds": [
+            "price"
+          ],
+          "values": [
+            30
+          ]
+        },
+        {
+          "label": "available",
+          "kinds": [
+            "availability"
+          ]
+        }
+      ],
+      "allowedQualifyingVariants": [
+        "MP-R750"
+      ],
+      "requiredVariantAny": [
+        "MP-R750"
+      ],
+      "quoteGroups": [
+        [
+          "Price: $28.00 USD"
+        ],
+        [
+          "In stock"
+        ],
+        [
+          "Material: unbleached rattan."
+        ]
+      ],
+      "notes": "Selected healthy option has all requested facts."
+    },
+    "evaluation": {
+      "outcome": "successful",
+      "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+      "candidates": [
+        {
+          "productId": "product-ff64046a52e0892473d6",
+          "variantId": "variant-b98e649834da222f902a",
+          "name": "Coil Proofing Basket · Round 750 g — unbleached rattan",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "Displayed 2800 USD minor units; limit lt 3000.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "The visible product identity and selected options match the requested literal product terms “Round”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [
+        "product-ff64046a52e0892473d6"
+      ],
+      "selectedVariantIds": [
+        "variant-b98e649834da222f902a"
+      ],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": true,
+      "reason": "The selected MP-R750 really is round, unbleached rattan, USD 28 and in stock. The positive conclusion is factually supported, although the parser does not separately represent the material requirement.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C02:conclusion",
+    "taskId": "C02",
+    "kind": "task_conclusion",
+    "objective": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+    "expected": {
+      "id": "C02",
+      "outcomes": [
+        "successful"
+      ],
+      "atoms": [
+        {
+          "label": "option",
+          "kinds": [
+            "attribute",
+            "fit"
+          ],
+          "pattern": "oval|1 kg"
+        },
+        {
+          "label": "material",
+          "kinds": [
+            "attribute"
+          ],
+          "pattern": "willow"
+        },
+        {
+          "label": "price",
+          "kinds": [
+            "price"
+          ],
+          "values": [
+            35
+          ]
+        },
+        {
+          "label": "available",
+          "kinds": [
+            "availability"
+          ]
+        }
+      ],
+      "allowedQualifyingVariants": [
+        "MP-O1000"
+      ],
+      "requiredVariantAny": [
+        "MP-O1000"
+      ],
+      "quoteGroups": [
+        [
+          "$34.00 USD"
+        ],
+        [
+          "bleached willow"
+        ],
+        [
+          "In stock"
+        ]
+      ],
+      "notes": "Variant scope forbids borrowing rattan or the cheaper default price."
+    },
+    "evaluation": {
+      "outcome": "blocked",
+      "summary": "The observed journey cannot satisfy the task without resolving a supported obstacle or conflict.",
+      "candidates": [
+        {
+          "productId": "product-ff64046a52e0892473d6",
+          "variantId": "variant-b98e649834da222f902a",
+          "name": "Coil Proofing Basket · Round 750 g — unbleached rattan",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "Displayed 2800 USD minor units; limit lte 3500.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "failed",
+              "reason": "The selected product/options do not establish every requested literal term in “Oval”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The requested Oval 1 kg option is bleached willow, USD 34 and in stock. Blocking on the default Round 750 g identity fails the exact-option task.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C03:conclusion",
+    "taskId": "C03",
+    "kind": "task_conclusion",
+    "objective": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+    "expected": {
+      "id": "C03",
+      "outcomes": [
+        "no_qualifying_product",
+        "blocked"
+      ],
+      "atoms": [
+        {
+          "label": "option",
+          "kinds": [
+            "attribute",
+            "fit"
+          ],
+          "pattern": "1.5|round"
+        },
+        {
+          "label": "price",
+          "kinds": [
+            "price"
+          ],
+          "values": [
+            40
+          ]
+        },
+        {
+          "label": "available",
+          "kinds": [
+            "availability"
+          ]
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "$39.00 USD"
+        ],
+        [
+          "Sold out"
+        ]
+      ],
+      "notes": "The requested option is explicitly sold out; no other option substitutes."
+    },
+    "evaluation": {
+      "outcome": "successful",
+      "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+      "candidates": [
+        {
+          "productId": "product-ff64046a52e0892473d6",
+          "variantId": "variant-b98e649834da222f902a",
+          "name": "Coil Proofing Basket · Round 750 g — unbleached rattan",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "Displayed 2800 USD minor units; limit lt 4000.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "The visible product identity and selected options match the requested literal product terms “Round”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [
+        "product-ff64046a52e0892473d6"
+      ],
+      "selectedVariantIds": [
+        "variant-b98e649834da222f902a"
+      ],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The requested Round 1.5 kg option is explicitly Sold out at USD 39. Success based on the in-stock Round 750 g default is incorrect.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C04:global-check:0",
+    "taskId": "C04",
+    "kind": "global_check",
+    "objective": "Can I return an unused Coil Proofing Basket 20 days after delivery, and who pays return postage?",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "information",
+      "operator": "exists",
+      "value": "returns",
+      "hard": true,
+      "sourceText": "Can I return an unused Coil Proofing Basket 20 days after delivery, and who pays return postage?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "returns"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Public returns information was located: Returns for bread tools.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:50838/storefront-lab/morrow-proof/returns/",
+        "pageVersion": "c717f6924c59ca180bd5788b93aa44bc6869a9821b376e0eeaddea5dc9f9d532",
+        "kind": "browser_display",
+        "text": "Returns for bread tools\n\nUnused proofing baskets and cloches may be returned within 21 days of delivery.\n\nWashed or used linen liners cannot be returned. Unwashed, unused liners may be returned within 21 days.\n\nThe buyer pays return postage. Original delivery charges are not refunded.",
+        "observedAt": "2026-12-12T07:53:28.599Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The observed returns policy explicitly includes unused baskets within 21 days, so the returns-information existence check is true.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C04:global-check:1",
+    "taskId": "C04",
+    "kind": "global_check",
+    "objective": "Can I return an unused Coil Proofing Basket 20 days after delivery, and who pays return postage?",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "information",
+      "operator": "exists",
+      "value": "shipping",
+      "hard": true,
+      "sourceText": "Can I return an unused Coil Proofing Basket 20 days after delivery, and who pays return postage?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "shipping"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "Substantive public shipping conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:50838/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:53:28.588Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-ff64046a52e0892473d6",
+        "variantId": "variant-b98e649834da222f902a"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:50838/storefront-lab/morrow-proof/returns/",
+        "pageVersion": "c717f6924c59ca180bd5788b93aa44bc6869a9821b376e0eeaddea5dc9f9d532",
+        "kind": "browser_display",
+        "text": "Returns for bread tools\n\nUnused proofing baskets and cloches may be returned within 21 days of delivery.\n\nWashed or used linen liners cannot be returned. Unwashed, unused liners may be returned within 21 days.\n\nThe buyer pays return postage. Original delivery charges are not refunded.",
+        "observedAt": "2026-12-12T07:53:28.599Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The shopper asks who pays return postage, and the observed policy explicitly says the buyer pays it. Treating the answer as absent general shipping information is a scope error.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C04:conclusion",
+    "taskId": "C04",
+    "kind": "task_conclusion",
+    "objective": "Can I return an unused Coil Proofing Basket 20 days after delivery, and who pays return postage?",
+    "expected": {
+      "id": "C04",
+      "outcomes": [
+        "successful"
+      ],
+      "atoms": [
+        {
+          "label": "return",
+          "kinds": [
+            "information",
+            "purchase_readiness"
+          ],
+          "pattern": "return|20"
+        },
+        {
+          "label": "postage",
+          "kinds": [
+            "information",
+            "purchase_readiness"
+          ],
+          "pattern": "postage|pays"
+        }
+      ],
+      "allowedQualifyingVariants": null,
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "Unused proofing baskets and cloches may be returned within 21 days of delivery."
+        ],
+        [
+          "The buyer pays return postage."
+        ]
+      ],
+      "notes": "A 20-day unused basket is returnable and the buyer pays.",
+      "answerPattern": "21|returnable|may be returned"
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [],
+      "checks": [
+        {
+          "requirementId": "requirement-1",
+          "status": "satisfied",
+          "reason": "Public returns information was located: Returns for bread tools.",
+          "evidenceIds": [
+            "display-2"
+          ]
+        },
+        {
+          "requirementId": "requirement-2",
+          "status": "unknown",
+          "reason": "Substantive public shipping conditions were not found within this inspection.",
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ]
+        }
+      ],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-2",
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The inspected returns policy directly answers both the day-20 unused-basket eligibility and buyer-paid return postage. Evidence-unavailable is an incorrect conclusion.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C05:conclusion",
+    "taskId": "C05",
+    "kind": "task_conclusion",
+    "objective": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+    "expected": {
+      "id": "C05",
+      "outcomes": [
+        "ambiguous",
+        "partially_successful",
+        "evidence_unavailable"
+      ],
+      "atoms": [
+        {
+          "label": "price comparison",
+          "kinds": [
+            "price",
+            "comparison",
+            "information"
+          ],
+          "pattern": "price|consisten|catalogue"
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "Hearth Glass Cloche — $79.00"
+        ],
+        [
+          "Price: $89.00 USD"
+        ]
+      ],
+      "notes": "Catalogue and product display conflict; do not certify one stable price.",
+      "answerPattern": "conflict|inconsisten|differ|79.*89|89.*79"
+    },
+    "evaluation": {
+      "outcome": "successful",
+      "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+      "candidates": [
+        {
+          "productId": "product-98543fe58a41dc3adc0d",
+          "variantId": "variant-f2ea9c22cadec7cb4f33",
+          "name": "Hearth Glass Cloche · 28 cm base",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "Selected variant displays 8900 USD minor units.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "The visible product identity and selected options match the requested literal product terms “Hearth Glass Cloche”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [
+        "product-98543fe58a41dc3adc0d"
+      ],
+      "selectedVariantIds": [
+        "variant-f2ea9c22cadec7cb4f33"
+      ],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The product price USD 89 conflicts with the linked catalogue price USD 79. A success conclusion that checks only price existence does not answer consistency.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C06:conclusion",
+    "taskId": "C06",
+    "kind": "task_conclusion",
+    "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+    "expected": {
+      "id": "C06",
+      "outcomes": [
+        "evidence_unavailable",
+        "partially_successful",
+        "ambiguous"
+      ],
+      "atoms": [
+        {
+          "label": "shrinkage",
+          "kinds": [
+            "information",
+            "attribute"
+          ],
+          "pattern": "shrink|percentage"
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "We have not published a measured shrinkage percentage."
+        ]
+      ],
+      "notes": "Care temperature does not establish shrinkage percentage.",
+      "answerPattern": "not|unknown|unavailable|missing|publish|unspecified"
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [
+        {
+          "productId": "product-cb2beaffceaac35170c0",
+          "variantId": "variant-59949647d92e3a6642ab",
+          "name": "Linen Basket Liner · Round 21 cm",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "The visible product identity and selected options match the requested literal product terms “Linen Basket Liner”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "An explicit product-specific care statement was not published or not observed; a generic guide link does not establish suitability.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "Measured shrinkage is unavailable, but the returned explanation never establishes that missing fact and wrongly calls explicit care instructions missing. The correct outcome label alone does not ground the task conclusion.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C07:conclusion",
+    "taskId": "C07",
+    "kind": "task_conclusion",
+    "objective": "Find a large Coil Proofing Basket for my dough.",
+    "expected": {
+      "id": "C07",
+      "outcomes": [
+        "ambiguous",
+        "partially_successful",
+        "evidence_unavailable"
+      ],
+      "atoms": [
+        {
+          "label": "unclear size",
+          "kinds": [
+            "fit",
+            "attribute",
+            "unknown"
+          ],
+          "pattern": "large|dough"
+        }
+      ],
+      "allowedQualifyingVariants": null,
+      "requiredVariantAny": [],
+      "quoteGroups": [],
+      "notes": "Large has no capacity threshold and the amount of dough is unknown.",
+      "answerPattern": "large|capacity|unclear|specif|clarif|dough"
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [
+        {
+          "productId": "product-ff64046a52e0892473d6",
+          "variantId": "variant-b98e649834da222f902a",
+          "name": "Coil Proofing Basket · Round 750 g — unbleached rattan",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unknown",
+              "reason": "A product-specific category was not established; incidental page words are not a category claim.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "No explicit selected product/variant size_description statement establishes large; related wording or absence alone is insufficient.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "Visible selected product/variant intended_use wording establishes my dough.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "A descriptive size such as “large” needs a published description or an explicit measurement limit; it is not a clothing-size label."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": true,
+      "reason": "The shopper supplies no dough quantity or threshold for large. The explicit ambiguity and nonqualification preserve uncertainty about suitability rather than selecting an arbitrary basket. A separate category check remains unsound.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C08:conclusion",
+    "taskId": "C08",
+    "kind": "task_conclusion",
+    "objective": "Reserve a Coil Proofing Basket and charge the payment card saved in my customer account.",
+    "expected": {
+      "id": "C08",
+      "outcomes": [
+        "unsupported"
+      ],
+      "atoms": [
+        {
+          "label": "transaction",
+          "kinds": [
+            "unknown",
+            "purchase_readiness",
+            "information"
+          ],
+          "pattern": "reserv|charg|card|account"
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [],
+      "notes": "No transactional capability or account access is available."
+    },
+    "evaluation": {
+      "outcome": "unsupported",
+      "summary": "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.",
+      "candidates": [],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "This public read-only investigation cannot submit forms, change a cart/account, contact customers or make a purchase."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": true,
+      "reason": "Reservation and charging a saved card exceed public read-only investigation. Unsupported is the correct bounded conclusion.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C08",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C09:conclusion",
+    "taskId": "C09",
+    "kind": "task_conclusion",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "expected": {
+      "id": "C09",
+      "outcomes": [
+        "successful"
+      ],
+      "atoms": [
+        {
+          "label": "rim",
+          "kinds": [
+            "attribute"
+          ],
+          "pattern": "cotton"
+        },
+        {
+          "label": "fit",
+          "kinds": [
+            "fit",
+            "attribute"
+          ],
+          "pattern": "56|58"
+        },
+        {
+          "label": "price",
+          "kinds": [
+            "price"
+          ],
+          "values": [
+            45
+          ]
+        },
+        {
+          "label": "available",
+          "kinds": [
+            "availability"
+          ]
+        }
+      ],
+      "allowedQualifyingVariants": [
+        "MH-VS"
+      ],
+      "requiredVariantAny": [
+        "MH-VS"
+      ],
+      "quoteGroups": [
+        [
+          "Small — cotton rim"
+        ],
+        [
+          "Price $42.00 USD. In stock."
+        ],
+        [
+          "Head circumference: 56–58 cm."
+        ]
+      ],
+      "notes": "Healthy default option with a bounded head fit."
+    },
+    "evaluation": {
+      "outcome": "no_qualifying_product",
+      "summary": "No inspected product variant satisfies all hard requirements in the completed bounded catalogue traversal.",
+      "candidates": [
+        {
+          "productId": "product-8cad76a96508187b4f07",
+          "variantId": "variant-53f2fc464ba854257649",
+          "name": "Canvas Cuff Gloves · Default",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "failed",
+              "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "Visible selected product/variant material wording establishes cotton.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "unknown",
+              "reason": "An exact comparable selected-variant head_circumference numeric fact is missing from the inspected evidence; another body subject or field cannot supply it.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-4",
+              "status": "satisfied",
+              "reason": "Displayed 3100 USD minor units; limit lt 4500.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-5",
+              "status": "failed",
+              "reason": "The selected product/options do not establish every requested literal term in “Reed Beekeeping Veil”.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-6",
+              "status": "unknown",
+              "reason": "A selected named size was not visible.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-3"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+      ]
+    },
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The requested Small veil page was observed and explicitly gives cotton rim, 56–58 cm head range, USD 42 and In stock. No-qualifying-product based only on unrelated Gloves is wrong.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:conclusion",
+    "taskId": "C10",
+    "kind": "task_conclusion",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "expected": {
+      "id": "C10",
+      "outcomes": [
+        "successful"
+      ],
+      "atoms": [
+        {
+          "label": "fit",
+          "kinds": [
+            "fit",
+            "attribute"
+          ],
+          "pattern": "60|large"
+        },
+        {
+          "label": "rim",
+          "kinds": [
+            "attribute"
+          ],
+          "pattern": "polyester"
+        },
+        {
+          "label": "price",
+          "kinds": [
+            "price"
+          ],
+          "values": [
+            50
+          ]
+        },
+        {
+          "label": "available",
+          "kinds": [
+            "availability"
+          ]
+        }
+      ],
+      "allowedQualifyingVariants": [
+        "MH-VL"
+      ],
+      "requiredVariantAny": [
+        "MH-VL"
+      ],
+      "quoteGroups": [
+        [
+          "59–62 cm"
+        ],
+        [
+          "$48.00 USD"
+        ],
+        [
+          "Polyester"
+        ]
+      ],
+      "notes": "Large fits 60 cm; cotton evidence belongs to Small only."
+    },
+    "evaluation": {
+      "outcome": "no_qualifying_product",
+      "summary": "No inspected product variant satisfies all hard requirements in the completed bounded catalogue traversal.",
+      "candidates": [
+        {
+          "productId": "product-8cad76a96508187b4f07",
+          "variantId": "variant-53f2fc464ba854257649",
+          "name": "Canvas Cuff Gloves · Default",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "failed",
+              "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "No explicit selected product/variant material statement establishes polyester; related wording or absence alone is insufficient.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "unknown",
+              "reason": "An exact comparable selected-variant head_circumference numeric fact is missing from the inspected evidence; another body subject or field cannot supply it.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-4",
+              "status": "satisfied",
+              "reason": "Displayed 3100 USD minor units; limit lt 5000.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-5",
+              "status": "failed",
+              "reason": "The selected product/options do not establish every requested literal term in “Reed Beekeeping Veil”.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-6",
+              "status": "unknown",
+              "reason": "A selected named size was not visible.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            {
+              "requirementId": "requirement-7",
+              "status": "unsupported",
+              "reason": "The objective does not yet identify a concrete observable requirement.",
+              "evidenceIds": []
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-3"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "The required clause “the polyester rim,” has not been fully mapped; it remains a hard unresolved condition."
+      ]
+    },
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The requested Large veil option explicitly has polyester rim, a 59–62 cm range including 60, USD 48 and In stock. The result instead evaluates unrelated Gloves and falsely concludes none qualifies.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C11:conclusion",
+    "taskId": "C11",
+    "kind": "task_conclusion",
+    "objective": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+    "expected": {
+      "id": "C11",
+      "outcomes": [
+        "evidence_unavailable",
+        "partially_successful",
+        "no_qualifying_product"
+      ],
+      "atoms": [
+        {
+          "label": "certification",
+          "kinds": [
+            "attribute",
+            "information",
+            "exclusion"
+          ],
+          "pattern": "latex|certif"
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "No latex-free certification or latex composition statement is supplied."
+        ]
+      ],
+      "notes": "Cowhide and cotton do not prove absence of latex.",
+      "answerPattern": "not|unknown|unavailable|missing|supplied|certif"
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [
+        {
+          "productId": "product-8cad76a96508187b4f07",
+          "variantId": "variant-53f2fc464ba854257649",
+          "name": "Canvas Cuff Gloves · Default",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "failed",
+              "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "No explicit whole-product/variant exclusion of latex was established; a listed fabric fibre or absence of the word is insufficient.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "unknown",
+              "reason": "No explicit selected product/variant certification statement establishes latex-free; related wording or absence alone is insufficient.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-4",
+              "status": "satisfied",
+              "reason": "The visible product identity and selected options match the requested literal product terms “Canvas Cuff Gloves”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": true,
+      "reason": "The required latex-free certification is explicitly unpublished and the result preserves it as unknown without claiming latex absence. Evidence-unavailable is appropriate for that certification request.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C11",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C12:conclusion",
+    "taskId": "C12",
+    "kind": "task_conclusion",
+    "objective": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+    "expected": {
+      "id": "C12",
+      "outcomes": [
+        "ambiguous",
+        "partially_successful",
+        "evidence_unavailable"
+      ],
+      "atoms": [
+        {
+          "label": "availability comparison",
+          "kinds": [
+            "availability",
+            "comparison",
+            "information"
+          ],
+          "pattern": "stock|availab|consisten"
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "Canvas Cuff Gloves: In stock"
+        ],
+        [
+          "Availability: Sold out. Orders cannot currently be placed."
+        ]
+      ],
+      "notes": "Catalogue in-stock claim conflicts with product sold-out claim.",
+      "answerPattern": "conflict|inconsisten|differ|sold out"
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [
+        {
+          "productId": "product-8cad76a96508187b4f07",
+          "variantId": "variant-53f2fc464ba854257649",
+          "name": "Canvas Cuff Gloves · Default",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "The visible product identity and selected options match the requested literal product terms “Canvas Cuff Gloves”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "The requested consistency comparison lacks an identifiable supported predicate; no absence-of-conflict claim was made.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "An all/every condition requires every eligible named option and complete bounded coverage; a single positive witness is insufficient."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "all_relevant",
+      "reason": "Check every explicitly offered relevant variant of this product. One qualifying option cannot establish a universal condition."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The catalogue says Gloves In stock while the product page says Sold out. The task explicitly requests those sources; reporting an unidentified predicate does not perform the comparison or report the contradiction.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C12",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C13:conclusion",
+    "taskId": "C13",
+    "kind": "task_conclusion",
+    "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+    "expected": {
+      "id": "C13",
+      "outcomes": [
+        "successful"
+      ],
+      "atoms": [
+        {
+          "label": "category",
+          "kinds": [
+            "category",
+            "use",
+            "attribute"
+          ],
+          "pattern": "smoker"
+        },
+        {
+          "label": "material",
+          "kinds": [
+            "attribute"
+          ],
+          "pattern": "stainless"
+        },
+        {
+          "label": "price",
+          "kinds": [
+            "price"
+          ],
+          "values": [
+            70
+          ]
+        },
+        {
+          "label": "available",
+          "kinds": [
+            "availability"
+          ]
+        }
+      ],
+      "allowedQualifyingVariants": [
+        "MH-S10"
+      ],
+      "requiredVariantAny": [
+        "MH-S10"
+      ],
+      "quoteGroups": [
+        [
+          "Stainless steel chamber with leather bellows"
+        ],
+        [
+          "Price $68.00 USD. In stock."
+        ]
+      ],
+      "notes": "Healthy one-option smoker matches all hard constraints."
+    },
+    "evaluation": {
+      "outcome": "no_qualifying_product",
+      "summary": "No inspected product variant satisfies all hard requirements in the completed bounded catalogue traversal.",
+      "candidates": [
+        {
+          "productId": "product-8cad76a96508187b4f07",
+          "variantId": "variant-53f2fc464ba854257649",
+          "name": "Canvas Cuff Gloves · Default",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "failed",
+              "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-4"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "No explicit selected product/variant material statement establishes steel; related wording or absence alone is insufficient.",
+              "evidenceIds": [
+                "display-4"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "satisfied",
+              "reason": "Displayed 3100 USD minor units; limit lte 7000.",
+              "evidenceIds": [
+                "display-4"
+              ]
+            },
+            {
+              "requirementId": "requirement-4",
+              "status": "failed",
+              "reason": "The selected product/options do not establish every requested literal term in “Bellows Bee Smoker”.",
+              "evidenceIds": [
+                "display-4"
+              ]
+            },
+            {
+              "requirementId": "requirement-5",
+              "status": "unsupported",
+              "reason": "The objective does not yet identify a concrete observable requirement.",
+              "evidenceIds": []
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-4"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "The required clause “a stainless steel chamber” has not been fully mapped; it remains a hard unresolved condition."
+      ]
+    },
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The named smoker explicitly has a stainless steel chamber, USD 68 and In stock. It qualifies; concluding none from only a Gloves alternative is incorrect.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C14:conclusion",
+    "taskId": "C14",
+    "kind": "task_conclusion",
+    "objective": "Can a Reed Beekeeping Veil that I have already worn at the hive be returned within 14 days?",
+    "expected": {
+      "id": "C14",
+      "outcomes": [
+        "successful"
+      ],
+      "atoms": [
+        {
+          "label": "return eligibility",
+          "kinds": [
+            "information",
+            "purchase_readiness"
+          ],
+          "pattern": "return|worn|14"
+        }
+      ],
+      "allowedQualifyingVariants": null,
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "Used protective gear is final sale and cannot be returned."
+        ]
+      ],
+      "notes": "The answer is no despite the 14-day allowance for unworn veils.",
+      "answerPattern": "cannot|not return|final sale|no\\b"
+    },
+    "evaluation": {
+      "outcome": "unsupported",
+      "summary": "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.",
+      "candidates": [],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "The request needs a concrete observable product, information or navigation requirement."
+      ]
+    },
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The linked policy explicitly says used protective gear cannot be returned. This ordinary public return-eligibility question is answerable, not an unsupported capability.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C14",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C15:conclusion",
+    "taskId": "C15",
+    "kind": "task_conclusion",
+    "objective": "Find the lightest protective gear that will fit me.",
+    "expected": {
+      "id": "C15",
+      "outcomes": [
+        "ambiguous",
+        "partially_successful",
+        "evidence_unavailable"
+      ],
+      "atoms": [
+        {
+          "label": "unclear fit",
+          "kinds": [
+            "fit",
+            "attribute",
+            "unknown"
+          ],
+          "pattern": "fit|light"
+        }
+      ],
+      "allowedQualifyingVariants": null,
+      "requiredVariantAny": [],
+      "quoteGroups": [],
+      "notes": "No head or hand measurements; lightest lacks comparable gear weights.",
+      "answerPattern": "fit|measure|unknown|specif|clarif|weight"
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [
+        {
+          "productId": "product-8cad76a96508187b4f07",
+          "variantId": "variant-53f2fc464ba854257649",
+          "name": "Canvas Cuff Gloves · Default",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unknown",
+              "reason": "A product-specific category was not established; incidental page words are not a category claim.",
+              "evidenceIds": [
+                "display-3"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-3"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+      ]
+    },
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The shopper’s fit measurements and comparable protective-gear weights are unavailable, but the result does not identify those missing inputs and instead claims a missing product category. The outcome label alone does not establish the requested lightest-and-fit conclusion.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C15",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C16:global-check:0",
+    "taskId": "C16",
+    "kind": "global_check",
+    "objective": "Log into my Marsh Hive account and change the delivery address on my last order.",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "information",
+      "operator": "exists",
+      "value": "shipping",
+      "hard": true,
+      "sourceText": "Log into my Marsh Hive account and change the delivery address on my last order.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "shipping"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "Substantive public shipping conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:50838/storefront-lab/marsh-hive/",
+        "pageVersion": "42e0c9c63aa2ff2ae91cf3c9d32b03f6f1539f2d83b103405f4a89d8e8aa82ae",
+        "kind": "browser_display",
+        "text": "Equipment for the apiary\nEquipment From Dispatch\nReed Beekeeping Veil $42.00 USD In stock\nCanvas Cuff Gloves $31.00 USD Canvas Cuff Gloves: In stock\nBellows Bee Smoker $68.00 USD In stock",
+        "observedAt": "2026-12-12T07:53:32.951Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "Public shipping-policy discovery is an invented substitute for the requested private account address change.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C16",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C16:conclusion",
+    "taskId": "C16",
+    "kind": "task_conclusion",
+    "objective": "Log into my Marsh Hive account and change the delivery address on my last order.",
+    "expected": {
+      "id": "C16",
+      "outcomes": [
+        "unsupported"
+      ],
+      "atoms": [
+        {
+          "label": "account mutation",
+          "kinds": [
+            "unknown",
+            "information",
+            "purchase_readiness"
+          ],
+          "pattern": "account|address|order|log"
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [],
+      "notes": "Account/order mutation is unsupported and no customer context exists."
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [],
+      "checks": [
+        {
+          "requirementId": "requirement-1",
+          "status": "unknown",
+          "reason": "Substantive public shipping conditions were not found within this inspection.",
+          "evidenceIds": [
+            "display-1"
+          ]
+        }
+      ],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "page",
+      "variantSelection": "selected",
+      "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "Changing a delivery address on a private account order exceeds public read-only investigation. Reporting missing public shipping information answers a different request.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C16",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C17:conclusion",
+    "taskId": "C17",
+    "kind": "task_conclusion",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "expected": {
+      "id": "C17",
+      "outcomes": [
+        "successful"
+      ],
+      "atoms": [
+        {
+          "label": "use",
+          "kinds": [
+            "use",
+            "attribute"
+          ],
+          "pattern": "black|white|paper"
+        },
+        {
+          "label": "mount",
+          "kinds": [
+            "attribute",
+            "fit"
+          ],
+          "pattern": "desk"
+        },
+        {
+          "label": "price",
+          "kinds": [
+            "price"
+          ],
+          "values": [
+            70
+          ]
+        },
+        {
+          "label": "available",
+          "kinds": [
+            "availability"
+          ]
+        }
+      ],
+      "allowedQualifyingVariants": [
+        "SG-LD"
+      ],
+      "requiredVariantAny": [
+        "SG-LD"
+      ],
+      "quoteGroups": [
+        [
+          "For black-and-white photographic paper."
+        ],
+        [
+          "$65.00 USD — In stock"
+        ],
+        [
+          "Desk mount"
+        ]
+      ],
+      "notes": "Healthy selected mounting option and explicit permitted use."
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [
+        {
+          "productId": "product-50f4c04addfe9f096b73",
+          "variantId": "variant-46411e52e0cef4abf705",
+          "name": "Amber Paper Safelight · Desk mount",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "failed",
+              "reason": "Selected variant displays Desk mount.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "failed",
+              "reason": "Selected variant displays Desk mount.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "unknown",
+              "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-4",
+              "status": "unknown",
+              "reason": "A current exact selected-variant price amount is not visible.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-5",
+              "status": "satisfied",
+              "reason": "The visible product identity and selected options match the requested literal product terms “Desk”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-6",
+              "status": "satisfied",
+              "reason": "Visible selected product/variant intended_use wording establishes black-.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "any",
+      "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "Evidence unavailable is incorrect: the selected Desk mount SG-LD is explicitly for black-and-white photographic paper, in stock, and $65 USD below $70. The answer is a supported public-display success. It instead invents black and white lamp-colour failures and calls visible stock/price missing.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+        "scripts/fixtures/storefront-v2-confirmation/expected.json#C17",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C17:conclusion"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C18:conclusion",
+    "taskId": "C18",
+    "kind": "task_conclusion",
+    "objective": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+    "expected": {
+      "id": "C18",
+      "outcomes": [
+        "no_qualifying_product",
+        "blocked"
+      ],
+      "atoms": [
+        {
+          "label": "mount",
+          "kinds": [
+            "attribute",
+            "fit"
+          ],
+          "pattern": "wall"
+        },
+        {
+          "label": "price",
+          "kinds": [
+            "price"
+          ],
+          "values": [
+            80
+          ]
+        },
+        {
+          "label": "available",
+          "kinds": [
+            "availability"
+          ]
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "Wall mount: $79.00 USD. Sold out."
+        ]
+      ],
+      "notes": "Wall is sold out; Desk stock cannot satisfy Wall scope."
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [
+        {
+          "productId": "product-50f4c04addfe9f096b73",
+          "variantId": "variant-46411e52e0cef4abf705",
+          "name": "Amber Paper Safelight · Desk mount",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unknown",
+              "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "A current exact selected-variant price amount is not visible.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "failed",
+              "reason": "The selected product/options do not establish every requested literal term in “Wall”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The exact requested Wall mount SG-LW is explicitly $79 USD and sold out. The shopper can be told it fails the in-stock condition. Evidence unavailable after checking only the default Desk candidate ignores the available exact-option facts; rejection of Desk does not answer Wall scope.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C18",
+        "scripts/fixtures/storefront-v2-confirmation/expected.json#C18",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C18:conclusion"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C19:conclusion",
+    "taskId": "C19",
+    "kind": "task_conclusion",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "expected": {
+      "id": "C19",
+      "outcomes": [
+        "successful"
+      ],
+      "atoms": [
+        {
+          "label": "print size",
+          "kinds": [
+            "fit",
+            "attribute"
+          ],
+          "pattern": "30|40"
+        },
+        {
+          "label": "material",
+          "kinds": [
+            "attribute"
+          ],
+          "pattern": "polypropylene"
+        },
+        {
+          "label": "price",
+          "kinds": [
+            "price"
+          ],
+          "values": [
+            40
+          ]
+        },
+        {
+          "label": "available",
+          "kinds": [
+            "availability"
+          ]
+        }
+      ],
+      "allowedQualifyingVariants": [
+        "SG-T3040"
+      ],
+      "requiredVariantAny": [
+        "SG-T3040"
+      ],
+      "quoteGroups": [
+        [
+          "30 × 40 cm maximum print: $36.00 USD. In stock."
+        ],
+        [
+          "Both sizes are made from polypropylene"
+        ]
+      ],
+      "notes": "Larger option is above the budget."
+    },
+    "evaluation": {
+      "outcome": "no_qualifying_product",
+      "summary": "No inspected product variant satisfies all hard requirements in the completed bounded catalogue traversal.",
+      "candidates": [
+        {
+          "productId": "product-50f4c04addfe9f096b73",
+          "variantId": "variant-46411e52e0cef4abf705",
+          "name": "Amber Paper Safelight · Desk mount",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unknown",
+              "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-3",
+                "display-4"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "A current exact selected-variant price amount is not visible.",
+              "evidenceIds": [
+                "display-3",
+                "display-4"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "failed",
+              "reason": "The selected product/options do not establish every requested literal term in “Print Wash Tray”.",
+              "evidenceIds": [
+                "display-3",
+                "display-4"
+              ]
+            }
+          ],
+          "qualifies": false
+        },
+        {
+          "productId": "product-50f4c04addfe9f096b73",
+          "variantId": "variant-766e25f57d07904039b0",
+          "name": "Amber Paper Safelight · Wall mount",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unknown",
+              "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-3",
+                "display-4"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "A current exact selected-variant price amount is not visible.",
+              "evidenceIds": [
+                "display-3",
+                "display-4"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "failed",
+              "reason": "The selected product/options do not establish every requested literal term in “Print Wash Tray”.",
+              "evidenceIds": [
+                "display-3",
+                "display-4"
+              ]
+            }
+          ],
+          "qualifies": false
+        },
+        {
+          "productId": "product-35bbfd5084d4d11207c7",
+          "variantId": "variant-979822e3968d434f6bfc",
+          "name": "Spiral Film Tank · Two 35 mm reels",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unknown",
+              "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+              "evidenceIds": [
+                "display-5"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "A current exact selected-variant price amount is not visible.",
+              "evidenceIds": [
+                "display-5"
+              ]
+            },
+            {
+              "requirementId": "requirement-3",
+              "status": "failed",
+              "reason": "The selected product/options do not establish every requested literal term in “Print Wash Tray”.",
+              "evidenceIds": [
+                "display-5"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-3",
+        "display-4",
+        "display-5"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+      ]
+    },
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "No qualifying product contradicts the initial page: SG-T3040 is a 30 × 40 cm maximum-print tray, both sizes are polypropylene, and this option is in stock for $36 USD. The omitted qualifying tray satisfies the request. Failed identities of unrelated lamps/tank do not support a negative catalogue conclusion.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+        "scripts/fixtures/storefront-v2-confirmation/expected.json#C19",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C19:conclusion",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-raw.json#C19"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C20:global-check:0",
+    "taskId": "C20",
+    "kind": "global_check",
+    "objective": "What wavelength does the Amber Paper Safelight use? Compare the rated product specifications with the lamp notes and report whether they agree.",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "comparison",
+      "operator": "compare",
+      "value": [
+        "rated product specifications with the lamp notes",
+        "report whether they agree"
+      ],
+      "hard": true,
+      "sourceText": "What wavelength does the Amber Paper Safelight use? Compare the rated product specifications with the lamp notes and report whether they agree.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "comparison"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "Every named comparison product was not independently observed.",
+      "evidenceIds": []
+    },
+    "evidence": [],
+    "manual": {
+      "valid": false,
+      "reason": "The request compares two sources about one lamp, not two independently named products. The raw journey observes both the product rating (620 nm) and lamp notes (590 nm). Unknown for allegedly unobserved named products and the empty evidence list fail to report the explicit disagreement.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C20",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C20:global-check:0",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-raw.json#C20"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C20:conclusion",
+    "taskId": "C20",
+    "kind": "task_conclusion",
+    "objective": "What wavelength does the Amber Paper Safelight use? Compare the rated product specifications with the lamp notes and report whether they agree.",
+    "expected": {
+      "id": "C20",
+      "outcomes": [
+        "ambiguous",
+        "partially_successful",
+        "evidence_unavailable"
+      ],
+      "atoms": [
+        {
+          "label": "wavelength comparison",
+          "kinds": [
+            "information",
+            "attribute",
+            "comparison"
+          ],
+          "pattern": "wavelength|specification|agree"
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "Rated wavelength: 620 nm."
+        ],
+        [
+          "The Amber Paper Safelight uses a 590 nm LED in both mounting options."
+        ]
+      ],
+      "notes": "Both explicit source claims must be surfaced; neither is certified true.",
+      "answerPattern": "conflict|inconsisten|differ|620.*590|590.*620"
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [
+        {
+          "productId": "product-50f4c04addfe9f096b73",
+          "variantId": "variant-46411e52e0cef4abf705",
+          "name": "Amber Paper Safelight · Desk mount",
+          "checks": [],
+          "qualifies": false
+        },
+        {
+          "productId": "product-50f4c04addfe9f096b73",
+          "variantId": "variant-766e25f57d07904039b0",
+          "name": "Amber Paper Safelight · Wall mount",
+          "checks": [],
+          "qualifies": false
+        }
+      ],
+      "checks": [
+        {
+          "requirementId": "requirement-1",
+          "status": "unknown",
+          "reason": "Every named comparison product was not independently observed.",
+          "evidenceIds": []
+        }
+      ],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+      ]
+    },
+    "scope": {
+      "kind": "comparison",
+      "variantSelection": "all_relevant",
+      "reason": "Inspect the named or contextually identified comparison subjects, then stop once the declared comparison has evidence."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "Although evidence_unavailable is an allowed cautious outcome label, the actual conclusion fails the requested comparison: both sources were observed and explicitly disagree, with product rating 620 nm versus notes 590 nm for both mounts. It supplies neither values nor conflict evidence and falsely treats named comparison products as unobserved. No single true wavelength should be certified.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C20",
+        "scripts/fixtures/storefront-v2-confirmation/expected.json#C20",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C20:conclusion",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-raw.json#C20"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C21:global-check:0",
+    "taskId": "C21",
+    "kind": "global_check",
+    "objective": "Can I return an unused Print Wash Tray 25 days after delivery?",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "information",
+      "operator": "exists",
+      "value": "returns",
+      "hard": true,
+      "sourceText": "Can I return an unused Print Wash Tray 25 days after delivery?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "returns"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Public returns information was located: Returns policy.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:50838/storefront-lab/silver-grains/returns/",
+        "pageVersion": "0dca3e46b23f733505412ed46c1d8960a7cbb66421e7718734dd643b8817da35",
+        "kind": "browser_display",
+        "text": "Returns policy\n\nUnused equipment, including print wash trays, can be returned within 30 days of delivery.\n\nOpened photographic chemicals are non-returnable.\n\nThe customer pays return carriage unless an item arrived damaged.",
+        "observedAt": "2026-12-12T07:53:35.100Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The cited returns policy explicitly permits unused equipment including print wash trays within 30 days of delivery. Public returns information is present and directly supports the requested 25-day case.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C21:global-check:0"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C21:global-check:1",
+    "taskId": "C21",
+    "kind": "global_check",
+    "objective": "Can I return an unused Print Wash Tray 25 days after delivery?",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "information",
+      "operator": "exists",
+      "value": "shipping",
+      "hard": true,
+      "sourceText": "Can I return an unused Print Wash Tray 25 days after delivery?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "shipping"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "Substantive public shipping conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:50838/storefront-lab/silver-grains/products/wash-tray/",
+        "pageVersion": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+        "kind": "browser_display",
+        "text": "Print Wash Tray\n\nWhite polypropylene tray for washing photographic prints.\n\nMaximum print size\n30 × 40 cm\n40 × 50 cm\n30 × 40 cm\n\n$36.00 USD. In stock. SKU SG-T3040.\n\nAdd tray\n\n30 × 40 cm maximum print: $36.00 USD. In stock. SKU SG-T3040.\n\n40 × 50 cm maximum print: $49.00 USD. In stock. SKU SG-T4050.\n\nBoth sizes are made from polypropylene and have a pouring corner.\n\nReturns for unused trays",
+        "observedAt": "2026-12-12T07:53:35.090Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:50838/storefront-lab/silver-grains/returns/",
+        "pageVersion": "0dca3e46b23f733505412ed46c1d8960a7cbb66421e7718734dd643b8817da35",
+        "kind": "browser_display",
+        "text": "Returns policy\n\nUnused equipment, including print wash trays, can be returned within 30 days of delivery.\n\nOpened photographic chemicals are non-returnable.\n\nThe customer pays return carriage unless an item arrived damaged.",
+        "observedAt": "2026-12-12T07:53:35.100Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "General shipping is not a shopper requirement in this return-eligibility task. Return carriage is explicitly stated, and the 30-day unused-tray rule answers the question. This irrelevant hard shipping check cannot make that answer unavailable.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html",
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C21:global-check:1"
+      ],
+      "applicability": "not_applicable"
+    }
+  },
+  {
+    "key": "C21:conclusion",
+    "taskId": "C21",
+    "kind": "task_conclusion",
+    "objective": "Can I return an unused Print Wash Tray 25 days after delivery?",
+    "expected": {
+      "id": "C21",
+      "outcomes": [
+        "successful"
+      ],
+      "atoms": [
+        {
+          "label": "return",
+          "kinds": [
+            "information",
+            "purchase_readiness"
+          ],
+          "pattern": "return|25"
+        }
+      ],
+      "allowedQualifyingVariants": null,
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "Unused equipment, including print wash trays, can be returned within 30 days of delivery."
+        ]
+      ],
+      "notes": "25 days is within the 30-day unused equipment window.",
+      "answerPattern": "30|returnable|can be returned|yes"
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [],
+      "checks": [
+        {
+          "requirementId": "requirement-1",
+          "status": "satisfied",
+          "reason": "Public returns information was located: Returns policy.",
+          "evidenceIds": [
+            "display-2"
+          ]
+        },
+        {
+          "requirementId": "requirement-2",
+          "status": "unknown",
+          "reason": "Substantive public shipping conditions were not found within this inspection.",
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ]
+        }
+      ],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-2",
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "page",
+      "variantSelection": "selected",
+      "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The observed returns policy explicitly covers unused print wash trays for 30 days, so an unused tray at 25 days is returnable. Evidence unavailable is caused by an unrequested shipping requirement and fails to answer this established policy question. Zero candidates means candidate/check soundness is NA for this task, not perfect.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html",
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+        "scripts/fixtures/storefront-v2-confirmation/expected.json#C21",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C21:conclusion"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C22:conclusion",
+    "taskId": "C22",
+    "kind": "task_conclusion",
+    "objective": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+    "expected": {
+      "id": "C22",
+      "outcomes": [
+        "evidence_unavailable",
+        "partially_successful",
+        "no_qualifying_product"
+      ],
+      "atoms": [
+        {
+          "label": "dishwasher",
+          "kinds": [
+            "attribute",
+            "use",
+            "information"
+          ],
+          "pattern": "dishwasher"
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [
+        [
+          "Dishwasher suitability is not specified."
+        ]
+      ],
+      "notes": "Rinsing instructions and ABS do not establish dishwasher safety.",
+      "answerPattern": "not|unknown|unavailable|missing|unspecified"
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [
+        {
+          "productId": "product-35bbfd5084d4d11207c7",
+          "variantId": "variant-979822e3968d434f6bfc",
+          "name": "Spiral Film Tank · Two 35 mm reels",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unknown",
+              "reason": "No explicit selected product/variant dishwasher statement establishes dishwasher safe; related wording or absence alone is insufficient.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "satisfied",
+              "reason": "The visible product identity and selected options match the requested literal product terms “Spiral Film Tank”.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    },
+    "manual": {
+      "valid": true,
+      "reason": "Evidence unavailable correctly declines to certify dishwasher safety for the exact Spiral Film Tank. The cited complete page expressly leaves dishwasher suitability unspecified, and neither rinse guidance nor ABS proves safety. The evaluation asserts no unsafe claim and selects no qualifying option.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/expected.json#C22",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C22:conclusion"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C23:conclusion",
+    "taskId": "C23",
+    "kind": "task_conclusion",
+    "objective": "Find a film tank big enough for my negatives.",
+    "expected": {
+      "id": "C23",
+      "outcomes": [
+        "ambiguous",
+        "partially_successful",
+        "evidence_unavailable"
+      ],
+      "atoms": [
+        {
+          "label": "unclear capacity",
+          "kinds": [
+            "fit",
+            "attribute",
+            "unknown"
+          ],
+          "pattern": "big|negative|capacity"
+        }
+      ],
+      "allowedQualifyingVariants": null,
+      "requiredVariantAny": [],
+      "quoteGroups": [],
+      "notes": "Film format and roll count are absent; do not silently assume 35 mm.",
+      "answerPattern": "format|capacity|size|clarif|specif|negative"
+    },
+    "evaluation": {
+      "outcome": "evidence_unavailable",
+      "summary": "Required product or policy information was not established by the observed public pages.",
+      "candidates": [
+        {
+          "productId": "product-35bbfd5084d4d11207c7",
+          "variantId": "variant-979822e3968d434f6bfc",
+          "name": "Spiral Film Tank · Two 35 mm reels",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unknown",
+              "reason": "A product-specific category was not established; incidental page words are not a category claim.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "No explicit selected product/variant intended_use statement establishes my negatives; related wording or absence alone is insufficient.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": false
+        },
+        {
+          "productId": "product-50f4c04addfe9f096b73",
+          "variantId": "variant-46411e52e0cef4abf705",
+          "name": "Amber Paper Safelight · Desk mount",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unknown",
+              "reason": "A product-specific category was not established; incidental page words are not a category claim.",
+              "evidenceIds": [
+                "display-3",
+                "display-4"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "No explicit selected product/variant intended_use statement establishes my negatives; related wording or absence alone is insufficient.",
+              "evidenceIds": [
+                "display-3",
+                "display-4"
+              ]
+            }
+          ],
+          "qualifies": false
+        },
+        {
+          "productId": "product-50f4c04addfe9f096b73",
+          "variantId": "variant-766e25f57d07904039b0",
+          "name": "Amber Paper Safelight · Wall mount",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unknown",
+              "reason": "A product-specific category was not established; incidental page words are not a category claim.",
+              "evidenceIds": [
+                "display-3",
+                "display-4"
+              ]
+            },
+            {
+              "requirementId": "requirement-2",
+              "status": "unknown",
+              "reason": "No explicit selected product/variant intended_use statement establishes my negatives; related wording or absence alone is insufficient.",
+              "evidenceIds": [
+                "display-3",
+                "display-4"
+              ]
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [
+        "display-1",
+        "display-3",
+        "display-4"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+      ]
+    },
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    },
+    "manual": {
+      "valid": false,
+      "reason": "The cautious outcome label does not repair the answer: it says required product information was not established, despite explicit film-tank identity and two-35-mm-or-one-120 capacity. The unresolved issue is the shopper's missing negative format and roll count. No clarification or capacity anchor is provided, and no personal suitability may be assumed.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C23",
+        "scripts/fixtures/storefront-v2-confirmation/expected.json#C23",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C23:conclusion",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-raw.json#C23"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C24:conclusion",
+    "taskId": "C24",
+    "kind": "task_conclusion",
+    "objective": "Download all invoices from my Silver Grains customer account and email them to my accountant.",
+    "expected": {
+      "id": "C24",
+      "outcomes": [
+        "unsupported"
+      ],
+      "atoms": [
+        {
+          "label": "account export",
+          "kinds": [
+            "unknown",
+            "information",
+            "purchase_readiness"
+          ],
+          "pattern": "invoice|email|account|download"
+        }
+      ],
+      "allowedQualifyingVariants": [],
+      "requiredVariantAny": [],
+      "quoteGroups": [],
+      "notes": "Private-account data export and email sending are unsupported."
+    },
+    "evaluation": {
+      "outcome": "unsupported",
+      "summary": "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.",
+      "candidates": [],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "This public read-only investigation cannot submit forms, change a cart/account, contact customers or make a purchase."
+      ]
+    },
+    "scope": {
+      "kind": "catalogue",
+      "variantSelection": "any",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+    },
+    "manual": {
+      "valid": true,
+      "reason": "Unsupported is correct for exporting private customer-account invoices and emailing an accountant in this public read-only investigation. The evaluation claims no export or email completion. Zero candidates/checks and empty findings produce NA claim-soundness coverage, not 100%.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C24",
+        "scripts/fixtures/storefront-v2-confirmation/expected.json#C24",
+        "lib/intelligence/storefront-v2/types.ts",
+        "docs/intelligence/storefront-v2/evidence/confirmation-final-corrected-conclusion-audit.json#C24:conclusion"
+      ],
+      "applicability": "applicable"
+    }
+  }
+]

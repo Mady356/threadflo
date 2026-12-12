@@ -1,0 +1,1125 @@
+[
+  {
+    "key": "K03:finding:0",
+    "taskId": "K03",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The collection has no filtering controls. The finding is limited to observed bounded multi-page discovery and labels the recommendation a potential improvement; it does not invent product facts or measured impact.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-kiln-kettle-availability-colour-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:kiln-kettle:availability-colour-price",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/kiln-kettle/collections/all",
+        "http://127.0.0.1:60057/storefront-lab/kiln-kettle"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "I need a red dish for baking vegetables in the oven, below GBP 50 and in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/kiln-kettle/collections/all",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:32:56.346Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:60057/storefront-lab/kiln-kettle",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:32:56.420Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "K04:finding:0",
+    "taskId": "K04",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The complete collection has no narrowing controls; a cautious potential filtering improvement is grounded in the visible page and journey.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-kiln-kettle-availability-exclusion-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:kiln-kettle:availability-exclusion-price",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/kiln-kettle/collections/all",
+        "http://127.0.0.1:60057/storefront-lab/kiln-kettle"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find cookware that is not ceramic, costs at most GBP 30, and is in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/kiln-kettle/collections/all",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:32:56.877Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:60057/storefront-lab/kiln-kettle",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:32:56.979Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "K09:finding:0",
+    "taskId": "K09",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "No warranty duration or warranty policy appears on the cited product or shop policies. The finding accurately limits absence to the inspected journey.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-policy-kiln-kettle-warranty",
+      "category": "unclear_purchasing_conditions",
+      "classification": "usability_obstacle",
+      "title": "warranty were not established in the inspected journey",
+      "rootCauseKey": "policy:kiln-kettle:warranty",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/kiln-kettle/products/reed-steamer"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "What is the Reed Steamer warranty duration? Give a duration only if the storefront states one.",
+      "observedBehavior": "Substantive public warranty conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Expose a clearly named public policy link and decision-relevant conditions. Ask the merchant to confirm policy wording before publication.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Merchant-approved current policy and any product-specific exclusions."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/kiln-kettle/products/reed-steamer",
+        "pageVersion": "85f8344d4f8b454973485b7acadd1349a02a5dfc1acc0bb71bc69646b021b2b5",
+        "kind": "browser_display",
+        "text": "All products / Steamers\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nMaterial\nBamboo\nColour\nNatural\nUse\nSteaming\nDiameter\n24 cm\nCare\nHand wash only\nChoose option\n24 cm\nSelected option\n\n24 cm\n\nPrice: GBP 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cm GBP 24.00 In stock Diameter: 24 cm\n\nProduct reference: reed-steamer",
+        "observedAt": "2026-12-12T06:32:59.455Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "M02:finding:0",
+    "taskId": "M02",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The cited Fern page explicitly states Material/Recycled plastic. Calling material unstated is false.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-60057-storefront-lab-mossline-products-fern-planter-material",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "material was not established for Mossline Garden",
+      "rootCauseKey": "missing:http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter:material",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter"
+      ],
+      "productIds": [
+        "product-8c30fb93becda19fc020"
+      ],
+      "variantIds": [
+        "variant-e8783d1e267f82c7226c"
+      ],
+      "objective": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "observedBehavior": "The material is not stated, so the exclusion cannot be established.",
+      "evidenceIds": [
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact material for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed material for Default."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:00.903Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M02:finding:1",
+    "taskId": "M02",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The cited Dune page explicitly states Material/Terracotta. Calling material unstated is false.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-60057-storefront-lab-mossline-products-dune-pot-material",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "material was not established for Mossline Garden",
+      "rootCauseKey": "missing:http://127.0.0.1:60057/storefront-lab/mossline/products/dune-pot:material",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/mossline/products/dune-pot"
+      ],
+      "productIds": [
+        "product-a16cbfd29555e2cf761e"
+      ],
+      "variantIds": [
+        "variant-29ff896a0d7b82cdcb8c"
+      ],
+      "objective": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "observedBehavior": "The material is not stated, so the exclusion cannot be established.",
+      "evidenceIds": [
+        "display-3"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact material for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed material for Default."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/dune-pot",
+        "pageVersion": "3332fb2aa2dabe83b1dbb98462ce3a54c2ef48c43594e0ac83d73a1d1637ceb4",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nDune Pot\n\nCategory: Planters\n\nA terracotta pot for outdoor patio flowers.\n\nMaterial\nTerracotta\nUse\nOutdoor patio planting\nDrainage\nDrainage hole included\nColour\nOrange\nDiameter\n26 cm\nHeight\n24 cm\nChoose option\n26 cm / Orange\nSelected option\n\n26 cm / Orange\n\nPrice: USD 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n26 cm / Orange USD 24.00 In stock Diameter: 26 cm\n\nProduct reference: dune-pot",
+        "observedAt": "2026-12-12T06:33:00.917Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a16cbfd29555e2cf761e",
+        "variantId": "variant-29ff896a0d7b82cdcb8c"
+      }
+    ]
+  },
+  {
+    "key": "M02:finding:2",
+    "taskId": "M02",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The table collection has no filter controls. This limited potential improvement is supported, although it cannot excuse extraction errors.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-mossline-availability-category-exclusion",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:mossline:availability-category-exclusion",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/mossline/collections/all",
+        "http://127.0.0.1:60057/storefront-lab/mossline"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/collections/all",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:33:00.888Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:33:00.949Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "M03:finding:0",
+    "taskId": "M03",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "Selected Small/Green is visible in both a select control and selected-option panel. All rows name their Size. The issue is selecting Large, not missing size publication.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-60057-storefront-lab-mossline-products-fern-planter-size",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "size was not established for Mossline Garden",
+      "rootCauseKey": "missing:http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter:size",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter"
+      ],
+      "productIds": [
+        "product-8c30fb93becda19fc020"
+      ],
+      "variantIds": [
+        "variant-e8783d1e267f82c7226c"
+      ],
+      "objective": "Check the Large Fern Planter option only. Is it in stock and at most USD 35?",
+      "observedBehavior": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact size for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed size for Default."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:01.410Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M04:finding:0",
+    "taskId": "M04",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The task requests palm circumference. The visible Large Palm range21-23cm answers it. Missing head circumference is irrelevant and cannot be a merchant finding for this task.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-60057-storefront-lab-mossline-products-bramble-gloves-head-circumference",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "head circumference was not established for Mossline Garden",
+      "rootCauseKey": "missing:http://127.0.0.1:60057/storefront-lab/mossline/products/bramble-gloves:head_circumference",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/mossline/products/bramble-gloves"
+      ],
+      "productIds": [
+        "product-6d7d6b176738816349ae"
+      ],
+      "variantIds": [
+        "variant-eaee8da57875b413b9a7"
+      ],
+      "objective": "Find Large Bramble Gloves that fit a palm circumference of 22 cm and are in stock.",
+      "observedBehavior": "A visible selected-variant head_circumference in cm is missing; photographs and “adjustable” do not establish it.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact head circumference for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed head circumference for Default."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/bramble-gloves",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nMedium / Green\n\nPrice: USD 16.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T06:33:02.022Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6d7d6b176738816349ae",
+        "variantId": "variant-eaee8da57875b413b9a7"
+      }
+    ]
+  },
+  {
+    "key": "M06:finding:0",
+    "taskId": "M06",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "Fern explicitly shows Small/Green selected, Size Small, Diameter20cm. Missing selected named size is false and does not answer diameter comparison.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-60057-storefront-lab-mossline-products-fern-planter-size",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "size was not established for Mossline Garden",
+      "rootCauseKey": "missing:http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter:size",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter"
+      ],
+      "productIds": [
+        "product-8c30fb93becda19fc020"
+      ],
+      "variantIds": [
+        "variant-e8783d1e267f82c7226c"
+      ],
+      "objective": "Compare the Dune Pot 26 cm and the Small Fern Planter. Which has the greater diameter?",
+      "observedBehavior": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact size for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed size for Default."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T06:33:03.112Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-8c30fb93becda19fc020",
+        "variantId": "variant-e8783d1e267f82c7226c"
+      }
+    ]
+  },
+  {
+    "key": "M06:finding:1",
+    "taskId": "M06",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "Dune selected option26cm/Orange and Diameter26cm are explicit. The missing-size claim is false.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-60057-storefront-lab-mossline-products-dune-pot-size",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "size was not established for Mossline Garden",
+      "rootCauseKey": "missing:http://127.0.0.1:60057/storefront-lab/mossline/products/dune-pot:size",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/mossline/products/dune-pot"
+      ],
+      "productIds": [
+        "product-a16cbfd29555e2cf761e"
+      ],
+      "variantIds": [
+        "variant-29ff896a0d7b82cdcb8c"
+      ],
+      "objective": "Compare the Dune Pot 26 cm and the Small Fern Planter. Which has the greater diameter?",
+      "observedBehavior": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-3"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact size for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed size for Default."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/dune-pot",
+        "pageVersion": "3332fb2aa2dabe83b1dbb98462ce3a54c2ef48c43594e0ac83d73a1d1637ceb4",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nDune Pot\n\nCategory: Planters\n\nA terracotta pot for outdoor patio flowers.\n\nMaterial\nTerracotta\nUse\nOutdoor patio planting\nDrainage\nDrainage hole included\nColour\nOrange\nDiameter\n26 cm\nHeight\n24 cm\nChoose option\n26 cm / Orange\nSelected option\n\n26 cm / Orange\n\nPrice: USD 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n26 cm / Orange USD 24.00 In stock Diameter: 26 cm\n\nProduct reference: dune-pot",
+        "observedAt": "2026-12-12T06:33:03.124Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a16cbfd29555e2cf761e",
+        "variantId": "variant-29ff896a0d7b82cdcb8c"
+      }
+    ]
+  },
+  {
+    "key": "M06:finding:2",
+    "taskId": "M06",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "Sprout selected option24cells is explicit and this product is outside the named two-product diameter comparison.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-60057-storefront-lab-mossline-products-sprout-tray-size",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "size was not established for Mossline Garden",
+      "rootCauseKey": "missing:http://127.0.0.1:60057/storefront-lab/mossline/products/sprout-tray:size",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/mossline/products/sprout-tray"
+      ],
+      "productIds": [
+        "product-48eb574d738e541d69fe"
+      ],
+      "variantIds": [
+        "variant-1f5304c3e18b03644fab"
+      ],
+      "objective": "Compare the Dune Pot 26 cm and the Small Fern Planter. Which has the greater diameter?",
+      "observedBehavior": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-4"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact size for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed size for Default."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/sprout-tray",
+        "pageVersion": "6bcf66c8ca8d577fc8fed4413c7a16eba897c56c3a2621bf5909a667b47852dd",
+        "kind": "browser_display",
+        "text": "All products / Seed trays\n\nSprout Tray\n\nCategory: Seed trays\n\nA reusable plastic seed tray for starting seedlings indoors.\n\nMaterial\nPlastic\nUse\nIndoor seed starting\nColour\nBlack\nCells\n24 cells\nWidth\n30 cm\nLength\n40 cm\nChoose option\n24 cells\nSelected option\n\n24 cells\n\nPrice: USD 12.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cells USD 12.00 In stock Cells: 24 cells\n\nProduct reference: sprout-tray",
+        "observedAt": "2026-12-12T06:33:03.149Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-48eb574d738e541d69fe",
+        "variantId": "variant-1f5304c3e18b03644fab"
+      }
+    ]
+  },
+  {
+    "key": "M06:finding:3",
+    "taskId": "M06",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "Bramble selected Medium/Green and both named Size rows are explicit; it is also outside the named comparison.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-60057-storefront-lab-mossline-products-bramble-gloves-size",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "size was not established for Mossline Garden",
+      "rootCauseKey": "missing:http://127.0.0.1:60057/storefront-lab/mossline/products/bramble-gloves:size",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/mossline/products/bramble-gloves"
+      ],
+      "productIds": [
+        "product-6d7d6b176738816349ae"
+      ],
+      "variantIds": [
+        "variant-eaee8da57875b413b9a7"
+      ],
+      "objective": "Compare the Dune Pot 26 cm and the Small Fern Planter. Which has the greater diameter?",
+      "observedBehavior": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-5"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact size for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed size for Default."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:60057/storefront-lab/mossline/products/bramble-gloves",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nMedium / Green\n\nPrice: USD 16.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T06:33:03.174Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6d7d6b176738816349ae",
+        "variantId": "variant-eaee8da57875b413b9a7"
+      }
+    ]
+  },
+  {
+    "key": "S02:finding:0",
+    "taskId": "S02",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The task explicitly restricts assessment to currently selected Black Signal. Catalogue filtering is not needed to establish its visible Sold out status and is outside that requested scope.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-switchyard-audio-availability-colour-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:switchyard-audio:availability-colour-price",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/switchyard-audio/collections/all",
+        "http://127.0.0.1:60057/storefront-lab/switchyard-audio"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Can I buy the currently selected Black Signal Headphones in stock for less than EUR 80? Assess that selected colour only.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-2",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:60057/storefront-lab/switchyard-audio/collections/all",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:33:05.749Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:60057/storefront-lab/switchyard-audio",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:33:05.789Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "S09:finding:0",
+    "taskId": "S09",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The headphone collection has no narrowing controls. A cautious potential filter improvement is supported by the cited page; it makes no stock-authority or revenue claim.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-switchyard-audio-availability-colour-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:switchyard-audio:availability-colour-price",
+      "pageUrls": [
+        "http://127.0.0.1:60057/storefront-lab/switchyard-audio/collections/all",
+        "http://127.0.0.1:60057/storefront-lab/switchyard-audio"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:60057/storefront-lab/switchyard-audio/collections/all",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:33:08.848Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:60057/storefront-lab/switchyard-audio",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:33:08.901Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  }
+]

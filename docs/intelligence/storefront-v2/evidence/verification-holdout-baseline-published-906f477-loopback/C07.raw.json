@@ -1,0 +1,1078 @@
+{
+  "taskId": "C07",
+  "label": "baseline-published-906f477-loopback",
+  "startedAt": "2026-12-12T08:24:06.660Z",
+  "finishedAt": "2026-12-12T08:24:07.758Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "51ad870d-1597-4465-ad49-ec64ec0775a5",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "ashgrove-cycling",
+      "name": "ashgrove-cycling",
+      "origin": "http://127.0.0.1:53738",
+      "startUrl": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+      "allowedPathPrefixes": [
+        "/storefront-lab/ashgrove-cycling/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "Compare the front and rear Beacon Ride Lights: give the brightness and price for each, and say which is cheaper.",
+      "intent": "compare",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "information",
+          "operator": "exists",
+          "value": "price",
+          "hard": true,
+          "sourceText": "Compare the front and rear Beacon Ride Lights: give the brightness and price for each, and say which is cheaper.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "price"
+        },
+        {
+          "id": "requirement-2",
+          "kind": "comparison",
+          "operator": "compare",
+          "value": [
+            "front",
+            "rear Beacon Ride Lights"
+          ],
+          "hard": true,
+          "sourceText": "Compare the front and rear Beacon Ride Lights: give the brightness and price for each, and say which is cheaper.",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "comparison"
+        }
+      ],
+      "ambiguities": [],
+      "successCondition": {
+        "description": "Required information (price): exists price; Required comparison (comparison): compare front and rear Beacon Ride Lights",
+        "requirementIds": [
+          "requirement-1",
+          "requirement-2"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "ashgrove-cycling",
+      "pages": [
+        {
+          "id": "page-de158535c07ebaa23b3c",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+          "title": "Beacon Ride Light",
+          "kind": "product",
+          "text": "All products / Beacon Ride Light\nBeacon Ride Light\n\nChoose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.\n\nCategory: Bicycle light\n\nChoose an option\n Front — $29.00 USD — In stock\n Rear — $19.00 USD — In stock\nAdd to basket\nProduct details\nWeather resistance\nIPX4\nOption specifications\nBeacon Ride Light options, prices and stock\nPosition Price Availability Brightness Connector Runtime at maximum brightness Weather resistance\nFront $29.00 USD In stock 400 lumens USB-C 4 hours IPX4\nRear $19.00 USD In stock 80 lumens Micro-USB 8 hours IPX4\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "c521837eeeccf0ecdbf2d94b5b191577b58ccc87db9032f654f9f7eaca51dd14",
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Ashgrove Cycling",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "radio",
+              "name": "Front — $29.00 USD — In stock",
+              "type": "radio",
+              "value": "beacon-front",
+              "checked": false,
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "radio",
+              "name": "Rear — $19.00 USD — In stock",
+              "type": "radio",
+              "value": "beacon-rear",
+              "checked": true,
+              "disabled": false
+            },
+            {
+              "id": "control-2",
+              "role": "button",
+              "name": "Add to basket",
+              "type": "button",
+              "value": "",
+              "disabled": false
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 12,
+          "status": 200
+        },
+        {
+          "id": "page-5571053eadd6a3ea2e58",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+          "title": "Ashgrove Cycling",
+          "kind": "collection",
+          "text": "Ashgrove Cycling\n\nUseful cycling accessories for everyday journeys.\n\nTrail Handlebar Bag\n\nHandlebar bag\n\nA reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.\n\nFrom $39.00 USD\n\nOptions: Black; Chestnut\n\nChoose options\nBeacon Ride Light\n\nBicycle light\n\nChoose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.\n\nFrom $19.00 USD\n\nOptions: Front; Rear\n\nChoose options\nRidge Merino Socks\n\nCycling socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nFrom $18.00 USD\n\nOptions: Small / Black; Medium / Rust; Large / Black\n\nChoose options\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "306bd4489f9c660cb0c70a81c732e65cbe67a35c249d1a1c9d7d7610919a4506",
+          "evidenceIds": [
+            "display-3"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Ashgrove Cycling",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "Trail Handlebar Bag",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+              "role": "link"
+            },
+            {
+              "id": "link-5",
+              "text": "Beacon Ride Light",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+              "role": "link"
+            },
+            {
+              "id": "link-6",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+              "role": "link"
+            },
+            {
+              "id": "link-7",
+              "text": "Ridge Merino Socks",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+              "role": "link"
+            },
+            {
+              "id": "link-8",
+              "text": "Choose options",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+              "role": "link"
+            },
+            {
+              "id": "link-9",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [],
+          "viewportIssues": [],
+          "loadMs": 12,
+          "status": 200
+        },
+        {
+          "id": "page-37424e99d44356258a89",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+          "title": "Trail Handlebar Bag",
+          "kind": "product",
+          "text": "All products / Trail Handlebar Bag\nTrail Handlebar Bag\n\nA reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.\n\nCategory: Handlebar bag\n\nChoose an option\n Black — $39.00 USD — In stock\n Chestnut — $42.00 USD — Sold out\nAdd to basket\nProduct details\nCapacity\n2 L\nReflective\nYes\nWater-resistant\nYes\nWaterproof\nNo\nOption specifications\nTrail Handlebar Bag options, prices and stock\nColour Price Availability Capacity Reflective Waterproof\nBlack $39.00 USD In stock 2 L Yes No\nChestnut $42.00 USD Sold out 2 L Yes No\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "2cc05fdcee8ec0fe13217d1263a74fce3638bd4f72ca32c9c4230ebb12e07910",
+          "evidenceIds": [
+            "display-4",
+            "display-5"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Ashgrove Cycling",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "radio",
+              "name": "Black — $39.00 USD — In stock",
+              "type": "radio",
+              "value": "trail-black",
+              "checked": false,
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "radio",
+              "name": "Chestnut — $42.00 USD — Sold out",
+              "type": "radio",
+              "value": "trail-chestnut",
+              "checked": true,
+              "disabled": false
+            },
+            {
+              "id": "control-2",
+              "role": "button",
+              "name": "Add to basket",
+              "type": "button",
+              "value": "",
+              "disabled": true
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 7,
+          "status": 200
+        },
+        {
+          "id": "page-738c969a51fc7ffeaf76",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+          "title": "Ridge Merino Socks",
+          "kind": "product",
+          "text": "All products / Ridge Merino Socks\nRidge Merino Socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nCategory: Cycling socks\n\nChoose an option\n Small / Black — $18.00 USD — In stock\n Medium / Rust — $20.00 USD — In stock\n Large / Black — $20.00 USD — Sold out\nAdd to basket\nProduct details\nMaterial\n70% merino wool, 30% nylon\nBreathable\nYes\nCare\nMachine wash at 30 °C\nOption specifications\nRidge Merino Socks options, prices and stock\nSize Colour Price Availability EU shoe size\nSmall Black $18.00 USD In stock 36–39\nMedium Rust $20.00 USD In stock 40–43\nLarge Black $20.00 USD Sold out 44–47\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "a04c38bb57916d0a426a7c3e8929a13f7c7fb8c9bb123a8a9a681fbac20ea1df",
+          "evidenceIds": [
+            "display-6",
+            "display-7",
+            "display-8"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Ashgrove Cycling",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "radio",
+              "name": "Small / Black — $18.00 USD — In stock",
+              "type": "radio",
+              "value": "ridge-small-black",
+              "checked": false,
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "radio",
+              "name": "Medium / Rust — $20.00 USD — In stock",
+              "type": "radio",
+              "value": "ridge-medium-rust",
+              "checked": false,
+              "disabled": false
+            },
+            {
+              "id": "control-2",
+              "role": "radio",
+              "name": "Large / Black — $20.00 USD — Sold out",
+              "type": "radio",
+              "value": "ridge-large-black",
+              "checked": true,
+              "disabled": false
+            },
+            {
+              "id": "control-3",
+              "role": "button",
+              "name": "Add to basket",
+              "type": "button",
+              "value": "",
+              "disabled": true
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 12,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-de158535c07ebaa23b3c",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+          "pageId": "page-de158535c07ebaa23b3c",
+          "name": "Beacon Ride Light",
+          "category": "Bicycle light",
+          "description": "Choose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-241478c23a7c7bc6cd46",
+              "label": "Front",
+              "options": {
+                "option": "Front"
+              },
+              "price": {
+                "amountMinor": 2900,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "weather resistance": "IPX4",
+                "category": "Bicycle light",
+                "option": "Front",
+                "description": "Choose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.",
+                "availability": "In stock"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "id": "variant-f59d5cd722925401eebd",
+              "label": "Rear",
+              "options": {
+                "option": "Rear"
+              },
+              "price": {
+                "amountMinor": 2900,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "weather resistance": "IPX4",
+                "category": "Bicycle light",
+                "option": "Rear",
+                "description": "Choose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.",
+                "availability": "In stock"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "media": []
+        },
+        {
+          "id": "product-37424e99d44356258a89",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+          "pageId": "page-37424e99d44356258a89",
+          "name": "Trail Handlebar Bag",
+          "category": "Handlebar bag",
+          "description": "A reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-e55c0e344210ae64e977",
+              "label": "Black",
+              "options": {
+                "option": "Black"
+              },
+              "price": {
+                "amountMinor": 3900,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-4"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "capacity": "2 L",
+                "reflective": "Yes",
+                "water-resistant": "Yes",
+                "waterproof": "No",
+                "category": "Handlebar bag",
+                "option": "Black",
+                "description": "A reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.",
+                "availability": "In stock"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 2,
+                  "max": 2,
+                  "unit": "l",
+                  "evidenceIds": [
+                    "display-4",
+                    "display-5"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-4",
+                "display-5"
+              ]
+            },
+            {
+              "id": "variant-191b42400e221bf8d1f8",
+              "label": "Chestnut",
+              "options": {
+                "option": "Chestnut"
+              },
+              "price": {
+                "amountMinor": 3900,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-5"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "capacity": "2 L",
+                "reflective": "Yes",
+                "water-resistant": "Yes",
+                "waterproof": "No",
+                "category": "Handlebar bag",
+                "option": "Chestnut",
+                "description": "A reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.",
+                "availability": "In stock"
+              },
+              "measurements": [
+                {
+                  "kind": "capacity",
+                  "min": 2,
+                  "max": 2,
+                  "unit": "l",
+                  "evidenceIds": [
+                    "display-5"
+                  ]
+                }
+              ],
+              "evidenceIds": [
+                "display-5"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-4",
+            "display-5"
+          ],
+          "media": []
+        },
+        {
+          "id": "product-738c969a51fc7ffeaf76",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+          "pageId": "page-738c969a51fc7ffeaf76",
+          "name": "Ridge Merino Socks",
+          "category": "Cycling socks",
+          "description": "Breathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-08bd38471a738683b225",
+              "label": "Small / Black",
+              "options": {
+                "option": "Small / Black"
+              },
+              "price": {
+                "amountMinor": 1800,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-6"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "70% merino wool, 30% nylon",
+                "breathable": "Yes",
+                "care": "Machine wash at 30 °C",
+                "category": "Cycling socks",
+                "option": "Small / Black",
+                "description": "Breathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.",
+                "availability": "In stock"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-6",
+                "display-7",
+                "display-8"
+              ]
+            },
+            {
+              "id": "variant-9a95809ec24094f1379d",
+              "label": "Medium / Rust",
+              "options": {
+                "option": "Medium / Rust"
+              },
+              "price": {
+                "amountMinor": 1800,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-7"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "70% merino wool, 30% nylon",
+                "breathable": "Yes",
+                "care": "Machine wash at 30 °C",
+                "category": "Cycling socks",
+                "option": "Medium / Rust",
+                "description": "Breathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.",
+                "availability": "In stock"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-7"
+              ]
+            },
+            {
+              "id": "variant-e73d5b8afc0997f9715f",
+              "label": "Large / Black",
+              "options": {
+                "option": "Large / Black"
+              },
+              "price": {
+                "amountMinor": 1800,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-8"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "70% merino wool, 30% nylon",
+                "breathable": "Yes",
+                "care": "Machine wash at 30 °C",
+                "category": "Cycling socks",
+                "option": "Large / Black",
+                "description": "Breathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.",
+                "availability": "In stock"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-8"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-6",
+            "display-7",
+            "display-8"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+          "pageVersion": "c521837eeeccf0ecdbf2d94b5b191577b58ccc87db9032f654f9f7eaca51dd14",
+          "kind": "browser_display",
+          "text": "All products / Beacon Ride Light\nBeacon Ride Light\n\nChoose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.\n\nCategory: Bicycle light\n\nChoose an option\n Front — $29.00 USD — In stock\n Rear — $19.00 USD — In stock\nAdd to basket\nProduct details\nWeather resistance\nIPX4\nOption specifications\nBeacon Ride Light options, prices and stock\nPosition Price Availability Brightness Connector Runtime at maximum brightness Weather resistance\nFront $29.00 USD In stock 400 lumens USB-C 4 hours IPX4\nRear $19.00 USD In stock 80 lumens Micro-USB 8 hours IPX4\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:06.980Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-de158535c07ebaa23b3c",
+          "variantId": "variant-241478c23a7c7bc6cd46"
+        },
+        {
+          "id": "display-2",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+          "pageVersion": "c521837eeeccf0ecdbf2d94b5b191577b58ccc87db9032f654f9f7eaca51dd14",
+          "kind": "browser_display",
+          "text": "All products / Beacon Ride Light\nBeacon Ride Light\n\nChoose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.\n\nCategory: Bicycle light\n\nChoose an option\n Front — $29.00 USD — In stock\n Rear — $19.00 USD — In stock\nAdd to basket\nProduct details\nWeather resistance\nIPX4\nOption specifications\nBeacon Ride Light options, prices and stock\nPosition Price Availability Brightness Connector Runtime at maximum brightness Weather resistance\nFront $29.00 USD In stock 400 lumens USB-C 4 hours IPX4\nRear $19.00 USD In stock 80 lumens Micro-USB 8 hours IPX4\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:07.153Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-de158535c07ebaa23b3c",
+          "variantId": "variant-f59d5cd722925401eebd"
+        },
+        {
+          "id": "display-3",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+          "pageVersion": "306bd4489f9c660cb0c70a81c732e65cbe67a35c249d1a1c9d7d7610919a4506",
+          "kind": "browser_display",
+          "text": "Ashgrove Cycling\n\nUseful cycling accessories for everyday journeys.\n\nTrail Handlebar Bag\n\nHandlebar bag\n\nA reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.\n\nFrom $39.00 USD\n\nOptions: Black; Chestnut\n\nChoose options\nBeacon Ride Light\n\nBicycle light\n\nChoose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.\n\nFrom $19.00 USD\n\nOptions: Front; Rear\n\nChoose options\nRidge Merino Socks\n\nCycling socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nFrom $18.00 USD\n\nOptions: Small / Black; Medium / Rust; Large / Black\n\nChoose options\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:07.171Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+        },
+        {
+          "id": "display-4",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+          "pageVersion": "2cc05fdcee8ec0fe13217d1263a74fce3638bd4f72ca32c9c4230ebb12e07910",
+          "kind": "browser_display",
+          "text": "All products / Trail Handlebar Bag\nTrail Handlebar Bag\n\nA reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.\n\nCategory: Handlebar bag\n\nChoose an option\n Black — $39.00 USD — In stock\n Chestnut — $42.00 USD — Sold out\nAdd to basket\nProduct details\nCapacity\n2 L\nReflective\nYes\nWater-resistant\nYes\nWaterproof\nNo\nOption specifications\nTrail Handlebar Bag options, prices and stock\nColour Price Availability Capacity Reflective Waterproof\nBlack $39.00 USD In stock 2 L Yes No\nChestnut $42.00 USD Sold out 2 L Yes No\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:07.182Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-37424e99d44356258a89",
+          "variantId": "variant-e55c0e344210ae64e977"
+        },
+        {
+          "id": "display-5",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+          "pageVersion": "2cc05fdcee8ec0fe13217d1263a74fce3638bd4f72ca32c9c4230ebb12e07910",
+          "kind": "browser_display",
+          "text": "All products / Trail Handlebar Bag\nTrail Handlebar Bag\n\nA reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.\n\nCategory: Handlebar bag\n\nChoose an option\n Black — $39.00 USD — In stock\n Chestnut — $42.00 USD — Sold out\nAdd to basket\nProduct details\nCapacity\n2 L\nReflective\nYes\nWater-resistant\nYes\nWaterproof\nNo\nOption specifications\nTrail Handlebar Bag options, prices and stock\nColour Price Availability Capacity Reflective Waterproof\nBlack $39.00 USD In stock 2 L Yes No\nChestnut $42.00 USD Sold out 2 L Yes No\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:07.349Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-37424e99d44356258a89",
+          "variantId": "variant-191b42400e221bf8d1f8"
+        },
+        {
+          "id": "display-6",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+          "pageVersion": "a04c38bb57916d0a426a7c3e8929a13f7c7fb8c9bb123a8a9a681fbac20ea1df",
+          "kind": "browser_display",
+          "text": "All products / Ridge Merino Socks\nRidge Merino Socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nCategory: Cycling socks\n\nChoose an option\n Small / Black — $18.00 USD — In stock\n Medium / Rust — $20.00 USD — In stock\n Large / Black — $20.00 USD — Sold out\nAdd to basket\nProduct details\nMaterial\n70% merino wool, 30% nylon\nBreathable\nYes\nCare\nMachine wash at 30 °C\nOption specifications\nRidge Merino Socks options, prices and stock\nSize Colour Price Availability EU shoe size\nSmall Black $18.00 USD In stock 36–39\nMedium Rust $20.00 USD In stock 40–43\nLarge Black $20.00 USD Sold out 44–47\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:07.367Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-738c969a51fc7ffeaf76",
+          "variantId": "variant-08bd38471a738683b225"
+        },
+        {
+          "id": "display-7",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+          "pageVersion": "a04c38bb57916d0a426a7c3e8929a13f7c7fb8c9bb123a8a9a681fbac20ea1df",
+          "kind": "browser_display",
+          "text": "All products / Ridge Merino Socks\nRidge Merino Socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nCategory: Cycling socks\n\nChoose an option\n Small / Black — $18.00 USD — In stock\n Medium / Rust — $20.00 USD — In stock\n Large / Black — $20.00 USD — Sold out\nAdd to basket\nProduct details\nMaterial\n70% merino wool, 30% nylon\nBreathable\nYes\nCare\nMachine wash at 30 °C\nOption specifications\nRidge Merino Socks options, prices and stock\nSize Colour Price Availability EU shoe size\nSmall Black $18.00 USD In stock 36–39\nMedium Rust $20.00 USD In stock 40–43\nLarge Black $20.00 USD Sold out 44–47\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:07.534Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-738c969a51fc7ffeaf76",
+          "variantId": "variant-9a95809ec24094f1379d"
+        },
+        {
+          "id": "display-8",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+          "pageVersion": "a04c38bb57916d0a426a7c3e8929a13f7c7fb8c9bb123a8a9a681fbac20ea1df",
+          "kind": "browser_display",
+          "text": "All products / Ridge Merino Socks\nRidge Merino Socks\n\nBreathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.\n\nCategory: Cycling socks\n\nChoose an option\n Small / Black — $18.00 USD — In stock\n Medium / Rust — $20.00 USD — In stock\n Large / Black — $20.00 USD — Sold out\nAdd to basket\nProduct details\nMaterial\n70% merino wool, 30% nylon\nBreathable\nYes\nCare\nMachine wash at 30 °C\nOption specifications\nRidge Merino Socks options, prices and stock\nSize Colour Price Availability EU shoe size\nSmall Black $18.00 USD In stock 36–39\nMedium Rust $20.00 USD In stock 40–43\nLarge Black $20.00 USD Sold out 44–47\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:07.688Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-738c969a51fc7ffeaf76",
+          "variantId": "variant-e73d5b8afc0997f9715f"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:24:06.660Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "depth": 0,
+        "elapsedMs": 309,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Beacon Ride Light",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "depth": 0,
+        "elapsedMs": 320,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Inspect the named or contextually identified comparison subjects, then stop once the declared comparison has evidence.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "depth": 0,
+        "elapsedMs": 320,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "select_option",
+        "target": "Rear — $19.00 USD — In stock",
+        "reason": "Inspect a visible product option without invoking a purchase action.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "depth": 0,
+        "elapsedMs": 490,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-5",
+        "action": "observe",
+        "target": "Beacon Ride Light",
+        "reason": "Record the selected radio option and its visible commercial information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "depth": 0,
+        "elapsedMs": 493,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-6",
+        "action": "follow_link",
+        "target": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+        "reason": "Follow the visible “Shop all” link to investigate relevant products and shopping conditions.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+        "depth": 1,
+        "elapsedMs": 506,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-7",
+        "action": "observe",
+        "target": "Ashgrove Cycling",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+        "depth": 1,
+        "elapsedMs": 511,
+        "evidenceIds": [
+          "display-3"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-8",
+        "action": "follow_link",
+        "target": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+        "reason": "Follow the visible “Trail Handlebar Bag” link to investigate relevant products and shopping conditions.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+        "depth": 2,
+        "elapsedMs": 518,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-9",
+        "action": "observe",
+        "target": "Trail Handlebar Bag",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+        "depth": 2,
+        "elapsedMs": 522,
+        "evidenceIds": [
+          "display-4"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-10",
+        "action": "select_option",
+        "target": "Chestnut — $42.00 USD — Sold out",
+        "reason": "Inspect a visible product option without invoking a purchase action.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+        "depth": 2,
+        "elapsedMs": 685,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-11",
+        "action": "observe",
+        "target": "Trail Handlebar Bag",
+        "reason": "Record the selected radio option and its visible commercial information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/trail-handlebar-bag",
+        "depth": 2,
+        "elapsedMs": 689,
+        "evidenceIds": [
+          "display-5"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-12",
+        "action": "follow_link",
+        "target": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "reason": "Follow the visible “Ridge Merino Socks” link to investigate relevant products and shopping conditions.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 2,
+        "elapsedMs": 702,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-13",
+        "action": "observe",
+        "target": "Ridge Merino Socks",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 2,
+        "elapsedMs": 707,
+        "evidenceIds": [
+          "display-6"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-14",
+        "action": "select_option",
+        "target": "Medium / Rust — $20.00 USD — In stock",
+        "reason": "Inspect a visible product option without invoking a purchase action.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 2,
+        "elapsedMs": 870,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-15",
+        "action": "observe",
+        "target": "Ridge Merino Socks",
+        "reason": "Record the selected radio option and its visible commercial information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 2,
+        "elapsedMs": 874,
+        "evidenceIds": [
+          "display-7"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-16",
+        "action": "select_option",
+        "target": "Large / Black — $20.00 USD — Sold out",
+        "reason": "Inspect a visible product option without invoking a purchase action.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 2,
+        "elapsedMs": 1023,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-17",
+        "action": "observe",
+        "target": "Ridge Merino Socks",
+        "reason": "Record the selected radio option and its visible commercial information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 2,
+        "elapsedMs": 1028,
+        "evidenceIds": [
+          "display-8"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-18",
+        "action": "stop",
+        "target": "comparison",
+        "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/ridge-merino-socks",
+        "depth": 2,
+        "elapsedMs": 1028,
+        "evidenceIds": [],
+        "outcome": "blocked"
+      }
+    ],
+    "evaluation": {
+      "outcome": "partially_successful",
+      "summary": "A qualifying product was observed, but another declared information or navigation requirement remains unresolved.",
+      "candidates": [
+        {
+          "productId": "product-de158535c07ebaa23b3c",
+          "variantId": "variant-241478c23a7c7bc6cd46",
+          "name": "Beacon Ride Light · Front",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "Selected variant displays 2900 USD minor units.",
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "qualifies": true
+        },
+        {
+          "productId": "product-de158535c07ebaa23b3c",
+          "variantId": "variant-f59d5cd722925401eebd",
+          "name": "Beacon Ride Light · Rear",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "Selected variant displays 2900 USD minor units.",
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [
+        {
+          "requirementId": "requirement-2",
+          "status": "unknown",
+          "reason": "Every named comparison product was not independently observed.",
+          "evidenceIds": []
+        }
+      ],
+      "selectedProductIds": [
+        "product-de158535c07ebaa23b3c"
+      ],
+      "selectedVariantIds": [
+        "variant-241478c23a7c7bc6cd46",
+        "variant-f59d5cd722925401eebd"
+      ],
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 4,
+      "interactions": 8,
+      "elapsedMs": 1098,
+      "navigationDepth": 2,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:24:06.660Z",
+    "completedAt": "2026-12-12T08:24:07.758Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "comparison",
+      "variantSelection": "all_relevant",
+      "reason": "Inspect the named or contextually identified comparison subjects, then stop once the declared comparison has evidence."
+    }
+  },
+  "error": null
+}

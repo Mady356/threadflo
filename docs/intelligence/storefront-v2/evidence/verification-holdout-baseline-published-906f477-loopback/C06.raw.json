@@ -1,0 +1,326 @@
+{
+  "taskId": "C06",
+  "label": "baseline-published-906f477-loopback",
+  "startedAt": "2026-12-12T08:24:06.307Z",
+  "finishedAt": "2026-12-12T08:24:06.660Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "057c9982-f07d-466e-a1a7-c0cc6cbdfa89",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "ashgrove-cycling",
+      "name": "ashgrove-cycling",
+      "origin": "http://127.0.0.1:53738",
+      "startUrl": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+      "allowedPathPrefixes": [
+        "/storefront-lab/ashgrove-cycling/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "How many hours does it take to fully charge the rear Beacon Ride Light?",
+      "intent": "assess",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "unknown",
+          "operator": "exists",
+          "value": "How many hours does it take to fully charge the rear Beacon Ride Light?",
+          "hard": true,
+          "sourceText": "How many hours does it take to fully charge the rear Beacon Ride Light?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ]
+        }
+      ],
+      "ambiguities": [
+        "The request needs a concrete observable product, information or navigation requirement."
+      ],
+      "successCondition": {
+        "description": "Required unknown: exists How many hours does it take to fully charge the rear Beacon Ride Light?",
+        "requirementIds": [
+          "requirement-1"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "ashgrove-cycling",
+      "pages": [
+        {
+          "id": "page-de158535c07ebaa23b3c",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+          "title": "Beacon Ride Light",
+          "kind": "product",
+          "text": "All products / Beacon Ride Light\nBeacon Ride Light\n\nChoose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.\n\nCategory: Bicycle light\n\nChoose an option\n Front — $29.00 USD — In stock\n Rear — $19.00 USD — In stock\nAdd to basket\nProduct details\nWeather resistance\nIPX4\nOption specifications\nBeacon Ride Light options, prices and stock\nPosition Price Availability Brightness Connector Runtime at maximum brightness Weather resistance\nFront $29.00 USD In stock 400 lumens USB-C 4 hours IPX4\nRear $19.00 USD In stock 80 lumens Micro-USB 8 hours IPX4\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "c521837eeeccf0ecdbf2d94b5b191577b58ccc87db9032f654f9f7eaca51dd14",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Ashgrove Cycling",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns policy",
+              "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "radio",
+              "name": "Front — $29.00 USD — In stock",
+              "type": "radio",
+              "value": "beacon-front",
+              "checked": true,
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "radio",
+              "name": "Rear — $19.00 USD — In stock",
+              "type": "radio",
+              "value": "beacon-rear",
+              "checked": false,
+              "disabled": false
+            },
+            {
+              "id": "control-2",
+              "role": "button",
+              "name": "Add to basket",
+              "type": "button",
+              "value": "",
+              "disabled": false
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 11,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-de158535c07ebaa23b3c",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+          "pageId": "page-de158535c07ebaa23b3c",
+          "name": "Beacon Ride Light",
+          "category": "Bicycle light",
+          "description": "Choose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-241478c23a7c7bc6cd46",
+              "label": "Front",
+              "options": {
+                "option": "Front"
+              },
+              "price": {
+                "amountMinor": 2900,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "weather resistance": "IPX4",
+                "category": "Bicycle light",
+                "option": "Front",
+                "description": "Choose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.",
+                "availability": "In stock"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+          "pageVersion": "c521837eeeccf0ecdbf2d94b5b191577b58ccc87db9032f654f9f7eaca51dd14",
+          "kind": "browser_display",
+          "text": "All products / Beacon Ride Light\nBeacon Ride Light\n\nChoose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.\n\nCategory: Bicycle light\n\nChoose an option\n Front — $29.00 USD — In stock\n Rear — $19.00 USD — In stock\nAdd to basket\nProduct details\nWeather resistance\nIPX4\nOption specifications\nBeacon Ride Light options, prices and stock\nPosition Price Availability Brightness Connector Runtime at maximum brightness Weather resistance\nFront $29.00 USD In stock 400 lumens USB-C 4 hours IPX4\nRear $19.00 USD In stock 80 lumens Micro-USB 8 hours IPX4\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:06.621Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-de158535c07ebaa23b3c",
+          "variantId": "variant-241478c23a7c7bc6cd46"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:24:06.307Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "depth": 0,
+        "elapsedMs": 306,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Beacon Ride Light",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "depth": 0,
+        "elapsedMs": 314,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "depth": 0,
+        "elapsedMs": 314,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "stop",
+        "target": "selected_product",
+        "reason": "The declared objective requires clarification or an unsupported action. Stop and preserve the ambiguity instead of inventing a shopping preference.",
+        "url": "http://127.0.0.1:53738/storefront-lab/ashgrove-cycling/products/beacon-ride-light",
+        "depth": 0,
+        "elapsedMs": 314,
+        "evidenceIds": [],
+        "outcome": "blocked"
+      }
+    ],
+    "evaluation": {
+      "outcome": "unsupported",
+      "summary": "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.",
+      "candidates": [
+        {
+          "productId": "product-de158535c07ebaa23b3c",
+          "variantId": "variant-241478c23a7c7bc6cd46",
+          "name": "Beacon Ride Light · Front",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unsupported",
+              "reason": "The objective does not yet identify a concrete observable requirement.",
+              "evidenceIds": []
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "The request needs a concrete observable product, information or navigation requirement."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 1,
+      "interactions": 1,
+      "elapsedMs": 353,
+      "navigationDepth": 0,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:24:06.307Z",
+    "completedAt": "2026-12-12T08:24:06.660Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "The request needs a concrete observable product, information or navigation requirement.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    }
+  },
+  "error": null
+}

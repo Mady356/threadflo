@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-12T08:34:54.229909+00:00",
+  "publishedBaselineCommit": "906f4773158e9f28c69a14ecb7821c4c2d704fe2",
+  "pr": 108,
+  "syntheticOnly": true,
+  "implementationFreeze": "remediation-independent-verification-core-freeze.json",
+  "coreMatchesFreeze": true,
+  "checks": {
+    "wholeRepositoryTypeScript": "passed",
+    "relevantESLint": "passed",
+    "v2Domain": 31,
+    "objectiveMapping": 63,
+    "contradictionVariantReasoning": 77,
+    "modelInterpretationReplay": 5,
+    "databaseAuthority": 18,
+    "genericBrowser": 22,
+    "inspectorRegressions": 10,
+    "layoutRegressions": 18,
+    "syntheticShopifyProfile": 7,
+    "durableModelQuota": 7,
+    "signedInDesktopMobile": 12,
+    "v1Domain": 10,
+    "v1Evidence": 9,
+    "v1Database": 10,
+    "v1StrictBrowser": 11,
+    "intelligencePlanner": 34,
+    "intelligenceV4Unit": "passed",
+    "intelligenceWorkspace": "passed",
+    "intelligenceExisting": "passed"
+  },
+  "actualModelCalls": 0,
+  "actualShopifyCalls": 0,
+  "providerTokens": null,
+  "actualProviderCost": null,
+  "localInfrastructureCost": null,
+  "localDemoStopped": true,
+  "localDatabaseStopped": true,
+  "temporarySessionCommitted": false,
+  "nextGeneratedConfigurationRestored": true,
+  "visualInspection": [
+    "remediation-reviewed-v2-constraints-desktop.png",
+    "remediation-reviewed-v2-general-review-mobile.png",
+    "remediation-reviewed-v2-source-backed-finding-desktop.png",
+    "remediation-reviewed-v2-reconstructed-local-preview.png"
+  ],
+  "requestedPRState": {
+    "draft": true,
+    "unmerged": true,
+    "undeployed": true
+  },
+  "branchAutomaticDeploymentDisabled": true,
+  "publicationVerification": "Exact published SHA, relevant final shared CI and team-wide deployment query are recorded in the PR metadata and delivery message.",
+  "sourceBindingReview": {
+    "confirmed": 6,
+    "recheckedResolved": 6
+  },
+  "development48": {
+    "accepted": 21,
+    "total": 48,
+    "publishedBaselineAccepted": 18,
+    "findings": {
+      "total": 30,
+      "valid": 25,
+      "invalid": 1,
+      "inconclusive": 4,
+      "repeatedPriceRecords": 12,
+      "repeatedPriceDiscrepancies": 1
+    }
+  },
+  "freshVerification": {
+    "releaseCriterionMet": false,
+    "tasks": 24,
+    "baselineAccepted": 0,
+    "finalAccepted": 1,
+    "baselineSoundConclusions": 9,
+    "finalSoundConclusions": 2,
+    "baselineSoundChecks": {
+      "valid": 52,
+      "total": 64
+    },
+    "finalSoundChecks": {
+      "valid": 53,
+      "total": 82
+    },
+    "finalPureStatusCorrect": 55,
+    "finalReasonSound": 70,
+    "finalCandidateBindings": {
+      "valid": 20,
+      "total": 30
+    },
+    "finalFindings": {
+      "valid": 1,
+      "total": 3
+    },
+    "report": "verification-holdout-report.md",
+    "machineSummary": "verification-holdout-summary.json",
+    "manifest": "verification-holdout-evidence-manifest.json",
+    "noCoreEditsAfterFinalCapture": true
+  }
+}

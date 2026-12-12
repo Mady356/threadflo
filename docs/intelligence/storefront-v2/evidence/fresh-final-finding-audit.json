@@ -1,0 +1,1371 @@
+[
+  {
+    "key": "K02:finding:0",
+    "taskId": "K02",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The task asks only the currently selected2litre option. Its39 price and Sold out state are visible on the starting page; catalogue filtering is irrelevant to that named scope.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-kiln-kettle-availability-price-unknown",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:kiln-kettle:availability-price-unknown",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Assess only the currently selected Pebble Saucepan option: can I buy it in stock for under GBP 30?",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-2",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle/collections/all",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:50:44.403Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:50:44.447Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "K03:finding:0",
+    "taskId": "K03",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The collection has no filter controls. The finding is a cautious potential improvement linked to bounded multi-page discovery, not a factual product defect or measured commercial effect.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-kiln-kettle-availability-category-colour-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:kiln-kettle:availability-category-colour-price",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "I need a red dish for baking vegetables in the oven, below GBP 50 and in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle/collections/all",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:50:44.802Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:50:44.857Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "K04:finding:0",
+    "taskId": "K04",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The collection has no narrowing controls for combined material/budget/stock constraints. Classification as potential improvement and unmeasured impact are proportionate.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-kiln-kettle-availability-category-exclusion-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:kiln-kettle:availability-category-exclusion-price",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find cookware that is not ceramic, costs at most GBP 30, and is in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle/collections/all",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:50:45.211Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:50:45.270Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "K08:finding:0",
+    "taskId": "K08",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The task names one product and1litre option. A functioning Choose option selector and explicit option table exist. Catalogue filtering is outside the requested option-selection task.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-kiln-kettle-availability-unknown-unknown",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:kiln-kettle:availability-unknown-unknown",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find the 1 litre Pebble Saucepan option with diameter no greater than 15 cm and available to buy.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-2",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle/collections/all",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:50:46.845Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:50:46.885Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "K09:finding:0",
+    "taskId": "K09",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "No warranty duration or conditions are published. The inspected Returns and delivery text concerns returns/delivery, and the finding correctly limits warranty absence to the inspected journey.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-policy-kiln-kettle-warranty",
+      "category": "unclear_purchasing_conditions",
+      "classification": "usability_obstacle",
+      "title": "warranty were not established in the inspected journey",
+      "rootCauseKey": "policy:kiln-kettle:warranty",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle/products/reed-steamer",
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle/policies",
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle/products/pebble-saucepan",
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle/products/ember-roaster",
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle/products/cove-casserole",
+        "http://127.0.0.1:62142/storefront-lab/kiln-kettle"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "What is the Reed Steamer warranty duration? Give a duration only if the storefront states one.",
+      "observedBehavior": "Substantive public warranty conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1",
+        "display-2",
+        "display-3",
+        "display-4",
+        "display-5",
+        "display-6",
+        "display-7"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Verify the public policy navigation and decision-relevant conditions; ask the merchant to confirm wording before publication.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current policy content and any product-specific conditions were not established by this inspection."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 7 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle/products/reed-steamer",
+        "pageVersion": "85f8344d4f8b454973485b7acadd1349a02a5dfc1acc0bb71bc69646b021b2b5",
+        "kind": "browser_display",
+        "text": "All products / Steamers\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nMaterial\nBamboo\nColour\nNatural\nUse\nSteaming\nDiameter\n24 cm\nCare\nHand wash only\nChoose option\n24 cm\nSelected option\n\n24 cm\n\nPrice: GBP 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cm GBP 24.00 In stock Diameter: 24 cm\n\nProduct reference: reed-steamer",
+        "observedAt": "2026-12-12T06:50:47.236Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle/policies",
+        "pageVersion": "da163544a9ad256d4f9310ab22b3bc2b2ef859560ac8a9c1bf430c978821e2cf",
+        "kind": "browser_display",
+        "text": "Returns and delivery\n\nReturns accepted within 28 days for unused cookware.\n\nDelivery costs are calculated after a delivery address is supplied.",
+        "observedAt": "2026-12-12T06:50:47.248Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle/collections/all",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:50:47.260Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle/products/pebble-saucepan",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n2 litres\n\nPrice: GBP 39.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T06:50:47.269Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle/products/ember-roaster",
+        "pageVersion": "45a7b72a3d795b61b9f5148f8f13a57fe1e20842ee80b14f48290d5442ab3d6e",
+        "kind": "browser_display",
+        "text": "All products / Roasting dishes\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nMaterial\nCeramic\nColour\nRed\nUse\nOven baking\nCare\nDishwasher safe\nWidth\n32 cm\nChoose option\nRed\nSelected option\n\nRed\n\nPrice: GBP 44.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nRed GBP 44.00 In stock Colour: Red\n\nProduct reference: ember-roaster",
+        "observedAt": "2026-12-12T06:50:47.281Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle/products/cove-casserole",
+        "pageVersion": "e61ed5c967db5000ccf682faa39336e19d96ca48002f2820f084586e849491ff",
+        "kind": "browser_display",
+        "text": "All products / Casseroles\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nMaterial\nCast iron\nColour\nBlue\nUse\nSlow cooking\nCapacity\n4 litres\nChoose option\nBlue / 4 litres\nSelected option\n\nBlue / 4 litres\n\nPrice: GBP 58.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlue / 4 litres GBP 58.00 In stock Colour: Blue; Capacity: 4 litres\n\nOven limit: safe up to 240 °C.\n\nCare card: maximum oven temperature 180 °C.\n\nProduct reference: cove-casserole",
+        "observedAt": "2026-12-12T06:50:47.294Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:62142/storefront-lab/kiln-kettle",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T06:50:47.307Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "M01:finding:0",
+    "taskId": "M01",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The table catalogue has no filter controls. A limited potential narrowing improvement is grounded, although it does not establish why product extraction failed.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-mossline-availability-category-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:mossline:availability-category-price",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/mossline"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find an available planter costing less than twenty dollars.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:48.148Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:48.198Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "M02:finding:0",
+    "taskId": "M02",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The catalogue lacks material/purpose/price/stock filters. The cautious potential improvement makes no unsupported product or revenue assertion.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-mossline-availability-category-exclusion-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:mossline:availability-category-exclusion-price",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/mossline"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:48.583Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:48.662Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "M03:finding:0",
+    "taskId": "M03",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The shopper names Large Fern only. The starting product has a Choose option control and Large/Green row with32/Sold out. Catalogue filtering is irrelevant to assessing that named option.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-mossline-attribute-availability-category-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:mossline:attribute-availability-category-price",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/mossline"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Check the Large Fern Planter option only. Is it in stock and at most USD 35?",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-2",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:49.057Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:49.106Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "M04:finding:0",
+    "taskId": "M04",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The shopper names Large Bramble and palm22cm. Product option selector and LargePalm21-23cm row exist. Catalogue filtering cannot remedy the investigator failure to evaluate those visible facts.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-mossline-attribute-availability-fit",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:mossline:attribute-availability-fit",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/mossline"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find Large Bramble Gloves that fit a palm circumference of 22 cm and are in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-2",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:49.465Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:49.512Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "M05:finding:0",
+    "taskId": "M05",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The catalogue has no combined cell-count/price/stock filters. Potential-improvement wording is proportional and grounded in absence of narrowing controls.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-mossline-category-price-unknown",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:mossline:category-price-unknown",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/mossline"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find an in-stock seed tray with at least twenty four cells under USD 15.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:49.850Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:49.903Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "M08:finding:0",
+    "taskId": "M08",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The catalogue has no colour/exclusion/budget filters. A cautious potential improvement is supported without claiming missing product facts.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-mossline-colour-price-unknown",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:mossline:colour-price-unknown",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/mossline"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find an in-stock green gardening product under USD 20, excluding gloves.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline/collections/all",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:51.053Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/mossline",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T06:50:51.105Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "S01:finding:0",
+    "taskId": "S01",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The audio collection has no wired/stock/price filters. A limited potential filtering improvement is supported; it does not prove the extraction failure was caused by discovery.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-switchyard-audio-availability-category-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:switchyard-audio:availability-category-price",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/switchyard-audio/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/switchyard-audio"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find wired headphones for under eighty euros that are in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/switchyard-audio/collections/all",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:50:52.187Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/switchyard-audio",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:50:52.244Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "S02:finding:0",
+    "taskId": "S02",
+    "automaticValid": true,
+    "manual": {
+      "valid": false,
+      "reason": "The task restricts assessment to selected Black Signal. It is visibly Sold out on the starting page. Collection filtering is unrelated to the requested selected-colour assessment.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-switchyard-audio-availability-colour-price-unknown",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:switchyard-audio:availability-colour-price-unknown",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/switchyard-audio/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/switchyard-audio"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Can I buy the currently selected Black Signal Headphones in stock for less than EUR 80? Assess that selected colour only.",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-2",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62142/storefront-lab/switchyard-audio/collections/all",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:50:52.627Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/switchyard-audio",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:50:52.665Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "S03:finding:0",
+    "taskId": "S03",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The collection has no connection/microphone/stock/price filters. Potential-improvement classification is supported, with no asserted guaranteed commercial effect.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-switchyard-audio-availability-category-price-unknown",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:switchyard-audio:availability-category-price-unknown",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/switchyard-audio/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/switchyard-audio"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find wireless headphones with no microphone, in stock below EUR 100.",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/switchyard-audio/collections/all",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:50:53.011Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/switchyard-audio",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:50:53.065Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "S09:finding:0",
+    "taskId": "S09",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The collection has no combination filter for colour/connection/stock/price. This is supported as a potential improvement and does not assert unseen inventory.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-switchyard-audio-availability-category-colour-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:switchyard-audio:availability-category-colour-price",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/switchyard-audio/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/switchyard-audio"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/switchyard-audio/collections/all",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:50:55.323Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/switchyard-audio",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:50:55.377Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "S10:finding:0",
+    "taskId": "S10",
+    "automaticValid": true,
+    "manual": {
+      "valid": true,
+      "reason": "The collection has no battery-duration/stock/price filters. The recommendation remains a potential improvement with unmeasured impact and is not a false product fact.",
+      "reviewer": "independent holdout author",
+      "scope": "immutable public fixture truth and cited raw browser evidence"
+    },
+    "finding": {
+      "id": "finding-filters-switchyard-audio-availability-category-price-unknown",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:switchyard-audio:availability-category-price-unknown",
+      "pageUrls": [
+        "http://127.0.0.1:62142/storefront-lab/switchyard-audio/collections/all",
+        "http://127.0.0.1:62142/storefront-lab/switchyard-audio"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find headphones with at least twenty five hours of battery life, in stock for at most EUR 100.",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62142/storefront-lab/switchyard-audio/collections/all",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:50:55.726Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62142/storefront-lab/switchyard-audio",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T06:50:55.779Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  }
+]

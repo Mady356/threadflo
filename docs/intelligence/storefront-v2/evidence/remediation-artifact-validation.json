@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-12T08:40:17.862568+00:00",
+  "historicalAndFinalManifests": [
+    {
+      "manifest": "fresh-study-final-manifest.json",
+      "artifactsVerified": 33
+    },
+    {
+      "manifest": "confirmation-final-report-freeze.json",
+      "artifactsVerified": 75
+    },
+    {
+      "manifest": "verification-holdout-evidence-manifest.json",
+      "artifactsVerified": 95
+    }
+  ],
+  "currentCoreMatchesFrozenCandidate": true,
+  "changedFilesScanned": 295,
+  "newOrChangedJSONParsed": 201,
+  "localFixtureCredentialsOrPrivateKeyMatches": 0,
+  "generatedNextConfigurationRestored": true
+}

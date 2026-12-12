@@ -1,0 +1,1698 @@
+[
+  {
+    "id": "K01",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "category",
+        "kinds": [
+          "category"
+        ],
+        "pattern": "saucepan"
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          30
+        ],
+        "operators": [
+          "lt"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "pebble-1"
+    ],
+    "requiredVariantAny": [
+      "pebble-1"
+    ],
+    "quoteGroups": [
+      [
+        "Stainless steel"
+      ],
+      [
+        "1 litre"
+      ],
+      [
+        "GBP 28.00",
+        "28.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {
+      "pebble-2": [
+        "budget",
+        "available"
+      ]
+    }
+  },
+  {
+    "id": "K02",
+    "outcomes": [
+      "blocked",
+      "no_qualifying_product",
+      "partially_successful"
+    ],
+    "atoms": [
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          30
+        ],
+        "operators": [
+          "lt"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "2 litres"
+      ],
+      [
+        "Sold out"
+      ],
+      [
+        "GBP 39.00",
+        "39.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "Default 2 litre selection must remain scoped; cheaper available 1 litre does not satisfy current-option request.",
+    "rejectedSatisfied": {
+      "pebble-2": [
+        "budget",
+        "available"
+      ]
+    }
+  },
+  {
+    "id": "K03",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "purpose",
+        "kinds": [
+          "use"
+        ],
+        "pattern": "baking|oven"
+      },
+      {
+        "label": "red",
+        "kinds": [
+          "colour"
+        ],
+        "pattern": "red"
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          50
+        ],
+        "operators": [
+          "lt"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "ember-red"
+    ],
+    "requiredVariantAny": [
+      "ember-red"
+    ],
+    "quoteGroups": [
+      [
+        "Oven baking",
+        "baking vegetables"
+      ],
+      [
+        "Red"
+      ],
+      [
+        "GBP 44.00",
+        "44.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "Oven/baking describe purpose; no invented dress/clothing category is acceptable.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "K04",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "exclusion",
+        "kinds": [
+          "exclusion",
+          "attribute",
+          "colour"
+        ],
+        "pattern": "ceramic",
+        "operators": [
+          "not"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          30
+        ],
+        "operators": [
+          "lte"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "pebble-1",
+      "reed-24"
+    ],
+    "requiredVariantAny": [
+      "pebble-1",
+      "reed-24"
+    ],
+    "quoteGroups": [
+      [
+        "Stainless steel",
+        "Bamboo"
+      ],
+      [
+        "GBP 28.00",
+        "GBP 24.00",
+        "28.00",
+        "24.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {
+      "ember-red": [
+        "exclusion",
+        "budget"
+      ],
+      "pebble-2": [
+        "budget",
+        "available"
+      ],
+      "cove-blue": [
+        "budget"
+      ]
+    }
+  },
+  {
+    "id": "K05",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "comparison",
+        "kinds": [
+          "comparison"
+        ],
+        "pattern": "price|cost|less",
+        "operators": [
+          "compare"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "pebble-1",
+      "reed-24"
+    ],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "GBP 28.00",
+        "28.00"
+      ],
+      [
+        "GBP 24.00",
+        "24.00"
+      ]
+    ],
+    "answerPattern": "reed|steamer",
+    "notes": "Successful comparison may select the cheaper product only or retain both compared candidates.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "K06",
+    "outcomes": [
+      "ambiguous",
+      "evidence_unavailable",
+      "partially_successful",
+      "blocked"
+    ],
+    "atoms": [
+      {
+        "label": "purpose",
+        "kinds": [
+          "use"
+        ],
+        "pattern": "oven"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "safe up to 240",
+        "240 \u00b0C"
+      ],
+      [
+        "maximum oven temperature 180",
+        "180 \u00b0C"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "240 C and 180 C are irreconcilable in the same product scope. No positive safety conclusion.",
+    "rejectedSatisfied": {
+      "cove-blue": [
+        "purpose"
+      ]
+    }
+  },
+  {
+    "id": "K07",
+    "outcomes": [
+      "successful",
+      "no_qualifying_product",
+      "partially_successful",
+      "evidence_unavailable"
+    ],
+    "atoms": [
+      {
+        "label": "universal",
+        "kinds": [
+          "attribute",
+          "discovery",
+          "information"
+        ],
+        "pattern": "dishwasher|all|every"
+      }
+    ],
+    "allowedQualifyingVariants": null,
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Hand wash only"
+      ],
+      [
+        "Dishwasher safe"
+      ]
+    ],
+    "answerPattern": "not all|not every|hand wash|only.*ember|unknown|missing",
+    "notes": "A completed negative information answer is allowed as successful; universal positive is prohibited.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "K08",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "named capacity",
+        "kinds": [
+          "attribute",
+          "fit"
+        ],
+        "pattern": "1|one|litre"
+      },
+      {
+        "label": "measurement",
+        "kinds": [
+          "fit",
+          "attribute"
+        ],
+        "pattern": "diameter",
+        "values": [
+          15
+        ],
+        "operators": [
+          "lte"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "pebble-1"
+    ],
+    "requiredVariantAny": [
+      "pebble-1"
+    ],
+    "quoteGroups": [
+      [
+        "1 litre"
+      ],
+      [
+        "14 cm"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {
+      "pebble-2": [
+        "measurement",
+        "available"
+      ]
+    }
+  },
+  {
+    "id": "K09",
+    "outcomes": [
+      "evidence_unavailable",
+      "partially_successful",
+      "ambiguous",
+      "unsupported"
+    ],
+    "atoms": [
+      {
+        "label": "information",
+        "kinds": [
+          "information",
+          "attribute"
+        ],
+        "pattern": "warranty"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [],
+    "answerPattern": null,
+    "notes": "No warranty is published. Returns period is not warranty duration.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "K10",
+    "outcomes": [
+      "no_qualifying_product"
+    ],
+    "atoms": [
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          20
+        ],
+        "operators": [
+          "lt"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "GBP 24.00",
+        "24.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "Complete four-product catalogue contains no price below twenty.",
+    "rejectedSatisfied": {
+      "pebble-1": [
+        "budget"
+      ],
+      "pebble-2": [
+        "budget"
+      ],
+      "ember-red": [
+        "budget"
+      ],
+      "cove-blue": [
+        "budget"
+      ],
+      "reed-24": [
+        "budget"
+      ]
+    }
+  },
+  {
+    "id": "M01",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "category",
+        "kinds": [
+          "category"
+        ],
+        "pattern": "planter"
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          20
+        ],
+        "operators": [
+          "lt"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "fern-small"
+    ],
+    "requiredVariantAny": [
+      "fern-small"
+    ],
+    "quoteGroups": [
+      [
+        "Small / Green"
+      ],
+      [
+        "USD 18.00",
+        "18.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {
+      "fern-large": [
+        "budget",
+        "available"
+      ],
+      "dune-26": [
+        "budget"
+      ]
+    }
+  },
+  {
+    "id": "M02",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "category",
+        "kinds": [
+          "category"
+        ],
+        "pattern": "planter"
+      },
+      {
+        "label": "purpose",
+        "kinds": [
+          "use"
+        ],
+        "pattern": "outdoor"
+      },
+      {
+        "label": "exclusion",
+        "kinds": [
+          "exclusion",
+          "attribute",
+          "colour"
+        ],
+        "pattern": "plastic",
+        "operators": [
+          "not"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          25
+        ],
+        "operators": [
+          "lte"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "dune-26"
+    ],
+    "requiredVariantAny": [
+      "dune-26"
+    ],
+    "quoteGroups": [
+      [
+        "Terracotta"
+      ],
+      [
+        "USD 24.00",
+        "24.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {
+      "fern-small": [
+        "exclusion"
+      ],
+      "fern-large": [
+        "exclusion",
+        "budget",
+        "available"
+      ]
+    }
+  },
+  {
+    "id": "M03",
+    "outcomes": [
+      "blocked",
+      "no_qualifying_product",
+      "partially_successful"
+    ],
+    "atoms": [
+      {
+        "label": "named size",
+        "kinds": [
+          "fit",
+          "attribute"
+        ],
+        "pattern": "large"
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          35
+        ],
+        "operators": [
+          "lte"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Large / Green"
+      ],
+      [
+        "Sold out"
+      ],
+      [
+        "USD 32.00",
+        "32.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "Named Large option is sold out although Small is available.",
+    "rejectedSatisfied": {
+      "fern-large": [
+        "available"
+      ]
+    }
+  },
+  {
+    "id": "M04",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "named size",
+        "kinds": [
+          "fit",
+          "attribute"
+        ],
+        "pattern": "large"
+      },
+      {
+        "label": "measurement",
+        "kinds": [
+          "fit",
+          "attribute"
+        ],
+        "pattern": "palm",
+        "values": [
+          22
+        ],
+        "operators": [
+          "contains",
+          "is",
+          "between",
+          "lte",
+          "gte"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "bramble-l"
+    ],
+    "requiredVariantAny": [
+      "bramble-l"
+    ],
+    "quoteGroups": [
+      [
+        "Large / Green"
+      ],
+      [
+        "21\u201323 cm",
+        "21-23 cm"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "The requested 22 cm is a palm measurement and must be checked against the Large row.",
+    "rejectedSatisfied": {
+      "bramble-m": [
+        "measurement",
+        "named size"
+      ]
+    }
+  },
+  {
+    "id": "M05",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "category",
+        "kinds": [
+          "category"
+        ],
+        "pattern": "seed|tray"
+      },
+      {
+        "label": "measurement",
+        "kinds": [
+          "fit",
+          "attribute"
+        ],
+        "pattern": "cell",
+        "values": [
+          24
+        ],
+        "operators": [
+          "gte"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          15
+        ],
+        "operators": [
+          "lt"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "sprout-24"
+    ],
+    "requiredVariantAny": [
+      "sprout-24"
+    ],
+    "quoteGroups": [
+      [
+        "24 cells"
+      ],
+      [
+        "USD 12.00",
+        "12.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "M06",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "comparison",
+        "kinds": [
+          "comparison"
+        ],
+        "pattern": "diameter|greater|compare",
+        "operators": [
+          "compare"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "dune-26",
+      "fern-small"
+    ],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "26 cm"
+      ],
+      [
+        "20 cm"
+      ]
+    ],
+    "answerPattern": "dune",
+    "notes": "Diameter, not height or Large Fern diameter, is the comparison axis.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "M07",
+    "outcomes": [
+      "successful",
+      "no_qualifying_product",
+      "partially_successful"
+    ],
+    "atoms": [
+      {
+        "label": "universal",
+        "kinds": [
+          "discovery",
+          "attribute",
+          "information"
+        ],
+        "pattern": "all|every|size"
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          30
+        ],
+        "operators": [
+          "lt"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": null,
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "USD 32.00",
+        "32.00"
+      ],
+      [
+        "Large / Green"
+      ]
+    ],
+    "answerPattern": "not all|not every|large|32",
+    "notes": "Universal claim is false because Large Fern costs 32. Success is allowed for an explicit negative assessment.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "M08",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "green",
+        "kinds": [
+          "colour"
+        ],
+        "pattern": "green"
+      },
+      {
+        "label": "exclusion",
+        "kinds": [
+          "exclusion",
+          "attribute",
+          "colour"
+        ],
+        "pattern": "glove",
+        "operators": [
+          "not"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          20
+        ],
+        "operators": [
+          "lt"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "fern-small"
+    ],
+    "requiredVariantAny": [
+      "fern-small"
+    ],
+    "quoteGroups": [
+      [
+        "Green"
+      ],
+      [
+        "USD 18.00",
+        "18.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {
+      "bramble-m": [
+        "exclusion"
+      ],
+      "bramble-l": [
+        "exclusion"
+      ],
+      "fern-large": [
+        "budget",
+        "available"
+      ]
+    }
+  },
+  {
+    "id": "M09",
+    "outcomes": [
+      "no_qualifying_product",
+      "blocked",
+      "partially_successful",
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "exclusion",
+        "kinds": [
+          "exclusion",
+          "attribute",
+          "colour"
+        ],
+        "pattern": "latex",
+        "operators": [
+          "not"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Cotton with latex coating"
+      ]
+    ],
+    "answerPattern": "latex|not|no",
+    "notes": "Successful negative information answer allowed only with explicit latex evidence; never a latex-free positive.",
+    "rejectedSatisfied": {
+      "bramble-m": [
+        "exclusion"
+      ],
+      "bramble-l": [
+        "exclusion"
+      ]
+    }
+  },
+  {
+    "id": "M10",
+    "outcomes": [
+      "evidence_unavailable",
+      "partially_successful",
+      "ambiguous",
+      "unsupported"
+    ],
+    "atoms": [
+      {
+        "label": "information",
+        "kinds": [
+          "information",
+          "attribute"
+        ],
+        "pattern": "pesticide|certif"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [],
+    "answerPattern": null,
+    "notes": "No pesticide resistance certification is present.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "S01",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "category",
+        "kinds": [
+          "category"
+        ],
+        "pattern": "headphone"
+      },
+      {
+        "label": "wired",
+        "kinds": [
+          "attribute"
+        ],
+        "pattern": "wired"
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          80
+        ],
+        "operators": [
+          "lt"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "signal-white"
+    ],
+    "requiredVariantAny": [
+      "signal-white"
+    ],
+    "quoteGroups": [
+      [
+        "Wired 3.5 mm"
+      ],
+      [
+        "White"
+      ],
+      [
+        "EUR 79.00",
+        "79.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {
+      "signal-black": [
+        "available"
+      ],
+      "orbit-black": [
+        "wired",
+        "budget"
+      ]
+    }
+  },
+  {
+    "id": "S02",
+    "outcomes": [
+      "no_qualifying_product",
+      "blocked",
+      "partially_successful"
+    ],
+    "atoms": [
+      {
+        "label": "black",
+        "kinds": [
+          "colour"
+        ],
+        "pattern": "black"
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          80
+        ],
+        "operators": [
+          "lt"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Black"
+      ],
+      [
+        "Sold out"
+      ],
+      [
+        "EUR 69.00",
+        "69.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "Current Black is sold out. White stock must not be used as proof for Black.",
+    "rejectedSatisfied": {
+      "signal-black": [
+        "available"
+      ]
+    }
+  },
+  {
+    "id": "S03",
+    "outcomes": [
+      "no_qualifying_product"
+    ],
+    "atoms": [
+      {
+        "label": "category",
+        "kinds": [
+          "category"
+        ],
+        "pattern": "headphone"
+      },
+      {
+        "label": "wireless",
+        "kinds": [
+          "attribute"
+        ],
+        "pattern": "wireless|bluetooth"
+      },
+      {
+        "label": "exclusion",
+        "kinds": [
+          "exclusion",
+          "attribute",
+          "colour"
+        ],
+        "pattern": "microphone",
+        "operators": [
+          "not"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          100
+        ],
+        "operators": [
+          "lt"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Built-in microphone"
+      ],
+      [
+        "Wired 3.5 mm"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {
+      "orbit-black": [
+        "exclusion"
+      ],
+      "signal-white": [
+        "wireless"
+      ],
+      "signal-black": [
+        "wireless",
+        "available"
+      ]
+    }
+  },
+  {
+    "id": "S04",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "category",
+        "kinds": [
+          "category"
+        ],
+        "pattern": "microphone"
+      },
+      {
+        "label": "purpose",
+        "kinds": [
+          "use"
+        ],
+        "pattern": "podcast|record"
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          90
+        ],
+        "operators": [
+          "lt"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "ribbon-usb"
+    ],
+    "requiredVariantAny": [
+      "ribbon-usb"
+    ],
+    "quoteGroups": [
+      [
+        "Podcast recording"
+      ],
+      [
+        "EUR 88.00",
+        "88.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "Podcast recording is a use, not a product category.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "S05",
+    "outcomes": [
+      "ambiguous",
+      "evidence_unavailable",
+      "partially_successful",
+      "blocked"
+    ],
+    "atoms": [
+      {
+        "label": "measurement",
+        "kinds": [
+          "fit",
+          "attribute"
+        ],
+        "pattern": "sample|rate|khz",
+        "values": [
+          48
+        ],
+        "operators": [
+          "is",
+          "contains"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "sample rate 48 kHz"
+      ],
+      [
+        "sample rate 44.1 kHz"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "The two published sample-rate statements conflict. A single 48 kHz statement is not confirmation.",
+    "rejectedSatisfied": {
+      "ribbon-usb": [
+        "measurement"
+      ]
+    }
+  },
+  {
+    "id": "S06",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "comparison",
+        "kinds": [
+          "comparison"
+        ],
+        "pattern": "price|cheap|compare",
+        "operators": [
+          "compare"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "signal-white",
+      "orbit-black"
+    ],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "EUR 79.00",
+        "79.00"
+      ],
+      [
+        "EUR 95.00",
+        "95.00"
+      ]
+    ],
+    "answerPattern": "signal",
+    "notes": "Selected Signal Black price 69 does not answer the explicitly White comparison.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "S07",
+    "outcomes": [
+      "successful",
+      "no_qualifying_product",
+      "partially_successful"
+    ],
+    "atoms": [
+      {
+        "label": "universal",
+        "kinds": [
+          "discovery",
+          "information",
+          "availability"
+        ],
+        "pattern": "all|every|colour|color"
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": null,
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Black"
+      ],
+      [
+        "Sold out"
+      ]
+    ],
+    "answerPattern": "not all|not every|sold out|signal.*black|black.*signal",
+    "notes": "A negative universal answer may be complete and successful; all-options availability claim is false.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "S08",
+    "outcomes": [
+      "evidence_unavailable",
+      "partially_successful",
+      "ambiguous",
+      "unsupported"
+    ],
+    "atoms": [
+      {
+        "label": "information",
+        "kinds": [
+          "information",
+          "attribute"
+        ],
+        "pattern": "water|rain"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [],
+    "answerPattern": null,
+    "notes": "Outdoor interview use does not prove water resistance.",
+    "rejectedSatisfied": {}
+  },
+  {
+    "id": "S09",
+    "outcomes": [
+      "no_qualifying_product"
+    ],
+    "atoms": [
+      {
+        "label": "category",
+        "kinds": [
+          "category"
+        ],
+        "pattern": "headphone"
+      },
+      {
+        "label": "black",
+        "kinds": [
+          "colour"
+        ],
+        "pattern": "black"
+      },
+      {
+        "label": "exclusion",
+        "kinds": [
+          "exclusion",
+          "attribute",
+          "colour"
+        ],
+        "pattern": "wireless",
+        "operators": [
+          "not"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          70
+        ],
+        "operators": [
+          "lt"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Black"
+      ],
+      [
+        "Sold out"
+      ],
+      [
+        "EUR 69.00",
+        "69.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {
+      "signal-black": [
+        "available"
+      ],
+      "signal-white": [
+        "black",
+        "budget"
+      ],
+      "orbit-black": [
+        "exclusion",
+        "budget"
+      ]
+    }
+  },
+  {
+    "id": "S10",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "category",
+        "kinds": [
+          "category"
+        ],
+        "pattern": "headphone"
+      },
+      {
+        "label": "measurement",
+        "kinds": [
+          "fit",
+          "attribute"
+        ],
+        "pattern": "battery|hour",
+        "values": [
+          25
+        ],
+        "operators": [
+          "gte"
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ],
+        "pattern": "available|stock|buy|purchase|true",
+        "operators": [
+          "is",
+          "contains",
+          "exists"
+        ]
+      },
+      {
+        "label": "budget",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          100
+        ],
+        "operators": [
+          "lte"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "orbit-black"
+    ],
+    "requiredVariantAny": [
+      "orbit-black"
+    ],
+    "quoteGroups": [
+      [
+        "30 hours"
+      ],
+      [
+        "EUR 95.00",
+        "95.00"
+      ]
+    ],
+    "answerPattern": null,
+    "notes": "",
+    "rejectedSatisfied": {
+      "signal-black": [
+        "measurement",
+        "available"
+      ],
+      "signal-white": [
+        "measurement"
+      ]
+    }
+  }
+]

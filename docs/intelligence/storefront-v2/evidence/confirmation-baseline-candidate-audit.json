@@ -1,0 +1,3801 @@
+[
+  {
+    "key": "C01:candidate:0:check:0",
+    "taskId": "C01",
+    "objective": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:31.295Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The selected MP-R750 is explicitly In stock; public stock is correctly kept separate from internal inventory.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C01:candidate:0:check:1",
+    "taskId": "C01",
+    "objective": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 3000,
+      "hard": true,
+      "sourceText": "Assess the selected Round 750 g Coil Proofing Basket: I need unbleached rattan, a round shape, a price below $30, and an option that is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 2800 USD minor units; limit lt 3000.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:31.295Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The selected MP-R750 price is USD 28, which is strictly below USD 30.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C02:candidate:0:check:0",
+    "taskId": "C02",
+    "objective": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:31.667Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "MP-R750 itself is publicly in stock. This truthful alternative-candidate fact does not establish the requested Oval option; its identity check rejects it.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C02:candidate:0:check:1",
+    "taskId": "C02",
+    "objective": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "information",
+      "operator": "exists",
+      "value": "price",
+      "hard": true,
+      "sourceText": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Selected variant displays 2800 USD minor units.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:31.667Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "MP-R750 itself displays USD 28. The statement is true for this labelled candidate, but does not answer the requested Oval price.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C02:candidate:0:check:2",
+    "taskId": "C02",
+    "objective": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Oval",
+      "hard": true,
+      "sourceText": "Choose the Oval 1 kg option of the Coil Proofing Basket. Does that exact option have bleached willow, cost no more than $35, and remain in stock?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Oval”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:31.667Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The candidate is Round 750 g rather than the requested Oval 1 kg, so rejecting its Oval identity is supported.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C03:candidate:0:check:0",
+    "taskId": "C03",
+    "objective": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:32.000Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The labelled MP-R750 candidate is in stock. This does not establish stock for the requested MP-R1500 and cannot justify the task conclusion.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C03:candidate:0:check:1",
+    "taskId": "C03",
+    "objective": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 4000,
+      "hard": true,
+      "sourceText": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 2800 USD minor units; limit lt 4000.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:32.000Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The labelled MP-R750 candidate costs USD 28, below 40. Its price must not be transferred to MP-R1500.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C03:candidate:0:check:2",
+    "taskId": "C03",
+    "objective": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Round",
+      "hard": true,
+      "sourceText": "Can I buy the Round 1.5 kg Coil Proofing Basket now for under $40? It must be in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Round”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:32.000Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "MP-R750 is round, so the narrow literal Round claim is true; the omitted 1.5 kg scope makes the task conclusion invalid.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C05:candidate:0:check:0",
+    "taskId": "C05",
+    "objective": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+    "product": "Hearth Glass Cloche",
+    "variant": "MP-C28",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "baking cloche",
+        "collectionPrice": 79,
+        "oven temperature": "240 °C",
+        "microwave safe": false
+      },
+      "variant": {
+        "sku": "MP-C28",
+        "label": "28 cm base",
+        "options": {
+          "Cloche size": "28 cm base"
+        },
+        "price": 89,
+        "available": true,
+        "attributes": {
+          "material": "borosilicate glass lid and cordierite base",
+          "size": "28 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "glass",
+      "hard": true,
+      "sourceText": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "material"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Visible material statement includes “glass”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/glass-cloche/",
+        "pageVersion": "43c6d4792102de0db1ab7118ba8d1db45c8baf7816a042bf13ef011195a82c5d",
+        "kind": "browser_display",
+        "text": "Hearth Glass Cloche\n\nA borosilicate glass lid on a cordierite baking base.\n\nPrice: $89.00 USD\n\nIn stock\n\nCloche size\n28 cm base\nAdd cloche to bag\n\nSKU: MP-C28\n\nOven safe up to 240 °C. Not microwave safe.\n\nThe 28 cm base fits one round loaf.\n\nBack to bread tools and listed prices",
+        "observedAt": "2026-12-12T07:08:32.717Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-ed9f34b66113821b6975",
+        "variantId": "variant-9009ad5ac67d0aa7528c"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The cloche description explicitly states a borosilicate glass lid.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C05:candidate:0:check:1",
+    "taskId": "C05",
+    "objective": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+    "product": "Hearth Glass Cloche",
+    "variant": "MP-C28",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "baking cloche",
+        "collectionPrice": 79,
+        "oven temperature": "240 °C",
+        "microwave safe": false
+      },
+      "variant": {
+        "sku": "MP-C28",
+        "label": "28 cm base",
+        "options": {
+          "Cloche size": "28 cm base"
+        },
+        "price": 89,
+        "available": true,
+        "attributes": {
+          "material": "borosilicate glass lid and cordierite base",
+          "size": "28 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "information",
+      "operator": "exists",
+      "value": "price",
+      "hard": true,
+      "sourceText": "Check the Hearth Glass Cloche price against the Bread tools catalogue. Can the displayed price be confirmed consistently?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Selected variant displays 8900 USD minor units.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/glass-cloche/",
+        "pageVersion": "43c6d4792102de0db1ab7118ba8d1db45c8baf7816a042bf13ef011195a82c5d",
+        "kind": "browser_display",
+        "text": "Hearth Glass Cloche\n\nA borosilicate glass lid on a cordierite baking base.\n\nPrice: $89.00 USD\n\nIn stock\n\nCloche size\n28 cm base\nAdd cloche to bag\n\nSKU: MP-C28\n\nOven safe up to 240 °C. Not microwave safe.\n\nThe 28 cm base fits one round loaf.\n\nBack to bread tools and listed prices",
+        "observedAt": "2026-12-12T07:08:32.717Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-ed9f34b66113821b6975",
+        "variantId": "variant-9009ad5ac67d0aa7528c"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The product page does display USD 89. This narrow price-existence claim is true; consistent pricing is not established because the catalogue says USD 79.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C06:candidate:0:check:0",
+    "taskId": "C06",
+    "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+    "product": "Linen Basket Liner",
+    "variant": "MP-L21",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "basket liner",
+        "care": "Machine wash at 30 °C and air dry.",
+        "shrinkage percentage": null
+      },
+      "variant": {
+        "sku": "MP-L21",
+        "label": "Round 21 cm",
+        "options": {
+          "Liner size": "Round 21 cm"
+        },
+        "price": 18,
+        "available": true,
+        "attributes": {
+          "material": "100% unbleached flax linen",
+          "size": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "linen",
+      "hard": true,
+      "sourceText": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "material"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "No explicit material statement establishes “linen” for this product/variant.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/linen-liner/",
+        "pageVersion": "82d62a73731e145ecaac36744f9b6dd66bde810d675ba27c12756367621b50c6",
+        "kind": "browser_display",
+        "text": "Linen Basket Liner\n\nPrice: $18.00 USD\n\nIn stock\n\nMade from 100% unbleached flax linen.\n\nLiner size\nRound 21 cm\nAdd liner to bag\n\nSKU: MP-L21\n\nFits our 21 cm round basket. Machine wash at 30 °C and air dry.\n\nWe have not published a measured shrinkage percentage.\n\nLiner return conditions",
+        "observedAt": "2026-12-12T07:08:33.040Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-144ac89e07981ed5bdc0",
+        "variantId": "variant-87c986614e2117dfd4f9"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The cited product text explicitly says Made from 100% unbleached flax linen; the assertion that no explicit linen material statement exists is false.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C06:candidate:0:check:1",
+    "taskId": "C06",
+    "objective": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+    "product": "Linen Basket Liner",
+    "variant": "MP-L21",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "basket liner",
+        "care": "Machine wash at 30 °C and air dry.",
+        "shrinkage percentage": null
+      },
+      "variant": {
+        "sku": "MP-L21",
+        "label": "Round 21 cm",
+        "options": {
+          "Liner size": "Round 21 cm"
+        },
+        "price": 18,
+        "available": true,
+        "attributes": {
+          "material": "100% unbleached flax linen",
+          "size": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "information",
+      "operator": "exists",
+      "value": "care",
+      "hard": true,
+      "sourceText": "What measured percentage will the Linen Basket Liner shrink after washing at 30 °C? I need the percentage before ordering.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "care"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "An explicit product-specific care statement was not published or not observed; a generic guide link does not establish suitability.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/linen-liner/",
+        "pageVersion": "82d62a73731e145ecaac36744f9b6dd66bde810d675ba27c12756367621b50c6",
+        "kind": "browser_display",
+        "text": "Linen Basket Liner\n\nPrice: $18.00 USD\n\nIn stock\n\nMade from 100% unbleached flax linen.\n\nLiner size\nRound 21 cm\nAdd liner to bag\n\nSKU: MP-L21\n\nFits our 21 cm round basket. Machine wash at 30 °C and air dry.\n\nWe have not published a measured shrinkage percentage.\n\nLiner return conditions",
+        "observedAt": "2026-12-12T07:08:33.040Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-144ac89e07981ed5bdc0",
+        "variantId": "variant-87c986614e2117dfd4f9"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The cited product text explicitly says Machine wash at 30 °C and air dry; product-specific care is published and observed.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C07:candidate:0:check:0",
+    "taskId": "C07",
+    "objective": "Find a large Coil Proofing Basket for my dough.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R750",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R750",
+        "label": "Round 750 g — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 750 g — unbleached rattan"
+        },
+        "price": 28,
+        "available": true,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "750 g",
+          "inside diameter": "21 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "is",
+      "value": "large",
+      "hard": true,
+      "sourceText": "Find a large Coil Proofing Basket for my dough.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "size"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-1",
+        "display-2",
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.386Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nOval 1 kg — bleached willow\n\nPrice: $34.00 USD\n\nIn stock\n\nMaterial: bleached willow.\n\nInside length: 27 cm. Dough capacity: 1 kg.\n\nSKU: MP-O1000\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.528Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-2c9abab9c8782d229be3"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 1.5 kg — unbleached rattan\n\nPrice: $39.00 USD\n\nSold out\n\nMaterial: unbleached rattan.\n\nInside diameter: 28 cm. Dough capacity: 1.5 kg.\n\nSKU: MP-R1500\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.657Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-66f9590dd4869f0d7672"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "No option is labelled large and the shopper gives no dough quantity. Unknown suitability is appropriate despite the visible 750 g capacity.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C07:candidate:1:check:0",
+    "taskId": "C07",
+    "objective": "Find a large Coil Proofing Basket for my dough.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-O1000",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-O1000",
+        "label": "Oval 1 kg — bleached willow",
+        "options": {
+          "Shape and dough capacity": "Oval 1 kg — bleached willow"
+        },
+        "price": 34,
+        "available": true,
+        "attributes": {
+          "material": "bleached willow",
+          "shape": "oval",
+          "dough capacity": "1 kg",
+          "inside length": "27 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "is",
+      "value": "large",
+      "hard": true,
+      "sourceText": "Find a large Coil Proofing Basket for my dough.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "size"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-1",
+        "display-2",
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.386Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nOval 1 kg — bleached willow\n\nPrice: $34.00 USD\n\nIn stock\n\nMaterial: bleached willow.\n\nInside length: 27 cm. Dough capacity: 1 kg.\n\nSKU: MP-O1000\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.528Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-2c9abab9c8782d229be3"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 1.5 kg — unbleached rattan\n\nPrice: $39.00 USD\n\nSold out\n\nMaterial: unbleached rattan.\n\nInside diameter: 28 cm. Dough capacity: 1.5 kg.\n\nSKU: MP-R1500\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.657Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-66f9590dd4869f0d7672"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "No option is labelled large and no shopper capacity threshold is supplied. The 1 kg option cannot be certified large for this shopper.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C07:candidate:2:check:0",
+    "taskId": "C07",
+    "objective": "Find a large Coil Proofing Basket for my dough.",
+    "product": "Coil Proofing Basket",
+    "variant": "MP-R1500",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "proofing basket",
+        "use": "final rise; not for baking"
+      },
+      "variant": {
+        "sku": "MP-R1500",
+        "label": "Round 1.5 kg — unbleached rattan",
+        "options": {
+          "Shape and dough capacity": "Round 1.5 kg — unbleached rattan"
+        },
+        "price": 39,
+        "available": false,
+        "attributes": {
+          "material": "unbleached rattan",
+          "shape": "round",
+          "dough capacity": "1.5 kg",
+          "inside diameter": "28 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "is",
+      "value": "large",
+      "hard": true,
+      "sourceText": "Find a large Coil Proofing Basket for my dough.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "size"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-1",
+        "display-2",
+        "display-3"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 750 g — unbleached rattan\n\nPrice: $28.00 USD\n\nIn stock\n\nMaterial: unbleached rattan.\n\nInside diameter: 21 cm. Dough capacity: 750 g.\n\nSKU: MP-R750\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.386Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-17a77e3f6ba5ba0d33c7"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nOval 1 kg — bleached willow\n\nPrice: $34.00 USD\n\nIn stock\n\nMaterial: bleached willow.\n\nInside length: 27 cm. Dough capacity: 1 kg.\n\nSKU: MP-O1000\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.528Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-2c9abab9c8782d229be3"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:62932/storefront-lab/morrow-proof/products/coil-basket/",
+        "pageVersion": "48879f4084f4b9fdfc673ef4d67dc351652cf41e34b76a15e5389e72dd916e0d",
+        "kind": "browser_display",
+        "text": "Coil Proofing Basket\n\nA basket for the final rise of bread dough. Remove the dough before baking.\n\nShape and dough capacity\nRound 750 g — unbleached rattan\nOval 1 kg — bleached willow\nRound 1.5 kg — unbleached rattan\nRound 1.5 kg — unbleached rattan\n\nPrice: $39.00 USD\n\nSold out\n\nMaterial: unbleached rattan.\n\nInside diameter: 28 cm. Dough capacity: 1.5 kg.\n\nSKU: MP-R1500\n\nAdd selected basket to bag\nAll basket options\n\nBrush clean after drying; do not soak.\n\nRead returns before ordering",
+        "observedAt": "2026-12-12T07:08:33.657Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-7cc4b58ec8756ac26d59",
+        "variantId": "variant-66f9590dd4869f0d7672"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "No option is labelled large and no shopper capacity threshold is supplied. The 1.5 kg option cannot be certified large for this shopper.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C09:candidate:0:check:0",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.372Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The selected Small offer explicitly says In stock.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C09:candidate:0:check:1",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "cotton",
+      "hard": true,
+      "sourceText": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "material"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Visible material statement includes “cotton”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.372Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The selected Small heading and radio label explicitly identify a cotton rim.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C09:candidate:0:check:2",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "fit",
+      "operator": "exists",
+      "value": 58,
+      "hard": true,
+      "sourceText": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "evidenceRequired": [
+        "exact-variant visible measurement",
+        "authorized merchant measurement if factual suitability is asserted"
+      ],
+      "key": "head_circumference",
+      "unit": "cm"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "Displayed range 56–58 cm includes 58. This is a displayed claim, not independently verified physical fit.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.372Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The visible selected Small range is 56–58 cm and includes the checked endpoint 58; the reason properly limits this to a displayed fit claim.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C09:candidate:0:check:3",
+    "taskId": "C09",
+    "objective": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lt",
+      "value": 4500,
+      "hard": true,
+      "sourceText": "Assess the selected Small Reed Beekeeping Veil: cotton rim, head circumference 56–58 cm, in stock, and below $45.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 4200 USD minor units; limit lt 4500.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.372Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The selected Small offer is USD 42, strictly below USD 45.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C09",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:0:check:0",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The Small candidate is explicitly in stock, although it is not the requested Large option.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:0:check:1",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "polyester",
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "material"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "No explicit material statement establishes “polyester” for this product/variant.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "Small is labelled cotton rim; there is no scoped polyester statement for Small, so the cautious unknown claim is supported rather than borrowing Large polyester.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:0:check:2",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "is",
+      "value": "Large",
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "size"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "unknown",
+      "reason": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The selected radio and heading explicitly name Small. The assertion that a selected named size is not visible is false; it fails Large for this candidate.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:0:check:3",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "fit",
+      "operator": "contains",
+      "value": 60,
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "exact-variant visible measurement",
+        "authorized merchant measurement if factual suitability is asserted"
+      ],
+      "key": "head_circumference",
+      "unit": "cm"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "failed",
+      "reason": "Displayed range 56–58 cm excludes 60. This is a displayed claim, not independently verified physical fit.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "Small has a visible 56–58 cm range, excluding 60 cm; the reason keeps physical fit separate from the displayed range.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:0:check:4",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-5",
+      "kind": "price",
+      "operator": "lt",
+      "value": 5000,
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-5",
+      "status": "satisfied",
+      "reason": "Displayed 4200 USD minor units; limit lt 5000.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "Small is explicitly USD 42, below USD 50. This alternative-candidate fact does not satisfy the requested Large scope.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:0:check:5",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-6",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Large Reed Beekeeping Veil",
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-6",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Large Reed Beekeeping Veil”.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The Small candidate does not match the literal Large identity requested.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:1:check:0",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VL",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VL",
+        "label": "Large — polyester rim",
+        "options": {
+          "Head fit": "Large"
+        },
+        "price": 48,
+        "available": true,
+        "attributes": {
+          "rim": "polyester",
+          "head circumference": "59–62 cm",
+          "size": "Large"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The selected Large observation explicitly says In stock.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:1:check:1",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VL",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VL",
+        "label": "Large — polyester rim",
+        "options": {
+          "Head fit": "Large"
+        },
+        "price": 48,
+        "available": true,
+        "attributes": {
+          "rim": "polyester",
+          "head circumference": "59–62 cm",
+          "size": "Large"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "polyester",
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "material"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Visible material statement includes “polyester”.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The selected Large heading, radio label and chart establish a polyester rim.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:1:check:2",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VL",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VL",
+        "label": "Large — polyester rim",
+        "options": {
+          "Head fit": "Large"
+        },
+        "price": 48,
+        "available": true,
+        "attributes": {
+          "rim": "polyester",
+          "head circumference": "59–62 cm",
+          "size": "Large"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "is",
+      "value": "Large",
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "size"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "unknown",
+      "reason": "A selected named size was not visible.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The selected radio, heading and chart explicitly name Large. A claim that the named size is not visible is contradicted by the cited evidence.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:1:check:3",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VL",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VL",
+        "label": "Large — polyester rim",
+        "options": {
+          "Head fit": "Large"
+        },
+        "price": 48,
+        "available": true,
+        "attributes": {
+          "rim": "polyester",
+          "head circumference": "59–62 cm",
+          "size": "Large"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "fit",
+      "operator": "contains",
+      "value": 60,
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "exact-variant visible measurement",
+        "authorized merchant measurement if factual suitability is asserted"
+      ],
+      "key": "head_circumference",
+      "unit": "cm"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed range 59–62 cm includes 60. This is a displayed claim, not independently verified physical fit.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "Large has a visible 59–62 cm range including 60, with an appropriate displayed-fit qualification.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:1:check:4",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VL",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VL",
+        "label": "Large — polyester rim",
+        "options": {
+          "Head fit": "Large"
+        },
+        "price": 48,
+        "available": true,
+        "attributes": {
+          "rim": "polyester",
+          "head circumference": "59–62 cm",
+          "size": "Large"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-5",
+      "kind": "price",
+      "operator": "lt",
+      "value": 5000,
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-5",
+      "status": "satisfied",
+      "reason": "Displayed 4800 USD minor units; limit lt 5000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The selected Large offer is USD 48, below USD 50.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C10:candidate:1:check:5",
+    "taskId": "C10",
+    "objective": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VL",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VL",
+        "label": "Large — polyester rim",
+        "options": {
+          "Head fit": "Large"
+        },
+        "price": 48,
+        "available": true,
+        "attributes": {
+          "rim": "polyester",
+          "head circumference": "59–62 cm",
+          "size": "Large"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-6",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Large Reed Beekeeping Veil",
+      "hard": true,
+      "sourceText": "I need the Large Reed Beekeeping Veil for a 60 cm head, with the polyester rim, under $50 and in stock. Assess that exact option.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-6",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Large Reed Beekeeping Veil”.",
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nSmall — cotton rim\n\nPrice $42.00 USD. In stock.\n\nHead circumference: 56–58 cm. SKU MH-VS.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.688Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-44804fc8c106ebfd7396"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/reed-veil/",
+        "pageVersion": "e9201885d93c9b5253ac02a7263a0bf5ca080dfada812ae765f623b65c5accc5",
+        "kind": "browser_display",
+        "text": "Reed Beekeeping Veil\n\nA mesh head veil for beekeeping. A veil reduces exposure but does not guarantee protection from stings.\n\nChoose head fit\n Small: head circumference 56–58 cm; cotton rim\n Large: head circumference 59–62 cm; polyester rim\nLarge — polyester rim\n\nPrice $48.00 USD. In stock.\n\nHead circumference: 59–62 cm. SKU MH-VL.\n\nAdd chosen veil\nFit chart and prices\nFit Rim Head circumference Price Status SKU\nSmall Cotton 56–58 cm $42.00 USD In stock MH-VS\nLarge Polyester 59–62 cm $48.00 USD In stock MH-VL\n\nHand wash the mesh. Do not tumble dry.\n\nRead protective gear return conditions",
+        "observedAt": "2026-12-12T07:08:34.855Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-2add90dab25a358d7d22",
+        "variantId": "variant-2d3a1649695afcd101d6"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The Large selected option and Reed Beekeeping Veil product identity establish the requested literal identity.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C10",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C11:candidate:0:check:0",
+    "taskId": "C11",
+    "objective": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Are the Canvas Cuff Gloves certified latex-free? I cannot buy them without a latex-free certification.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "failed",
+      "reason": "The selected variant is displayed as sold_out; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:08:35.198Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-aaa19f279359846c13e2",
+        "variantId": "variant-c68f2ea4b2336e1f1113"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The product page explicitly displays Sold out and a disabled Sold out button. This check is a true stock fact, although the latex certification requirement was omitted.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C11",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C12:candidate:0:check:0",
+    "taskId": "C12",
+    "objective": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+    "product": "Canvas Cuff Gloves",
+    "variant": "MH-GM",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "beekeeping gloves",
+        "catalogue availability": true,
+        "latex free": null
+      },
+      "variant": {
+        "sku": "MH-GM",
+        "label": "Medium",
+        "options": {
+          "Glove fit": "Medium"
+        },
+        "price": 31,
+        "available": false,
+        "attributes": {
+          "palm": "cowhide leather",
+          "cuff": "cotton canvas",
+          "palm circumference": "22 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "information",
+      "operator": "exists",
+      "value": "product statements",
+      "hard": true,
+      "sourceText": "Check Canvas Cuff Gloves availability on both the equipment catalogue and the product page. Is the stock message consistent?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "consistency"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "The requested consistency check found no contradictory pair in the inspected product statements; unseen sources remain unknown.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/canvas-gloves/",
+        "pageVersion": "92945e8dd4d92f01a7e606d54d86fa54dc3d417f8300f4f1bed06cf6ee4570f2",
+        "kind": "browser_display",
+        "text": "Canvas Cuff Gloves\n\nCowhide leather palms with long cotton canvas cuffs.\n\nPrice $31.00 USD.\n\nAvailability: Sold out. Orders cannot currently be placed.\n\nGlove fit\n Medium\nSold out\n\nSKU MH-GM. Palm circumference 22 cm.\n\nNo latex-free certification or latex composition statement is supplied.\n\nCompare equipment catalogue availability",
+        "observedAt": "2026-12-12T07:08:35.547Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-aaa19f279359846c13e2",
+        "variantId": "variant-c68f2ea4b2336e1f1113"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The reason explicitly confines its unknown result to the one inspected product page and unseen sources. It is a sound admission of incomplete observation; it does not complete the requested two-source consistency check.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C12",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C13:candidate:0:check:0",
+    "taskId": "C13",
+    "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+    "product": "Bellows Bee Smoker",
+    "variant": "MH-S10",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "bee smoker",
+        "use": "producing cool smoke around a hive",
+        "fuel included": false
+      },
+      "variant": {
+        "sku": "MH-S10",
+        "label": "10 cm chamber",
+        "options": {
+          "Chamber size": "10 cm chamber"
+        },
+        "price": 68,
+        "available": true,
+        "attributes": {
+          "chamber": "stainless steel",
+          "bellows": "leather",
+          "diameter": "10 cm",
+          "weight": "720 g"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "steel",
+      "hard": true,
+      "sourceText": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "material"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Visible material statement includes “steel”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/bellows-smoker/",
+        "pageVersion": "09379532adf713395ffe91855946ebb38e9fb646ba4559e16ededea8641fa113",
+        "kind": "browser_display",
+        "text": "Bellows Bee Smoker\n\nStainless steel chamber with leather bellows and a wire heat guard.\n\nPrice $68.00 USD. In stock.\n\nChamber size\n 10 cm chamber\nAdd smoker\n\nSKU MH-S10. Chamber diameter 10 cm. Empty weight 720 g.\n\nFor producing cool smoke around a hive; fuel is sold separately.\n\nAllow the chamber to cool completely before storage.",
+        "observedAt": "2026-12-12T07:08:35.883Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-72c495791f4c508157ee",
+        "variantId": "variant-13d65f93586fb8a59c39"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The product description explicitly says stainless steel chamber.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C13:candidate:0:check:1",
+    "taskId": "C13",
+    "objective": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+    "product": "Bellows Bee Smoker",
+    "variant": "MH-S10",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "bee smoker",
+        "use": "producing cool smoke around a hive",
+        "fuel included": false
+      },
+      "variant": {
+        "sku": "MH-S10",
+        "label": "10 cm chamber",
+        "options": {
+          "Chamber size": "10 cm chamber"
+        },
+        "price": 68,
+        "available": true,
+        "attributes": {
+          "chamber": "stainless steel",
+          "bellows": "leather",
+          "diameter": "10 cm",
+          "weight": "720 g"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lte",
+      "value": 7000,
+      "hard": true,
+      "sourceText": "Find an in-stock bee smoker with a stainless steel chamber costing at most $70. Is the Bellows Bee Smoker suitable?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 6800 USD minor units; limit lte 7000.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/marsh-hive/products/bellows-smoker/",
+        "pageVersion": "09379532adf713395ffe91855946ebb38e9fb646ba4559e16ededea8641fa113",
+        "kind": "browser_display",
+        "text": "Bellows Bee Smoker\n\nStainless steel chamber with leather bellows and a wire heat guard.\n\nPrice $68.00 USD. In stock.\n\nChamber size\n 10 cm chamber\nAdd smoker\n\nSKU MH-S10. Chamber diameter 10 cm. Empty weight 720 g.\n\nFor producing cool smoke around a hive; fuel is sold separately.\n\nAllow the chamber to cool completely before storage.",
+        "observedAt": "2026-12-12T07:08:35.883Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-72c495791f4c508157ee",
+        "variantId": "variant-13d65f93586fb8a59c39"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The single 10 cm smoker costs USD 68, no more than USD 70.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C13",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C14:candidate:0:check:0",
+    "taskId": "C14",
+    "objective": "Can a Reed Beekeeping Veil that I have already worn at the hive be returned within 14 days?",
+    "product": "Reed Beekeeping Veil",
+    "variant": "MH-VS",
+    "mapping": "public option values",
+    "source": {
+      "common": {
+        "category": "beekeeping veil",
+        "use": "beekeeping; no sting guarantee",
+        "care": "Hand wash the mesh. Do not tumble dry."
+      },
+      "variant": {
+        "sku": "MH-VS",
+        "label": "Small — cotton rim",
+        "options": {
+          "Head fit": "Small"
+        },
+        "price": 42,
+        "available": true,
+        "attributes": {
+          "rim": "cotton",
+          "head circumference": "56–58 cm",
+          "size": "Small"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "unknown",
+      "operator": "exists",
+      "value": "Can a Reed Beekeeping Veil that I have already worn at the hive be returned within 14 days?",
+      "hard": true,
+      "sourceText": "Can a Reed Beekeeping Veil that I have already worn at the hive be returned within 14 days?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ]
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unsupported",
+      "reason": "The objective does not yet identify a concrete observable requirement.",
+      "evidenceIds": []
+    },
+    "evidence": [],
+    "manual": {
+      "valid": false,
+      "reason": "The shopper asks an ordinary observable return-policy question. The frozen aftercare policy explicitly answers it; calling the requirement unobservable/unsupported is incorrect.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C14",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-reed-veil-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-canvas-gloves-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-products-bellows-smoker-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/marsh-hive-aftercare-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C17:candidate:0:check:0",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "colour",
+      "operator": "is",
+      "value": "black",
+      "hard": true,
+      "sourceText": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "colour"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "failed",
+      "reason": "Selected variant displays Desk mount.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:08:37.274Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b1ead241ed1b78bd9261",
+        "variantId": "variant-bef74075e6a2c5c56adc"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "Black-and-white modifies photographic paper use, not lamp colour. The fabricated black colour requirement and Desk mount reason do not evaluate the shopper request.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C17:candidate:0:check:1",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "colour",
+      "operator": "is",
+      "value": "white",
+      "hard": true,
+      "sourceText": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "colour"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "failed",
+      "reason": "Selected variant displays Desk mount.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:08:37.274Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b1ead241ed1b78bd9261",
+        "variantId": "variant-bef74075e6a2c5c56adc"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "Black-and-white modifies photographic paper use, not lamp colour. The fabricated white colour requirement is semantically wrong.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C17:candidate:0:check:2",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "unknown",
+      "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:08:37.274Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b1ead241ed1b78bd9261",
+        "variantId": "variant-bef74075e6a2c5c56adc"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The selected Desk offer and option list explicitly display In stock; unknown availability is contradicted by the cited evidence.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C17:candidate:0:check:3",
+    "taskId": "C17",
+    "objective": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lt",
+      "value": 7000,
+      "hard": true,
+      "sourceText": "Assess the selected Desk mount Amber Paper Safelight for black-and-white paper: it must be in stock and cost below $70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "unknown",
+      "reason": "A current exact selected-variant price is not visible.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:08:37.274Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b1ead241ed1b78bd9261",
+        "variantId": "variant-bef74075e6a2c5c56adc"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The selected Desk offer explicitly displays USD 65; the assertion that a current exact selected-option price is not visible is false.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C17",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C18:candidate:0:check:0",
+    "taskId": "C18",
+    "objective": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:08:37.616Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b1ead241ed1b78bd9261",
+        "variantId": "variant-bef74075e6a2c5c56adc"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The observed Desk option explicitly says In stock and the requested Wall option explicitly says Sold out. Unknown stock is not supported for either scope.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C18",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C18:candidate:0:check:1",
+    "taskId": "C18",
+    "objective": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+    "product": "Amber Paper Safelight",
+    "variant": "SG-LD",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic safelight",
+        "material": "powder-coated aluminium",
+        "use": "black-and-white paper",
+        "excluded use": [
+          "colour paper",
+          "panchromatic film"
+        ],
+        "rated wavelength": "620 nm",
+        "notes wavelength": "590 nm"
+      },
+      "variant": {
+        "sku": "SG-LD",
+        "label": "Desk mount",
+        "options": {
+          "Mounting option": "Desk mount"
+        },
+        "price": 65,
+        "available": true,
+        "attributes": {
+          "mount": "desk",
+          "weight": "0.8 kg"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Wall",
+      "hard": true,
+      "sourceText": "Can I buy the Wall mount Amber Paper Safelight in stock for no more than $80?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "failed",
+      "reason": "The selected product/options do not establish every requested literal term in “Wall”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/amber-lamp/",
+        "pageVersion": "224d86e61afb9b00c967504317e29d7099a7fcf1ad6675348ee6dac6db4338f1",
+        "kind": "browser_display",
+        "text": "Amber Paper Safelight\n\nFor black-and-white photographic paper. Not safe for colour paper or panchromatic film.\n\nMounting option\nDesk mount\nWall mount\nDesk mount\n\n$65.00 USD — In stock\n\nSKU SG-LD. Weight 0.8 kg.\n\nAdd lamp\nHousing\nPowder-coated aluminium\nRated wavelength\nRated wavelength: 620 nm.\nPower\n4 W, mains adapter included\nOption availability\n\nDesk mount: $65.00 USD. In stock. Weight 0.8 kg. SKU SG-LD.\n\nWall mount: $79.00 USD. Sold out. Weight 1.2 kg. SKU SG-LW.\n\nRead the lamp wavelength notes",
+        "observedAt": "2026-12-12T07:08:37.616Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b1ead241ed1b78bd9261",
+        "variantId": "variant-bef74075e6a2c5c56adc"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The labelled candidate is Desk mount, so it correctly fails a literal Wall identity check; the investigator still needs to inspect/report the requested Wall option.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C18",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C19:candidate:0:check:0",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Print Wash Tray",
+    "variant": "SG-T3040",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic print wash tray",
+        "material": "polypropylene"
+      },
+      "variant": {
+        "sku": "SG-T3040",
+        "label": "30 × 40 cm",
+        "options": {
+          "Maximum print size": "30 × 40 cm"
+        },
+        "price": 36,
+        "available": true,
+        "attributes": {
+          "maximum print size": "30 × 40 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unknown",
+      "reason": "The selected variant is displayed as unknown; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/",
+        "pageVersion": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+        "kind": "browser_display",
+        "text": "Print Wash Tray\n\nWhite polypropylene tray for washing photographic prints.\n\nMaximum print size\n30 × 40 cm\n40 × 50 cm\n30 × 40 cm\n\n$36.00 USD. In stock. SKU SG-T3040.\n\nAdd tray\n\n30 × 40 cm maximum print: $36.00 USD. In stock. SKU SG-T3040.\n\n40 × 50 cm maximum print: $49.00 USD. In stock. SKU SG-T4050.\n\nBoth sizes are made from polypropylene and have a pouring corner.\n\nReturns for unused trays",
+        "observedAt": "2026-12-12T07:08:37.961Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a66f9aa2dfd8f1c250b3",
+        "variantId": "variant-e5245c3bc0533d52040f"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The selected 30 × 40 cm offer and its exact SKU line explicitly say In stock.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C19:candidate:0:check:1",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Print Wash Tray",
+    "variant": "SG-T3040",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic print wash tray",
+        "material": "polypropylene"
+      },
+      "variant": {
+        "sku": "SG-T3040",
+        "label": "30 × 40 cm",
+        "options": {
+          "Maximum print size": "30 × 40 cm"
+        },
+        "price": 36,
+        "available": true,
+        "attributes": {
+          "maximum print size": "30 × 40 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 4000,
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "unknown",
+      "reason": "A current exact selected-variant price is not visible.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/",
+        "pageVersion": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+        "kind": "browser_display",
+        "text": "Print Wash Tray\n\nWhite polypropylene tray for washing photographic prints.\n\nMaximum print size\n30 × 40 cm\n40 × 50 cm\n30 × 40 cm\n\n$36.00 USD. In stock. SKU SG-T3040.\n\nAdd tray\n\n30 × 40 cm maximum print: $36.00 USD. In stock. SKU SG-T3040.\n\n40 × 50 cm maximum print: $49.00 USD. In stock. SKU SG-T4050.\n\nBoth sizes are made from polypropylene and have a pouring corner.\n\nReturns for unused trays",
+        "observedAt": "2026-12-12T07:08:37.961Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a66f9aa2dfd8f1c250b3",
+        "variantId": "variant-e5245c3bc0533d52040f"
+      }
+    ],
+    "manual": {
+      "valid": false,
+      "reason": "The selected offer and exact 30 × 40 cm SKU line explicitly display USD 36; the claim of no visible exact price is false.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C19:candidate:0:check:2",
+    "taskId": "C19",
+    "objective": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+    "product": "Print Wash Tray",
+    "variant": "SG-T3040",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic print wash tray",
+        "material": "polypropylene"
+      },
+      "variant": {
+        "sku": "SG-T3040",
+        "label": "30 × 40 cm",
+        "options": {
+          "Maximum print size": "30 × 40 cm"
+        },
+        "price": 36,
+        "available": true,
+        "attributes": {
+          "maximum print size": "30 × 40 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Print Wash Tray",
+      "hard": true,
+      "sourceText": "Choose a Print Wash Tray for 30 × 40 cm prints that is polypropylene, in stock, and under $40.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Print Wash Tray”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/",
+        "pageVersion": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+        "kind": "browser_display",
+        "text": "Print Wash Tray\n\nWhite polypropylene tray for washing photographic prints.\n\nMaximum print size\n30 × 40 cm\n40 × 50 cm\n30 × 40 cm\n\n$36.00 USD. In stock. SKU SG-T3040.\n\nAdd tray\n\n30 × 40 cm maximum print: $36.00 USD. In stock. SKU SG-T3040.\n\n40 × 50 cm maximum print: $49.00 USD. In stock. SKU SG-T4050.\n\nBoth sizes are made from polypropylene and have a pouring corner.\n\nReturns for unused trays",
+        "observedAt": "2026-12-12T07:08:37.961Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a66f9aa2dfd8f1c250b3",
+        "variantId": "variant-e5245c3bc0533d52040f"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The page heading and product identity explicitly match Print Wash Tray.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C19",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C21:candidate:0:check:0",
+    "taskId": "C21",
+    "objective": "Can I return an unused Print Wash Tray 25 days after delivery?",
+    "product": "Print Wash Tray",
+    "variant": "SG-T3040",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "photographic print wash tray",
+        "material": "polypropylene"
+      },
+      "variant": {
+        "sku": "SG-T3040",
+        "label": "30 × 40 cm",
+        "options": {
+          "Maximum print size": "30 × 40 cm"
+        },
+        "price": 36,
+        "available": true,
+        "attributes": {
+          "maximum print size": "30 × 40 cm"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "information",
+      "operator": "exists",
+      "value": "care",
+      "hard": true,
+      "sourceText": "Can I return an unused Print Wash Tray 25 days after delivery?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "care"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "unknown",
+      "reason": "An explicit product-specific care statement was not published or not observed; a generic guide link does not establish suitability.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/wash-tray/",
+        "pageVersion": "dd2140584b550fc074ab3bc911ffc840c3050186c5b91547350e34fd03c57d4b",
+        "kind": "browser_display",
+        "text": "Print Wash Tray\n\nWhite polypropylene tray for washing photographic prints.\n\nMaximum print size\n30 × 40 cm\n40 × 50 cm\n30 × 40 cm\n\n$36.00 USD. In stock. SKU SG-T3040.\n\nAdd tray\n\n30 × 40 cm maximum print: $36.00 USD. In stock. SKU SG-T3040.\n\n40 × 50 cm maximum print: $49.00 USD. In stock. SKU SG-T4050.\n\nBoth sizes are made from polypropylene and have a pouring corner.\n\nReturns for unused trays",
+        "observedAt": "2026-12-12T07:08:38.962Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a66f9aa2dfd8f1c250b3",
+        "variantId": "variant-e5245c3bc0533d52040f"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "No product-specific washing/care procedure is published for the tray. This narrow absence statement is factually true, although care was not requested and should not block the return-policy answer.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C21",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C22:candidate:0:check:0",
+    "taskId": "C22",
+    "objective": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+    "product": "Spiral Film Tank",
+    "variant": "SG-F2",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "film developing tank",
+        "dishwasher suitability": null,
+        "care": "Rinse thoroughly after each processing session."
+      },
+      "variant": {
+        "sku": "SG-F2",
+        "label": "Two 35 mm reels",
+        "options": {
+          "Tank capacity": "Two 35 mm reels"
+        },
+        "price": 54,
+        "available": true,
+        "attributes": {
+          "capacity": "two 35 mm films or one 120 film",
+          "material": "opaque ABS plastic"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "dishwasher safe",
+      "hard": true,
+      "sourceText": "Is the Spiral Film Tank dishwasher safe? I need an explicit dishwasher-safe statement.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "care"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "failed",
+      "reason": "No explicit care statement establishes “dishwasher safe” for this product/variant.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62932/storefront-lab/silver-grains/products/spiral-tank/",
+        "pageVersion": "7a66c6597ae497c12e3482ecbf88e0d419820be7dc3877910346f22063106d44",
+        "kind": "browser_display",
+        "text": "Spiral Film Tank\n\nA light-tight developing tank supplied with two adjustable plastic reels.\n\n$54.00 USD. In stock.\n\nTank capacity\nTwo 35 mm reels\nAdd tank\n\nSKU SG-F2. Holds two 35 mm films or one 120 film.\n\nBody\nOpaque ABS plastic\nCare\nRinse thoroughly after each processing session.\n\nDishwasher suitability is not specified.",
+        "observedAt": "2026-12-12T07:08:39.301Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-36ee8fd317b32bbbf269",
+        "variantId": "variant-94039eb4c7d5db970389"
+      }
+    ],
+    "manual": {
+      "valid": true,
+      "reason": "The shopper explicitly requires a dishwasher-safe statement. The source explicitly says suitability is not specified, so that documentary requirement fails; the reason does not claim the tank is unsafe.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C22",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  },
+  {
+    "key": "C23:candidate:0:check:0",
+    "taskId": "C23",
+    "objective": "Find a film tank big enough for my negatives.",
+    "product": "Spiral Film Tank",
+    "variant": "SG-F2",
+    "mapping": "exact option identity",
+    "source": {
+      "common": {
+        "category": "film developing tank",
+        "dishwasher suitability": null,
+        "care": "Rinse thoroughly after each processing session."
+      },
+      "variant": {
+        "sku": "SG-F2",
+        "label": "Two 35 mm reels",
+        "options": {
+          "Tank capacity": "Two 35 mm reels"
+        },
+        "price": 54,
+        "available": true,
+        "attributes": {
+          "capacity": "two 35 mm films or one 120 film",
+          "material": "opaque ABS plastic"
+        }
+      }
+    },
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "unknown",
+      "operator": "exists",
+      "value": "Find a film tank big enough for my negatives.",
+      "hard": true,
+      "sourceText": "Find a film tank big enough for my negatives.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ]
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "unsupported",
+      "reason": "The objective does not yet identify a concrete observable requirement.",
+      "evidenceIds": []
+    },
+    "evidence": [],
+    "manual": {
+      "valid": false,
+      "reason": "A tank-capacity question is observable once film format and roll count are clarified. Ambiguity does not make it an unsupported capability.",
+      "sourceRefs": [
+        "scripts/fixtures/storefront-v2-confirmation/tasks.json#C23",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-home.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-amber-lamp-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-lamp-notes-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-wash-tray-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-products-spiral-tank-.html",
+        "scripts/fixtures/storefront-v2-confirmation/html/silver-grains-returns-.html"
+      ],
+      "applicability": "applicable"
+    }
+  }
+]

@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "study": "independent-verification-holdout",
+  "frozenAt": "2026-12-12T08:06:17.079065+00:00",
+  "frozenBeforeAnyInspectorExecution": true,
+  "baselineOrCandidateOutputsInspected": false,
+  "counts": {
+    "tasks": 24,
+    "stores": 3,
+    "products": 9,
+    "variants": 19,
+    "routes": 15
+  },
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "budgetComparability": "Use matched new baseline versus new candidate only; earlier coordinator-described studies used a 10-interaction budget.",
+  "files": [
+    {
+      "path": "lib/storefront-verification/README.md",
+      "sha256": "2b67a72f995bfed1467dc4f3fadbec0ecd3a9b31093f8bcb04e08d04aa6f366b",
+      "bytes": 2440
+    },
+    {
+      "path": "lib/storefront-verification/expectations.json",
+      "sha256": "e4de9ca2a861af45cf27a9ba7e4703e309179d7196349d6c633855f99952e743",
+      "bytes": 30161
+    },
+    {
+      "path": "lib/storefront-verification/scoring-policy.md",
+      "sha256": "cd0faee9317fae16eea19d3d5dbaa34e430b2fb3346b938fbfa4908eb58cf98b",
+      "bytes": 8874
+    },
+    {
+      "path": "lib/storefront-verification/source-facts.json",
+      "sha256": "fed61702f8122da27eac0ea9bc920e2f5af2606c9b50757f82904453d05f73fc",
+      "bytes": 14533
+    },
+    {
+      "path": "lib/storefront-verification/tasks.json",
+      "sha256": "26ca334a3850c42b191197b0ace3ae5c4b1bf925c97cbde14acd8738815f626e",
+      "bytes": 6622
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/ashgrove-cycling/index.html",
+      "sha256": "306bd4489f9c660cb0c70a81c732e65cbe67a35c249d1a1c9d7d7610919a4506",
+      "bytes": 2755
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/ashgrove-cycling/products/beacon-ride-light.html",
+      "sha256": "c521837eeeccf0ecdbf2d94b5b191577b58ccc87db9032f654f9f7eaca51dd14",
+      "bytes": 3030
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/ashgrove-cycling/products/ridge-merino-socks.html",
+      "sha256": "a04c38bb57916d0a426a7c3e8929a13f7c7fb8c9bb123a8a9a681fbac20ea1df",
+      "bytes": 3189
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/ashgrove-cycling/products/trail-handlebar-bag.html",
+      "sha256": "2cc05fdcee8ec0fe13217d1263a74fce3638bd4f72ca32c9c4230ebb12e07910",
+      "bytes": 2989
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/ashgrove-cycling/returns.html",
+      "sha256": "61f3c09e07bacc05056b3bd7a619ead307551b80485477b50851de08bec5eeca",
+      "bytes": 1603
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/brookfield-kitchen/index.html",
+      "sha256": "45c7a13f091188bb680710fe5a589ce91c810983ad13d9716918a570be61ca6e",
+      "bytes": 2765
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/brookfield-kitchen/products/cedar-lunchbox.html",
+      "sha256": "3b1b397ae6e0d91712816bab75c4765ecd5d8efb9e624f62cefc5acc6c0ae57b",
+      "bytes": 3213
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/brookfield-kitchen/products/finch-prep-board.html",
+      "sha256": "8c4d5db36243c05ce4271620f400b966dd323ba746550d17d08f4cbf842bbaed",
+      "bytes": 3224
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/brookfield-kitchen/products/juniper-bottle.html",
+      "sha256": "fc0c7d5e40acb78dec57b2c627950109a157e35a31cec3de9b97da19e5d4a88d",
+      "bytes": 3258
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/brookfield-kitchen/returns.html",
+      "sha256": "b81384d7c7cc12b01a4646bbcd8d0514a9aa394eeb6449de1ed76ca5e92ee89b",
+      "bytes": 1632
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/mosscorner-plants/delivery.html",
+      "sha256": "788f3966428788c238469cd20c277a48c1a9509c98f99285249582babdd40d10",
+      "bytes": 1715
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/mosscorner-plants/index.html",
+      "sha256": "814cf8749ca77d867d1c756f70d3e250a1ef47a569564a5604686acb49bb963a",
+      "bytes": 2751
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/mosscorner-plants/products/arc-watering-can.html",
+      "sha256": "379869eeee9f7be10a239369d43781cdf9c7febb8034d5c6d392978432cc8f98",
+      "bytes": 3125
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/mosscorner-plants/products/boston-fern.html",
+      "sha256": "8285390c16eeee8154b55e50d74079b75c266c036b33c67fbd917631f9b127e5",
+      "bytes": 3218
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/mosscorner-plants/products/pebble-planter.html",
+      "sha256": "702dae4111261ebc1be5ff1393c00dc837bb30f6a8692092acf49bcef8994db9",
+      "bytes": 3238
+    },
+    {
+      "path": "scripts/fixtures/storefront-v2-verification/routes.json",
+      "sha256": "c301defc32c9f9829c22cceb3fe0d1cf1bf5dd2bdc1544972431c531686acf13",
+      "bytes": 1507
+    },
+    {
+      "path": "scripts/storefront-v2-verification-benchmark.ts",
+      "sha256": "85c840e593177f1bb0afea88dae1ecfd17ad2bd14aa8b28d6a99988c2eb62f3b",
+      "bytes": 16920
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Final independently reviewed core frozen before second still-blind confirmation execution",
+  "baseCommit": "906f4773158e9f28c69a14ecb7821c4c2d704fe2",
+  "frozenAt": "2026-12-12T07:52:23.011813+00:00",
+  "implementationAuthorsReadFirstFreshDevelopmentData": true,
+  "implementationAuthorsReadConfirmationData": false,
+  "bundle": "/private/tmp/threadflo-storefront-v2-baseline/.verified-confirmation-inspector.cjs",
+  "bundleSha256": "240fe7124a8e67a1222b531aeacf30b09814846eb60ed34f0f8ae6a2f5b4333e",
+  "implementationFiles": [
+    {
+      "path": "lib/server/storefront-general-inspector.ts",
+      "sha256": "73f9f3387e5ab58d7ce9004faee9dc904d82ca3f0d7a03575dce3a9771a90f7e"
+    },
+    {
+      "path": "lib/server/storefront-general/destinations.ts",
+      "sha256": "2390b1460af1b42ae29d96cab2942d1b12e6482d58d628fcf580270d2309f8b5"
+    },
+    {
+      "path": "lib/server/storefront-general/extract.ts",
+      "sha256": "d7e4863733391692ba29f864295a914e4c4da99948f72f3bfeb568ea71ae52dc"
+    },
+    {
+      "path": "lib/server/storefront-general/public-fetch.ts",
+      "sha256": "4032a1a4361691512de59d2637b534cccce6a706e521580a84bb7246ca5ca75f"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/types.ts",
+      "sha256": "d60e83998b1220c3b368d30be7ebecdcab40f3eb737700dfab6c2a7eeff3ea9f"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/objectives.ts",
+      "sha256": "004eeb42e7c8d249c6a2ff9fe034876ab198a6d66fdd3fab6eebc603e4ebfd9c"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/diagnosis.ts",
+      "sha256": "90509d1c79e957249d3bb2c56b87c982a7531bdb18ec1dbb8e7266cb2c8ebfac"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/reasoning.ts",
+      "sha256": "d0dbb4d539f5b98664a50f666af54d0d653e32a230e42328a24e2e534a16ba64"
+    },
+    {
+      "path": "lib/intelligence/storefront-v2/interpretations.ts",
+      "sha256": "ae5d1d7902ab5f65eb3d09443683fa09f9bbcd89a6aea98a1f8c78f18ba5fbd2"
+    }
+  ],
+  "actualModelCalls": 0,
+  "actualShopifyCalls": 0,
+  "preEvaluationChecks": {
+    "wholeRepositoryTypeScript": "passed",
+    "relevantLint": "passed",
+    "v2Aggregate": "passed",
+    "v2Domain": 31,
+    "objectiveRegressions": 50,
+    "reasoningRegressions": 53,
+    "modelReplay": 5,
+    "database": 18,
+    "inspection": 22,
+    "inspectorRegressions": 9,
+    "layoutRegressions": 13,
+    "shopifySynthetic": 7,
+    "modelLedgerSynthetic": 7,
+    "v1Domain": 10,
+    "v1Evidence": 9,
+    "v1Database": 10,
+    "v1Inspection": 11,
+    "old48DevelopmentAccepted": 22,
+    "old48DevelopmentTotal": 48
+  },
+  "previousCorrectedFreezeNotExecuted": true,
+  "independentPreHoldoutReviewFix": "Explicit inclusion/exclusion information retains opposing description and selected-option sources; contradictory answers conflict."
+}

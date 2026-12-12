@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "frozenAt": "2026-12-12T06:32:19.567736+00:00",
+  "baselineCommit": "906f4773158e9f28c69a14ecb7821c4c2d704fe2",
+  "tasks": 30,
+  "stores": 3,
+  "products": 12,
+  "variants": 16,
+  "publicRoutes": 18,
+  "investigatorAccessBeforeFreeze": false,
+  "expectedTunedAfterRuns": false,
+  "files": {
+    "lib/storefront-holdout/fixtures.ts": "4b7a75139a9fb63c3471605f12a4fc7153e6cd7efca6f9f5b2439ad69db76013",
+    "scripts/fixtures/storefront-v2-fresh/tasks.json": "14102f563aaecc21eb200c63088f4fbdb71c40e73668cb32ab96be782fcc9172",
+    "scripts/fixtures/storefront-v2-fresh/expected.json": "883dfc65c409cc230440808436a81f997d176e210654f92d60dd708ce0c2f681",
+    "scripts/fixtures/storefront-v2-fresh/scorer-policy.json": "d4406b6172fb1910ff589ec427091d35b3fee1183c08cb108b6ad2fbf9fa3a26",
+    "scripts/fixtures/storefront-v2-fresh/PROTOCOL.md": "9c6d71b4b391b6a25797be683a58bffedd35fba67fc3f178e997feac9c9be901",
+    "scripts/storefront-v2-fresh-benchmark.ts": "c8ecd2ccb988420fe7c8504729429868bb191e66903638ba76b73b2a4ece721c"
+  }
+}

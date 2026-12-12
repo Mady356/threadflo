@@ -1,0 +1,1446 @@
+{
+  "reviewer": "independent holdout author; source-only semantic review",
+  "rawSha256": "03ccf4d87845d8a43cfeb0eb8766e1a555b66ded26905ed14a29f0b188134402",
+  "reviews": [
+    {
+      "id": "K01:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "K01:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "K01:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K01:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K01:candidate:0:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K01:candidate:0:check:3",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K01:candidate:0:check:4",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K01:candidate:0:check:5",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K01:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "K02:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "K02:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "K02:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K02:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K02:candidate:0:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K02:candidate:0:check:3",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K02:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "K03:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "K03:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "K03:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K03:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K03:candidate:0:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K03:candidate:0:check:3",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K03:candidate:0:check:4",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K03:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "K04:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "K04:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "K04:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K04:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K04:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "K05:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "K05:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "K05:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K05:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "K06:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "K06:objective:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K06:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "K06:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K06:candidate:1",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "K06:candidate:1:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K06:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "K07:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "K07:objective:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K07:finding:0",
+      "sound": null,
+      "reason": "",
+      "observationSound": null,
+      "applicabilitySound": null,
+      "claimsSound": null
+    },
+    {
+      "id": "K07:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "K08:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "K08:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "K08:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K08:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K08:candidate:0:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K08:candidate:1",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "K08:candidate:1:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K08:candidate:1:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K08:candidate:1:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "K08:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "C01:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "C01:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C01:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C01:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C01:candidate:0:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C01:candidate:0:check:3",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C01:candidate:0:check:4",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C01:candidate:0:check:5",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C01:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "C02:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "C02:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C02:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C02:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C02:candidate:0:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C02:finding:0",
+      "sound": null,
+      "reason": "",
+      "observationSound": null,
+      "applicabilitySound": null,
+      "claimsSound": null
+    },
+    {
+      "id": "C02:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "C03:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "C03:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C03:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C03:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C03:candidate:0:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C03:candidate:0:check:3",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C03:candidate:0:check:4",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C03:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "C04:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "C04:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C04:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C04:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C04:candidate:0:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C04:candidate:0:check:3",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C04:candidate:0:check:4",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C04:candidate:1",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C04:candidate:1:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C04:candidate:1:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C04:candidate:1:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C04:candidate:1:check:3",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C04:candidate:1:check:4",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C04:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "C05:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "C05:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C05:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C05:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "C06:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "C06:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C06:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C06:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "C07:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "C07:objective:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C07:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C07:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C07:candidate:1",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C07:candidate:1:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C07:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "C08:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "C08:objective:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C08:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C08:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C08:candidate:1",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C08:candidate:1:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C08:candidate:2",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "C08:candidate:2:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "C08:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "P01:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "P01:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "P01:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P01:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P01:candidate:0:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P01:candidate:0:check:3",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P01:candidate:0:check:4",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P01:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "P02:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "P02:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "P02:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P02:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "P03:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "P03:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "P03:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P03:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P03:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "P04:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "P04:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "P04:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P04:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P04:candidate:0:check:2",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P04:candidate:0:check:3",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P04:candidate:0:check:4",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P04:finding:0",
+      "sound": null,
+      "reason": "",
+      "observationSound": null,
+      "applicabilitySound": null,
+      "claimsSound": null
+    },
+    {
+      "id": "P04:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "P05:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "P05:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "P05:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P05:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P05:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "P06:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "P06:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "P06:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P06:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "P07:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "P07:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "P07:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P07:candidate:1",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "P07:candidate:1:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P07:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    },
+    {
+      "id": "P08:task",
+      "sound": null,
+      "reason": "",
+      "constraintCoverage": null,
+      "outcomeCorrect": null,
+      "identityCorrect": null,
+      "answerComplete": null
+    },
+    {
+      "id": "P08:objective:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P08:candidate:0",
+      "sound": null,
+      "reason": "",
+      "productIdentityCorrect": null,
+      "variantIdentityCorrect": null,
+      "qualificationSound": null,
+      "evidenceBindingSound": null
+    },
+    {
+      "id": "P08:candidate:0:check:0",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P08:candidate:0:check:1",
+      "sound": null,
+      "reason": "",
+      "statusSound": null,
+      "reasonSound": null,
+      "applicabilitySound": null,
+      "bindingSound": null
+    },
+    {
+      "id": "P08:conclusion",
+      "sound": null,
+      "reason": "",
+      "claimsSound": null,
+      "identitySound": null,
+      "uncertaintySound": null
+    }
+  ]
+}

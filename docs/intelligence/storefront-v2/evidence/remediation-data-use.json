@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-12T06:53:57.617314+00:00",
+  "initialDevelopmentSource": "Original48-task benchmark and its pre-existing audits; user authorized remediation",
+  "firstFreshEvaluation": {
+    "originalRole": "Unseen30-task evaluation of phase1 fixes",
+    "baselineCommit": "906f4773158e9f28c69a14ecb7821c4c2d704fe2",
+    "baselineStrictAccepted": 2,
+    "phase1StrictAccepted": 3,
+    "total": 30,
+    "phase1BundleSha256": "fa145cd49543db89bc38436c3039ab45b578339605a1c6e8c3fb4f077b40dd25",
+    "finalRawSha256": "c03305dfeea961d9738f3090c70066277477bd7a4f723bd99d1677b69a0e3a72",
+    "decision": "Failed generalization measurement is retained; its immutable raw/HTML now explicitly enters development context for general reader remediation",
+    "originalRawExpectationsScoresAndBundleRemainUnchanged": true
+  },
+  "confirmationHoldout": {
+    "author": "separate fresh-context agent with no implementation or prior data access",
+    "implementationAuthorsMayReadDataBeforeFinalFreeze": false,
+    "purpose": "Independent verification after further generic reader fixes"
+  },
+  "actualModelCalls": 0
+}

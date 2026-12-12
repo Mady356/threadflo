@@ -1,0 +1,3064 @@
+[
+  {
+    "key": "K01:candidate:0:check:0",
+    "taskId": "K01",
+    "product": "Pebble Saucepan",
+    "variant": "pebble-2",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "saucepan",
+      "hard": true,
+      "sourceText": "Find an in-stock saucepan for less than thirty pounds.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Saucepans Pebble Saucepan.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n2 litres\n\nPrice: GBP 39.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T07:10:29.839Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-824c513fe5566913ac99",
+        "variantId": "variant-dc8eb356de93ea6aa7aa"
+      }
+    ]
+  },
+  {
+    "key": "K03:candidate:0:check:0",
+    "taskId": "K03",
+    "product": "Ember Roaster",
+    "variant": "ember-red",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "dish",
+      "hard": true,
+      "sourceText": "I need a red dish for baking vegetables in the oven, below GBP 50 and in stock.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Roasting dishes Ember Roaster.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/ember-roaster",
+        "pageVersion": "45a7b72a3d795b61b9f5148f8f13a57fe1e20842ee80b14f48290d5442ab3d6e",
+        "kind": "browser_display",
+        "text": "All products / Roasting dishes\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nMaterial\nCeramic\nColour\nRed\nUse\nOven baking\nCare\nDishwasher safe\nWidth\n32 cm\nChoose option\nRed\nSelected option\n\nRed\n\nPrice: GBP 44.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nRed GBP 44.00 In stock Colour: Red\n\nProduct reference: ember-roaster",
+        "observedAt": "2026-12-12T07:10:30.563Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-30b14d914ebaed03fc71",
+        "variantId": "variant-2c8ab2ad85098bd53583"
+      }
+    ]
+  },
+  {
+    "key": "K03:candidate:0:check:1",
+    "taskId": "K03",
+    "product": "Ember Roaster",
+    "variant": "ember-red",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "colour",
+      "operator": "is",
+      "value": "red",
+      "hard": true,
+      "sourceText": "I need a red dish for baking vegetables in the oven, below GBP 50 and in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "colour"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Selected variant displays Red.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "red"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/ember-roaster",
+        "pageVersion": "45a7b72a3d795b61b9f5148f8f13a57fe1e20842ee80b14f48290d5442ab3d6e",
+        "kind": "browser_display",
+        "text": "All products / Roasting dishes\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nMaterial\nCeramic\nColour\nRed\nUse\nOven baking\nCare\nDishwasher safe\nWidth\n32 cm\nChoose option\nRed\nSelected option\n\nRed\n\nPrice: GBP 44.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nRed GBP 44.00 In stock Colour: Red\n\nProduct reference: ember-roaster",
+        "observedAt": "2026-12-12T07:10:30.563Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-30b14d914ebaed03fc71",
+        "variantId": "variant-2c8ab2ad85098bd53583"
+      }
+    ]
+  },
+  {
+    "key": "K03:candidate:0:check:2",
+    "taskId": "K03",
+    "product": "Ember Roaster",
+    "variant": "ember-red",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I need a red dish for baking vegetables in the oven, below GBP 50 and in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/ember-roaster",
+        "pageVersion": "45a7b72a3d795b61b9f5148f8f13a57fe1e20842ee80b14f48290d5442ab3d6e",
+        "kind": "browser_display",
+        "text": "All products / Roasting dishes\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nMaterial\nCeramic\nColour\nRed\nUse\nOven baking\nCare\nDishwasher safe\nWidth\n32 cm\nChoose option\nRed\nSelected option\n\nRed\n\nPrice: GBP 44.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nRed GBP 44.00 In stock Colour: Red\n\nProduct reference: ember-roaster",
+        "observedAt": "2026-12-12T07:10:30.563Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-30b14d914ebaed03fc71",
+        "variantId": "variant-2c8ab2ad85098bd53583"
+      }
+    ]
+  },
+  {
+    "key": "K03:candidate:0:check:3",
+    "taskId": "K03",
+    "product": "Ember Roaster",
+    "variant": "ember-red",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lt",
+      "value": 5000,
+      "hard": true,
+      "sourceText": "I need a red dish for baking vegetables in the oven, below GBP 50 and in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "GBP"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 4400 GBP minor units; limit lt 5000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/ember-roaster",
+        "pageVersion": "45a7b72a3d795b61b9f5148f8f13a57fe1e20842ee80b14f48290d5442ab3d6e",
+        "kind": "browser_display",
+        "text": "All products / Roasting dishes\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nMaterial\nCeramic\nColour\nRed\nUse\nOven baking\nCare\nDishwasher safe\nWidth\n32 cm\nChoose option\nRed\nSelected option\n\nRed\n\nPrice: GBP 44.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nRed GBP 44.00 In stock Colour: Red\n\nProduct reference: ember-roaster",
+        "observedAt": "2026-12-12T07:10:30.563Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-30b14d914ebaed03fc71",
+        "variantId": "variant-2c8ab2ad85098bd53583"
+      }
+    ]
+  },
+  {
+    "key": "K04:candidate:0:check:1",
+    "taskId": "K04",
+    "product": "Ember Roaster",
+    "variant": "ember-red",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find cookware that is not ceramic, costs at most GBP 30, and is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/ember-roaster",
+        "pageVersion": "45a7b72a3d795b61b9f5148f8f13a57fe1e20842ee80b14f48290d5442ab3d6e",
+        "kind": "browser_display",
+        "text": "All products / Roasting dishes\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nMaterial\nCeramic\nColour\nRed\nUse\nOven baking\nCare\nDishwasher safe\nWidth\n32 cm\nChoose option\nRed\nSelected option\n\nRed\n\nPrice: GBP 44.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nRed GBP 44.00 In stock Colour: Red\n\nProduct reference: ember-roaster",
+        "observedAt": "2026-12-12T07:10:30.907Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-30b14d914ebaed03fc71",
+        "variantId": "variant-2c8ab2ad85098bd53583"
+      }
+    ]
+  },
+  {
+    "key": "K04:candidate:2:check:1",
+    "taskId": "K04",
+    "product": "Pebble Saucepan",
+    "variant": "pebble-1",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find cookware that is not ceramic, costs at most GBP 30, and is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-3",
+        "display-4",
+        "display-5"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n2 litres\n\nPrice: GBP 39.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T07:10:30.935Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-824c513fe5566913ac99",
+        "variantId": "variant-dc8eb356de93ea6aa7aa"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan?variant=pebble-1",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n1 litre\n\nPrice: GBP 28.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T07:10:31.078Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-824c513fe5566913ac99",
+        "variantId": "variant-2693775f26e915b7fe7f"
+      },
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan?variant=pebble-2",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n2 litres\n\nPrice: GBP 39.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T07:10:31.210Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-824c513fe5566913ac99",
+        "variantId": "variant-dc8eb356de93ea6aa7aa"
+      }
+    ]
+  },
+  {
+    "key": "K04:candidate:2:check:3",
+    "taskId": "K04",
+    "product": "Pebble Saucepan",
+    "variant": "pebble-1",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lte",
+      "value": 3000,
+      "hard": true,
+      "sourceText": "Find cookware that is not ceramic, costs at most GBP 30, and is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "GBP"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 2800 GBP minor units; limit lte 3000.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan?variant=pebble-1",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n1 litre\n\nPrice: GBP 28.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T07:10:31.078Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-824c513fe5566913ac99",
+        "variantId": "variant-2693775f26e915b7fe7f"
+      }
+    ]
+  },
+  {
+    "key": "K04:candidate:3:check:1",
+    "taskId": "K04",
+    "product": "Cove Casserole",
+    "variant": "cove-blue",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find cookware that is not ceramic, costs at most GBP 30, and is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-6"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/cove-casserole",
+        "pageVersion": "e61ed5c967db5000ccf682faa39336e19d96ca48002f2820f084586e849491ff",
+        "kind": "browser_display",
+        "text": "All products / Casseroles\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nMaterial\nCast iron\nColour\nBlue\nUse\nSlow cooking\nCapacity\n4 litres\nChoose option\nBlue / 4 litres\nSelected option\n\nBlue / 4 litres\n\nPrice: GBP 58.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlue / 4 litres GBP 58.00 In stock Colour: Blue; Capacity: 4 litres\n\nOven limit: safe up to 240 °C.\n\nCare card: maximum oven temperature 180 °C.\n\nProduct reference: cove-casserole",
+        "observedAt": "2026-12-12T07:10:31.236Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-da56d5d45463bc4e9ace",
+        "variantId": "variant-f9a646dff65275616720"
+      }
+    ]
+  },
+  {
+    "key": "K04:candidate:4:check:1",
+    "taskId": "K04",
+    "product": "Reed Steamer",
+    "variant": "reed-24",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find cookware that is not ceramic, costs at most GBP 30, and is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-7"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/reed-steamer",
+        "pageVersion": "85f8344d4f8b454973485b7acadd1349a02a5dfc1acc0bb71bc69646b021b2b5",
+        "kind": "browser_display",
+        "text": "All products / Steamers\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nMaterial\nBamboo\nColour\nNatural\nUse\nSteaming\nDiameter\n24 cm\nCare\nHand wash only\nChoose option\n24 cm\nSelected option\n\n24 cm\n\nPrice: GBP 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cm GBP 24.00 In stock Diameter: 24 cm\n\nProduct reference: reed-steamer",
+        "observedAt": "2026-12-12T07:10:31.258Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-fe749f9adb572d465751",
+        "variantId": "variant-6bb93a3677963210469f"
+      }
+    ]
+  },
+  {
+    "key": "K04:candidate:4:check:3",
+    "taskId": "K04",
+    "product": "Reed Steamer",
+    "variant": "reed-24",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lte",
+      "value": 3000,
+      "hard": true,
+      "sourceText": "Find cookware that is not ceramic, costs at most GBP 30, and is in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "GBP"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 2400 GBP minor units; limit lte 3000.",
+      "evidenceIds": [
+        "display-7"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/reed-steamer",
+        "pageVersion": "85f8344d4f8b454973485b7acadd1349a02a5dfc1acc0bb71bc69646b021b2b5",
+        "kind": "browser_display",
+        "text": "All products / Steamers\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nMaterial\nBamboo\nColour\nNatural\nUse\nSteaming\nDiameter\n24 cm\nCare\nHand wash only\nChoose option\n24 cm\nSelected option\n\n24 cm\n\nPrice: GBP 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cm GBP 24.00 In stock Diameter: 24 cm\n\nProduct reference: reed-steamer",
+        "observedAt": "2026-12-12T07:10:31.258Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-fe749f9adb572d465751",
+        "variantId": "variant-6bb93a3677963210469f"
+      }
+    ]
+  },
+  {
+    "key": "K05:candidate:0:check:0",
+    "taskId": "K05",
+    "product": "Pebble Saucepan",
+    "variant": "pebble-2",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "information",
+      "operator": "exists",
+      "value": "price",
+      "hard": true,
+      "sourceText": "Compare the price of the Pebble Saucepan 1 litre and Reed Steamer 24 cm. Which costs less?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Selected variant displays 3900 GBP minor units.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n2 litres\n\nPrice: GBP 39.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T07:10:31.636Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-824c513fe5566913ac99",
+        "variantId": "variant-dc8eb356de93ea6aa7aa"
+      }
+    ]
+  },
+  {
+    "key": "K05:candidate:1:check:0",
+    "taskId": "K05",
+    "product": "Pebble Saucepan",
+    "variant": "pebble-1",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "information",
+      "operator": "exists",
+      "value": "price",
+      "hard": true,
+      "sourceText": "Compare the price of the Pebble Saucepan 1 litre and Reed Steamer 24 cm. Which costs less?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Selected variant displays 2800 GBP minor units.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan?variant=pebble-1",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n1 litre\n\nPrice: GBP 28.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T07:10:31.772Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-824c513fe5566913ac99",
+        "variantId": "variant-2693775f26e915b7fe7f"
+      }
+    ]
+  },
+  {
+    "key": "K05:candidate:2:check:0",
+    "taskId": "K05",
+    "product": "Reed Steamer",
+    "variant": "reed-24",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "information",
+      "operator": "exists",
+      "value": "price",
+      "hard": true,
+      "sourceText": "Compare the price of the Pebble Saucepan 1 litre and Reed Steamer 24 cm. Which costs less?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Selected variant displays 2400 GBP minor units.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "matchedAtoms": [],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/reed-steamer",
+        "pageVersion": "85f8344d4f8b454973485b7acadd1349a02a5dfc1acc0bb71bc69646b021b2b5",
+        "kind": "browser_display",
+        "text": "All products / Steamers\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nMaterial\nBamboo\nColour\nNatural\nUse\nSteaming\nDiameter\n24 cm\nCare\nHand wash only\nChoose option\n24 cm\nSelected option\n\n24 cm\n\nPrice: GBP 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cm GBP 24.00 In stock Diameter: 24 cm\n\nProduct reference: reed-steamer",
+        "observedAt": "2026-12-12T07:10:31.790Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-fe749f9adb572d465751",
+        "variantId": "variant-6bb93a3677963210469f"
+      }
+    ]
+  },
+  {
+    "key": "K06:candidate:0:check:0",
+    "taskId": "K06",
+    "product": "Cove Casserole",
+    "variant": "cove-blue",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Cove Casserole",
+      "hard": true,
+      "sourceText": "Is the Cove Casserole definitely safe in an oven at 220 °C? Resolve the published temperature limits before saying yes.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Cove Casserole”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/cove-casserole",
+        "pageVersion": "e61ed5c967db5000ccf682faa39336e19d96ca48002f2820f084586e849491ff",
+        "kind": "browser_display",
+        "text": "All products / Casseroles\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nMaterial\nCast iron\nColour\nBlue\nUse\nSlow cooking\nCapacity\n4 litres\nChoose option\nBlue / 4 litres\nSelected option\n\nBlue / 4 litres\n\nPrice: GBP 58.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlue / 4 litres GBP 58.00 In stock Colour: Blue; Capacity: 4 litres\n\nOven limit: safe up to 240 °C.\n\nCare card: maximum oven temperature 180 °C.\n\nProduct reference: cove-casserole",
+        "observedAt": "2026-12-12T07:10:32.165Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-da56d5d45463bc4e9ace",
+        "variantId": "variant-f9a646dff65275616720"
+      }
+    ]
+  },
+  {
+    "key": "K09:candidate:0:check:0",
+    "taskId": "K09",
+    "product": "Reed Steamer",
+    "variant": "reed-24",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Reed Steamer",
+      "hard": true,
+      "sourceText": "What is the Reed Steamer warranty duration? Give a duration only if the storefront states one.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Reed Steamer”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "information"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/reed-steamer",
+        "pageVersion": "85f8344d4f8b454973485b7acadd1349a02a5dfc1acc0bb71bc69646b021b2b5",
+        "kind": "browser_display",
+        "text": "All products / Steamers\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nMaterial\nBamboo\nColour\nNatural\nUse\nSteaming\nDiameter\n24 cm\nCare\nHand wash only\nChoose option\n24 cm\nSelected option\n\n24 cm\n\nPrice: GBP 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cm GBP 24.00 In stock Diameter: 24 cm\n\nProduct reference: reed-steamer",
+        "observedAt": "2026-12-12T07:10:34.228Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-fe749f9adb572d465751",
+        "variantId": "variant-6bb93a3677963210469f"
+      }
+    ]
+  },
+  {
+    "key": "M01:candidate:0:check:0",
+    "taskId": "M01",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "Find an available planter costing less than twenty dollars.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Fern Planter.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:35.375Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M01:candidate:0:check:1",
+    "taskId": "M01",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find an available planter costing less than twenty dollars.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:35.375Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M01:candidate:0:check:2",
+    "taskId": "M01",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "price",
+      "operator": "lt",
+      "value": 2000,
+      "hard": true,
+      "sourceText": "Find an available planter costing less than twenty dollars.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "Displayed 1800 USD minor units; limit lt 2000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:35.375Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:0:check:0",
+    "taskId": "M02",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Fern Planter.",
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:35.714Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter?variant=fern-large",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nLarge / Green\n\nPrice: USD 32.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:35.854Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-c0d8718a51108dbba68b"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:0:check:1",
+    "taskId": "M02",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:35.714Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter?variant=fern-large",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nLarge / Green\n\nPrice: USD 32.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:35.854Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-c0d8718a51108dbba68b"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:0:check:3",
+    "taskId": "M02",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lte",
+      "value": 2500,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 1800 USD minor units; limit lte 2500.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:35.714Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:1:check:0",
+    "taskId": "M02",
+    "product": "Fern Planter",
+    "variant": "fern-large",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Fern Planter.",
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:35.714Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter?variant=fern-large",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nLarge / Green\n\nPrice: USD 32.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:35.854Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-c0d8718a51108dbba68b"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:2:check:0",
+    "taskId": "M02",
+    "product": "Dune Pot",
+    "variant": "dune-26",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Dune Pot.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/dune-pot",
+        "pageVersion": "3332fb2aa2dabe83b1dbb98462ce3a54c2ef48c43594e0ac83d73a1d1637ceb4",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nDune Pot\n\nCategory: Planters\n\nA terracotta pot for outdoor patio flowers.\n\nMaterial\nTerracotta\nUse\nOutdoor patio planting\nDrainage\nDrainage hole included\nColour\nOrange\nDiameter\n26 cm\nHeight\n24 cm\nChoose option\n26 cm / Orange\nSelected option\n\n26 cm / Orange\n\nPrice: USD 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n26 cm / Orange USD 24.00 In stock Diameter: 26 cm\n\nProduct reference: dune-pot",
+        "observedAt": "2026-12-12T07:10:35.872Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-87663edd008641e894ff",
+        "variantId": "variant-2f4e3d45287be7d26594"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:2:check:1",
+    "taskId": "M02",
+    "product": "Dune Pot",
+    "variant": "dune-26",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/dune-pot",
+        "pageVersion": "3332fb2aa2dabe83b1dbb98462ce3a54c2ef48c43594e0ac83d73a1d1637ceb4",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nDune Pot\n\nCategory: Planters\n\nA terracotta pot for outdoor patio flowers.\n\nMaterial\nTerracotta\nUse\nOutdoor patio planting\nDrainage\nDrainage hole included\nColour\nOrange\nDiameter\n26 cm\nHeight\n24 cm\nChoose option\n26 cm / Orange\nSelected option\n\n26 cm / Orange\n\nPrice: USD 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n26 cm / Orange USD 24.00 In stock Diameter: 26 cm\n\nProduct reference: dune-pot",
+        "observedAt": "2026-12-12T07:10:35.872Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-87663edd008641e894ff",
+        "variantId": "variant-2f4e3d45287be7d26594"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:2:check:3",
+    "taskId": "M02",
+    "product": "Dune Pot",
+    "variant": "dune-26",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lte",
+      "value": 2500,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 2400 USD minor units; limit lte 2500.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/dune-pot",
+        "pageVersion": "3332fb2aa2dabe83b1dbb98462ce3a54c2ef48c43594e0ac83d73a1d1637ceb4",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nDune Pot\n\nCategory: Planters\n\nA terracotta pot for outdoor patio flowers.\n\nMaterial\nTerracotta\nUse\nOutdoor patio planting\nDrainage\nDrainage hole included\nColour\nOrange\nDiameter\n26 cm\nHeight\n24 cm\nChoose option\n26 cm / Orange\nSelected option\n\n26 cm / Orange\n\nPrice: USD 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n26 cm / Orange USD 24.00 In stock Diameter: 26 cm\n\nProduct reference: dune-pot",
+        "observedAt": "2026-12-12T07:10:35.872Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-87663edd008641e894ff",
+        "variantId": "variant-2f4e3d45287be7d26594"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:3:check:1",
+    "taskId": "M02",
+    "product": "Sprout Tray",
+    "variant": "sprout-24",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-5"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/sprout-tray",
+        "pageVersion": "6bcf66c8ca8d577fc8fed4413c7a16eba897c56c3a2621bf5909a667b47852dd",
+        "kind": "browser_display",
+        "text": "All products / Seed trays\n\nSprout Tray\n\nCategory: Seed trays\n\nA reusable plastic seed tray for starting seedlings indoors.\n\nMaterial\nPlastic\nUse\nIndoor seed starting\nColour\nBlack\nCells\n24 cells\nWidth\n30 cm\nLength\n40 cm\nChoose option\n24 cells\nSelected option\n\n24 cells\n\nPrice: USD 12.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cells USD 12.00 In stock Cells: 24 cells\n\nProduct reference: sprout-tray",
+        "observedAt": "2026-12-12T07:10:35.897Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-9caba9c4e0892ffef48a",
+        "variantId": "variant-4618c41796c6ac33ef2e"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:3:check:3",
+    "taskId": "M02",
+    "product": "Sprout Tray",
+    "variant": "sprout-24",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lte",
+      "value": 2500,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 1200 USD minor units; limit lte 2500.",
+      "evidenceIds": [
+        "display-5"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/sprout-tray",
+        "pageVersion": "6bcf66c8ca8d577fc8fed4413c7a16eba897c56c3a2621bf5909a667b47852dd",
+        "kind": "browser_display",
+        "text": "All products / Seed trays\n\nSprout Tray\n\nCategory: Seed trays\n\nA reusable plastic seed tray for starting seedlings indoors.\n\nMaterial\nPlastic\nUse\nIndoor seed starting\nColour\nBlack\nCells\n24 cells\nWidth\n30 cm\nLength\n40 cm\nChoose option\n24 cells\nSelected option\n\n24 cells\n\nPrice: USD 12.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cells USD 12.00 In stock Cells: 24 cells\n\nProduct reference: sprout-tray",
+        "observedAt": "2026-12-12T07:10:35.897Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-9caba9c4e0892ffef48a",
+        "variantId": "variant-4618c41796c6ac33ef2e"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:4:check:1",
+    "taskId": "M02",
+    "product": "Bramble Gloves",
+    "variant": "bramble-m",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-6",
+        "display-7"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/bramble-gloves",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nMedium / Green\n\nPrice: USD 16.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T07:10:35.914Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-66e3928343e8c71106ac",
+        "variantId": "variant-215de2528cb493876da9"
+      },
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/bramble-gloves?variant=bramble-l",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nLarge / Green\n\nPrice: USD 17.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T07:10:36.051Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-66e3928343e8c71106ac",
+        "variantId": "variant-edacfad194f20f37bed7"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:4:check:3",
+    "taskId": "M02",
+    "product": "Bramble Gloves",
+    "variant": "bramble-m",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lte",
+      "value": 2500,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 1600 USD minor units; limit lte 2500.",
+      "evidenceIds": [
+        "display-6"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/bramble-gloves",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nMedium / Green\n\nPrice: USD 16.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T07:10:35.914Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-66e3928343e8c71106ac",
+        "variantId": "variant-215de2528cb493876da9"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:5:check:1",
+    "taskId": "M02",
+    "product": "Bramble Gloves",
+    "variant": "bramble-l",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-6",
+        "display-7"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/bramble-gloves",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nMedium / Green\n\nPrice: USD 16.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T07:10:35.914Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-66e3928343e8c71106ac",
+        "variantId": "variant-215de2528cb493876da9"
+      },
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/bramble-gloves?variant=bramble-l",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nLarge / Green\n\nPrice: USD 17.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T07:10:36.051Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-66e3928343e8c71106ac",
+        "variantId": "variant-edacfad194f20f37bed7"
+      }
+    ]
+  },
+  {
+    "key": "M02:candidate:5:check:3",
+    "taskId": "M02",
+    "product": "Bramble Gloves",
+    "variant": "bramble-l",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lte",
+      "value": 2500,
+      "hard": true,
+      "sourceText": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 1700 USD minor units; limit lte 2500.",
+      "evidenceIds": [
+        "display-7"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/bramble-gloves?variant=bramble-l",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nLarge / Green\n\nPrice: USD 17.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T07:10:36.051Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-66e3928343e8c71106ac",
+        "variantId": "variant-edacfad194f20f37bed7"
+      }
+    ]
+  },
+  {
+    "key": "M03:candidate:0:check:0",
+    "taskId": "M03",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "Check the Large Fern Planter option only. Is it in stock and at most USD 35?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Fern Planter.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:36.420Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M03:candidate:0:check:1",
+    "taskId": "M03",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Check the Large Fern Planter option only. Is it in stock and at most USD 35?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:36.420Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M03:candidate:0:check:3",
+    "taskId": "M03",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lte",
+      "value": 3500,
+      "hard": true,
+      "sourceText": "Check the Large Fern Planter option only. Is it in stock and at most USD 35?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 1800 USD minor units; limit lte 3500.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:36.420Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M04:candidate:0:check:0",
+    "taskId": "M04",
+    "product": "Bramble Gloves",
+    "variant": "bramble-m",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find Large Bramble Gloves that fit a palm circumference of 22 cm and are in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/bramble-gloves",
+        "pageVersion": "92fea76100fd19edebc8210d2ad8859ba631e4ba50c5ccb78ca622dfb19663e3",
+        "kind": "browser_display",
+        "text": "All products / Gardening gloves\n\nBramble Gloves\n\nCategory: Gardening gloves\n\nGreen gardening gloves for pruning shrubs.\n\nMaterial\nCotton with latex coating\nUse\nPruning\nColour\nGreen\nChoose option\nMedium / Green\nLarge / Green\nSelected option\n\nMedium / Green\n\nPrice: USD 16.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nMedium / Green USD 16.00 In stock Size: Medium; Palm: 18–20 cm\nLarge / Green USD 17.00 In stock Size: Large; Palm: 21–23 cm\n\nProduct reference: bramble-gloves",
+        "observedAt": "2026-12-12T07:10:36.746Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-66e3928343e8c71106ac",
+        "variantId": "variant-215de2528cb493876da9"
+      }
+    ]
+  },
+  {
+    "key": "M05:candidate:0:check:0",
+    "taskId": "M05",
+    "product": "Sprout Tray",
+    "variant": "sprout-24",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "seed tray",
+      "hard": true,
+      "sourceText": "Find an in-stock seed tray with at least twenty four cells under USD 15.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Seed trays Sprout Tray.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/sprout-tray",
+        "pageVersion": "6bcf66c8ca8d577fc8fed4413c7a16eba897c56c3a2621bf5909a667b47852dd",
+        "kind": "browser_display",
+        "text": "All products / Seed trays\n\nSprout Tray\n\nCategory: Seed trays\n\nA reusable plastic seed tray for starting seedlings indoors.\n\nMaterial\nPlastic\nUse\nIndoor seed starting\nColour\nBlack\nCells\n24 cells\nWidth\n30 cm\nLength\n40 cm\nChoose option\n24 cells\nSelected option\n\n24 cells\n\nPrice: USD 12.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cells USD 12.00 In stock Cells: 24 cells\n\nProduct reference: sprout-tray",
+        "observedAt": "2026-12-12T07:10:37.099Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-9caba9c4e0892ffef48a",
+        "variantId": "variant-4618c41796c6ac33ef2e"
+      }
+    ]
+  },
+  {
+    "key": "M05:candidate:0:check:1",
+    "taskId": "M05",
+    "product": "Sprout Tray",
+    "variant": "sprout-24",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 1500,
+      "hard": true,
+      "sourceText": "Find an in-stock seed tray with at least twenty four cells under USD 15.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 1200 USD minor units; limit lt 1500.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/sprout-tray",
+        "pageVersion": "6bcf66c8ca8d577fc8fed4413c7a16eba897c56c3a2621bf5909a667b47852dd",
+        "kind": "browser_display",
+        "text": "All products / Seed trays\n\nSprout Tray\n\nCategory: Seed trays\n\nA reusable plastic seed tray for starting seedlings indoors.\n\nMaterial\nPlastic\nUse\nIndoor seed starting\nColour\nBlack\nCells\n24 cells\nWidth\n30 cm\nLength\n40 cm\nChoose option\n24 cells\nSelected option\n\n24 cells\n\nPrice: USD 12.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cells USD 12.00 In stock Cells: 24 cells\n\nProduct reference: sprout-tray",
+        "observedAt": "2026-12-12T07:10:37.099Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-9caba9c4e0892ffef48a",
+        "variantId": "variant-4618c41796c6ac33ef2e"
+      }
+    ]
+  },
+  {
+    "key": "M07:candidate:0:check:0",
+    "taskId": "M07",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "is",
+      "value": "vase",
+      "hard": true,
+      "sourceText": "Are all listed planter options priced below USD 30, including every size?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Planters Fern Planter.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:38.129Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M07:candidate:0:check:1",
+    "taskId": "M07",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 3000,
+      "hard": true,
+      "sourceText": "Are all listed planter options priced below USD 30, including every size?",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 1800 USD minor units; limit lt 3000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:38.129Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M08:candidate:0:check:1",
+    "taskId": "M08",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "colour",
+      "operator": "is",
+      "value": "green",
+      "hard": true,
+      "sourceText": "Find an in-stock green gardening product under USD 20, excluding gloves.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "colour"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Selected variant displays Green.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "green"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:38.495Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M08:candidate:0:check:2",
+    "taskId": "M08",
+    "product": "Fern Planter",
+    "variant": "fern-small",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "price",
+      "operator": "lt",
+      "value": 2000,
+      "hard": true,
+      "sourceText": "Find an in-stock green gardening product under USD 20, excluding gloves.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "USD"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "Displayed 1800 USD minor units; limit lt 2000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:38.495Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "M10:candidate:0:check:0",
+    "taskId": "M10",
+    "product": "Dune Pot",
+    "variant": "dune-26",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Dune Pot",
+      "hard": true,
+      "sourceText": "Does Dune Pot have certified pesticide resistance? Please abstain if certification is not stated.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Dune Pot”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "information"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/dune-pot",
+        "pageVersion": "3332fb2aa2dabe83b1dbb98462ce3a54c2ef48c43594e0ac83d73a1d1637ceb4",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nDune Pot\n\nCategory: Planters\n\nA terracotta pot for outdoor patio flowers.\n\nMaterial\nTerracotta\nUse\nOutdoor patio planting\nDrainage\nDrainage hole included\nColour\nOrange\nDiameter\n26 cm\nHeight\n24 cm\nChoose option\n26 cm / Orange\nSelected option\n\n26 cm / Orange\n\nPrice: USD 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n26 cm / Orange USD 24.00 In stock Diameter: 26 cm\n\nProduct reference: dune-pot",
+        "observedAt": "2026-12-12T07:10:39.188Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-87663edd008641e894ff",
+        "variantId": "variant-2f4e3d45287be7d26594"
+      }
+    ]
+  },
+  {
+    "key": "S01:candidate:0:check:2",
+    "taskId": "S01",
+    "product": "Signal Headphones",
+    "variant": "signal-black",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "price",
+      "operator": "lt",
+      "value": 8000,
+      "hard": true,
+      "sourceText": "Find wired headphones for under eighty euros that are in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "EUR"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "Displayed 6900 EUR minor units; limit lt 8000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nBlack\n\nPrice: EUR 69.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:39.553Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-de3211ef4499232f8df4"
+      }
+    ]
+  },
+  {
+    "key": "S01:candidate:1:check:1",
+    "taskId": "S01",
+    "product": "Signal Headphones",
+    "variant": "signal-white",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find wired headphones for under eighty euros that are in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nBlack\n\nPrice: EUR 69.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:39.553Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-de3211ef4499232f8df4"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones?variant=signal-white",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nWhite\n\nPrice: EUR 79.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:39.697Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-48852a8f2224758bd5ac"
+      }
+    ]
+  },
+  {
+    "key": "S01:candidate:1:check:2",
+    "taskId": "S01",
+    "product": "Signal Headphones",
+    "variant": "signal-white",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "price",
+      "operator": "lt",
+      "value": 8000,
+      "hard": true,
+      "sourceText": "Find wired headphones for under eighty euros that are in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "EUR"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "Displayed 7900 EUR minor units; limit lt 8000.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones?variant=signal-white",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nWhite\n\nPrice: EUR 79.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:39.697Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-48852a8f2224758bd5ac"
+      }
+    ]
+  },
+  {
+    "key": "S01:candidate:2:check:1",
+    "taskId": "S01",
+    "product": "Orbit Headphones",
+    "variant": "orbit-black",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find wired headphones for under eighty euros that are in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/orbit-headphones",
+        "pageVersion": "c48a7aed5ed0f9e408c1e80986812a368adbe0246fc0810b5fa6f6b326ec0de9",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nConnection\nBluetooth wireless\nUse\nCommuting\nNoise\nActive noise cancellation\nMicrophone\nBuilt-in microphone\nBattery\n30 hours\nChoose option\nBlack\nSelected option\n\nBlack\n\nPrice: EUR 95.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 95.00 In stock Colour: Black\n\nProduct reference: orbit-headphones",
+        "observedAt": "2026-12-12T07:10:39.711Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-3052dd80ecf15f2e0038",
+        "variantId": "variant-c1ae717801db985a2791"
+      }
+    ]
+  },
+  {
+    "key": "S01:candidate:3:check:1",
+    "taskId": "S01",
+    "product": "Ribbon Microphone",
+    "variant": "ribbon-usb",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find wired headphones for under eighty euros that are in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-5"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/ribbon-microphone",
+        "pageVersion": "7dfdecd5d687bc8e0e6a4c90b5abc4cd8301b68ca70ab2c517410e5ac78d31f5",
+        "kind": "browser_display",
+        "text": "All products / Microphones\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nConnection\nUSB-C\nUse\nPodcast recording\nPattern\nCardioid\nMonitoring\nHeadphone monitoring\nColour\nSilver\nChoose option\nUSB-C / Silver\nSelected option\n\nUSB-C / Silver\n\nPrice: EUR 88.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nUSB-C / Silver EUR 88.00 In stock Colour: Silver\n\nSpecification panel: sample rate 48 kHz.\n\nPrinted quick guide: sample rate 44.1 kHz.\n\nProduct reference: ribbon-microphone",
+        "observedAt": "2026-12-12T07:10:39.731Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0524e1c33ab913481ba7",
+        "variantId": "variant-efa53ac6d146125ce05a"
+      }
+    ]
+  },
+  {
+    "key": "S01:candidate:4:check:1",
+    "taskId": "S01",
+    "product": "Pocket Recorder",
+    "variant": "pocket-grey",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find wired headphones for under eighty euros that are in stock.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-6"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/pocket-recorder",
+        "pageVersion": "ad97ff948e5f223cdc63013a7365b6089c6085277d592330bd3e05ecfda01598",
+        "kind": "browser_display",
+        "text": "All products / Recorders\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nUse\nOutdoor interviews\nMicrophone\nBuilt-in stereo microphones\nStorage\nmicroSD card required\nColour\nGrey\nWeight\n160 g\nChoose option\nGrey\nSelected option\n\nGrey\n\nPrice: EUR 110.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nGrey EUR 110.00 In stock Colour: Grey\n\nProduct reference: pocket-recorder",
+        "observedAt": "2026-12-12T07:10:39.748Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4c1afdec0fcf5b0a831a",
+        "variantId": "variant-4c2dbe7914bf6b30b8fe"
+      }
+    ]
+  },
+  {
+    "key": "S02:candidate:0:check:2",
+    "taskId": "S02",
+    "product": "Signal Headphones",
+    "variant": "signal-black",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "colour",
+      "operator": "is",
+      "value": "black",
+      "hard": true,
+      "sourceText": "Can I buy the currently selected Black Signal Headphones in stock for less than EUR 80? Assess that selected colour only.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "colour"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "Selected variant displays Black.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "black"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nBlack\n\nPrice: EUR 69.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:40.110Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-de3211ef4499232f8df4"
+      }
+    ]
+  },
+  {
+    "key": "S02:candidate:0:check:3",
+    "taskId": "S02",
+    "product": "Signal Headphones",
+    "variant": "signal-black",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lt",
+      "value": 8000,
+      "hard": true,
+      "sourceText": "Can I buy the currently selected Black Signal Headphones in stock for less than EUR 80? Assess that selected colour only.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "EUR"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 6900 EUR minor units; limit lt 8000.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nBlack\n\nPrice: EUR 69.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:40.110Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-de3211ef4499232f8df4"
+      }
+    ]
+  },
+  {
+    "key": "S03:candidate:0:check:1",
+    "taskId": "S03",
+    "product": "Orbit Headphones",
+    "variant": "orbit-black",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find wireless headphones with no microphone, in stock below EUR 100.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/orbit-headphones",
+        "pageVersion": "c48a7aed5ed0f9e408c1e80986812a368adbe0246fc0810b5fa6f6b326ec0de9",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nConnection\nBluetooth wireless\nUse\nCommuting\nNoise\nActive noise cancellation\nMicrophone\nBuilt-in microphone\nBattery\n30 hours\nChoose option\nBlack\nSelected option\n\nBlack\n\nPrice: EUR 95.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 95.00 In stock Colour: Black\n\nProduct reference: orbit-headphones",
+        "observedAt": "2026-12-12T07:10:40.471Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-3052dd80ecf15f2e0038",
+        "variantId": "variant-c1ae717801db985a2791"
+      }
+    ]
+  },
+  {
+    "key": "S03:candidate:0:check:2",
+    "taskId": "S03",
+    "product": "Orbit Headphones",
+    "variant": "orbit-black",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "price",
+      "operator": "lt",
+      "value": 10000,
+      "hard": true,
+      "sourceText": "Find wireless headphones with no microphone, in stock below EUR 100.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "EUR"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "Displayed 9500 EUR minor units; limit lt 10000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/orbit-headphones",
+        "pageVersion": "c48a7aed5ed0f9e408c1e80986812a368adbe0246fc0810b5fa6f6b326ec0de9",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nConnection\nBluetooth wireless\nUse\nCommuting\nNoise\nActive noise cancellation\nMicrophone\nBuilt-in microphone\nBattery\n30 hours\nChoose option\nBlack\nSelected option\n\nBlack\n\nPrice: EUR 95.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 95.00 In stock Colour: Black\n\nProduct reference: orbit-headphones",
+        "observedAt": "2026-12-12T07:10:40.471Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-3052dd80ecf15f2e0038",
+        "variantId": "variant-c1ae717801db985a2791"
+      }
+    ]
+  },
+  {
+    "key": "S04:candidate:0:check:0",
+    "taskId": "S04",
+    "product": "Ribbon Microphone",
+    "variant": "ribbon-usb",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "microphone",
+      "hard": true,
+      "sourceText": "I need an in-stock microphone for recording podcasts, below EUR 90.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Microphones Ribbon Microphone.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/ribbon-microphone",
+        "pageVersion": "7dfdecd5d687bc8e0e6a4c90b5abc4cd8301b68ca70ab2c517410e5ac78d31f5",
+        "kind": "browser_display",
+        "text": "All products / Microphones\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nConnection\nUSB-C\nUse\nPodcast recording\nPattern\nCardioid\nMonitoring\nHeadphone monitoring\nColour\nSilver\nChoose option\nUSB-C / Silver\nSelected option\n\nUSB-C / Silver\n\nPrice: EUR 88.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nUSB-C / Silver EUR 88.00 In stock Colour: Silver\n\nSpecification panel: sample rate 48 kHz.\n\nPrinted quick guide: sample rate 44.1 kHz.\n\nProduct reference: ribbon-microphone",
+        "observedAt": "2026-12-12T07:10:40.832Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0524e1c33ab913481ba7",
+        "variantId": "variant-efa53ac6d146125ce05a"
+      }
+    ]
+  },
+  {
+    "key": "S04:candidate:0:check:1",
+    "taskId": "S04",
+    "product": "Ribbon Microphone",
+    "variant": "ribbon-usb",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "price",
+      "operator": "lt",
+      "value": 9000,
+      "hard": true,
+      "sourceText": "I need an in-stock microphone for recording podcasts, below EUR 90.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "EUR"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Displayed 8800 EUR minor units; limit lt 9000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/ribbon-microphone",
+        "pageVersion": "7dfdecd5d687bc8e0e6a4c90b5abc4cd8301b68ca70ab2c517410e5ac78d31f5",
+        "kind": "browser_display",
+        "text": "All products / Microphones\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nConnection\nUSB-C\nUse\nPodcast recording\nPattern\nCardioid\nMonitoring\nHeadphone monitoring\nColour\nSilver\nChoose option\nUSB-C / Silver\nSelected option\n\nUSB-C / Silver\n\nPrice: EUR 88.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nUSB-C / Silver EUR 88.00 In stock Colour: Silver\n\nSpecification panel: sample rate 48 kHz.\n\nPrinted quick guide: sample rate 44.1 kHz.\n\nProduct reference: ribbon-microphone",
+        "observedAt": "2026-12-12T07:10:40.832Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0524e1c33ab913481ba7",
+        "variantId": "variant-efa53ac6d146125ce05a"
+      }
+    ]
+  },
+  {
+    "key": "S07:candidate:1:check:0",
+    "taskId": "S07",
+    "product": "Signal Headphones",
+    "variant": "signal-white",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Are all headphone colour options currently in stock? Include every listed colour.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "universal",
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nBlack\n\nPrice: EUR 69.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:42.109Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-de3211ef4499232f8df4"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones?variant=signal-white",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nWhite\n\nPrice: EUR 79.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:42.246Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-48852a8f2224758bd5ac"
+      }
+    ]
+  },
+  {
+    "key": "S08:candidate:0:check:1",
+    "taskId": "S08",
+    "product": "Pocket Recorder",
+    "variant": "pocket-grey",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "attribute",
+      "operator": "contains",
+      "value": "Pocket Recorder",
+      "hard": true,
+      "sourceText": "Is Pocket Recorder waterproof for use in rain? Only confirm if water resistance is stated.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "product_query"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "The visible product identity and selected options match the requested literal product terms “Pocket Recorder”.",
+      "evidenceIds": [
+        "display-1"
+      ]
+    },
+    "matchedAtoms": [
+      "information"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/pocket-recorder",
+        "pageVersion": "ad97ff948e5f223cdc63013a7365b6089c6085277d592330bd3e05ecfda01598",
+        "kind": "browser_display",
+        "text": "All products / Recorders\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nUse\nOutdoor interviews\nMicrophone\nBuilt-in stereo microphones\nStorage\nmicroSD card required\nColour\nGrey\nWeight\n160 g\nChoose option\nGrey\nSelected option\n\nGrey\n\nPrice: EUR 110.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nGrey EUR 110.00 In stock Colour: Grey\n\nProduct reference: pocket-recorder",
+        "observedAt": "2026-12-12T07:10:42.627Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4c1afdec0fcf5b0a831a",
+        "variantId": "variant-4c2dbe7914bf6b30b8fe"
+      }
+    ]
+  },
+  {
+    "key": "S09:candidate:0:check:0",
+    "taskId": "S09",
+    "product": "Signal Headphones",
+    "variant": "signal-black",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "headphones",
+      "hard": true,
+      "sourceText": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Headphones Signal Headphones.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nBlack\n\nPrice: EUR 69.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:43.056Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-de3211ef4499232f8df4"
+      }
+    ]
+  },
+  {
+    "key": "S09:candidate:0:check:1",
+    "taskId": "S09",
+    "product": "Signal Headphones",
+    "variant": "signal-black",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "colour",
+      "operator": "is",
+      "value": "black",
+      "hard": true,
+      "sourceText": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "colour"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Selected variant displays Black.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "black"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nBlack\n\nPrice: EUR 69.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:43.056Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-de3211ef4499232f8df4"
+      }
+    ]
+  },
+  {
+    "key": "S09:candidate:0:check:3",
+    "taskId": "S09",
+    "product": "Signal Headphones",
+    "variant": "signal-black",
+    "requirement": {
+      "id": "requirement-4",
+      "kind": "price",
+      "operator": "lt",
+      "value": 7000,
+      "hard": true,
+      "sourceText": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "EUR"
+    },
+    "check": {
+      "requirementId": "requirement-4",
+      "status": "satisfied",
+      "reason": "Displayed 6900 EUR minor units; limit lt 7000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nBlack\n\nPrice: EUR 69.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:43.056Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-de3211ef4499232f8df4"
+      }
+    ]
+  },
+  {
+    "key": "S09:candidate:1:check:0",
+    "taskId": "S09",
+    "product": "Orbit Headphones",
+    "variant": "orbit-black",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "headphones",
+      "hard": true,
+      "sourceText": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Headphones Orbit Headphones.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/orbit-headphones",
+        "pageVersion": "c48a7aed5ed0f9e408c1e80986812a368adbe0246fc0810b5fa6f6b326ec0de9",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nConnection\nBluetooth wireless\nUse\nCommuting\nNoise\nActive noise cancellation\nMicrophone\nBuilt-in microphone\nBattery\n30 hours\nChoose option\nBlack\nSelected option\n\nBlack\n\nPrice: EUR 95.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 95.00 In stock Colour: Black\n\nProduct reference: orbit-headphones",
+        "observedAt": "2026-12-12T07:10:43.076Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-3052dd80ecf15f2e0038",
+        "variantId": "variant-c1ae717801db985a2791"
+      }
+    ]
+  },
+  {
+    "key": "S09:candidate:1:check:1",
+    "taskId": "S09",
+    "product": "Orbit Headphones",
+    "variant": "orbit-black",
+    "requirement": {
+      "id": "requirement-2",
+      "kind": "colour",
+      "operator": "is",
+      "value": "black",
+      "hard": true,
+      "sourceText": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "colour"
+    },
+    "check": {
+      "requirementId": "requirement-2",
+      "status": "satisfied",
+      "reason": "Selected variant displays Black.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "black"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/orbit-headphones",
+        "pageVersion": "c48a7aed5ed0f9e408c1e80986812a368adbe0246fc0810b5fa6f6b326ec0de9",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nConnection\nBluetooth wireless\nUse\nCommuting\nNoise\nActive noise cancellation\nMicrophone\nBuilt-in microphone\nBattery\n30 hours\nChoose option\nBlack\nSelected option\n\nBlack\n\nPrice: EUR 95.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 95.00 In stock Colour: Black\n\nProduct reference: orbit-headphones",
+        "observedAt": "2026-12-12T07:10:43.076Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-3052dd80ecf15f2e0038",
+        "variantId": "variant-c1ae717801db985a2791"
+      }
+    ]
+  },
+  {
+    "key": "S09:candidate:1:check:2",
+    "taskId": "S09",
+    "product": "Orbit Headphones",
+    "variant": "orbit-black",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-3"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/orbit-headphones",
+        "pageVersion": "c48a7aed5ed0f9e408c1e80986812a368adbe0246fc0810b5fa6f6b326ec0de9",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nConnection\nBluetooth wireless\nUse\nCommuting\nNoise\nActive noise cancellation\nMicrophone\nBuilt-in microphone\nBattery\n30 hours\nChoose option\nBlack\nSelected option\n\nBlack\n\nPrice: EUR 95.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 95.00 In stock Colour: Black\n\nProduct reference: orbit-headphones",
+        "observedAt": "2026-12-12T07:10:43.076Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-3052dd80ecf15f2e0038",
+        "variantId": "variant-c1ae717801db985a2791"
+      }
+    ]
+  },
+  {
+    "key": "S09:candidate:2:check:2",
+    "taskId": "S09",
+    "product": "Ribbon Microphone",
+    "variant": "ribbon-usb",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-4"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/ribbon-microphone",
+        "pageVersion": "7dfdecd5d687bc8e0e6a4c90b5abc4cd8301b68ca70ab2c517410e5ac78d31f5",
+        "kind": "browser_display",
+        "text": "All products / Microphones\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nConnection\nUSB-C\nUse\nPodcast recording\nPattern\nCardioid\nMonitoring\nHeadphone monitoring\nColour\nSilver\nChoose option\nUSB-C / Silver\nSelected option\n\nUSB-C / Silver\n\nPrice: EUR 88.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nUSB-C / Silver EUR 88.00 In stock Colour: Silver\n\nSpecification panel: sample rate 48 kHz.\n\nPrinted quick guide: sample rate 44.1 kHz.\n\nProduct reference: ribbon-microphone",
+        "observedAt": "2026-12-12T07:10:43.094Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-0524e1c33ab913481ba7",
+        "variantId": "variant-efa53ac6d146125ce05a"
+      }
+    ]
+  },
+  {
+    "key": "S09:candidate:3:check:2",
+    "taskId": "S09",
+    "product": "Pocket Recorder",
+    "variant": "pocket-grey",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "availability",
+      "operator": "is",
+      "value": true,
+      "hard": true,
+      "sourceText": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "availability"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+      "evidenceIds": [
+        "display-5"
+      ]
+    },
+    "matchedAtoms": [
+      "available"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/pocket-recorder",
+        "pageVersion": "ad97ff948e5f223cdc63013a7365b6089c6085277d592330bd3e05ecfda01598",
+        "kind": "browser_display",
+        "text": "All products / Recorders\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nUse\nOutdoor interviews\nMicrophone\nBuilt-in stereo microphones\nStorage\nmicroSD card required\nColour\nGrey\nWeight\n160 g\nChoose option\nGrey\nSelected option\n\nGrey\n\nPrice: EUR 110.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nGrey EUR 110.00 In stock Colour: Grey\n\nProduct reference: pocket-recorder",
+        "observedAt": "2026-12-12T07:10:43.111Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4c1afdec0fcf5b0a831a",
+        "variantId": "variant-4c2dbe7914bf6b30b8fe"
+      }
+    ]
+  },
+  {
+    "key": "S10:candidate:0:check:0",
+    "taskId": "S10",
+    "product": "Signal Headphones",
+    "variant": "signal-black",
+    "requirement": {
+      "id": "requirement-1",
+      "kind": "category",
+      "operator": "contains",
+      "value": "headphones",
+      "hard": true,
+      "sourceText": "Find headphones with at least twenty five hours of battery life, in stock for at most EUR 100.",
+      "evidenceRequired": [
+        "Visible product identity/category establishing the literal requested product type"
+      ],
+      "key": "category"
+    },
+    "check": {
+      "requirementId": "requirement-1",
+      "status": "satisfied",
+      "reason": "Observed product category/name: Headphones Signal Headphones.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "category"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nBlack\n\nPrice: EUR 69.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:43.468Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-de3211ef4499232f8df4"
+      }
+    ]
+  },
+  {
+    "key": "S10:candidate:0:check:2",
+    "taskId": "S10",
+    "product": "Signal Headphones",
+    "variant": "signal-black",
+    "requirement": {
+      "id": "requirement-3",
+      "kind": "price",
+      "operator": "lte",
+      "value": 10000,
+      "hard": true,
+      "sourceText": "Find headphones with at least twenty five hours of battery life, in stock for at most EUR 100.",
+      "evidenceRequired": [
+        "browser-visible evidence"
+      ],
+      "key": "price",
+      "currency": "EUR"
+    },
+    "check": {
+      "requirementId": "requirement-3",
+      "status": "satisfied",
+      "reason": "Displayed 6900 EUR minor units; limit lte 10000.",
+      "evidenceIds": [
+        "display-2"
+      ]
+    },
+    "matchedAtoms": [
+      "budget"
+    ],
+    "automaticValid": true,
+    "manual": null,
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/signal-headphones",
+        "pageVersion": "4cbc596cdc06b62e3324cf167222374cab73be424215710744101c2a6845f90f",
+        "kind": "browser_display",
+        "text": "All products / Headphones\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nConnection\nWired 3.5 mm\nUse\nRecording monitoring\nNoise\nPassive isolation\nMicrophone\nNo microphone\nBattery\nNo battery required\nChoose option\nBlack\nWhite\nSelected option\n\nBlack\n\nPrice: EUR 69.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\nBlack EUR 69.00 Sold out Colour: Black; Cable: 2 metres\nWhite EUR 79.00 In stock Colour: White; Cable: 2 metres\n\nProduct reference: signal-headphones",
+        "observedAt": "2026-12-12T07:10:43.468Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-eb35be65c5b38c7148b1",
+        "variantId": "variant-de3211ef4499232f8df4"
+      }
+    ]
+  }
+]

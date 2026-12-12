@@ -1,0 +1,19 @@
+{
+  "validatedAt": "2026-12-12T07:07:03.497643+00:00",
+  "freezeFileSha256": "dcaf2418083bc617bffe23e9c5af15c24c80921877499159225029434bce5680",
+  "checks": {
+    "allFrozenFilesIntact": true,
+    "sourceOnlyAuthoring": true,
+    "threeSeparateHtmlTemplates": true,
+    "noV1RendererImport": true,
+    "nativeSelectedOptionControls": true,
+    "allInternalLinksResolve": true,
+    "allMandatoryExactQuotesPresentInFrozenStoreHtml": true,
+    "sameFrozenBudgetForBothLabels": true,
+    "rawPersistenceBeforeExpectedParse": true,
+    "oneRunPerLabelGuard": true,
+    "zeroDenominatorsReportedNA": true,
+    "auditPolicyCoversAllCandidateStatuses": true
+  },
+  "inspectorRunsToDate": 0
+}

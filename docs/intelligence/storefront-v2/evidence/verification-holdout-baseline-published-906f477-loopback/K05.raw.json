@@ -1,0 +1,329 @@
+{
+  "taskId": "K05",
+  "label": "baseline-published-906f477-loopback",
+  "startedAt": "2026-12-12T08:24:01.721Z",
+  "finishedAt": "2026-12-12T08:24:02.113Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "f215e2d0-da82-4165-9ecf-568cfcd8e1b1",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "brookfield-kitchen",
+      "name": "brookfield-kitchen",
+      "origin": "http://127.0.0.1:53738",
+      "startUrl": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+      "allowedPathPrefixes": [
+        "/storefront-lab/brookfield-kitchen/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "Is the walnut Finch Prep Board made in Canada?",
+      "intent": "assess",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "unknown",
+          "operator": "exists",
+          "value": "Is the walnut Finch Prep Board made in Canada?",
+          "hard": true,
+          "sourceText": "Is the walnut Finch Prep Board made in Canada?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ]
+        }
+      ],
+      "ambiguities": [
+        "The request needs a concrete observable product, information or navigation requirement."
+      ],
+      "successCondition": {
+        "description": "Required unknown: exists Is the walnut Finch Prep Board made in Canada?",
+        "requirementIds": [
+          "requirement-1"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "brookfield-kitchen",
+      "pages": [
+        {
+          "id": "page-deefdc9a9fa56cd69fee",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+          "title": "Finch Prep Board",
+          "kind": "product",
+          "text": "All products / Finch Prep Board\nFinch Prep Board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nCategory: Chopping board\n\nOption\nWalnut / 30 × 20 cm\nBamboo / 34 × 24 cm\n\nWalnut / 30 × 20 cm — $36.00 USD — In stock\n\nAdd to cart\nProduct details\nDishwasher safe\nNo\nCare\nHand wash only\nOption specifications\nFinch Prep Board options, prices and stock\nMaterial Size Price Availability Length Width\nWalnut 30 × 20 cm $36.00 USD In stock 30 cm 20 cm\nBamboo 34 × 24 cm $32.00 USD In stock 34 cm 24 cm\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "8c4d5db36243c05ce4271620f400b966dd323ba746550d17d08f4cbf842bbaed",
+          "evidenceIds": [
+            "display-1"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Brookfield Kitchen",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/returns",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Returns and exchanges",
+              "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/returns",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Option",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "finch-walnut",
+                  "label": "Walnut / 30 × 20 cm",
+                  "disabled": false
+                },
+                {
+                  "value": "finch-bamboo",
+                  "label": "Bamboo / 34 × 24 cm",
+                  "disabled": false
+                }
+              ],
+              "value": "finch-walnut",
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": false
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 17,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-deefdc9a9fa56cd69fee",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+          "pageId": "page-deefdc9a9fa56cd69fee",
+          "name": "Finch Prep Board",
+          "category": "Chopping board",
+          "description": "A wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-f6eaeae71f32937967fa",
+              "label": "Walnut / 30 × 20 cm",
+              "options": {
+                "option": "Walnut / 30 × 20 cm"
+              },
+              "price": {
+                "amountMinor": 3600,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "dishwasher safe": "No",
+                "care": "Hand wash only",
+                "category": "Chopping board",
+                "option": "Walnut / 30 × 20 cm",
+                "description": "A wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.",
+                "availability": "In stock"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-1"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+          "pageVersion": "8c4d5db36243c05ce4271620f400b966dd323ba746550d17d08f4cbf842bbaed",
+          "kind": "browser_display",
+          "text": "All products / Finch Prep Board\nFinch Prep Board\n\nA wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.\n\nCategory: Chopping board\n\nOption\nWalnut / 30 × 20 cm\nBamboo / 34 × 24 cm\n\nWalnut / 30 × 20 cm — $36.00 USD — In stock\n\nAdd to cart\nProduct details\nDishwasher safe\nNo\nCare\nHand wash only\nOption specifications\nFinch Prep Board options, prices and stock\nMaterial Size Price Availability Length Width\nWalnut 30 × 20 cm $36.00 USD In stock 30 cm 20 cm\nBamboo 34 × 24 cm $32.00 USD In stock 34 cm 24 cm\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:02.059Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-deefdc9a9fa56cd69fee",
+          "variantId": "variant-f6eaeae71f32937967fa"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:24:01.721Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "depth": 0,
+        "elapsedMs": 319,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Finch Prep Board",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "depth": 0,
+        "elapsedMs": 338,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "depth": 0,
+        "elapsedMs": 339,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "stop",
+        "target": "selected_product",
+        "reason": "The declared objective requires clarification or an unsupported action. Stop and preserve the ambiguity instead of inventing a shopping preference.",
+        "url": "http://127.0.0.1:53738/storefront-lab/brookfield-kitchen/products/finch-prep-board",
+        "depth": 0,
+        "elapsedMs": 339,
+        "evidenceIds": [],
+        "outcome": "blocked"
+      }
+    ],
+    "evaluation": {
+      "outcome": "unsupported",
+      "summary": "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.",
+      "candidates": [
+        {
+          "productId": "product-deefdc9a9fa56cd69fee",
+          "variantId": "variant-f6eaeae71f32937967fa",
+          "name": "Finch Prep Board · Walnut / 30 × 20 cm",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "unsupported",
+              "reason": "The objective does not yet identify a concrete observable requirement.",
+              "evidenceIds": []
+            }
+          ],
+          "qualifies": false
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [],
+      "selectedVariantIds": [],
+      "evidenceIds": [],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+        "The request needs a concrete observable product, information or navigation requirement."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 1,
+      "interactions": 1,
+      "elapsedMs": 392,
+      "navigationDepth": 0,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:24:01.721Z",
+    "completedAt": "2026-12-12T08:24:02.113Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "The request needs a concrete observable product, information or navigation requirement.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "selected",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+    }
+  },
+  "error": null
+}

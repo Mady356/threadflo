@@ -1,0 +1,475 @@
+{
+  "schemaVersion": 1,
+  "provenance": "New independent synthetic facts authored before any inspector execution. Browser display alone; no merchant stock authority.",
+  "currency": "USD",
+  "stores": [
+    {
+      "id": "brookfield-kitchen",
+      "name": "Brookfield Kitchen",
+      "style": "kitchen",
+      "description": "Thoughtful tools for everyday lunches and cooking.",
+      "policy": {
+        "path": "returns",
+        "title": "Returns and exchanges",
+        "text": "Unused kitchen goods may be returned within 30 days of delivery. Return postage is paid by the customer. Original delivery charges are not refundable."
+      },
+      "products": [
+        {
+          "id": "cedar-lunchbox",
+          "name": "Cedar Lunchbox",
+          "category": "Lunchbox",
+          "description": "A compact stainless steel lunchbox with a coloured lid. Dishwasher safe. Not microwave safe. The lid is not leakproof.",
+          "facts": {
+            "Material": "Stainless steel",
+            "Dishwasher safe": "Yes",
+            "Microwave safe": "No",
+            "Leakproof": "No",
+            "Capacity": "900 ml"
+          },
+          "optionNames": [
+            "Colour"
+          ],
+          "variants": [
+            {
+              "id": "cedar-moss",
+              "options": {
+                "Colour": "Moss"
+              },
+              "price": 28,
+              "available": true,
+              "facts": {
+                "Capacity": "900 ml",
+                "Material": "Stainless steel"
+              }
+            },
+            {
+              "id": "cedar-cream",
+              "options": {
+                "Colour": "Cream"
+              },
+              "price": 30,
+              "available": false,
+              "facts": {
+                "Capacity": "900 ml",
+                "Material": "Stainless steel"
+              }
+            }
+          ]
+        },
+        {
+          "id": "juniper-bottle",
+          "name": "Juniper Bottle",
+          "category": "Water bottle",
+          "description": "A leakproof 750 ml stainless steel water bottle. Hand wash only; not dishwasher safe. Product overview: keeps drinks cold for 12 hours.",
+          "facts": {
+            "Material": "Stainless steel",
+            "Capacity": "750 ml",
+            "Leakproof": "Yes",
+            "Dishwasher safe": "No",
+            "Cold retention, technical specification": "8 hours"
+          },
+          "contradictions": [
+            {
+              "key": "cold retention",
+              "claims": [
+                "Product overview: keeps drinks cold for 12 hours.",
+                "Cold retention, technical specification: 8 hours."
+              ],
+              "scope": "all options"
+            }
+          ],
+          "optionNames": [
+            "Colour"
+          ],
+          "variants": [
+            {
+              "id": "juniper-blue",
+              "options": {
+                "Colour": "Blue"
+              },
+              "price": 24,
+              "available": true,
+              "facts": {
+                "Capacity": "750 ml",
+                "Material": "Stainless steel"
+              }
+            },
+            {
+              "id": "juniper-coral",
+              "options": {
+                "Colour": "Coral"
+              },
+              "price": 26,
+              "available": true,
+              "facts": {
+                "Capacity": "750 ml",
+                "Material": "Stainless steel"
+              }
+            }
+          ]
+        },
+        {
+          "id": "finch-prep-board",
+          "name": "Finch Prep Board",
+          "category": "Chopping board",
+          "description": "A wooden prep board in two material and size combinations. Hand wash only. Not dishwasher safe.",
+          "facts": {
+            "Dishwasher safe": "No",
+            "Care": "Hand wash only"
+          },
+          "missingFacts": [
+            "Country of manufacture"
+          ],
+          "optionNames": [
+            "Material",
+            "Size"
+          ],
+          "variants": [
+            {
+              "id": "finch-walnut",
+              "options": {
+                "Material": "Walnut",
+                "Size": "30 \u00d7 20 cm"
+              },
+              "price": 36,
+              "available": true,
+              "facts": {
+                "Length": "30 cm",
+                "Width": "20 cm"
+              }
+            },
+            {
+              "id": "finch-bamboo",
+              "options": {
+                "Material": "Bamboo",
+                "Size": "34 \u00d7 24 cm"
+              },
+              "price": 32,
+              "available": true,
+              "facts": {
+                "Length": "34 cm",
+                "Width": "24 cm"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ashgrove-cycling",
+      "name": "Ashgrove Cycling",
+      "style": "cycling",
+      "description": "Useful cycling accessories for everyday journeys.",
+      "policy": {
+        "path": "returns",
+        "title": "Returns policy",
+        "text": "Unused accessories can be returned within 21 days. Worn socks cannot be returned. Faulty goods may be returned for assessment; contact the shop for instructions."
+      },
+      "products": [
+        {
+          "id": "trail-handlebar-bag",
+          "name": "Trail Handlebar Bag",
+          "category": "Handlebar bag",
+          "description": "A reflective 2 litre handlebar bag. Water-resistant fabric handles light rain, but the bag is not waterproof.",
+          "facts": {
+            "Capacity": "2 L",
+            "Reflective": "Yes",
+            "Water-resistant": "Yes",
+            "Waterproof": "No"
+          },
+          "optionNames": [
+            "Colour"
+          ],
+          "variants": [
+            {
+              "id": "trail-black",
+              "options": {
+                "Colour": "Black"
+              },
+              "price": 39,
+              "available": true,
+              "facts": {
+                "Capacity": "2 L",
+                "Reflective": "Yes",
+                "Waterproof": "No"
+              }
+            },
+            {
+              "id": "trail-chestnut",
+              "options": {
+                "Colour": "Chestnut"
+              },
+              "price": 42,
+              "available": false,
+              "facts": {
+                "Capacity": "2 L",
+                "Reflective": "Yes",
+                "Waterproof": "No"
+              }
+            }
+          ]
+        },
+        {
+          "id": "beacon-ride-light",
+          "name": "Beacon Ride Light",
+          "category": "Bicycle light",
+          "description": "Choose a front or rear light. Both are weather-resistant to IPX4. Product overview: the front light runs for 6 hours at maximum brightness.",
+          "facts": {
+            "Weather resistance": "IPX4"
+          },
+          "missingFacts": [
+            "Charging time"
+          ],
+          "contradictions": [
+            {
+              "key": "front runtime at maximum brightness",
+              "claims": [
+                "Product overview: the front light runs for 6 hours at maximum brightness.",
+                "Front option technical specification: runtime at maximum brightness 4 hours."
+              ],
+              "scope": "beacon-front"
+            }
+          ],
+          "optionNames": [
+            "Position"
+          ],
+          "variants": [
+            {
+              "id": "beacon-front",
+              "options": {
+                "Position": "Front"
+              },
+              "price": 29,
+              "available": true,
+              "facts": {
+                "Brightness": "400 lumens",
+                "Connector": "USB-C",
+                "Runtime at maximum brightness": "4 hours",
+                "Weather resistance": "IPX4"
+              }
+            },
+            {
+              "id": "beacon-rear",
+              "options": {
+                "Position": "Rear"
+              },
+              "price": 19,
+              "available": true,
+              "facts": {
+                "Brightness": "80 lumens",
+                "Connector": "Micro-USB",
+                "Runtime at maximum brightness": "8 hours",
+                "Weather resistance": "IPX4"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ridge-merino-socks",
+          "name": "Ridge Merino Socks",
+          "category": "Cycling socks",
+          "description": "Breathable socks made from 70% merino wool and 30% nylon. Machine wash at 30 degrees Celsius.",
+          "facts": {
+            "Material": "70% merino wool, 30% nylon",
+            "Breathable": "Yes",
+            "Care": "Machine wash at 30 \u00b0C"
+          },
+          "optionNames": [
+            "Size",
+            "Colour"
+          ],
+          "variants": [
+            {
+              "id": "ridge-small-black",
+              "options": {
+                "Size": "Small",
+                "Colour": "Black"
+              },
+              "price": 18,
+              "available": true,
+              "facts": {
+                "EU shoe size": "36\u201339"
+              }
+            },
+            {
+              "id": "ridge-medium-rust",
+              "options": {
+                "Size": "Medium",
+                "Colour": "Rust"
+              },
+              "price": 20,
+              "available": true,
+              "facts": {
+                "EU shoe size": "40\u201343"
+              }
+            },
+            {
+              "id": "ridge-large-black",
+              "options": {
+                "Size": "Large",
+                "Colour": "Black"
+              },
+              "price": 20,
+              "available": false,
+              "facts": {
+                "EU shoe size": "44\u201347"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mosscorner-plants",
+      "name": "Mosscorner Plants",
+      "style": "plants",
+      "description": "Indoor plants, pots and simple plant-care tools.",
+      "policy": {
+        "path": "delivery",
+        "title": "Delivery information",
+        "text": "Standard delivery costs $5 for orders below $50. Standard delivery is free for orders of $50 or more. Orders are dispatched within 2 working days; transit takes another 3\u20135 working days. We deliver within the contiguous United States only."
+      },
+      "products": [
+        {
+          "id": "pebble-planter",
+          "name": "Pebble Planter",
+          "category": "Plant pot",
+          "description": "Two ceramic planters with different sizes and drainage arrangements. A matching saucer is included with the terracotta option.",
+          "facts": {
+            "Material": "Ceramic"
+          },
+          "optionNames": [
+            "Colour",
+            "Diameter"
+          ],
+          "variants": [
+            {
+              "id": "pebble-terracotta",
+              "options": {
+                "Colour": "Terracotta",
+                "Diameter": "12 cm"
+              },
+              "price": 16,
+              "available": true,
+              "facts": {
+                "Drainage hole": "Yes",
+                "Saucer included": "Yes",
+                "Material": "Ceramic"
+              }
+            },
+            {
+              "id": "pebble-sand",
+              "options": {
+                "Colour": "Sand",
+                "Diameter": "16 cm"
+              },
+              "price": 24,
+              "available": true,
+              "facts": {
+                "Drainage hole": "No",
+                "Saucer included": "No",
+                "Material": "Ceramic"
+              }
+            }
+          ]
+        },
+        {
+          "id": "arc-watering-can",
+          "name": "Arc Watering Can",
+          "category": "Watering can",
+          "description": "A steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.",
+          "facts": {
+            "Material": "Steel",
+            "Use": "Indoor plants",
+            "Spout": "Detachable"
+          },
+          "contradictions": [
+            {
+              "key": "cream capacity",
+              "claims": [
+                "Product overview: cream option holds 1.5 litres.",
+                "Cream option technical specification: capacity 1.2 L."
+              ],
+              "scope": "arc-cream"
+            }
+          ],
+          "optionNames": [
+            "Colour"
+          ],
+          "variants": [
+            {
+              "id": "arc-slate",
+              "options": {
+                "Colour": "Slate"
+              },
+              "price": 32,
+              "available": true,
+              "facts": {
+                "Capacity": "1 L",
+                "Material": "Steel"
+              }
+            },
+            {
+              "id": "arc-cream",
+              "options": {
+                "Colour": "Cream"
+              },
+              "price": 36,
+              "available": false,
+              "facts": {
+                "Capacity": "1.2 L",
+                "Material": "Steel"
+              }
+            }
+          ]
+        },
+        {
+          "id": "boston-fern",
+          "name": "Boston Fern",
+          "category": "Indoor plant",
+          "description": "A pet-safe Boston fern that prefers bright indirect light. Keep the compost lightly moist.",
+          "facts": {
+            "Pet safe": "Yes",
+            "Light": "Bright indirect light",
+            "Care": "Keep compost lightly moist"
+          },
+          "missingFacts": [
+            "Mature height"
+          ],
+          "optionNames": [
+            "Size",
+            "Pot diameter"
+          ],
+          "variants": [
+            {
+              "id": "fern-small",
+              "options": {
+                "Size": "Small",
+                "Pot diameter": "14 cm"
+              },
+              "price": 22,
+              "available": true,
+              "facts": {
+                "Pet safe": "Yes",
+                "Light": "Bright indirect light"
+              }
+            },
+            {
+              "id": "fern-medium",
+              "options": {
+                "Size": "Medium",
+                "Pot diameter": "18 cm"
+              },
+              "price": 29,
+              "available": false,
+              "facts": {
+                "Pet safe": "Yes",
+                "Light": "Bright indirect light"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "blind-attempt-1-preservation",
+  "preservedAt": "2026-12-12T07:42:33.853956+00:00",
+  "resultsUnsealedToImplementationAuthors": false,
+  "inspectorRunsForThisAttempt": 1,
+  "rawSha256": "da4ab34ee15cf7f3031ff17f2202e7accce9b5c66ee752d10e3cddd908f0595b",
+  "files": {
+    "confirmation-final-candidate-audit.json": "0b6129c1a62e20b7602e2ba79472beb9ad61e4b34f379cc37e9e7f44b2ec6fb8",
+    "confirmation-final-conclusion-audit.json": "feee1e6861dbf8b83279fec5d5f6e84e8725f63bd3588b982a16d43624ed1525",
+    "confirmation-final-finding-audit.json": "944d2a0b94c17d9d5c9c940b2bf3b6deb175396ffafab1be47dbd8d3368f1d39",
+    "confirmation-final-independent-first-audit.json": "aa43582dcf6309bfce238c70343192a0f2321c466b442db0e6e41320396c8579",
+    "confirmation-final-raw-hash.json": "8a4a3300194b5251f52dca4c944ef80744eb60c6b3c16670c6e67a696c54f632",
+    "confirmation-final-raw.json": "da4ab34ee15cf7f3031ff17f2202e7accce9b5c66ee752d10e3cddd908f0595b",
+    "confirmation-final-score.json": "4cb42acf5592297dd7f589297e4b0d99abef61575bafc0003c236ce10774b7b0"
+  },
+  "note": "No existing raw, score, audit packet, or independent ledger file was modified for this preservation record. Subsequent authorized attempts must use distinct non-overwriting labels."
+}

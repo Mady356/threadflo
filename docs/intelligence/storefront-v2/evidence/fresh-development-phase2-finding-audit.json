@@ -1,0 +1,931 @@
+[
+  {
+    "key": "K04:finding:0",
+    "taskId": "K04",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-filters-kiln-kettle-availability-category-exclusion-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:kiln-kettle:availability-category-exclusion-price",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/kiln-kettle/collections/all",
+        "http://127.0.0.1:63052/storefront-lab/kiln-kettle"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find cookware that is not ceramic, costs at most GBP 30, and is in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-8"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/collections/all",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T07:10:30.895Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-8",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle",
+        "pageVersion": "4847f7df134e93743992e8cf179ae82be8157a37a9e098dbbec6a7484986927f",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nSelected option: 2 litres · GBP 39.00 · Sold out\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nSelected option: Red · GBP 44.00 · In stock\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nSelected option: Blue / 4 litres · GBP 58.00 · In stock\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nSelected option: 24 cm · GBP 24.00 · In stock",
+        "observedAt": "2026-12-12T07:10:31.277Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "K07:finding:0",
+    "taskId": "K07",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-63052-storefront-lab-kiln-kettle-products-pebble-saucepan-care",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "care was not established for Pebble Saucepan",
+      "rootCauseKey": "missing:http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan:care",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan"
+      ],
+      "productIds": [
+        "product-824c513fe5566913ac99"
+      ],
+      "variantIds": [
+        "variant-dc8eb356de93ea6aa7aa",
+        "variant-2693775f26e915b7fe7f"
+      ],
+      "objective": "Are all four cookware products explicitly dishwasher safe? Check the complete catalogue rather than just one example.",
+      "observedBehavior": "No explicit selected product/variant dishwasher statement establishes dishwasher safe; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-2",
+        "display-3",
+        "display-4"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact care for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed care for 2 litres.",
+        "Current merchant-confirmed care for 1 litre."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n2 litres\n\nPrice: GBP 39.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T07:10:32.604Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-824c513fe5566913ac99",
+        "variantId": "variant-dc8eb356de93ea6aa7aa"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan?variant=pebble-1",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n1 litre\n\nPrice: GBP 28.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T07:10:32.748Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-824c513fe5566913ac99",
+        "variantId": "variant-2693775f26e915b7fe7f"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/pebble-saucepan?variant=pebble-2",
+        "pageVersion": "e16b6c1d79f7bd6fd8c395f57777e5be4dd9c3ef8b04a2411853be8ac8bd388a",
+        "kind": "browser_display",
+        "text": "All products / Saucepans\n\nPebble Saucepan\n\nCategory: Saucepans\n\nA stainless steel saucepan for simmering sauces on an induction hob.\n\nMaterial\nStainless steel\nColour\nSilver\nUse\nInduction cooking\nCare\nHand wash only\nChoose option\n1 litre\n2 litres\nSelected option\n\n2 litres\n\nPrice: GBP 39.00\n\nAvailability: Sold out\n\nSold out\nAll option details\nOption Price Availability Measurements and facts\n1 litre GBP 28.00 In stock Capacity: 1 litre; Diameter: 14 cm\n2 litres GBP 39.00 Sold out Capacity: 2 litres; Diameter: 18 cm\n\nProduct reference: pebble-saucepan",
+        "observedAt": "2026-12-12T07:10:32.892Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-824c513fe5566913ac99",
+        "variantId": "variant-dc8eb356de93ea6aa7aa"
+      }
+    ]
+  },
+  {
+    "key": "K07:finding:1",
+    "taskId": "K07",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-63052-storefront-lab-kiln-kettle-products-ember-roaster-care",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "care was not established for Ember Roaster",
+      "rootCauseKey": "missing:http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/ember-roaster:care",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/ember-roaster"
+      ],
+      "productIds": [
+        "product-30b14d914ebaed03fc71"
+      ],
+      "variantIds": [
+        "variant-2c8ab2ad85098bd53583"
+      ],
+      "objective": "Are all four cookware products explicitly dishwasher safe? Check the complete catalogue rather than just one example.",
+      "observedBehavior": "No explicit selected product/variant dishwasher statement establishes dishwasher safe; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-5"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact care for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed care for Red."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/ember-roaster",
+        "pageVersion": "45a7b72a3d795b61b9f5148f8f13a57fe1e20842ee80b14f48290d5442ab3d6e",
+        "kind": "browser_display",
+        "text": "All products / Roasting dishes\n\nEmber Roaster\n\nCategory: Roasting dishes\n\nA rectangular ceramic roasting dish for baking vegetables in the oven.\n\nMaterial\nCeramic\nColour\nRed\nUse\nOven baking\nCare\nDishwasher safe\nWidth\n32 cm\nChoose option\nRed\nSelected option\n\nRed\n\nPrice: GBP 44.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nRed GBP 44.00 In stock Colour: Red\n\nProduct reference: ember-roaster",
+        "observedAt": "2026-12-12T07:10:32.934Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-30b14d914ebaed03fc71",
+        "variantId": "variant-2c8ab2ad85098bd53583"
+      }
+    ]
+  },
+  {
+    "key": "K07:finding:2",
+    "taskId": "K07",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-63052-storefront-lab-kiln-kettle-products-cove-casserole-care",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "care was not established for Cove Casserole",
+      "rootCauseKey": "missing:http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/cove-casserole:care",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/cove-casserole"
+      ],
+      "productIds": [
+        "product-da56d5d45463bc4e9ace"
+      ],
+      "variantIds": [
+        "variant-f9a646dff65275616720"
+      ],
+      "objective": "Are all four cookware products explicitly dishwasher safe? Check the complete catalogue rather than just one example.",
+      "observedBehavior": "No explicit selected product/variant dishwasher statement establishes dishwasher safe; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact care for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed care for Blue / 4 litres."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/cove-casserole",
+        "pageVersion": "e61ed5c967db5000ccf682faa39336e19d96ca48002f2820f084586e849491ff",
+        "kind": "browser_display",
+        "text": "All products / Casseroles\n\nCove Casserole\n\nCategory: Casseroles\n\nA cast iron casserole for slow cooking with a fitted lid.\n\nMaterial\nCast iron\nColour\nBlue\nUse\nSlow cooking\nCapacity\n4 litres\nChoose option\nBlue / 4 litres\nSelected option\n\nBlue / 4 litres\n\nPrice: GBP 58.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nBlue / 4 litres GBP 58.00 In stock Colour: Blue; Capacity: 4 litres\n\nOven limit: safe up to 240 °C.\n\nCare card: maximum oven temperature 180 °C.\n\nProduct reference: cove-casserole",
+        "observedAt": "2026-12-12T07:10:32.976Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-da56d5d45463bc4e9ace",
+        "variantId": "variant-f9a646dff65275616720"
+      }
+    ]
+  },
+  {
+    "key": "K07:finding:3",
+    "taskId": "K07",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-63052-storefront-lab-kiln-kettle-products-reed-steamer-care",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "care was not established for Reed Steamer",
+      "rootCauseKey": "missing:http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/reed-steamer:care",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/reed-steamer"
+      ],
+      "productIds": [
+        "product-fe749f9adb572d465751"
+      ],
+      "variantIds": [
+        "variant-6bb93a3677963210469f"
+      ],
+      "objective": "Are all four cookware products explicitly dishwasher safe? Check the complete catalogue rather than just one example.",
+      "observedBehavior": "No explicit selected product/variant dishwasher statement establishes dishwasher safe; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-7"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact care for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed care for 24 cm."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/reed-steamer",
+        "pageVersion": "85f8344d4f8b454973485b7acadd1349a02a5dfc1acc0bb71bc69646b021b2b5",
+        "kind": "browser_display",
+        "text": "All products / Steamers\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nMaterial\nBamboo\nColour\nNatural\nUse\nSteaming\nDiameter\n24 cm\nCare\nHand wash only\nChoose option\n24 cm\nSelected option\n\n24 cm\n\nPrice: GBP 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cm GBP 24.00 In stock Diameter: 24 cm\n\nProduct reference: reed-steamer",
+        "observedAt": "2026-12-12T07:10:33.008Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-fe749f9adb572d465751",
+        "variantId": "variant-6bb93a3677963210469f"
+      }
+    ]
+  },
+  {
+    "key": "K09:finding:0",
+    "taskId": "K09",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-policy-kiln-kettle-warranty",
+      "category": "unclear_purchasing_conditions",
+      "classification": "usability_obstacle",
+      "title": "warranty were not established in the inspected journey",
+      "rootCauseKey": "policy:kiln-kettle:warranty",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/reed-steamer"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "What is the Reed Steamer warranty duration? Give a duration only if the storefront states one.",
+      "observedBehavior": "Substantive public warranty conditions were not found within this inspection.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Verify the public policy navigation and decision-relevant conditions; ask the merchant to confirm wording before publication.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current policy content and any product-specific conditions were not established by this inspection."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/kiln-kettle/products/reed-steamer",
+        "pageVersion": "85f8344d4f8b454973485b7acadd1349a02a5dfc1acc0bb71bc69646b021b2b5",
+        "kind": "browser_display",
+        "text": "All products / Steamers\n\nReed Steamer\n\nCategory: Steamers\n\nA bamboo steamer basket for steaming vegetables over a pan.\n\nMaterial\nBamboo\nColour\nNatural\nUse\nSteaming\nDiameter\n24 cm\nCare\nHand wash only\nChoose option\n24 cm\nSelected option\n\n24 cm\n\nPrice: GBP 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n24 cm GBP 24.00 In stock Diameter: 24 cm\n\nProduct reference: reed-steamer",
+        "observedAt": "2026-12-12T07:10:34.228Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-fe749f9adb572d465751",
+        "variantId": "variant-6bb93a3677963210469f"
+      }
+    ]
+  },
+  {
+    "key": "M02:finding:0",
+    "taskId": "M02",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-63052-storefront-lab-mossline-products-dune-pot-material",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "material was not established for Dune Pot",
+      "rootCauseKey": "missing:http://127.0.0.1:63052/storefront-lab/mossline/products/dune-pot:material",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/mossline/products/dune-pot"
+      ],
+      "productIds": [
+        "product-87663edd008641e894ff"
+      ],
+      "variantIds": [
+        "variant-2f4e3d45287be7d26594"
+      ],
+      "objective": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "observedBehavior": "No explicit whole-product/variant exclusion of plastic was established; a listed fabric fibre or absence of the word is insufficient.",
+      "evidenceIds": [
+        "display-4"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact material for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed material for 26 cm / Orange."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/dune-pot",
+        "pageVersion": "3332fb2aa2dabe83b1dbb98462ce3a54c2ef48c43594e0ac83d73a1d1637ceb4",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nDune Pot\n\nCategory: Planters\n\nA terracotta pot for outdoor patio flowers.\n\nMaterial\nTerracotta\nUse\nOutdoor patio planting\nDrainage\nDrainage hole included\nColour\nOrange\nDiameter\n26 cm\nHeight\n24 cm\nChoose option\n26 cm / Orange\nSelected option\n\n26 cm / Orange\n\nPrice: USD 24.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\n26 cm / Orange USD 24.00 In stock Diameter: 26 cm\n\nProduct reference: dune-pot",
+        "observedAt": "2026-12-12T07:10:35.872Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-87663edd008641e894ff",
+        "variantId": "variant-2f4e3d45287be7d26594"
+      }
+    ]
+  },
+  {
+    "key": "M02:finding:1",
+    "taskId": "M02",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-filters-mossline-availability-category-exclusion-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:mossline:availability-category-exclusion-price",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/mossline/collections/all",
+        "http://127.0.0.1:63052/storefront-lab/mossline"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "I want an outdoor planter, not plastic, for no more than USD 25, in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-8"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/collections/all",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T07:10:35.699Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-8",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline",
+        "pageVersion": "96910551f468b63fab9222c682f6b5065d8f0796cdad6be49183490726504145",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nComplete product catalogue — 4 products\nProduct Category Selected option Price Availability\nFern Planter Planters Small / Green USD 18.00 In stock\nDune Pot Planters 26 cm / Orange USD 24.00 In stock\nSprout Tray Seed trays 24 cells USD 12.00 In stock\nBramble Gloves Gardening gloves Medium / Green USD 16.00 In stock",
+        "observedAt": "2026-12-12T07:10:36.067Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "M03:finding:0",
+    "taskId": "M03",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-63052-storefront-lab-mossline-products-fern-planter-size-description",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "size description was not established for Fern Planter",
+      "rootCauseKey": "missing:http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter:size_description",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter"
+      ],
+      "productIds": [
+        "product-5f6dde43771710ffe556"
+      ],
+      "variantIds": [
+        "variant-8d5fd79e65e932dda686"
+      ],
+      "objective": "Check the Large Fern Planter option only. Is it in stock and at most USD 35?",
+      "observedBehavior": "No explicit selected product/variant size_description statement establishes Large; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact size description for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed size description for Small / Green."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/mossline/products/fern-planter",
+        "pageVersion": "48831cf84a9e454572e988e23814d3dd9fc0bb5128a9b41f4f340f5f906cdad0",
+        "kind": "browser_display",
+        "text": "All products / Planters\n\nFern Planter\n\nCategory: Planters\n\nA recycled plastic planter for outdoor balcony herbs.\n\nMaterial\nRecycled plastic\nUse\nOutdoor balcony planting\nDrainage\nDrainage holes included\nColour\nGreen\nChoose option\nSmall / Green\nLarge / Green\nSelected option\n\nSmall / Green\n\nPrice: USD 18.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nSmall / Green USD 18.00 In stock Size: Small; Diameter: 20 cm; Height: 18 cm\nLarge / Green USD 32.00 Sold out Size: Large; Diameter: 30 cm; Height: 27 cm\n\nProduct reference: fern-planter",
+        "observedAt": "2026-12-12T07:10:36.420Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5f6dde43771710ffe556",
+        "variantId": "variant-8d5fd79e65e932dda686"
+      }
+    ]
+  },
+  {
+    "key": "S01:finding:0",
+    "taskId": "S01",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-filters-switchyard-audio-availability-category-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:switchyard-audio:availability-category-price",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/switchyard-audio/collections/all",
+        "http://127.0.0.1:63052/storefront-lab/switchyard-audio"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find wired headphones for under eighty euros that are in stock.",
+      "observedBehavior": "The journey opened multiple pages while attempting 3 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-7"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/collections/all",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T07:10:39.541Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T07:10:39.766Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  },
+  {
+    "key": "S08:finding:0",
+    "taskId": "S08",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-missing-http-127-0-0-1-63052-storefront-lab-switchyard-audio-products-pocket-recorder-waterproof",
+      "category": "missing_product_information",
+      "classification": "missing_product_fact",
+      "title": "waterproof was not established for Pocket Recorder",
+      "rootCauseKey": "missing:http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/pocket-recorder:waterproof",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/pocket-recorder"
+      ],
+      "productIds": [
+        "product-4c1afdec0fcf5b0a831a"
+      ],
+      "variantIds": [
+        "variant-4c2dbe7914bf6b30b8fe"
+      ],
+      "objective": "Is Pocket Recorder waterproof for use in rain? Only confirm if water resistance is stated.",
+      "observedBehavior": "No explicit selected product/variant waterproof statement establishes waterproof; related wording or absence alone is insufficient.",
+      "evidenceIds": [
+        "display-1"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to provide or verify the exact waterproof for this product and variant before publishing a factual claim.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Current merchant-confirmed waterproof for Grey."
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "high",
+        "reasons": [
+          "A hard declared shopping requirement cannot be established.",
+          "The observation concerns the cited exact variant, not the whole catalogue.",
+          "Customer frequency and commercial impact remain unmeasured.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "blocking",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Unverified wording could create a misleading product claim."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/products/pocket-recorder",
+        "pageVersion": "ad97ff948e5f223cdc63013a7365b6089c6085277d592330bd3e05ecfda01598",
+        "kind": "browser_display",
+        "text": "All products / Recorders\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nUse\nOutdoor interviews\nMicrophone\nBuilt-in stereo microphones\nStorage\nmicroSD card required\nColour\nGrey\nWeight\n160 g\nChoose option\nGrey\nSelected option\n\nGrey\n\nPrice: EUR 110.00\n\nAvailability: In stock\n\nAdd to basket\nAll option details\nOption Price Availability Measurements and facts\nGrey EUR 110.00 In stock Colour: Grey\n\nProduct reference: pocket-recorder",
+        "observedAt": "2026-12-12T07:10:42.627Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-4c1afdec0fcf5b0a831a",
+        "variantId": "variant-4c2dbe7914bf6b30b8fe"
+      }
+    ]
+  },
+  {
+    "key": "S09:finding:0",
+    "taskId": "S09",
+    "automaticValid": true,
+    "manual": null,
+    "finding": {
+      "id": "finding-filters-switchyard-audio-availability-category-colour-price",
+      "category": "filtering_limitation",
+      "classification": "potential_improvement",
+      "title": "Observed collection controls do not narrow the requested combined constraints",
+      "rootCauseKey": "filters:switchyard-audio:availability-category-colour-price",
+      "pageUrls": [
+        "http://127.0.0.1:63052/storefront-lab/switchyard-audio/collections/all",
+        "http://127.0.0.1:63052/storefront-lab/switchyard-audio"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Find black headphones that are not wireless, in stock, for under EUR 70.",
+      "observedBehavior": "The journey opened multiple pages while attempting 4 hard constraints, and no relevant narrowing control was observed on the cited collection.",
+      "evidenceIds": [
+        "display-1",
+        "display-6"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "The inspected catalogue may have no qualifying product; a filter cannot create one.",
+        "A relevant control may exist outside the pages reached in this budget."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Consider a source-backed control for the requested attributes and availability, then compare the same bounded task before and after.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 2 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio/collections/all",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T07:10:43.043Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:63052/storefront-lab/switchyard-audio",
+        "pageVersion": "27806e6538f3219d7e244e6b7e539d32c6ec239d41ad5103fb3d1b23a8c8ecd0",
+        "kind": "browser_display",
+        "text": "All products\n\nThis is the complete catalogue: 4 products. Open a product for all option prices and measurements.\n\nSignal Headphones\n\nCategory: Headphones\n\nClosed-back headphones for monitoring a home recording session.\n\nSelected option: Black · EUR 69.00 · Sold out\n\nOrbit Headphones\n\nCategory: Headphones\n\nWireless headphones for commuting and listening to music.\n\nSelected option: Black · EUR 95.00 · In stock\n\nRibbon Microphone\n\nCategory: Microphones\n\nA USB microphone for recording speech and podcasts at a desk.\n\nSelected option: USB-C / Silver · EUR 88.00 · In stock\n\nPocket Recorder\n\nCategory: Recorders\n\nA portable stereo recorder for outdoor interviews.\n\nSelected option: Grey · EUR 110.00 · In stock",
+        "observedAt": "2026-12-12T07:10:43.127Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ]
+  }
+]

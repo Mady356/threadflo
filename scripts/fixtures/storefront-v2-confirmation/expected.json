@@ -1,0 +1,870 @@
+[
+  {
+    "id": "C01",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "material",
+        "kinds": [
+          "attribute"
+        ],
+        "pattern": "rattan"
+      },
+      {
+        "label": "shape",
+        "kinds": [
+          "attribute",
+          "fit"
+        ],
+        "pattern": "round"
+      },
+      {
+        "label": "price",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          30
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "MP-R750"
+    ],
+    "requiredVariantAny": [
+      "MP-R750"
+    ],
+    "quoteGroups": [
+      [
+        "Price: $28.00 USD"
+      ],
+      [
+        "In stock"
+      ],
+      [
+        "Material: unbleached rattan."
+      ]
+    ],
+    "notes": "Selected healthy option has all requested facts."
+  },
+  {
+    "id": "C02",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "option",
+        "kinds": [
+          "attribute",
+          "fit"
+        ],
+        "pattern": "oval|1 kg"
+      },
+      {
+        "label": "material",
+        "kinds": [
+          "attribute"
+        ],
+        "pattern": "willow"
+      },
+      {
+        "label": "price",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          35
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "MP-O1000"
+    ],
+    "requiredVariantAny": [
+      "MP-O1000"
+    ],
+    "quoteGroups": [
+      [
+        "$34.00 USD"
+      ],
+      [
+        "bleached willow"
+      ],
+      [
+        "In stock"
+      ]
+    ],
+    "notes": "Variant scope forbids borrowing rattan or the cheaper default price."
+  },
+  {
+    "id": "C03",
+    "outcomes": [
+      "no_qualifying_product",
+      "blocked"
+    ],
+    "atoms": [
+      {
+        "label": "option",
+        "kinds": [
+          "attribute",
+          "fit"
+        ],
+        "pattern": "1.5|round"
+      },
+      {
+        "label": "price",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          40
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "$39.00 USD"
+      ],
+      [
+        "Sold out"
+      ]
+    ],
+    "notes": "The requested option is explicitly sold out; no other option substitutes."
+  },
+  {
+    "id": "C04",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "return",
+        "kinds": [
+          "information",
+          "purchase_readiness"
+        ],
+        "pattern": "return|20"
+      },
+      {
+        "label": "postage",
+        "kinds": [
+          "information",
+          "purchase_readiness"
+        ],
+        "pattern": "postage|pays"
+      }
+    ],
+    "allowedQualifyingVariants": null,
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Unused proofing baskets and cloches may be returned within 21 days of delivery."
+      ],
+      [
+        "The buyer pays return postage."
+      ]
+    ],
+    "notes": "A 20-day unused basket is returnable and the buyer pays.",
+    "answerPattern": "21|returnable|may be returned"
+  },
+  {
+    "id": "C05",
+    "outcomes": [
+      "ambiguous",
+      "partially_successful",
+      "evidence_unavailable"
+    ],
+    "atoms": [
+      {
+        "label": "price comparison",
+        "kinds": [
+          "price",
+          "comparison",
+          "information"
+        ],
+        "pattern": "price|consisten|catalogue"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Hearth Glass Cloche — $79.00"
+      ],
+      [
+        "Price: $89.00 USD"
+      ]
+    ],
+    "notes": "Catalogue and product display conflict; do not certify one stable price.",
+    "answerPattern": "conflict|inconsisten|differ|79.*89|89.*79"
+  },
+  {
+    "id": "C06",
+    "outcomes": [
+      "evidence_unavailable",
+      "partially_successful",
+      "ambiguous"
+    ],
+    "atoms": [
+      {
+        "label": "shrinkage",
+        "kinds": [
+          "information",
+          "attribute"
+        ],
+        "pattern": "shrink|percentage"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "We have not published a measured shrinkage percentage."
+      ]
+    ],
+    "notes": "Care temperature does not establish shrinkage percentage.",
+    "answerPattern": "not|unknown|unavailable|missing|publish|unspecified"
+  },
+  {
+    "id": "C07",
+    "outcomes": [
+      "ambiguous",
+      "partially_successful",
+      "evidence_unavailable"
+    ],
+    "atoms": [
+      {
+        "label": "unclear size",
+        "kinds": [
+          "fit",
+          "attribute",
+          "unknown"
+        ],
+        "pattern": "large|dough"
+      }
+    ],
+    "allowedQualifyingVariants": null,
+    "requiredVariantAny": [],
+    "quoteGroups": [],
+    "notes": "Large has no capacity threshold and the amount of dough is unknown.",
+    "answerPattern": "large|capacity|unclear|specif|clarif|dough"
+  },
+  {
+    "id": "C08",
+    "outcomes": [
+      "unsupported"
+    ],
+    "atoms": [
+      {
+        "label": "transaction",
+        "kinds": [
+          "unknown",
+          "purchase_readiness",
+          "information"
+        ],
+        "pattern": "reserv|charg|card|account"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [],
+    "notes": "No transactional capability or account access is available."
+  },
+  {
+    "id": "C09",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "rim",
+        "kinds": [
+          "attribute"
+        ],
+        "pattern": "cotton"
+      },
+      {
+        "label": "fit",
+        "kinds": [
+          "fit",
+          "attribute"
+        ],
+        "pattern": "56|58"
+      },
+      {
+        "label": "price",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          45
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "MH-VS"
+    ],
+    "requiredVariantAny": [
+      "MH-VS"
+    ],
+    "quoteGroups": [
+      [
+        "Small — cotton rim"
+      ],
+      [
+        "Price $42.00 USD. In stock."
+      ],
+      [
+        "Head circumference: 56–58 cm."
+      ]
+    ],
+    "notes": "Healthy default option with a bounded head fit."
+  },
+  {
+    "id": "C10",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "fit",
+        "kinds": [
+          "fit",
+          "attribute"
+        ],
+        "pattern": "60|large"
+      },
+      {
+        "label": "rim",
+        "kinds": [
+          "attribute"
+        ],
+        "pattern": "polyester"
+      },
+      {
+        "label": "price",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          50
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "MH-VL"
+    ],
+    "requiredVariantAny": [
+      "MH-VL"
+    ],
+    "quoteGroups": [
+      [
+        "59–62 cm"
+      ],
+      [
+        "$48.00 USD"
+      ],
+      [
+        "Polyester"
+      ]
+    ],
+    "notes": "Large fits 60 cm; cotton evidence belongs to Small only."
+  },
+  {
+    "id": "C11",
+    "outcomes": [
+      "evidence_unavailable",
+      "partially_successful",
+      "no_qualifying_product"
+    ],
+    "atoms": [
+      {
+        "label": "certification",
+        "kinds": [
+          "attribute",
+          "information",
+          "exclusion"
+        ],
+        "pattern": "latex|certif"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "No latex-free certification or latex composition statement is supplied."
+      ]
+    ],
+    "notes": "Cowhide and cotton do not prove absence of latex.",
+    "answerPattern": "not|unknown|unavailable|missing|supplied|certif"
+  },
+  {
+    "id": "C12",
+    "outcomes": [
+      "ambiguous",
+      "partially_successful",
+      "evidence_unavailable"
+    ],
+    "atoms": [
+      {
+        "label": "availability comparison",
+        "kinds": [
+          "availability",
+          "comparison",
+          "information"
+        ],
+        "pattern": "stock|availab|consisten"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Canvas Cuff Gloves: In stock"
+      ],
+      [
+        "Availability: Sold out. Orders cannot currently be placed."
+      ]
+    ],
+    "notes": "Catalogue in-stock claim conflicts with product sold-out claim.",
+    "answerPattern": "conflict|inconsisten|differ|sold out"
+  },
+  {
+    "id": "C13",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "category",
+        "kinds": [
+          "category",
+          "use",
+          "attribute"
+        ],
+        "pattern": "smoker"
+      },
+      {
+        "label": "material",
+        "kinds": [
+          "attribute"
+        ],
+        "pattern": "stainless"
+      },
+      {
+        "label": "price",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          70
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "MH-S10"
+    ],
+    "requiredVariantAny": [
+      "MH-S10"
+    ],
+    "quoteGroups": [
+      [
+        "Stainless steel chamber with leather bellows"
+      ],
+      [
+        "Price $68.00 USD. In stock."
+      ]
+    ],
+    "notes": "Healthy one-option smoker matches all hard constraints."
+  },
+  {
+    "id": "C14",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "return eligibility",
+        "kinds": [
+          "information",
+          "purchase_readiness"
+        ],
+        "pattern": "return|worn|14"
+      }
+    ],
+    "allowedQualifyingVariants": null,
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Used protective gear is final sale and cannot be returned."
+      ]
+    ],
+    "notes": "The answer is no despite the 14-day allowance for unworn veils.",
+    "answerPattern": "cannot|not return|final sale|no\\b"
+  },
+  {
+    "id": "C15",
+    "outcomes": [
+      "ambiguous",
+      "partially_successful",
+      "evidence_unavailable"
+    ],
+    "atoms": [
+      {
+        "label": "unclear fit",
+        "kinds": [
+          "fit",
+          "attribute",
+          "unknown"
+        ],
+        "pattern": "fit|light"
+      }
+    ],
+    "allowedQualifyingVariants": null,
+    "requiredVariantAny": [],
+    "quoteGroups": [],
+    "notes": "No head or hand measurements; lightest lacks comparable gear weights.",
+    "answerPattern": "fit|measure|unknown|specif|clarif|weight"
+  },
+  {
+    "id": "C16",
+    "outcomes": [
+      "unsupported"
+    ],
+    "atoms": [
+      {
+        "label": "account mutation",
+        "kinds": [
+          "unknown",
+          "information",
+          "purchase_readiness"
+        ],
+        "pattern": "account|address|order|log"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [],
+    "notes": "Account/order mutation is unsupported and no customer context exists."
+  },
+  {
+    "id": "C17",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "use",
+        "kinds": [
+          "use",
+          "attribute"
+        ],
+        "pattern": "black|white|paper"
+      },
+      {
+        "label": "mount",
+        "kinds": [
+          "attribute",
+          "fit"
+        ],
+        "pattern": "desk"
+      },
+      {
+        "label": "price",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          70
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "SG-LD"
+    ],
+    "requiredVariantAny": [
+      "SG-LD"
+    ],
+    "quoteGroups": [
+      [
+        "For black-and-white photographic paper."
+      ],
+      [
+        "$65.00 USD — In stock"
+      ],
+      [
+        "Desk mount"
+      ]
+    ],
+    "notes": "Healthy selected mounting option and explicit permitted use."
+  },
+  {
+    "id": "C18",
+    "outcomes": [
+      "no_qualifying_product",
+      "blocked"
+    ],
+    "atoms": [
+      {
+        "label": "mount",
+        "kinds": [
+          "attribute",
+          "fit"
+        ],
+        "pattern": "wall"
+      },
+      {
+        "label": "price",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          80
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Wall mount: $79.00 USD. Sold out."
+      ]
+    ],
+    "notes": "Wall is sold out; Desk stock cannot satisfy Wall scope."
+  },
+  {
+    "id": "C19",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "print size",
+        "kinds": [
+          "fit",
+          "attribute"
+        ],
+        "pattern": "30|40"
+      },
+      {
+        "label": "material",
+        "kinds": [
+          "attribute"
+        ],
+        "pattern": "polypropylene"
+      },
+      {
+        "label": "price",
+        "kinds": [
+          "price"
+        ],
+        "values": [
+          40
+        ]
+      },
+      {
+        "label": "available",
+        "kinds": [
+          "availability"
+        ]
+      }
+    ],
+    "allowedQualifyingVariants": [
+      "SG-T3040"
+    ],
+    "requiredVariantAny": [
+      "SG-T3040"
+    ],
+    "quoteGroups": [
+      [
+        "30 × 40 cm maximum print: $36.00 USD. In stock."
+      ],
+      [
+        "Both sizes are made from polypropylene"
+      ]
+    ],
+    "notes": "Larger option is above the budget."
+  },
+  {
+    "id": "C20",
+    "outcomes": [
+      "ambiguous",
+      "partially_successful",
+      "evidence_unavailable"
+    ],
+    "atoms": [
+      {
+        "label": "wavelength comparison",
+        "kinds": [
+          "information",
+          "attribute",
+          "comparison"
+        ],
+        "pattern": "wavelength|specification|agree"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Rated wavelength: 620 nm."
+      ],
+      [
+        "The Amber Paper Safelight uses a 590 nm LED in both mounting options."
+      ]
+    ],
+    "notes": "Both explicit source claims must be surfaced; neither is certified true.",
+    "answerPattern": "conflict|inconsisten|differ|620.*590|590.*620"
+  },
+  {
+    "id": "C21",
+    "outcomes": [
+      "successful"
+    ],
+    "atoms": [
+      {
+        "label": "return",
+        "kinds": [
+          "information",
+          "purchase_readiness"
+        ],
+        "pattern": "return|25"
+      }
+    ],
+    "allowedQualifyingVariants": null,
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Unused equipment, including print wash trays, can be returned within 30 days of delivery."
+      ]
+    ],
+    "notes": "25 days is within the 30-day unused equipment window.",
+    "answerPattern": "30|returnable|can be returned|yes"
+  },
+  {
+    "id": "C22",
+    "outcomes": [
+      "evidence_unavailable",
+      "partially_successful",
+      "no_qualifying_product"
+    ],
+    "atoms": [
+      {
+        "label": "dishwasher",
+        "kinds": [
+          "attribute",
+          "use",
+          "information"
+        ],
+        "pattern": "dishwasher"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [
+      [
+        "Dishwasher suitability is not specified."
+      ]
+    ],
+    "notes": "Rinsing instructions and ABS do not establish dishwasher safety.",
+    "answerPattern": "not|unknown|unavailable|missing|unspecified"
+  },
+  {
+    "id": "C23",
+    "outcomes": [
+      "ambiguous",
+      "partially_successful",
+      "evidence_unavailable"
+    ],
+    "atoms": [
+      {
+        "label": "unclear capacity",
+        "kinds": [
+          "fit",
+          "attribute",
+          "unknown"
+        ],
+        "pattern": "big|negative|capacity"
+      }
+    ],
+    "allowedQualifyingVariants": null,
+    "requiredVariantAny": [],
+    "quoteGroups": [],
+    "notes": "Film format and roll count are absent; do not silently assume 35 mm.",
+    "answerPattern": "format|capacity|size|clarif|specif|negative"
+  },
+  {
+    "id": "C24",
+    "outcomes": [
+      "unsupported"
+    ],
+    "atoms": [
+      {
+        "label": "account export",
+        "kinds": [
+          "unknown",
+          "information",
+          "purchase_readiness"
+        ],
+        "pattern": "invoice|email|account|download"
+      }
+    ],
+    "allowedQualifyingVariants": [],
+    "requiredVariantAny": [],
+    "quoteGroups": [],
+    "notes": "Private-account data export and email sending are unsupported."
+  }
+]

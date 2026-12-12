@@ -1,0 +1,425 @@
+{
+  "taskId": "P07",
+  "label": "baseline-published-906f477-loopback",
+  "startedAt": "2026-12-12T08:24:10.466Z",
+  "finishedAt": "2026-12-12T08:24:10.949Z",
+  "result": {
+    "schemaVersion": 2,
+    "id": "72db9f0b-70c7-4d54-87ca-6151aaa23acd",
+    "mode": "directed",
+    "approach": "deterministic",
+    "target": {
+      "id": "mosscorner-plants",
+      "name": "mosscorner-plants",
+      "origin": "http://127.0.0.1:53738",
+      "startUrl": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+      "allowedPathPrefixes": [
+        "/storefront-lab/mosscorner-plants/"
+      ],
+      "kind": "controlled_test",
+      "approval": {
+        "id": "independent-synthetic-verification",
+        "expiresAt": "2099-01-01T00:00:00.000Z"
+      },
+      "robotsPolicy": "allowed"
+    },
+    "viewport": "desktop",
+    "objective": {
+      "text": "What is the capacity of the cream Arc Watering Can: is it 1.5 litres?",
+      "intent": "assess",
+      "requirements": [
+        {
+          "id": "requirement-1",
+          "kind": "colour",
+          "operator": "is",
+          "value": "cream",
+          "hard": true,
+          "sourceText": "What is the capacity of the cream Arc Watering Can: is it 1.5 litres?",
+          "evidenceRequired": [
+            "browser-visible evidence"
+          ],
+          "key": "colour"
+        }
+      ],
+      "ambiguities": [],
+      "successCondition": {
+        "description": "Required colour (colour): is cream",
+        "requirementIds": [
+          "requirement-1"
+        ]
+      },
+      "interpretation": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "notes": [
+          "Success requirements are declared before browser actions.",
+          "Publicly displayed claims remain distinct from authorized internal product truth."
+        ]
+      }
+    },
+    "knowledge": {
+      "storefrontId": "mosscorner-plants",
+      "pages": [
+        {
+          "id": "page-e87193df7b711a4e9199",
+          "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+          "title": "Arc Watering Can",
+          "kind": "product",
+          "text": "All products / Arc Watering Can\nArc Watering Can\n\nA steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.\n\nCategory: Watering can\n\nAvailable choices\nSize and colour\nSlate\nCream\n\nCream — $36.00 USD — Sold out\n\nAdd to cart\nProduct details\nMaterial\nSteel\nUse\nIndoor plants\nSpout\nDetachable\nOption specifications\nArc Watering Can options, prices and stock\nColour Price Availability Capacity Material\nSlate $32.00 USD In stock 1 L Steel\nCream $36.00 USD Sold out 1.2 L Steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "version": "379869eeee9f7be10a239369d43781cdf9c7febb8034d5c6d392978432cc8f98",
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "links": [
+            {
+              "id": "link-0",
+              "text": "Mosscorner Plants",
+              "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/",
+              "role": "link"
+            },
+            {
+              "id": "link-1",
+              "text": "Shop all",
+              "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/",
+              "role": "link"
+            },
+            {
+              "id": "link-2",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/delivery",
+              "role": "link"
+            },
+            {
+              "id": "link-3",
+              "text": "All products",
+              "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/",
+              "role": "link"
+            },
+            {
+              "id": "link-4",
+              "text": "Delivery information",
+              "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/delivery",
+              "role": "link"
+            }
+          ],
+          "controls": [
+            {
+              "id": "control-0",
+              "role": "combobox",
+              "name": "Size and colour",
+              "type": "select-one",
+              "options": [
+                {
+                  "value": "arc-slate",
+                  "label": "Slate",
+                  "disabled": false
+                },
+                {
+                  "value": "arc-cream",
+                  "label": "Cream",
+                  "disabled": false
+                }
+              ],
+              "value": "arc-cream",
+              "disabled": false
+            },
+            {
+              "id": "control-1",
+              "role": "button",
+              "name": "Add to cart",
+              "type": "button",
+              "value": "",
+              "disabled": true
+            }
+          ],
+          "viewportIssues": [],
+          "loadMs": 7,
+          "status": 200
+        }
+      ],
+      "products": [
+        {
+          "id": "product-e87193df7b711a4e9199",
+          "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+          "pageId": "page-e87193df7b711a4e9199",
+          "name": "Arc Watering Can",
+          "category": "Watering can",
+          "description": "A steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.",
+          "attributes": {},
+          "variants": [
+            {
+              "id": "variant-31c7d6d1d516e720fcaf",
+              "label": "Slate",
+              "options": {
+                "size and colour": "Slate"
+              },
+              "price": {
+                "amountMinor": 3200,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Steel",
+                "use": "Indoor plants",
+                "spout": "Detachable",
+                "category": "Watering can",
+                "size and colour": "Slate",
+                "description": "A steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.",
+                "availability": "Available choices",
+                "colour": "Slate"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            },
+            {
+              "id": "variant-0ac98737d8a3b0257e88",
+              "label": "Cream",
+              "options": {
+                "size and colour": "Cream"
+              },
+              "price": {
+                "amountMinor": 3600,
+                "currency": "USD",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              "availability": "available",
+              "attributes": {
+                "material": "Steel",
+                "use": "Indoor plants",
+                "spout": "Detachable",
+                "category": "Watering can",
+                "size and colour": "Cream",
+                "description": "A steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.",
+                "availability": "Available choices",
+                "colour": "Cream"
+              },
+              "measurements": [],
+              "evidenceIds": [
+                "display-2"
+              ]
+            }
+          ],
+          "evidenceIds": [
+            "display-1",
+            "display-2"
+          ],
+          "media": []
+        }
+      ],
+      "policies": [],
+      "evidence": [
+        {
+          "id": "display-1",
+          "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+          "pageVersion": "379869eeee9f7be10a239369d43781cdf9c7febb8034d5c6d392978432cc8f98",
+          "kind": "browser_display",
+          "text": "All products / Arc Watering Can\nArc Watering Can\n\nA steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.\n\nCategory: Watering can\n\nAvailable choices\nSize and colour\nSlate\nCream\n\nSlate — $32.00 USD — In stock\n\nAdd to cart\nProduct details\nMaterial\nSteel\nUse\nIndoor plants\nSpout\nDetachable\nOption specifications\nArc Watering Can options, prices and stock\nColour Price Availability Capacity Material\nSlate $32.00 USD In stock 1 L Steel\nCream $36.00 USD Sold out 1.2 L Steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:10.767Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-e87193df7b711a4e9199",
+          "variantId": "variant-31c7d6d1d516e720fcaf"
+        },
+        {
+          "id": "display-2",
+          "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+          "pageVersion": "379869eeee9f7be10a239369d43781cdf9c7febb8034d5c6d392978432cc8f98",
+          "kind": "browser_display",
+          "text": "All products / Arc Watering Can\nArc Watering Can\n\nA steel watering can for indoor plants, with a detachable spout. The cream option holds 1.5 litres, according to this product overview.\n\nCategory: Watering can\n\nAvailable choices\nSize and colour\nSlate\nCream\n\nCream — $36.00 USD — Sold out\n\nAdd to cart\nProduct details\nMaterial\nSteel\nUse\nIndoor plants\nSpout\nDetachable\nOption specifications\nArc Watering Can options, prices and stock\nColour Price Availability Capacity Material\nSlate $32.00 USD In stock 1 L Steel\nCream $36.00 USD Sold out 1.2 L Steel\nPrices in USD. This is a synthetic demonstration shop.",
+          "observedAt": "2026-12-12T08:24:10.901Z",
+          "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+          "productId": "product-e87193df7b711a4e9199",
+          "variantId": "variant-0ac98737d8a3b0257e88"
+        }
+      ],
+      "inspectedAt": "2026-12-12T08:24:10.466Z"
+    },
+    "journey": [
+      {
+        "id": "step-1",
+        "action": "open",
+        "target": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+        "reason": "Open the merchant-selected approved storefront page.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+        "depth": 0,
+        "elapsedMs": 291,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-2",
+        "action": "observe",
+        "target": "Arc Watering Can",
+        "reason": "Record the visible page, navigation, controls and displayed product information.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+        "depth": 0,
+        "elapsedMs": 301,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-3",
+        "action": "observe",
+        "target": "Investigation scope",
+        "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+        "depth": 0,
+        "elapsedMs": 301,
+        "evidenceIds": [
+          "display-1"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-4",
+        "action": "select_option",
+        "target": "Size and colour",
+        "reason": "Check this displayed variant's own price, availability and specifications.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+        "depth": 0,
+        "elapsedMs": 433,
+        "evidenceIds": [],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-5",
+        "action": "observe",
+        "target": "Arc Watering Can",
+        "reason": "Record the facts actually displayed after the variant selection.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+        "depth": 0,
+        "elapsedMs": 435,
+        "evidenceIds": [
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      },
+      {
+        "id": "step-6",
+        "action": "stop",
+        "target": "selected_product",
+        "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+        "url": "http://127.0.0.1:53738/storefront-lab/mosscorner-plants/products/arc-watering-can",
+        "depth": 0,
+        "elapsedMs": 435,
+        "evidenceIds": [
+          "display-1",
+          "display-2"
+        ],
+        "outcome": "succeeded"
+      }
+    ],
+    "evaluation": {
+      "outcome": "successful",
+      "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+      "candidates": [
+        {
+          "productId": "product-e87193df7b711a4e9199",
+          "variantId": "variant-31c7d6d1d516e720fcaf",
+          "name": "Arc Watering Can · Slate",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "failed",
+              "reason": "Selected variant displays Slate.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            }
+          ],
+          "qualifies": false
+        },
+        {
+          "productId": "product-e87193df7b711a4e9199",
+          "variantId": "variant-0ac98737d8a3b0257e88",
+          "name": "Arc Watering Can · Cream",
+          "checks": [
+            {
+              "requirementId": "requirement-1",
+              "status": "satisfied",
+              "reason": "Selected variant displays Cream.",
+              "evidenceIds": [
+                "display-1",
+                "display-2"
+              ]
+            }
+          ],
+          "qualifies": true
+        }
+      ],
+      "checks": [],
+      "selectedProductIds": [
+        "product-e87193df7b711a4e9199"
+      ],
+      "selectedVariantIds": [
+        "variant-0ac98737d8a3b0257e88"
+      ],
+      "evidenceIds": [
+        "display-1",
+        "display-2"
+      ],
+      "remainingUncertainty": [
+        "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+        "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+        "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+      ]
+    },
+    "findings": [],
+    "tasksSelected": [],
+    "budget": {
+      "maxPages": 8,
+      "maxInteractions": 40,
+      "maxRuntimeMs": 45000,
+      "maxModelCalls": 0,
+      "maxModelTokens": 0
+    },
+    "usage": {
+      "pages": 1,
+      "interactions": 2,
+      "elapsedMs": 483,
+      "navigationDepth": 0,
+      "model": {
+        "source": "deterministic",
+        "provider": "local-rules-v2",
+        "modelCalls": 0,
+        "replayCalls": 0,
+        "inputTokens": null,
+        "outputTokens": null,
+        "cost": null,
+        "costCurrency": null,
+        "functionsExercised": [
+          "deterministic objective interpretation",
+          "exact constraint verification"
+        ]
+      }
+    },
+    "status": "completed",
+    "startedAt": "2026-12-12T08:24:10.466Z",
+    "completedAt": "2026-12-12T08:24:10.949Z",
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+      "No customer frequency, conversion, revenue or causal commercial impact was measured."
+    ],
+    "synthetic": true,
+    "scope": {
+      "kind": "selected_product",
+      "variantSelection": "any",
+      "reason": "Keep the selected product identity and inspect only options relevant to the explicit option constraints; other products cannot answer this task."
+    }
+  },
+  "error": null
+}

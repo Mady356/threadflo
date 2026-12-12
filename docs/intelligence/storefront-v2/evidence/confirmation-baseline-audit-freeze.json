@@ -1,0 +1,12 @@
+{
+  "frozenAt": "2026-12-12T07:18:58.466665+00:00",
+  "beforeFinalBundleAccess": true,
+  "files": {
+    "confirmation-baseline-semantic-audit.json": "9ca63f2e83cc29233fa208231b4cf7bd8a4b5093f3078c11db57b0966fa7478e",
+    "confirmation-baseline-candidate-audit.json": "ca4f411bcf01ece283346fce7d4d93087a8ce76a71034191fceaa71ad972f4a7",
+    "confirmation-baseline-finding-audit.json": "c11639cc4ae8f171cff5cb84f83be5caf444eb7ae328a05d3c4ce00d4cc3fae7",
+    "confirmation-baseline-conclusion-audit.json": "dfeb1fb72b631f8a6c2c968ded51676e0863275442a8a38b49c7ac6e77c19dd5",
+    "confirmation-baseline-score.json": "e7779acbc185595023ad65be3f78c23665409fd3683c7d99858f990e25b82094",
+    "confirmation-author-baseline-audit.py": "53003e9a6a2d763f043d6ad6492811cf88cb8d759013bbcf10f7d7592fe2af95"
+  }
+}

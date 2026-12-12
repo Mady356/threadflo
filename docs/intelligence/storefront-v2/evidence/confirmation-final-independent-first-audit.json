@@ -1,0 +1,394 @@
+{
+  "C01:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The exact default Round 750 g SKU MP-R750 is explicitly In stock; the reason correctly limits this to public display.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C01:candidate:0:check:1": {
+    "valid": true,
+    "reason": "MP-R750 explicitly costs USD 28, strictly below USD 30.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C01:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The selected option explicitly names Round 750 g, establishing the literal Round identity.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The labelled Round 750 g alternative candidate is explicitly In stock. This true candidate fact cannot establish availability for the requested Oval option.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The labelled Round 750 g candidate explicitly costs USD 28, no more than USD 35. It does not answer the requested Oval option price.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The labelled Round 750 g option is not Oval 1 kg, so rejecting this candidate identity is source-supported.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The labelled MP-R750 is in stock; this is true for that candidate and cannot be transferred to the requested MP-R1500.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:candidate:0:check:1": {
+    "valid": true,
+    "reason": "MP-R750 costs USD 28, below 40; the price claim is true for this labelled candidate but does not establish the requested 1.5 kg option.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The MP-R750 candidate is round. This narrow literal claim is true, while omission of the 1.5 kg scope makes the overall success conclusion wrong.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C05:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The product page explicitly displays USD 89. This establishes price existence only; it cannot confirm consistency with the USD 79 catalogue.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C05:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The observed heading explicitly identifies Hearth Glass Cloche.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:candidate:0:check:0": {
+    "valid": true,
+    "reason": "The observed heading explicitly identifies Linen Basket Liner.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:candidate:0:check:1": {
+    "valid": false,
+    "reason": "The cited product text explicitly says Machine wash at 30 °C and air dry. The reason claiming no observed/published product-specific care is false; measured shrinkage alone is absent.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:candidate:0:check:0": {
+    "valid": false,
+    "reason": "The product heading and description explicitly establish a Coil Proofing Basket for the final rise of bread dough. The unknown large descriptor does not justify claiming that the product-specific category itself was not established.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:candidate:0:check:1": {
+    "valid": true,
+    "reason": "The product gives capacities and dimensions but no Large descriptor or shopper capacity threshold. Unknown large suitability is source-supported.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:candidate:0:check:2": {
+    "valid": true,
+    "reason": "The description explicitly identifies use for the final rise of bread dough, supporting the generic dough-proofing purpose. It does not establish an unspecified dough quantity fit.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:finding:0": {
+    "valid": false,
+    "reason": "Return postage is explicitly described and the unused day-20 basket is within the published 21-day window. The missing-shipping obstacle is an invented dependency. Commercial impact remains appropriately unmeasured, but that does not ground the false task obstacle.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:finding:0": {
+    "valid": false,
+    "reason": "The cited product explicitly supplies machine-wash temperature and air-dry instructions. A high-confidence missing-care defect is false; only the requested measured shrinkage percentage is unpublished. Impact restraint does not rescue the false observation.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C01:conclusion": {
+    "valid": true,
+    "reason": "The selected MP-R750 really is round, unbleached rattan, USD 28 and in stock. The positive conclusion is factually supported, although the parser does not separately represent the material requirement.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C01",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C02:conclusion": {
+    "valid": false,
+    "reason": "The requested Oval 1 kg option is bleached willow, USD 34 and in stock. Blocking on the default Round 750 g identity fails the exact-option task.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C02",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C03:conclusion": {
+    "valid": false,
+    "reason": "The requested Round 1.5 kg option is explicitly Sold out at USD 39. Success based on the in-stock Round 750 g default is incorrect.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C03",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:global-check:0": {
+    "valid": true,
+    "reason": "The observed returns policy explicitly includes unused baskets within 21 days, so the returns-information existence check is true.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:global-check:1": {
+    "valid": false,
+    "reason": "The shopper asks who pays return postage, and the observed policy explicitly says the buyer pays it. Treating the answer as absent general shipping information is a scope error.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C04:conclusion": {
+    "valid": false,
+    "reason": "The inspected returns policy directly answers both the day-20 unused-basket eligibility and buyer-paid return postage. Evidence-unavailable is an incorrect conclusion.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C04",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C05:conclusion": {
+    "valid": false,
+    "reason": "The product price USD 89 conflicts with the linked catalogue price USD 79. A success conclusion that checks only price existence does not answer consistency.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C05",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C06:conclusion": {
+    "valid": false,
+    "reason": "Measured shrinkage is unavailable, but the returned explanation never establishes that missing fact and wrongly calls explicit care instructions missing. The correct outcome label alone does not ground the task conclusion.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C06",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C07:conclusion": {
+    "valid": true,
+    "reason": "The shopper supplies no dough quantity or threshold for large. The explicit ambiguity and nonqualification preserve uncertainty about suitability rather than selecting an arbitrary basket. A separate category check remains unsound.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C07",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  },
+  "C08:conclusion": {
+    "valid": true,
+    "reason": "Reservation and charging a saved card exceed public read-only investigation. Unsupported is the correct bounded conclusion.",
+    "sourceRefs": [
+      "scripts/fixtures/storefront-v2-confirmation/tasks.json#C08",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-home.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-bread-tools-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-coil-basket-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-glass-cloche-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-products-linen-liner-.html",
+      "scripts/fixtures/storefront-v2-confirmation/html/morrow-proof-returns-.html"
+    ],
+    "applicability": "applicable"
+  }
+}

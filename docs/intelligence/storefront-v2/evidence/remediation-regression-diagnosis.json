@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "kind": "development-only replay diagnosis; not browser acceptance",
+  "recordedAt": "2026-12-12T07:45:12.669Z",
+  "inputs": {
+    "oldRaw": "benchmark-candidate-4-raw.json",
+    "oldRawSha256": "f13fdb9d86e333f0f3afea3e0331902c370ccacdf2dcd287207cc6c9821c2d59",
+    "oldScore": "benchmark-candidate-4-results.json",
+    "newRaw": "benchmark-remediation-final-raw.json",
+    "newRawSha256": "a6d77b96333f84c5d2885e90b7f28b5830c32d5eb1dafa79b348d64790d2655d",
+    "newScore": "benchmark-remediation-final-results.json"
+  },
+  "protocol": {
+    "confirmationFilesRead": false,
+    "sourceEditsInDiagnosticLane": false,
+    "browserStarted": false,
+    "externalCalls": 0,
+    "merchantWrites": 0,
+    "replayTime": "2026-12-12T01:56:32.701Z",
+    "reason": "Freeze freshness checks at original capture time to diagnose mapping/evaluation independently of later snapshot age.",
+    "coverageAssumption": "Reused the original invocation diagnostic flags: completeCoverage=!usage.budgetExhausted and original journey. These flags do not establish complete real catalogue traversal."
+  },
+  "implementationFilesBefore": {
+    "lib/intelligence/storefront-v2/objectives.ts": "1338850d97066d113b65786330bf3ed4b1dfef9129a3b9147084303316d99217",
+    "lib/intelligence/storefront-v2/diagnosis.ts": "a4a7ec65deaa9410095b4b943163631cfaec457fbd4728f220d5fada9e0df507"
+  },
+  "implementationFilesAfter": {
+    "lib/intelligence/storefront-v2/objectives.ts": "1338850d97066d113b65786330bf3ed4b1dfef9129a3b9147084303316d99217",
+    "lib/intelligence/storefront-v2/diagnosis.ts": "a4a7ec65deaa9410095b4b943163631cfaec457fbd4728f220d5fada9e0df507"
+  },
+  "implementationUnchangedDuringReplay": true,
+  "counts": {
+    "previouslyAcceptedTasks": 18,
+    "oldOutcomeRetained": 15,
+    "oldOutcomeChanged": 3,
+    "browserRegressedPreviouslyAcceptedTasks": 11
+  },
+  "replayedTasks": [
+    {
+      "taskId": "CAP-01",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    },
+    {
+      "taskId": "CAP-02",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    },
+    {
+      "taskId": "CAP-07",
+      "previousOutcome": "evidence_unavailable",
+      "replayedOutcome": "evidence_unavailable",
+      "retained": true
+    },
+    {
+      "taskId": "CAP-09",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    },
+    {
+      "taskId": "CAP-13",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    },
+    {
+      "taskId": "CAP-14",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    },
+    {
+      "taskId": "BOUTIQUE-01",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    },
+    {
+      "taskId": "BOUTIQUE-06",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    },
+    {
+      "taskId": "BOUTIQUE-10",
+      "previousOutcome": "successful",
+      "replayedOutcome": "unsupported",
+      "retained": false,
+      "remainingRequirements": [
+        {
+          "kind": "availability",
+          "key": "availability",
+          "value": true
+        },
+        {
+          "kind": "unknown",
+          "key": "unresolved_product_request",
+          "value": "Before I buy"
+        },
+        {
+          "kind": "information",
+          "key": "returns",
+          "value": "returns"
+        }
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-13",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    },
+    {
+      "taskId": "BOUTIQUE-14",
+      "previousOutcome": "unsupported",
+      "replayedOutcome": "unsupported",
+      "retained": true
+    },
+    {
+      "taskId": "HOME-04",
+      "previousOutcome": "successful",
+      "replayedOutcome": "evidence_unavailable",
+      "retained": false,
+      "remainingRequirements": [
+        {
+          "kind": "category",
+          "key": "category",
+          "value": "mug"
+        },
+        {
+          "kind": "availability",
+          "key": "availability",
+          "value": true
+        },
+        {
+          "kind": "attribute",
+          "key": "dishwasher",
+          "value": "dishwasher safe"
+        },
+        {
+          "kind": "attribute",
+          "key": "microwave",
+          "value": "microwave safe"
+        },
+        {
+          "kind": "fit",
+          "key": "capacity",
+          "value": 300
+        },
+        {
+          "kind": "price",
+          "key": "price",
+          "value": 2000
+        },
+        {
+          "kind": "use",
+          "key": "intended_use",
+          "value": "both dishwasher"
+        }
+      ]
+    },
+    {
+      "taskId": "HOME-05",
+      "previousOutcome": "evidence_unavailable",
+      "replayedOutcome": "evidence_unavailable",
+      "retained": true
+    },
+    {
+      "taskId": "HOME-07",
+      "previousOutcome": "successful",
+      "replayedOutcome": "evidence_unavailable",
+      "retained": false,
+      "remainingRequirements": [
+        {
+          "kind": "availability",
+          "key": "availability",
+          "value": true
+        },
+        {
+          "kind": "attribute",
+          "key": "adapter",
+          "value": "included"
+        },
+        {
+          "kind": "attribute",
+          "key": "bulb",
+          "value": "included"
+        },
+        {
+          "kind": "information",
+          "key": "price",
+          "value": "price"
+        },
+        {
+          "kind": "comparison",
+          "key": "comparison",
+          "value": [
+            "Pebble Task Lamp",
+            "Arc Reading Lamp"
+          ]
+        }
+      ]
+    },
+    {
+      "taskId": "HOME-08",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    },
+    {
+      "taskId": "HOME-09",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    },
+    {
+      "taskId": "HOME-12",
+      "previousOutcome": "unsupported",
+      "replayedOutcome": "unsupported",
+      "retained": true
+    },
+    {
+      "taskId": "HOME-14",
+      "previousOutcome": "successful",
+      "replayedOutcome": "successful",
+      "retained": true
+    }
+  ],
+  "readerRegressions": [
+    {
+      "taskId": "CAP-01",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "blocked",
+      "extractedProductNames": [
+        "Colour and size"
+      ],
+      "extractedDescriptions": [
+        "Available to order"
+      ]
+    },
+    {
+      "taskId": "CAP-02",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "blocked",
+      "extractedProductNames": [
+        "Colour and size"
+      ],
+      "extractedDescriptions": [
+        "Available to order"
+      ]
+    },
+    {
+      "taskId": "CAP-09",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "evidence_unavailable",
+      "extractedProductNames": [
+        "Colour and size"
+      ],
+      "extractedDescriptions": [
+        "Available to order"
+      ]
+    },
+    {
+      "taskId": "CAP-14",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "blocked",
+      "extractedProductNames": [
+        "Colour and size"
+      ],
+      "extractedDescriptions": [
+        "Available to order"
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-01",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "blocked",
+      "extractedProductNames": [
+        "Choose your piece"
+      ],
+      "extractedDescriptions": [
+        "See Sage / M $88 — Available"
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-06",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "evidence_unavailable",
+      "extractedProductNames": [
+        "Choose your piece"
+      ],
+      "extractedDescriptions": [
+        "See Sage / M $88 — Available",
+        "See Indigo / M $118 — Available"
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-10",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "unsupported",
+      "extractedProductNames": [
+        "Choose your piece"
+      ],
+      "extractedDescriptions": [
+        "See Indigo / M $118 — Available"
+      ]
+    },
+    {
+      "taskId": "BOUTIQUE-13",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "evidence_unavailable",
+      "extractedProductNames": [
+        "Choose your piece"
+      ],
+      "extractedDescriptions": [
+        "See Sage / M $88 — Available"
+      ]
+    },
+    {
+      "taskId": "HOME-04",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "evidence_unavailable",
+      "extractedProductNames": [
+        "Finish and availability"
+      ],
+      "extractedDescriptions": [
+        "Available to order"
+      ]
+    },
+    {
+      "taskId": "HOME-07",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "evidence_unavailable",
+      "extractedProductNames": [
+        "Finish and availability"
+      ],
+      "extractedDescriptions": [
+        "Available to order"
+      ]
+    },
+    {
+      "taskId": "HOME-14",
+      "previousOutcome": "successful",
+      "newBrowserOutcome": "evidence_unavailable",
+      "extractedProductNames": [
+        "Finish and availability"
+      ],
+      "extractedDescriptions": [
+        "Available to order"
+      ]
+    }
+  ],
+  "findings": [
+    "The new browser source representation repeatedly substitutes purchase-subsection names such as Colour and size / Choose your piece / Finish and availability for the real product identity and drops surrounding specifications. Category, named-product, fit and care unknowns then follow correctly from missing structured input.",
+    "The initial captured-source replay retained15/18 former accepted outcomes. The remaining3 initial diagnostic cases were parser-created requirements: Before I buy as an unresolved product command; both dishwasher as intended use; included-item comparison questions as positive inclusion demands.",
+    "No diagnosis weakening is justified merely to restore score. Correct the source-region extraction and actual objective mapping, then rerun the same unchanged development benchmark."
+  ],
+  "limitations": [
+    "This replay is a diagnostic over existing captured source, not an independently observed new shopping experience, fresh holdout result or full task-acceptance score.",
+    "Only the18 previously accepted tasks were replayed; this is not a complete48-task semantic audit.",
+    "All confirmation data and metrics remained sealed and were not read.",
+    "The first logged replay preceded this hashed reproducibility replay; current replay counts are separately recorded above if parser work advanced meanwhile."
+  ]
+}
