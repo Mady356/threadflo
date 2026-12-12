@@ -1,0 +1,3340 @@
+{
+  "summary": {
+    "attempts": 30,
+    "errors": 0,
+    "p50ms": 5532,
+    "p95ms": 6521,
+    "input": 3919,
+    "output": 2504,
+    "missing": 9,
+    "extra": 24,
+    "sameAsControl": 30,
+    "supplemented": 5,
+    "additionalLookups": 93
+  },
+  "rows": [
+    {
+      "id": "F01",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "suggested": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "missing": [],
+          "extra": [],
+          "requested": [
+            "option",
+            "dimensions"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Roomy Ochre Breakwater jacket",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            29,
+            30,
+            31,
+            32
+          ],
+          "dimensions": [
+            22,
+            25,
+            29,
+            30,
+            31,
+            32
+          ]
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 31,
+            "page": "Breakwater jacket",
+            "pageId": "page-6686d5c73d1a7c5dce5c",
+            "text": "Roomy Ochre $98.00 USD In stock Chest circumference 116 cm"
+          }
+        ],
+        "rows": [
+          {
+            "line": 31,
+            "page": "Breakwater jacket",
+            "option": "Roomy Ochre",
+            "centsUSD": 9800,
+            "available": true,
+            "details": "Chest circumference 116 cm",
+            "checks": [
+              [
+                "available",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F02",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock"
+          ],
+          "suggested": [
+            "price",
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "extra": [
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Wellmouth flask with screw lid",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            31,
+            32,
+            33,
+            34
+          ],
+          "dimensions": [],
+          "description": [
+            13,
+            24,
+            31,
+            32,
+            33,
+            34
+          ],
+          "specification": [],
+          "returns": []
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 33,
+            "page": "Wellmouth flask",
+            "pageId": "page-377f0d51b7cb7a7cc377",
+            "text": "720 ml Screw $36.00 USD Sold out No plastic contact; hot or cold"
+          }
+        ],
+        "rows": [
+          {
+            "line": 33,
+            "page": "Wellmouth flask",
+            "option": "720 ml Screw",
+            "centsUSD": 3600,
+            "available": false,
+            "details": "No plastic contact; hot or cold",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "F03",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock"
+          ],
+          "suggested": [
+            "price",
+            "stock"
+          ],
+          "missing": [],
+          "extra": [],
+          "requested": [
+            "option"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Estuary crossbody in Clay with the wide strap",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 33,
+            "page": "Estuary crossbody",
+            "pageId": "page-4342960675dbd3ae5429",
+            "text": "Wide Clay $62.00 USD In stock 4 cm strap"
+          }
+        ],
+        "rows": [
+          {
+            "line": 33,
+            "page": "Estuary crossbody",
+            "option": "Wide Clay",
+            "centsUSD": 6200,
+            "available": true,
+            "details": "4 cm strap",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "F04",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "feature"
+          ],
+          "suggested": [
+            "price",
+            "stock",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [
+            "feature"
+          ],
+          "extra": [
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "requested": [
+            "option",
+            "delivery",
+            "care",
+            "sizing",
+            "specification"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Copper Spindle lamp with a clamp mount",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            27,
+            28,
+            29,
+            30
+          ],
+          "delivery": [],
+          "care": [],
+          "sizing": [],
+          "specification": [
+            10,
+            20,
+            27,
+            28,
+            29,
+            30
+          ]
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 30,
+            "page": "Spindle lamp",
+            "pageId": "page-9ac9f5937f7dedcaac3e",
+            "text": "Clamp Copper $76.00 USD In stock Not dimmable; wall plug included"
+          }
+        ],
+        "rows": [
+          {
+            "line": 30,
+            "page": "Spindle lamp",
+            "option": "Clamp Copper",
+            "centsUSD": 7600,
+            "available": true,
+            "details": "Not dimmable; wall plug included",
+            "checks": [
+              [
+                "plug",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F05",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock"
+          ],
+          "suggested": [
+            "price",
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "extra": [
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": null,
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            29,
+            30,
+            31,
+            32,
+            33,
+            34
+          ],
+          "dimensions": [
+            10,
+            22,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34
+          ],
+          "description": [],
+          "specification": [
+            10
+          ],
+          "returns": []
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 33,
+            "page": "Ledger journal",
+            "pageId": "page-21d9bf93b3c142cc4741",
+            "text": "Grid Linen $24.00 USD In stock 120 gsm"
+          },
+          {
+            "line": 34,
+            "page": "Ledger journal",
+            "pageId": "page-21d9bf93b3c142cc4741",
+            "text": "Dot Linen $24.00 USD Sold out 120 gsm"
+          }
+        ],
+        "rows": [
+          {
+            "line": 33,
+            "page": "Ledger journal",
+            "option": "Grid Linen",
+            "centsUSD": 2400,
+            "available": true,
+            "details": "120 gsm",
+            "checks": []
+          },
+          {
+            "line": 34,
+            "page": "Ledger journal",
+            "option": "Dot Linen",
+            "centsUSD": 2400,
+            "available": false,
+            "details": "120 gsm",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "F06",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock"
+          ],
+          "suggested": [
+            "price",
+            "stock"
+          ],
+          "missing": [],
+          "extra": [],
+          "requested": [
+            "option"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Trestle riser height and finish combination",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            26,
+            27,
+            28,
+            29
+          ]
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 26,
+            "page": "Trestle riser",
+            "pageId": "page-17219cb99697d09a2c98",
+            "text": "Low Ash $39.00 USD In stock 5 cm keyboard clearance"
+          },
+          {
+            "line": 27,
+            "page": "Trestle riser",
+            "pageId": "page-17219cb99697d09a2c98",
+            "text": "Tall Ash $49.00 USD In stock 12 cm measured clearance; assembly guide says 14 cm"
+          },
+          {
+            "line": 28,
+            "page": "Trestle riser",
+            "pageId": "page-17219cb99697d09a2c98",
+            "text": "Low Charcoal $42.00 USD Sold out 5 cm keyboard clearance"
+          },
+          {
+            "line": 29,
+            "page": "Trestle riser",
+            "pageId": "page-17219cb99697d09a2c98",
+            "text": "Tall Charcoal $52.00 USD In stock 12 cm keyboard clearance"
+          }
+        ],
+        "rows": [
+          {
+            "line": 26,
+            "page": "Trestle riser",
+            "option": "Low Ash",
+            "centsUSD": 3900,
+            "available": true,
+            "details": "5 cm keyboard clearance",
+            "checks": [
+              [
+                "available",
+                true
+              ]
+            ]
+          },
+          {
+            "line": 27,
+            "page": "Trestle riser",
+            "option": "Tall Ash",
+            "centsUSD": 4900,
+            "available": true,
+            "details": "12 cm measured clearance; assembly guide says 14 cm",
+            "checks": [
+              [
+                "available",
+                true
+              ]
+            ]
+          },
+          {
+            "line": 28,
+            "page": "Trestle riser",
+            "option": "Low Charcoal",
+            "centsUSD": 4200,
+            "available": false,
+            "details": "5 cm keyboard clearance",
+            "checks": [
+              [
+                "available",
+                false
+              ]
+            ]
+          },
+          {
+            "line": 29,
+            "page": "Trestle riser",
+            "option": "Tall Charcoal",
+            "centsUSD": 5200,
+            "available": true,
+            "details": "12 cm keyboard clearance",
+            "checks": [
+              [
+                "available",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F07",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "suggested": [
+            "price",
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "extra": [
+            "material",
+            "feature",
+            "returns"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Basket Fog Eveningfield throw",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            27,
+            28,
+            29,
+            30
+          ],
+          "dimensions": [
+            9,
+            20,
+            27,
+            28,
+            29,
+            30
+          ],
+          "description": [],
+          "specification": [],
+          "returns": []
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 29,
+            "page": "Eveningfield throw",
+            "pageId": "page-635d427011969a86635e",
+            "text": "Basket Fog $72.00 USD In stock 160 × 210 cm"
+          }
+        ],
+        "rows": [
+          {
+            "line": 29,
+            "page": "Eveningfield throw",
+            "option": "Basket Fog",
+            "centsUSD": 7200,
+            "available": true,
+            "details": "160 × 210 cm",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "F08",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock"
+          ],
+          "suggested": [
+            "stock",
+            "price"
+          ],
+          "missing": [],
+          "extra": [],
+          "requested": [
+            "option"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Unscented 240 g Stillroom candle",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            26,
+            27,
+            28,
+            29
+          ]
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 29,
+            "page": "Stillroom candle",
+            "pageId": "page-4ab1dc0ec22eda49e8bb",
+            "text": "Unscented 240 g $27.00 USD Sold out Burn time not published"
+          }
+        ],
+        "rows": [
+          {
+            "line": 29,
+            "page": "Stillroom candle",
+            "option": "Unscented 240 g",
+            "centsUSD": 2700,
+            "available": false,
+            "details": "Burn time not published",
+            "checks": [
+              [
+                "available",
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F09",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "suggested": [
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "missing": [
+            "price"
+          ],
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns",
+            "delivery"
+          ],
+          "excluded": "Seagrass",
+          "cap": {
+            "cents": 10000,
+            "inclusive": false
+          },
+          "modelProduct": "Breakwater jacket",
+          "exclusionSupported": true
+        },
+        "evidence": {
+          "option": [],
+          "dimensions": [],
+          "description": [],
+          "specification": [],
+          "returns": [],
+          "delivery": []
+        },
+        "state": "request",
+        "reason": "identify_product",
+        "reviewOnly": true,
+        "citations": [],
+        "rows": []
+      },
+      "supplemented": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "suggested": [
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "missing": [
+            "price"
+          ],
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns",
+            "delivery"
+          ],
+          "excluded": "Seagrass",
+          "cap": {
+            "cents": 10000,
+            "inclusive": false
+          },
+          "modelProduct": "Breakwater jacket",
+          "exclusionSupported": true
+        },
+        "evidence": {
+          "option": [
+            29,
+            30,
+            31,
+            32
+          ],
+          "dimensions": [
+            22,
+            25,
+            29,
+            30,
+            31,
+            32
+          ],
+          "description": [],
+          "specification": [],
+          "returns": [],
+          "delivery": []
+        },
+        "state": "filter_evidence",
+        "reason": "review_remaining_conditions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 29,
+            "pageId": "/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+            "page": "Breakwater jacket",
+            "text": "Regular Ochre $86.00 USD In stock Chest circumference 104 cm"
+          },
+          {
+            "line": 30,
+            "pageId": "/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+            "page": "Breakwater jacket",
+            "text": "Regular Seagrass $92.00 USD Sold out Chest circumference 104 cm"
+          },
+          {
+            "line": 31,
+            "pageId": "/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+            "page": "Breakwater jacket",
+            "text": "Roomy Ochre $98.00 USD In stock Chest circumference 116 cm"
+          },
+          {
+            "line": 32,
+            "pageId": "/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+            "page": "Breakwater jacket",
+            "text": "Roomy Seagrass $104.00 USD In stock Chest circumference 116 cm"
+          }
+        ],
+        "rows": [
+          {
+            "line": 29,
+            "page": "Breakwater jacket",
+            "option": "Regular Ochre",
+            "centsUSD": 8600,
+            "available": true,
+            "details": "Chest circumference 104 cm",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "exclusion",
+                true
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "minimum",
+                false
+              ],
+              [
+                "option_terms",
+                true
+              ]
+            ]
+          },
+          {
+            "line": 30,
+            "page": "Breakwater jacket",
+            "option": "Regular Seagrass",
+            "centsUSD": 9200,
+            "available": false,
+            "details": "Chest circumference 104 cm",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "exclusion",
+                false
+              ],
+              [
+                "available",
+                false
+              ],
+              [
+                "minimum",
+                false
+              ],
+              [
+                "option_terms",
+                false
+              ]
+            ]
+          },
+          {
+            "line": 31,
+            "page": "Breakwater jacket",
+            "option": "Roomy Ochre",
+            "centsUSD": 9800,
+            "available": true,
+            "details": "Chest circumference 116 cm",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "exclusion",
+                true
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "minimum",
+                true
+              ],
+              [
+                "option_terms",
+                true
+              ]
+            ]
+          },
+          {
+            "line": 32,
+            "page": "Breakwater jacket",
+            "option": "Roomy Seagrass",
+            "centsUSD": 10400,
+            "available": true,
+            "details": "Chest circumference 116 cm",
+            "checks": [
+              [
+                "budget",
+                false
+              ],
+              [
+                "exclusion",
+                false
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "minimum",
+                true
+              ],
+              [
+                "option_terms",
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "material"
+          ],
+          "suggested": [
+            "material",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [
+            "price",
+            "stock"
+          ],
+          "extra": [
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "requested": [
+            "description",
+            "returns",
+            "delivery",
+            "care",
+            "sizing",
+            "option"
+          ],
+          "excluded": "",
+          "cap": {
+            "cents": 3500,
+            "inclusive": true
+          },
+          "modelProduct": "Wellmouth flask",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "description": [
+            13,
+            24,
+            31,
+            32,
+            33,
+            34
+          ],
+          "returns": [],
+          "delivery": [],
+          "care": [],
+          "sizing": [],
+          "option": [
+            31,
+            32,
+            33,
+            34
+          ]
+        },
+        "state": "filter_evidence",
+        "reason": "review_remaining_conditions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 31,
+            "page": "Wellmouth flask",
+            "pageId": "page-377f0d51b7cb7a7cc377",
+            "text": "480 ml Screw $28.00 USD In stock No plastic contact; hot or cold"
+          },
+          {
+            "line": 32,
+            "page": "Wellmouth flask",
+            "pageId": "page-377f0d51b7cb7a7cc377",
+            "text": "480 ml Flip $30.00 USD In stock Plastic contact; cold only"
+          },
+          {
+            "line": 33,
+            "page": "Wellmouth flask",
+            "pageId": "page-377f0d51b7cb7a7cc377",
+            "text": "720 ml Screw $36.00 USD Sold out No plastic contact; hot or cold"
+          },
+          {
+            "line": 34,
+            "page": "Wellmouth flask",
+            "pageId": "page-377f0d51b7cb7a7cc377",
+            "text": "720 ml Flip $38.00 USD In stock Plastic contact; cold only"
+          }
+        ],
+        "rows": [
+          {
+            "line": 31,
+            "page": "Wellmouth flask",
+            "option": "480 ml Screw",
+            "centsUSD": 2800,
+            "available": true,
+            "details": "No plastic contact; hot or cold",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "contact",
+                true
+              ]
+            ]
+          },
+          {
+            "line": 32,
+            "page": "Wellmouth flask",
+            "option": "480 ml Flip",
+            "centsUSD": 3000,
+            "available": true,
+            "details": "Plastic contact; cold only",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "contact",
+                false
+              ]
+            ]
+          },
+          {
+            "line": 33,
+            "page": "Wellmouth flask",
+            "option": "720 ml Screw",
+            "centsUSD": 3600,
+            "available": false,
+            "details": "No plastic contact; hot or cold",
+            "checks": [
+              [
+                "budget",
+                false
+              ],
+              [
+                "available",
+                false
+              ],
+              [
+                "contact",
+                true
+              ]
+            ]
+          },
+          {
+            "line": 34,
+            "page": "Wellmouth flask",
+            "option": "720 ml Flip",
+            "centsUSD": 3800,
+            "available": true,
+            "details": "Plastic contact; cold only",
+            "checks": [
+              [
+                "budget",
+                false
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "contact",
+                false
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "material"
+          ],
+          "suggested": [
+            "material"
+          ],
+          "missing": [],
+          "extra": [],
+          "requested": [
+            "description"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Estuary crossbody",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "description": [
+            13
+          ]
+        },
+        "state": "review_material",
+        "reason": "check_material_scope",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 13,
+            "page": "Estuary crossbody",
+            "pageId": "page-4342960675dbd3ae5429",
+            "text": "A cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather."
+          }
+        ],
+        "rows": []
+      }
+    },
+    {
+      "id": "F12",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "feature"
+          ],
+          "suggested": [
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [],
+          "extra": [
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "requested": [
+            "specification",
+            "returns",
+            "delivery",
+            "care",
+            "sizing"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Spindle lamp",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "specification": [
+            10,
+            20,
+            27,
+            28,
+            29,
+            30
+          ],
+          "returns": [],
+          "delivery": [],
+          "care": [],
+          "sizing": []
+        },
+        "state": "filter_evidence",
+        "reason": "review_remaining_conditions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 27,
+            "page": "Spindle lamp",
+            "pageId": "page-9ac9f5937f7dedcaac3e",
+            "text": "Base Pewter $74.00 USD In stock Dimmable; USB-C; no wall plug included"
+          },
+          {
+            "line": 28,
+            "page": "Spindle lamp",
+            "pageId": "page-9ac9f5937f7dedcaac3e",
+            "text": "Base Copper $82.00 USD In stock Dimmable; USB-C; no wall plug included"
+          },
+          {
+            "line": 29,
+            "page": "Spindle lamp",
+            "pageId": "page-9ac9f5937f7dedcaac3e",
+            "text": "Clamp Pewter $68.00 USD Sold out Not dimmable; wall plug included"
+          },
+          {
+            "line": 30,
+            "page": "Spindle lamp",
+            "pageId": "page-9ac9f5937f7dedcaac3e",
+            "text": "Clamp Copper $76.00 USD In stock Not dimmable; wall plug included"
+          }
+        ],
+        "rows": [
+          {
+            "line": 27,
+            "page": "Spindle lamp",
+            "option": "Base Pewter",
+            "centsUSD": 7400,
+            "available": true,
+            "details": "Dimmable; USB-C; no wall plug included",
+            "checks": [
+              [
+                "dimmable",
+                true
+              ],
+              [
+                "plug",
+                false
+              ]
+            ]
+          },
+          {
+            "line": 28,
+            "page": "Spindle lamp",
+            "option": "Base Copper",
+            "centsUSD": 8200,
+            "available": true,
+            "details": "Dimmable; USB-C; no wall plug included",
+            "checks": [
+              [
+                "dimmable",
+                true
+              ],
+              [
+                "plug",
+                false
+              ]
+            ]
+          },
+          {
+            "line": 29,
+            "page": "Spindle lamp",
+            "option": "Clamp Pewter",
+            "centsUSD": 6800,
+            "available": false,
+            "details": "Not dimmable; wall plug included",
+            "checks": [
+              [
+                "dimmable",
+                false
+              ],
+              [
+                "plug",
+                true
+              ]
+            ]
+          },
+          {
+            "line": 30,
+            "page": "Spindle lamp",
+            "option": "Clamp Copper",
+            "centsUSD": 7600,
+            "available": true,
+            "details": "Not dimmable; wall plug included",
+            "checks": [
+              [
+                "dimmable",
+                false
+              ],
+              [
+                "plug",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "suggested": [
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "missing": [
+            "price"
+          ],
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns",
+            "delivery"
+          ],
+          "excluded": "ruled or dot pages",
+          "cap": {
+            "cents": 2500,
+            "inclusive": true
+          },
+          "modelProduct": "Ledger journal",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [],
+          "dimensions": [],
+          "description": [],
+          "specification": [],
+          "returns": [],
+          "delivery": []
+        },
+        "state": "request",
+        "reason": "identify_product",
+        "reviewOnly": true,
+        "citations": [],
+        "rows": []
+      },
+      "supplemented": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "suggested": [
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "missing": [
+            "price"
+          ],
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns",
+            "delivery"
+          ],
+          "excluded": "ruled or dot pages",
+          "cap": {
+            "cents": 2500,
+            "inclusive": true
+          },
+          "modelProduct": "Ledger journal",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            29,
+            30,
+            31,
+            32,
+            33,
+            34
+          ],
+          "dimensions": [
+            10,
+            22,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34
+          ],
+          "description": [],
+          "specification": [
+            10
+          ],
+          "returns": [],
+          "delivery": []
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 33,
+            "pageId": "/storefront-lab/orison-desk/products/ledger-journal",
+            "page": "Ledger journal",
+            "text": "Grid Linen $24.00 USD In stock 120 gsm"
+          }
+        ],
+        "rows": [
+          {
+            "line": 33,
+            "page": "Ledger journal",
+            "option": "Grid Linen",
+            "centsUSD": 2400,
+            "available": true,
+            "details": "120 gsm",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "exclusion",
+                true
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "minimum",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "measurement"
+          ],
+          "suggested": [
+            "material",
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [
+            "measurement"
+          ],
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "requested": [
+            "description",
+            "specification",
+            "returns",
+            "delivery",
+            "care",
+            "sizing",
+            "dimensions"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Tall Ash Trestle riser",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "description": [],
+          "specification": [],
+          "returns": [],
+          "delivery": [],
+          "care": [],
+          "sizing": [
+            10,
+            19,
+            22,
+            26,
+            27,
+            28,
+            29
+          ],
+          "dimensions": [
+            10,
+            19,
+            22,
+            26,
+            27,
+            28,
+            29
+          ]
+        },
+        "state": "conflict",
+        "reason": "inconsistent_measurements",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 27,
+            "page": "Trestle riser",
+            "pageId": "page-17219cb99697d09a2c98",
+            "text": "Tall Ash $49.00 USD In stock 12 cm measured clearance; assembly guide says 14 cm"
+          }
+        ],
+        "rows": [
+          {
+            "line": 27,
+            "page": "Trestle riser",
+            "option": "Tall Ash",
+            "centsUSD": 4900,
+            "available": true,
+            "details": "12 cm measured clearance; assembly guide says 14 cm",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "care"
+          ],
+          "suggested": [
+            "material",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [],
+          "extra": [
+            "material",
+            "returns",
+            "shipping",
+            "fit"
+          ],
+          "requested": [
+            "description",
+            "returns",
+            "delivery",
+            "care",
+            "sizing"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Basket Fog Eveningfield throw",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "description": [],
+          "returns": [],
+          "delivery": [],
+          "care": [
+            23,
+            78
+          ],
+          "sizing": [
+            9,
+            20,
+            27,
+            28,
+            29,
+            30
+          ]
+        },
+        "state": "review_policy",
+        "reason": "check_scope_and_exceptions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 23,
+            "page": "Eveningfield throw",
+            "pageId": "page-635d427011969a86635e",
+            "text": "Product care card: Basket Fog may be machine washed on a cold cycle. For other fabrics, read the Fabric care page."
+          },
+          {
+            "line": 78,
+            "page": "Fabric care",
+            "pageId": "page-2b75d32792ac891943ed",
+            "text": "Plain Eveningfield throws may be machine washed cold. Basket weave Eveningfield throws are dry-clean only. Shoreline towels may be machine washed warm."
+          },
+          {
+            "line": 29,
+            "page": "Eveningfield throw",
+            "pageId": "page-635d427011969a86635e",
+            "text": "Basket Fog $72.00 USD In stock 160 × 210 cm"
+          }
+        ],
+        "rows": [
+          {
+            "line": 29,
+            "page": "Eveningfield throw",
+            "option": "Basket Fog",
+            "centsUSD": 7200,
+            "available": true,
+            "details": "160 × 210 cm",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "feature"
+          ],
+          "suggested": [
+            "stock",
+            "price",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "extra": [
+            "measurement",
+            "material",
+            "returns"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns"
+          ],
+          "excluded": "",
+          "cap": {
+            "cents": 3000,
+            "inclusive": false
+          },
+          "modelProduct": "Waffle Shoreline towel",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [],
+          "dimensions": [],
+          "description": [],
+          "specification": [],
+          "returns": []
+        },
+        "state": "request",
+        "reason": "identify_product",
+        "reviewOnly": true,
+        "citations": [],
+        "rows": []
+      },
+      "supplemented": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "feature"
+          ],
+          "suggested": [
+            "stock",
+            "price",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "extra": [
+            "measurement",
+            "material",
+            "returns"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns"
+          ],
+          "excluded": "",
+          "cap": {
+            "cents": 3000,
+            "inclusive": false
+          },
+          "modelProduct": "Waffle Shoreline towel",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            25,
+            26,
+            27,
+            28
+          ],
+          "dimensions": [
+            9,
+            18,
+            25,
+            26,
+            27,
+            28
+          ],
+          "description": [],
+          "specification": [
+            9,
+            18,
+            25,
+            26,
+            27,
+            28
+          ],
+          "returns": []
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 28,
+            "pageId": "/storefront-lab/marrow-moss/products/shoreline-towel",
+            "page": "Shoreline towel",
+            "text": "Waffle Blue $32.00 USD In stock 75 × 150 cm; no tassels; quick drying"
+          }
+        ],
+        "rows": [
+          {
+            "line": 28,
+            "page": "Shoreline towel",
+            "option": "Waffle Blue",
+            "centsUSD": 3200,
+            "available": true,
+            "details": "75 × 150 cm; no tassels; quick drying",
+            "checks": [
+              [
+                "budget",
+                false
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "tassels",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "suggested": [
+            "material",
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "requested": [
+            "description",
+            "specification",
+            "returns",
+            "delivery",
+            "care",
+            "sizing",
+            "option",
+            "dimensions"
+          ],
+          "excluded": "",
+          "cap": {
+            "cents": 5500,
+            "inclusive": false
+          },
+          "modelProduct": "Charcoal Trestle riser",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "description": [],
+          "specification": [],
+          "returns": [],
+          "delivery": [],
+          "care": [],
+          "sizing": [],
+          "option": [],
+          "dimensions": []
+        },
+        "state": "request",
+        "reason": "identify_product",
+        "reviewOnly": true,
+        "citations": [],
+        "rows": []
+      },
+      "supplemented": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "suggested": [
+            "material",
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "requested": [
+            "description",
+            "specification",
+            "returns",
+            "delivery",
+            "care",
+            "sizing",
+            "option",
+            "dimensions"
+          ],
+          "excluded": "",
+          "cap": {
+            "cents": 5500,
+            "inclusive": false
+          },
+          "modelProduct": "Charcoal Trestle riser",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "description": [],
+          "specification": [],
+          "returns": [],
+          "delivery": [],
+          "care": [],
+          "sizing": [
+            10,
+            19,
+            22,
+            26,
+            27,
+            28,
+            29
+          ],
+          "option": [
+            26,
+            27,
+            28,
+            29
+          ],
+          "dimensions": [
+            10,
+            19,
+            22,
+            26,
+            27,
+            28,
+            29
+          ]
+        },
+        "state": "filter_evidence",
+        "reason": "review_remaining_conditions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 26,
+            "pageId": "/storefront-lab/orison-desk/products/trestle-riser",
+            "page": "Trestle riser",
+            "text": "Low Ash $39.00 USD In stock 5 cm keyboard clearance"
+          },
+          {
+            "line": 27,
+            "pageId": "/storefront-lab/orison-desk/products/trestle-riser",
+            "page": "Trestle riser",
+            "text": "Tall Ash $49.00 USD In stock 12 cm measured clearance; assembly guide says 14 cm"
+          },
+          {
+            "line": 28,
+            "pageId": "/storefront-lab/orison-desk/products/trestle-riser",
+            "page": "Trestle riser",
+            "text": "Low Charcoal $42.00 USD Sold out 5 cm keyboard clearance"
+          },
+          {
+            "line": 29,
+            "pageId": "/storefront-lab/orison-desk/products/trestle-riser",
+            "page": "Trestle riser",
+            "text": "Tall Charcoal $52.00 USD In stock 12 cm keyboard clearance"
+          }
+        ],
+        "rows": [
+          {
+            "line": 26,
+            "page": "Trestle riser",
+            "option": "Low Ash",
+            "centsUSD": 3900,
+            "available": true,
+            "details": "5 cm keyboard clearance",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "clearance",
+                false
+              ],
+              [
+                "option_terms",
+                false
+              ]
+            ]
+          },
+          {
+            "line": 27,
+            "page": "Trestle riser",
+            "option": "Tall Ash",
+            "centsUSD": 4900,
+            "available": true,
+            "details": "12 cm measured clearance; assembly guide says 14 cm",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "clearance",
+                null
+              ],
+              [
+                "option_terms",
+                false
+              ]
+            ]
+          },
+          {
+            "line": 28,
+            "page": "Trestle riser",
+            "option": "Low Charcoal",
+            "centsUSD": 4200,
+            "available": false,
+            "details": "5 cm keyboard clearance",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "available",
+                false
+              ],
+              [
+                "clearance",
+                false
+              ],
+              [
+                "option_terms",
+                true
+              ]
+            ]
+          },
+          {
+            "line": 29,
+            "page": "Trestle riser",
+            "option": "Tall Charcoal",
+            "centsUSD": 5200,
+            "available": true,
+            "details": "12 cm keyboard clearance",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "clearance",
+                true
+              ],
+              [
+                "option_terms",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "shipping"
+          ],
+          "suggested": [
+            "stock",
+            "shipping",
+            "fit"
+          ],
+          "missing": [],
+          "extra": [
+            "stock",
+            "fit"
+          ],
+          "requested": [
+            "option",
+            "delivery",
+            "sizing"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Waffle Shell Shoreline towel",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            28,
+            29,
+            30,
+            31
+          ],
+          "delivery": [
+            8,
+            9
+          ],
+          "sizing": [
+            12,
+            21,
+            28,
+            29,
+            30,
+            31
+          ]
+        },
+        "state": "review_policy",
+        "reason": "check_scope_and_exceptions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 8,
+            "page": "Shipping to your door",
+            "pageId": "page-316bc908846274ca1c81",
+            "text": "Shipping to your door"
+          },
+          {
+            "line": 9,
+            "page": "Shipping to your door",
+            "pageId": "page-316bc908846274ca1c81",
+            "text": "Mainland standard shipping is $7; orders totalling at least $85 receive free standard shipping. Dispatch takes two business days and mainland delivery normally takes three to five business days after dispatch. Alder Bay is an island destination: allow extra time and request a quote. We do not guarantee delivery by a particular Friday."
+          },
+          {
+            "line": 30,
+            "page": "Shoreline towel",
+            "pageId": "page-4725303e69f3d2fd5fb6",
+            "text": "Waffle Shell $32.00 USD In stock 75 × 150 cm; no tassels; quick drying"
+          }
+        ],
+        "rows": [
+          {
+            "line": 30,
+            "page": "Shoreline towel",
+            "option": "Waffle Shell",
+            "centsUSD": 3200,
+            "available": true,
+            "details": "75 × 150 cm; no tassels; quick drying",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "measurement",
+            "feature"
+          ],
+          "suggested": [
+            "stock",
+            "measurement",
+            "feature",
+            "returns",
+            "shipping",
+            "care"
+          ],
+          "missing": [],
+          "extra": [
+            "stock",
+            "returns",
+            "shipping",
+            "care"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "specification",
+            "returns",
+            "delivery",
+            "care"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "240 g Unscented Stillroom candle",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            26,
+            27,
+            28,
+            29
+          ],
+          "dimensions": [
+            9,
+            26,
+            27
+          ],
+          "specification": [
+            9,
+            19,
+            22,
+            26,
+            27,
+            28,
+            29
+          ],
+          "returns": [],
+          "delivery": [],
+          "care": [
+            46,
+            78
+          ]
+        },
+        "state": "request",
+        "reason": "duration_unverified",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 29,
+            "page": "Stillroom candle",
+            "pageId": "page-4ab1dc0ec22eda49e8bb",
+            "text": "Unscented 240 g $27.00 USD Sold out Burn time not published"
+          }
+        ],
+        "rows": [
+          {
+            "line": 29,
+            "page": "Stillroom candle",
+            "option": "Unscented 240 g",
+            "centsUSD": 2700,
+            "available": false,
+            "details": "Burn time not published",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "fit"
+          ],
+          "suggested": [
+            "fit",
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "extra": [
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "requested": [
+            "sizing",
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Breakwater jacket",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "sizing": [
+            22,
+            25,
+            29,
+            30,
+            31,
+            32
+          ],
+          "option": [
+            29,
+            30,
+            31,
+            32
+          ],
+          "dimensions": [
+            22,
+            25,
+            29,
+            30,
+            31,
+            32
+          ],
+          "description": [],
+          "specification": [],
+          "returns": []
+        },
+        "state": "clarify",
+        "reason": "body_measurement_and_ease",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 22,
+            "page": "Breakwater jacket",
+            "pageId": "page-6686d5c73d1a7c5dce5c",
+            "text": "Chest circumference 116 cm"
+          },
+          {
+            "line": 25,
+            "page": "Breakwater jacket",
+            "pageId": "page-6686d5c73d1a7c5dce5c",
+            "text": "Garment chest circumference: Regular 104 cm; Roomy 116 cm. These are garment measurements, not body measurements. Choose room for your layers."
+          },
+          {
+            "line": 29,
+            "page": "Breakwater jacket",
+            "pageId": "page-6686d5c73d1a7c5dce5c",
+            "text": "Regular Ochre $86.00 USD In stock Chest circumference 104 cm"
+          },
+          {
+            "line": 30,
+            "page": "Breakwater jacket",
+            "pageId": "page-6686d5c73d1a7c5dce5c",
+            "text": "Regular Seagrass $92.00 USD Sold out Chest circumference 104 cm"
+          },
+          {
+            "line": 31,
+            "page": "Breakwater jacket",
+            "pageId": "page-6686d5c73d1a7c5dce5c",
+            "text": "Roomy Ochre $98.00 USD In stock Chest circumference 116 cm"
+          },
+          {
+            "line": 32,
+            "page": "Breakwater jacket",
+            "pageId": "page-6686d5c73d1a7c5dce5c",
+            "text": "Roomy Seagrass $104.00 USD In stock Chest circumference 116 cm"
+          }
+        ],
+        "rows": []
+      }
+    },
+    {
+      "id": "F21",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "returns"
+          ],
+          "suggested": [
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [],
+          "extra": [
+            "feature",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "requested": [
+            "specification",
+            "returns",
+            "delivery",
+            "care",
+            "sizing"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Wide Ink Estuary crossbody",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "specification": [],
+          "returns": [],
+          "delivery": [],
+          "care": [],
+          "sizing": [
+            23,
+            26,
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "state": "request",
+        "reason": "missing_policy",
+        "reviewOnly": true,
+        "citations": [],
+        "rows": []
+      },
+      "supplemented": {
+        "plan": {
+          "explicit": [
+            "returns"
+          ],
+          "suggested": [
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [],
+          "extra": [
+            "feature",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "requested": [
+            "specification",
+            "returns",
+            "delivery",
+            "care",
+            "sizing"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Wide Ink Estuary crossbody",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "specification": [],
+          "returns": [
+            82
+          ],
+          "delivery": [
+            82
+          ],
+          "care": [],
+          "sizing": [
+            23,
+            26,
+            30,
+            31,
+            32,
+            33
+          ]
+        },
+        "state": "review_policy",
+        "reason": "check_scope_and_exceptions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 82,
+            "pageId": "/storefront-lab/kestrel-fieldware/pages/returns",
+            "page": "Returns and personalisation",
+            "text": "Plain, unused goods can be returned within 30 days after delivery. The buyer pays return postage. Personalised patches add $9. Personalised crossbody bags are final sale, even when unused."
+          },
+          {
+            "line": 31,
+            "page": "Estuary crossbody",
+            "pageId": "page-4342960675dbd3ae5429",
+            "text": "Wide Ink $62.00 USD In stock 4 cm strap"
+          }
+        ],
+        "rows": [
+          {
+            "line": 31,
+            "page": "Estuary crossbody",
+            "option": "Wide Ink",
+            "centsUSD": 6200,
+            "available": true,
+            "details": "4 cm strap",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "returns"
+          ],
+          "suggested": [
+            "price",
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "extra": [
+            "price",
+            "stock",
+            "measurement",
+            "material",
+            "feature"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Base Copper Spindle lamp",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            27,
+            28,
+            29,
+            30
+          ],
+          "dimensions": [],
+          "description": [],
+          "specification": [
+            10,
+            20,
+            27,
+            28,
+            29,
+            30
+          ],
+          "returns": [
+            33
+          ]
+        },
+        "state": "review_policy",
+        "reason": "check_scope_and_exceptions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 33,
+            "page": "Returns after setup",
+            "pageId": "page-b3120bc092bfee0f6599",
+            "text": "We accept returns within 14 days of delivery only when the item is unused and has not been installed. Customers pay return shipping. A lamp that has been installed is not eligible for a change-of-mind return."
+          },
+          {
+            "line": 28,
+            "page": "Spindle lamp",
+            "pageId": "page-9ac9f5937f7dedcaac3e",
+            "text": "Base Copper $82.00 USD In stock Dimmable; USB-C; no wall plug included"
+          }
+        ],
+        "rows": [
+          {
+            "line": 28,
+            "page": "Spindle lamp",
+            "option": "Base Copper",
+            "centsUSD": 8200,
+            "available": true,
+            "details": "Dimmable; USB-C; no wall plug included",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "measurement",
+            "feature"
+          ],
+          "suggested": [
+            "price",
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "extra": [
+            "price",
+            "stock",
+            "material",
+            "returns"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "120 gsm Linen Ledger journal",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            29,
+            30,
+            31,
+            32,
+            33,
+            34
+          ],
+          "dimensions": [
+            10,
+            22,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34
+          ],
+          "description": [],
+          "specification": [
+            10
+          ],
+          "returns": []
+        },
+        "state": "request",
+        "reason": "performance_unverified",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 10,
+            "page": "Ledger journal",
+            "pageId": "page-21d9bf93b3c142cc4741",
+            "text": "A lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested."
+          }
+        ],
+        "rows": []
+      }
+    },
+    {
+      "id": "F24",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock",
+            "measurement",
+            "feature"
+          ],
+          "suggested": [
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "missing": [
+            "price"
+          ],
+          "extra": [
+            "material",
+            "returns",
+            "shipping"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns",
+            "delivery"
+          ],
+          "excluded": "blue",
+          "cap": {
+            "cents": 3500,
+            "inclusive": true
+          },
+          "modelProduct": "Shoreline quick-drying gym towel",
+          "exclusionSupported": true
+        },
+        "evidence": {
+          "option": [
+            25,
+            26,
+            27,
+            28
+          ],
+          "dimensions": [
+            9,
+            18,
+            25,
+            26,
+            27,
+            28
+          ],
+          "description": [],
+          "specification": [
+            9,
+            18,
+            25,
+            26,
+            27,
+            28
+          ],
+          "returns": [],
+          "delivery": []
+        },
+        "state": "filter_evidence",
+        "reason": "review_remaining_conditions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 25,
+            "page": "Shoreline towel",
+            "pageId": "page-4725303e69f3d2fd5fb6",
+            "text": "Loop Shell $22.00 USD In stock 50 × 90 cm; tassels"
+          },
+          {
+            "line": 26,
+            "page": "Shoreline towel",
+            "pageId": "page-4725303e69f3d2fd5fb6",
+            "text": "Loop Blue $22.00 USD Sold out 50 × 90 cm; tassels"
+          },
+          {
+            "line": 27,
+            "page": "Shoreline towel",
+            "pageId": "page-4725303e69f3d2fd5fb6",
+            "text": "Waffle Shell $32.00 USD In stock 75 × 150 cm; no tassels; quick drying"
+          },
+          {
+            "line": 28,
+            "page": "Shoreline towel",
+            "pageId": "page-4725303e69f3d2fd5fb6",
+            "text": "Waffle Blue $32.00 USD In stock 75 × 150 cm; no tassels; quick drying"
+          }
+        ],
+        "rows": [
+          {
+            "line": 25,
+            "page": "Shoreline towel",
+            "option": "Loop Shell",
+            "centsUSD": 2200,
+            "available": true,
+            "details": "50 × 90 cm; tassels",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "exclusion",
+                true
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "drying",
+                null
+              ],
+              [
+                "dimensions",
+                false
+              ]
+            ]
+          },
+          {
+            "line": 26,
+            "page": "Shoreline towel",
+            "option": "Loop Blue",
+            "centsUSD": 2200,
+            "available": false,
+            "details": "50 × 90 cm; tassels",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "exclusion",
+                false
+              ],
+              [
+                "available",
+                false
+              ],
+              [
+                "drying",
+                null
+              ],
+              [
+                "dimensions",
+                false
+              ]
+            ]
+          },
+          {
+            "line": 27,
+            "page": "Shoreline towel",
+            "option": "Waffle Shell",
+            "centsUSD": 3200,
+            "available": true,
+            "details": "75 × 150 cm; no tassels; quick drying",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "exclusion",
+                true
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "drying",
+                true
+              ],
+              [
+                "dimensions",
+                true
+              ]
+            ]
+          },
+          {
+            "line": 28,
+            "page": "Shoreline towel",
+            "option": "Waffle Blue",
+            "centsUSD": 3200,
+            "available": true,
+            "details": "75 × 150 cm; no tassels; quick drying",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "exclusion",
+                false
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "drying",
+                true
+              ],
+              [
+                "dimensions",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P1",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "measurement",
+            "fit"
+          ],
+          "suggested": [
+            "fit",
+            "price",
+            "stock",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [
+            "measurement"
+          ],
+          "extra": [
+            "stock",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "requested": [
+            "sizing",
+            "option",
+            "description",
+            "specification",
+            "returns",
+            "dimensions"
+          ],
+          "excluded": "",
+          "cap": {
+            "cents": 3000,
+            "inclusive": false
+          },
+          "modelProduct": "Black Reef Cap",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "sizing": [
+            2
+          ],
+          "option": [
+            2
+          ],
+          "description": [],
+          "specification": [],
+          "returns": [],
+          "dimensions": [
+            2
+          ]
+        },
+        "state": "option_evidence",
+        "reason": "inspect_exact_rows",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 2,
+            "page": "Reef cap",
+            "pageId": "page-40690272009ff9e869dd",
+            "text": "Black Reef cap $27.00 USD In stock Adjustable from 55 to 61 cm."
+          }
+        ],
+        "rows": [
+          {
+            "line": 2,
+            "page": "Reef cap",
+            "option": "Black Reef cap",
+            "centsUSD": 2700,
+            "available": true,
+            "details": "Adjustable from 55 to 61 cm.",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "size_range",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "P2",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "material"
+          ],
+          "suggested": [
+            "material"
+          ],
+          "missing": [],
+          "extra": [],
+          "requested": [
+            "description"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Mica tote",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "description": [
+            2
+          ]
+        },
+        "state": "review_material",
+        "reason": "check_material_scope",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 2,
+            "page": "Mica tote",
+            "pageId": "page-9cbdefdba674f372f623",
+            "text": "Mica tote $19.00 USD In stock Every bag is free of animal leather. Cotton handles."
+          }
+        ],
+        "rows": []
+      }
+    },
+    {
+      "id": "P3",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "measurement",
+            "feature"
+          ],
+          "suggested": [
+            "price",
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "extra": [
+            "price",
+            "stock",
+            "material",
+            "returns"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Fjord lunch jar",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            2
+          ],
+          "dimensions": [],
+          "description": [],
+          "specification": [],
+          "returns": []
+        },
+        "state": "request",
+        "reason": "duration_unverified",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 2,
+            "page": "Fjord lunch jar",
+            "pageId": "page-b40b41b428bfaf58d30e",
+            "text": "Fjord lunch jar $32.00 USD In stock Stainless steel. Capacity 600 ml."
+          }
+        ],
+        "rows": [
+          {
+            "line": 2,
+            "page": "Fjord lunch jar",
+            "option": "Fjord lunch jar",
+            "centsUSD": 3200,
+            "available": true,
+            "details": "Stainless steel. Capacity 600 ml.",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "P4",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "returns"
+          ],
+          "suggested": [
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [],
+          "extra": [
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "requested": [
+            "returns",
+            "delivery",
+            "care",
+            "sizing"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "monogrammed Elm apron",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "returns": [
+            2
+          ],
+          "delivery": [],
+          "care": [],
+          "sizing": []
+        },
+        "state": "review_policy",
+        "reason": "check_scope_and_exceptions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 2,
+            "page": "Elm apron",
+            "pageId": "page-4722529aca56dadcaf5a",
+            "text": "Elm apron $39.00 USD In stock Unused aprons may be returned within 21 days. Monogrammed aprons are final sale."
+          }
+        ],
+        "rows": [
+          {
+            "line": 2,
+            "page": "Elm apron",
+            "option": "Elm apron",
+            "centsUSD": 3900,
+            "available": true,
+            "details": "Unused aprons may be returned within 21 days. Monogrammed aprons are final sale.",
+            "checks": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "P5",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "measurement"
+          ],
+          "suggested": [
+            "material",
+            "fit",
+            "returns",
+            "shipping",
+            "care",
+            "stock"
+          ],
+          "missing": [
+            "measurement"
+          ],
+          "extra": [
+            "material",
+            "fit",
+            "returns",
+            "shipping",
+            "care",
+            "stock"
+          ],
+          "requested": [
+            "description",
+            "sizing",
+            "returns",
+            "delivery",
+            "care",
+            "option",
+            "dimensions"
+          ],
+          "excluded": "",
+          "cap": null,
+          "modelProduct": "Loop mat",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "description": [],
+          "sizing": [
+            2,
+            3
+          ],
+          "returns": [],
+          "delivery": [],
+          "care": [],
+          "option": [
+            2
+          ],
+          "dimensions": [
+            2,
+            3
+          ]
+        },
+        "state": "conflict",
+        "reason": "inconsistent_measurements",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 2,
+            "page": "Loop mat",
+            "pageId": "page-56bd4a98833b447f2951",
+            "text": "Loop mat $48.00 USD In stock Width 70 cm."
+          },
+          {
+            "line": 3,
+            "page": "Loop mat",
+            "pageId": "page-56bd4a98833b447f2951",
+            "text": "Care guide for the same Loop mat lists width as 75 cm."
+          }
+        ],
+        "rows": []
+      }
+    },
+    {
+      "id": "P6",
+      "sameAsControl": true,
+      "original": {
+        "plan": {
+          "explicit": [
+            "price",
+            "stock"
+          ],
+          "suggested": [
+            "price",
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "extra": [
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "requested": [
+            "option",
+            "dimensions",
+            "description",
+            "specification",
+            "returns"
+          ],
+          "excluded": "",
+          "cap": {
+            "cents": 2000,
+            "inclusive": false
+          },
+          "modelProduct": "Nook tray",
+          "exclusionSupported": false
+        },
+        "evidence": {
+          "option": [
+            2,
+            3
+          ],
+          "dimensions": [
+            2,
+            3
+          ],
+          "description": [],
+          "specification": [],
+          "returns": []
+        },
+        "state": "filter_evidence",
+        "reason": "review_remaining_conditions",
+        "reviewOnly": true,
+        "citations": [
+          {
+            "line": 2,
+            "page": "Nook tray",
+            "pageId": "page-a382d3727c0dc6ecd243",
+            "text": "Small Nook tray $18.00 USD Sold out Width 25 cm."
+          },
+          {
+            "line": 3,
+            "page": "Nook tray",
+            "pageId": "page-a382d3727c0dc6ecd243",
+            "text": "Large Nook tray $26.00 USD In stock Width 35 cm."
+          }
+        ],
+        "rows": [
+          {
+            "line": 2,
+            "page": "Nook tray",
+            "option": "Small Nook tray",
+            "centsUSD": 1800,
+            "available": false,
+            "details": "Width 25 cm.",
+            "checks": [
+              [
+                "budget",
+                true
+              ],
+              [
+                "available",
+                false
+              ],
+              [
+                "option_terms",
+                true
+              ]
+            ]
+          },
+          {
+            "line": 3,
+            "page": "Nook tray",
+            "option": "Large Nook tray",
+            "centsUSD": 2600,
+            "available": true,
+            "details": "Width 35 cm.",
+            "checks": [
+              [
+                "budget",
+                false
+              ],
+              [
+                "available",
+                true
+              ],
+              [
+                "option_terms",
+                true
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
