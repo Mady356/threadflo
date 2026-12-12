@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { boundedBody } from "@/lib/server/vision-storage";
 import { salesDatabase } from "@/lib/server/sales-database";
+import { notePosting } from "@/lib/observability/hooks";
 import { salesHomePage } from "@/lib/server/sales-home";
 import {
   UUID,
@@ -60,20 +61,29 @@ async function handleGET(request: Request) {
   }
 }
 async function handlePOST(request: Request) {
+  let actor: Awaited<ReturnType<typeof salesActor>> | null = null,
+    confirm: { id: string; eventId: string } | null = null;
   try {
     if (
       request.headers.get("origin") &&
       request.headers.get("origin") !== new URL(request.url).origin
     )
       throw new AuthError("Request not allowed", 403);
-    const actor = await salesActor(true);
-    return json(
-      await salesCommand(
-        actor,
-        await (await boundedBody(request, 512 * 1024)).json(),
-      ),
-    );
+    actor = await salesActor(true);
+    const body = await (await boundedBody(request, 512 * 1024)).json();
+    if (body?.action === "confirm" && typeof body.eventId === "string" && typeof body.id === "string")
+      confirm = { id: body.id, eventId: body.eventId };
+    // Read before the command so a retry of an issued invoice is recorded as a replay.
+    const prior = confirm ? await salesDatabase().from("sales_visit_events").select("id").eq("id", confirm.eventId).maybeSingle()
+      .then(({ data }) => Boolean(data), () => false) : false;
+    const result = await salesCommand(actor, body);
+    if (confirm) await notePosting({ actor, name: "sale.completed", operationId: confirm.eventId,
+      entityType: "sales_visit", entityId: confirm.id, outcome: prior ? "replay" : "first" });
+    return json(result);
   } catch (e) {
+    if (actor && confirm) await notePosting({ actor, name: "sale.failed", operationId: confirm.eventId,
+      entityType: "sales_visit", entityId: confirm.id, outcome: "refused",
+      httpStatus: e instanceof AuthError ? e.status : 503, message: e instanceof AuthError && e.status === 403 ? "forbidden" : "refused" });
     return e instanceof AuthError
       ? authErrorResponse(e)
       : NextResponse.json(
