@@ -2,7 +2,10 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { verifyFrozenReplay } from "./verify";
-import { CAP_TAXONOMY } from "../../lib/vision/category/taxonomy";
+import {
+  CAP_TAXONOMY,
+  type TaxonomyAttribute,
+} from "../../lib/vision/category/taxonomy";
 import {
   classificationDigest,
   interpretClassification,
@@ -221,6 +224,18 @@ async function main() {
           "AI_development_label_non_blind",
         );
     }
+  // Preserve less-specific catalogue wording without inventing a more-specific enum value.
+  const mappable = (a: TaxonomyAttribute, ref: any) =>
+    Boolean(ref) &&
+    (Array.isArray(a.permitted_values)
+      ? a.selection === "multiple"
+        ? Array.isArray(ref.value) &&
+          ref.value.every((v: string) =>
+            (a.permitted_values as string[]).includes(v),
+          )
+        : typeof ref.value === "string" &&
+          a.permitted_values.includes(ref.value)
+      : true);
   const metrics: any[] = [];
   for (const mode of [
     "deterministic",
@@ -247,7 +262,8 @@ async function main() {
           : gs.some((g: any) => g?.attributes.some((x: any) => x.key === a.id));
       const supplied =
         mode === "visual_plus_catalogue"
-          ? ps.filter((p: any) => p.reference_attributes[a.id]).length
+          ? ps.filter((p: any) => mappable(a, p.reference_attributes[a.id]))
+              .length
           : 0;
       const proposed =
         mode === "deterministic"
@@ -288,7 +304,7 @@ async function main() {
         mode === "visual_plus_catalogue"
           ? ps.filter(
               (p: any, i: number) =>
-                p.reference_attributes[a.id] ||
+                mappable(a, p.reference_attributes[a.id]) ||
                 gs[i]?.attributes.find((x: any) => x.key === a.id)?.status ===
                   "proposed",
             ).length
@@ -381,20 +397,28 @@ async function main() {
             v = s.attributes.find((v: any) => v.key === a.id);
           return [
             a.id,
-            ref
+            mappable(a, ref)
               ? {
                   value: ref.value,
                   authority: ref.authority,
                   source: p.source_url,
                   predictiveMetricEligible: false,
                 }
-              : v
+              : ref
                 ? {
-                    value: v.value,
-                    status: v.status,
-                    authority: "unreviewed_visual_suggestion",
+                    value: v?.status === "proposed" ? v.value : null,
+                    status: "source_fact_not_mappable",
+                    sourceFact: ref,
+                    source: p.source_url,
+                    predictiveMetricEligible: false,
                   }
-                : { value: null, status: "unsupported" },
+                : v
+                  ? {
+                      value: v.value,
+                      status: v.status,
+                      authority: "unreviewed_visual_suggestion",
+                    }
+                  : { value: null, status: "unsupported" },
           ];
         }),
       ),

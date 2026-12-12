@@ -48,7 +48,7 @@ The view guard withheld 226 raw claims over all 81 groups; this is a policy diag
 
 Two methodological defects are retained rather than concealed: `short_bill` in the frozen brim-shape vocabulary mixes length with curvature, and generic embroidery subtypes cannot be verified from listing photos. The next taxonomy version must separate bill curvature from length and gate technique on adequate detail evidence. Do not interpret the two brim-label mismatches as proof of incompatible construction. Do not rewrite this frozen version or tune its scoring to erase them.
 
-The combined mode copies available catalogue input facts with provenance and preserves visual conflicts. Copied facts contribute coverage, not predictive accuracy. Synthetic commercial examples demonstrate joins and denominators; they are not the pictured products' actual sales, costs or performance.
+The combined mode copies mappable catalogue input facts with provenance and preserves visual conflicts. Generic “embroidery” remains an unmapped source fact when the taxonomy only offers specific techniques; it cannot establish flat or raised embroidery or count as canonical technique coverage. Copied facts contribute coverage, not predictive accuracy. Synthetic commercial examples demonstrate joins and denominators; they are not the pictured products' actual sales, costs or performance.
 
 ## Reproduce
 
