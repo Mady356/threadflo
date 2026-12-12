@@ -196,9 +196,11 @@
     "test:release:runner": "node --import tsx scripts/release/apply-release-package-tests.ts",
     "test:release:preflight": "node --import tsx scripts/release/preflight-tests.ts",
     "test:security:stock-db": "node --import tsx scripts/production-stock-security-tests.ts",
-    "test:geography": "node --import tsx scripts/geography-pin-tests.ts && node --import tsx scripts/geography-context-tests.ts",
+    "test:geography": "node --import tsx scripts/geography-pin-tests.ts && node --import tsx scripts/geography-context-tests.ts && node --import tsx scripts/geography-v3-tests.ts",
     "geography:pin-lookup": "node --import tsx scripts/geography-pin-lookup.ts",
-    "geography:context": "node --import tsx scripts/geography-context.ts"
+    "geography:context": "node --import tsx scripts/geography-context.ts",
+    "geography:v3": "node --import tsx scripts/geography-v3.ts",
+    "geography:sources": "node --import tsx scripts/geography-sources.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
