@@ -1,6 +1,7 @@
 # Local storage retention policy (proposal)
 
-Status: proposed, 2026-12-12. Nothing here runs automatically. Every cleanup below
+Status: proposed, 2026-12-12; reviewed 2026-12-12 (see "Review notes" at the end).
+Nothing here runs automatically, and no scheduled deletion is enabled or proposed. Every cleanup below
 is a dry run first (`npm run storage:audit`), and a person approves anything that
 deletes. The numbers are defaults; change them in `.storage-policy.json` once that
 file is adopted.
@@ -37,13 +38,13 @@ by folder age.
 | Prunable worktree registrations (folder gone) | — | 7 days | approval (metadata only) | — |
 | Temporary Postgres / Supabase data dirs in `$TMPDIR` | harness running | 3 days after the harness exits | approval | rerun the harness |
 | Local Supabase Docker volumes per project id | project's worktree exists | 14 days after the worktree is removed | approval | `supabase start` + seed; loses local data |
-| Docker build cache | — | keep ≤ 10 GiB, entries unused 14 days | safe (`docker builder prune --filter until=336h`) | rebuild |
+| Docker build cache | — | keep ≤ 10 GiB, entries unused 14 days | approval (`docker builder prune --filter until=336h`) | rebuild |
 | Docker images | used by a container or a rollback release | unused 30 days and not pinned by a release | approval | `docker pull` |
 | Docker volumes | always | never automatically | approval | not reproducible |
-| npm download cache (`~/.npm/_cacache`) | — | above 3 GiB | safe (`npm cache clean --force`) | re-download |
+| npm download cache (`~/.npm/_cacache`) | — | above 3 GiB | approval (`npm cache clean --force`) | re-download |
 | `~/.npm/_npx` | always | never (running MCP servers use it) | protected | — |
-| pip / go-build / Homebrew caches | — | above 2 GiB each | safe (tool's own clean command) | re-download |
-| Playwright browser caches | current revision | older revisions | safe (`npx playwright uninstall` for old revisions) | `npx playwright install` |
+| pip / go-build / Homebrew caches | — | above 2 GiB each | approval (tool's own clean command) | re-download |
+| Playwright browser caches | current revision | older revisions | approval (`npx playwright uninstall` for old revisions) | `npx playwright install` |
 | Vision models, weights, datasets, benchmark caches, inference results | always | never automatically | protected | not reproducible without GPU reruns |
 | Research release builds (`.research-local/web/<commit>`) | current + 1 rollback | older releases, by approval | approval | rebuild the release |
 | Installers in `~/Downloads` matching an installed version | — | 30 days after install | approval | re-download |
@@ -69,6 +70,36 @@ with `--yes`. *Approval* means it is listed with its size and a person decides.
 - Docker Desktop's disk image grows but does not shrink by itself. Reclaiming
   space inside Docker frees blocks in the sparse file; Docker Desktop then
   returns them to macOS (check the allocated size with `du`, not `ls`).
-- Cap the disk image size in Docker Desktop settings (proposed 64 GiB).
+- **Do not reduce Docker Desktop's maximum disk image size** as a cleanup step.
+  Shrinking the limit below the current image can recreate the disk image and
+  delete every image, container and volume in it, including local Supabase
+  databases. Only consider it after verified backups of every volume, and only
+  with the founder's explicit approval. (Withdrawn from the 12 Dec proposal.)
 - One Supabase stack per active worktree. Stop stacks with `supabase stop`
   (keeps data) when a task finishes; `supabase stop --no-backup` only with approval.
+
+## Review notes (12 Dec, storage safety V2)
+
+Changes and cautions after reviewing this proposal against the audit tool:
+
+1. **Docker disk image cap withdrawn** (above). It is the only item here that could
+   destroy unique data (Docker volumes) in one step.
+2. **"Remove after" means "offered for review after"**. No timer deletes anything.
+   The audit tool only reports, and `--apply --yes` only moves entries into
+   `.storage-quarantine/`; emptying a quarantine folder is a manual step.
+3. **"Safe" tier depends on complete checks.** An entry is offered for quarantine
+   only when process inspection (lsof) completed cleanly, the symlink scan completed,
+   and the entry and its worktree are unchanged since the plan. On a Mac where
+   `lsof` exits non-zero, nothing is offered: that is intended. Run the audit when
+   dev servers and agents are stopped.
+4. **Tool cache rows** (`npm cache clean`, `docker builder prune`, Playwright
+   uninstall) delete through each tool's own command, not through the audit tool.
+   Treat them as approval tier until someone has checked that no running agent or
+   MCP server is using them.
+5. **Agent worktrees** are never removed by tooling. The health report lists
+   merged, clean, idle worktrees; removing one stays a person's decision.
+6. **Test diagnostics** kept by `scripts/lib/temp-workspace.mjs` after a failed run
+   live in `.test-diagnostics/` and are protected; review and delete by hand.
+7. Thresholds (40 GiB target) are used by `npm run storage:audit -- --health`, which
+   projects days until 40 GiB and 15 GiB free. The projection is an upper bound
+   unless `--record <file>` has been run at least twice, an hour or more apart.

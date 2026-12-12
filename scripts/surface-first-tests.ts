@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import {readFile,mkdtemp,writeFile} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
+import {readFile,writeFile} from 'node:fs/promises';
+import {makeTempDir} from './lib/temp-workspace.mjs';
 import path from 'node:path';
 import {decomposeImage,decomposeLegacyImage} from '../lib/visual-decomposition/engine';
 import {visualOnlyRequest,validateSurfaceSemantics,attachVisualInterpretations} from '../lib/visual-decomposition/visual-only';
@@ -16,7 +16,8 @@ import {validateSemanticPayload} from '../lib/intelligence/semantic';
 import type {VisualLabel} from '../lib/visual-decomposition/surface-contract';
 
 async function main(){
-const output=await mkdtemp(path.join(tmpdir(),'threadflo-surface-tests-'));
+// Removed after a passing run; on failure its images are kept in .test-diagnostics/.
+const output=await makeTempDir('threadflo-surface-tests-');
 const motifs=Array.from({length:7},(_,y)=>Array.from({length:5},(_,x)=>`<circle cx="${170+x*23}" cy="${55+y*26}" r="3" fill="#ddd6ac"/>`).join('')).join('');
 const svg=(content:string)=>Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#fff"/>${content}</svg>`);
 const base='<rect x="20" y="20" width="360" height="260" fill="#d23a89"/><rect x="150" y="30" width="175" height="230" fill="#095c61"/>'+motifs;

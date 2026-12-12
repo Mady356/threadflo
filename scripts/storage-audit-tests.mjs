@@ -5,7 +5,14 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { applyPlan, audit, classify, restoreQuarantine } from "./storage-audit.mjs";
+import { activitySnapshot, applyPlan as realApplyPlan, audit as realAudit, classify, restoreQuarantine, storageHealth } from "./storage-audit.mjs";
+
+// Deterministic process activity: a complete snapshot with nothing open. Tests that
+// exercise lsof itself pass their own runner or activity.
+const act = (o = {}) => ({ complete: true, problems: [], cwds: [], files: [], processes: 1, ...o });
+const CLEAN = act();
+const audit = (o) => realAudit({ activity: CLEAN, ...o });
+const applyPlan = (plan, o = {}) => realApplyPlan(plan, { activity: CLEAN, ...o });
 
 const DAY = 24 * 3600_000;
 const OLD = new Date(Date.now() - 3 * DAY);
@@ -65,7 +72,7 @@ function makeRepo() {
   sh(root, "init", "-q", "-b", "main");
   sh(root, "config", "user.email", "test@example.invalid");
   sh(root, "config", "user.name", "Test");
-  write(root, ".gitignore", [".next/", ".next-*/", "test-results/", "node_modules/", "models/", ".env*.local", "scripts/.*.bundle.cjs", "*.tsbuildinfo", ".storage-quarantine/", "local.sqlite", "tracked-but-ignored.bundle/"].join("\n"));
+  write(root, ".gitignore", [".next/", ".next-*/", "test-results/", "node_modules/", "models/", ".env*.local", "scripts/.*.bundle.cjs", "*.tsbuildinfo", ".storage-quarantine/", "local.sqlite", "tracked-but-ignored.bundle/", "deployments/", "bridge-agent/src-tauri/target/"].join("\n"));
   write(root, "src/app.ts", "export {}\n");
   sh(root, "add", ".");
   sh(root, "commit", "-q", "-m", "init");
@@ -254,7 +261,7 @@ try {
     write(root, ".next-route/types/app/api/vision/dataset/route.ts", "compiled route mirror");
     write(root, ".next-route/server/app/models/page.js", "compiled route");
     write(root, ".next-weights/cache/model.safetensors", "w");
-    const by = Object.fromEntries(audit({ root, activity: { cwds: [], files: [] } }).items.map((i) => [i.path, i]));
+    const by = Object.fromEntries(audit({ root, activity: CLEAN }).items.map((i) => [i.path, i]));
     assert.equal(by[".next-staff-diagnostics"].cls, "review");
     assert.match(by[".next-staff-diagnostics"].reasons.join(), /would not write.*run-acceptance\.sh/);
     assert.equal(by[".next-notes"].cls, "review");
@@ -278,16 +285,18 @@ try {
     write(root, ".next-busy/cache/a", "a");
     const realRoot = fs.realpathSync(root);
     const run = (activity) => Object.fromEntries(audit({ root, activity }).items.map((i) => [i.path, i]));
-    let by = run({ cwds: [], files: [path.join(realRoot, ".next-busy/cache/a")] });
+    let by = run(act({ files: [path.join(realRoot, ".next-busy/cache/a")] }));
     assert.equal(by[".next"].cls, "regenerable");
     assert.equal(by[".next-busy"].cls, "review");
     assert.match(by[".next-busy"].reasons.join(), /open file/);
-    by = run({ cwds: [path.join(realRoot, "src")], files: [] });
+    by = run(act({ cwds: [path.join(realRoot, "src")] }));
     assert.equal(by[".next"].cls, "review");
     assert.match(by[".next"].reasons.join(), /process is running/);
     by = run(null);
     assert.equal(by[".next"].cls, "review");
-    assert.match(by[".next"].reasons.join(), /could not check/);
+    assert.match(by[".next"].reasons.join(), /process inspection did not run/);
+    by = run({ cwds: [], files: [] });
+    assert.equal(by[".next"].cls, "review", "a snapshot not marked complete is not trusted");
   });
 
   test("dependencies another worktree links to are never eligible", () => {
@@ -296,7 +305,7 @@ try {
     const wt = path.join(base, "wt-linked");
     sh(root, "worktree", "add", "-q", "-b", "linked", wt);
     fs.symlinkSync(path.join(root, "node_modules"), path.join(wt, "node_modules"));
-    const plan = audit({ root, includeDeps: true, activity: { cwds: [], files: [] } });
+    const plan = audit({ root, includeDeps: true, activity: CLEAN });
     const nm = plan.items.find((i) => i.worktree === fs.realpathSync(root) && i.path === "node_modules");
     assert.equal(nm.cls, "review");
     assert.match(nm.reasons.join(), /shared: 1 symlink/);
@@ -308,7 +317,7 @@ try {
     const wt = path.join(base, "wt-keep");
     sh(root, "worktree", "add", "-q", "-b", "keep", wt);
     write(wt, ".next/cache/a", "a");
-    let plan = audit({ root, protect: ["keep"], activity: { cwds: [], files: [] } });
+    let plan = audit({ root, protect: ["keep"], activity: CLEAN });
     const keep = (p) => p.items.find((i) => i.worktree === fs.realpathSync(wt) && i.path === ".next");
     assert.equal(keep(plan).cls, "protected");
     assert.ok(plan.worktrees.find((w) => w.branch === "keep").protectedWorktree);
@@ -316,10 +325,10 @@ try {
     const release = path.join(base, ".research-local", "web", "abc123");
     sh(root, "worktree", "add", "-q", "-b", "release", release);
     write(release, ".next/cache/a", "a");
-    plan = audit({ root, activity: { cwds: [], files: [] } });
+    plan = audit({ root, activity: CLEAN });
     assert.equal(plan.items.find((i) => i.worktree === fs.realpathSync(release) && i.path === ".next").cls, "protected", "worktrees under research folders");
     fs.writeFileSync(path.join(root, ".storage-protect"), "# keep this one\n" + wt + "\n");
-    plan = audit({ root, activity: { cwds: [], files: [] } });
+    plan = audit({ root, activity: CLEAN });
     assert.equal(keep(plan).cls, "protected");
   });
 
@@ -327,16 +336,224 @@ try {
     const { root } = makeRepo();
     write(root, ".next/cache/a", "a");
     write(root, ".next-two/cache/a", "a");
-    const plan = audit({ root, activity: { cwds: [], files: [] } });
+    const plan = audit({ root, activity: CLEAN });
     assert.equal(plan.items.filter((i) => i.cls === "regenerable").length, 2);
     const open = path.join(fs.realpathSync(root), ".next/cache/a");
-    let res = applyPlan(plan, { yes: true, log: () => {}, activity: { cwds: [], files: [] }, protect: ["main"] });
+    let res = applyPlan(plan, { yes: true, log: () => {}, activity: CLEAN, protect: ["main"] });
     assert.ok(res.every((r) => r.action === "skipped"), "protected after the plan was made");
     assert.ok(fs.existsSync(path.join(root, ".next-two/cache/a")));
-    res = applyPlan(plan, { yes: true, log: () => {}, activity: { cwds: [], files: [open] } });
+    res = applyPlan(plan, { yes: true, log: () => {}, activity: act({ files: [open] }) });
     assert.equal(res.find((r) => r.path === ".next").action, "skipped", "opened after the plan was made");
     assert.ok(fs.existsSync(path.join(root, ".next/cache/a")));
     assert.equal(res.find((r) => r.path === ".next-two").action, "moved");
+  });
+  // ------------------------------------------------------------ fail-closed process inspection (V2)
+
+  // A fake lsof on PATH, so the real spawn, exit code, timeout and buffering paths run.
+  function fakeLsof(base, script) {
+    const bin = path.join(base, "fakebin");
+    fs.mkdirSync(bin, { recursive: true });
+    fs.writeFileSync(path.join(bin, "lsof"), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+    return bin;
+  }
+  function withPath(bin, fn) {
+    const prev = process.env.PATH;
+    process.env.PATH = `${bin}${path.delimiter}${prev}`;
+    try {
+      return fn();
+    } finally {
+      process.env.PATH = prev;
+    }
+  }
+
+  test("partial lsof output with an unsuccessful exit is never trusted", () => {
+    const { base, root } = makeRepo();
+    write(root, ".next/cache/a", "a");
+    const bin = fakeLsof(base, `printf 'p123\\nfcwd\\nn/elsewhere\\n'; exit 1`);
+    const snap = withPath(bin, () => activitySnapshot());
+    assert.equal(snap.complete, false);
+    assert.match(snap.problems.join(), /exited 1/);
+    assert.deepEqual(snap.cwds, ["/elsewhere"], "partial data is kept for the report");
+    const plan = withPath(bin, () => realAudit({ root }));
+    const next = plan.items.find((i) => i.path === ".next");
+    assert.equal(next.cls, "review");
+    assert.match(next.reasons.join(), /process inspection incomplete \(lsof exited 1\)/);
+    assert.match(plan.checks.processInspection, /incomplete/);
+    // Even a plan made while lsof worked cannot move anything when lsof fails at apply time.
+    const good = audit({ root });
+    assert.equal(good.items.find((i) => i.path === ".next").cls, "regenerable");
+    const res = withPath(bin, () => realApplyPlan(good, { yes: true, log: () => {} }));
+    assert.equal(res[0].action, "skipped");
+    assert.ok(fs.existsSync(path.join(root, ".next/cache/a")));
+  });
+
+  test("lsof timeout after partial output, truncation, missing lsof and empty output all fail closed", () => {
+    const { base } = makeRepo();
+    const bin = fakeLsof(base, `printf 'p1\\nfcwd\\nn/x\\n'; exec sleep 5`);
+    const t0 = Date.now();
+    const timed = withPath(bin, () => activitySnapshot({ timeoutMs: 300 }));
+    assert.ok(Date.now() - t0 < 4000, "the timeout is enforced");
+    assert.equal(timed.complete, false);
+    assert.match(timed.problems.join(), /timed out|stopped by SIGKILL/);
+    const cases = {
+      "lsof output ended mid-record": { status: 0, stdout: "p1\nfcwd\nn/x" },
+      "lsof output was truncated": { status: null, stdout: "p1\n", error: Object.assign(new Error("stdout maxBuffer length exceeded"), { code: "ENOBUFS" }) },
+      "lsof is not installed": { status: null, stdout: null, error: Object.assign(new Error("spawn lsof ENOENT"), { code: "ENOENT" }) },
+      "lsof listed no processes": { status: 0, stdout: "" },
+      "lsof was stopped by SIGTERM": { status: null, signal: "SIGTERM", stdout: "p1\n" },
+      "lsof failed (boom)": { throws: true },
+    };
+    for (const [expect, r] of Object.entries(cases)) {
+      const snap = activitySnapshot({ run: () => { if (r.throws) throw new Error("boom"); return r; } });
+      assert.equal(snap.complete, false, expect);
+      assert.ok(snap.problems.some((p) => p.startsWith(expect.replace(/ \(.*/, ""))), `${expect}: ${snap.problems}`);
+    }
+    const ok = activitySnapshot({ run: () => ({ status: 0, stdout: "p1\nfcwd\nn/x\n" }) });
+    assert.equal(ok.complete, true);
+  });
+
+  test("files opened after the audit block the move", () => {
+    const { root } = makeRepo();
+    write(root, ".next/cache/deep/chunk.pack", "c");
+    const plan = audit({ root });
+    assert.equal(plan.items[0].cls, "regenerable");
+    const open = path.join(fs.realpathSync(root), ".next/cache/deep/chunk.pack");
+    const res = applyPlan(plan, { yes: true, log: () => {}, activity: act({ files: [open] }) });
+    assert.equal(res[0].action, "skipped");
+    assert.match(res[0].problems.join(), /1 open file/);
+    assert.ok(fs.existsSync(open));
+  });
+
+  test("a process that starts between the audit and the move blocks it", () => {
+    const { root } = makeRepo();
+    write(root, ".next/cache/a", "a");
+    const plan = audit({ root });
+    let calls = 0;
+    const provider = () => (++calls === 1 ? CLEAN : act({ cwds: [path.join(fs.realpathSync(root), "src")] }));
+    const res = realApplyPlan(plan, { yes: true, log: () => {}, activityProvider: provider });
+    assert.equal(calls, 2, "activity is read again right before the move");
+    assert.equal(res[0].action, "skipped");
+    assert.match(res[0].problems.join(), /process is running/);
+    assert.ok(fs.existsSync(path.join(root, ".next/cache/a")));
+  });
+
+  test("symlinks from outside the repository force review where they can be seen", () => {
+    const { base, root } = makeRepo();
+    write(root, ".next-shared/cache/a", "a");
+    write(root, ".next-pointing-out/cache/a", "a");
+    fs.mkdirSync(path.join(base, "other-tool"));
+    fs.symlinkSync(path.join(root, ".next-shared"), path.join(base, "other-tool", "build"));
+    fs.symlinkSync(path.join(base, "other-tool"), path.join(root, ".next-pointing-out", "link"));
+    ageTree(root, ".next-pointing-out");
+    const by = Object.fromEntries(audit({ root }).items.map((i) => [i.path, i]));
+    assert.equal(by[".next-shared"].cls, "review");
+    assert.match(by[".next-shared"].reasons.join(), /outside the repository/);
+    assert.equal(by[".next-pointing-out"].cls, "review");
+    assert.match(by[".next-pointing-out"].reasons.join(), /symlink/);
+    // --link-scan reaches folders that are not next to the repository.
+    const far = fs.mkdtempSync(path.join(os.tmpdir(), "tf-storage-audit-far-"));
+    tmpRoots.push(far);
+    fs.mkdirSync(path.join(far, "tool"));
+    write(root, ".next-far/cache/a", "a");
+    fs.symlinkSync(path.join(root, ".next-far"), path.join(far, "tool", "out"));
+    const plain = audit({ root }).items.find((i) => i.path === ".next-far");
+    assert.equal(plain.cls, "regenerable", "not visible without --link-scan");
+    const scanned = audit({ root, linkScanExtra: [far] }).items.find((i) => i.path === ".next-far");
+    assert.equal(scanned.cls, "review");
+  });
+
+  test("unregistered clones inside ignored folders are protected", () => {
+    const { root } = makeRepo();
+    write(root, "test-results/copy/README", "r");
+    sh(path.join(root, "test-results/copy"), "init", "-q");
+    write(root, ".next-clone/cache/a", "a");
+    fs.mkdirSync(path.join(root, ".next-clone/cache/repo/.git"), { recursive: true });
+    ageAll(path.join(root, ".next-clone"));
+    ageAll(path.join(root, "test-results"));
+    const by = Object.fromEntries(audit({ root }).items.map((i) => [i.path, i]));
+    assert.equal(by["test-results"].cls, "protected");
+    assert.match(by["test-results"].category, /unregistered clone at copy/);
+    assert.equal(by[".next-clone"].cls, "protected");
+  });
+
+  test("hand-written scripts and notes hidden in generated folders force review", () => {
+    const { root } = makeRepo();
+    write(root, ".next-a/server/app/page.js", "p");
+    write(root, ".next-a/server/fix-prod.sh", "#!/bin/sh");
+    write(root, ".next-b/cache/notes.md", "notes");
+    write(root, "test-results/run/verdict.md", "passed after manual check");
+    write(root, "bridge-agent/src-tauri/target/release/sign-and-upload.sh", "#!/bin/sh");
+    write(root, "bridge-agent/src-tauri/target/release/build/foo/out/x.toml", "generated by cargo");
+    const by = Object.fromEntries(audit({ root }).items.map((i) => [i.path, i]));
+    for (const p of [".next-a", ".next-b", "test-results"]) assert.equal(by[p].cls, "review", p);
+    assert.match(by[".next-a"].reasons.join(), /fix-prod\.sh/);
+    assert.equal(by["bridge-agent/src-tauri/target"].cls, "review");
+    assert.match(by["bridge-agent/src-tauri/target"].reasons.join(), /sign-and-upload\.sh/);
+  });
+
+  test("deployment and release evidence is protected", () => {
+    const { root } = makeRepo();
+    write(root, "deployments/2026-12-12/vercel.json", "{}");
+    write(root, ".next-staging/server/release-manifest.json", "{}");
+    write(root, "test-results/run/deployment-record.json", "{}");
+    write(root, ".next-signed/cache/bundle.sig", "sig");
+    const by = Object.fromEntries(audit({ root }).items.map((i) => [i.path, i]));
+    assert.equal(by["deployments"].cls, "protected");
+    for (const p of [".next-staging", "test-results", ".next-signed"]) {
+      assert.equal(by[p].cls, "review", p);
+      assert.match(by[p].reasons.join(), /protected files/, p);
+    }
+    for (const p of ["releases", "release-2026-12", "provenance", "rollback-builds"]) assert.equal(classify(p, true).cls, "protected", p);
+  });
+
+  test("a worktree that changes after the audit is not touched", () => {
+    const { root } = makeRepo();
+    write(root, ".next/cache/a", "aaaa");
+    write(root, ".next-two/cache/b", "b");
+    let plan = audit({ root });
+    // Change a file deep inside without touching the folder's own mtime.
+    fs.writeFileSync(path.join(root, ".next/cache/a"), "aaaaaaaa-changed");
+    ageTree(root, ".next/cache/a");
+    let res = applyPlan(plan, { yes: true, log: () => {} });
+    assert.equal(res.find((r) => r.path === ".next").action, "skipped");
+    assert.match(res.find((r) => r.path === ".next").problems.join(), /contents changed/);
+    assert.equal(res.find((r) => r.path === ".next-two").action, "moved");
+    // New branch checked out after the audit: everything in that worktree is held.
+    write(root, ".next-three/cache/c", "c");
+    plan = audit({ root });
+    sh(root, "checkout", "-q", "-b", "other");
+    res = applyPlan(plan, { yes: true, log: () => {} });
+    assert.ok(res.every((r) => r.action === "skipped"));
+    assert.ok(res.every((r) => /worktree changed since the plan \(branch changed\)/.test(r.problems.join())), JSON.stringify(res.map((r) => r.problems)));
+    // New uncommitted file after the audit: also held.
+    plan = audit({ root });
+    write(root, "notes/new.md", "n");
+    res = applyPlan(plan, { yes: true, log: () => {} });
+    assert.ok(res.every((r) => r.action === "skipped" && /working tree status changed/.test(r.problems.join())));
+    assert.ok(fs.existsSync(path.join(root, ".next-three/cache/c")));
+  });
+
+  test("health report is read only and projects free space", () => {
+    const { base, root } = makeRepo();
+    write(root, ".next/cache/old", "o".repeat(20_000));
+    write(root, "test-results/r/log.txt", "l", { old: false });
+    const before = snapshot(root);
+    const GiB = 1024 ** 3;
+    const history = path.join(base, "health.jsonl");
+    const h1 = storageHealth({ root, activity: CLEAN, disk: { freeBytes: 60 * GiB, totalBytes: 500 * GiB }, tmpArtifacts: [], nowMs: Date.now() - 2 * 86_400_000, record: history, home: base });
+    assert.equal(snapshot(root), before, "health must not change the tree");
+    assert.equal(h1.state, "healthy");
+    assert.ok(h1.byCategory["build output"].bytes >= 20_000);
+    assert.equal(h1.worktrees.length, 1);
+    const h2 = storageHealth({ root, activity: CLEAN, disk: { freeBytes: 48 * GiB, totalBytes: 500 * GiB }, tmpArtifacts: [{ path: "/tmp/threadflo-x", bytes: 5, ageDays: 9 }], record: history, home: base });
+    assert.equal(Math.round(h2.growth.measuredDailyBytes / GiB), 6, "12 GiB used over 2 days");
+    assert.equal(h2.projection.daysUntilWarn, 1);
+    assert.equal(h2.projection.daysUntilCritical, 5);
+    assert.equal(h2.state, "watch");
+    assert.ok(h2.warnings.some((w) => /temp folder/.test(w)));
+    assert.equal(fs.readFileSync(history, "utf8").trim().split("\n").length, 2, "only --record writes, and only its own file");
+    const h3 = storageHealth({ root, activity: null, disk: null, tmpArtifacts: [], home: base });
+    assert.ok(h3.warnings.some((w) => /Process inspection/.test(w)));
   });
 } finally {
   for (const r of tmpRoots) fs.rmSync(r, { recursive: true, force: true });

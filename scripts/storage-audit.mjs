@@ -29,8 +29,10 @@
 //   node scripts/storage-audit.mjs --apply plan.json --yes
 //   node scripts/storage-audit.mjs --restore <worktree>/.storage-quarantine/<timestamp>
 //   node scripts/storage-audit.mjs --protect <path|branch>   # repeatable; also read from .storage-protect
+//   node scripts/storage-audit.mjs --health [--record ~/.threadflo-storage.jsonl]   # read-only health report
+//   node scripts/storage-audit.mjs --link-scan <dir>   # also look for symlinks into the repo from <dir>
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -67,6 +69,8 @@ const EVIDENCE_SEGMENTS = [
   /^(evidence|proofs?|acceptance|receipts?|screenshots?|recordings?|artifacts?)$/i,
   /^research([-_.].*)?$/i,
   /^(inference|predictions?|results?)([-_.].*)?$/i,
+  /^(deploy(ment)?s?|releases?|provenance|rollback)([-_.].*)?$/i,
+  /^\.test-diagnostics$/, // kept by scripts/lib/temp-workspace.mjs after a failed run
 ];
 
 // Files with these names or extensions are protected wherever they appear,
@@ -81,6 +85,9 @@ const PROTECTED_FILE = [
   /\.(parquet|feather|arrow|csv|tsv|jsonl)$/i,
   /\.(key|pem|p12|pfx)$/i,
   /^(PG_VERSION|postmaster\.pid|postgresql\.conf)$/, // a Postgres data folder
+  // Deployment and release evidence: provenance, published hashes, release manifests.
+  /(provenance|published-file-hashes|release-manifest|deployment-(record|manifest|evidence))[^/]*\.json$/i,
+  /\.(sig|asc|sbom|intoto\.jsonl)$/i,
 ];
 
 // Files a build never writes: their presence inside generated output means a person
@@ -100,6 +107,8 @@ const NEXT_TOP_LEVEL = new Set([
 ]);
 // Test media and traces: often the only copy of a run's evidence.
 const TEST_EVIDENCE_FILE = /\.(png|jpe?g|webp|gif|webm|mp4|mov|zip|har|trace)$/i;
+// Scripts and notes: never written by Next.js anywhere in a dist dir, nor by test runners.
+const SCRIPT_OR_NOTE_FILE = /\.(sh|bash|zsh|md|mdx|py|ipynb|sql|ya?ml|toml)$/i;
 
 // Regenerable entries: [category, test(relativePosixPath, isDir)].
 const REGENERABLE = [
@@ -153,6 +162,12 @@ export function classify(rel, isDir, { includeDeps = false } = {}) {
 
 function git(cwd, args, opts = {}) {
   return execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"], ...opts });
+}
+
+// Exit code of a git command, or null when git could not run at all.
+function gitCode(cwd, args) {
+  const r = spawnSync("git", args, { cwd, stdio: "ignore" });
+  return r.error || r.signal ? null : r.status;
 }
 
 function gitOk(cwd, args) {
@@ -216,29 +231,65 @@ export function worktreeState(wt) {
 // ---------------------------------------------------------------- activity, sharing, protection
 
 // One lsof call for the whole user: process working directories and open files.
-// Returns null when lsof cannot run, which callers treat as "could not check".
-export function activitySnapshot() {
+// Fails closed: the snapshot is complete only when lsof ran, exited 0, was not
+// stopped or timed out, was not cut off by the buffer, ended on a whole record and
+// listed at least one process (it always lists itself). Anything else returns
+// { complete: false } and every regenerable entry goes to review. This matters on
+// macOS, where lsof exits 1 with partial output when it cannot read some processes.
+export const LSOF_ARGS = ["-nP", "-w", "-Fpftn", "-u", String(os.userInfo().uid)];
+
+export function runLsof({ timeoutMs = 120_000 } = {}) {
+  return spawnSync("lsof", LSOF_ARGS, {
+    encoding: "utf8", maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"], timeout: timeoutMs, killSignal: "SIGKILL",
+  });
+}
+
+export function activitySnapshot({ run = runLsof, timeoutMs } = {}) {
+  let r;
   try {
-    const out = execFileSync("lsof", ["-nP", "-w", "-Fftn", "-u", String(os.userInfo().uid)], {
-      encoding: "utf8", maxBuffer: 512 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"], timeout: 120_000,
-    });
-    return activityFrom(out);
+    r = run({ timeoutMs });
   } catch (e) {
-    // lsof exits 1 when some processes could not be read but still prints the rest.
-    if (e.stdout) return activityFrom(e.stdout);
-    return null;
+    r = { error: e, status: null, signal: null, stdout: "" };
   }
+  const out = r.stdout == null ? "" : String(r.stdout);
+  const problems = [];
+  const code = r.error?.code;
+  if (r.error) {
+    problems.push(
+      code === "ETIMEDOUT" ? "lsof timed out" :
+      code === "ENOENT" ? "lsof is not installed" :
+      code === "ENOBUFS" || /maxBuffer/i.test(r.error.message || "") ? "lsof output was truncated" :
+      `lsof failed (${code || r.error.message})`,
+    );
+  }
+  if (r.signal) problems.push(`lsof was stopped by ${r.signal}`);
+  if (typeof r.status === "number" && r.status !== 0) problems.push(`lsof exited ${r.status}`);
+  if (r.status == null && !r.signal && !r.error) problems.push("lsof exit status unknown");
+  if (out && !out.endsWith("\n")) problems.push("lsof output ended mid-record");
+  const parsed = activityFrom(out);
+  if (!problems.length && parsed.processes === 0) problems.push("lsof listed no processes");
+  return { complete: problems.length === 0, problems, ...parsed };
 }
 
 function activityFrom(out) {
   const cwds = [];
   const files = [];
   let fd = "";
+  let processes = 0;
   for (const line of String(out).split("\n")) {
-    if (line[0] === "f") fd = line.slice(1);
+    if (line[0] === "p") processes++;
+    else if (line[0] === "f") fd = line.slice(1);
     else if (line[0] === "n" && line[1] === "/") (fd === "cwd" ? cwds : files).push(line.slice(1));
   }
-  return { cwds, files };
+  return { cwds, files, processes };
+}
+
+// Activity is trusted only when it says so. A bare { cwds, files } (older callers,
+// tests) is not enough: complete must be true.
+export function activityIncomplete(activity) {
+  if (!activity) return "process inspection did not run";
+  if (activity.complete !== true) return `process inspection incomplete (${(activity.problems || []).join(", ") || "not marked complete"})`;
+  return null;
 }
 
 const within = (p, dir) => p === dir || p.startsWith(dir + path.sep);
@@ -253,27 +304,74 @@ function real(p) {
 
 // Symlinks among every worktree's untracked and ignored entries (e.g. node_modules -> ../../node_modules),
 // resolved, so an entry another checkout depends on is never treated as disposable.
-// shortcut: only symlinks inside registered worktrees are seen; links from folders
-// outside the repository (other tools' checkouts) are not, so moves still need review.
-export function collectLinks(worktrees) {
+// Also scans, two levels deep, the folders next to the repository and any --link-scan
+// folder, which catches unregistered clones and other tools' checkouts that link in.
+// Returns { links, complete, problems }; an incomplete scan forces review.
+export function collectLinks(worktrees, { scanRoots = [], maxScan = 50_000 } = {}) {
   const links = [];
+  const problems = [];
+  const wtPaths = worktrees.map((w) => real(w.path));
   for (const wt of worktrees) {
     if (!fs.existsSync(wt.path) || wt.bare) continue;
     let names = [];
     try {
       // Ignored and untracked alike: a "node_modules/" ignore rule does not match a symlink.
       names = nulList(git(wt.path, ["ls-files", "-z", "--others", "--directory"]));
-    } catch {
+    } catch (e) {
+      problems.push(`could not list files in ${wt.path}`);
       continue;
     }
     for (const raw of names) {
       const abs = path.join(wt.path, raw.replace(/\/$/, ""));
       try {
         if (fs.lstatSync(abs).isSymbolicLink()) links.push({ from: abs, to: real(abs) });
-      } catch {}
+      } catch {
+        problems.push(`could not read ${abs}`);
+      }
     }
   }
-  return links;
+  let scanned = 0;
+  const skip = new Set(["Library", ".Trash", "Applications", ".git"]);
+  for (const rootDir of scanRoots) {
+    const stack = [[rootDir, 0]];
+    while (stack.length) {
+      const [dir, depth] = stack.pop();
+      let names;
+      try {
+        names = fs.readdirSync(dir);
+      } catch {
+        if (depth === 0) problems.push(`could not read ${dir}`);
+        continue;
+      }
+      for (const n of names) {
+        if (skip.has(n)) continue;
+        const abs = path.join(dir, n);
+        if (++scanned > maxScan) {
+          problems.push(`external symlink scan stopped after ${maxScan} entries`);
+          stack.length = 0;
+          break;
+        }
+        const r = real(abs);
+        if (wtPaths.some((w) => within(r, w) && !within(abs, w))) {
+          // abs is (or resolves to) something inside a worktree while living outside it.
+          let st;
+          try {
+            st = fs.lstatSync(abs);
+          } catch {
+            continue;
+          }
+          if (st.isSymbolicLink()) links.push({ from: abs, to: r, external: true });
+          continue;
+        }
+        if (depth < 1 && !wtPaths.some((w) => within(r, w))) {
+          try {
+            if (fs.lstatSync(abs).isDirectory()) stack.push([abs, depth + 1]);
+          } catch {}
+        }
+      }
+    }
+  }
+  return { links, complete: problems.length === 0, problems };
 }
 
 export function readProtectList(root, extra = []) {
@@ -296,17 +394,19 @@ export function isProtectedWorktree(wt, protectList) {
 }
 
 // Reasons an entry that looks regenerable must still be reviewed by a person.
-export function activityReasons(abs, wtPath, { activity, links = [] } = {}) {
+export function activityReasons(abs, wtPath, { activity, links = [], linksComplete = true, linkProblems = [] } = {}) {
   const reasons = [];
   const r = real(abs);
-  if (activity === null) reasons.push("could not check for open files (lsof failed)");
-  else if (activity) {
-    if (activity.cwds.some((c) => within(c, real(wtPath)))) reasons.push("a process is running in this worktree");
-    const open = activity.files.filter((f) => within(f, r)).length;
+  const incomplete = activityIncomplete(activity);
+  if (incomplete) reasons.push(incomplete);
+  if (activity) {
+    if ((activity.cwds || []).some((c) => within(c, real(wtPath)))) reasons.push("a process is running in this worktree");
+    const open = (activity.files || []).filter((f) => within(f, r)).length;
     if (open) reasons.push(`${open} open file(s) inside`);
   }
+  if (!linksComplete) reasons.push(`symlink scan incomplete (${linkProblems[0] || "unknown"})`);
   const users = links.filter((l) => within(l.to, r) && !within(l.from, r));
-  if (users.length) reasons.push(`shared: ${users.length} symlink(s) point into it, e.g. ${users[0].from}`);
+  if (users.length) reasons.push(`shared: ${users.length} symlink(s) point into it, e.g. ${users[0].from}${users[0].external ? " (outside the repository)" : ""}`);
   return reasons;
 }
 
@@ -316,7 +416,8 @@ export function activityReasons(abs, wtPath, { activity, links = [] } = {}) {
 // and the newest mtime, so a regenerable folder that holds anything unexpected is
 // downgraded to review.
 export function measure(abs, { maxEntries = 2_000_000, category = null } = {}) {
-  const r = { bytes: 0, entries: 0, newestMtimeMs: 0, symlinks: 0, protectedInside: [], unexpectedInside: [], truncated: false };
+  const r = { bytes: 0, entries: 0, newestMtimeMs: 0, symlinks: 0, protectedInside: [], unexpectedInside: [], nestedRepos: [], unreadable: 0, recentBytes7d: 0, recentBytes30d: 0, logicalBytes: 0, newestCtimeMs: 0, truncated: false };
+  const nowMs = Date.now();
   const note = (rel) => r.unexpectedInside.length < 5 && r.unexpectedInside.push(rel);
   const isNext = category === "build output" && /(^|\/)\.next(-[^/]+)?$/.test(abs);
   if (isNext) {
@@ -330,7 +431,8 @@ export function measure(abs, { maxEntries = 2_000_000, category = null } = {}) {
     let st;
     try {
       st = fs.lstatSync(p);
-    } catch {
+    } catch (e) {
+      if (e.code !== "ENOENT") r.unreadable++;
       continue;
     }
     r.entries++;
@@ -339,21 +441,32 @@ export function measure(abs, { maxEntries = 2_000_000, category = null } = {}) {
       break;
     }
     if (st.mtimeMs > r.newestMtimeMs) r.newestMtimeMs = st.mtimeMs;
+    if (st.ctimeMs > r.newestCtimeMs) r.newestCtimeMs = st.ctimeMs; // ctime cannot be set back by touch/utimes
     if (st.isSymbolicLink()) {
       r.symlinks++;
+      continue;
+    }
+    if (p !== abs && path.basename(p) === ".git") {
+      // A repository inside the entry (a clone nobody registered as a worktree).
+      if (r.nestedRepos.length < 5) r.nestedRepos.push(path.relative(abs, path.dirname(p)) || ".");
       continue;
     }
     if (st.isDirectory()) {
       let names = [];
       try {
         names = fs.readdirSync(p);
-      } catch {
+      } catch (e) {
+        if (e.code !== "ENOENT") r.unreadable++;
         continue;
       }
       for (const n of names) stack.push(path.join(p, n));
     } else {
       // Allocated blocks when available (sparse files, APFS clones still count once per file).
-      r.bytes += typeof st.blocks === "number" && st.blocks > 0 ? st.blocks * 512 : st.size;
+      const b = typeof st.blocks === "number" && st.blocks > 0 ? st.blocks * 512 : st.size;
+      r.bytes += b;
+      r.logicalBytes += st.size;
+      if (nowMs - st.mtimeMs < 7 * 86_400_000) r.recentBytes7d += b;
+      if (nowMs - st.mtimeMs < 30 * 86_400_000) r.recentBytes30d += b;
       const rel = path.relative(abs, p);
       const relPosix = rel.split(path.sep).join("/");
       // Compiled route mirrors (.next/types/app/api/dataset/...) and package folders
@@ -362,7 +475,9 @@ export function measure(abs, { maxEntries = 2_000_000, category = null } = {}) {
       const generatedTree = (isNext && NEXT_GENERATED_SUBTREES.test(relPosix)) || category === "dependencies";
       if (rel && r.protectedInside.length < 5 && (generatedTree ? isProtectedFile(rel) : isProtectedPath(rel))) r.protectedInside.push(rel);
       if (rel && isNext && HANDWRITTEN_FILE.test(rel) && !NEXT_GENERATED_SUBTREES.test(relPosix)) note(rel);
-      if (rel && category === "test output" && TEST_EVIDENCE_FILE.test(rel)) note(rel);
+      if (rel && isNext && SCRIPT_OR_NOTE_FILE.test(rel) && NEXT_GENERATED_SUBTREES.test(relPosix)) note(rel);
+      if (rel && category === "test output" && (TEST_EVIDENCE_FILE.test(rel) || SCRIPT_OR_NOTE_FILE.test(rel))) note(rel);
+      if (rel && category === "build output" && !isNext && SCRIPT_OR_NOTE_FILE.test(rel) && !/(^|\/)(build|deps|\.fingerprint|incremental)\//.test(relPosix)) note(rel);
     }
   }
   return r;
@@ -404,7 +519,12 @@ export function auditWorktree(wt, opts) {
           : classify(rel, isDir, opts);
       const m = measure(abs, { category });
       const reasons = [];
+      if (m.nestedRepos.length && cls !== "protected") {
+        cls = "protected";
+        category = `contains a git repository (unregistered clone at ${m.nestedRepos[0]})`;
+      }
       if (cls === "regenerable") {
+        if (m.unreadable) reasons.push(`could not read ${m.unreadable} entr${m.unreadable === 1 ? "y" : "ies"} inside`);
         if (st.isSymbolicLink()) reasons.push("is a symlink");
         if (m.symlinks) reasons.push(`contains ${m.symlinks} symlink(s)`);
         if (m.protectedInside.length) reasons.push(`contains protected files, e.g. ${m.protectedInside[0]}`);
@@ -429,18 +549,31 @@ export function auditWorktree(wt, opts) {
         entries: m.entries,
         newestMtimeMs: m.newestMtimeMs,
         topMtimeMs: st.mtimeMs,
+        logicalBytes: m.logicalBytes,
+        newestCtimeMs: m.newestCtimeMs,
+        recentBytes7d: m.recentBytes7d,
+        recentBytes30d: m.recentBytes30d,
       });
     }
   }
   return items;
 }
 
+// Folders next to the repository (other clones, tools' checkouts) plus --link-scan folders.
+export function linkScanRoots(root, opts = {}) {
+  if (opts.linkScan === false) return [];
+  return [...(opts.linkScanRoots || [path.dirname(root)]), ...(opts.linkScanExtra || [])];
+}
+
 export function audit(opts = {}) {
   const root = repoRoot(opts.root || process.cwd());
   const allWorktrees = listWorktrees(root);
   const protectList = readProtectList(root, opts.protect);
-  const activity = "activity" in opts ? opts.activity : activitySnapshot();
-  const links = collectLinks(allWorktrees);
+  const activity = "activity" in opts ? opts.activity : activitySnapshot(opts);
+  const linkScan = collectLinks(allWorktrees, { scanRoots: linkScanRoots(root, opts) });
+  const links = linkScan.links;
+  const linksComplete = linkScan.complete;
+  const linkProblems = linkScan.problems;
   const worktrees = [];
   const items = [];
   for (const wt of allWorktrees) {
@@ -448,9 +581,13 @@ export function audit(opts = {}) {
     const protectedWorktree = isProtectedWorktree(wt, protectList);
     worktrees.push({ ...wt, ...state, protectedWorktree });
     if (!state.exists || wt.bare) continue;
-    items.push(...auditWorktree(wt, { ...opts, allWorktrees, protectedWorktree, activity, links }));
+    items.push(...auditWorktree(wt, { ...opts, allWorktrees, protectedWorktree, activity, links, linksComplete, linkProblems }));
   }
-  const plan = { version: PLAN_VERSION, generatedAt: new Date(opts.nowMs ?? Date.now()).toISOString(), root, worktrees, items };
+  const checks = {
+    processInspection: activity && activity.complete === true ? "complete" : activityIncomplete(activity),
+    symlinkScan: linksComplete ? "complete" : `incomplete: ${linkProblems.join("; ")}`,
+  };
+  const plan = { version: PLAN_VERSION, generatedAt: new Date(opts.nowMs ?? Date.now()).toISOString(), root, checks, worktrees, items };
   if (opts.tracked) plan.tracked = trackedReport(root, opts);
   if (opts.homeCaches) plan.homeCaches = homeCacheReport(opts.home || os.homedir());
   return plan;
@@ -539,11 +676,21 @@ export function verifyForMove(item, opts = {}) {
   }
   if (st.isSymbolicLink()) problems.push("is a symlink");
   if (Math.abs(st.mtimeMs - item.topMtimeMs) > 1) problems.push("changed since the plan was made");
-  if (gitOk(wtAbs, ["ls-files", "--error-unmatch", "--", item.path])) problems.push("is tracked by git");
-  if (!gitOk(wtAbs, ["check-ignore", "-q", "--", item.path])) problems.push("is no longer ignored by git");
+  const tracked = gitCode(wtAbs, ["ls-files", "--error-unmatch", "--", item.path]);
+  if (tracked === 0) problems.push("is tracked by git");
+  else if (tracked !== 1) problems.push("could not check whether git tracks it");
+  const ignored = gitCode(wtAbs, ["check-ignore", "-q", "--", item.path]);
+  if (ignored === 1) problems.push("is no longer ignored by git");
+  else if (ignored !== 0) problems.push("could not check git ignore rules");
   const again = classify(item.path, st.isDirectory(), opts);
   if (again.cls !== "regenerable") problems.push(`now classifies as ${again.cls}`);
   const m = measure(abs, { category: again.category });
+  if (m.truncated) problems.push("too many entries to verify");
+  if (m.unreadable) problems.push(`could not read ${m.unreadable} entries inside`);
+  if (m.nestedRepos.length) problems.push(`contains a git repository (${m.nestedRepos[0]})`);
+  if (typeof item.entries === "number" && (m.entries !== item.entries || m.bytes !== item.bytes || m.logicalBytes !== item.logicalBytes || m.newestMtimeMs !== item.newestMtimeMs || m.newestCtimeMs !== item.newestCtimeMs)) {
+    problems.push("contents changed since the plan was made");
+  }
   if (m.symlinks) problems.push("contains symlinks");
   if (m.protectedInside.length) problems.push(`contains protected files (${m.protectedInside[0]})`);
   if (m.unexpectedInside.length) problems.push(`contains files a build would not write (${m.unexpectedInside[0]})`);
@@ -555,17 +702,56 @@ export function verifyForMove(item, opts = {}) {
   return problems;
 }
 
+// Worktrees whose branch, HEAD or status differ from the plan. Every entry in them is skipped.
+export function changedWorktrees(plan) {
+  const out = new Map();
+  for (const w of plan.worktrees || []) {
+    if (!w.exists || w.bare) continue;
+    let now;
+    try {
+      now = { ...listWorktrees(plan.root).find((x) => real(x.path) === real(w.path)) };
+      if (!now.path) {
+        out.set(w.path, "no longer registered");
+        continue;
+      }
+      Object.assign(now, worktreeState(now));
+    } catch {
+      out.set(w.path, "could not read its state");
+      continue;
+    }
+    const diffs = [];
+    if (now.head !== w.head) diffs.push("HEAD moved");
+    if (now.branch !== w.branch) diffs.push("branch changed");
+    if (now.dirtyTracked !== w.dirtyTracked || now.untracked !== w.untracked) diffs.push("working tree status changed");
+    if (diffs.length) out.set(w.path, diffs.join(", "));
+  }
+  return out;
+}
+
 export function applyPlan(plan, { yes = false, nowMs = Date.now(), log = console.log, ...opts } = {}) {
   if (plan.version !== PLAN_VERSION) throw new Error(`plan version ${plan.version} is not ${PLAN_VERSION}`);
   const eligible = plan.items.filter((i) => i.cls === "regenerable");
   const ts = stamp(nowMs);
   // Activity, links and the protect list are read fresh: the plan may be hours old.
-  if (!("activity" in opts)) opts.activity = activitySnapshot();
-  if (!opts.links) opts.links = collectLinks(listWorktrees(plan.root));
+  const provider = opts.activityProvider || (() => ("activity" in opts ? opts.activity : activitySnapshot(opts)));
+  opts.activity = provider();
+  if (!opts.links) {
+    const scan = collectLinks(listWorktrees(plan.root), { scanRoots: linkScanRoots(plan.root, opts) });
+    opts.links = scan.links;
+    opts.linksComplete = scan.complete;
+    opts.linkProblems = scan.problems;
+  }
   if (!opts.protectList) opts.protectList = readProtectList(plan.root, opts.protect);
+  const changed = changedWorktrees(plan);
   const results = [];
   for (const item of eligible) {
     const problems = verifyForMove(item, { ...opts, nowMs });
+    if (changed.has(item.worktree)) problems.push(`worktree changed since the plan (${changed.get(item.worktree)})`);
+    if (yes && !problems.length) {
+      // A process may have started since the snapshot: look again right before moving.
+      const fresh = provider();
+      problems.push(...activityReasons(path.join(item.worktree, item.path), item.worktree, { activity: fresh, links: [] }));
+    }
     if (problems.length) {
       results.push({ ...item, action: "skipped", problems });
       log(`skip  ${item.worktree}/${item.path}: ${problems.join("; ")}`);
@@ -620,6 +806,160 @@ export function restoreQuarantine(qDir, { log = console.log } = {}) {
   return restored;
 }
 
+// ---------------------------------------------------------------- health report (read only)
+
+const GiB = 1024 ** 3;
+// Thresholds from docs/storage/storage-retention-policy.md.
+export const FREE_SPACE_TARGETS = { watch: 50 * GiB, warn: 40 * GiB, low: 25 * GiB, critical: 15 * GiB };
+const TMP_PREFIXES = /^(threadflo-|release-runner-|tf-|playwright|vision-|surface-|next-|esbuild-|tsx-)/;
+
+function diskOf(dir) {
+  try {
+    const st = fs.statfsSync(dir);
+    return { freeBytes: st.bavail * st.bsize, totalBytes: st.blocks * st.bsize };
+  } catch {
+    return null;
+  }
+}
+
+function lastCommitMs(wtPath) {
+  try {
+    return Number(git(wtPath, ["log", "-1", "--format=%ct"]).trim()) * 1000;
+  } catch {
+    return null;
+  }
+}
+
+function mergedInto(wtPath, ref) {
+  const c = gitCode(wtPath, ["merge-base", "--is-ancestor", "HEAD", ref]);
+  return c === 0 ? true : c === 1 ? false : null;
+}
+
+export function tempArtifacts(tmp = os.tmpdir(), nowMs = Date.now()) {
+  const out = [];
+  let names = [];
+  try {
+    names = fs.readdirSync(tmp);
+  } catch {
+    return out;
+  }
+  for (const n of names) {
+    if (!TMP_PREFIXES.test(n)) continue;
+    const abs = path.join(tmp, n);
+    const m = measure(abs, { maxEntries: 200_000 });
+    out.push({ path: abs, bytes: m.bytes, ageDays: Math.floor((nowMs - m.newestMtimeMs) / 86_400_000), truncated: m.truncated });
+  }
+  return out.sort((a, b) => b.bytes - a.bytes);
+}
+
+// Read-only. Writes nothing unless `record` names a history file to append to.
+export function storageHealth(opts = {}) {
+  const nowMs = opts.nowMs ?? Date.now();
+  const plan = opts.plan || audit({ ...opts, homeCaches: true });
+  const disk = opts.disk === undefined ? diskOf(plan.root) : opts.disk;
+  const base = opts.mainRef || "origin/main";
+  const worktrees = plan.worktrees.map((w) => {
+    const mine = plan.items.filter((i) => i.worktree === w.path);
+    return {
+      path: w.path, branch: w.branch, exists: w.exists, protectedWorktree: w.protectedWorktree,
+      dirtyTracked: w.dirtyTracked, untracked: w.untracked, unpushed: w.unpushed,
+      lastCommitAgeDays: w.exists ? Math.floor((nowMs - (lastCommitMs(w.path) ?? nowMs)) / 86_400_000) : null,
+      mergedIntoMain: w.exists ? mergedInto(w.path, base) : null,
+      ignoredBytes: mine.reduce((s, i) => s + i.bytes, 0),
+    };
+  });
+  const byCategory = {};
+  for (const i of plan.items) {
+    const k = i.cls === "protected" ? `protected: ${i.category}` : i.category;
+    const c = (byCategory[k] ||= { bytes: 0, entries: 0, recentBytes7d: 0, recentBytes30d: 0 });
+    c.bytes += i.bytes;
+    c.entries++;
+    c.recentBytes7d += i.recentBytes7d || 0;
+    c.recentBytes30d += i.recentBytes30d || 0;
+  }
+  const tmp = opts.tmpArtifacts ?? tempArtifacts(opts.tmpDir, nowMs);
+  const testOutput = plan.items.filter((i) => i.category === "test output");
+  const recent7 = plan.items.reduce((s, i) => s + (i.recentBytes7d || 0), 0);
+  const recent30 = plan.items.reduce((s, i) => s + (i.recentBytes30d || 0), 0);
+  // Upper-bound estimate: bytes written recently that still exist, as if nothing is
+  // ever cleaned. The larger of the 7- and 30-day rates, to stay conservative.
+  const estimatedDaily = Math.max(recent7 / 7, recent30 / 30);
+  let measuredDaily = null;
+  let history = [];
+  if (opts.record) {
+    try {
+      history = fs.readFileSync(opts.record, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    } catch {}
+    const prev = history.filter((h) => h.root === plan.root && h.freeBytes != null).at(-1);
+    if (prev && disk && nowMs - prev.atMs > 3600_000) measuredDaily = (prev.freeBytes - disk.freeBytes) / ((nowMs - prev.atMs) / 86_400_000);
+  }
+  const daily = measuredDaily ?? estimatedDaily;
+  const daysUntil = (threshold) => (!disk ? null : disk.freeBytes <= threshold ? 0 : daily > 0 ? Math.floor((disk.freeBytes - threshold) / daily) : null);
+  const state = !disk ? "unknown" : disk.freeBytes < FREE_SPACE_TARGETS.critical ? "critical" : disk.freeBytes < FREE_SPACE_TARGETS.low ? "low" : disk.freeBytes < FREE_SPACE_TARGETS.warn ? "warn" : disk.freeBytes < FREE_SPACE_TARGETS.watch ? "watch" : "healthy";
+  const warnings = [];
+  if (plan.checks?.processInspection !== "complete") warnings.push(`Process inspection: ${plan.checks?.processInspection}. Every regenerable entry is held for review.`);
+  if (plan.checks?.symlinkScan !== "complete") warnings.push(`Symlink scan: ${plan.checks?.symlinkScan}.`);
+  const stale = worktrees.filter((w) => w.exists && w.mergedIntoMain && !w.dirtyTracked && !w.untracked && !w.unpushed && w.lastCommitAgeDays >= 14);
+  if (stale.length) warnings.push(`${stale.length} worktree(s) are merged, clean and idle for 14+ days. Review them; this tool never removes worktrees.`);
+  const oldTmp = tmp.filter((t) => t.ageDays >= 3);
+  if (oldTmp.length) warnings.push(`${oldTmp.length} test temp folder(s) older than 3 days in ${opts.tmpDir || os.tmpdir()} (${fmt(oldTmp.reduce((s, t) => s + t.bytes, 0))}).`);
+  const report = {
+    generatedAt: new Date(nowMs).toISOString(), root: plan.root, checks: plan.checks, disk, state,
+    worktrees, byCategory, testOutput: { bytes: testOutput.reduce((s, i) => s + i.bytes, 0), entries: testOutput.length },
+    tempArtifacts: tmp, homeCaches: plan.homeCaches || [],
+    growth: { recentBytes7d: recent7, recentBytes30d: recent30, estimatedDailyBytes: estimatedDaily, measuredDailyBytes: measuredDaily, basis: measuredDaily != null ? "measured free-space change since the last --record" : "files written in the last 7/30 days that still exist (upper bound)" },
+    projection: { daysUntilWarn: daysUntil(FREE_SPACE_TARGETS.warn), daysUntilCritical: daysUntil(FREE_SPACE_TARGETS.critical) },
+    warnings,
+  };
+  if (opts.record) {
+    fs.appendFileSync(opts.record, JSON.stringify({ atMs: nowMs, root: plan.root, freeBytes: disk?.freeBytes ?? null, ignoredBytes: plan.items.reduce((s, i) => s + i.bytes, 0) }) + "\n");
+  }
+  return report;
+}
+
+export function renderHealth(h) {
+  const o = [];
+  o.push(`Threadflo storage health (read only) - ${h.generatedAt}`);
+  o.push(`Repository: ${h.root}`);
+  o.push(h.disk ? `Disk: ${fmt(h.disk.freeBytes)} free of ${fmt(h.disk.totalBytes)} - ${h.state}` : "Disk: unknown");
+  o.push(`Checks: process inspection ${h.checks?.processInspection}; symlink scan ${h.checks?.symlinkScan}`);
+  o.push("");
+  o.push(`Worktrees (${h.worktrees.length})`);
+  for (const w of [...h.worktrees].sort((a, b) => b.ignoredBytes - a.ignoredBytes)) {
+    const f = [];
+    if (!w.exists) f.push("missing (prunable)");
+    if (w.protectedWorktree) f.push("protected");
+    if (w.mergedIntoMain === true) f.push("merged");
+    if (w.dirtyTracked) f.push(`${w.dirtyTracked} modified`);
+    if (w.untracked) f.push(`${w.untracked} untracked`);
+    if (w.unpushed) f.push(`${w.unpushed} unpushed`);
+    if (w.lastCommitAgeDays != null) f.push(`last commit ${w.lastCommitAgeDays}d ago`);
+    o.push(`  ${fmt(w.ignoredBytes).padStart(9)} generated/ignored  ${w.path} [${w.branch || "?"}]  ${f.join(", ")}`);
+  }
+  o.push("");
+  o.push("Ignored and generated files by kind (size, written in last 7 days)");
+  for (const [k, c] of Object.entries(h.byCategory).sort((a, b) => b[1].bytes - a[1].bytes)) o.push(`  ${fmt(c.bytes).padStart(9)}  ${fmt(c.recentBytes7d).padStart(9)}  ${k} (${c.entries})`);
+  o.push("");
+  o.push(`Test artifacts: ${fmt(h.testOutput.bytes)} in ${h.testOutput.entries} test output folder(s); ${fmt(h.tempArtifacts.reduce((s, t) => s + t.bytes, 0))} in ${h.tempArtifacts.length} temp folder(s)`);
+  for (const t of h.tempArtifacts.slice(0, 8)) o.push(`  ${fmt(t.bytes).padStart(9)}  ${t.ageDays}d old  ${t.path}`);
+  if (h.homeCaches.length) {
+    o.push("Tool caches");
+    for (const c of h.homeCaches) o.push(`  ${fmt(c.bytes).padStart(9)}  ${c.label}`);
+  }
+  o.push("");
+  const g = h.growth;
+  o.push(`Growth: ${fmt(g.measuredDailyBytes ?? g.estimatedDailyBytes)}/day (${g.basis})`);
+  const d = (n) => (n == null ? "not projected (no growth measured)" : n === 0 ? "already reached" : `about ${n} days`);
+  o.push(`Projection: below 40 GiB free in ${d(h.projection.daysUntilWarn)}; below 15 GiB in ${d(h.projection.daysUntilCritical)}`);
+  if (h.warnings.length) {
+    o.push("");
+    for (const w of h.warnings) o.push(`! ${w}`);
+  }
+  o.push("");
+  o.push("Read only: nothing was moved or deleted.");
+  return o.join("\n");
+}
+
 // ---------------------------------------------------------------- report
 
 export function fmt(b) {
@@ -633,6 +973,7 @@ export function render(plan, { top = 15 } = {}) {
   const out = [];
   out.push(`Threadflo storage audit (dry run) - ${plan.generatedAt}`);
   out.push(`Repository: ${plan.root}`);
+  if (plan.checks) out.push(`Checks: process inspection ${plan.checks.processInspection}; symlink scan ${plan.checks.symlinkScan}`);
   out.push("");
   out.push("Worktrees");
   for (const w of plan.worktrees) {
@@ -706,6 +1047,10 @@ function parseArgs(argv) {
     else if (k === "--restore") a.restore = next();
     else if (k === "--yes") a.yes = true;
     else if (k === "--protect") (a.protect ||= []).push(next());
+    else if (k === "--health") a.health = true;
+    else if (k === "--record") a.record = next();
+    else if (k === "--link-scan") (a.linkScanExtra ||= []).push(next());
+    else if (k === "--lsof-timeout") a.timeoutMs = Number(next());
     else if (k === "--top") a.top = Number(next());
     else if (k === "--min-age-hours") a.minAgeHours = Number(next());
     else if (k === "--min-size") a.minBytes = parseSize(next());
@@ -725,7 +1070,7 @@ async function main() {
   const a = parseArgs(process.argv.slice(2));
   if (a.help) {
     const src = fs.readFileSync(new URL(import.meta.url), "utf8");
-    console.log(src.split("\n").slice(1, 32).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
+    console.log(src.split("\n").slice(1, 45).filter((l) => l.startsWith("//") && !l.includes("-----")).map((l) => l.replace(/^\/\/ ?/, "")).join("\n"));
     return;
   }
   if (a.restore) {
@@ -735,6 +1080,12 @@ async function main() {
   if (a.apply) {
     const plan = JSON.parse(fs.readFileSync(a.apply, "utf8"));
     applyPlan(plan, { yes: !!a.yes, includeDeps: a.includeDeps, minAgeHours: a.minAgeHours, protect: a.protect });
+    return;
+  }
+  if (a.health) {
+    const h = storageHealth(a);
+    console.log(renderHealth(h));
+    if (a.json) fs.writeFileSync(a.json, JSON.stringify(h, null, 2));
     return;
   }
   const plan = audit(a);

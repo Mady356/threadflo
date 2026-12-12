@@ -28,3 +28,5 @@ jobs:
         run: node scripts/check-tracked-storage.mjs --base "origin/${{ github.base_ref || 'main' }}"
       - name: Storage audit utility tests
         run: node scripts/storage-audit-tests.mjs
+      - name: Temp workspace cleanup tests
+        run: node scripts/temp-workspace-tests.mjs
