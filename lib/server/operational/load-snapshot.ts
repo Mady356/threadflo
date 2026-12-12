@@ -35,6 +35,36 @@ function missingRelation(error: QueryError) {
   return error?.code === "42P01" || error?.code === "PGRST205" || /does not exist|schema cache/i.test(message);
 }
 
+/**
+ * Reads up to `limit` rows across pages. PostgREST caps every response at its
+ * max_rows (1,000 locally and by default when hosted), so a single
+ * `.limit(5000)` silently stopped at 1,000 rows and still reported the
+ * snapshot as complete. The first page carries an exact count; the rest are
+ * read concurrently, stepping by the page size the server actually returned.
+ * Queries must have a stable order (id last) so pages neither overlap nor skip.
+ */
+type PagedRow = Record<string, any>;
+type PageResult = { data: PagedRow[] | null; error: QueryError; count?: number | null };
+async function paged(
+  label: string,
+  page: (from: number, to: number, count: boolean) => PromiseLike<PageResult>,
+  limit: number,
+): Promise<{ data: PagedRow[]; error: QueryError }> {
+  const first = await perfSpan(label, () => page(0, limit - 1, true));
+  if (first.error) return { data: [], error: first.error };
+  const rows = first.data || [];
+  const total = Math.min(limit, first.count ?? rows.length);
+  if (!rows.length || rows.length >= total) return { data: rows.slice(0, limit), error: null };
+  const starts: number[] = [];
+  for (let from = rows.length; from < total; from += rows.length) starts.push(from);
+  const rest = await mapConcurrent(starts, 4, (from) =>
+    perfSpan(label, () => page(from, Math.min(total, from + rows.length) - 1, false)),
+  );
+  const failed = rest.find((r) => r.error);
+  if (failed) return { data: [], error: failed.error };
+  return { data: [...rows, ...rest.flatMap((r) => r.data || [])].slice(0, limit), error: null };
+}
+
 async function rowsForParents(
   admin: ReturnType<typeof createSupabaseAdminClient>,
   table: string,
@@ -83,17 +113,17 @@ export async function loadOperationalSnapshot(actor: OperationalActor) {
     media,
     businessPeople,
   ] = await Promise.all([
-    perfSpan("db_products",()=>admin.from("products").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.products)),
-    perfSpan("db_inventory_units",()=>admin.from("inventory_units").select("*, products!inner(business_group_id)").eq("products.business_group_id", bg).limit(PARENT_LIMITS.units)),
-    perfSpan("db_inventory_movements",()=>admin.from("inventory_movements").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.movements)),
-    perfSpan("db_purchase_entries",()=>admin.from("purchase_entries").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.purchases)),
-    perfSpan("db_sale_entries",()=>admin.from("sale_entries").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.sales)),
-    perfSpan("db_production_jobs",()=>admin.from("production_jobs").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.jobs)),
-    perfSpan("db_inventory_locations",()=>admin.from("inventory_locations").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.locations)),
-    perfSpan("db_external_parties",()=>admin.from("external_parties").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.parties)),
-    perfSpan("db_company_entities",()=>admin.from("company_entities").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.companyEntities)),
-    perfSpan("db_accounting_transactions",()=>admin.from("accounting_transactions").select("*").eq("business_group_id", bg).order("created_at", { ascending: false }).limit(PARENT_LIMITS.accounting)),
-    perfSpan("db_media_assets",()=>admin.from("media_assets").select("*").eq("business_group_id", bg).limit(PARENT_LIMITS.media)),
+    paged("db_products",(from,to,count)=>admin.from("products").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.products),
+    paged("db_inventory_units",(from,to,count)=>admin.from("inventory_units").select("*, products!inner(business_group_id)",count?{count:"exact"}:undefined).eq("products.business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.units),
+    paged("db_inventory_movements",(from,to,count)=>admin.from("inventory_movements").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.movements),
+    paged("db_purchase_entries",(from,to,count)=>admin.from("purchase_entries").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.purchases),
+    paged("db_sale_entries",(from,to,count)=>admin.from("sale_entries").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.sales),
+    paged("db_production_jobs",(from,to,count)=>admin.from("production_jobs").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.jobs),
+    paged("db_inventory_locations",(from,to,count)=>admin.from("inventory_locations").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.locations),
+    paged("db_external_parties",(from,to,count)=>admin.from("external_parties").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.parties),
+    paged("db_company_entities",(from,to,count)=>admin.from("company_entities").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.companyEntities),
+    paged("db_accounting_transactions",(from,to,count)=>admin.from("accounting_transactions").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("created_at", { ascending: false }).order("id").range(from,to),PARENT_LIMITS.accounting),
+    paged("db_media_assets",(from,to,count)=>admin.from("media_assets").select("*",count?{count:"exact"}:undefined).eq("business_group_id", bg).order("id").range(from,to),PARENT_LIMITS.media),
     peopleTask,
   ]);
 
