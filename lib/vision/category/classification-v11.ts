@@ -105,8 +105,19 @@ export function interpretClassification11(
         confidence: null,
         reason: "invalid_provider_choice",
       };
-    const visibility =
-      answers[selected.find((q) => q.option === "__visibility")!.id];
+    const visibilityQuestion = selected.find(
+      (q) => q.option === "__visibility",
+    );
+    const valueQuestions = selected.filter((q) => q.option !== "__visibility");
+    if (!visibilityQuestion || !valueQuestions.length)
+      return {
+        ...base,
+        status: "api_error",
+        value: null,
+        confidence: null,
+        reason: "incomplete_question_contract",
+      };
+    const visibility = answers[visibilityQuestion.id];
     if (visibility.choice !== "visible")
       return {
         ...base,
@@ -115,7 +126,6 @@ export function interpretClassification11(
         confidence: visibility.confidence,
         reason: visibility.choice,
       };
-    const valueQuestions = selected.filter((q) => q.option !== "__visibility");
     let value: unknown =
       a.selection === "single"
         ? answers[valueQuestions[0].id].choice
