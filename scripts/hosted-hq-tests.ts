@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { Pool } from "pg";
-import { hostedHqConfig, isHostedHqDeployment } from "../lib/observability/hosted-hq-config";
+import { hostedHqConfig, isHostedHqDeployment, isHqPilotIdentity } from "../lib/observability/hosted-hq-config";
 import { readHostedGrant, withPostgresLedger } from "../lib/living-map/hosted-ledger";
 import { projectComponentRegistry } from "../lib/living-map/component-workspace";
 import { itemGoal } from "../lib/living-map/directory-items";
@@ -26,6 +26,24 @@ test("the hosted HQ gate fails closed for production, merchant projects and fixt
     { SUPABASE_SERVICE_ROLE_KEY: "configured" }, { NEXT_PUBLIC_THREADFLO_AUTH_COOKIE_DOMAIN: ".example.com" },
     { THREADFLO_ENGINEERING_ORIGIN: "http://127.0.0.1:3780" },
   ]) assert.equal(hostedHqConfig({ ...env, ...overrides }), null);
+});
+
+test("the integration pilot needs its exact disposable project, Preview origin and synthetic identities", () => {
+  const ref = "ddteqtrpqmsmfklgbrov";
+  const env = { THREADFLO_HOSTED_HQ: "1", SATVASEEKR_APP_ENV: "staging", VERCEL_ENV: "preview",
+    THREADFLO_HQ_SUPABASE_REF: ref, NEXT_PUBLIC_SUPABASE_URL: `https://${ref}.supabase.co`,
+    THREADFLO_ENGINEERING_ORIGIN: "https://threadflo-hq-pilot-satvaseekr.vercel.app" };
+  assert.equal(hostedHqConfig(env), null);
+  const pilot = { ...env, THREADFLO_HQ_INTEGRATION_PILOT: "1" };
+  assert.equal(hostedHqConfig(pilot)?.pilot, true);
+  for (const overrides of [
+    { VERCEL_ENV: "production" }, { THREADFLO_ENGINEERING_ORIGIN: "https://example.org" },
+    { THREADFLO_HQ_SUPABASE_REF: "hedaspnaeqwekzdeuukd", NEXT_PUBLIC_SUPABASE_URL: "https://hedaspnaeqwekzdeuukd.supabase.co" },
+    { THREADFLO_BRAIN_MODE: "fixture" },
+  ]) assert.equal(hostedHqConfig({ ...pilot, ...overrides }), null);
+  assert.equal(isHqPilotIdentity("hq-pilot-founder-a@example.com"), true);
+  assert.equal(isHqPilotIdentity("p15-owner@example.com"), false);
+  assert.equal(isHqPilotIdentity("hq-pilot-founder-a@example.org"), false);
 });
 
 test("Postgres durably serializes approvals, history, retries and scoped handoff access", async t => {

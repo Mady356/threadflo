@@ -76,3 +76,11 @@ The focused suite passed 13 checks with disposable Postgres 17.11. It covers sch
 | 12. Session and component isolation | Fixture and database scope and revocation checks passed | Pending hosted negative checks |
 
 A protected URL fetch was rejected by automatic review because the tool would create a temporary share link. The staging conclusion uses read-only deployment metadata and pinned sources instead.
+
+## Approved synthetic hosted pilot
+
+The owner selected the already-running `Threadflo-integration-test` project. On this shared non-production project the HQ code additionally requires `THREADFLO_HQ_INTEGRATION_PILOT=1`, the exact project reference, and the dedicated Preview origin. An HQ account must have a verified reserved-domain email, the server-owned fixture marker, and membership in both founder allowlists. Pilot accounts are independent of the existing Vision and merchant fixture users.
+
+Only the HQ schema and restricted database login are provisioned. The login uses the assigned Supabase pooler and the official CA with certificate and hostname verification. Its effective access was checked on the hosted project before deployment. The limited login can update the HQ ledger. Reads of merchant tables and the Auth schema, and writes to grant records, are denied. Merchant Auth roles have no HQ schema access.
+
+A manual Preview can supply its actual source revision through the server-side `THREADFLO_HQ_SOURCE_SHA` pin. The dedicated hostname stays fixed across deployments. The pilot holds disposable data and has no approval to store real founder records.

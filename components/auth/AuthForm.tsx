@@ -10,7 +10,7 @@ import { PWAAuthSlot } from "@/components/pwa/PWAAuthSlot";
 import { Screen, Alert } from "@/components/threadflo/ui";
 import { signInDestination } from "@/lib/threadflo/routes";
 
-export function AuthForm({ mode }: { mode: "login" | "signup" }) {
+export function AuthForm({ mode, founderOnly = false }: { mode: "login" | "signup"; founderOnly?: boolean }) {
   const auth = useAuth();
   const router = useRouter();
   const params = useSearchParams();
@@ -134,7 +134,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <Screen title={mode === "login" ? "Log in" : "Create organization"} detail>
+    <Screen title={mode === "login" ? (founderOnly ? "Control Room sign-in" : "Log in") : "Create organization"} detail>
       <form id="tf-auth-form" onSubmit={(event) => void submit(event)} className="tf-auth-fields">
         {auth.status === "session_expired" ? <Alert title="Your session has ended">Log in again to continue. Your drafts are kept on this phone.</Alert> : null}
         {mode === "signup" ? (
@@ -163,7 +163,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         {mode === "login" ? (
           <>
             <button type="button" className="tf-link tf-left" onClick={() => void forgot()}>Forgot password</button>
-            <p className="tf-cap">You&apos;ll open the organization this email belongs to.</p>
+            <p className="tf-cap">{founderOnly ? "Use your Control Room account." : "You'll open the organization this email belongs to."}</p>
             {pendingEmail ? (
               <button type="button" className="tf-link tf-left" disabled={busy || resendIn > 0} onClick={() => void resend()}>
                 {resendIn > 0 ? `Resend verification email in ${resendIn}s` : "Resend verification email"}
@@ -175,7 +175,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <PWAAuthSlot />
         <div className="tf-auth-footer">
           <button className="tf-button tf-primary" type="submit" disabled={busy || auth.status === "loading"}>{busy ? "Please wait…" : mode === "login" ? "Log in" : "Create organization"}</button>
-          <Link className="tf-link" href={mode === "login" ? "/signup" : "/login"}>{mode === "login" ? "Create organization" : "Log in"}</Link>
+          {!founderOnly && <Link className="tf-link" href={mode === "login" ? "/signup" : "/login"}>{mode === "login" ? "Create organization" : "Log in"}</Link>}
         </div>
       </form>
     </Screen>

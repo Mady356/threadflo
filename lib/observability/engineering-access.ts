@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { AuthError, getCurrentUser } from "@/lib/server/auth";
 import { isOperator } from "@/lib/observability/operators";
 
-import { hostedHqConfig, isHostedHqDeployment } from "./hosted-hq-config";
+import { hostedHqConfig, isHostedHqDeployment, isHqPilotIdentity } from "./hosted-hq-config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isTemporaryAuthError } from "@/lib/auth/session-policy";
 
@@ -30,6 +30,7 @@ export async function getHostedFounder() {
   const { data: { user }, error } = await supabase.auth.getUser();
   if (isTemporaryAuthError(error)) throw new AuthError("Authentication temporarily unavailable", 503);
   if (error || !user?.email || !user.email_confirmed_at || user.is_anonymous ||
+      (config.pilot && (!isHqPilotIdentity(user.email) || user.app_metadata?.threadflo_hq_fixture !== true)) ||
       !isOperator(user.id) || !isOperator(user.id, process.env.THREADFLO_ENGINEERING_FOUNDER_IDS ?? "")) return null;
   return {
     id: user.id.toLowerCase(), email: user.email, phone: null, name: null,

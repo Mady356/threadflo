@@ -1,4 +1,5 @@
--- Apply only to the dedicated HQ project. Provision its login/password separately.
+-- Apply only to the dedicated HQ project or the explicitly approved synthetic pilot.
+-- Provision the restricted login separately.
 begin;
 
 create role threadflo_hq_writer nologin;
