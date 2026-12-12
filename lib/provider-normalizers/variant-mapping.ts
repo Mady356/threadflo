@@ -48,14 +48,7 @@ export function mapShopifyVariants(state: DestinationState, catalogue: Threadflo
   const productTitles = new Map(current.filter(c => c.record.kind === "catalogue_product")
     .map(c => [JSON.stringify([c.record.providerAccountId, c.record.identity!.externalId]), value(c.record as never, "title")]));
   const variants = current.filter(c => c.record.kind === "catalogue_variant");
-  const shopSkuCount = new Map<string, number>();
-  for (const v of variants) {
-    const sku = label(value(v.record as never, "sku"));
-    if (sku) shopSkuCount.set(JSON.stringify([v.record.providerAccountId, sku]), (shopSkuCount.get(JSON.stringify([v.record.providerAccountId, sku])) ?? 0) + 1);
-  }
-  const threadfloSkuCount = new Map<string, number>();
-  for (const t of catalogue) if (label(t.sku)) threadfloSkuCount.set(label(t.sku), (threadfloSkuCount.get(label(t.sku)) ?? 0) + 1);
-  const active = catalogue.filter(t => !t.archived);
+  const ctx = suggestionContext(catalogue, variants.map(v => ({ account: v.record.providerAccountId, sku: value(v.record as never, "sku") })));
 
   return variants.map(({ record }): VariantMapping => {
     const account = record.providerAccountId, shopifyVariant = record.identity!.externalId;
@@ -75,44 +68,81 @@ export function mapShopifyVariants(state: DestinationState, catalogue: Threadflo
       return { ...base, status: "unmatched", threadfloVariant: null, candidates: [], reasons: [target ? "confirmed_variant_archived" : "confirmed_variant_missing"] };
     }
 
-    const reasons: string[] = [];
-    const colourOption = Object.entries(options).find(([k]) => COLOUR.has(k))?.[1] ?? null;
-    const sizeOption = Object.entries(options).find(([k]) => SIZE.has(k))?.[1] ?? null;
-    const designs = [...new Set(active.filter(t => label(t.design) === label(product)).map(t => t.designId))];
-    if (designs.length > 1) reasons.push("design_name_not_unique");
-    let byName = designs.length === 1 ? active.filter(t => t.designId === designs[0]) : [];
-    if (byName.length) {
-      if (colourOption) byName = byName.filter(t => label(t.colour) === label(colourOption));
-      else if (byName.length > 1) reasons.push("no_colour_option");
-      if (sizeOption) byName = byName.filter(t => label(t.size) === label(sizeOption));
-      else if (byName.some(t => label(t.size))) byName = byName.filter(t => !label(t.size)).length ? byName.filter(t => !label(t.size)) : byName;
-    } else if (!designs.length) reasons.push("no_threadflo_design_named_like_this_product");
-
-    const skuKey = label(sku);
-    let bySku: ThreadfloVariant[] | null = null;
-    if (skuKey) {
-      if ((shopSkuCount.get(JSON.stringify([account, skuKey])) ?? 0) > 1) reasons.push("sku_repeated_in_shop");
-      else if ((threadfloSkuCount.get(skuKey) ?? 0) > 1) reasons.push("sku_repeated_in_threadflo");
-      else {
-        const hit = catalogue.filter(t => label(t.sku) === skuKey);
-        if (hit.length === 1) bySku = hit[0].archived ? [] : hit;
-        if (hit.length === 1 && hit[0].archived) reasons.push("sku_names_an_archived_variant");
-      }
-    }
-
-    // Both signals present: they must agree. One signal present: it must be unique.
-    let candidates = byName.map(t => t.id);
-    if (bySku) {
-      const skuIds = bySku.map(t => t.id);
-      if (candidates.length && skuIds.length && candidates.join() !== skuIds.join()) { reasons.push("sku_and_options_disagree"); candidates = [...new Set([...candidates, ...skuIds])]; }
-      else if (!candidates.length) candidates = skuIds;
-    }
-    if (candidates.length === 1 && !reasons.includes("sku_and_options_disagree")) {
-      return { ...base, status: "proposed", threadfloVariant: candidates[0], candidates, reasons: [bySku ? "options_and_sku_agree" : "design_and_options_match", ...reasons] };
-    }
-    if (candidates.length > 1) return { ...base, status: "ambiguous", threadfloVariant: null, candidates, reasons: reasons.length ? reasons : ["more_than_one_threadflo_variant"] };
-    return { ...base, status: "unmatched", threadfloVariant: null, candidates: [], reasons: reasons.length ? reasons : ["no_active_threadflo_variant"] };
+    return { ...base, ...suggestVariant({ account, product, options, sku }, ctx) };
   }).sort((a, b) => a.shopifyVariant.localeCompare(b.shopifyVariant));
+}
+
+export type SuggestionContext = {
+  catalogue: ThreadfloVariant[]; active: ThreadfloVariant[];
+  /** [account, normalised SKU] JSON -> how many Shopify variants in that shop carry it. */
+  shopSkuCount: Map<string, number>;
+  /** normalised SKU -> how many Threadflo variants carry it. */
+  threadfloSkuCount: Map<string, number>;
+  /** Threadflo variants already confirmed for another Shopify variant of this shop: never proposed again. */
+  taken?: Set<string>;
+};
+export type Suggestion = { status: "proposed" | "ambiguous" | "unmatched"; threadfloVariant: string | null; candidates: string[]; reasons: string[] };
+
+export function suggestionContext(catalogue: ThreadfloVariant[], shopVariants: Array<{ account: string; sku: string | null }>, taken?: Set<string>): SuggestionContext {
+  const shopSkuCount = new Map<string, number>();
+  for (const v of shopVariants) {
+    const sku = label(v.sku);
+    if (sku) shopSkuCount.set(JSON.stringify([v.account, sku]), (shopSkuCount.get(JSON.stringify([v.account, sku])) ?? 0) + 1);
+  }
+  const threadfloSkuCount = new Map<string, number>();
+  for (const t of catalogue) if (label(t.sku)) threadfloSkuCount.set(label(t.sku), (threadfloSkuCount.get(label(t.sku)) ?? 0) + 1);
+  return { catalogue, active: catalogue.filter(t => !t.archived), shopSkuCount, threadfloSkuCount, taken };
+}
+
+/** The matching rule from the header, for one Shopify variant. Options keys must already be normalised with label(). */
+export function suggestVariant(input: { account: string; product: string | null; options: Record<string, string>; sku: string | null },
+  ctx: SuggestionContext): Suggestion {
+  const { account, product, options, sku } = input;
+  const { catalogue, shopSkuCount, threadfloSkuCount } = ctx;
+  const active = ctx.taken?.size ? ctx.active.filter(t => !ctx.taken!.has(t.id)) : ctx.active;
+  const reasons: string[] = [];
+  const colourOption = Object.entries(options).find(([k]) => COLOUR.has(k))?.[1] ?? null;
+  const sizeOption = Object.entries(options).find(([k]) => SIZE.has(k))?.[1] ?? null;
+  const designs = [...new Set(active.filter(t => label(t.design) === label(product)).map(t => t.designId))];
+  if (designs.length > 1) reasons.push("design_name_not_unique");
+  let byName = designs.length === 1 ? active.filter(t => t.designId === designs[0]) : [];
+  if (byName.length) {
+    if (colourOption) byName = byName.filter(t => label(t.colour) === label(colourOption));
+    else if (byName.length > 1) reasons.push("no_colour_option");
+    if (sizeOption) byName = byName.filter(t => label(t.size) === label(sizeOption));
+    else if (byName.some(t => label(t.size))) byName = byName.filter(t => !label(t.size)).length ? byName.filter(t => !label(t.size)) : byName;
+  } else if (!designs.length) reasons.push("no_threadflo_design_named_like_this_product");
+
+  const skuKey = label(sku);
+  let bySku: ThreadfloVariant[] | null = null;
+  if (skuKey) {
+    if ((shopSkuCount.get(JSON.stringify([account, skuKey])) ?? 0) > 1) reasons.push("sku_repeated_in_shop");
+    else if ((threadfloSkuCount.get(skuKey) ?? 0) > 1) reasons.push("sku_repeated_in_threadflo");
+    else {
+      const hit = catalogue.filter(t => label(t.sku) === skuKey);
+      if (hit.length === 1) bySku = hit[0].archived ? [] : hit;
+      if (hit.length === 1 && hit[0].archived) reasons.push("sku_names_an_archived_variant");
+    }
+  }
+
+  // Both signals present: they must agree. One signal present: it must be unique.
+  let candidates = byName.map(t => t.id);
+  if (bySku) {
+    const skuIds = bySku.map(t => t.id);
+    if (candidates.length && skuIds.length && candidates.join() !== skuIds.join()) { reasons.push("sku_and_options_disagree"); candidates = [...new Set([...candidates, ...skuIds])]; }
+    else if (!candidates.length) candidates = skuIds;
+  }
+  if (candidates.length === 1 && !reasons.includes("sku_and_options_disagree")) {
+    return { status: "proposed", threadfloVariant: candidates[0], candidates, reasons: [bySku ? "options_and_sku_agree" : "design_and_options_match", ...reasons] };
+  }
+  if (candidates.length > 1) return { status: "ambiguous", threadfloVariant: null, candidates, reasons: reasons.length ? reasons : ["more_than_one_threadflo_variant"] };
+  if (ctx.taken?.size) {
+    // Would it have matched a colourway that another Shopify variant of this shop already holds? Say so instead of "no match".
+    const without = suggestVariant(input, { ...ctx, taken: undefined });
+    const held = without.candidates.filter(id => ctx.taken!.has(id));
+    if (held.length) return { status: "unmatched", threadfloVariant: null, candidates: held, reasons: ["colourway_already_mapped", ...reasons] };
+  }
+  return { status: "unmatched", threadfloVariant: null, candidates: [], reasons: reasons.length ? reasons : ["no_active_threadflo_variant"] };
 }
 
 /** Shopify sales attributed to confirmed Threadflo variants and summed per design. Everything else stays visible as unattributed. */
