@@ -3,18 +3,18 @@ import { notFound, redirect } from "next/navigation";
 import { Screen } from "@/components/threadflo/ui";
 import { getHostedFounder } from "@/lib/observability/engineering-access";
 import { hostedHqConfig } from "@/lib/observability/hosted-hq-config";
-import { hqChatGptConsentPath } from "@/lib/observability/hosted-hq-chatgpt-config";
+import { hqChatGptConsentPath, isHqChatGptAuthorizationId } from "@/lib/observability/hosted-hq-chatgpt-config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Connect Personal ChatGPT | Threadflo",
+  title: "Connect ChatGPT | Threadflo",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
 
 function authorizationId(value: unknown) {
-  if (typeof value !== "string" || !/^[a-f0-9-]{36}$/i.test(value)) notFound();
+  if (!isHqChatGptAuthorizationId(value)) notFound();
   return value;
 }
 
@@ -65,9 +65,9 @@ async function decide(form: FormData) {
 export default async function Page({ searchParams }: { searchParams: Promise<{ authorization_id?: string }> }) {
   const value = authorizationId((await searchParams).authorization_id);
   await authorization(value);
-  return <Screen title="Connect Personal ChatGPT" detail>
+  return <Screen title="Connect ChatGPT" detail>
     <form action={decide} className="tf-auth-fields">
-      <p>Allow the private ChatGPT app to find and read HQ sessions you own or participate in.</p>
+      <p>Allow your ChatGPT connection to find and read HQ sessions you own or participate in.</p>
       <p>You can disconnect the app in ChatGPT at any time. Decisions and other changes still require the Control Room.</p>
       <input type="hidden" name="authorization_id" value={value} />
       <div className="tf-auth-footer">

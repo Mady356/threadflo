@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { hostedHqChatGptPrincipal, hostedHqChatGptTools } from "../lib/living-map/hosted-hq-chatgpt";
-import { hostedHqChatGptReader } from "../lib/observability/hosted-hq-chatgpt-config";
+import { hostedHqChatGptReader, isHqChatGptAuthorizationId } from "../lib/observability/hosted-hq-chatgpt-config";
 import { SharedKnowledge } from "../lib/living-map/shared-knowledge";
 import type { ScopedSession } from "../lib/living-map/scoped-session";
 import { WorkspaceStore } from "./engineering-control-plane/phase4/state.mjs";
@@ -16,8 +16,16 @@ const client = randomUUID();
 const issuer = "https://abcdefghijklmnopqrst.supabase.co/auth/v1";
 const home = "https://hq.example.com";
 
+test("HQ consent accepts the provider's opaque authorization ID and rejects malformed values", () => {
+  const opaqueId = "Ab3_-Fg8Yk2Mn6QwBx7Lp1CzTs5Ur4Je";
+  assert.equal(isHqChatGptAuthorizationId(opaqueId), true);
+  assert.equal(isHqChatGptAuthorizationId(randomUUID()), true);
+  for (const value of [undefined, [opaqueId], opaqueId.slice(1), opaqueId + "&", "a".repeat(36)]) {
+    assert.equal(isHqChatGptAuthorizationId(value), false);
+  }
+});
+
 test("HQ ChatGPT validates the OAuth client, issuer, audience, and the specific signed-in founder", t => {
-  t.mock.method(console, "warn", () => undefined);
   const oldOperators = process.env.THREADFLO_OPERATOR_USER_IDS;
   const oldFounders = process.env.THREADFLO_ENGINEERING_FOUNDER_IDS;
   process.env.THREADFLO_OPERATOR_USER_IDS = `${owner},${unrelated}`;
