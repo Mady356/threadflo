@@ -21,7 +21,7 @@ async function handleGET(request: Request) {
     const supplier = (url.searchParams.get("supplier") || "").slice(0, 128);
     if (!supplier && url.searchParams.get("view") !== "suppliers")
       throw new AuthError("Choose suppliers or one supplier", 400);
-    const snapshot = await perfSpan("snapshot", () => loadOperationalSnapshot(actor));
+    const snapshot = await perfSpan("snapshot", () => loadOperationalSnapshot(actor, { skip: ["jobs", "movements", "accounting"] }));
     const view = await perfSpan("catalogue", () => catalogueView(snapshot.data as Parameters<typeof catalogueView>[0]));
     const body = supplier
       ? { complete: snapshot.complete, slice: supplierSlice(view, supplier) }

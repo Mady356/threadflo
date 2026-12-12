@@ -1,0 +1,24 @@
+fixture {"products":2000,"stock_rows":20400,"available_rows":18400,"workers":38,"jobs":3000,"events":8040,"seconds":22.068}
+Z 200 ["ok","complete","limitsHit","businessId","businessGroupId","isDemo","generatedAt","data"]
+Z inventoryUnits                    10000 6486282
+Z products                           2000 2328401
+Z jobs                               2000 1686312
+Z parties                              38 16345
+Z companyEntities                       1 545
+Z locations                             1 340
+Z users                                 1 192
+Z businessGroup                    object 162
+Z activeUserId                     string 38
+Z movements                             0 2
+Z purchases                             0 2
+Z purchaseLines                         0 2
+Z saleEntries                           0 2
+Z saleLines                             0 2
+Z salesReturns                          0 2
+Z purchaseReturns                       0 2
+Z jobIssueSlips                         0 2
+Z jobReceiveRecords                     0 2
+Z accounting                            0 2
+Z media                                 0 2
+Z personProfiles                        0 2
+Z entityAccess                          0 2
