@@ -22,6 +22,12 @@ export async function checkExplorer(page) {
   await page.locator('[data-child="newpurchase"]').click();
   await page.locator('[data-child="receive"]').click();
   await opened("workflow:purchase.inward");
+  const tools = page.locator("summary").filter({ hasText: /^Tools$/ });
+  assert.equal(await tools.evaluate(element => {
+    const text = document.createRange();
+    text.selectNodeContents(element);
+    return text.getClientRects().length;
+  }), 1, "The Tools label should fit on a single line beside a long path");
   await expect(content.getByRole("link", { name: /Figma · 2873:92178/ })).toHaveAttribute("href", /node-id=2873-92178$/);
   await expect(content.getByRole("heading", { name: "Evidence review" })).toBeVisible();
   await expect(content.getByRole("link", { name: /^(Start|Resume) session$/ })).toHaveAttribute("href", /workflow%3Apurchase.inward/);
@@ -43,7 +49,7 @@ export async function checkExplorer(page) {
   await choose("Overview");
   await expect(page.getByRole("heading", { name: "Waiting for approval" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Active threads" })).toBeVisible();
-  await page.locator("summary").filter({ hasText: /^Tools$/ }).click();
+  await tools.click();
   await page.getByRole("link", { name: "Component index", exact: true }).click();
   await page.locator('[data-component="module:purchase"]').click();
   await opened("module:purchase");

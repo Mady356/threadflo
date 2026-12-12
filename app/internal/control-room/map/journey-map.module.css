@@ -36,10 +36,11 @@
   font-size: 13px; font-weight: 650; background: white;
 }
 .top > nav, .top > nav span { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.top > nav { min-width: 0; }
 .top > nav a { color: var(--nav-muted); }
 .top > nav svg { width: 14px; height: 14px; color: #757788; }
-.shell .top details.tools { position: relative; padding: 0; border: 0; }
-.tools summary { list-style: none; border: 1px solid var(--nav-line); padding: 7px 12px; font-size: 12px; border-radius: 8px; color: var(--nav-muted); }
+.shell .top details.tools { flex: none; position: relative; padding: 0; border: 0; }
+.tools summary { white-space: nowrap; cursor: pointer; list-style: none; border: 1px solid var(--nav-line); padding: 7px 12px; font-size: 12px; border-radius: 8px; color: var(--nav-muted); }
 .tools summary::-webkit-details-marker { display: none; }
 .tools nav {
   display: grid; min-width: min(215px, 84vw); position: absolute; top: 100%; right: 0; z-index: 4; padding: 6px;
