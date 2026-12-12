@@ -1,0 +1,9 @@
+{
+  "provenance": "mirror",
+  "title": "All India Pincode Directory(2025), Kaggle mirror by uploader 'shibin007' (derived from India Post)",
+  "sourceUrl": "https://www.kaggle.com/datasets/shibin007/all-india-pincode-directory2025",
+  "licence": "Uploader states CC BY-SA 4.0 (sidebar) and CC BY 4.0 (description). Underlying India Post rows remain under GODL/NDSAP. Not committed to git.",
+  "version": "kaggle-v1 (all_india_pincode_directory_2025.csv, 23.07 MB)",
+  "retrievedAt": null,
+  "notes": "Third-party mirror. Coordinates partly from unnamed geolocation datasets; some are out of range for their state. Set retrievedAt when downloaded."
+}

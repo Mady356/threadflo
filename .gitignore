@@ -77,3 +77,4 @@ public/design-review-assets/pdf.min.mjs
 # External Intelligence local demo database
 .tmp/external-intelligence-pg/
 scripts/.competitor-pipeline.bundle.js
+.cache/geography/

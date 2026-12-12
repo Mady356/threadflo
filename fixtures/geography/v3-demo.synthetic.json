@@ -1,0 +1,2455 @@
+{
+  "generatedFrom": {
+    "mode": "committed fixtures",
+    "directory": {
+      "title": "Synthetic sample in the schema of the All India Pincode Directory",
+      "provenance": "synthetic"
+    },
+    "census": {
+      "districts": 17,
+      "verification": "Households and population for all 640 districts match the official table A-1 (A-1_NO_OF_VILLAGES_TOWNS_HOUSEHOLDS_POPULATION_AND_AREA.xlsx, sha256 6b649697…84f5) exactly: identical SHA-256 76752ccd…86e0 over sorted 'state,district,households,population' lines, computed on 11 Dec 2026. Area and urban population come from the same official A-1 table. Houselisting asset shares are from the mirror only and have not been checked against the official HH tables."
+    },
+    "nfhs5": {
+      "districts": 707,
+      "indicators": [
+        "populationUnder15",
+        "sexRatio",
+        "electricity",
+        "improvedSanitation",
+        "cleanCookingFuel",
+        "healthInsurance",
+        "womenLiterate",
+        "women10YearsSchooling"
+      ],
+      "censusCodesDiscarded": 624
+    },
+    "lights": {
+      "districts": 17,
+      "years": "2012–2024"
+    },
+    "spending": {
+      "states": 37,
+      "source": "HCES 2023-24 factsheet, Statement 7"
+    },
+    "places": {
+      "districts": 18,
+      "source": "Overture Maps places 2026-11-18.0, counted by nearest post office within 10 km"
+    },
+    "calendar": {
+      "events": 17,
+      "source": "DoPT gazetted holidays 2027"
+    },
+    "weather": {
+      "stations": [
+        "BOMBAY/SANTACRUZ (43003099999)",
+        "BARMER (42435099999)"
+      ],
+      "window": "2023–2024"
+    },
+    "orders": "SYNTHETIC aggregate order and variant counts per PIN",
+    "courier": {
+      "data": "SYNTHETIC courier export",
+      "inputSha256": "51979f80164a216ee27b4ac804b8ebefb7a378f3b1a66b2e8ce3f0e134ce8e27",
+      "rows": 469,
+      "shipments": 430,
+      "replayedRows": 20,
+      "superseded": 17,
+      "conflictingFinalStatus": 2,
+      "rejected": [
+        {
+          "row": 469,
+          "reason": "no shipment id, so replays cannot be detected"
+        },
+        {
+          "row": 470,
+          "reason": "missing or invalid destination PIN"
+        }
+      ],
+      "columnsUsed": {
+        "id": "awb code",
+        "pin": "customer pincode",
+        "courier": "courier company",
+        "payment": "payment method",
+        "status": "status",
+        "statusAt": "status date",
+        "shippedAt": "pickedup date",
+        "deliveredAt": "delivered date",
+        "promisedAt": "edd",
+        "attempts": "delivery attempts"
+      },
+      "personalColumnsIgnored": [
+        "customer name",
+        "customer phone",
+        "address line 1"
+      ],
+      "otherColumnsIgnored": [
+        "order id"
+      ],
+      "unknownStatuses": {}
+    }
+  },
+  "coverage": {
+    "orders": 287,
+    "placedOrders": 280,
+    "shipments": 430,
+    "placedShipments": 380,
+    "unplaced": [
+      {
+        "pin": "400070",
+        "orders": 7,
+        "shipments": 40,
+        "reason": "PIN spans districts",
+        "candidateDistricts": [
+          "district:MAHARASHTRA|MUMBAI",
+          "district:MAHARASHTRA|MUMBAI SUBURBAN"
+        ]
+      },
+      {
+        "pin": "344708",
+        "orders": 0,
+        "shipments": 10,
+        "reason": "PIN spans districts",
+        "candidateDistricts": [
+          "district:RAJASTHAN|BALOTRA",
+          "district:RAJASTHAN|BARMER"
+        ]
+      }
+    ],
+    "joinCoverage": {
+      "districts": 18,
+      "census2011": {
+        "high": 10,
+        "low": 2,
+        "medium": 6
+      },
+      "nfhs5": {
+        "medium": 4,
+        "high": 14
+      },
+      "lights": {
+        "high": 10,
+        "low": 2,
+        "medium": 6
+      },
+      "places": {
+        "matched": 18
+      },
+      "spending": {
+        "state figure": 18
+      },
+      "weatherWithin75Km": {
+        "none": 13,
+        "high": 4,
+        "medium": 1
+      }
+    }
+  },
+  "decisions": {
+    "regionalAdvertising": [
+      {
+        "key": "district:MAHARASHTRA|THANE",
+        "label": "THANE, MAHARASHTRA",
+        "action": "test",
+        "reading": "Reach is below this merchant's average for the area's size, with confidence.",
+        "evidence": [
+          "40 orders against about 74 at the merchant's average reach (2011 households)",
+          "clean cooking fuel 90% of households, women with 10+ years schooling 56% (NFHS-5, 2019-21)",
+          "night-time light up 50% since 2014–2016 (building and electrification, not spending)",
+          "state spending about ₹6,623 per person per month (HCES 2023-24, state figure)"
+        ],
+        "confidence": "medium",
+        "observedOrders": 40,
+        "expectedAtAverage": 74.2,
+        "caveats": []
+      },
+      {
+        "key": "district:MAHARASHTRA|MUMBAI",
+        "label": "MUMBAI, MAHARASHTRA",
+        "action": "comparison",
+        "reading": "Reach is above this merchant's average: a good comparison area for a test.",
+        "evidence": [
+          "150 orders against about 20 at the merchant's average reach (2011 households)",
+          "clean cooking fuel 98% of households, women with 10+ years schooling 71% (NFHS-5, 2019-21)",
+          "night-time light up 41% since 2014–2016 (building and electrification, not spending)",
+          "state spending about ₹7,363 per person per month (HCES 2023-24, state figure)"
+        ],
+        "confidence": "high",
+        "observedOrders": 150,
+        "expectedAtAverage": 19.8,
+        "caveats": []
+      },
+      {
+        "key": "district:RAJASTHAN|BARMER",
+        "label": "BARMER, RAJASTHAN",
+        "action": "comparison",
+        "reading": "Reach is above this merchant's average: a good comparison area for a test.",
+        "evidence": [
+          "37 orders against about 13 at the merchant's average reach (2011 households)",
+          "clean cooking fuel 27% of households, women with 10+ years schooling 26% (NFHS-5, 2019-21)",
+          "night-time light up 149% since 2014–2016 (building and electrification, not spending)",
+          "state spending about ₹4,654 per person per month (HCES 2023-24, state figure)"
+        ],
+        "confidence": "medium",
+        "observedOrders": 37,
+        "expectedAtAverage": 13.2,
+        "caveats": []
+      },
+      {
+        "key": "district:TELANGANA|HYDERABAD",
+        "label": "HYDERABAD, TELANGANA",
+        "action": "hold",
+        "reading": "Reach is in line with this merchant's average.",
+        "evidence": [
+          "30 orders against about 25 at the merchant's average reach (2011 households)",
+          "clean cooking fuel 100% of households, women with 10+ years schooling 63% (NFHS-5, 2019-21)",
+          "night-time light down 18% since 2014–2016 (building and electrification, not spending)",
+          "state spending about ₹8,978 per person per month (HCES 2023-24, state figure)"
+        ],
+        "confidence": "medium",
+        "observedOrders": 30,
+        "expectedAtAverage": 24.9,
+        "caveats": []
+      },
+      {
+        "key": "district:KARNATAKA|BENGALURU URBAN",
+        "label": "BENGALURU URBAN, KARNATAKA",
+        "action": "wait",
+        "reading": "Too few orders to read reach.",
+        "evidence": [
+          "9 orders against about 70 at the merchant's average reach (2011 households)",
+          "clean cooking fuel 97% of households, women with 10+ years schooling 70% (NFHS-5, 2019-21)",
+          "night-time light up 17% since 2014–2016 (building and electrification, not spending)"
+        ],
+        "confidence": "medium",
+        "observedOrders": 9,
+        "expectedAtAverage": 70.2,
+        "caveats": [
+          "No NFHS-5 district named BENGALURU URBAN; used BANGALORE, which NFHS-5 records against the same 2011 district."
+        ]
+      },
+      {
+        "key": "district:RAJASTHAN|JAISALMER",
+        "label": "JAISALMER, RAJASTHAN",
+        "action": "wait",
+        "reading": "Too few orders to read reach.",
+        "evidence": [
+          "8 orders against about 3 at the merchant's average reach (2011 households)",
+          "clean cooking fuel 31% of households, women with 10+ years schooling 19% (NFHS-5, 2019-21)",
+          "night-time light up 210% since 2014–2016 (building and electrification, not spending)",
+          "state spending about ₹4,785 per person per month (HCES 2023-24, state figure)"
+        ],
+        "confidence": "high",
+        "observedOrders": 8,
+        "expectedAtAverage": 3.4,
+        "caveats": []
+      },
+      {
+        "key": "district:MAHARASHTRA|PALGHAR",
+        "label": "PALGHAR, MAHARASHTRA",
+        "action": "wait",
+        "reading": "Too few orders to read reach.",
+        "evidence": [
+          "6 orders against about 74 at the merchant's average reach (2011 households)",
+          "clean cooking fuel 75% of households, women with 10+ years schooling 48% (NFHS-5, 2019-21)",
+          "night-time light up 50% since 2014–2016 (building and electrification, not spending)",
+          "state spending about ₹6,623 per person per month (HCES 2023-24, state figure)"
+        ],
+        "confidence": "low",
+        "observedOrders": 6,
+        "expectedAtAverage": 74.2,
+        "caveats": [
+          "Census 2011 and night-light figures describe Thane, the larger district PALGHAR was carved from.",
+          "Low-confidence join: treat the comparison as indicative."
+        ]
+      }
+    ],
+    "assortment": [
+      {
+        "key": "district:MAHARASHTRA|MUMBAI",
+        "label": "MUMBAI, MAHARASHTRA",
+        "units": 150,
+        "signals": [],
+        "context": [
+          "BOMBAY/SANTACRUZ (6 km): wet months Jun, Jul, Sep, hottest Nov",
+          "holidays 2027-09-15–2027-11-15: Mahatma Gandhi's Birthday (2027-10-02), Dussehra (Vijaya Dashmi) (2027-10-09), Diwali (Deepavali) (2027-10-29), Guru Nanak's Birthday (2027-11-14)"
+        ],
+        "reading": "No variant differs clearly from the rest of the merchant's sales."
+      },
+      {
+        "key": "district:MAHARASHTRA|THANE",
+        "label": "THANE, MAHARASHTRA",
+        "units": 40,
+        "signals": [],
+        "context": [
+          "BOMBAY/SANTACRUZ (20 km): wet months Jun, Jul, Sep, hottest Nov",
+          "holidays 2027-09-15–2027-11-15: Mahatma Gandhi's Birthday (2027-10-02), Dussehra (Vijaya Dashmi) (2027-10-09), Diwali (Deepavali) (2027-10-29), Guru Nanak's Birthday (2027-11-14)"
+        ],
+        "reading": "No variant differs clearly from the rest of the merchant's sales."
+      },
+      {
+        "key": "district:RAJASTHAN|BARMER",
+        "label": "BARMER, RAJASTHAN",
+        "units": 37,
+        "signals": [
+          {
+            "variant": "Beige",
+            "share": {
+              "estimate": 0.622,
+              "low": 0.461,
+              "high": 0.759
+            },
+            "elsewhere": {
+              "estimate": 0.251,
+              "low": 0.201,
+              "high": 0.309
+            },
+            "reading": "over-represented"
+          },
+          {
+            "variant": "Black",
+            "share": {
+              "estimate": 0.243,
+              "low": 0.134,
+              "high": 0.401
+            },
+            "elsewhere": {
+              "estimate": 0.535,
+              "low": 0.472,
+              "high": 0.597
+            },
+            "reading": "under-represented"
+          }
+        ],
+        "context": [
+          "BARMER (19 km): wet months Jun, Jul, Aug, Sep, hottest May",
+          "holidays 2027-09-15–2027-11-15: Mahatma Gandhi's Birthday (2027-10-02), Dussehra (Vijaya Dashmi) (2027-10-09), Diwali (Deepavali) (2027-10-29), Guru Nanak's Birthday (2027-11-14)"
+        ],
+        "reading": "Beige over-represented (62% here vs 25% elsewhere); Black under-represented (24% here vs 54% elsewhere)"
+      },
+      {
+        "key": "district:TELANGANA|HYDERABAD",
+        "label": "HYDERABAD, TELANGANA",
+        "units": 30,
+        "signals": [],
+        "context": [
+          "holidays 2027-09-15–2027-11-15: Mahatma Gandhi's Birthday (2027-10-02), Dussehra (Vijaya Dashmi) (2027-10-09), Diwali (Deepavali) (2027-10-29), Guru Nanak's Birthday (2027-11-14)"
+        ],
+        "reading": "No variant differs clearly from the rest of the merchant's sales."
+      },
+      {
+        "key": "district:KARNATAKA|BENGALURU URBAN",
+        "label": "BENGALURU URBAN, KARNATAKA",
+        "units": 9,
+        "signals": [],
+        "reading": "Fewer than 30 units: no reading.",
+        "context": [
+          "holidays 2027-09-15–2027-11-15: Mahatma Gandhi's Birthday (2027-10-02), Dussehra (Vijaya Dashmi) (2027-10-09), Diwali (Deepavali) (2027-10-29), Guru Nanak's Birthday (2027-11-14)"
+        ]
+      },
+      {
+        "key": "district:RAJASTHAN|JAISALMER",
+        "label": "JAISALMER, RAJASTHAN",
+        "units": 8,
+        "signals": [],
+        "reading": "Fewer than 30 units: no reading.",
+        "context": [
+          "holidays 2027-09-15–2027-11-15: Mahatma Gandhi's Birthday (2027-10-02), Dussehra (Vijaya Dashmi) (2027-10-09), Diwali (Deepavali) (2027-10-29), Guru Nanak's Birthday (2027-11-14)"
+        ]
+      },
+      {
+        "key": "district:MAHARASHTRA|PALGHAR",
+        "label": "PALGHAR, MAHARASHTRA",
+        "units": 6,
+        "signals": [],
+        "reading": "Fewer than 30 units: no reading.",
+        "context": [
+          "BOMBAY/SANTACRUZ (65 km): wet months Jun, Jul, Sep, hottest Nov",
+          "holidays 2027-09-15–2027-11-15: Mahatma Gandhi's Birthday (2027-10-02), Dussehra (Vijaya Dashmi) (2027-10-09), Diwali (Deepavali) (2027-10-29), Guru Nanak's Birthday (2027-11-14)"
+        ]
+      }
+    ],
+    "shippingRisk": {
+      "overall": {
+        "rto": 0.106,
+        "codRto": 0.198,
+        "completed": 367,
+        "shipments": 380,
+        "inTransit": 13
+      },
+      "areas": [
+        {
+          "key": "district:RAJASTHAN|BARMER",
+          "label": "BARMER, RAJASTHAN",
+          "tier": "review",
+          "completed": 60,
+          "rto": {
+            "estimate": 0.4,
+            "low": 0.286,
+            "high": 0.526
+          },
+          "codRto": {
+            "estimate": 0.46,
+            "low": 0.33,
+            "high": 0.596
+          },
+          "prepaidRto": {
+            "estimate": 0.1,
+            "low": 0.018,
+            "high": 0.404
+          },
+          "reasons": [
+            "RTO 40% (29%–53%) of 60 completed shipments vs 11% overall",
+            "COD 83% of shipments; COD RTO 46% vs prepaid 10%",
+            "median 8.2 days to deliver (90th percentile 11.8)",
+            "28% delivered after the promised date",
+            "78% delivered at the first attempt",
+            "rain season Jun–Jul–Aug–Sep at the nearest station",
+            "6 of 6 post offices deliver"
+          ],
+          "courierNote": "Couriers do not differ clearly here (COURIER B 42%, COURIER A 38%).",
+          "caveats": []
+        },
+        {
+          "key": "district:MAHARASHTRA|MUMBAI",
+          "label": "MUMBAI, MAHARASHTRA",
+          "tier": "normal",
+          "completed": 177,
+          "rto": {
+            "estimate": 0.04,
+            "low": 0.019,
+            "high": 0.079
+          },
+          "codRto": {
+            "estimate": 0.077,
+            "low": 0.033,
+            "high": 0.168
+          },
+          "prepaidRto": {
+            "estimate": 0.018,
+            "low": 0.005,
+            "high": 0.063
+          },
+          "reasons": [
+            "RTO 4% (2%–8%) of 177 completed shipments vs 11% overall",
+            "COD 37% of shipments; COD RTO 8% vs prepaid 2%",
+            "median 2 days to deliver (90th percentile 2.8)",
+            "0% delivered after the promised date",
+            "91% delivered at the first attempt",
+            "rain season Jun–Jul–Sep at the nearest station",
+            "4 of 5 post offices deliver"
+          ],
+          "courierNote": "Couriers do not differ clearly here (COURIER B 3%, COURIER A 5%).",
+          "caveats": []
+        },
+        {
+          "key": "district:MAHARASHTRA|THANE",
+          "label": "THANE, MAHARASHTRA",
+          "tier": "normal",
+          "completed": 47,
+          "rto": {
+            "estimate": 0.021,
+            "low": 0.004,
+            "high": 0.111
+          },
+          "codRto": {
+            "estimate": 0,
+            "low": 0,
+            "high": 0.155
+          },
+          "prepaidRto": {
+            "estimate": 0.038,
+            "low": 0.007,
+            "high": 0.189
+          },
+          "reasons": [
+            "RTO 2% (0%–11%) of 47 completed shipments vs 11% overall",
+            "COD 45% of shipments; COD RTO 0% vs prepaid 4%",
+            "median 2.9 days to deliver (90th percentile 3.6)",
+            "0% delivered after the promised date",
+            "85% delivered at the first attempt",
+            "rain season Jun–Jul–Sep at the nearest station",
+            "1 of 1 post offices deliver"
+          ],
+          "courierNote": "Couriers do not differ clearly here (COURIER B 4%, COURIER A 0%).",
+          "caveats": []
+        },
+        {
+          "key": "district:TELANGANA|HYDERABAD",
+          "label": "HYDERABAD, TELANGANA",
+          "tier": "normal",
+          "completed": 37,
+          "rto": {
+            "estimate": 0.081,
+            "low": 0.028,
+            "high": 0.213
+          },
+          "codRto": {
+            "estimate": 0.167,
+            "low": 0.058,
+            "high": 0.392
+          },
+          "prepaidRto": {
+            "estimate": 0,
+            "low": 0,
+            "high": 0.168
+          },
+          "reasons": [
+            "RTO 8% (3%–21%) of 37 completed shipments vs 11% overall",
+            "COD 49% of shipments; COD RTO 17% vs prepaid 0%",
+            "median 3 days to deliver (90th percentile 3.9)",
+            "0% delivered after the promised date",
+            "88% delivered at the first attempt",
+            "1 of 1 post offices deliver"
+          ],
+          "courierNote": "Couriers do not differ clearly here (COURIER B 10%, COURIER A 6%).",
+          "caveats": []
+        },
+        {
+          "key": "district:KARNATAKA|BENGALURU URBAN",
+          "label": "BENGALURU URBAN, KARNATAKA",
+          "tier": "normal",
+          "completed": 29,
+          "rto": {
+            "estimate": 0.069,
+            "low": 0.019,
+            "high": 0.22
+          },
+          "codRto": {
+            "estimate": 0.182,
+            "low": 0.051,
+            "high": 0.477
+          },
+          "prepaidRto": {
+            "estimate": 0,
+            "low": 0,
+            "high": 0.176
+          },
+          "reasons": [
+            "RTO 7% (2%–22%) of 29 completed shipments vs 11% overall",
+            "COD 38% of shipments; COD RTO 18% vs prepaid 0%",
+            "median 3.3 days to deliver (90th percentile 3.8)",
+            "0% delivered after the promised date",
+            "93% delivered at the first attempt",
+            "1 of 1 post offices deliver"
+          ],
+          "courierNote": "Couriers do not differ clearly here (COURIER A 5%, COURIER B 10%).",
+          "caveats": [
+            "No NFHS-5 district named BENGALURU URBAN; used BANGALORE, which NFHS-5 records against the same 2011 district."
+          ]
+        },
+        {
+          "key": "district:MAHARASHTRA|PALGHAR",
+          "label": "PALGHAR, MAHARASHTRA",
+          "tier": "too_few",
+          "completed": 10,
+          "rto": {
+            "estimate": 0.1,
+            "low": 0.018,
+            "high": 0.404
+          },
+          "codRto": {
+            "estimate": 0.167,
+            "low": 0.03,
+            "high": 0.564
+          },
+          "prepaidRto": {
+            "estimate": 0,
+            "low": 0,
+            "high": 0.49
+          },
+          "reasons": [
+            "RTO 10% (2%–40%) of 10 completed shipments vs 11% overall",
+            "COD 60% of shipments; COD RTO 17% vs prepaid 0%",
+            "median 4.4 days to deliver (90th percentile 4.9)",
+            "0% delivered after the promised date",
+            "89% delivered at the first attempt",
+            "rain season Jun–Jul–Sep at the nearest station",
+            "1 of 1 post offices deliver"
+          ],
+          "courierNote": null,
+          "caveats": [
+            "Census 2011 and night-light figures describe Thane, the larger district PALGHAR was carved from."
+          ]
+        },
+        {
+          "key": "district:RAJASTHAN|JAISALMER",
+          "label": "JAISALMER, RAJASTHAN",
+          "tier": "too_few",
+          "completed": 7,
+          "rto": {
+            "estimate": 0.143,
+            "low": 0.026,
+            "high": 0.513
+          },
+          "codRto": {
+            "estimate": 0.167,
+            "low": 0.03,
+            "high": 0.564
+          },
+          "prepaidRto": {
+            "estimate": 0,
+            "low": 0,
+            "high": 0.793
+          },
+          "reasons": [
+            "RTO 14% (3%–51%) of 7 completed shipments vs 11% overall",
+            "COD 86% of shipments; COD RTO 17% vs prepaid 0%",
+            "median 9.6 days to deliver (90th percentile 9.7)",
+            "50% delivered after the promised date",
+            "100% delivered at the first attempt",
+            "1 of 1 post offices deliver"
+          ],
+          "courierNote": null,
+          "caveats": []
+        }
+      ]
+    },
+    "marketExpansion": {
+      "anchors": [
+        "MUMBAI, MAHARASHTRA",
+        "THANE, MAHARASHTRA",
+        "HYDERABAD, TELANGANA"
+      ],
+      "excludedAnchors": [
+        {
+          "label": "BARMER, RAJASTHAN",
+          "reason": "returns to origin flagged for review"
+        }
+      ],
+      "universe": 18,
+      "candidates": [
+        {
+          "key": "district:MAHARASHTRA|PUNE",
+          "label": "PUNE, MAHARASHTRA",
+          "resembles": "THANE, MAHARASHTRA",
+          "distance": 0.42,
+          "indicatorsCompared": 5,
+          "confidence": "high",
+          "evidence": {
+            "households": 6.333,
+            "lightIntensity": 0.505,
+            "cleanCookingFuel": 0.895,
+            "women10YearsSchooling": 0.612,
+            "apparelPlacesPer100kHh": 2.176
+          },
+          "caveats": []
+        },
+        {
+          "key": "district:MAHARASHTRA|NAGPUR",
+          "label": "NAGPUR, MAHARASHTRA",
+          "resembles": "THANE, MAHARASHTRA",
+          "distance": 0.62,
+          "indicatorsCompared": 5,
+          "confidence": "high",
+          "evidence": {
+            "households": 6.018,
+            "lightIntensity": 0.283,
+            "cleanCookingFuel": 0.96,
+            "women10YearsSchooling": 0.676,
+            "apparelPlacesPer100kHh": 1.968
+          },
+          "caveats": []
+        },
+        {
+          "key": "district:MAHARASHTRA|NASHIK",
+          "label": "NASHIK, MAHARASHTRA",
+          "resembles": "THANE, MAHARASHTRA",
+          "distance": 0.67,
+          "indicatorsCompared": 5,
+          "confidence": "high",
+          "evidence": {
+            "households": 6.087,
+            "lightIntensity": 0.21,
+            "cleanCookingFuel": 0.725,
+            "women10YearsSchooling": 0.426,
+            "apparelPlacesPer100kHh": 1.791
+          },
+          "caveats": []
+        },
+        {
+          "key": "district:KARNATAKA|MYSURU",
+          "label": "MYSURU, KARNATAKA",
+          "resembles": "THANE, MAHARASHTRA",
+          "distance": 0.75,
+          "indicatorsCompared": 5,
+          "confidence": "medium",
+          "evidence": {
+            "households": 5.846,
+            "lightIntensity": 0.223,
+            "cleanCookingFuel": 0.947,
+            "women10YearsSchooling": 0.496,
+            "apparelPlacesPer100kHh": 1.81
+          },
+          "caveats": [
+            "No NFHS-5 district named MYSURU; used MYSORE, which NFHS-5 records against the same 2011 district."
+          ]
+        }
+      ]
+    }
+  },
+  "districts": [
+    {
+      "key": "district:MAHARASHTRA|MUMBAI",
+      "district": "MUMBAI",
+      "state": "MAHARASHTRA",
+      "observed": {
+        "pins": [
+          "400001",
+          "400050"
+        ],
+        "orders": 150,
+        "variants": {
+          "Black": 83,
+          "Beige": 35,
+          "Olive": 32
+        },
+        "courier": {
+          "shipments": 180,
+          "delivered": 169,
+          "rto": 7,
+          "lost": 1,
+          "cancelled": 0,
+          "inTransit": 3,
+          "unknown": 0,
+          "cod": {
+            "final": 65,
+            "rto": 5
+          },
+          "prepaid": {
+            "final": 112,
+            "rto": 2
+          },
+          "firstAttemptDelivered": 154,
+          "deliveredWithAttempts": 169,
+          "deliveredLate": 0,
+          "deliveredWithPromise": 169,
+          "deliveryDays": [
+            1.7,
+            2.9,
+            1.1,
+            1.9,
+            2.1,
+            3,
+            1.6,
+            1.9,
+            1.7,
+            2.6,
+            2.3,
+            2.7,
+            2.5,
+            2.5,
+            2.8,
+            2.4,
+            1.7,
+            1.7,
+            1.1,
+            2.9,
+            1.2,
+            1.7,
+            1.2,
+            2.7,
+            1.3,
+            2.7,
+            2.2,
+            2.9,
+            2.6,
+            1.6,
+            1.4,
+            2.1,
+            1.9,
+            1.9,
+            1.7,
+            2.2,
+            2,
+            2.9,
+            2.6,
+            2.4,
+            2.1,
+            2.6,
+            1.2,
+            1.9,
+            2.2,
+            2.1,
+            2,
+            2.1,
+            1.3,
+            2.8,
+            2.4,
+            2.6,
+            1.1,
+            2.2,
+            1.2,
+            2.3,
+            1.1,
+            1.2,
+            1.3,
+            2.8,
+            1.5,
+            1.6,
+            2.6,
+            2.3,
+            2,
+            1.1,
+            2.3,
+            2,
+            1.8,
+            1.3,
+            1.7,
+            1.3,
+            1.6,
+            2.7,
+            1.6,
+            1.4,
+            2.9,
+            2.8,
+            2.1,
+            2.5,
+            2.4,
+            2.7,
+            1.3,
+            2.7,
+            2.5,
+            1.6,
+            1.8,
+            2.2,
+            1.3,
+            2,
+            1.8,
+            2.3,
+            2.1,
+            1.8,
+            1.8,
+            1.4,
+            2.6,
+            2.8,
+            2.2,
+            2,
+            2,
+            2.4,
+            1.5,
+            1.6,
+            2.9,
+            1.5,
+            2.7,
+            1.4,
+            1.3,
+            2.6,
+            1.4,
+            1.7,
+            2.1,
+            2.7,
+            2.1,
+            1.2,
+            1.5,
+            1.5,
+            1.5,
+            1.7,
+            2.4,
+            1.3,
+            1.4,
+            1.3,
+            2.7,
+            1.6,
+            1,
+            1.9,
+            2.5,
+            1.6,
+            1.2,
+            1.3,
+            2.9,
+            2.5,
+            1.6,
+            1.2,
+            2,
+            1.1,
+            1.8,
+            1.9,
+            1.9,
+            2.1,
+            3,
+            2,
+            2.7,
+            1,
+            2.9,
+            2.6,
+            2.3,
+            1.2,
+            1.2,
+            3,
+            1.6,
+            1.1,
+            1.3,
+            2.7,
+            2.6,
+            2.8,
+            2.1,
+            2.9,
+            3,
+            1.5,
+            1.2,
+            1.2,
+            2.4,
+            2.8,
+            3,
+            2.8,
+            2.9
+          ]
+        },
+        "courierByName": {
+          "COURIER B": {
+            "shipments": 92,
+            "delivered": 87,
+            "rto": 3,
+            "lost": 1,
+            "cancelled": 0,
+            "inTransit": 1,
+            "unknown": 0,
+            "cod": {
+              "final": 34,
+              "rto": 2
+            },
+            "prepaid": {
+              "final": 57,
+              "rto": 1
+            },
+            "firstAttemptDelivered": 81,
+            "deliveredWithAttempts": 87,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 87,
+            "deliveryDays": [
+              1.7,
+              2.1,
+              1.9,
+              1.7,
+              2.6,
+              2.7,
+              2.5,
+              2.4,
+              1.7,
+              2.9,
+              1.7,
+              1.2,
+              2.7,
+              1.3,
+              2.2,
+              2.9,
+              1.6,
+              1.4,
+              2.1,
+              2.2,
+              2.4,
+              2.1,
+              2.1,
+              2.8,
+              2.4,
+              2.6,
+              1.1,
+              2.2,
+              1.2,
+              2.3,
+              1.2,
+              1.3,
+              2.8,
+              1.5,
+              1.8,
+              1.3,
+              1.3,
+              2.7,
+              1.4,
+              2.1,
+              2.5,
+              1.3,
+              1.6,
+              1.8,
+              1.3,
+              2.1,
+              1.8,
+              1.4,
+              2.8,
+              2.2,
+              2,
+              2.4,
+              2.9,
+              2.7,
+              1.4,
+              2.6,
+              1.4,
+              1.7,
+              1.2,
+              1.7,
+              2.4,
+              1.6,
+              1,
+              2.5,
+              1.2,
+              1.3,
+              2.9,
+              1.6,
+              1.2,
+              2,
+              1.9,
+              1.9,
+              2.1,
+              2.7,
+              1,
+              2.6,
+              1.2,
+              3,
+              1.6,
+              1.1,
+              2.1,
+              2.9,
+              3,
+              1.5,
+              1.2,
+              1.2,
+              2.8
+            ]
+          },
+          "COURIER A": {
+            "shipments": 88,
+            "delivered": 82,
+            "rto": 4,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 2,
+            "unknown": 0,
+            "cod": {
+              "final": 31,
+              "rto": 3
+            },
+            "prepaid": {
+              "final": 55,
+              "rto": 1
+            },
+            "firstAttemptDelivered": 73,
+            "deliveredWithAttempts": 82,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 82,
+            "deliveryDays": [
+              2.9,
+              1.1,
+              1.9,
+              3,
+              1.6,
+              2.3,
+              2.5,
+              2.8,
+              1.7,
+              1.1,
+              1.2,
+              2.7,
+              2.6,
+              1.9,
+              1.9,
+              1.7,
+              2,
+              2.9,
+              2.6,
+              2.1,
+              2.6,
+              1.2,
+              1.9,
+              2.2,
+              2,
+              1.3,
+              1.1,
+              1.6,
+              2.6,
+              2.3,
+              2,
+              1.1,
+              2.3,
+              2,
+              1.7,
+              1.6,
+              1.6,
+              2.9,
+              2.8,
+              2.4,
+              2.7,
+              2.7,
+              2.5,
+              2.2,
+              2,
+              1.8,
+              2.3,
+              1.8,
+              2.6,
+              2,
+              1.5,
+              1.6,
+              1.5,
+              1.3,
+              2.1,
+              2.7,
+              2.1,
+              1.5,
+              1.5,
+              1.5,
+              1.3,
+              1.4,
+              1.3,
+              2.7,
+              1.9,
+              1.6,
+              2.5,
+              1.1,
+              1.8,
+              3,
+              2,
+              2.9,
+              2.3,
+              1.2,
+              1.3,
+              2.7,
+              2.6,
+              2.8,
+              2.4,
+              2.8,
+              3,
+              2.9
+            ]
+          }
+        }
+      },
+      "public": {
+        "census2011": {
+          "key": "census2011:27-519",
+          "name": "Mumbai",
+          "households": 674339,
+          "urbanShare": 1,
+          "tvShare": 0.853,
+          "join": "high",
+          "method": "exact_name"
+        },
+        "nfhs5": {
+          "name": "MUMBAI",
+          "join": "high",
+          "method": "exact_name",
+          "values": {
+            "populationUnder15": 0.162,
+            "sexRatio": 939,
+            "electricity": 0.996,
+            "improvedSanitation": 0.586,
+            "cleanCookingFuel": 0.983,
+            "healthInsurance": 0.307,
+            "womenLiterate": 0.943,
+            "women10YearsSchooling": 0.711
+          },
+          "change": {
+            "populationUnder15": -0.034,
+            "sexRatio": 33,
+            "electricity": 0.003,
+            "improvedSanitation": 0.184,
+            "cleanCookingFuel": 0.091,
+            "healthInsurance": 0.16,
+            "womenLiterate": 0.943,
+            "women10YearsSchooling": 0.182
+          }
+        },
+        "lights": {
+          "window": "2022–2024",
+          "baseWindow": "2014–2016",
+          "radianceSum": 3955,
+          "meanRadiance": 25.19,
+          "growth": 0.406,
+          "join": "high"
+        },
+        "spending": {
+          "state": "MAHARASHTRA",
+          "rural": 4145,
+          "urban": 7363,
+          "weighted": 7363,
+          "note": "State rural and urban averages weighted by the district's 2011 urban share. Not measured for the district."
+        },
+        "places": {
+          "places": 30842,
+          "apparel": 1706,
+          "malls": 94,
+          "assignedWithinKm": 10,
+          "join": "medium"
+        },
+        "climate": {
+          "station": "BOMBAY/SANTACRUZ",
+          "distanceKm": 6,
+          "join": "high",
+          "wetMonths": [
+            6,
+            7,
+            9
+          ],
+          "hottestMonth": 11,
+          "annualRainMm": 3196
+        },
+        "postal": {
+          "offices": 5,
+          "deliveryOffices": 4
+        }
+      },
+      "notes": []
+    },
+    {
+      "key": "district:MAHARASHTRA|THANE",
+      "district": "THANE",
+      "state": "MAHARASHTRA",
+      "observed": {
+        "pins": [
+          "400612"
+        ],
+        "orders": 40,
+        "variants": {
+          "Black": 22,
+          "Beige": 9,
+          "Olive": 9
+        },
+        "courier": {
+          "shipments": 50,
+          "delivered": 46,
+          "rto": 1,
+          "lost": 0,
+          "cancelled": 0,
+          "inTransit": 3,
+          "unknown": 0,
+          "cod": {
+            "final": 21,
+            "rto": 0
+          },
+          "prepaid": {
+            "final": 26,
+            "rto": 1
+          },
+          "firstAttemptDelivered": 39,
+          "deliveredWithAttempts": 46,
+          "deliveredLate": 0,
+          "deliveredWithPromise": 46,
+          "deliveryDays": [
+            2.7,
+            2.5,
+            2.3,
+            2.6,
+            2.7,
+            3.5,
+            2.2,
+            3.6,
+            3.9,
+            3.8,
+            2.8,
+            3,
+            2.5,
+            2.6,
+            2.3,
+            3,
+            2.5,
+            3.5,
+            2.7,
+            3.4,
+            3,
+            3.5,
+            2.9,
+            3.2,
+            3,
+            3.8,
+            3.3,
+            2.5,
+            3.6,
+            2.8,
+            2.8,
+            2.4,
+            3.5,
+            2.6,
+            2,
+            2.9,
+            3.3,
+            3,
+            2.5,
+            2.4,
+            2.9,
+            2.9,
+            3.2,
+            3.2,
+            2.4,
+            2.7
+          ]
+        },
+        "courierByName": {
+          "COURIER B": {
+            "shipments": 28,
+            "delivered": 26,
+            "rto": 1,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 1,
+            "unknown": 0,
+            "cod": {
+              "final": 13,
+              "rto": 0
+            },
+            "prepaid": {
+              "final": 14,
+              "rto": 1
+            },
+            "firstAttemptDelivered": 21,
+            "deliveredWithAttempts": 26,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 26,
+            "deliveryDays": [
+              2.7,
+              2.5,
+              2.6,
+              2.7,
+              2.2,
+              3.9,
+              3.8,
+              2.8,
+              3,
+              2.5,
+              2.6,
+              2.3,
+              3,
+              3.5,
+              3.4,
+              3.8,
+              3.3,
+              3.6,
+              2.8,
+              3.5,
+              2.6,
+              2,
+              3.3,
+              2.9,
+              3.2,
+              2.7
+            ]
+          },
+          "COURIER A": {
+            "shipments": 22,
+            "delivered": 20,
+            "rto": 0,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 2,
+            "unknown": 0,
+            "cod": {
+              "final": 8,
+              "rto": 0
+            },
+            "prepaid": {
+              "final": 12,
+              "rto": 0
+            },
+            "firstAttemptDelivered": 18,
+            "deliveredWithAttempts": 20,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 20,
+            "deliveryDays": [
+              2.3,
+              3.5,
+              3.6,
+              2.5,
+              2.7,
+              3,
+              3.5,
+              2.9,
+              3.2,
+              3,
+              2.5,
+              2.8,
+              2.4,
+              2.9,
+              3,
+              2.5,
+              2.4,
+              2.9,
+              3.2,
+              2.4
+            ]
+          }
+        }
+      },
+      "public": {
+        "census2011": {
+          "key": "census2011:27-517",
+          "name": "Thane",
+          "households": 2529165,
+          "urbanShare": 0.77,
+          "tvShare": 0.716,
+          "join": "medium",
+          "method": "exact_name"
+        },
+        "nfhs5": {
+          "name": "THANE",
+          "join": "high",
+          "method": "exact_name",
+          "values": {
+            "populationUnder15": 0.225,
+            "sexRatio": 982,
+            "electricity": 0.993,
+            "improvedSanitation": 0.747,
+            "cleanCookingFuel": 0.904,
+            "healthInsurance": 0.227,
+            "womenLiterate": 0.905,
+            "women10YearsSchooling": 0.559
+          },
+          "change": {
+            "populationUnder15": 0.225,
+            "sexRatio": 982,
+            "electricity": 0.993,
+            "improvedSanitation": 0.747,
+            "cleanCookingFuel": 0.904,
+            "healthInsurance": 0.227,
+            "womenLiterate": 0.905,
+            "women10YearsSchooling": 0.559
+          }
+        },
+        "lights": {
+          "window": "2022–2024",
+          "baseWindow": "2014–2016",
+          "radianceSum": 29543,
+          "meanRadiance": 2.91,
+          "growth": 0.499,
+          "join": "medium"
+        },
+        "spending": {
+          "state": "MAHARASHTRA",
+          "rural": 4145,
+          "urban": 7363,
+          "weighted": 6623,
+          "note": "State rural and urban averages weighted by the district's 2011 urban share. Not measured for the district."
+        },
+        "places": {
+          "places": 51926,
+          "apparel": 1897,
+          "malls": 151,
+          "assignedWithinKm": 10,
+          "join": "medium"
+        },
+        "climate": {
+          "station": "BOMBAY/SANTACRUZ",
+          "distanceKm": 20,
+          "join": "high",
+          "wetMonths": [
+            6,
+            7,
+            9
+          ],
+          "hottestMonth": 11,
+          "annualRainMm": 3196
+        },
+        "postal": {
+          "offices": 1,
+          "deliveryOffices": 1
+        }
+      },
+      "notes": []
+    },
+    {
+      "key": "district:RAJASTHAN|BARMER",
+      "district": "BARMER",
+      "state": "RAJASTHAN",
+      "observed": {
+        "pins": [
+          "344001",
+          "344022"
+        ],
+        "orders": 37,
+        "variants": {
+          "Black": 9,
+          "Beige": 23,
+          "Olive": 5
+        },
+        "courier": {
+          "shipments": 60,
+          "delivered": 36,
+          "rto": 24,
+          "lost": 0,
+          "cancelled": 0,
+          "inTransit": 0,
+          "unknown": 0,
+          "cod": {
+            "final": 50,
+            "rto": 23
+          },
+          "prepaid": {
+            "final": 10,
+            "rto": 1
+          },
+          "firstAttemptDelivered": 28,
+          "deliveredWithAttempts": 36,
+          "deliveredLate": 10,
+          "deliveredWithPromise": 36,
+          "deliveryDays": [
+            6.1,
+            12.3,
+            6.9,
+            7.7,
+            5.1,
+            9.2,
+            5.1,
+            7.4,
+            7.4,
+            8.8,
+            9.5,
+            8.1,
+            10.5,
+            5.8,
+            9.6,
+            7.2,
+            8.9,
+            8.5,
+            6.1,
+            7.8,
+            7.9,
+            8.2,
+            8.1,
+            10.7,
+            10.9,
+            7.2,
+            5.6,
+            8.7,
+            7.3,
+            13.7,
+            8.7,
+            8.2,
+            12,
+            12,
+            11.6,
+            8.6
+          ]
+        },
+        "courierByName": {
+          "COURIER B": {
+            "shipments": 31,
+            "delivered": 18,
+            "rto": 13,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 0,
+            "unknown": 0,
+            "cod": {
+              "final": 24,
+              "rto": 12
+            },
+            "prepaid": {
+              "final": 7,
+              "rto": 1
+            },
+            "firstAttemptDelivered": 14,
+            "deliveredWithAttempts": 18,
+            "deliveredLate": 10,
+            "deliveredWithPromise": 18,
+            "deliveryDays": [
+              12.3,
+              7.7,
+              9.2,
+              7.4,
+              8.8,
+              9.5,
+              8.1,
+              10.5,
+              9.6,
+              8.9,
+              7.9,
+              10.7,
+              10.9,
+              7.2,
+              13.7,
+              12,
+              12,
+              11.6
+            ]
+          },
+          "COURIER A": {
+            "shipments": 29,
+            "delivered": 18,
+            "rto": 11,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 0,
+            "unknown": 0,
+            "cod": {
+              "final": 26,
+              "rto": 11
+            },
+            "prepaid": {
+              "final": 3,
+              "rto": 0
+            },
+            "firstAttemptDelivered": 14,
+            "deliveredWithAttempts": 18,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 18,
+            "deliveryDays": [
+              6.1,
+              6.9,
+              5.1,
+              5.1,
+              7.4,
+              5.8,
+              7.2,
+              8.5,
+              6.1,
+              7.8,
+              8.2,
+              8.1,
+              5.6,
+              8.7,
+              7.3,
+              8.7,
+              8.2,
+              8.6
+            ]
+          }
+        }
+      },
+      "public": {
+        "census2011": {
+          "key": "census2011:08-115",
+          "name": "Barmer",
+          "households": 451629,
+          "urbanShare": 0.07,
+          "tvShare": 0.118,
+          "join": "medium",
+          "method": "exact_name"
+        },
+        "nfhs5": {
+          "name": "BARMER",
+          "join": "high",
+          "method": "exact_name",
+          "values": {
+            "populationUnder15": 0.314,
+            "sexRatio": 986,
+            "electricity": 0.955,
+            "improvedSanitation": 0.836,
+            "cleanCookingFuel": 0.268,
+            "healthInsurance": 0.978,
+            "womenLiterate": 0.663,
+            "women10YearsSchooling": 0.256
+          },
+          "change": {
+            "populationUnder15": -0.071,
+            "sexRatio": 6,
+            "electricity": 0.287,
+            "improvedSanitation": 0.631,
+            "cleanCookingFuel": 0.121,
+            "healthInsurance": 0.889,
+            "womenLiterate": 0.663,
+            "women10YearsSchooling": 0.154
+          }
+        },
+        "lights": {
+          "window": "2022–2024",
+          "baseWindow": "2014–2016",
+          "radianceSum": 22050,
+          "meanRadiance": 0.7,
+          "growth": 1.489,
+          "join": "medium"
+        },
+        "spending": {
+          "state": "RAJASTHAN",
+          "rural": 4510,
+          "urban": 6574,
+          "weighted": 4654,
+          "note": "State rural and urban averages weighted by the district's 2011 urban share. Not measured for the district."
+        },
+        "places": {
+          "places": 2481,
+          "apparel": 86,
+          "malls": 15,
+          "assignedWithinKm": 10,
+          "join": "medium"
+        },
+        "climate": {
+          "station": "BARMER",
+          "distanceKm": 19,
+          "join": "high",
+          "wetMonths": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "hottestMonth": 5,
+          "annualRainMm": 494
+        },
+        "postal": {
+          "offices": 6,
+          "deliveryOffices": 6
+        }
+      },
+      "notes": []
+    },
+    {
+      "key": "district:TELANGANA|HYDERABAD",
+      "district": "HYDERABAD",
+      "state": "TELANGANA",
+      "observed": {
+        "pins": [
+          "500001"
+        ],
+        "orders": 30,
+        "variants": {
+          "Black": 15,
+          "Beige": 8,
+          "Olive": 7
+        },
+        "courier": {
+          "shipments": 40,
+          "delivered": 34,
+          "rto": 3,
+          "lost": 0,
+          "cancelled": 0,
+          "inTransit": 3,
+          "unknown": 0,
+          "cod": {
+            "final": 18,
+            "rto": 3
+          },
+          "prepaid": {
+            "final": 19,
+            "rto": 0
+          },
+          "firstAttemptDelivered": 30,
+          "deliveredWithAttempts": 34,
+          "deliveredLate": 0,
+          "deliveredWithPromise": 34,
+          "deliveryDays": [
+            2,
+            2.5,
+            2.2,
+            3.9,
+            2.2,
+            2.5,
+            3.7,
+            3.8,
+            3.6,
+            2.9,
+            3.9,
+            3.7,
+            3.6,
+            3.8,
+            3.1,
+            3.9,
+            3,
+            4,
+            2.3,
+            3,
+            2.6,
+            3.5,
+            2.5,
+            2.8,
+            2.4,
+            2.7,
+            2.8,
+            3.9,
+            2.9,
+            3.5,
+            3.9,
+            3.1,
+            2.3,
+            2.3
+          ]
+        },
+        "courierByName": {
+          "COURIER B": {
+            "shipments": 22,
+            "delivered": 19,
+            "rto": 2,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 1,
+            "unknown": 0,
+            "cod": {
+              "final": 10,
+              "rto": 2
+            },
+            "prepaid": {
+              "final": 11,
+              "rto": 0
+            },
+            "firstAttemptDelivered": 16,
+            "deliveredWithAttempts": 19,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 19,
+            "deliveryDays": [
+              2,
+              2.5,
+              3.9,
+              2.2,
+              3.7,
+              3.8,
+              3.6,
+              3.9,
+              3.7,
+              3.1,
+              3.9,
+              3,
+              2.8,
+              2.7,
+              2.8,
+              3.9,
+              2.9,
+              3.5,
+              2.3
+            ]
+          },
+          "COURIER A": {
+            "shipments": 18,
+            "delivered": 15,
+            "rto": 1,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 2,
+            "unknown": 0,
+            "cod": {
+              "final": 8,
+              "rto": 1
+            },
+            "prepaid": {
+              "final": 8,
+              "rto": 0
+            },
+            "firstAttemptDelivered": 14,
+            "deliveredWithAttempts": 15,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 15,
+            "deliveryDays": [
+              2.2,
+              2.5,
+              2.9,
+              3.6,
+              3.8,
+              3,
+              4,
+              2.3,
+              2.6,
+              3.5,
+              2.5,
+              2.4,
+              3.9,
+              3.1,
+              2.3
+            ]
+          }
+        }
+      },
+      "public": {
+        "census2011": {
+          "key": "census2011:28-536",
+          "name": "Hyderabad",
+          "households": 849051,
+          "urbanShare": 1,
+          "tvShare": 0.847,
+          "join": "medium",
+          "method": "exact_name"
+        },
+        "nfhs5": {
+          "name": "HYDERABAD",
+          "join": "high",
+          "method": "exact_name",
+          "values": {
+            "populationUnder15": 0.23,
+            "sexRatio": 959,
+            "electricity": 0.999,
+            "improvedSanitation": 0.844,
+            "cleanCookingFuel": 0.995,
+            "healthInsurance": 0.489,
+            "womenLiterate": 0.836,
+            "women10YearsSchooling": 0.632
+          },
+          "change": {
+            "populationUnder15": 0.23,
+            "sexRatio": 959,
+            "electricity": 0.999,
+            "improvedSanitation": 0.844,
+            "cleanCookingFuel": 0.995,
+            "healthInsurance": 0.489,
+            "womenLiterate": 0.836,
+            "women10YearsSchooling": 0.632
+          }
+        },
+        "lights": {
+          "window": "2022–2024",
+          "baseWindow": "2014–2016",
+          "radianceSum": 8606,
+          "meanRadiance": 46.02,
+          "growth": -0.176,
+          "join": "medium"
+        },
+        "spending": {
+          "state": "TELANGANA",
+          "rural": 5435,
+          "urban": 8978,
+          "weighted": 8978,
+          "note": "State rural and urban averages weighted by the district's 2011 urban share. Not measured for the district."
+        },
+        "places": {
+          "places": 47287,
+          "apparel": 2542,
+          "malls": 198,
+          "assignedWithinKm": 10,
+          "join": "medium"
+        },
+        "climate": null,
+        "postal": {
+          "offices": 1,
+          "deliveryOffices": 1
+        }
+      },
+      "notes": []
+    },
+    {
+      "key": "district:KARNATAKA|BENGALURU URBAN",
+      "district": "BENGALURU URBAN",
+      "state": "KARNATAKA",
+      "observed": {
+        "pins": [
+          "560103"
+        ],
+        "orders": 9,
+        "variants": {
+          "Black": 5,
+          "Beige": 2,
+          "Olive": 2
+        },
+        "courier": {
+          "shipments": 30,
+          "delivered": 27,
+          "rto": 2,
+          "lost": 0,
+          "cancelled": 0,
+          "inTransit": 1,
+          "unknown": 0,
+          "cod": {
+            "final": 11,
+            "rto": 2
+          },
+          "prepaid": {
+            "final": 18,
+            "rto": 0
+          },
+          "firstAttemptDelivered": 25,
+          "deliveredWithAttempts": 27,
+          "deliveredLate": 0,
+          "deliveredWithPromise": 27,
+          "deliveryDays": [
+            2.1,
+            3.5,
+            3.5,
+            2.9,
+            3.4,
+            2.7,
+            3.8,
+            3.5,
+            2.5,
+            3.8,
+            2.1,
+            2.7,
+            3.5,
+            2.3,
+            2.5,
+            2.3,
+            2.7,
+            3.5,
+            3.3,
+            3.3,
+            3.9,
+            2.9,
+            3.8,
+            2.9,
+            3.9,
+            3,
+            3.7
+          ]
+        },
+        "courierByName": {
+          "COURIER A": {
+            "shipments": 20,
+            "delivered": 18,
+            "rto": 1,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 1,
+            "unknown": 0,
+            "cod": {
+              "final": 7,
+              "rto": 1
+            },
+            "prepaid": {
+              "final": 12,
+              "rto": 0
+            },
+            "firstAttemptDelivered": 18,
+            "deliveredWithAttempts": 18,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 18,
+            "deliveryDays": [
+              2.1,
+              2.9,
+              3.4,
+              2.7,
+              3.8,
+              3.5,
+              2.5,
+              2.1,
+              2.7,
+              3.5,
+              2.5,
+              2.7,
+              3.5,
+              3.3,
+              3.9,
+              2.9,
+              3.8,
+              3
+            ]
+          },
+          "COURIER B": {
+            "shipments": 10,
+            "delivered": 9,
+            "rto": 1,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 0,
+            "unknown": 0,
+            "cod": {
+              "final": 4,
+              "rto": 1
+            },
+            "prepaid": {
+              "final": 6,
+              "rto": 0
+            },
+            "firstAttemptDelivered": 7,
+            "deliveredWithAttempts": 9,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 9,
+            "deliveryDays": [
+              3.5,
+              3.5,
+              3.8,
+              2.3,
+              2.3,
+              3.3,
+              2.9,
+              3.9,
+              3.7
+            ]
+          }
+        }
+      },
+      "public": {
+        "census2011": {
+          "key": "census2011:29-572",
+          "name": "Bangalore",
+          "households": 2393845,
+          "urbanShare": null,
+          "tvShare": 0.859,
+          "join": "high",
+          "method": "renamed"
+        },
+        "nfhs5": {
+          "name": "BANGALORE",
+          "join": "medium",
+          "method": "via_census_2011",
+          "values": {
+            "populationUnder15": 0.206,
+            "sexRatio": 1006,
+            "electricity": 0.988,
+            "improvedSanitation": 0.904,
+            "cleanCookingFuel": 0.972,
+            "healthInsurance": 0.288,
+            "womenLiterate": 0.873,
+            "women10YearsSchooling": 0.701
+          },
+          "change": {
+            "populationUnder15": -0.015,
+            "sexRatio": 108,
+            "electricity": -0.008,
+            "improvedSanitation": 0.02,
+            "cleanCookingFuel": 0.033,
+            "healthInsurance": 0.134,
+            "womenLiterate": 0.873,
+            "women10YearsSchooling": 0.025
+          }
+        },
+        "lights": {
+          "window": "2022–2024",
+          "baseWindow": "2014–2016",
+          "radianceSum": 47541,
+          "meanRadiance": 21.13,
+          "growth": 0.169,
+          "join": "high"
+        },
+        "spending": {
+          "state": "KARNATAKA",
+          "rural": 4903,
+          "urban": 8076,
+          "weighted": null,
+          "note": "State averages only; no urban share to weight them."
+        },
+        "places": {
+          "places": 129278,
+          "apparel": 5474,
+          "malls": 498,
+          "assignedWithinKm": 10,
+          "join": "medium"
+        },
+        "climate": null,
+        "postal": {
+          "offices": 1,
+          "deliveryOffices": 1
+        }
+      },
+      "notes": [
+        "No NFHS-5 district named BENGALURU URBAN; used BANGALORE, which NFHS-5 records against the same 2011 district."
+      ]
+    },
+    {
+      "key": "district:RAJASTHAN|JAISALMER",
+      "district": "JAISALMER",
+      "state": "RAJASTHAN",
+      "observed": {
+        "pins": [
+          "345001"
+        ],
+        "orders": 8,
+        "variants": {
+          "Black": 2,
+          "Beige": 5,
+          "Olive": 1
+        },
+        "courier": {
+          "shipments": 8,
+          "delivered": 6,
+          "rto": 1,
+          "lost": 0,
+          "cancelled": 0,
+          "inTransit": 1,
+          "unknown": 0,
+          "cod": {
+            "final": 6,
+            "rto": 1
+          },
+          "prepaid": {
+            "final": 1,
+            "rto": 0
+          },
+          "firstAttemptDelivered": 6,
+          "deliveredWithAttempts": 6,
+          "deliveredLate": 3,
+          "deliveredWithPromise": 6,
+          "deliveryDays": [
+            9.6,
+            7.7,
+            7.3,
+            9.6,
+            9.8,
+            9.6
+          ]
+        },
+        "courierByName": {
+          "COURIER A": {
+            "shipments": 5,
+            "delivered": 3,
+            "rto": 1,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 1,
+            "unknown": 0,
+            "cod": {
+              "final": 4,
+              "rto": 1
+            },
+            "prepaid": {
+              "final": 0,
+              "rto": 0
+            },
+            "firstAttemptDelivered": 3,
+            "deliveredWithAttempts": 3,
+            "deliveredLate": 2,
+            "deliveredWithPromise": 3,
+            "deliveryDays": [
+              9.6,
+              7.7,
+              9.8
+            ]
+          },
+          "COURIER B": {
+            "shipments": 3,
+            "delivered": 3,
+            "rto": 0,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 0,
+            "unknown": 0,
+            "cod": {
+              "final": 2,
+              "rto": 0
+            },
+            "prepaid": {
+              "final": 1,
+              "rto": 0
+            },
+            "firstAttemptDelivered": 3,
+            "deliveredWithAttempts": 3,
+            "deliveredLate": 1,
+            "deliveredWithPromise": 3,
+            "deliveryDays": [
+              7.3,
+              9.6,
+              9.6
+            ]
+          }
+        }
+      },
+      "public": {
+        "census2011": {
+          "key": "census2011:08-114",
+          "name": "Jaisalmer",
+          "households": 117171,
+          "urbanShare": 0.133,
+          "tvShare": 0.171,
+          "join": "high",
+          "method": "exact_name"
+        },
+        "nfhs5": {
+          "name": "JAISALMER",
+          "join": "high",
+          "method": "exact_name",
+          "values": {
+            "populationUnder15": 0.329,
+            "sexRatio": 987,
+            "electricity": 0.973,
+            "improvedSanitation": 0.757,
+            "cleanCookingFuel": 0.309,
+            "healthInsurance": 0.937,
+            "womenLiterate": 0.622,
+            "women10YearsSchooling": 0.187
+          },
+          "change": {
+            "populationUnder15": -0.069,
+            "sexRatio": 71,
+            "electricity": 0.214,
+            "improvedSanitation": 0.383,
+            "cleanCookingFuel": 0.138,
+            "healthInsurance": 0.627,
+            "womenLiterate": 0.622,
+            "women10YearsSchooling": 0.097
+          }
+        },
+        "lights": {
+          "window": "2022–2024",
+          "baseWindow": "2014–2016",
+          "radianceSum": 21066,
+          "meanRadiance": 0.49,
+          "growth": 2.104,
+          "join": "high"
+        },
+        "spending": {
+          "state": "RAJASTHAN",
+          "rural": 4510,
+          "urban": 6574,
+          "weighted": 4785,
+          "note": "State rural and urban averages weighted by the district's 2011 urban share. Not measured for the district."
+        },
+        "places": {
+          "places": 2119,
+          "apparel": 27,
+          "malls": 5,
+          "assignedWithinKm": 10,
+          "join": "medium"
+        },
+        "climate": null,
+        "postal": {
+          "offices": 1,
+          "deliveryOffices": 1
+        }
+      },
+      "notes": []
+    },
+    {
+      "key": "district:MAHARASHTRA|PALGHAR",
+      "district": "PALGHAR",
+      "state": "MAHARASHTRA",
+      "observed": {
+        "pins": [
+          "401404"
+        ],
+        "orders": 6,
+        "variants": {
+          "Black": 3,
+          "Beige": 2,
+          "Olive": 1
+        },
+        "courier": {
+          "shipments": 12,
+          "delivered": 9,
+          "rto": 1,
+          "lost": 0,
+          "cancelled": 0,
+          "inTransit": 2,
+          "unknown": 0,
+          "cod": {
+            "final": 6,
+            "rto": 1
+          },
+          "prepaid": {
+            "final": 4,
+            "rto": 0
+          },
+          "firstAttemptDelivered": 8,
+          "deliveredWithAttempts": 9,
+          "deliveredLate": 0,
+          "deliveredWithPromise": 9,
+          "deliveryDays": [
+            3.8,
+            4.4,
+            4.1,
+            3.9,
+            4.1,
+            4.8,
+            5.2,
+            4.5,
+            4.7
+          ]
+        },
+        "courierByName": {
+          "COURIER B": {
+            "shipments": 7,
+            "delivered": 6,
+            "rto": 0,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 1,
+            "unknown": 0,
+            "cod": {
+              "final": 3,
+              "rto": 0
+            },
+            "prepaid": {
+              "final": 3,
+              "rto": 0
+            },
+            "firstAttemptDelivered": 5,
+            "deliveredWithAttempts": 6,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 6,
+            "deliveryDays": [
+              3.8,
+              4.1,
+              4.8,
+              5.2,
+              4.5,
+              4.7
+            ]
+          },
+          "COURIER A": {
+            "shipments": 5,
+            "delivered": 3,
+            "rto": 1,
+            "lost": 0,
+            "cancelled": 0,
+            "inTransit": 1,
+            "unknown": 0,
+            "cod": {
+              "final": 3,
+              "rto": 1
+            },
+            "prepaid": {
+              "final": 1,
+              "rto": 0
+            },
+            "firstAttemptDelivered": 3,
+            "deliveredWithAttempts": 3,
+            "deliveredLate": 0,
+            "deliveredWithPromise": 3,
+            "deliveryDays": [
+              4.4,
+              3.9,
+              4.1
+            ]
+          }
+        }
+      },
+      "public": {
+        "census2011": {
+          "key": "census2011:27-517",
+          "name": "Thane",
+          "households": 2529165,
+          "urbanShare": 0.77,
+          "tvShare": 0.716,
+          "join": "low",
+          "method": "parent_district"
+        },
+        "nfhs5": {
+          "name": "PALGHAR",
+          "join": "high",
+          "method": "exact_name",
+          "values": {
+            "populationUnder15": 0.226,
+            "sexRatio": 963,
+            "electricity": 0.977,
+            "improvedSanitation": 0.751,
+            "cleanCookingFuel": 0.75,
+            "healthInsurance": 0.188,
+            "womenLiterate": 0.776,
+            "women10YearsSchooling": 0.483
+          },
+          "change": {
+            "populationUnder15": 0.226,
+            "sexRatio": 963,
+            "electricity": 0.977,
+            "improvedSanitation": 0.751,
+            "cleanCookingFuel": 0.75,
+            "healthInsurance": 0.188,
+            "womenLiterate": 0.776,
+            "women10YearsSchooling": 0.483
+          }
+        },
+        "lights": {
+          "window": "2022–2024",
+          "baseWindow": "2014–2016",
+          "radianceSum": 29543,
+          "meanRadiance": 2.91,
+          "growth": 0.499,
+          "join": "low"
+        },
+        "spending": {
+          "state": "MAHARASHTRA",
+          "rural": 4145,
+          "urban": 7363,
+          "weighted": 6623,
+          "note": "State rural and urban averages weighted by the district's 2011 urban share. Not measured for the district."
+        },
+        "places": {
+          "places": 14857,
+          "apparel": 502,
+          "malls": 36,
+          "assignedWithinKm": 10,
+          "join": "medium"
+        },
+        "climate": {
+          "station": "BOMBAY/SANTACRUZ",
+          "distanceKm": 65,
+          "join": "medium",
+          "wetMonths": [
+            6,
+            7,
+            9
+          ],
+          "hottestMonth": 11,
+          "annualRainMm": 3196
+        },
+        "postal": {
+          "offices": 1,
+          "deliveryOffices": 1
+        }
+      },
+      "notes": [
+        "Census 2011 and night-light figures describe Thane, the larger district PALGHAR was carved from."
+      ]
+    }
+  ],
+  "separation": "observed = this merchant's aggregate counts; public = area statistics with source, vintage and join confidence. Nothing is stored or inferred about any individual customer."
+}
