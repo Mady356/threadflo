@@ -310,6 +310,19 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
             localStorage.removeItem(cache);
             setUncertain(false);
             setStatus("Not recorded");
+            // Another screen changed the job first. Read it so staff are told what happened
+            // and the view stops showing the old state.
+            if (r.status === 409 && body.command.id) {
+              const latest = await fetch(`/api/production/workspace?entity=${encodeURIComponent(body.entity)}&id=${encodeURIComponent(body.command.id)}`)
+                .then((x) => (x.ok ? x.json() : null)).catch(() => null);
+              const current = latest?.job || latest;
+              if (current?.id === body.command.id) {
+                await load(current.id).catch(() => undefined);
+                throw Error(body.command.action === "receive" && current.status === "completed"
+                  ? "Already received on another screen. Nothing was added by this attempt. Close this to see the recorded receipt."
+                  : "This job was changed on another screen. Nothing was added by this attempt. Refresh the job and check the quantities before recording.");
+              }
+            }
           } else {
             setUncertain(true);
             setStatus("Outcome uncertain");
