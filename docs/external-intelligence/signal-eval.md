@@ -85,11 +85,11 @@ No route fix was needed.
 1. **Copies are only caught when a whole experiment is triaged together.** Run one
    platform at a time (as the route does) and the Reddit quote of a YouTube comment
    looks like a fresh voice. Triage the full run set before counting.
-2. **#96's rules count undated and stale buyer items as voices** and flag them as
-   limitations. Its own `fit-question-worth-testing` fixture reaches "supports a
-   test" with one of its two voices undated. On this set #96 would count 7 fit voices
-   where the triage counts 5 dated ones (contrary voice excluded from both). Whether an undated item can be one of the two
-   threshold voices is a founder decision.
+2. **Stale buyer posts still count in #96.** #96 now excludes undated buyer posts
+   from the two-voice threshold (founder-approved). It still counts a buyer post from
+   2019, which the triage holds back as outside the 24-month window. On this set #96
+   counts 6 fit voices where the triage counts 5 (contrary voice excluded from both).
+   Whether a recency window applies is a founder decision.
 3. **Provider timestamps need unit handling.** An epoch-millisecond value read as
    seconds silently pushes a valid buyer out of the window.
 
