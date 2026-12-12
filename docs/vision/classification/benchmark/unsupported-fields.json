@@ -1,0 +1,227 @@
+[
+  {
+    "key": "cap.crown.shape",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.visor.length",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.eyelets",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.top_button",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.construction.details",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.sweatband",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.colour.secondary",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.colour.crown",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.colour.visor",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.colour.artwork",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.colour.distribution",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.colour.contrast",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.colour.saturation",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.colour.palette",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.pattern",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.texture",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.decoration.type",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.decoration.placement",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.decoration.coverage",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.decoration.typography",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.decoration.visible_text",
+    "status": "unsupported",
+    "reason": "Jev Choice cannot transcribe arbitrary text"
+  },
+  {
+    "key": "cap.decoration.text_treatment",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.decoration.composition",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.decoration.complexity",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.decoration.theme",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.decoration.branding_prominence",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.decoration.instances",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.aesthetic.styles",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.aesthetic.mood",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.aesthetic.design_language",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.aesthetic.styling",
+    "status": "unsupported",
+    "reason": "not_in_frozen_question_subset"
+  },
+  {
+    "key": "cap.material.composition",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.material.name",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.size.label",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.fit",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.head_circumference_cm",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.brand",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.collection",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.manufacturer",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.country_of_origin",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.official_colourway",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.performance",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.care",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.dimensions_cm",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  },
+  {
+    "key": "cap.certifications",
+    "status": "unsupported",
+    "reason": "authoritative_record_required"
+  }
+]

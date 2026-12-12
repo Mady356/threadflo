@@ -1,0 +1,3729 @@
+{
+  "schema": "threadflo.cap-classification-benchmark.v1",
+  "frozen_at": "2026-12-12T07:05:16.767Z",
+  "taxonomy": "headwear.cap@1.0.0",
+  "source": "Smithsonian CC0 + licensed Wikimedia Commons public-photo pilot. No Palitu data.",
+  "requested_products": 50,
+  "collection_receipts": [
+    {
+      "query": "official_nmaahc_bulk",
+      "status": 200,
+      "total": 152,
+      "cache": "metadata/search-42545db9b3.json"
+    }
+  ],
+  "errors": [],
+  "products": [
+    {
+      "id": "P001",
+      "source_record_id": "ld1-1643398738600-1643398752902-0",
+      "title": "Prison issue baseball cap with black panther drawing worn by Herman Wallace",
+      "source_url": "https://nmaahc.si.edu/object/nmaahc_A2018.36.1.2",
+      "unit": "NMAAHC",
+      "photos": [
+        {
+          "file": "images/6d45449685f6cb717a662db47732e7ebb7501be870f6c9782e541dc909ecdbf8.jpg",
+          "sha256": "6d45449685f6cb717a662db47732e7ebb7501be870f6c9782e541dc909ecdbf8",
+          "bytes": 41063,
+          "media_id": "NMAAHC-A2018_36_1_2_006",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-A2018_36_1_2_006&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0001.jpg"
+        },
+        {
+          "file": "images/001f503d3971dc56c74145385ba9c16dd7eff8a92c0196a49de41379239cbc65.jpg",
+          "sha256": "001f503d3971dc56c74145385ba9c16dd7eff8a92c0196a49de41379239cbc65",
+          "bytes": 37068,
+          "media_id": "NMAAHC-A2018_36_1_2_001",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-A2018_36_1_2_001&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0002.jpg"
+        },
+        {
+          "file": "images/ffbf958bd6f671838459e64c8ebff26faa253adf649eab9c409503803a5106b7.jpg",
+          "sha256": "ffbf958bd6f671838459e64c8ebff26faa253adf649eab9c409503803a5106b7",
+          "bytes": 35332,
+          "media_id": "NMAAHC-A2018_36_1_2_002",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-A2018_36_1_2_002&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0003.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "catalogue_specification",
+          "support": "Prison issue baseball cap with black panther drawing worn by Herman Wallace The hand-drawn black panther on this prison-issue cap is a marker of Wallace's identity as a Black ",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.material.name": {
+          "value": "cotton (textile) and plastic with ink",
+          "authority": "catalogue_specification",
+          "support": [
+            {
+              "label": "Medium",
+              "content": "cotton (textile) and plastic with ink"
+            }
+          ],
+          "photo_visibility": "metadata_only"
+        }
+      },
+      "split": "calibration",
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "beige"
+      }
+    },
+    {
+      "id": "P002",
+      "source_record_id": "ld1-1643398738600-1643398750113-0",
+      "title": "Baseball cap from the Memphis Red Sox",
+      "source_url": "https://nmaahc.si.edu/object/nmaahc_2015.206.2.1",
+      "unit": "NMAAHC",
+      "photos": [
+        {
+          "file": "images/887773fc68b5ab6d1d7184e2a1235d45a60387f166755d86f855c4cb6b877c10.jpg",
+          "sha256": "887773fc68b5ab6d1d7184e2a1235d45a60387f166755d86f855c4cb6b877c10",
+          "bytes": 23537,
+          "media_id": "NMAAHC-2015_206_2_1_5001",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2015_206_2_1_5001&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0004.jpg"
+        },
+        {
+          "file": "images/fc477e6ec3ded787e3148c1210d3bc7d9fd76670fd6883460603aeae728c0bba.jpg",
+          "sha256": "fc477e6ec3ded787e3148c1210d3bc7d9fd76670fd6883460603aeae728c0bba",
+          "bytes": 42141,
+          "media_id": "NMAAHC-2015_206_2_1_4001",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2015_206_2_1_4001&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0005.jpg"
+        },
+        {
+          "file": "images/013ca08c19471a7974e460c98ea67bd56bdb96132fb764fb25492a1c323371f6.jpg",
+          "sha256": "013ca08c19471a7974e460c98ea67bd56bdb96132fb764fb25492a1c323371f6",
+          "bytes": 51401,
+          "media_id": "NMAAHC-2015_206_2_1_4002",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2015_206_2_1_4002&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0006.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "catalogue_specification",
+          "support": "Baseball cap from the Memphis Red Sox Memphis Red Sox baseball cap from the 1940s. The cap is a game-worn, wool, blue baseball-style cap. It has a stiff front bri",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.panel_count": {
+          "value": "6",
+          "authority": "catalogue_specification",
+          "support": "ll-style cap. It has a stiff front brim and the crown is divided into six panels with white-stitched air holes in each panel. A white patch reading [M] has been sewn to the front and is outlined in red. The underside of the brim ",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.material.name": {
+          "value": "cloth on wool with cardboard, canvas and thread",
+          "authority": "catalogue_specification",
+          "support": [
+            {
+              "label": "Medium",
+              "content": "cloth on wool with cardboard, canvas and thread"
+            }
+          ],
+          "photo_visibility": "metadata_only"
+        }
+      },
+      "split": "evaluation",
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "navy"
+      }
+    },
+    {
+      "id": "P003",
+      "source_record_id": "ld1-1774604146812-1774604162807-0",
+      "title": "Newsboy cap worn by Melvin Van Peebles",
+      "source_url": "https://nmaahc.si.edu/object/nmaahc_2024.60.22",
+      "unit": "NMAAHC",
+      "photos": [
+        {
+          "file": "images/29d8805159299cc8ce98d131ada3be3440b80c5604f793f241bac7f6da3a4280.jpg",
+          "sha256": "29d8805159299cc8ce98d131ada3be3440b80c5604f793f241bac7f6da3a4280",
+          "bytes": 68517,
+          "media_id": "NMAAHC-2024_60_22_001",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2024_60_22_001&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0007.jpg"
+        },
+        {
+          "file": "images/2925614e03adbcebde070a8d4dca9add2802f1e5f9b864c931b5aff38099c7f1.jpg",
+          "sha256": "2925614e03adbcebde070a8d4dca9add2802f1e5f9b864c931b5aff38099c7f1",
+          "bytes": 81383,
+          "media_id": "NMAAHC-2024_60_22_002",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2024_60_22_002&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0008.jpg"
+        },
+        {
+          "file": "images/fbc23a4d20cb38d0ff82f8f3ebd33894b4824729cd0b51e75d3b437495216e3b.jpg",
+          "sha256": "fbc23a4d20cb38d0ff82f8f3ebd33894b4824729cd0b51e75d3b437495216e3b",
+          "bytes": 82010,
+          "media_id": "NMAAHC-2024_60_22_003",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2024_60_22_003&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0009.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "flat_cap",
+          "authority": "catalogue_specification",
+          "support": "Newsboy cap worn by Melvin Van Peebles A brown newsboy cap worn by Melvin Van Peebles. The crown is made from eight panels of brown and gray wool herringbone fab",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.panel_count": {
+          "value": "8",
+          "authority": "catalogue_specification",
+          "support": " brown newsboy cap worn by Melvin Van Peebles. The crown is made from eight panels of brown and gray wool herringbone fabric, sewn together diagonally and at the top of the hat is a plastic, wool herringbone covered squatchee. The ",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.material.name": {
+          "value": "wool, silk satin lining (material), and metal",
+          "authority": "catalogue_specification",
+          "support": [
+            {
+              "label": "Medium",
+              "content": "wool, silk satin lining (material), and metal"
+            }
+          ],
+          "photo_visibility": "metadata_only"
+        }
+      },
+      "split": "evaluation",
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "grey"
+      }
+    },
+    {
+      "id": "P004",
+      "source_record_id": "ld1-1743503106385-1743503108915-1",
+      "title": "Red newsboy cap by Kangol",
+      "source_url": "https://nmaahc.si.edu/object/nmaahc_2007.3.394",
+      "unit": "NMAAHC",
+      "photos": [
+        {
+          "file": "images/376d1f154c502fe7e129cde457d925e5c8c7b2d420e4a7bd1c26f88344f3e00b.jpg",
+          "sha256": "376d1f154c502fe7e129cde457d925e5c8c7b2d420e4a7bd1c26f88344f3e00b",
+          "bytes": 59936,
+          "media_id": "NMAAHC-2007_3_394_001",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2007_3_394_001&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0010.jpg"
+        },
+        {
+          "file": "images/381a7a6faac4c7841339f0df23085cc3e8c6a10112326d1bd048c4300347b349.jpg",
+          "sha256": "381a7a6faac4c7841339f0df23085cc3e8c6a10112326d1bd048c4300347b349",
+          "bytes": 53613,
+          "media_id": "NMAAHC-2007_3_394_002",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2007_3_394_002&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0011.jpg"
+        },
+        {
+          "file": "images/7591e4361b3f4389618a4f8824ac410ae3cada888c629402e24412ba7060a2ab.jpg",
+          "sha256": "7591e4361b3f4389618a4f8824ac410ae3cada888c629402e24412ba7060a2ab",
+          "bytes": 61444,
+          "media_id": "NMAAHC-2007_3_394_003",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2007_3_394_003&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0012.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "flat_cap",
+          "authority": "catalogue_specification",
+          "support": "Red newsboy cap by Kangol A red newsboy cap by Kangol. The hat crown and sides are composed of one panel of fuzzy, red polyester fabric, shaped into a newsboy style.",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.visor.shape": {
+          "value": "curved",
+          "authority": "catalogue_specification",
+          "support": "the hat, covered in a single piece of knitted red polyester fabric. A curved brim constructed from a one piece of fuzzy red polyester material is folded over a stiffener (likely cardboard) and machine sewn at the center front of th",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.material.name": {
+          "value": "polyester, cardboard, elastic, and metal",
+          "authority": "catalogue_specification",
+          "support": [
+            {
+              "label": "Medium",
+              "content": "polyester, cardboard, elastic, and metal"
+            }
+          ],
+          "photo_visibility": "metadata_only"
+        }
+      },
+      "split": "evaluation",
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "red"
+      }
+    },
+    {
+      "id": "P005",
+      "source_record_id": "ld1-1713432485857-1713432500806-0",
+      "title": "Pittsburgh Pirates baseball cap worn by Willie Stargell",
+      "source_url": "https://nmaahc.si.edu/object/nmaahc_2023.44.1",
+      "unit": "NMAAHC",
+      "photos": [
+        {
+          "file": "images/d1e18be4f3a4f7ef070ba93889502540047b267dd582a41665da6fc91c22fde2.jpg",
+          "sha256": "d1e18be4f3a4f7ef070ba93889502540047b267dd582a41665da6fc91c22fde2",
+          "bytes": 28485,
+          "media_id": "NMAAHC-2023_44_1_001",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2023_44_1_001&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0013.jpg"
+        },
+        {
+          "file": "images/c4fa82f9ac63d413ea25bf9faa19b162062915d7edf80273185f160c417b67a9.jpg",
+          "sha256": "c4fa82f9ac63d413ea25bf9faa19b162062915d7edf80273185f160c417b67a9",
+          "bytes": 31971,
+          "media_id": "NMAAHC-2023_44_1_002",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2023_44_1_002&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0014.jpg"
+        },
+        {
+          "file": "images/231465b41bedd1d07e6f36968e4eaed32975afcf34c946090d6f0cb12d3bbfa6.jpg",
+          "sha256": "231465b41bedd1d07e6f36968e4eaed32975afcf34c946090d6f0cb12d3bbfa6",
+          "bytes": 29911,
+          "media_id": "NMAAHC-2023_44_1_003",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2023_44_1_003&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0015.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "catalogue_specification",
+          "support": "Pittsburgh Pirates baseball cap worn by Willie Stargell This cap, with it's distinctive pillbox style and bumblebee stripes, was worn by first baseman Willie \"Pops\" Stargell as part",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.decoration.technique": {
+          "value": [
+            "embroidery_unspecified"
+          ],
+          "authority": "catalogue_specification",
+          "support": "Pittsburgh Pirates baseball cap worn by Willie Stargell This cap, with it's distinctive pillbox style and bumblebee stripes, was worn by first baseman Willie \"Pops\" Stargell as part of the Pirates' road uniforms during the late 1970s, including the legendary 1979 season which concluded with the Pirates sweeping the National League Championship and winning the World Series. This standout season was made even more memorable with the Pirates claiming \"We Are Family\" by Sister Sledge as their theme song. Stargell, was a standout hitter and a respected leader in the clubhouse. Stargell was named Most Valuable Player of the '79 World Series and was inducted into the Baseball Hall of Fame in 1988. A Pittsburgh Pirates baseball cap game worn by Willie \"Pops\" Stargell. The cap has a flat crown and upright sides, giving it a cylindrical shape, with a curved, flat bill in the front. There is a mustard yellow embroidered “P” at the front center, three thin yellow stripes around the sides, and a yellow button, or squatchee, in the center of hte crown. There are several small black eyelets going around the side of the cap, in between the top two stripes. The inside of the crown of the cap is black mesh with tan fabric around the bottom of the inside edge. There is a darker tan manufacturer’s label at the back which has black and red text: [SINCE 1920 / New Era / DUPONT VISOR / WEATHERIZED / PRE-SHRUNK / 100% WOOL FABRIC / PRO MODEL]. The underside of the bill is off white and shows signs of wear and tear. There is a handwritten Roman numeral 8 (VIII) on the bottom of the bill.",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.visor.shape": {
+          "value": "flat",
+          "authority": "catalogue_specification",
+          "support": "rown and upright sides, giving it a cylindrical shape, with a curved, flat bill in the front. There is a mustard yellow embroidered “P” at the front center, three thin yellow stripes around the sides, and a yellow button, or squa",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.material.name": {
+          "value": "wool with embroidery thread, cardboard and plastic",
+          "authority": "catalogue_specification",
+          "support": [
+            {
+              "label": "Medium",
+              "content": "wool with embroidery thread, cardboard and plastic"
+            }
+          ],
+          "photo_visibility": "metadata_only"
+        }
+      },
+      "split": "evaluation",
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "id": "P006",
+      "source_record_id": "ld1-1729331898832-1729331901551-1",
+      "title": "Suede cap with tri-color panels",
+      "source_url": "https://nmaahc.si.edu/object/nmaahc_2007.3.462",
+      "unit": "NMAAHC",
+      "photos": [
+        {
+          "file": "images/faba93abe3891cb17ed27daf0050038c552b3e469ad4bb8143bc87afdc43adab.jpg",
+          "sha256": "faba93abe3891cb17ed27daf0050038c552b3e469ad4bb8143bc87afdc43adab",
+          "bytes": 71871,
+          "media_id": "NMAAHC-2007_3_462_001",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2007_3_462_001&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0016.jpg"
+        },
+        {
+          "file": "images/55ed408f85fc1868fb12d472a31d53db9fe7badc426c3a1e44ec928bcb05795e.jpg",
+          "sha256": "55ed408f85fc1868fb12d472a31d53db9fe7badc426c3a1e44ec928bcb05795e",
+          "bytes": 70099,
+          "media_id": "NMAAHC-2007_3_462_002",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2007_3_462_002&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0017.jpg"
+        },
+        {
+          "file": "images/bd5d433208f421092edf792904a2ac2160584c7c92afe426bc016307029bb053.jpg",
+          "sha256": "bd5d433208f421092edf792904a2ac2160584c7c92afe426bc016307029bb053",
+          "bytes": 74524,
+          "media_id": "NMAAHC-2007_3_462_003",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2007_3_462_003&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0018.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.visor.shape": {
+          "value": "flat",
+          "authority": "catalogue_specification",
+          "support": "els. This hat is a variation of the newsboy silhouette with a narrow, flat visor and a full crown. The hat's exterior is made of suede in shades of brown and tan. A metal button covered in the darkest shade of brown is tacked to t",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.material.name": {
+          "value": "suede, metal, paper stiffener, synthetic faille, and synthetic twill tape",
+          "authority": "catalogue_specification",
+          "support": [
+            {
+              "label": "Medium",
+              "content": "suede, metal, paper stiffener, synthetic faille, and synthetic twill tape"
+            }
+          ],
+          "photo_visibility": "metadata_only"
+        }
+      },
+      "split": "evaluation",
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "brown"
+      }
+    },
+    {
+      "id": "P007",
+      "source_record_id": "ld1-1643398738600-1643398752434-0",
+      "title": "Navy baseball cap from the 2018 Stacey Abrams Georgia gubernatorial campaign",
+      "source_url": "https://nmaahc.si.edu/object/nmaahc_2019.43.2",
+      "unit": "NMAAHC",
+      "photos": [
+        {
+          "file": "images/8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf.jpg",
+          "sha256": "8af51853a0b31e08d077a1385bd44883f02f0747c6df6bb7300a8af5d433fbbf",
+          "bytes": 38267,
+          "media_id": "NMAAHC-2019_43_2_002",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2019_43_2_002&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0019.jpg"
+        },
+        {
+          "file": "images/974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da.jpg",
+          "sha256": "974abff626af185a102ff12bba286c274ecb41dd18344eab000b3ed30add71da",
+          "bytes": 37687,
+          "media_id": "NMAAHC-2019_43_2_001",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2019_43_2_001&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0020.jpg"
+        },
+        {
+          "file": "images/7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1.jpg",
+          "sha256": "7393c6056183abc2cf4e85c5e25f79eb5340ab62f6f70cb37fcc467fe798d7f1",
+          "bytes": 28300,
+          "media_id": "NMAAHC-2019_43_2_003",
+          "source_url": "https://ids.si.edu/ids/deliveryService?id=NMAAHC-2019_43_2_003&max_w=800",
+          "license": "CC0-1.0",
+          "license_evidence": {
+            "access": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0021.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "catalogue_specification",
+          "support": "Navy baseball cap from the 2018 Stacey Abrams Georgia gubernatorial campaign A navy blue baseball cap with [STACEY / ABRAMS] in white text and [GOVERNOR] in smaller bl",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.closure": {
+          "value": [
+            "metal_buckle"
+          ],
+          "authority": "catalogue_specification",
+          "support": "Navy baseball cap from the 2018 Stacey Abrams Georgia gubernatorial campaign A navy blue baseball cap with [STACEY / ABRAMS] in white text and [GOVERNOR] in smaller blue text printed across the front. There is a metal buckle at the back center and a union printing label on the back right side.",
+          "photo_visibility": "not_independently_labelled"
+        },
+        "cap.material.name": {
+          "value": "cotton (textile) and metal",
+          "authority": "catalogue_specification",
+          "support": [
+            {
+              "label": "Medium",
+              "content": "cotton (textile) and metal"
+            }
+          ],
+          "photo_visibility": "metadata_only"
+        }
+      },
+      "split": "evaluation",
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "navy"
+      }
+    },
+    {
+      "title": "Mr.avni.jpg",
+      "source_record_id": "commons:77968165",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mr.avni.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/79baa3816ddad86db9b24927c4ea2beb01fb2c617de72421627d5d7ed62d73bc.jpg",
+          "sha256": "79baa3816ddad86db9b24927c4ea2beb01fb2c617de72421627d5d7ed62d73bc",
+          "bytes": 103033,
+          "media_id": "77968165",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Mr.avni.jpg/960px-Mr.avni.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Pushpendra.sahay",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Mr.avni.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0022.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "sahay saab",
+      "source_category": "Baseball caps",
+      "id": "P008",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "side",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "Gorra vans.png",
+      "source_record_id": "commons:57782197",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gorra_vans.png",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/e597dfd2de0be46f3333882b02d1f1c39bf3473fc57ad400471ad1889548b6e4.png",
+          "sha256": "e597dfd2de0be46f3333882b02d1f1c39bf3473fc57ad400471ad1889548b6e4",
+          "bytes": 177100,
+          "media_id": "57782197",
+          "source_url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Gorra_vans.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Carla albiol",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Gorra_vans.png",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0023.png"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "gorra de flores rosas con un fondo negro",
+      "source_category": "Baseball caps",
+      "id": "P009",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "B0000a1djbl.jpg",
+      "source_record_id": "commons:10828000",
+      "source_url": "https://commons.wikimedia.org/wiki/File:B0000a1djbl.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/17bbf8a78026941aefe887f15826b703dde455840294217b61622f2aa604e7fd.jpg",
+          "sha256": "17bbf8a78026941aefe887f15826b703dde455840294217b61622f2aa604e7fd",
+          "bytes": 11485,
+          "media_id": "10828000",
+          "source_url": "https://upload.wikimedia.org/wikipedia/commons/b/bb/B0000a1djbl.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "license": "CC0",
+          "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "creator": "Me",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:B0000a1djbl.jpg",
+            "license": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0024.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "My Hat",
+      "source_category": "Baseball caps",
+      "id": "P010",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "white"
+      }
+    },
+    {
+      "title": "Games Maker Cap.JPG",
+      "source_record_id": "commons:29738785",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Games_Maker_Cap.JPG",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/70b72dab2e7cf0b0976bc78771ebab246e10a686a63cebcb0572e7f799f973ae.jpg",
+          "sha256": "70b72dab2e7cf0b0976bc78771ebab246e10a686a63cebcb0572e7f799f973ae",
+          "bytes": 275076,
+          "media_id": "29738785",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Games_Maker_Cap.JPG/960px-Games_Maker_Cap.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "creator": "Daniel Fowler",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Games_Maker_Cap.JPG",
+            "license": "CC BY-SA 3.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0025.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Cap (front) provided as part of the London 2012 Olympics Games Maker Volunteers Uniform",
+      "source_category": "Baseball caps",
+      "id": "P012",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "purple"
+      }
+    },
+    {
+      "title": "Dodge LEO cap.jpg",
+      "source_record_id": "commons:180536268",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dodge_LEO_cap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/8a897dc4bb4f14308c69e028644c9bdf5957c8a5152ec798b46e57dea48979d6.jpg",
+          "sha256": "8a897dc4bb4f14308c69e028644c9bdf5957c8a5152ec798b46e57dea48979d6",
+          "bytes": 241038,
+          "media_id": "180536268",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Dodge_LEO_cap.jpg/960px-Dodge_LEO_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Ominae",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Dodge_LEO_cap.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0026.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Dodge Law Enforcement cap",
+      "source_category": "Baseball caps",
+      "id": "P013",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "Big League Chew 2 (1).jpg",
+      "source_record_id": "commons:127927329",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Big_League_Chew_2_(1).jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/3dcba015202cb0f749a5c8c119c6ae72d999c309cfa6ef2acb884f2024609b5f.jpg",
+          "sha256": "3dcba015202cb0f749a5c8c119c6ae72d999c309cfa6ef2acb884f2024609b5f",
+          "bytes": 148650,
+          "media_id": "127927329",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Big_League_Chew_2_%281%29.jpg/960px-Big_League_Chew_2_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Officialeague",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Big_League_Chew_2_(1).jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0027.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Official League x Big League Chew",
+      "source_category": "Baseball caps",
+      "id": "P014",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "blue"
+      }
+    },
+    {
+      "title": "20091225 Red Tail Project autographed hat.JPG",
+      "source_record_id": "commons:8831390",
+      "source_url": "https://commons.wikimedia.org/wiki/File:20091225_Red_Tail_Project_autographed_hat.JPG",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/a68abdd855b0c37380317a9133c43adff55315328d5f1c77e10b7f40002ad403.jpg",
+          "sha256": "a68abdd855b0c37380317a9133c43adff55315328d5f1c77e10b7f40002ad403",
+          "bytes": 231368,
+          "media_id": "8831390",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/20091225_Red_Tail_Project_autographed_hat.JPG/960px-20091225_Red_Tail_Project_autographed_hat.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "creator": "TonyTheTiger",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:20091225_Red_Tail_Project_autographed_hat.JPG",
+            "license": "CC BY-SA 3.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0028.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "w:Red Tail Project   w:baseball cap",
+      "source_category": "Baseball caps",
+      "id": "P019",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "olive"
+      }
+    },
+    {
+      "title": "A cap in yuen chow estate.jpg",
+      "source_record_id": "commons:97438921",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_cap_in_yuen_chow_estate.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/dd3e7d1a858ce8a130e5c7a3e8b6d75fee3657a033024dfe92eabea9a82c0f92.jpg",
+          "sha256": "dd3e7d1a858ce8a130e5c7a3e8b6d75fee3657a033024dfe92eabea9a82c0f92",
+          "bytes": 105271,
+          "media_id": "97438921",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/A_cap_in_yuen_chow_estate.jpg/960px-A_cap_in_yuen_chow_estate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Peachyeung316",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:A_cap_in_yuen_chow_estate.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0029.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "A baseball cap in Un Chau Estate",
+      "source_category": "Baseball caps",
+      "id": "P020",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "ivory"
+      }
+    },
+    {
+      "title": "NiCE blue and white cap 20250816.jpg",
+      "source_record_id": "commons:173054480",
+      "source_url": "https://commons.wikimedia.org/wiki/File:NiCE_blue_and_white_cap_20250816.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/7248daac1e8247e6963a95037f5dfe062f759a6caa76fc86515dc2873e039bb8.jpg",
+          "sha256": "7248daac1e8247e6963a95037f5dfe062f759a6caa76fc86515dc2873e039bb8",
+          "bytes": 271474,
+          "media_id": "173054480",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/NiCE_blue_and_white_cap_20250816.jpg/960px-NiCE_blue_and_white_cap_20250816.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Solomon203",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:NiCE_blue_and_white_cap_20250816.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0030.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "​第1屆創·迴響同人誌販售會，工作人員專用藍白棒球帽。",
+      "source_category": "Baseball caps",
+      "id": "P021",
+      "split": "calibration",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "blue"
+      }
+    },
+    {
+      "title": "Poznávací znamení fotografa 03.jpg",
+      "source_record_id": "commons:61518554",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pozn%C3%A1vac%C3%AD_znamen%C3%AD_fotografa_03.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/671e9158b8fd610e3b8b0788bd41ced713bf1c085460f313b48df23e70fba60e.jpg",
+          "sha256": "671e9158b8fd610e3b8b0788bd41ced713bf1c085460f313b48df23e70fba60e",
+          "bytes": 192426,
+          "media_id": "61518554",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Pozn%C3%A1vac%C3%AD_znamen%C3%AD_fotografa_03.jpg/960px-Pozn%C3%A1vac%C3%AD_znamen%C3%AD_fotografa_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Pohled 111",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Pozn%C3%A1vac%C3%AD_znamen%C3%AD_fotografa_03.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0031.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Autor fotografie Jiří Zelenka. Vlastní čepice opatřena koupenou nálepkou fotografa Český Šternberk. Pro kameru je jiná nálepka.Český Šternberk. Okr. Benešov. Středočeský kraj.Czech Republik.",
+      "source_category": "Baseball caps",
+      "id": "P022",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "detail",
+        "primary_colour": "beige"
+      }
+    },
+    {
+      "title": "NBI - 1.jpg",
+      "source_record_id": "commons:30510941",
+      "source_url": "https://commons.wikimedia.org/wiki/File:NBI_-_1.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/2d0ce85eba27ac457ce09f06f78a4e7eacd644b7d06aca28417de3f9c382c504.jpg",
+          "sha256": "2d0ce85eba27ac457ce09f06f78a4e7eacd644b7d06aca28417de3f9c382c504",
+          "bytes": 897567,
+          "media_id": "30510941",
+          "source_url": "https://upload.wikimedia.org/wikipedia/commons/d/da/NBI_-_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "creator": "Nobadideas",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:NBI_-_1.jpg",
+            "license": "CC BY-SA 3.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0032.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Felix",
+      "source_category": "Baseball caps",
+      "id": "P023",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "side",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "Becherovka cap (2).jpg",
+      "source_record_id": "commons:19898578",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Becherovka_cap_(2).jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/70f89c87519da296743d94cab525f1d40de0a8a4545f596f5f6691fd635060d8.jpg",
+          "sha256": "70f89c87519da296743d94cab525f1d40de0a8a4545f596f5f6691fd635060d8",
+          "bytes": 195869,
+          "media_id": "19898578",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Becherovka_cap_%282%29.jpg/960px-Becherovka_cap_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "I would appreciate  being notified  if you use my work outside Wikimedia.\n Do not copy this image illegally by ignoring the terms of the license below, as it is not in the public domain. If you would like special permission to use, license, or purchase the image please  contact me  to negotiate terms.\n \nMore of my work can be found in my  personal gallery .",
+          "credit": "Own work        This  photograph  was taken with a  Panasonic Lumix DMC-TZ5         This   file was uploaded  with  Commonist .",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Becherovka_cap_(2).jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0033.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Becherovka green baseball cap",
+      "source_category": "Baseball caps",
+      "id": "P024",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "side",
+        "primary_colour": "teal"
+      }
+    },
+    {
+      "title": "Memorial Day Weekend 2015 (18174827016).jpg",
+      "source_record_id": "commons:53966853",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Memorial_Day_Weekend_2015_(18174827016).jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/7bd49e5aba88a001643343d874f277ec2f17b09abcceea07fb14d3df6265d7f6.jpg",
+          "sha256": "7bd49e5aba88a001643343d874f277ec2f17b09abcceea07fb14d3df6265d7f6",
+          "bytes": 193160,
+          "media_id": "53966853",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Memorial_Day_Weekend_2015_%2818174827016%29.jpg/960px-Memorial_Day_Weekend_2015_%2818174827016%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY 2.0",
+          "license_url": "https://creativecommons.org/licenses/by/2.0",
+          "creator": "Isles Yacht Club",
+          "credit": "https://www.flickr.com/photos/islesyachtclub/18174827016/",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Memorial_Day_Weekend_2015_(18174827016).jpg",
+            "license": "CC BY 2.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0034.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Memorial Day Weekend 2015",
+      "source_category": "Baseball caps",
+      "id": "P025",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "navy"
+      }
+    },
+    {
+      "title": "Sun Java baseball cap.jpg",
+      "source_record_id": "commons:131929673",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Sun_Java_baseball_cap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/3d10cb87418edb617cbb112029796352896ff96c89abac59e925dfc597d5c96e.jpg",
+          "sha256": "3d10cb87418edb617cbb112029796352896ff96c89abac59e925dfc597d5c96e",
+          "bytes": 448064,
+          "media_id": "131929673",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Sun_Java_baseball_cap.jpg/960px-Sun_Java_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Jonathan Schilling",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Sun_Java_baseball_cap.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0035.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "A baseball/golf style hat given out as promotional merchandise in the late 1990s/early 2000s by the technology company Sun Microsystems extolling the Java programming language and related technologies. The back of the cap has the Sun name and logo.",
+      "source_category": "Baseball caps",
+      "id": "P027",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "Pokerstars.net cap (2).jpg",
+      "source_record_id": "commons:18331227",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pokerstars.net_cap_(2).jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/c7271fd3e50cdb65189cc8230c4655de763632d6bf5fdd8dfc8e6bb9e9b789c8.jpg",
+          "sha256": "c7271fd3e50cdb65189cc8230c4655de763632d6bf5fdd8dfc8e6bb9e9b789c8",
+          "bytes": 109303,
+          "media_id": "18331227",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Pokerstars.net_cap_%282%29.jpg/960px-Pokerstars.net_cap_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "creator": "I would appreciate  being notified  if you use my work outside Wikimedia.\n Do not copy this image illegally by ignoring the terms of the license below, as it is not in the public domain. If you would like special permission to use, license, or purchase the image please  contact me  to negotiate terms.\n \nMore of my work can be found in my  personal gallery .",
+          "credit": "Own work        This  photograph  was taken with a  Panasonic Lumix DMC-TZ5         This   file was uploaded  with  Commonist .",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Pokerstars.net_cap_(2).jpg",
+            "license": "CC BY-SA 3.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0036.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Pokerstars.net cap",
+      "source_category": "Baseball caps",
+      "id": "P028",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "top",
+        "primary_colour": "white"
+      }
+    },
+    {
+      "title": "Baseball Cap - NSA (National Security Agency) - United States of America.jpg",
+      "source_record_id": "commons:109911451",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Baseball_Cap_-_NSA_(National_Security_Agency)_-_United_States_of_America.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/bd1f221b8bd6c174f7948c128417a6fb02a6e57b69e6f16fd0b0ade84e2393a7.jpg",
+          "sha256": "bd1f221b8bd6c174f7948c128417a6fb02a6e57b69e6f16fd0b0ade84e2393a7",
+          "bytes": 103398,
+          "media_id": "109911451",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Baseball_Cap_-_NSA_%28National_Security_Agency%29_-_United_States_of_America.jpg/960px-Baseball_Cap_-_NSA_%28National_Security_Agency%29_-_United_States_of_America.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Lupus in Saxonia",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Baseball_Cap_-_NSA_(National_Security_Agency)_-_United_States_of_America.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0037.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "+Baseball Cap - NSA (National Security Agency) - United States of America",
+      "source_category": "Baseball caps",
+      "id": "P029",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "detail",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "Smells like teen spirit (4281609720).jpg",
+      "source_record_id": "commons:25069182",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Smells_like_teen_spirit_(4281609720).jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/4cc713758dc7c640ace848f14d0b7f0966f9eb58c78f9b4bd56366ae0f1079d3.jpg",
+          "sha256": "4cc713758dc7c640ace848f14d0b7f0966f9eb58c78f9b4bd56366ae0f1079d3",
+          "bytes": 155822,
+          "media_id": "25069182",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Smells_like_teen_spirit_%284281609720%29.jpg/960px-Smells_like_teen_spirit_%284281609720%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY 2.0",
+          "license_url": "https://creativecommons.org/licenses/by/2.0",
+          "creator": "Gabriel S. Delgado C. from Puerto Ordaz, Venezuela",
+          "credit": "Smells like teen spirit \n \n  Uploaded by  Fæ",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Smells_like_teen_spirit_(4281609720).jpg",
+            "license": "CC BY 2.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0038.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.back.construction": {
+          "value": "mesh",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Trucker hats",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Smells like teen spirit",
+      "source_category": "Trucker hats",
+      "id": "P030",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "grey"
+      }
+    },
+    {
+      "title": "BFP cap front.jpg",
+      "source_record_id": "commons:146915115",
+      "source_url": "https://commons.wikimedia.org/wiki/File:BFP_cap_front.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/fd60a7a6e9a648f25fe3a4b768163c195295608885a901dafc345f725083da6a.jpg",
+          "sha256": "fd60a7a6e9a648f25fe3a4b768163c195295608885a901dafc345f725083da6a",
+          "bytes": 423190,
+          "media_id": "146915115",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/BFP_cap_front.jpg/960px-BFP_cap_front.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Ominae",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:BFP_cap_front.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0039.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Front side of a Bureau of Fire Protection baseball cap. As of 2024, the design does not appear to be in use.",
+      "source_category": "Baseball caps",
+      "id": "P031",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "grey"
+      }
+    },
+    {
+      "title": "Huggingface cap from 2024.jpg",
+      "source_record_id": "commons:148289957",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Huggingface_cap_from_2024.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/8a2362aa4cfca45721e2a1a13edde464c15e8d9c42c0e33755b5f9ec4df4bca2.jpg",
+          "sha256": "8a2362aa4cfca45721e2a1a13edde464c15e8d9c42c0e33755b5f9ec4df4bca2",
+          "bytes": 385864,
+          "media_id": "148289957",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Huggingface_cap_from_2024.jpg/960px-Huggingface_cap_from_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Sj",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Huggingface_cap_from_2024.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0040.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Green Huggingface baseball cap, distributed as swag at SXSW 2024",
+      "source_category": "Baseball caps",
+      "id": "P033",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "green"
+      }
+    },
+    {
+      "title": "Kl. Trucker-Mütze.JPG",
+      "source_record_id": "commons:11407829",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kl._Trucker-M%C3%BCtze.JPG",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/9773a309abecba443e9f2a65a591066c099bff28069eda68332ce38b77865275.jpg",
+          "sha256": "9773a309abecba443e9f2a65a591066c099bff28069eda68332ce38b77865275",
+          "bytes": 318369,
+          "media_id": "11407829",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Kl._Trucker-M%C3%BCtze.JPG/960px-Kl._Trucker-M%C3%BCtze.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "Public domain",
+          "license_url": "",
+          "creator": "selbst",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Kl._Trucker-M%C3%BCtze.JPG",
+            "license": "Public domain"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0041.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.back.construction": {
+          "value": "mesh",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Trucker hats",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "kl. moderne Trucker-Mütze bzw. Kappe",
+      "source_category": "Trucker hats",
+      "id": "P034",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "olive"
+      }
+    },
+    {
+      "title": "Hat BAE.JPG",
+      "source_record_id": "commons:37586400",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hat_BAE.JPG",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/fd4e002f72e55f0a65e40a39113d4684b16dda41df5f88868dc133d0345993aa.jpg",
+          "sha256": "fd4e002f72e55f0a65e40a39113d4684b16dda41df5f88868dc133d0345993aa",
+          "bytes": 160799,
+          "media_id": "37586400",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Hat_BAE.JPG/960px-Hat_BAE.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Lukeyhano",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Hat_BAE.JPG",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0042.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "testtesttest",
+      "source_category": "Baseball caps",
+      "id": "P035",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "Who's Afraid of 138 Hat 3 2019-05-06.jpg",
+      "source_record_id": "commons:78759569",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Who%27s_Afraid_of_138_Hat_3_2019-05-06.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/c00818c8d068f963e770f5906089201a1d17862900fd372fbcbf3988699a6130.jpg",
+          "sha256": "c00818c8d068f963e770f5906089201a1d17862900fd372fbcbf3988699a6130",
+          "bytes": 314544,
+          "media_id": "78759569",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Who%27s_Afraid_of_138_Hat_3_2019-05-06.jpg/960px-Who%27s_Afraid_of_138_Hat_3_2019-05-06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "F  ASTILY",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Who%27s_Afraid_of_138_Hat_3_2019-05-06.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0043.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Who's Afraid of 138 Hat",
+      "source_category": "Baseball caps",
+      "id": "P036",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "red"
+      }
+    },
+    {
+      "title": "Grey Cap in Air.jpg",
+      "source_record_id": "commons:49018054",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Grey_Cap_in_Air.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/1ecf2cc1c89a05dce7d79520dd618c34d08448c0ce0f4aeeb8bb477ba6d58055.jpg",
+          "sha256": "1ecf2cc1c89a05dce7d79520dd618c34d08448c0ce0f4aeeb8bb477ba6d58055",
+          "bytes": 68301,
+          "media_id": "49018054",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Grey_Cap_in_Air.jpg/960px-Grey_Cap_in_Air.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Ryanx7",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Grey_Cap_in_Air.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0044.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "A grey baseball cap flying through the air.",
+      "source_category": "Baseball caps",
+      "id": "P037",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "interior",
+        "primary_colour": "grey"
+      }
+    },
+    {
+      "title": "Back to school snacks granola balls and Braves hat (20681307952).jpg",
+      "source_record_id": "commons:148028474",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Back_to_school_snacks_granola_balls_and_Braves_hat_(20681307952).jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/ce98174574e16efe4cf198984fe08d268958529a55cf62495cc5c99b47549fdd.jpg",
+          "sha256": "ce98174574e16efe4cf198984fe08d268958529a55cf62495cc5c99b47549fdd",
+          "bytes": 234932,
+          "media_id": "148028474",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Back_to_school_snacks_granola_balls_and_Braves_hat_%2820681307952%29.jpg/960px-Back_to_school_snacks_granola_balls_and_Braves_hat_%2820681307952%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY 2.0",
+          "license_url": "https://creativecommons.org/licenses/by/2.0",
+          "creator": "Personal Creations",
+          "credit": "back to school snacks granola balls and Braves hat",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Back_to_school_snacks_granola_balls_and_Braves_hat_(20681307952).jpg",
+            "license": "CC BY 2.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0045.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "",
+      "source_category": "Baseball caps",
+      "id": "P039",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "navy"
+      }
+    },
+    {
+      "title": "Police Broadcasting Service 60th anniversary baseball cap 20140301 2.jpg",
+      "source_record_id": "commons:45011568",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301_2.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/14d232cbfa8a6daefccfd14cb911a4837e0a142109089bb3dd58b656dc746b6b.jpg",
+          "sha256": "14d232cbfa8a6daefccfd14cb911a4837e0a142109089bb3dd58b656dc746b6b",
+          "bytes": 142919,
+          "media_id": "45011568",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301_2.jpg/960px-Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 2.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+          "creator": "李季霖",
+          "credit": "https://www.flickr.com/photos/wishmebehappy/12846146145",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301_2.jpg",
+            "license": "CC BY-SA 2.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0046.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "​警察廣播電臺60週年臺慶鴨舌帽。",
+      "source_category": "Baseball caps",
+      "id": "P041",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "yellow"
+      }
+    },
+    {
+      "title": "BMW M Cap.jpg",
+      "source_record_id": "commons:152133812",
+      "source_url": "https://commons.wikimedia.org/wiki/File:BMW_M_Cap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/e8e22b43435f1a9c66d502712c1b2f10c6430cfaa4c8e400745c5585654a3805.jpg",
+          "sha256": "e8e22b43435f1a9c66d502712c1b2f10c6430cfaa4c8e400745c5585654a3805",
+          "bytes": 106964,
+          "media_id": "152133812",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/BMW_M_Cap.jpg/960px-BMW_M_Cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "DYVER",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:BMW_M_Cap.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0047.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Beachcap",
+      "source_category": "Baseball caps",
+      "id": "P046",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "side",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "ESPN SportsCenter baseball cap.jpg",
+      "source_record_id": "commons:92843389",
+      "source_url": "https://commons.wikimedia.org/wiki/File:ESPN_SportsCenter_baseball_cap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/b3bcf6903cfe4da792bb4652f341fc1fb95003991b9c510169a9f4407a2a2219.jpg",
+          "sha256": "b3bcf6903cfe4da792bb4652f341fc1fb95003991b9c510169a9f4407a2a2219",
+          "bytes": 420562,
+          "media_id": "92843389",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/ESPN_SportsCenter_baseball_cap.jpg/960px-ESPN_SportsCenter_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Jonathan Schilling",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:ESPN_SportsCenter_baseball_cap.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0048.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Baseball cap featuring design and logo for ESPN and its SportsCenter program.  From the 1990s/2000s.  Made of cotton, in China.",
+      "source_category": "Baseball caps",
+      "id": "P047",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "\"The 'G' is for 'George'\" (6459707209).jpg",
+      "source_record_id": "commons:57012409",
+      "source_url": "https://commons.wikimedia.org/wiki/File:%22The_%27G%27_is_for_%27George%27%22_(6459707209).jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/5f7024d07e92f3e5b9b884b3abae43c44c55e9291a2dc603ca9f65bb1775e499.jpg",
+          "sha256": "5f7024d07e92f3e5b9b884b3abae43c44c55e9291a2dc603ca9f65bb1775e499",
+          "bytes": 134296,
+          "media_id": "57012409",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/%22The_%27G%27_is_for_%27George%27%22_%286459707209%29.jpg/960px-%22The_%27G%27_is_for_%27George%27%22_%286459707209%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY 2.0",
+          "license_url": "https://creativecommons.org/licenses/by/2.0",
+          "creator": "cogdogblog",
+          "credit": "https://www.flickr.com/photos/cogdog/6459707209/",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:%22The_%27G%27_is_for_%27George%27%22_(6459707209).jpg",
+            "license": "CC BY 2.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0049.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Two Weeks Down Under",
+      "source_category": "Baseball caps",
+      "id": "P048",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "My mother had these hats made... - Flickr - caterina.jpg",
+      "source_record_id": "commons:91684713",
+      "source_url": "https://commons.wikimedia.org/wiki/File:My_mother_had_these_hats_made..._-_Flickr_-_caterina.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/a199fe1706d284ec8b1edfb4d0deb5238f3b3cb67deaf035fa76f7daa8cc0730.jpg",
+          "sha256": "a199fe1706d284ec8b1edfb4d0deb5238f3b3cb67deaf035fa76f7daa8cc0730",
+          "bytes": 154195,
+          "media_id": "91684713",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/My_mother_had_these_hats_made..._-_Flickr_-_caterina.jpg/960px-My_mother_had_these_hats_made..._-_Flickr_-_caterina.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY 2.0",
+          "license_url": "https://creativecommons.org/licenses/by/2.0",
+          "creator": "Caterina Fake  from San Francisco, CA",
+          "credit": "My mother had these hats made...",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:My_mother_had_these_hats_made..._-_Flickr_-_caterina.jpg",
+            "license": "CC BY 2.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0050.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "My mother is a big fan of Flickr and had these great hats made. Unfortunately, there are only eight or so of them -- and black, white and navy versions! She also gave me the magic marker version she made that she brought to the embroidery shop before she had them made. Aren't they great? \n \nDon't worry, some more Flickr schwag will be coming soon! It's in the works, and with the logo in Frutiger 75 Black.",
+      "source_category": "Baseball caps",
+      "id": "P053",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "beige"
+      }
+    },
+    {
+      "title": "0fdvew.jpg",
+      "source_record_id": "commons:120122119",
+      "source_url": "https://commons.wikimedia.org/wiki/File:0fdvew.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/b78560140de42947f54474d2654ad913617b69687ee85ed68ab88db88e819072.jpg",
+          "sha256": "b78560140de42947f54474d2654ad913617b69687ee85ed68ab88db88e819072",
+          "bytes": 261701,
+          "media_id": "120122119",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/0fdvew.jpg/960px-0fdvew.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Vanman88",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:0fdvew.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0051.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "vwevewfvfe",
+      "source_category": "Baseball caps",
+      "id": "P054",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "blue"
+      }
+    },
+    {
+      "title": "KepsAnnaLindhMurder.jpg",
+      "source_record_id": "commons:18573830",
+      "source_url": "https://commons.wikimedia.org/wiki/File:KepsAnnaLindhMurder.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/37fd27044dc1c2436c8c76d6443a774248f7e6e6a944fec9a52fdb249cec2af1.jpg",
+          "sha256": "37fd27044dc1c2436c8c76d6443a774248f7e6e6a944fec9a52fdb249cec2af1",
+          "bytes": 322645,
+          "media_id": "18573830",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/KepsAnnaLindhMurder.jpg/960px-KepsAnnaLindhMurder.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 2.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+          "creator": "Staffan Vilcans",
+          "credit": "Flickr :  Keps",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:KepsAnnaLindhMurder.jpg",
+            "license": "CC BY-SA 2.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0052.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "After the murder of Anna Lindh the killer threw his cap in a waste-paper basket. It was recovered. The police found DNA trace on it that was used as evidence.",
+      "source_category": "Baseball caps",
+      "id": "P056",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": null
+      }
+    },
+    {
+      "title": "Skyted, AIX 2023, Hamburg (PEW37875).jpg",
+      "source_record_id": "commons:133587880",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Skyted,_AIX_2023,_Hamburg_(PEW37875).jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/ede0b46fbdcad75b2cc81010250689e8d366e73a72c7f884e0473568de609010.jpg",
+          "sha256": "ede0b46fbdcad75b2cc81010250689e8d366e73a72c7f884e0473568de609010",
+          "bytes": 146008,
+          "media_id": "133587880",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Skyted%2C_AIX_2023%2C_Hamburg_%28PEW37875%29.jpg/960px-Skyted%2C_AIX_2023%2C_Hamburg_%28PEW37875%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+          "creator": "Matti Blume",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Skyted,_AIX_2023,_Hamburg_(PEW37875).jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0053.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Skyted privacy mask at Aircraft Interiors Expo 2023 in Hamburg",
+      "source_category": "Baseball caps",
+      "id": "P058",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "Snapback Hat.jpg",
+      "source_record_id": "commons:19469546",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Snapback_Hat.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/8649b47f299ba45337466aef3550dd3ca9a2240ba20d43fd2c58ceed7a8175be.jpg",
+          "sha256": "8649b47f299ba45337466aef3550dd3ca9a2240ba20d43fd2c58ceed7a8175be",
+          "bytes": 123478,
+          "media_id": "19469546",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Snapback_Hat.jpg/960px-Snapback_Hat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "creator": "14victors",
+          "credit": "Self-photographed",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Snapback_Hat.jpg",
+            "license": "CC BY-SA 3.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0054.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Front view of a modern snapback hat (New York Giants)",
+      "source_category": "Baseball caps",
+      "id": "P059",
+      "split": "calibration",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "blue"
+      }
+    },
+    {
+      "title": "Dakar2010.JPG",
+      "source_record_id": "commons:9104785",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dakar2010.JPG",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/fa9be03a9f78bd2910b4bd332fc1ae2daac98ed4c35f4db86fc9fa03cd75151e.jpg",
+          "sha256": "fa9be03a9f78bd2910b4bd332fc1ae2daac98ed4c35f4db86fc9fa03cd75151e",
+          "bytes": 180850,
+          "media_id": "9104785",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Dakar2010.JPG/960px-Dakar2010.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "Public domain",
+          "license_url": "",
+          "creator": "Gonnzalo2010",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Dakar2010.JPG",
+            "license": "Public domain"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0055.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Gorra del dakar vendida en el comercio de canela el dia del evento",
+      "source_category": "Baseball caps",
+      "id": "P060",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "beige"
+      }
+    },
+    {
+      "title": "LibreOffice baseball cap.jpg",
+      "source_record_id": "commons:42951882",
+      "source_url": "https://commons.wikimedia.org/wiki/File:LibreOffice_baseball_cap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/c26858e0f9dfd4d23a9f9a4b09d707c5ed7dfc5dded6fbb8671ec50f5ee7b051.jpg",
+          "sha256": "c26858e0f9dfd4d23a9f9a4b09d707c5ed7dfc5dded6fbb8671ec50f5ee7b051",
+          "bytes": 89784,
+          "media_id": "42951882",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/LibreOffice_baseball_cap.jpg/960px-LibreOffice_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY 2.0",
+          "license_url": "https://creativecommons.org/licenses/by/2.0",
+          "creator": "Jesús Corrius",
+          "credit": "LibreOffice Conference 2011",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:LibreOffice_baseball_cap.jpg",
+            "license": "CC BY 2.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0056.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Бейсболка с эмблемой  LibreOffice",
+      "source_category": "Baseball caps",
+      "id": "P061",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "white"
+      }
+    },
+    {
+      "title": "S 16687108.jpg",
+      "source_record_id": "commons:68688998",
+      "source_url": "https://commons.wikimedia.org/wiki/File:S_16687108.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/bca9d48501a3b62c4b69779813cd5f4b24c72428c4b30e159f4dd04078c1748f.jpg",
+          "sha256": "bca9d48501a3b62c4b69779813cd5f4b24c72428c4b30e159f4dd04078c1748f",
+          "bytes": 201096,
+          "media_id": "68688998",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/S_16687108.jpg/960px-S_16687108.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Methapun",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:S_16687108.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0057.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "ร้านปักเสื้อ เชียงใหม่",
+      "source_category": "Baseball caps",
+      "id": "P062",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "green"
+      }
+    },
+    {
+      "title": "Advanced Computer Techniques baseball cap.jpg",
+      "source_record_id": "commons:131930269",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Advanced_Computer_Techniques_baseball_cap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/6733a14cedbc966c82a1dd3a0acc07bc536d5129110c35ab9226ea97060a94dd.jpg",
+          "sha256": "6733a14cedbc966c82a1dd3a0acc07bc536d5129110c35ab9226ea97060a94dd",
+          "bytes": 526584,
+          "media_id": "131930269",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Advanced_Computer_Techniques_baseball_cap.jpg/960px-Advanced_Computer_Techniques_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Jonathan Schilling",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Advanced_Computer_Techniques_baseball_cap.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0058.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "A baseball hat with a mesh backing, given out as promotional merchandise or for employee use in the mid-1980s by the technology company Advanced Computer Techniques.",
+      "source_category": "Baseball caps",
+      "id": "P063",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "white"
+      }
+    },
+    {
+      "title": "A sichere Wiesn 2019, 1.jpeg",
+      "source_record_id": "commons:83815011",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_sichere_Wiesn_2019,_1.jpeg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/11bdc98705405e1269020f37bc4be610862f3cf8504d579d617e671ef4d80913.jpg",
+          "sha256": "11bdc98705405e1269020f37bc4be610862f3cf8504d579d617e671ef4d80913",
+          "bytes": 280847,
+          "media_id": "83815011",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/A_sichere_Wiesn_2019%2C_1.jpeg/960px-A_sichere_Wiesn_2019%2C_1.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC0",
+          "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "creator": "Renardo la vulpo",
+          "credit": "Self-photographed",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:A_sichere_Wiesn_2019,_1.jpeg",
+            "license": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0059.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "München, Oktoberfest 2019, Mütze „A sichere Wiesn 2019“̈",
+      "source_category": "Baseball caps",
+      "id": "P066",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "blue"
+      }
+    },
+    {
+      "title": "Baseball cap sold by Army of Russia's merchandizing brand, that somehow made its way into battleship Mikasa.jpg",
+      "source_record_id": "commons:172927193",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Baseball_cap_sold_by_Army_of_Russia%27s_merchandizing_brand,_that_somehow_made_its_way_into_battleship_Mikasa.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/2d46bb5db8e9935fbc82e564cd787c6ee0b9fa1543355c98a357ea84e30fd08d.jpg",
+          "sha256": "2d46bb5db8e9935fbc82e564cd787c6ee0b9fa1543355c98a357ea84e30fd08d",
+          "bytes": 143000,
+          "media_id": "172927193",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Baseball_cap_sold_by_Army_of_Russia%27s_merchandizing_brand%2C_that_somehow_made_its_way_into_battleship_Mikasa.jpg/960px-Baseball_cap_sold_by_Army_of_Russia%27s_merchandizing_brand%2C_that_somehow_made_its_way_into_battleship_Mikasa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC0",
+          "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "creator": "Syced",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Baseball_cap_sold_by_Army_of_Russia%27s_merchandizing_brand,_that_somehow_made_its_way_into_battleship_Mikasa.jpg",
+            "license": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0060.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": ".mw-parser-output .messagebox{margin:4px 0;width:auto;border-collapse:collapse;border:2px solid var(--border-color-progressive,#6485d1);background-color:var(--background-color-neutral-subtle,#fbfcff);color:var(--color-base,#202122);box-sizing:border-box;border-inline-start-width:8px}.mw-parser-output .messagebox.mbox-small{font-size:88%;line-height:1.25em}.mw-parser-output .mbox-warning,.mw-parser-output .mbox-speedy{border:2px solid var(--border-color-error,#b22222);background:var(--background-color-error-subtle,#ffdbdb);border-inline-start-width:8px}.mw-parser-output .mbox-serious,.mw-parser-output .mbox-delete,.mw-parser-output .mbox-stop{border:2px solid var(--border-color-error,#b22222);border-inline-start-width:8px}.mw-parser-output .mbox-issue,.mw-parser-output .mbox-content{border:2px solid #f28500;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-query,.mw-parser-output .mbox-style{border:2px solid #f4c430;background:var(--background-color-warning-subtle,#ffe);border-inline-start-width:8px}.mw-parser-output .mbox-shit{border:2px solid #960;border-inline-start-width:8px}.mw-parser-output .mbox-license{border:2px solid #88a;border-inline-start-width:initial}.mw-parser-output .mbox-legal{border:2px solid var(--border-color-notice,#666);background:var(--background-color-base,#fff);border-inline-start-width:8px}.mw-parser-output .mbox-honor{border:2px solid #ca3;background:var(--background-color-warning-subtle,#fcf4db);border-inline-start-width:8px}.mw-parser-output .mbox-growth{border:2px solid #8d4;background:var(--background-color-success-subtle,#d5fdf4);border-inline-start-width:8px}.mw-parser-output .mbox-move{border:2px solid #93c;border-inline-start-width:8px}.mw-parser-output .mbox-protection,.mw-parser-output .mbox-message{border:2px solid var(--border-color-base,#aaa);border-inline-start-width:8px}.mw-parser-output .messagebox .mbox-text{border:none;padding:0.25em 0.9em;width:100%}.mw-parser-output .messagebox .mbox-image{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0.9em;padding-inline-end:0;text-align:center}.mw-parser-output .messagebox .mbox-imageright{border:none;padding-top:2px;padding-bottom:2px;padding-inline-start:0;padding-inline-end:0.9em;text-align:center}.mw-parser-output .messagebox .mbox-empty-cell{border:none;padding:0;width:1px}.mw-parser-output .messagebox .mbox-invalid-type{text-align:center}@media(min-width:720px){.mw-parser-output .messagebox{margin:4px 10%}.mw-parser-output .messagebox.mbox-small{clear:right;float:right;margin:4px 0 4px 1em;width:238px}}body.skin--responsive .mw-parser-output table.messagebox img{max-width:none!important}             Wikidata  has  entry Mikasa  (Q696891)   with data related to this item.",
+      "source_category": "Baseball caps",
+      "id": "P067",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "white"
+      }
+    },
+    {
+      "title": "Madras plaid baseball cap by Polo Ralph Lauren.jpg",
+      "source_record_id": "commons:118271216",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Madras_plaid_baseball_cap_by_Polo_Ralph_Lauren.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/c4b58e7e70c23fd7a95c59258a89c04290984a1768654ba571922c8b393c6916.jpg",
+          "sha256": "c4b58e7e70c23fd7a95c59258a89c04290984a1768654ba571922c8b393c6916",
+          "bytes": 157493,
+          "media_id": "118271216",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Madras_plaid_baseball_cap_by_Polo_Ralph_Lauren.jpg/960px-Madras_plaid_baseball_cap_by_Polo_Ralph_Lauren.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY 2.0",
+          "license_url": "https://creativecommons.org/licenses/by/2.0",
+          "creator": "Menswear Market",
+          "credit": "https://www.flickr.com/photos/85546319@N04/15938417431/",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Madras_plaid_baseball_cap_by_Polo_Ralph_Lauren.jpg",
+            "license": "CC BY 2.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0061.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Madras plaid baseball cap by Polo Ralph Lauren",
+      "source_category": "Baseball caps",
+      "id": "P070",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "side",
+        "primary_colour": "multicolour"
+      }
+    },
+    {
+      "title": "SCDF cap front.jpg",
+      "source_record_id": "commons:134368375",
+      "source_url": "https://commons.wikimedia.org/wiki/File:SCDF_cap_front.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/d9246b966eace45c88045b87a223e254579a60e6c957f349ac5b65a43cfce5a6.jpg",
+          "sha256": "d9246b966eace45c88045b87a223e254579a60e6c957f349ac5b65a43cfce5a6",
+          "bytes": 455645,
+          "media_id": "134368375",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/SCDF_cap_front.jpg/960px-SCDF_cap_front.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Ominae",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:SCDF_cap_front.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0062.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "A blue cap used by the Singapore Civil Defence Force.",
+      "source_category": "Baseball caps",
+      "id": "P071",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "Blue baseball cap on wooden table.jpg",
+      "source_record_id": "commons:27682966",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Blue_baseball_cap_on_wooden_table.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/03fcbd5ca564766dedbdb1c10cdd2409dd58460d106aae330321760f40072537.jpg",
+          "sha256": "03fcbd5ca564766dedbdb1c10cdd2409dd58460d106aae330321760f40072537",
+          "bytes": 205705,
+          "media_id": "27682966",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Blue_baseball_cap_on_wooden_table.jpg/960px-Blue_baseball_cap_on_wooden_table.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "creator": "Will Daan",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Blue_baseball_cap_on_wooden_table.jpg",
+            "license": "CC BY-SA 3.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0063.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Blue baseball cap on a wooden table. Also on the table: wallet and keys. Couch in the background.",
+      "source_category": "Baseball caps",
+      "id": "P072",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "blue"
+      }
+    },
+    {
+      "title": "Hat and Pint at Eden Festival in 2014.JPG",
+      "source_record_id": "commons:38620427",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hat_and_Pint_at_Eden_Festival_in_2014.JPG",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/9893ece14dd3c918c73057d78bc16c483a35b8c481561d2860f6314eae3511d1.jpg",
+          "sha256": "9893ece14dd3c918c73057d78bc16c483a35b8c481561d2860f6314eae3511d1",
+          "bytes": 432964,
+          "media_id": "38620427",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Hat_and_Pint_at_Eden_Festival_in_2014.JPG/960px-Hat_and_Pint_at_Eden_Festival_in_2014.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Lirazelf",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Hat_and_Pint_at_Eden_Festival_in_2014.JPG",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0064.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Hat after a paint fight at Eden Festival in 2014 and a pint of cider in a reusable pint glass.",
+      "source_category": "Baseball caps",
+      "id": "P073",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "pink"
+      }
+    },
+    {
+      "title": "Revolution Hat.jpg",
+      "source_record_id": "commons:51576311",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Revolution_Hat.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/f4e624ea4820170bf676cb9a4357562231dc4b7e140771df65e4259c10062e33.jpg",
+          "sha256": "f4e624ea4820170bf676cb9a4357562231dc4b7e140771df65e4259c10062e33",
+          "bytes": 340191,
+          "media_id": "51576311",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Revolution_Hat.jpg/960px-Revolution_Hat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Georgemrns08",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Revolution_Hat.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0065.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "A 2016 York Revolution War of the Roses hat worn by player Michael Rockett.",
+      "source_category": "Baseball caps",
+      "id": "P074",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "navy"
+      }
+    },
+    {
+      "title": "Jejecap.jpg",
+      "source_record_id": "commons:10633872",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Jejecap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/85fb7c4a7414abed8ab810e442fb5906b8bfe403c3085b624c7d878d2a6badb8.jpg",
+          "sha256": "85fb7c4a7414abed8ab810e442fb5906b8bfe403c3085b624c7d878d2a6badb8",
+          "bytes": 179939,
+          "media_id": "10633872",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Jejecap.jpg/960px-Jejecap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY 2.0",
+          "license_url": "https://creativecommons.org/licenses/by/2.0",
+          "creator": "jcmedina",
+          "credit": "https://www.flickr.com/photos/jcmedina/4673456030/",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Jejecap.jpg",
+            "license": "CC BY 2.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0066.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "A \"Jejecap,\" worn frequently by  w:Jejemons .",
+      "source_category": "Baseball caps",
+      "id": "P075",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "blue"
+      }
+    },
+    {
+      "title": "Hat.JPG",
+      "source_record_id": "commons:37586401",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hat.JPG",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/dc78da6a92669ce436436a1982afd74df28a21df973a7117374342487d3b0bbd.jpg",
+          "sha256": "dc78da6a92669ce436436a1982afd74df28a21df973a7117374342487d3b0bbd",
+          "bytes": 97287,
+          "media_id": "37586401",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Hat.JPG/960px-Hat.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Lukeyhano",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Hat.JPG",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0067.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Black cap on a tile floor.",
+      "source_category": "Baseball caps",
+      "id": "P077",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "side",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "Cornell University baseball cap.jpg",
+      "source_record_id": "commons:92843748",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cornell_University_baseball_cap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/4fd4e4596c474f70562ad5acb99864774cdfb476113d52f5fdc0352b9dabe7c1.jpg",
+          "sha256": "4fd4e4596c474f70562ad5acb99864774cdfb476113d52f5fdc0352b9dabe7c1",
+          "bytes": 370473,
+          "media_id": "92843748",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Cornell_University_baseball_cap.jpg/960px-Cornell_University_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Jonathan Schilling",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Cornell_University_baseball_cap.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0068.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Baseball cap with Cornell University color and logo.  From the late 1990s.  Made by Legacy in the USA.",
+      "source_category": "Baseball caps",
+      "id": "P078",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "red"
+      }
+    },
+    {
+      "title": "Navy blue baseball cap with \"Canada Is Not For Sale\" embroidery.jpg",
+      "source_record_id": "commons:199226114",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Navy_blue_baseball_cap_with_%22Canada_Is_Not_For_Sale%22_embroidery.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/a9d51f9c5473c61d2abe27fb56411db8f372b14d80772ce8e9acb63d71ed6abc.jpg",
+          "sha256": "a9d51f9c5473c61d2abe27fb56411db8f372b14d80772ce8e9acb63d71ed6abc",
+          "bytes": 282969,
+          "media_id": "199226114",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Navy_blue_baseball_cap_with_%22Canada_Is_Not_For_Sale%22_embroidery.jpg/960px-Navy_blue_baseball_cap_with_%22Canada_Is_Not_For_Sale%22_embroidery.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC0",
+          "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+          "creator": "Wiki.cullin",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Navy_blue_baseball_cap_with_%22Canada_Is_Not_For_Sale%22_embroidery.jpg",
+            "license": "CC0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0069.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "A navy blue baseball cap featuring the white embroidered text \"CANADA IS NOT FOR SALE\" across the front and an embroidered Canadian flag patch on the side.",
+      "source_category": "Baseball caps",
+      "id": "P079",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "navy"
+      }
+    },
+    {
+      "title": "Novell baseball cap.jpg",
+      "source_record_id": "commons:131929341",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Novell_baseball_cap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/8ea64906028a7be4f164f1e129858676e5611c7bd5031582f12bab830c785699.jpg",
+          "sha256": "8ea64906028a7be4f164f1e129858676e5611c7bd5031582f12bab830c785699",
+          "bytes": 393848,
+          "media_id": "131929341",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Novell_baseball_cap.jpg/960px-Novell_baseball_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Jonathan Schilling",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Novell_baseball_cap.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0070.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "A baseball/golf style hat given out as promotional merchandise in the mid-1990s by the technology company Novell, Inc. It was made in the United States.",
+      "source_category": "Baseball caps",
+      "id": "P082",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "white"
+      }
+    },
+    {
+      "title": "Kmart Kids Race Against Drugs cap.jpg",
+      "source_record_id": "commons:92894527",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kmart_Kids_Race_Against_Drugs_cap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/8f9b4bfe92e85933f268fe1b8003efb9528cbe9cb3b05b94d38364e8f6f96d2b.jpg",
+          "sha256": "8f9b4bfe92e85933f268fe1b8003efb9528cbe9cb3b05b94d38364e8f6f96d2b",
+          "bytes": 201495,
+          "media_id": "92894527",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Kmart_Kids_Race_Against_Drugs_cap.jpg/960px-Kmart_Kids_Race_Against_Drugs_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Jonathan Schilling",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Kmart_Kids_Race_Against_Drugs_cap.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0071.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": true,
+      "source_caption": "Baseball cap promoting the Kmart Kids Race Against Drugs running event of the late 1990s.  Comprised of 65% polyester, 35% cotton, made in Sri Lanka.",
+      "source_category": "Baseball caps",
+      "id": "P085",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "white"
+      }
+    },
+    {
+      "title": "The 185th FW NASCAR hat.jpg",
+      "source_record_id": "commons:204129291",
+      "source_url": "https://commons.wikimedia.org/wiki/File:The_185th_FW_NASCAR_hat.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/69f66df2cfd715a650ca078defbe34fccbe69efc86b4591ea96b76bb57213250.jpg",
+          "sha256": "69f66df2cfd715a650ca078defbe34fccbe69efc86b4591ea96b76bb57213250",
+          "bytes": 91703,
+          "media_id": "204129291",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/The_185th_FW_NASCAR_hat.jpg/960px-The_185th_FW_NASCAR_hat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "Public domain",
+          "license_url": "",
+          "creator": "Senior Master Sgt. Vincent De Groot",
+          "credit": "https://www.dvidshub.net/image/8219808/185th-fw-nascar-hat",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:The_185th_FW_NASCAR_hat.jpg",
+            "license": "Public domain"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0072.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "The 185th Fighter Wing“NASCAR” organization hat worn by members of the Iowa Air National Guard unit during the early 2000s. The unconventional organizational ball cap was dubbed the “NASCAR” hat because it was designed to look like a NASCAR hat from that time. The 185th FW wore the NASCAR hat from 2000 until theunit’s conversion to air refueling in 2002. U.S. Air National Guard photo Senior Master Sgt. Vincent De Groot",
+      "source_category": "Baseball caps",
+      "id": "P086",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "black"
+      }
+    },
+    {
+      "title": "SD Participates in Troop PT on Omaha Beach, Meets with UK and French Counterparts, Delivers Remarks at D-Day Ceremonies (9091006).jpg",
+      "source_record_id": "commons:166995703",
+      "source_url": "https://commons.wikimedia.org/wiki/File:SD_Participates_in_Troop_PT_on_Omaha_Beach,_Meets_with_UK_and_French_Counterparts,_Delivers_Remarks_at_D-Day_Ceremonies_(9091006).jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/322753b49d5542fd675f109c2863243eaea1139a0707242b54d74cffa2ddccab.jpg",
+          "sha256": "322753b49d5542fd675f109c2863243eaea1139a0707242b54d74cffa2ddccab",
+          "bytes": 115883,
+          "media_id": "166995703",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/SD_Participates_in_Troop_PT_on_Omaha_Beach%2C_Meets_with_UK_and_French_Counterparts%2C_Delivers_Remarks_at_D-Day_Ceremonies_%289091006%29.jpg/960px-SD_Participates_in_Troop_PT_on_Omaha_Beach%2C_Meets_with_UK_and_French_Counterparts%2C_Delivers_Remarks_at_D-Day_Ceremonies_%289091006%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "Public domain",
+          "license_url": "",
+          "creator": "Petty Officer 1st Class  Alexander Kubitza",
+          "credit": "This image was released by the United States Department of Defense with the  ID   250606-D-PM193-2431    (next)  . \n This tag does not indicate the copyright status of the attached work.  A normal  copyright tag  is still required.   See  Commons:Licensing .  \n \n \n    العربية    ∙    বাংলা    ∙  \n  Bahasa Indonesia    ∙  \n  Bahaso Jambi    ∙  \n  Deutsch    ∙    Deutsch (Sie-Form)    ∙    English    ∙    español    ∙    euskara    ∙    فارسی    ∙    français    ∙    italiano    ∙    日本語    ∙    한국어    ∙    македонски    ∙    മലയാളം    ∙    Plattdüütsch    ∙    Nederlands    ∙    polski    ∙    پښتو    ∙    português    ∙    русский    ∙    slovenščina    ∙    svenska    ∙    Türkçe    ∙    українська    ∙    简体中文    ∙    繁體中文    ∙    +/−",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:SD_Participates_in_Troop_PT_on_Omaha_Beach,_Meets_with_UK_and_French_Counterparts,_Delivers_Remarks_at_D-Day_Ceremonies_(9091006).jpg",
+            "license": "Public domain"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0073.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "A World War II veteran holds his hat during the Normandy American Cemetery ceremony, Colleville-sur-Mer, France, June 6, 2025. (DoD photo by U.S. Navy Petty Officer 1st Class Alexander Kubitza)",
+      "source_category": "Baseball caps",
+      "id": "P087",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "detail",
+        "primary_colour": "navy"
+      }
+    },
+    {
+      "title": "Jesse Vernon's New York Jets cap.jpg",
+      "source_record_id": "commons:69243035",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Jesse_Vernon%27s_New_York_Jets_cap.jpg",
+      "unit": "Wikimedia Commons",
+      "photos": [
+        {
+          "file": "images/1a187eb0543ebe787d4cd3b2b331cd7e0fccafc2979703106443d5c6e73c34a4.jpg",
+          "sha256": "1a187eb0543ebe787d4cd3b2b331cd7e0fccafc2979703106443d5c6e73c34a4",
+          "bytes": 104679,
+          "media_id": "69243035",
+          "source_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Jesse_Vernon%27s_New_York_Jets_cap.jpg/960px-Jesse_Vernon%27s_New_York_Jets_cap.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "license": "CC BY-SA 4.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+          "creator": "Sandrakservice",
+          "credit": "Own work",
+          "license_evidence": {
+            "source_page": "https://commons.wikimedia.org/wiki/File:Jesse_Vernon%27s_New_York_Jets_cap.jpg",
+            "license": "CC BY-SA 4.0"
+          },
+          "view": "unverified",
+          "view_label_authority": "none",
+          "blind_file": "blind/images/photo-0074.jpg"
+        }
+      ],
+      "reference_attributes": {
+        "cap.headwear_type": {
+          "value": "baseball_cap",
+          "authority": "source_catalogue_category",
+          "support": "Wikimedia Commons category: Baseball caps",
+          "photo_visibility": "not_independently_labelled"
+        }
+      },
+      "human_visual_labels": false,
+      "prior_development_example": false,
+      "source_caption": "Jesse Vernon's New York Jets cap",
+      "source_category": "Baseball caps",
+      "id": "P088",
+      "split": "evaluation",
+      "development_labels": {
+        "authority": "AI development review; non-blind to source captions; not independent ground truth",
+        "first_photo_view": "front",
+        "primary_colour": "green"
+      }
+    }
+  ],
+  "label_rules": "Catalogue-supported specifications, extracted with saved deterministic rules. No independent human visual labels. Unknown values are excluded from accuracy denominators. Visibility is not established by a product specification. AI view/attribute labels, if added, are development labels only.",
+  "selection_rule": "Seven museum brimmed-cap objects with documented independent views, then stable source-record hash order of licensed Commons files. Admission excludes illustrations, groups, near-duplicates and unusable photos before final freeze.",
+  "commons_collection_receipts": [
+    {
+      "category": "Baseball caps",
+      "files": 162
+    },
+    {
+      "category": "Trucker hats",
+      "files": 7
+    },
+    {
+      "category": "Snapback caps",
+      "files": 0
+    },
+    {
+      "category": "Five-panel caps",
+      "files": 0
+    }
+  ],
+  "commons_errors": [
+    {
+      "file": "File:Modelo de Boné CPX que foi utilizado pelo Presidente Lula enquanto visitava o Complexo do Alemão, no Rio de Janeiro.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests (f061ab2)"
+    },
+    {
+      "file": "File:Celtics cap.png",
+      "error": "HTTPError: HTTP Error 429: Too many requests (f061ab2)"
+    },
+    {
+      "file": "File:CasquettesAllantVersAllantDroit.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests (f061ab2)"
+    },
+    {
+      "file": "File:Dhofar Grand Sport Cap.png",
+      "error": "HTTPError: HTTP Error 429: Too many requests (f061ab2)"
+    },
+    {
+      "file": "File:Bonés de baseball.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests (f061ab2)"
+    },
+    {
+      "file": "File:Boné CPX.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests (f061ab2)"
+    },
+    {
+      "file": "File:Kit baseball cap lottegiants09.png",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    {
+      "file": "File:Make america awful again (26086066952).png",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    {
+      "file": "File:Dhofar S.C.S.C. Cap and Shirt.png",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    {
+      "file": "File:NERC-logo.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    {
+      "file": "File:Bone.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    {
+      "file": "File:Фото путешествия по Беларуси 177.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    {
+      "file": "File:The cap with inscription \"CZECHIA\".jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    {
+      "file": "File:Red Hat Goodies.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    {
+      "file": "File:Lee Trevino's cap from the 1969 Ryder Cup.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    {
+      "file": "File:Lolcode.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    {
+      "file": "File:Akronmappin.jpg",
+      "error": "HTTPError: HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    }
+  ],
+  "status": "frozen_before_inference",
+  "admission": [
+    {
+      "sourceCandidateId": "P001",
+      "source": "https://nmaahc.si.edu/object/nmaahc_A2018.36.1.2",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P002",
+      "source": "https://nmaahc.si.edu/object/nmaahc_2015.206.2.1",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P003",
+      "source": "https://nmaahc.si.edu/object/nmaahc_2024.60.22",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P004",
+      "source": "https://nmaahc.si.edu/object/nmaahc_2007.3.394",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P005",
+      "source": "https://nmaahc.si.edu/object/nmaahc_2023.44.1",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P006",
+      "source": "https://nmaahc.si.edu/object/nmaahc_2007.3.462",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P007",
+      "source": "https://nmaahc.si.edu/object/nmaahc_2019.43.2",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P008",
+      "source": "https://commons.wikimedia.org/wiki/File:Mr.avni.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P009",
+      "source": "https://commons.wikimedia.org/wiki/File:Gorra_vans.png",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P010",
+      "source": "https://commons.wikimedia.org/wiki/File:B0000a1djbl.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P011",
+      "source": "https://commons.wikimedia.org/wiki/File:2023-07_Unidentified_chick_with_a_broken_wing_at_Botanical_Garden_of_Georgia.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P012",
+      "source": "https://commons.wikimedia.org/wiki/File:Games_Maker_Cap.JPG",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P013",
+      "source": "https://commons.wikimedia.org/wiki/File:Dodge_LEO_cap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P014",
+      "source": "https://commons.wikimedia.org/wiki/File:Big_League_Chew_2_(1).jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P015",
+      "source": "https://commons.wikimedia.org/wiki/File:Horse_club_usa.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P016",
+      "source": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_58068_jaffa_-_old_city.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P017",
+      "source": "https://commons.wikimedia.org/wiki/File:Baseball_cap_trans_bg.png",
+      "admitted": false,
+      "reason": "AI admission review: illustration/render rather than independently taken product photograph",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P018",
+      "source": "https://commons.wikimedia.org/wiki/File:A_variety_of_UCFV_baseball_caps_(6996711108).jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P019",
+      "source": "https://commons.wikimedia.org/wiki/File:20091225_Red_Tail_Project_autographed_hat.JPG",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P020",
+      "source": "https://commons.wikimedia.org/wiki/File:A_cap_in_yuen_chow_estate.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P021",
+      "source": "https://commons.wikimedia.org/wiki/File:NiCE_blue_and_white_cap_20250816.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P022",
+      "source": "https://commons.wikimedia.org/wiki/File:Pozn%C3%A1vac%C3%AD_znamen%C3%AD_fotografa_03.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P023",
+      "source": "https://commons.wikimedia.org/wiki/File:NBI_-_1.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P024",
+      "source": "https://commons.wikimedia.org/wiki/File:Becherovka_cap_(2).jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P025",
+      "source": "https://commons.wikimedia.org/wiki/File:Memorial_Day_Weekend_2015_(18174827016).jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P026",
+      "source": "https://commons.wikimedia.org/wiki/File:CAPS.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P027",
+      "source": "https://commons.wikimedia.org/wiki/File:Sun_Java_baseball_cap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P028",
+      "source": "https://commons.wikimedia.org/wiki/File:Pokerstars.net_cap_(2).jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P029",
+      "source": "https://commons.wikimedia.org/wiki/File:Baseball_Cap_-_NSA_(National_Security_Agency)_-_United_States_of_America.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P030",
+      "source": "https://commons.wikimedia.org/wiki/File:Smells_like_teen_spirit_(4281609720).jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P031",
+      "source": "https://commons.wikimedia.org/wiki/File:BFP_cap_front.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P032",
+      "source": "https://commons.wikimedia.org/wiki/File:5tashabbus_kepka.jpg",
+      "admitted": false,
+      "reason": "AI admission review: illustration/render rather than independently taken product photograph",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P033",
+      "source": "https://commons.wikimedia.org/wiki/File:Huggingface_cap_from_2024.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P034",
+      "source": "https://commons.wikimedia.org/wiki/File:Kl._Trucker-M%C3%BCtze.JPG",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P035",
+      "source": "https://commons.wikimedia.org/wiki/File:Hat_BAE.JPG",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P036",
+      "source": "https://commons.wikimedia.org/wiki/File:Who%27s_Afraid_of_138_Hat_3_2019-05-06.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P037",
+      "source": "https://commons.wikimedia.org/wiki/File:Grey_Cap_in_Air.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P038",
+      "source": "https://commons.wikimedia.org/wiki/File:NBI-3.jpg",
+      "admitted": false,
+      "reason": "Additional source view of another admitted object; excluded as a separate product. No undocumented same-object merge.",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P039",
+      "source": "https://commons.wikimedia.org/wiki/File:Back_to_school_snacks_granola_balls_and_Braves_hat_(20681307952).jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P040",
+      "source": "https://commons.wikimedia.org/wiki/File:BFP_cap_rear.jpg",
+      "admitted": false,
+      "reason": "Additional source view of another admitted object; excluded as a separate product. No undocumented same-object merge.",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P041",
+      "source": "https://commons.wikimedia.org/wiki/File:Police_Broadcasting_Service_60th_anniversary_baseball_cap_20140301_2.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P042",
+      "source": "https://commons.wikimedia.org/wiki/File:Jack_Wolfskin,_OutDoor_2018,_Friedrichshafen_(1X7A0404).jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P043",
+      "source": "https://commons.wikimedia.org/wiki/File:Alex_Jones_2014-10-01_(Unsplash_lTxKlwdrJTE).jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P044",
+      "source": "https://commons.wikimedia.org/wiki/File:AIYY8455.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P045",
+      "source": "https://commons.wikimedia.org/wiki/File:Venezuela..JPG",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P046",
+      "source": "https://commons.wikimedia.org/wiki/File:BMW_M_Cap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P047",
+      "source": "https://commons.wikimedia.org/wiki/File:ESPN_SportsCenter_baseball_cap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P048",
+      "source": "https://commons.wikimedia.org/wiki/File:%22The_%27G%27_is_for_%27George%27%22_(6459707209).jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P049",
+      "source": "https://commons.wikimedia.org/wiki/File:Denismw.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P050",
+      "source": "https://commons.wikimedia.org/wiki/File:Baseball_cap.jpg",
+      "admitted": false,
+      "reason": "AI admission review: illustration/render rather than independently taken product photograph",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P051",
+      "source": "https://commons.wikimedia.org/wiki/File:BFP_cap_right.jpg",
+      "admitted": false,
+      "reason": "Additional source view of another admitted object; excluded as a separate product. No undocumented same-object merge.",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P052",
+      "source": "https://commons.wikimedia.org/wiki/File:OutDoor_2018,_Friedrichshafen_(1X7A0327).jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P053",
+      "source": "https://commons.wikimedia.org/wiki/File:My_mother_had_these_hats_made..._-_Flickr_-_caterina.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P054",
+      "source": "https://commons.wikimedia.org/wiki/File:0fdvew.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P055",
+      "source": "https://commons.wikimedia.org/wiki/File:Pozn%C3%A1vac%C3%AD_znamen%C3%AD_fotografa_01.jpg",
+      "admitted": false,
+      "reason": "Additional source view of another admitted object; excluded as a separate product. No undocumented same-object merge.",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P056",
+      "source": "https://commons.wikimedia.org/wiki/File:KepsAnnaLindhMurder.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P057",
+      "source": "https://commons.wikimedia.org/wiki/File:ArchaRelikvieCepice.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P058",
+      "source": "https://commons.wikimedia.org/wiki/File:Skyted,_AIX_2023,_Hamburg_(PEW37875).jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P059",
+      "source": "https://commons.wikimedia.org/wiki/File:Snapback_Hat.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P060",
+      "source": "https://commons.wikimedia.org/wiki/File:Dakar2010.JPG",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P061",
+      "source": "https://commons.wikimedia.org/wiki/File:LibreOffice_baseball_cap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P062",
+      "source": "https://commons.wikimedia.org/wiki/File:S_16687108.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P063",
+      "source": "https://commons.wikimedia.org/wiki/File:Advanced_Computer_Techniques_baseball_cap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P064",
+      "source": "https://commons.wikimedia.org/wiki/File:Barotac_Viejo_Dam_CIMG0351.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P065",
+      "source": "https://commons.wikimedia.org/wiki/File:Cool_Guys_(3067133403).jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P066",
+      "source": "https://commons.wikimedia.org/wiki/File:A_sichere_Wiesn_2019,_1.jpeg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P067",
+      "source": "https://commons.wikimedia.org/wiki/File:Baseball_cap_sold_by_Army_of_Russia%27s_merchandizing_brand,_that_somehow_made_its_way_into_battleship_Mikasa.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P068",
+      "source": "https://commons.wikimedia.org/wiki/File:HK_Wan_Chai_evening_Cross_Street_outdoor_Wan_Chai_Market_Daisy_flowers_hats_April-2011.JPG",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P069",
+      "source": "https://commons.wikimedia.org/wiki/File:SCO_Group_two_baseball_caps.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P070",
+      "source": "https://commons.wikimedia.org/wiki/File:Madras_plaid_baseball_cap_by_Polo_Ralph_Lauren.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P071",
+      "source": "https://commons.wikimedia.org/wiki/File:SCDF_cap_front.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P072",
+      "source": "https://commons.wikimedia.org/wiki/File:Blue_baseball_cap_on_wooden_table.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P073",
+      "source": "https://commons.wikimedia.org/wiki/File:Hat_and_Pint_at_Eden_Festival_in_2014.JPG",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P074",
+      "source": "https://commons.wikimedia.org/wiki/File:Revolution_Hat.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P075",
+      "source": "https://commons.wikimedia.org/wiki/File:Jejecap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P076",
+      "source": "https://commons.wikimedia.org/wiki/File:Becherovka_cap_(1).jpg",
+      "admitted": false,
+      "reason": "Additional source view of another admitted object; excluded as a separate product. No undocumented same-object merge.",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P077",
+      "source": "https://commons.wikimedia.org/wiki/File:Hat.JPG",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P078",
+      "source": "https://commons.wikimedia.org/wiki/File:Cornell_University_baseball_cap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P079",
+      "source": "https://commons.wikimedia.org/wiki/File:Navy_blue_baseball_cap_with_%22Canada_Is_Not_For_Sale%22_embroidery.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P080",
+      "source": "https://commons.wikimedia.org/wiki/File:Atlanta_(42644240400).jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P081",
+      "source": "https://commons.wikimedia.org/wiki/File:OutDoor_2018,_Friedrichshafen_(1X7A0201).jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P082",
+      "source": "https://commons.wikimedia.org/wiki/File:Novell_baseball_cap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P083",
+      "source": "https://commons.wikimedia.org/wiki/File:Tres_Fronteras_hats.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P084",
+      "source": "https://commons.wikimedia.org/wiki/File:Cells_at_Work!_costumes_20181215a.jpg",
+      "admitted": false,
+      "reason": "AI admission review: group, unrelated scene or cap too small for this product benchmark",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P085",
+      "source": "https://commons.wikimedia.org/wiki/File:Kmart_Kids_Race_Against_Drugs_cap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P086",
+      "source": "https://commons.wikimedia.org/wiki/File:The_185th_FW_NASCAR_hat.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P087",
+      "source": "https://commons.wikimedia.org/wiki/File:SD_Participates_in_Troop_PT_on_Omaha_Beach,_Meets_with_UK_and_French_Counterparts,_Delivers_Remarks_at_D-Day_Ceremonies_(9091006).jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P088",
+      "source": "https://commons.wikimedia.org/wiki/File:Jesse_Vernon%27s_New_York_Jets_cap.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P089",
+      "source": "https://commons.wikimedia.org/wiki/File:NBI_-_4.jpg",
+      "admitted": false,
+      "reason": "Additional source view of another admitted object; excluded as a separate product. No undocumented same-object merge.",
+      "reviewer": "AI development admission review, not a human attribute label"
+    },
+    {
+      "sourceCandidateId": "P090",
+      "source": "https://commons.wikimedia.org/wiki/File:Baseball_Cap_PaRacorD_%C2%AE.jpg",
+      "admitted": true,
+      "reason": "Actual cap photograph; observed lighting, obstruction and ambiguity retained",
+      "reviewer": "AI development admission review, not a human attribute label"
+    }
+  ],
+  "admitted_products": 60,
+  "photo_count": 74,
+  "protocol": {
+    "schema": "threadflo.classification-replay.v1",
+    "model": "jev-1.14.0",
+    "taxonomy": "headwear.cap@1.0.0",
+    "taxonomySha256": "be3209091fe2cb9735faf1fefa18240aaedb8075a3d14a96b6f5c5f1f923f711",
+    "questionVersion": "cap-classification-1.0.0",
+    "preprocessing": "capture-v2.1:providerImage-jpeg94-max1568-min280-v1",
+    "maxQuestionsPerRequest": 8,
+    "highConfidenceDiagnosticThreshold": 0.8,
+    "confidenceChangesSelection": false,
+    "maxCombinedUsd": 5,
+    "runpodUsd": 0,
+    "wireRule": "Only ordered images, neutral photo references and the frozen questions/options. Product IDs, titles, source text, methods and labels are local bookkeeping, never provider inputs."
+  },
+  "near_duplicate_policy": "Exact byte duplicates excluded by collector. Obvious source variants/illustrations/groups excluded in pre-inference AI admission. No claim of an independently audited complete near-duplicate search."
+}

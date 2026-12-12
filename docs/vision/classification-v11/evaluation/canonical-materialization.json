@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "profiles": 108,
+  "unacceptedRegions": 17,
+  "partialLocalizationRuns": 3,
+  "reviewEvents": 0,
+  "hostedWrites": 0,
+  "originalReceiptsPreserved": true
+}

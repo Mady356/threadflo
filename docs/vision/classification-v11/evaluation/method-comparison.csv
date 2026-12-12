@@ -1,0 +1,11 @@
+split,method,products,fieldSlots,proposed,bothAIVisible,visibleProposed,scoredProposals,exactAgreement,incorrectVsAIConsensus,unsupportedAgainstBothAI,note
+development,A,17,748,499,506,452,368,176,192,13,B only true multiview products; do not compare its aggregate with the larger A/C cohort
+development,B,7,308,205,201,182,148,76,72,8,B only true multiview products; do not compare its aggregate with the larger A/C cohort
+development,C,17,748,503,506,455,368,177,191,12,B only true multiview products; do not compare its aggregate with the larger A/C cohort
+development,D,17,748,67,506,12,9,0,9,3,B only true multiview products; do not compare its aggregate with the larger A/C cohort
+development,E,17,748,515,516,407,328,178,150,14,B only true multiview products; do not compare its aggregate with the larger A/C cohort
+heldout,A,13,572,374,413,358,304,145,159,3,B only true multiview products; do not compare its aggregate with the larger A/C cohort
+heldout,B,2,88,63,59,55,48,28,20,0,B only true multiview products; do not compare its aggregate with the larger A/C cohort
+heldout,C,13,572,383,413,362,308,146,162,4,B only true multiview products; do not compare its aggregate with the larger A/C cohort
+heldout,D,13,572,48,413,9,7,0,7,2,B only true multiview products; do not compare its aggregate with the larger A/C cohort
+heldout,E,13,572,369,413,309,266,147,119,5,B only true multiview products; do not compare its aggregate with the larger A/C cohort

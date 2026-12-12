@@ -1,0 +1,490 @@
+{
+  "product": "P030",
+  "sha256": "4cc713758dc7c640ace848f14d0b7f0966f9eb58c78f9b4bd56366ae0f1079d3",
+  "pipeline": "surface-v1",
+  "elapsedMs": 411.89016600000105,
+  "primaryColour": "red",
+  "selection": "largest unverified surface by coverage; silver_tone mapped to grey before comparison",
+  "surfaces": [
+    {
+      "id": "region:surface:0:4cc71375",
+      "coverage": 0.1341496598639456,
+      "colour": {
+        "groundDistribution": {
+          "count": 17696,
+          "mean": [
+            42.806,
+            64.977,
+            39.963
+          ],
+          "covariance": [
+            [
+              22.939,
+              23.89,
+              15.248
+            ],
+            [
+              23.89,
+              25.807,
+              18.284
+            ],
+            [
+              15.248,
+              18.284,
+              23.346
+            ]
+          ],
+          "quantiles": {
+            "p10": [
+              36.038,
+              57.722,
+              33.412
+            ],
+            "p50": [
+              43.513,
+              65.605,
+              40.241
+            ],
+            "p90": [
+              48.628,
+              71.167,
+              45.842
+            ]
+          },
+          "displayHexRange": [
+            "#aa1023",
+            "#cb1728",
+            "#e31b2a"
+          ]
+        },
+        "dominantVisualFamily": "red",
+        "representativeColor": "#c91627",
+        "accentColors": [
+          "#00040a",
+          "#2b0e15",
+          "#7a3c3b"
+        ],
+        "localColorRegions": [
+          "region:surface:0:4cc71375:motif:0",
+          "region:surface:0:4cc71375:motif:1",
+          "region:surface:0:4cc71375:motif:2",
+          "region:surface:0:4cc71375:motif:3"
+        ]
+      },
+      "quality": 0.6
+    },
+    {
+      "id": "region:surface:1:4cc71375",
+      "coverage": 0.0934618291761149,
+      "colour": {
+        "groundDistribution": {
+          "count": 12332,
+          "mean": [
+            42.801,
+            23.358,
+            -61.324
+          ],
+          "covariance": [
+            [
+              126.444,
+              -73.416,
+              -13.48
+            ],
+            [
+              -73.416,
+              71.17,
+              -16.069
+            ],
+            [
+              -13.48,
+              -16.069,
+              49.019
+            ]
+          ],
+          "quantiles": {
+            "p10": [
+              27.604,
+              12.279,
+              -67.807
+            ],
+            "p50": [
+              43.43,
+              23.572,
+              -62.477
+            ],
+            "p90": [
+              57.199,
+              34.774,
+              -54.264
+            ]
+          },
+          "displayHexRange": [
+            "#0044ac",
+            "#2f60d0",
+            "#8f78e9"
+          ]
+        },
+        "dominantVisualFamily": "blue",
+        "representativeColor": "#3779e7",
+        "accentColors": [
+          "#001134",
+          "#4c2a26",
+          "#c28a75"
+        ],
+        "localColorRegions": [
+          "region:surface:1:4cc71375:motif:0",
+          "region:surface:1:4cc71375:motif:1",
+          "region:surface:1:4cc71375:motif:2"
+        ]
+      },
+      "quality": 0.6
+    },
+    {
+      "id": "region:surface:2:4cc71375",
+      "coverage": 0.051156462585034014,
+      "colour": {
+        "groundDistribution": {
+          "count": 6421,
+          "mean": [
+            69.792,
+            6.566,
+            16.975
+          ],
+          "covariance": [
+            [
+              43.038,
+              -15.615,
+              4.68
+            ],
+            [
+              -15.615,
+              30.974,
+              -18.195
+            ],
+            [
+              4.68,
+              -18.195,
+              39.681
+            ]
+          ],
+          "quantiles": {
+            "p10": [
+              61.36,
+              -0.385,
+              8.439
+            ],
+            "p50": [
+              69.199,
+              7.12,
+              17.612
+            ],
+            "p90": [
+              78.728,
+              13.47,
+              24.528
+            ]
+          },
+          "displayHexRange": [
+            "#9a9485",
+            "#c2a48a",
+            "#ebb996"
+          ]
+        },
+        "dominantVisualFamily": "beige",
+        "representativeColor": "#c2a68c",
+        "accentColors": [
+          "#26262a",
+          "#9a7771",
+          "#c08375"
+        ],
+        "localColorRegions": [
+          "region:surface:2:4cc71375:motif:0",
+          "region:surface:2:4cc71375:motif:1",
+          "region:surface:2:4cc71375:motif:2",
+          "region:surface:2:4cc71375:motif:3",
+          "region:surface:2:4cc71375:motif:4",
+          "region:surface:2:4cc71375:motif:5",
+          "region:surface:2:4cc71375:motif:6",
+          "region:surface:2:4cc71375:motif:7",
+          "region:surface:2:4cc71375:motif:8",
+          "region:surface:2:4cc71375:motif:9",
+          "region:surface:2:4cc71375:motif:10",
+          "region:surface:2:4cc71375:motif:11",
+          "region:surface:2:4cc71375:motif:12",
+          "region:surface:2:4cc71375:motif:13",
+          "region:surface:2:4cc71375:motif:14",
+          "region:surface:2:4cc71375:motif:15",
+          "region:surface:2:4cc71375:motif:16",
+          "region:surface:2:4cc71375:motif:17",
+          "region:surface:2:4cc71375:motif:18",
+          "region:surface:2:4cc71375:motif:19"
+        ]
+      },
+      "quality": 0.6
+    },
+    {
+      "id": "region:surface:3:4cc71375",
+      "coverage": 0.061912320483749055,
+      "colour": {
+        "groundDistribution": {
+          "count": 8091,
+          "mean": [
+            28.156,
+            47.283,
+            21.484
+          ],
+          "covariance": [
+            [
+              44.126,
+              49.754,
+              38.011
+            ],
+            [
+              49.754,
+              70.372,
+              58.096
+            ],
+            [
+              38.011,
+              58.096,
+              82.951
+            ]
+          ],
+          "quantiles": {
+            "p10": [
+              17.273,
+              32.798,
+              8.034
+            ],
+            "p50": [
+              29.883,
+              50.201,
+              23.914
+            ],
+            "p90": [
+              34.367,
+              55.401,
+              31.238
+            ]
+          },
+          "displayHexRange": [
+            "#550f20",
+            "#8e0f24",
+            "#a21123"
+          ]
+        },
+        "dominantVisualFamily": "red",
+        "representativeColor": "#851024",
+        "accentColors": [
+          "#2a0a16",
+          "#3b0c19",
+          "#450d18"
+        ],
+        "localColorRegions": [
+          "region:surface:3:4cc71375:motif:0",
+          "region:surface:3:4cc71375:motif:1",
+          "region:surface:3:4cc71375:motif:2",
+          "region:surface:3:4cc71375:motif:3",
+          "region:surface:3:4cc71375:motif:4",
+          "region:surface:3:4cc71375:motif:5",
+          "region:surface:3:4cc71375:motif:6"
+        ]
+      },
+      "quality": 0.6
+    },
+    {
+      "id": "region:surface:4:4cc71375",
+      "coverage": 0.04090702947845805,
+      "colour": {
+        "groundDistribution": {
+          "count": 4909,
+          "mean": [
+            33.247,
+            0.39,
+            -16.407
+          ],
+          "covariance": [
+            [
+              158.785,
+              -63.406,
+              17.534
+            ],
+            [
+              -63.406,
+              81.78,
+              -38.462
+            ],
+            [
+              17.534,
+              -38.462,
+              86.014
+            ]
+          ],
+          "quantiles": {
+            "p10": [
+              16.106,
+              -9.928,
+              -29.804
+            ],
+            "p50": [
+              33.525,
+              -0.827,
+              -15.632
+            ],
+            "p90": [
+              49.978,
+              13.012,
+              -4.969
+            ]
+          },
+          "displayHexRange": [
+            "#002e53",
+            "#3d5067",
+            "#897080"
+          ]
+        },
+        "dominantVisualFamily": "navy",
+        "representativeColor": "#3f5068",
+        "accentColors": [
+          "#001726",
+          "#6c7d89",
+          "#e2ccd0"
+        ],
+        "localColorRegions": [
+          "region:surface:4:4cc71375:motif:0",
+          "region:surface:4:4cc71375:motif:1",
+          "region:surface:4:4cc71375:motif:2",
+          "region:surface:4:4cc71375:motif:3",
+          "region:surface:4:4cc71375:motif:4",
+          "region:surface:4:4cc71375:motif:5",
+          "region:surface:4:4cc71375:motif:6",
+          "region:surface:4:4cc71375:motif:7",
+          "region:surface:4:4cc71375:motif:8",
+          "region:surface:4:4cc71375:motif:9",
+          "region:surface:4:4cc71375:motif:10",
+          "region:surface:4:4cc71375:motif:11",
+          "region:surface:4:4cc71375:motif:12",
+          "region:surface:4:4cc71375:motif:13",
+          "region:surface:4:4cc71375:motif:14",
+          "region:surface:4:4cc71375:motif:15",
+          "region:surface:4:4cc71375:motif:16",
+          "region:surface:4:4cc71375:motif:17",
+          "region:surface:4:4cc71375:motif:18",
+          "region:surface:4:4cc71375:motif:19",
+          "region:surface:4:4cc71375:motif:20",
+          "region:surface:4:4cc71375:motif:21",
+          "region:surface:4:4cc71375:motif:22",
+          "region:surface:4:4cc71375:motif:23",
+          "region:surface:4:4cc71375:motif:24",
+          "region:surface:4:4cc71375:motif:25",
+          "region:surface:4:4cc71375:motif:26",
+          "region:surface:4:4cc71375:motif:27",
+          "region:surface:4:4cc71375:motif:28"
+        ]
+      },
+      "quality": 0.6
+    }
+  ],
+  "embedding": {
+    "id": "image:4cc713758dc7:explicit",
+    "subjectType": "image",
+    "subjectId": "image:4cc713758dc7",
+    "level": "whole",
+    "modelId": "threadflo.explicit-visual-64",
+    "modelVersion": "surface-v1",
+    "dimension": 64,
+    "preprocessing": {
+      "color": "CIELAB-D65",
+      "mask": true
+    },
+    "normalization": "l2",
+    "vector": [
+      0.3450901,
+      0.0226204,
+      0.0641349,
+      0.0975906,
+      0.032886,
+      0.0217431,
+      0.0121468,
+      0.0020848,
+      0,
+      0,
+      0.0010266,
+      0.317875,
+      0.1569816,
+      0.07625,
+      0.0461634,
+      0,
+      0,
+      0.0211461,
+      0.0363545,
+      0.365083,
+      0.0975228,
+      0.0781901,
+      0,
+      0,
+      0.0588066,
+      0.0696956,
+      0.0844675,
+      0.0703357,
+      0.0599852,
+      0.0909112,
+      0.0962719,
+      0.0678169,
+      0.0667265,
+      0.0183702,
+      0.0178482,
+      0.0055673,
+      0.0000233,
+      0,
+      0.0030355,
+      0.0002244,
+      0.1101559,
+      0.0220651,
+      0.2535079,
+      0.1207178,
+      0.1585661,
+      0.1625726,
+      0.0308545,
+      0.0335844,
+      0.0720083,
+      0.0133208,
+      0.2882172,
+      0.2011702,
+      0.2284646,
+      0.2365491,
+      0.139684,
+      0.1432789,
+      0.0247522,
+      0.022043,
+      0.2502635,
+      0.1153168,
+      0.1392348,
+      0.080818,
+      0.0584423,
+      0.0300017
+    ],
+    "sourceBox": {
+      "x": 0,
+      "y": 0,
+      "width": 960,
+      "height": 1280
+    },
+    "provenance": {
+      "pipelineVersion": "surface-v1",
+      "runId": "f495838c-4ef8-4d5c-859c-38ad043f0d59",
+      "modelId": "threadflo.surface-cv",
+      "modelVersion": "surface-v1",
+      "sourceAssetId": "image:4cc713758dc7",
+      "sourceRegionId": null,
+      "createdAt": "2026-12-12T07:24:10.614Z",
+      "mode": "VISUAL_ONLY",
+      "evidenceChannel": "pixels"
+    }
+  },
+  "limitations": [
+    "Surface candidates are not products, components, or confirmed textiles.",
+    "No OCR. Visible writing is forbidden semantic evidence; no automatic text detector is claimed.",
+    "Occlusion order, skin/mannequins, neutral textiles and complex backgrounds may be unresolved."
+  ]
+}

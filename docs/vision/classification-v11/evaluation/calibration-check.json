@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "developmentProducts": 3,
+  "completed": 21,
+  "model": "jev-1.14.0",
+  "inputTokens": 203614,
+  "outputTokens": 41944,
+  "estimatedUsd": 0.008551788000000001,
+  "meanMs": 139.82722809523807,
+  "imageContract": "all request receipts retain ordered original+prepared image hashes, raw judgments and provider IDs",
+  "estimatedFullRunUpperBoundUsd": 2,
+  "notSettledBilling": true
+}

@@ -36,9 +36,9 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
    try{await publish(`import:${key}`, 'processing',latest.revision,document);return;}catch(e){if((e as {code?:string}).code!=='40001'||n===3)throw e;}
   }
  }
- const files:(VisionFile&{assetId:string;source:Awaited<ReturnType<typeof prepareCaptureImage>>['source']})[]=[];
+ const files:(VisionFile&{assetId:string;originalBytes:Buffer;source:Awaited<ReturnType<typeof prepareCaptureImage>>['source']})[]=[];
  for(const id of input.assetIds){ctx.signal.throwIfAborted();const row=await captureAsset(actor,id);const bytes=await sourceBytes(actor,row);const prepared=await prepareCaptureImage(bytes,row.metadata?.original?.sha256);
-  files.push({assetId:id,name:`${id}.jpg`,mime:'image/jpeg',...prepared});
+  files.push({assetId:id,originalBytes:bytes,name:`${id}.jpg`,mime:'image/jpeg',...prepared});
  }
 
  if(input.capQueryAssetId){
@@ -60,6 +60,12 @@ export async function runCaptureGarment(job:GarmentJob,ctx:WorkerContext){
   stages.push({id:'cap_design_match',status:match.outcome==='processing_error'?'failed':'ready'});
   await publish('complete','needs_review');return;
  }
+
+ // Optional enrichment uses the same leased job, profile CAS and existing review controls.
+ // It has no operational identity or inventory writer. The ordinary SAM/DINO/colour stages remain intact.
+ const {enrichCapturedProduct}=await import('./product-classification-worker');
+ try{await enrichCapturedProduct({job,ctx,files,output,actor:()=>workerActor(job),publish});}
+ catch{ctx.signal.throwIfAborted();output.productClassification={...output.productClassification,status:'processing_error',error:'Classification could not complete; saved originals and ordinary analysis are retained.'};await publish('classification:unavailable');}
 
  // An explicitly pinned, registry-approved head is evaluated only in shadow.
  const categoryPin=process.env.THREADFLO_VISION_SHADOW_CATEGORY_PIN?.match(/^([a-zA-Z0-9._-]{1,100})@([a-zA-Z0-9._-]{1,100})$/);

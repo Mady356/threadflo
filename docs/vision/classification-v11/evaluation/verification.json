@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "classificationSlots": 1155,
+  "uniquePaidClassificationReceipts": 1148,
+  "identicalSlotsReused": 7,
+  "allOrderedOriginalAndPreparedHashesVerified": true,
+  "allExactQuestionsAndModelVerified": true,
+  "networkRequests": 0
+}
