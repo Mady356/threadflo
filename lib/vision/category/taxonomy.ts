@@ -1,4 +1,5 @@
 import cap from "./taxonomies/cap.v1.json";
+import cap11 from "./taxonomies/cap.v1.1.json";
 import type { EvidenceSource, VisualProtocol } from "./protocol";
 import { CAP_V0 } from "./cap";
 
@@ -30,6 +31,8 @@ export type AttributeTaxonomy = {
   sources: string[];
 };
 export const CAP_TAXONOMY = cap as AttributeTaxonomy;
+export const CAP_TAXONOMY_11 = cap11 as AttributeTaxonomy;
+export function taxonomyVersion(version:string){return version===CAP_TAXONOMY.version?CAP_TAXONOMY:version===CAP_TAXONOMY_11.version?CAP_TAXONOMY_11:null;}
 export const attributeById = (id: string, taxonomy = CAP_TAXONOMY) =>
   taxonomy.attributes.find((a) => a.id === id);
 
@@ -115,3 +118,6 @@ export function resolveAttributeAlias(
   );
   return matches.length === 1 ? matches[0].id : null;
 }
+
+/** Separate provisional id keeps existing cap-v1 default resolution frozen. */
+export const CAP_V11:VisualProtocol={...CAP_V1,protocolId:'cap-v1.1',version:'1.1.0',attributes:CAP_TAXONOMY_11.attributes.map(a=>({key:a.id,values:Array.isArray(a.permitted_values)?a.permitted_values:'structured',selection:a.selection,sources:[...new Set(a.evidence_sources.map(source))],views:a.photographic_views,region:a.region==='rear'?null:a.region,productAttribute:null,note:a.definition}))};

@@ -1,0 +1,2007 @@
+{
+  "schema": "threadflo.attribute-taxonomy.v1",
+  "id": "headwear.cap",
+  "version": "1.1.0",
+  "status": "development_evaluation",
+  "supersedes": "headwear.cap@1.0.0; frozen baseline retained",
+  "categories": [
+    "headwear.cap"
+  ],
+  "category_attribute_schema": "headwear.cap.v1",
+  "sources": [
+    "https://www.urbanmonkey.com/en-us/collections/collab-caps",
+    "https://www.urbanmonkey.com/collections/snapback-caps/products/metal-head-trucker",
+    "https://www.neweracap.com.sg/pages/silhouette-guide-find-your-fit",
+    "https://shop.thesouledstore.com/en-us/collections/caps",
+    "https://www.bonkerscorner.com/collections/caps"
+  ],
+  "aliases": {
+    "dad_hat": "cap.style:dad",
+    "snapback": "cap.closure:plastic_snap",
+    "strapback": "cap.closure:fabric_strap"
+  },
+  "merchant_alias_policy": "Tenant-scoped aliases map to stable IDs. Preserve original wording. Ambiguous aliases require review; never rewrite global IDs or historical versions.",
+  "version_policy": "Published versions are immutable. Additions/alias changes require a new version; breaking value semantics require a major version. Cache keys pin full taxonomy and question hashes.",
+  "excluded_claims": [
+    "brand_authenticity",
+    "licence_authenticity",
+    "wearer_demographics"
+  ],
+  "attributes": [
+    {
+      "id": "cap.headwear_type",
+      "name": "Headwear type",
+      "definition": "Distinguish a brimmed cap from a bucket, visor, beanie or other headwear.",
+      "classification_criteria": "Baseball cap: fabric crown with an attached forward bill, including cylindrical pillbox sports styles. Flat cap: low crown extending over a short bill; newsboy is a subtype. Do not confuse a flat brim with a flat cap. Bucket: a brim encircling the crown. Visor: forward bill with open top. Beanie: knitted brimless head covering.",
+      "permitted_values": [
+        "baseball_cap",
+        "bucket_hat",
+        "visor",
+        "beanie",
+        "flat_cap",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.style",
+      "name": "Style associations",
+      "definition": "Visual style associations may coexist. Dad describes a soft low silhouette; trucker requires visible mesh. Snapback and fitted are not styles here.",
+      "classification_criteria": "Visual style associations may coexist. Dad describes a soft low silhouette; trucker requires visible mesh. Snapback and fitted are not styles here.",
+      "permitted_values": [
+        "classic_baseball",
+        "dad",
+        "trucker",
+        "camper",
+        "cycling",
+        "military",
+        "sport",
+        "fashion",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side",
+        "rear"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.crown.structure",
+      "name": "Crown structure",
+      "definition": "Apparent support of the crown; do not claim a particular internal stiffener.",
+      "classification_criteria": "Apparent support of the crown; do not claim a particular internal stiffener.",
+      "permitted_values": [
+        "structured",
+        "unstructured",
+        "partly_structured"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "crown",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.crown.profile",
+      "name": "Crown height",
+      "definition": "Relative apparent low, medium or high crown in a usable side view; not a centimetre measurement.",
+      "classification_criteria": "Apparent crown height relative to its width in a usable side or three-quarter view: low/shallow, medium, or tall. Perspective, a filled crown and tilt may make the classification uncertain. No exact physical height claim.",
+      "permitted_values": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "crown",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.crown.shape",
+      "name": "Crown shape",
+      "definition": "Describe the visible crown profile independently of closure.",
+      "classification_criteria": "Describe the visible crown profile independently of closure.",
+      "permitted_values": [
+        "rounded",
+        "boxy",
+        "pinched_front",
+        "dome",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "crown",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.panel_count",
+      "name": "Panel count",
+      "definition": "Count the complete construction seams only when the crown is sufficiently exposed; do not infer six from a front seam.",
+      "classification_criteria": "Total sewn construction panels, only when seam layout across the available views uniquely establishes the count. Count seams/panels, not eyelets or logos. Typical six-panel construction is not proof; obscured seams make the total unresolved.",
+      "permitted_values": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "top",
+        "rear"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "crown",
+      "aliases": [
+        "panels"
+      ],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.visor.shape",
+      "name": "Brim shape",
+      "definition": "Visible curvature of the brim; manufacturing pre-curving cannot be established from appearance.",
+      "classification_criteria": "Visible curvature only. Short and long refer to the independent brim-length field. A narrow bill can be flat or curved. Do not infer manufacturing pre-curving.",
+      "permitted_values": [
+        "flat",
+        "curved",
+        "none",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "visor",
+      "aliases": [
+        "brim_shape",
+        "bill_shape"
+      ],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.visor.length",
+      "name": "Relative brim length",
+      "definition": "Apparent short, regular or long brim relative to the crown; physical length requires measurement.",
+      "classification_criteria": "Apparent short, regular or long brim relative to the crown; physical length requires measurement.",
+      "permitted_values": [
+        "short",
+        "regular",
+        "long"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "visor",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.back.construction",
+      "name": "Back construction",
+      "definition": "Describe the photographed rear independently of the closure hardware.",
+      "classification_criteria": "Record visible rear construction independently: fabric opening and mesh can coexist. closed_fabric and open_fabric describe the observed fabric portion; mesh describes a visible mesh portion. A front image establishes none of these.",
+      "permitted_values": [
+        "closed_fabric",
+        "open_fabric",
+        "mesh",
+        "mixed",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "rear",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "rear",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.closure",
+      "name": "Closure mechanism",
+      "definition": "Use the visible adjustment mechanism. A strap can also have a buckle; record compatible mechanisms separately.",
+      "classification_criteria": "Use the visible adjustment mechanism. A strap can also have a buckle; record compatible mechanisms separately.",
+      "permitted_values": [
+        "plastic_snap",
+        "fabric_strap",
+        "metal_buckle",
+        "hook_and_loop",
+        "elastic",
+        "drawcord",
+        "zip",
+        "closed_no_adjuster",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "rear"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "closure",
+      "aliases": [
+        "snapback",
+        "strapback",
+        "velcro"
+      ],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.eyelets",
+      "name": "Eyelets",
+      "definition": "Visible ventilation construction; unseen panels do not establish absence.",
+      "classification_criteria": "Visible ventilation construction; unseen panels do not establish absence.",
+      "permitted_values": [
+        "embroidered",
+        "metal",
+        "perforations",
+        "none_visible",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "top",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "crown",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.top_button",
+      "name": "Top button",
+      "definition": "A top button is visibly present or the complete exposed top visibly lacks it.",
+      "classification_criteria": "A top button is visibly present or the complete exposed top visibly lacks it.",
+      "permitted_values": [
+        "present",
+        "absent"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "top"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "crown",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.construction.details",
+      "name": "Construction details",
+      "definition": "Visible additional physical construction features; none on one side says nothing about hidden sides.",
+      "classification_criteria": "Visible additional physical construction features; none on one side says nothing about hidden sides.",
+      "permitted_values": [
+        "piping",
+        "contrast_stitching",
+        "quilted",
+        "rope_trim",
+        "ear_flaps",
+        "pocket",
+        "reflective_trim",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side",
+        "rear",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.sweatband",
+      "name": "Sweatband appearance",
+      "definition": "Visible internal sweatband appearance only; technical absorbency needs supplied evidence.",
+      "classification_criteria": "Visible internal sweatband appearance only; technical absorbency needs supplied evidence.",
+      "permitted_values": [
+        "fabric",
+        "mesh",
+        "padded",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "interior"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "interior",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.colour.primary",
+      "name": "Primary photographic colour",
+      "definition": "Apparent primary colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "classification_criteria": "Apparent primary colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "permitted_values": [
+        "black",
+        "white",
+        "grey",
+        "ivory",
+        "beige",
+        "brown",
+        "red",
+        "maroon",
+        "orange",
+        "yellow",
+        "green",
+        "olive",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "pink",
+        "multicolour",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side",
+        "rear"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "observable",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.colour.secondary",
+      "name": "Secondary photographic colour",
+      "definition": "Apparent secondary colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "classification_criteria": "Apparent secondary colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "permitted_values": [
+        "black",
+        "white",
+        "grey",
+        "ivory",
+        "beige",
+        "brown",
+        "red",
+        "maroon",
+        "orange",
+        "yellow",
+        "green",
+        "olive",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "pink",
+        "multicolour",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side",
+        "rear"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "observable",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.colour.crown",
+      "name": "Crown photographic colour",
+      "definition": "Apparent crown colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "classification_criteria": "Apparent crown colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "permitted_values": [
+        "black",
+        "white",
+        "grey",
+        "ivory",
+        "beige",
+        "brown",
+        "red",
+        "maroon",
+        "orange",
+        "yellow",
+        "green",
+        "olive",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "pink",
+        "multicolour",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side",
+        "rear"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "observable",
+      "region": "crown",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.colour.visor",
+      "name": "Visor photographic colour",
+      "definition": "Apparent visor colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "classification_criteria": "Apparent visor colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "permitted_values": [
+        "black",
+        "white",
+        "grey",
+        "ivory",
+        "beige",
+        "brown",
+        "red",
+        "maroon",
+        "orange",
+        "yellow",
+        "green",
+        "olive",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "pink",
+        "multicolour",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "side",
+        "front"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "observable",
+      "region": "visor",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.colour.artwork",
+      "name": "Artwork photographic colour",
+      "definition": "Apparent artwork colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "classification_criteria": "Apparent artwork colour in this photograph under its lighting. It is not a calibrated fabric or official colourway name.",
+      "permitted_values": [
+        "black",
+        "white",
+        "grey",
+        "ivory",
+        "beige",
+        "brown",
+        "red",
+        "maroon",
+        "orange",
+        "yellow",
+        "green",
+        "olive",
+        "teal",
+        "blue",
+        "navy",
+        "purple",
+        "pink",
+        "multicolour",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "observable",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.colour.distribution",
+      "name": "Colour distribution",
+      "definition": "Visible spatial distribution of colours; do not infer hidden panels.",
+      "classification_criteria": "Colour arrangement of the visible cap fabric, excluding background. two_tone counts two fields; colour_blocked describes arrangement, so both may apply. An isolated emblem does not by itself make the fabric multicolour_pattern.",
+      "permitted_values": [
+        "solid_field",
+        "two_tone",
+        "colour_blocked",
+        "gradient",
+        "multicolour_pattern",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side",
+        "rear"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "observable",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.colour.contrast",
+      "name": "Colour contrast",
+      "definition": "Relative observed contrast between visible components and decoration.",
+      "classification_criteria": "Photographic tonal contrast within the supported cap mask: CIELAB lightness p95-p05 below 20 low, 20\u201345 medium, above 45 high. Lighting and shadows can cause contrast; this is not calibrated fabric reflectance.",
+      "permitted_values": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "calculated",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.colour.saturation",
+      "name": "Colour saturation",
+      "definition": "Photographic saturation, not permanent product dye saturation.",
+      "classification_criteria": "Photographic chroma of the supported cap region: median CIELAB sqrt(a\u00b2+b\u00b2), below 12 muted, 12\u201335 medium, above 35 vivid. No calibrated physical colour claim.",
+      "permitted_values": [
+        "muted",
+        "medium",
+        "vivid"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "calculated",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.colour.palette",
+      "name": "Measured palette",
+      "definition": "Measured photographic sRGB/CIELAB palette with method, image/region and proportions; never physical calibration.",
+      "classification_criteria": "Measured photographic sRGB/CIELAB palette with method, image/region and proportions; never physical calibration.",
+      "permitted_values": {
+        "type": "palette",
+        "space": "CIELAB_D65_sRGB",
+        "max_colours": 8
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side",
+        "rear",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "calculated",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.pattern",
+      "name": "Surface patterns",
+      "definition": "Patterns can coexist on independent panels or decorations; a solid field can have a patterned brim.",
+      "classification_criteria": "Pattern of the cap fabric: isolated logos are decoration, not all-over fabric pattern. Compatible patterns on different visible regions may coexist. solid refers to the inspected fabric region only and cannot establish hidden surfaces.",
+      "permitted_values": [
+        "solid",
+        "camouflage",
+        "stripes",
+        "checks",
+        "floral",
+        "animal",
+        "geometric",
+        "all_over_graphic",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side",
+        "rear"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.texture",
+      "name": "Surface texture appearance",
+      "definition": "Describe what the surface resembles, without inferring fibre composition.",
+      "classification_criteria": "Visible surface appearance only. A denim-like appearance can coexist with twill-like weave. Material composition remains supplied. Fine texture unresolved at source resolution must be uncertain, not guessed.",
+      "permitted_values": [
+        "smooth",
+        "twill_like",
+        "ribbed",
+        "corduroy_like",
+        "denim_like",
+        "mesh",
+        "knit_like",
+        "suede_like",
+        "fleece_like",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "detail",
+        "side",
+        "front"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.finish",
+      "name": "Visible finish",
+      "definition": "Visible appearance only; washed/faded/distressed effects are not proof of a manufacturing process or damage history.",
+      "classification_criteria": "Visible appearance of wear/finish, not a manufacturing process assertion. Washed/faded/distressed/frayed can coexist; lighting may mimic fading. plain means no tested finish apparent on the inspected visible area, never a claim about unseen surfaces.",
+      "permitted_values": [
+        "washed_look",
+        "faded_look",
+        "distressed",
+        "frayed",
+        "acid_wash_look",
+        "coated_look",
+        "plain",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.presence",
+      "name": "Decoration visible",
+      "definition": "Presence or absence only on a photographed, exposed region. Plain front never means plain back.",
+      "classification_criteria": "Presence or absence only on a photographed, exposed region. Plain front never means plain back.",
+      "permitted_values": [
+        "present",
+        "absent_on_visible_region"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "observable",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.type",
+      "name": "Decoration forms",
+      "definition": "Independent decorations can combine text, emblems and graphics. Repeat per logical decoration region.",
+      "classification_criteria": "Independent decorations can combine text, emblems and graphics. Repeat per logical decoration region.",
+      "permitted_values": [
+        "wordmark",
+        "letter",
+        "emblem",
+        "illustration",
+        "photograph_print",
+        "abstract",
+        "character",
+        "number",
+        "badge",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.technique",
+      "name": "Decoration technique appearance",
+      "definition": "Visible evidence of technique on one decoration; small listing images cannot reliably distinguish flat from raised stitching.",
+      "classification_criteria": "Use embroidery_unspecified when thread stitching is visible but relief is unresolved. Flat/raised embroidery needs visible stitch and relief evidence, preferably detail/oblique views. Print is ink-like continuous artwork. A patch can be sewn and embroidered; retain compatible techniques for separate decorations. Do not infer subtype merely from a logo.",
+      "permitted_values": [
+        "embroidery_unspecified",
+        "flat_embroidery",
+        "raised_embroidery",
+        "print",
+        "woven_patch",
+        "embroidered_patch",
+        "leather_like_patch",
+        "rubber_like_patch",
+        "metal_badge",
+        "applique",
+        "rhinestones",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.placement",
+      "name": "Decoration placement",
+      "definition": "Record each independent visible placement, using wearer left/right only when orientation is established.",
+      "classification_criteria": "Locate decoration on a visible part of the cap. Left/right mean the cap wearer\u2019s side and require established orientation; use side_unspecified when orientation is unresolved. A crop alone cannot establish placement without its parent photo.",
+      "permitted_values": [
+        "front",
+        "rear",
+        "side_unspecified",
+        "left_side",
+        "right_side",
+        "visor_top",
+        "visor_under",
+        "top",
+        "all_over",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "top",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.coverage",
+      "name": "Relative decoration coverage",
+      "definition": "Fraction of the visible target region occupied by the decoration, not an unseen full-product area.",
+      "classification_criteria": "Projected decoration area relative to the visible cap region: below 5% small, 5\u201320% medium, above 20% large; all_over requires repeated decoration throughout the exposed cap. Bounding-box area is a proxy, not measured stitch coverage.",
+      "permitted_values": [
+        "small",
+        "medium",
+        "large",
+        "all_over"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "calculated",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.typography",
+      "name": "Typography appearance",
+      "definition": "Compatible type treatments may coexist within one visible decoration.",
+      "classification_criteria": "Classify legible cap lettering appearance. Serif/sans-serif, script, blackletter and handwritten refer to letter forms; block refers to weight/shape and may coexist with sans-serif. Do not read unrelated background signage.",
+      "permitted_values": [
+        "serif",
+        "sans_serif",
+        "script",
+        "blackletter",
+        "handwritten",
+        "block",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.visible_text",
+      "name": "Visible text transcription",
+      "definition": "Verbatim visible text with obscured characters marked unresolved; never infer from title or brand. Jev Choice cannot supply free-text OCR.",
+      "classification_criteria": "Transcribe visible characters on the cap only, preserving uncertainty and partial strings. Do not complete a word from brand memory, source titles or an unreadable remainder. OCR outputs remain unreviewed suggestions.",
+      "permitted_values": {
+        "type": "string",
+        "max_length": 300
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "observable",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Reviewed search, accessibility and creative claims",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.text_treatment",
+      "name": "Text treatment",
+      "definition": "Visible orientation, layering and finishing of text.",
+      "classification_criteria": "Visible orientation, layering and finishing of text.",
+      "permitted_values": [
+        "arched",
+        "straight",
+        "stacked",
+        "outline",
+        "filled",
+        "shadow",
+        "gradient",
+        "distressed",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.composition",
+      "name": "Composition",
+      "definition": "Arrangement of elements within the photographed region.",
+      "classification_criteria": "Arrangement of elements within the photographed region.",
+      "permitted_values": [
+        "centered",
+        "offset",
+        "symmetrical",
+        "asymmetrical",
+        "scattered",
+        "layered",
+        "all_over",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "observable",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.complexity",
+      "name": "Visual complexity",
+      "definition": "Descriptive complexity of one decoration; subjective, requires review.",
+      "classification_criteria": "Descriptive complexity of one decoration; subjective, requires review.",
+      "permitted_values": [
+        "minimal",
+        "moderate",
+        "complex"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "inferred",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.theme",
+      "name": "Artwork subjects and themes",
+      "definition": "Visible subject matter, not proof of brand licence, wearer preference or demographic identity.",
+      "classification_criteria": "Visible subject matter, not proof of brand licence, wearer preference or demographic identity.",
+      "permitted_values": [
+        "sports",
+        "music",
+        "nature",
+        "animals",
+        "travel",
+        "automotive",
+        "political",
+        "slogan",
+        "abstract",
+        "pop_culture",
+        "heritage",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "inferred",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.branding_prominence",
+      "name": "Apparent branding prominence",
+      "definition": "Visual prominence of brand-like text or symbols, without authenticating a brand.",
+      "classification_criteria": "Visual prominence of brand-like text or symbols, without authenticating a brand.",
+      "permitted_values": [
+        "none_visible",
+        "subtle",
+        "moderate",
+        "prominent"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "inferred",
+      "region": "decoration",
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.decoration.instances",
+      "name": "Independent decoration regions",
+      "definition": "List each visible decoration with its own region ID, evidence and attributes; never collapse distinct artworks into one winner.",
+      "classification_criteria": "Independent visible decorations need separate source-bound region IDs. Segmentation fragments of letters are not independent decorations. Multiple regions may share a technique or theme. Unresolved region boundaries remain candidate regions.",
+      "permitted_values": {
+        "type": "region_references",
+        "max_instances": 24
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "rear",
+        "side",
+        "top",
+        "detail"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "observable",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.aesthetic.styles",
+      "name": "Aesthetic styles",
+      "definition": "Subjective associations; compatible styles can coexist and merchant terminology may differ.",
+      "classification_criteria": "Subjective associations; compatible styles can coexist and merchant terminology may differ.",
+      "permitted_values": [
+        "minimal",
+        "streetwear",
+        "vintage",
+        "sport",
+        "outdoor",
+        "workwear",
+        "preppy",
+        "playful",
+        "statement",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "inferred",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.aesthetic.mood",
+      "name": "Visual mood",
+      "definition": "Subjective appearance, not wearer emotion or purchase intent.",
+      "classification_criteria": "Subjective appearance, not wearer emotion or purchase intent.",
+      "permitted_values": [
+        "quiet",
+        "bold",
+        "playful",
+        "rugged",
+        "technical",
+        "nostalgic",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "inferred",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.aesthetic.design_language",
+      "name": "Design language",
+      "definition": "Visual design associations, never an identity or authenticity assertion.",
+      "classification_criteria": "Visual design associations, never an identity or authenticity assertion.",
+      "permitted_values": [
+        "typographic",
+        "graphic",
+        "heritage",
+        "technical",
+        "organic",
+        "geometric",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "inferred",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.aesthetic.density",
+      "name": "Visual density",
+      "definition": "Descriptive visible ornament density; hidden surfaces remain unknown.",
+      "classification_criteria": "Descriptive visible ornament density; hidden surfaces remain unknown.",
+      "permitted_values": [
+        "sparse",
+        "medium",
+        "dense"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "photograph",
+      "knowledge_kind": "inferred",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.aesthetic.styling",
+      "name": "Styling associations",
+      "definition": "Optional merchandising suggestions, not gender, age, ethnicity or demographic inference.",
+      "classification_criteria": "Optional merchandising suggestions, not gender, age, ethnicity or demographic inference.",
+      "permitted_values": [
+        "casual",
+        "athletic",
+        "outdoor",
+        "occasion",
+        "workwear",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [
+        "front",
+        "side"
+      ],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "photograph"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "inferred",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.material.composition",
+      "name": "Material composition",
+      "definition": "Exact fibre percentages require a label, supplier, integration or physical test.",
+      "classification_criteria": "Exact fibre percentages require a label, supplier, integration or physical test.",
+      "permitted_values": {
+        "type": "composition",
+        "sum_max": 100
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.material.name",
+      "name": "Material name",
+      "definition": "Authoritative commercial fabric name; texture appearance is a different attribute.",
+      "classification_criteria": "Authoritative commercial fabric name; texture appearance is a different attribute.",
+      "permitted_values": {
+        "type": "string",
+        "max_length": 200
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.size.label",
+      "name": "Size label",
+      "definition": "Supplied sellable size label, not a visual estimate.",
+      "classification_criteria": "Supplied sellable size label, not a visual estimate.",
+      "permitted_values": {
+        "type": "string",
+        "max_length": 100
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "variant",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.fit",
+      "name": "Fit specification",
+      "definition": "Supplied adjustable/stretch/fitted specification. Closure appearance does not establish fit.",
+      "classification_criteria": "Supplied adjustable/stretch/fitted specification. Closure appearance does not establish fit.",
+      "permitted_values": [
+        "adjustable",
+        "stretch_fit",
+        "fitted",
+        "other"
+      ],
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "variant",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.head_circumference_cm",
+      "name": "Head circumference",
+      "definition": "Supplied or physically measured compatible head circumference/range, in cm.",
+      "classification_criteria": "Supplied or physically measured compatible head circumference/range, in cm.",
+      "permitted_values": {
+        "type": "number_range",
+        "unit": "cm"
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "variant",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.brand",
+      "name": "Brand",
+      "definition": "Verified commercial brand record; visible logo text does not establish authenticity.",
+      "classification_criteria": "Verified commercial brand record; visible logo text does not establish authenticity.",
+      "permitted_values": {
+        "type": "string",
+        "max_length": 200
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.collection",
+      "name": "Collection",
+      "definition": "Supplier or brand collection, including proprietary New Era silhouette names.",
+      "classification_criteria": "Supplier or brand collection, including proprietary New Era silhouette names.",
+      "permitted_values": {
+        "type": "string",
+        "max_length": 200
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.manufacturer",
+      "name": "Manufacturer",
+      "definition": "Verified manufacturing party from commercial source records.",
+      "classification_criteria": "Verified manufacturing party from commercial source records.",
+      "permitted_values": {
+        "type": "string",
+        "max_length": 200
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.country_of_origin",
+      "name": "Country of origin",
+      "definition": "Declared manufacturing origin, never inferred from artwork or language.",
+      "classification_criteria": "Declared manufacturing origin, never inferred from artwork or language.",
+      "permitted_values": {
+        "type": "string",
+        "max_length": 100
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.official_colourway",
+      "name": "Official colourway",
+      "definition": "Supplier-defined colourway, separate from photographic colour.",
+      "classification_criteria": "Supplier-defined colourway, separate from photographic colour.",
+      "permitted_values": {
+        "type": "string",
+        "max_length": 200
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "variant",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.performance",
+      "name": "Performance claims",
+      "definition": "Documented claims such as UV protection, water resistance or wicking. Visible mesh alone proves none.",
+      "classification_criteria": "Documented claims such as UV protection, water resistance or wicking. Visible mesh alone proves none.",
+      "permitted_values": [
+        "uv_protection",
+        "water_resistant",
+        "waterproof",
+        "moisture_wicking",
+        "breathable_claim",
+        "reflective_certified",
+        "other"
+      ],
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.care",
+      "name": "Care instructions",
+      "definition": "Label or supplier care instructions, never inferred from visible fabric.",
+      "classification_criteria": "Label or supplier care instructions, never inferred from visible fabric.",
+      "permitted_values": {
+        "type": "string",
+        "max_length": 1000
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.dimensions_cm",
+      "name": "Product dimensions",
+      "definition": "Actual brim/crown measurements with units and measurement provenance.",
+      "classification_criteria": "Actual brim/crown measurements with units and measurement provenance.",
+      "permitted_values": {
+        "type": "measurements",
+        "unit": "cm"
+      },
+      "selection": "single",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "variant",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    },
+    {
+      "id": "cap.certifications",
+      "name": "Certifications",
+      "definition": "Documented certifications, not inferred from a symbol.",
+      "classification_criteria": "Documented certifications, not inferred from a symbol.",
+      "permitted_values": {
+        "type": "string_array"
+      },
+      "selection": "multiple",
+      "categories": [
+        "headwear.cap"
+      ],
+      "photographic_views": [],
+      "view_requirement": "any listed view with the specified feature actually visible; a view label alone does not prove visibility",
+      "evidence_sources": [
+        "merchant_record",
+        "supplier_record",
+        "integration_record",
+        "physical_inspection"
+      ],
+      "ownership": "product",
+      "knowledge_kind": "supplied",
+      "region": null,
+      "aliases": [],
+      "unknown_policy": "Do not default. Record unknown for missing information, insufficient_evidence for obscured/inadequate views, not_applicable only when established; retain conflicting observations.",
+      "downstream_use": "Assortment and reviewed product filtering",
+      "review_required": true
+    }
+  ],
+  "change_notes": [
+    "Independent feature visibility replaces dominant-view gating for new questions.",
+    "Compatible characteristics remain multi-label; no automatic acceptance.",
+    "Original 1.0 observations and allowed legacy values remain readable."
+  ]
+}

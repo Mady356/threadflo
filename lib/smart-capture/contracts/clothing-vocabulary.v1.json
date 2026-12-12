@@ -1638,7 +1638,6 @@
       "values": [
         "flat",
         "curved",
-        "short_bill",
         "none",
         "other"
       ]
@@ -1672,7 +1671,7 @@
     {
       "key": "cap.back.construction",
       "label": "Back construction",
-      "value_type": "enum",
+      "value_type": "enum_list",
       "categories": [
         "cap"
       ],
@@ -2053,7 +2052,7 @@
     {
       "key": "cap.colour.distribution",
       "label": "Colour distribution",
-      "value_type": "enum",
+      "value_type": "enum_list",
       "categories": [
         "cap"
       ],
@@ -2327,6 +2326,7 @@
       "notes": "Visible evidence of technique on one decoration; small listing images cannot reliably distinguish flat from raised stitching.",
       "ownership": "product",
       "values": [
+        "embroidery_unspecified",
         "flat_embroidery",
         "raised_embroidery",
         "print",
@@ -2363,6 +2363,7 @@
       "values": [
         "front",
         "rear",
+        "side_unspecified",
         "left_side",
         "right_side",
         "visor_top",

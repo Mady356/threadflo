@@ -826,6 +826,12 @@ export interface ObservationBase {
     view_labels_verified: boolean;
     provider_request_ids: string[];
     status_reason: string | null;
+    source_derivations?: {
+      parent_sha256: string;
+      derived_sha256: string;
+      bbox: Bbox | null;
+      recipe: string;
+    }[];
   };
 }
 /**

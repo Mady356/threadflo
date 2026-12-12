@@ -2,7 +2,9 @@
 from pathlib import Path
 import json,copy
 root=Path(__file__).resolve().parents[2];contracts=root/'lib/smart-capture/contracts'
-taxonomy=json.loads((root/'lib/vision/category/taxonomies/cap.v1.json').read_text())
+old_taxonomy=json.loads((root/'lib/vision/category/taxonomies/cap.v1.json').read_text())
+taxonomy=json.loads((root/'lib/vision/category/taxonomies/cap.v1.1.json').read_text())
+old_by_id={a['id']:a for a in old_taxonomy['attributes']}
 def write(path,data):path.write_text(json.dumps(data,indent=2)+'\n')
 v=json.loads((contracts/'clothing-vocabulary.v1.json').read_text())
 if 'cap' not in v['catalogue_kinds']:v['catalogue_kinds'].append('cap')
@@ -57,7 +59,7 @@ for doc in [profile,visual]:
           'confidence':{'type':['number','null'],'minimum':0,'maximum':1},'confidence_calibrated':{'const':False},
           'source_sha256s':{'type':'array','items':{'type':'string','pattern':'^[a-f0-9]{64}$'},'minItems':1},
           'view_labels_verified':{'type':'boolean'},'provider_request_ids':{'type':'array','items':{'type':'string'}},
-          'status_reason':{'type':['string','null']}},
+          'status_reason':{'type':['string','null']},'source_derivations':{'type':'array','items':{'type':'object','properties':{'parent_sha256':{'type':'string','pattern':'^[a-f0-9]{64}$'},'derived_sha256':{'type':'string','pattern':'^[a-f0-9]{64}$'},'bbox':{'anyOf':[{'$ref':'#/$defs/bbox'},{'type':'null'}]},'recipe':{'type':'string'}},'required':['parent_sha256','derived_sha256','bbox','recipe'],'additionalProperties':False}}},
           'required':['taxonomy_id','taxonomy_version','question_version','knowledge_kind','ownership','confidence','confidence_calibrated','source_sha256s','view_labels_verified','provider_request_ids','status_reason'],'additionalProperties':False}
     # Replace only generated cap branches, leaving all earlier branches byte-semantically equivalent.
     options=doc['$defs']['observation']['oneOf']
@@ -72,7 +74,7 @@ for doc in [profile,visual]:
         options.append({'allOf':[{'$ref':'#/$defs/observation_base'},{
             'properties':{'attribute_key':{'const':a['id']}},
             'if':{'properties':{'availability':{'const':'value'}}},
-            'then':{'properties':{'value':value_schema(a),'basis':{'enum':bases},'evidence_ids':{'minItems':1}}},
+            'then':{'properties':{'value':({'anyOf':[value_schema(old_by_id[a['id']]),value_schema(a)]} if value_schema(old_by_id[a['id']])!=value_schema(a) else value_schema(a)),'basis':{'enum':bases},'evidence_ids':{'minItems':1}}},
             'else':{'properties':{'value':{'type':'null'},'basis':{'enum':['unestablished']}}}
         }]})
     # Review events and provider suggestions share the canonical attribute-key enum.

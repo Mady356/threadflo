@@ -11,7 +11,7 @@ export function visualAttributeIntelligence(
     throw Error("invalid_as_of_time");
   const cutoff = asOf ? Date.parse(asOf) : Infinity;
   const observations = profile.observations.filter(
-    (o) => o.classification && Date.parse(o.created_at) <= cutoff,
+    (o) => (o.classification || o.attribute_key.startsWith("cap.")) && Date.parse(o.created_at) <= cutoff,
   );
   const byId = new Map(
     profile.observations

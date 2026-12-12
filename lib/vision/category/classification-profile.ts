@@ -4,7 +4,11 @@ import type {
 } from "@/lib/smart-capture/generated/clothing-profile";
 import { validateProfile } from "@/lib/smart-capture/validation";
 import { currentViews } from "@/lib/smart-capture/views";
-import { CAP_TAXONOMY, attributeById } from "./taxonomy";
+import {
+  CAP_TAXONOMY,
+  attributeById,
+  type AttributeTaxonomy,
+} from "./taxonomy";
 import { QUESTION_VERSION, type ClassifiedAttribute } from "./classification";
 import type { ClassificationReceipt } from "./classification-provider";
 
@@ -13,13 +17,24 @@ export function appendClassification(
   profile: ClothingProfile,
   input: {
     runId: string;
+    taxonomy?: AttributeTaxonomy;
+    questionVersion?: string;
     model: string;
     at: string;
-    images: { assetId: string; sha256: string; viewVerified: boolean }[];
+    images: {
+      assetId: string;
+      sha256: string;
+      viewVerified: boolean;
+      bbox?: { x: number; y: number; width: number; height: number };
+      derivedSha256?: string;
+      recipe?: string;
+    }[];
     attributes: ClassifiedAttribute[];
     receipts: ClassificationReceipt[];
   },
 ) {
+  const taxonomy = input.taxonomy ?? CAP_TAXONOMY;
+  const questionVersion = input.questionVersion ?? QUESTION_VERSION;
   if (profile.analysis_runs.some((r) => r.run_id === input.runId))
     return profile;
   const active = new Set(currentViews(profile).map((a) => a.asset_id));
@@ -36,9 +51,10 @@ export function appendClassification(
       kind: "image_region",
       asset_id: image.assetId,
       page_number: null,
-      bbox: null,
-      description:
-        "Original full-frame photographic evidence; hidden surfaces remain unknown.",
+      bbox: image.bbox ?? null,
+      description: image.bbox
+        ? "Derived region of the original photo; coordinates map to that source. Hidden surfaces remain unknown."
+        : "Original full-frame photographic evidence; hidden surfaces remain unknown.",
     });
     return evidenceId;
   });
@@ -46,18 +62,27 @@ export function appendClassification(
     run_id: input.runId,
     asset_ids: input.images.map((i) => i.assetId) as [string, ...string[]],
     model_version: input.model,
-    prompt_version: QUESTION_VERSION,
+    prompt_version: questionVersion,
     pipeline_version: "product-classification-v1",
     status: "completed",
     created_at: input.at,
   });
   for (const [i, value] of input.attributes.entries()) {
-    const a = attributeById(value.key);
+    const a = attributeById(value.key, taxonomy);
     if (!a || value.status === "unsupported" || value.status === "api_error")
       continue;
     if (a.knowledge_kind === "supplied")
       throw Error("model_cannot_establish_commercial_fact");
-    const availability = value.status === "proposed" ? "value" : "not_visible";
+    const availability =
+      value.status === "proposed"
+        ? "value"
+        : taxonomy.version === "1.1.0"
+          ? value.reason === "not_applicable"
+            ? "not_applicable"
+            : ["hidden", "too_small"].includes(value.reason ?? "")
+              ? "not_visible"
+              : "unknown"
+          : "not_visible";
     const target = { component_id: component.component_id, region_id: null };
     const prior = p.observations
       .filter(
@@ -83,9 +108,9 @@ export function appendClassification(
       raw_text: value.reason || a.definition,
       supersedes_observation_id: prior?.observation_id ?? null,
       classification: {
-        taxonomy_id: CAP_TAXONOMY.id,
-        taxonomy_version: CAP_TAXONOMY.version,
-        question_version: QUESTION_VERSION,
+        taxonomy_id: taxonomy.id,
+        taxonomy_version: taxonomy.version,
+        question_version: questionVersion,
         knowledge_kind: a.knowledge_kind,
         ownership: a.ownership,
         confidence: value.confidence,
@@ -96,6 +121,18 @@ export function appendClassification(
           r.requestId ? [r.requestId] : [],
         ),
         status_reason: value.reason,
+        ...(input.images.some((i) => i.derivedSha256)
+          ? {
+              source_derivations: input.images
+                .filter((i) => i.derivedSha256)
+                .map((i) => ({
+                  parent_sha256: i.sha256,
+                  derived_sha256: i.derivedSha256!,
+                  bbox: i.bbox ?? null,
+                  recipe: i.recipe ?? "unspecified",
+                })),
+            }
+          : {}),
       },
     } as Observation);
   }

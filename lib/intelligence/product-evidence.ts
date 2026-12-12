@@ -1,6 +1,7 @@
 import type { ClothingProfile, Evidence, Observation } from "@/lib/smart-capture/generated/clothing-profile";
 import type { ProductKnowledge } from "@/lib/passport/resolved";
 import { visualAttributeIntelligence } from './visual-attributes';
+import {qualifiedVisualFacts} from './visual-analysis';
 
 export const CUSTOMER_REPLY_TASK = "Prepare a customer reply using reviewed product details";
 const MAX_FIELDS = 48;
@@ -60,6 +61,7 @@ export function productEvidence(input: {
     version: 1 as const, authority: "evidence_only" as const, retrievedAt,
     product: { id: product.id, title: product.title, code: product.code, category: product.category, branch: product.entity },
     visualIntelligence: profile ? visualAttributeIntelligence(profile) : null,
+    reviewedVisualFacts: profile ? qualifiedVisualFacts(profile,retrievedAt,false) : null,
     profile: profile && source ? { id: source.id, sourceId: profile.profile_id, revision: profile.revision, scope: profile.subject } : null,
     coverage: { stock: "unavailable", price: "unavailable", transactions: "unavailable" } as const,
     missing: [...(!profile ? ["An exact reviewed profile is unavailable."] : []),

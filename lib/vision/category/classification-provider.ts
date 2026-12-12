@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { providerImage } from "../caps/jev";
 import { prepareCaptureImage } from "@/lib/visual-decomposition/capture-image";
 import { hashImage } from "@/lib/visual-decomposition/feature-cache";
+import type { AttributeTaxonomy } from "./taxonomy";
 import {
   CLASSIFICATION_MODEL,
   CLASSIFICATION_PREPROCESS,
@@ -47,6 +48,7 @@ export interface ClassificationStore {
   /** Atomic reservation and durable intent. Return false if another dispatch owns the key. */
   reserve(record: ClassificationReceipt): Promise<boolean>;
   put(record: ClassificationReceipt): Promise<void>;
+  checkpoint?(record: ClassificationReceipt): Promise<void>;
 }
 export async function prepareClassificationImages(
   images: ClassificationImage[],
@@ -62,6 +64,65 @@ export async function prepareClassificationImages(
   }
   return prepared;
 }
+function validBoxAnswer(a: any) {
+  const b = a?.box;
+  return (
+    a?.type === "box" &&
+    b &&
+    [b.top, b.bottom, b.left, b.right].every(
+      (x) => Number.isFinite(x) && x >= 0 && x <= 1,
+    ) &&
+    b.top < b.bottom &&
+    b.left < b.right
+  );
+}
+function interpretReceipt(
+  record: ClassificationReceipt,
+  questions: ClassificationQuestion[],
+) {
+  const value = JSON.parse(record.raw!);
+  record.modelReported = value.model ?? null;
+  record.inputTokens = value.usage?.input_tokens;
+  record.outputTokens = value.usage?.output_tokens;
+  if (
+    !Number.isSafeInteger(record.inputTokens) ||
+    record.inputTokens! < 0 ||
+    record.inputTokens! > 65536 ||
+    !Number.isSafeInteger(record.outputTokens) ||
+    record.outputTokens! < 0
+  )
+    throw Error("provider_usage_contract");
+  record.costUsd = record.inputTokens! * INPUT_TOKEN_PRICE_USD;
+  const valid =
+    value.model === CLASSIFICATION_MODEL &&
+    value.answers &&
+    questions.every((q) => {
+      const a = value.answers[q.id];
+      return (
+        (q.question.type === "box"
+          ? validBoxAnswer(a)
+          : a?.type === "choice" &&
+            Object.hasOwn(q.question.criteria, a.choice)) &&
+        typeof a.confidence === "number" &&
+        Number.isFinite(a.confidence) &&
+        a.confidence >= 0 &&
+        a.confidence <= 1
+      );
+    });
+  if (!valid) {
+    record.status = "http_error";
+    record.error = "provider_answer_contract";
+  } else {
+    record.status = "completed";
+    record.answers = Object.fromEntries(
+      Object.entries(value.answers).map(([id, a]: [string, any]) => [
+        id,
+        a.type === "box" ? { ...a, choice: "__box" } : a,
+      ]),
+    );
+  }
+}
+
 /** One dispatch, no automatic paid retries. Durable intent makes ambiguous outcomes resumable for reconciliation. */
 export async function requestClassification(input: {
   businessId: string;
@@ -74,18 +135,47 @@ export async function requestClassification(input: {
   remainingUsd: number;
   send?: typeof fetch;
   signal?: AbortSignal;
+  taxonomy?: AttributeTaxonomy;
+  questionVersion?: string;
+  maxQuestions?: number;
+  onTiming?: (
+    stage: "preprocessing" | "inference_round_trip" | "persistence",
+    ms: number,
+  ) => void;
 }): Promise<ClassificationReceipt> {
   if (!input.key) throw Error("TYPESAFE_API_KEY is required server-side");
-  if (input.questions.length < 1 || input.questions.length > 8)
+  if (
+    input.questions.length < 1 ||
+    input.questions.length > Math.min(32, input.maxQuestions ?? 8)
+  )
     throw Error("classification_question_batch_size");
+  const preprocessStart = performance.now();
   const prepared = await prepareClassificationImages(input.images);
+  input.onTiming?.("preprocessing", performance.now() - preprocessStart);
   const key = classificationKey({
     ...input,
     orderedImageHashes: input.images.map((i) => i.sha256),
     preparedImageHashes: prepared.map(hashImage),
   });
   const cached = await input.store.get(key);
-  if (cached) return cached;
+  if (cached) {
+    // A crash after receiving a complete body can be recovered locally, never re-dispatched.
+    if (cached.status === "intent" && cached.raw && cached.httpStatus) {
+      try {
+        if (cached.httpStatus >= 200 && cached.httpStatus < 300)
+          interpretReceipt(cached, input.questions);
+        else {
+          cached.status = "http_error";
+          cached.error = "provider_http_" + cached.httpStatus;
+        }
+      } catch {
+        cached.status = "unknown_dispatch";
+        cached.error = "Saved response requires provider reconciliation";
+      }
+      await input.store.put(cached);
+    }
+    return cached;
+  }
   if (
     !Number.isFinite(input.remainingUsd) ||
     input.remainingUsd < MAX_REQUEST_RESERVATION_USD
@@ -93,7 +183,12 @@ export async function requestClassification(input: {
     throw Error("classification_budget_exhausted");
   const ids = prepared.map(() => randomUUID());
   const questions = Object.fromEntries(
-    input.questions.map((q) => [q.id, q.question]),
+    input.questions.map((q) => [
+      q.id,
+      q.question.type === "box"
+        ? { type: "box", instructions: q.question.instructions }
+        : q.question,
+    ]),
   );
   const body = {
     model: CLASSIFICATION_MODEL,
@@ -127,6 +222,7 @@ export async function requestClassification(input: {
   if (!(await input.store.reserve(record)))
     return (await input.store.get(key))!;
   try {
+    const inferenceStart = performance.now();
     const response = await (input.send ?? fetch)(CLASSIFICATION_ENDPOINT, {
       method: "POST",
       headers: {
@@ -146,44 +242,17 @@ export async function requestClassification(input: {
       response.headers.get("x-typesafe-request-id");
     record.raw = await response.text();
     record.finishedAt = new Date().toISOString();
+    input.onTiming?.(
+      "inference_round_trip",
+      performance.now() - inferenceStart,
+    );
+    // Persist the returned body and request ID before normalization/import.
+    await input.store.checkpoint?.(record);
     if (!response.ok) {
       record.status = "http_error";
       record.error = "provider_http_" + response.status;
     } else {
-      const value = JSON.parse(record.raw);
-      record.modelReported = value.model ?? null;
-      record.inputTokens = value.usage?.input_tokens;
-      record.outputTokens = value.usage?.output_tokens;
-      if (
-        !Number.isSafeInteger(record.inputTokens) ||
-        record.inputTokens! < 0 ||
-        record.inputTokens! > 65536 ||
-        !Number.isSafeInteger(record.outputTokens) ||
-        record.outputTokens! < 0
-      )
-        throw Error("provider_usage_contract");
-      record.costUsd = record.inputTokens! * INPUT_TOKEN_PRICE_USD;
-      const valid =
-        value.model === CLASSIFICATION_MODEL &&
-        value.answers &&
-        input.questions.every((q) => {
-          const a = value.answers[q.id];
-          return (
-            a?.type === "choice" &&
-            Object.hasOwn(q.question.criteria, a.choice) &&
-            typeof a.confidence === "number" &&
-            Number.isFinite(a.confidence) &&
-            a.confidence >= 0 &&
-            a.confidence <= 1
-          );
-        });
-      if (!valid) {
-        record.status = "http_error";
-        record.error = "provider_answer_contract";
-      } else {
-        record.status = "completed";
-        record.answers = value.answers;
-      }
+      interpretReceipt(record, input.questions);
     }
   } catch {
     record.status = "unknown_dispatch";
@@ -191,6 +260,8 @@ export async function requestClassification(input: {
       "Dispatch or response outcome is ambiguous; reconcile provider receipt before retrying.";
     record.finishedAt = new Date().toISOString();
   }
+  const persistenceStart = performance.now();
   await input.store.put(record);
+  input.onTiming?.("persistence", performance.now() - persistenceStart);
   return record;
 }

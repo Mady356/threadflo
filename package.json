@@ -248,7 +248,9 @@
     "test:persistent-intelligence": "node --import tsx scripts/provider-normalizers/lifecycle-tests.mts && node --import tsx scripts/provider-normalizers/report-semantics-tests.mts && node --import tsx scripts/provider-normalizers/persistent-acceptance.mts",
     "test:geography": "node --import tsx scripts/geography-pin-tests.ts && node --import tsx scripts/geography-context-tests.ts",
     "geography:pin-lookup": "node --import tsx scripts/geography-pin-lookup.ts",
-    "geography:context": "node --import tsx scripts/geography-context.ts"
+    "geography:context": "node --import tsx scripts/geography-context.ts",
+    "test:vision:classification:v11": "node --import tsx scripts/vision-classification-v11/tests.ts && node --import tsx scripts/vision-classification-v11/budget-tests.ts",
+    "test:vision:classification:v11:sql": "python3 scripts/vision-classification-v11/sql-tests.py"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

@@ -1635,13 +1635,26 @@
               "then": {
                 "properties": {
                   "value": {
-                    "type": "string",
-                    "enum": [
-                      "flat",
-                      "curved",
-                      "short_bill",
-                      "none",
-                      "other"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "flat",
+                          "curved",
+                          "short_bill",
+                          "none",
+                          "other"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "flat",
+                          "curved",
+                          "none",
+                          "other"
+                        ]
+                      }
                     ]
                   },
                   "basis": {
@@ -1743,13 +1756,33 @@
               "then": {
                 "properties": {
                   "value": {
-                    "type": "string",
-                    "enum": [
-                      "closed_fabric",
-                      "open_fabric",
-                      "mesh",
-                      "mixed",
-                      "other"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "closed_fabric",
+                          "open_fabric",
+                          "mesh",
+                          "mixed",
+                          "other"
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "closed_fabric",
+                            "open_fabric",
+                            "mesh",
+                            "mixed",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      }
                     ]
                   },
                   "basis": {
@@ -2439,14 +2472,35 @@
               "then": {
                 "properties": {
                   "value": {
-                    "type": "string",
-                    "enum": [
-                      "solid_field",
-                      "two_tone",
-                      "colour_blocked",
-                      "gradient",
-                      "multicolour_pattern",
-                      "other"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "solid_field",
+                          "two_tone",
+                          "colour_blocked",
+                          "gradient",
+                          "multicolour_pattern",
+                          "other"
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "solid_field",
+                            "two_tone",
+                            "colour_blocked",
+                            "gradient",
+                            "multicolour_pattern",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      }
                     ]
                   },
                   "basis": {
@@ -2963,26 +3017,53 @@
               "then": {
                 "properties": {
                   "value": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "flat_embroidery",
-                        "raised_embroidery",
-                        "print",
-                        "woven_patch",
-                        "embroidered_patch",
-                        "leather_like_patch",
-                        "rubber_like_patch",
-                        "metal_badge",
-                        "applique",
-                        "rhinestones",
-                        "other"
-                      ]
-                    },
-                    "minItems": 1,
-                    "maxItems": 30,
-                    "uniqueItems": true
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "flat_embroidery",
+                            "raised_embroidery",
+                            "print",
+                            "woven_patch",
+                            "embroidered_patch",
+                            "leather_like_patch",
+                            "rubber_like_patch",
+                            "metal_badge",
+                            "applique",
+                            "rhinestones",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "embroidery_unspecified",
+                            "flat_embroidery",
+                            "raised_embroidery",
+                            "print",
+                            "woven_patch",
+                            "embroidered_patch",
+                            "leather_like_patch",
+                            "rubber_like_patch",
+                            "metal_badge",
+                            "applique",
+                            "rhinestones",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      }
+                    ]
                   },
                   "basis": {
                     "enum": [
@@ -3030,24 +3111,49 @@
               "then": {
                 "properties": {
                   "value": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "enum": [
-                        "front",
-                        "rear",
-                        "left_side",
-                        "right_side",
-                        "visor_top",
-                        "visor_under",
-                        "top",
-                        "all_over",
-                        "other"
-                      ]
-                    },
-                    "minItems": 1,
-                    "maxItems": 30,
-                    "uniqueItems": true
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "front",
+                            "rear",
+                            "left_side",
+                            "right_side",
+                            "visor_top",
+                            "visor_under",
+                            "top",
+                            "all_over",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": [
+                            "front",
+                            "rear",
+                            "side_unspecified",
+                            "left_side",
+                            "right_side",
+                            "visor_top",
+                            "visor_under",
+                            "top",
+                            "all_over",
+                            "other"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 30,
+                        "uniqueItems": true
+                      }
+                    ]
                   },
                   "basis": {
                     "enum": [

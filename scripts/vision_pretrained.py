@@ -25,7 +25,7 @@ import torch
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT = ROOT / "models" / "sam2" / "sam2.1_hiera_tiny.pt"
+CHECKPOINT = Path(os.environ.get("THREADFLO_SAM_CHECKPOINT", str(ROOT / "models" / "sam2" / "sam2.1_hiera_tiny.pt")))
 CHECKPOINT_SHA256 = "7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69"
 CHECKPOINT_URL = "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt"
 SAM_CONFIG = "configs/sam2.1/sam2.1_hiera_t.yaml"

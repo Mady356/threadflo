@@ -1,4 +1,5 @@
 "use client";
+import {usefulCapField} from "@/lib/passport/cap-summary";
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -301,6 +302,7 @@ export default function SharedPassport({
           attribute,
         )
       : "";
+  const merchantCapAttributes=component?.category==='cap'&&fields?vocabulary.attributes.filter(a=>a.key.startsWith('cap.')&&usefulCapField(a.key,fields.selected.get(field(null,a.key)),fields.suggestions.get(field(null,a.key)),fields.disagreements.get(field(null,a.key)))):[];
   const body =
     regions.find((r) => r.kind === "body" || r.kind === "front") || regions[0];
   const photos: { asset_id: string; roles: string[] }[] = data?.gallery?.length
@@ -853,11 +855,10 @@ export default function SharedPassport({
             ) : null}
             {view === "details" && p && component ? (
               <>
-                {component.category==='cap' ? <section className="pp-section">
-                  <h2>Cap details</h2>
-                  <p className="pp-caption">Suggested details come from the saved photos. Hidden features stay unknown. Your reviewed details remain unchanged.</p>
-                  {vocabulary.attributes.filter(a=>a.key.startsWith('cap.') &&
-                    (fields?.selected.has(field(null,a.key))||fields?.suggestions.has(field(null,a.key))||fields?.disagreements.has(field(null,a.key))))
+                {component.category==='cap' && merchantCapAttributes.length>0 ? <section className="pp-section">
+                  <h2>Photo details</h2>
+                  <p className="pp-caption">Optional suggestions from saved photos. Your reviewed details take priority.</p>
+                  {merchantCapAttributes
                     .map(a=>detailRow(null,a.key,a.label))}
                 </section> : null}
                 {regions.map((r) => (
@@ -868,7 +869,7 @@ export default function SharedPassport({
                       "pattern.family",
                       "motif.family",
                       "work.appearance",
-                      ...(component.category==='cap'?vocabulary.attributes.filter(a=>a.key.startsWith('cap.')).map(a=>a.key):[]),
+                      ...(component.category==='cap'?vocabulary.attributes.filter(a=>a.key.startsWith('cap.')&&usefulCapField(a.key,fields?.selected.get(field(r.region_id,a.key)),fields?.suggestions.get(field(r.region_id,a.key)),fields?.disagreements.get(field(r.region_id,a.key)))).map(a=>a.key):[]),
                     ]
                       .filter(
                         (a) =>

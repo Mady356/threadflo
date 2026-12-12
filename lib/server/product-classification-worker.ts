@@ -19,7 +19,9 @@ import {
   type ClassificationStore,
 } from "@/lib/vision/category/classification-provider";
 import { appendClassification } from "@/lib/vision/category/classification-profile";
-import { CAP_TAXONOMY } from "@/lib/vision/category/taxonomy";
+import {classificationDispatchAuthorized} from "@/lib/vision/category/processing-authorization";
+import {classificationQuestions11,interpretClassification11,QUESTION_VERSION_11} from "@/lib/vision/category/classification-v11";
+import { CAP_TAXONOMY, CAP_TAXONOMY_11 } from "@/lib/vision/category/taxonomy";
 
 /** Separate opt-in from the retained comparison experiment. No browser key or broad implicit consent. */
 export function productClassificationEnabled(
@@ -33,11 +35,7 @@ export function productClassificationEnabled(
   );
 }
 export function publicClassificationAuthorized(hash: string) {
-  return (
-    (process.env.THREADFLO_CLASSIFICATION_PUBLIC_SHA256S || "")
-      .split(",")
-      .includes(hash) && /^[a-f0-9]{64}$/.test(hash)
-  );
+  return classificationDispatchAuthorized(hash,(process.env.THREADFLO_CLASSIFICATION_PUBLIC_SHA256S||'').split(','));
 }
 
 /** Uses one execution cache, not another attribute authority. All reads/writes are tenant scoped. */
@@ -62,32 +60,15 @@ function databaseStore(
       return row?.receipt ?? null;
     },
     async reserve(record) {
-      const rows = captureCheck(
-        await table()
-          .upsert(
-            {
-              business_id: actor.businessId,
-              entity_id: entity,
-              profile_id: profileId,
-              request_key: record.key,
-              receipt: record,
-            },
-            {
-              onConflict: "business_id,entity_id,profile_id,request_key",
-              ignoreDuplicates: true,
-            },
-          )
-          .select("request_key"),
-      );
-      return !!rows.length;
+      const epoch=process.env.THREADFLO_CLASSIFICATION_BUDGET_EPOCH;
+      if(!epoch)throw Error('THREADFLO_CLASSIFICATION_BUDGET_EPOCH required; shared budget must be funded before dispatch');
+      return captureCheck(await captureDB().rpc('reserve_visual_classification',{p_epoch:epoch,p_business:actor.businessId,p_entity:entity,p_profile:profileId,p_receipt:record})) as boolean;
+    },
+    async checkpoint(record){
+      captureCheck(await captureDB().rpc('save_visual_classification',{p_epoch:process.env.THREADFLO_CLASSIFICATION_BUDGET_EPOCH,p_business:actor.businessId,p_entity:entity,p_profile:profileId,p_receipt:record,p_checkpoint:true}));
     },
     async put(record) {
-      captureCheck(
-        await scope(table().update({ receipt: record })).eq(
-          "request_key",
-          record.key,
-        ),
-      );
+      captureCheck(await captureDB().rpc('save_visual_classification',{p_epoch:process.env.THREADFLO_CLASSIFICATION_BUDGET_EPOCH,p_business:actor.businessId,p_entity:entity,p_profile:profileId,p_receipt:record,p_checkpoint:false}));
     },
   };
 }
@@ -129,16 +110,21 @@ export async function enrichCapturedProduct(input: {
     };
     return;
   }
-  const questions = classificationQuestions(CAP_TAXONOMY, files.length);
+  const v11=process.env.THREADFLO_CLASSIFICATION_TAXONOMY==='1.1.0';
+  const taxonomy=v11?CAP_TAXONOMY_11:CAP_TAXONOMY,questionVersion=v11?QUESTION_VERSION_11:QUESTION_VERSION,batchSize=v11?32:8;
+  const questions=v11?classificationQuestions11():classificationQuestions(taxonomy,files.length);
+  const timings:{stage:string;ms:number}[]=[];
+  const queueWait=Date.parse(input.job.started_at)-Date.parse(input.job.created_at);
+  if(Number.isFinite(queueWait)&&queueWait>=0)timings.push({stage:'queue_wait',ms:queueWait});
   const signature = classificationDigest([
     actor.businessId,
     initial.entity_id,
     initial.id,
     files.map((f) => f.source.originalSha256),
-    CAP_TAXONOMY,
+    taxonomy,
     questions,
     CLASSIFICATION_MODEL,
-    QUESTION_VERSION,
+    questionVersion,
     CLASSIFICATION_PREPROCESS,
   ]);
   const runId = "classification:" + signature;
@@ -155,7 +141,7 @@ export async function enrichCapturedProduct(input: {
     sha256: f.source.originalSha256,
     authorizedForExternalProcessing: true,
   }));
-  for (let i = 0; i < questions.length; i += 8) {
+  for (let i = 0; i < questions.length; i += batchSize) {
     const current = await clothingProfile(await input.actor(), initial.id),
       active = new Set(currentViews(current.document).map((a) => a.asset_id));
     if (files.some((f) => !active.has(f.assetId)))
@@ -165,19 +151,21 @@ export async function enrichCapturedProduct(input: {
       entityId: initial.entity_id,
       profileId: initial.id,
       images,
-      questions: questions.slice(i, i + 8),
+      questions: questions.slice(i, i + batchSize),
       store,
       key: process.env.TYPESAFE_API_KEY || "",
       remainingUsd: remaining,
       signal: input.ctx.signal,
+      taxonomy,questionVersion,maxQuestions:batchSize,onTiming:(stage,ms)=>timings.push({stage,ms}),
     });
     receipts.push(receipt);
     remaining -=
       receipt.costUsd ??
-      (receipt.status === "http_error" ? 0 : MAX_REQUEST_RESERVATION_USD);
+      MAX_REQUEST_RESERVATION_USD;
     input.output.productClassification = {
       signature,
       receipts,
+      timings,
       status: receipt.status,
     };
     await input.publish("classification:receipt:" + i);
@@ -185,9 +173,9 @@ export async function enrichCapturedProduct(input: {
   }
   const answers = Object.assign({}, ...receipts.map((r) => r.answers || {}));
   const all =
-    receipts.length === Math.ceil(questions.length / 8) &&
+    receipts.length === Math.ceil(questions.length / batchSize) &&
     receipts.every((r) => r.status === "completed");
-  const views = files.map((f, i) => ({
+  const views = v11?[]:files.map((f, i) => ({
     view:
       answers[questions.find((q) => q.attribute === "photo.view." + i)!.id]
         ?.choice ?? "unknown",
@@ -195,14 +183,16 @@ export async function enrichCapturedProduct(input: {
     viewVerified: false,
     usable: true,
   }));
-  const attributes = interpretClassification(questions, answers, views, !all);
+  const attributes = v11?interpretClassification11(questions,answers):interpretClassification(questions, answers, views, !all);
   input.output.productClassification = {
     signature,
     receipts,
     attributes,
     status: all ? "completed" : "processing_error",
     model: CLASSIFICATION_MODEL,
-    taxonomy: CAP_TAXONOMY.version,
+    taxonomy: taxonomy.version,
+    timings,
+    unsupported:taxonomy.attributes.filter(a=>!attributes.some(v=>v.key===a.id)).map(a=>({key:a.id,reason:a.knowledge_kind==='supplied'?'requires_supplied_record':'specialist_not_enabled_in_hosted_worker'})),
   };
   if (!all) {
     await input.publish("classification:incomplete");
@@ -213,6 +203,7 @@ export async function enrichCapturedProduct(input: {
     const document = appendClassification(row.document, {
       runId,
       model: CLASSIFICATION_MODEL,
+      taxonomy,questionVersion,
       at: new Date().toISOString(),
       images: files.map((f) => ({
         assetId: f.assetId,
@@ -224,12 +215,15 @@ export async function enrichCapturedProduct(input: {
     });
     if (document === row.document) return;
     try {
+      const persistenceStart=performance.now();
       await input.publish(
         "classification:profile",
         "processing",
         row.revision,
         document,
       );
+      timings.push({stage:'canonical_persistence',ms:performance.now()-persistenceStart});
+      await input.publish("classification:timing");
       return;
     } catch (e) {
       if ((e as { code?: string }).code !== "40001" || attempt === 3) throw e;

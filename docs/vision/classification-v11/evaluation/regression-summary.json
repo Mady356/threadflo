@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "checks": [
+    "classificationV1",
+    "classificationV11",
+    "smartCapture",
+    "captureContracts",
+    "categoryProtocols",
+    "passport",
+    "photoFinalizationSQL",
+    "bridgeNavigation",
+    "accounting",
+    "zoho",
+    "build",
+    "typecheck"
+  ],
+  "additional": [
+    "16-process SQLite budget tests",
+    "16-process real PostgreSQL reservation tests",
+    "browser correction reload and original-answer retention",
+    "offline ordered payload/question/model verification",
+    "unchanged original SHA256SUMS"
+  ],
+  "scope": "local build and engineering regressions, not a new hosted merchant evaluation",
+  "hostedMigrationApplied": false,
+  "newRentedCompute": false
+}

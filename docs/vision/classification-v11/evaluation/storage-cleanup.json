@@ -1,0 +1,43 @@
+{
+  "scope": "Six named disjoint roots; main includes .claude worktrees. Scoped allocation, not a claim to have measured every local project or APFS free-space change.",
+  "beforeAllocatedBytes": 71608090624,
+  "afterBuildCleanupAllocatedBytes": 63275220992,
+  "measuredReductionBytes": 8332869632,
+  "removedBuildOutputs": 21,
+  "pathsRemoved": [
+    "<main>/bridge-agent/src-tauri/target/debug/incremental",
+    "<classification-worktree>/.next-classification-build",
+    "<classification-worktree>/.next-classification",
+    "<main>/.claude/worktrees/provider-test-env/.next-test",
+    "<main>/.claude/worktrees/v3-design-system/.next-connected-3221",
+    "<main>/.claude/worktrees/v3-design-system/.next-realauth-3218",
+    "<main>/.claude/worktrees/v3-design-system/.next-connected-3211",
+    "<main>/.claude/worktrees/v3-design-system/.next-connected-3220",
+    "<main>/.claude/worktrees/v3-design-system/.next-build-v3",
+    "<main>/.claude/worktrees/v3-design-system/.next-test",
+    "<main>/.claude/worktrees/v3-design-system/.next-connected-3223",
+    "<main>/.claude/worktrees/v3-design-system/.next-comms",
+    "<main>/.claude/worktrees/refund-recovery/bridge-agent/src-tauri/target/debug/incremental",
+    "<main>/.claude/worktrees/merchant-csv/.next-realauth-3272",
+    "<main>/.claude/worktrees/merchant-csv/.next",
+    "<main>/.claude/worktrees/merchant-csv/.next-realauth-3271",
+    "<main>/.claude/worktrees/comm-lab/.next-test",
+    "<main>/.claude/worktrees/merchant-csv-baseline/.next-realauth-3271",
+    "<main>/.claude/worktrees/threadflo-unified-v3/.next-rc-source-history",
+    "<classification-worktree>/.next",
+    "<classification-worktree>/.next-visual-v11"
+  ],
+  "note": "Summing individual directory sizes double-counts shared files. Use root-level before/after measurement. A fresh unique evidence bundle is added after this checkpoint. Final private audit records its effect.",
+  "preserved": [
+    "all source/uncommitted work and active worktrees",
+    "required model weights and source trees",
+    "unique benchmark photos/raw receipts/evidence",
+    "credentials and private configuration",
+    "databases, .research-local and recovery points",
+    "active dependency and browser installations"
+  ],
+  "approvalCandidates": [
+    ".research-local and .threadflo-local database copies: retained; owner review required",
+    "data/datasets and apparently duplicate model/dependency trees: retained; no proven redundancy"
+  ]
+}

@@ -16,7 +16,7 @@ export const QUESTION_VERSION = "cap-classification-1.0.0";
 export const CLASSIFICATION_PREPROCESS =
   "capture-v2.1:providerImage-jpeg94-max1568-min280-v1";
 export type ChoiceQuestion = {
-  type: "choice";
+  type: "choice" | "box";
   instructions: string;
   criteria: Record<string, string>;
 };
@@ -31,6 +31,7 @@ export type ClassificationAnswer = {
   choice: string;
   confidence: number;
   probabilities?: Record<string, number>;
+  box?: {top:number;bottom:number;left:number;right:number};
 };
 export type ClassifiedAttribute = {
   key: string;
@@ -165,6 +166,7 @@ export function classificationKey(input: {
   preparedImageHashes: string[];
   questions: ClassificationQuestion[];
   taxonomy?: AttributeTaxonomy;
+  questionVersion?: string;
 }) {
   const taxonomy = input.taxonomy ?? CAP_TAXONOMY;
   return classificationDigest([
@@ -175,7 +177,7 @@ export function classificationKey(input: {
     taxonomy.version,
     classificationDigest(taxonomy),
     CLASSIFICATION_MODEL,
-    QUESTION_VERSION,
+    input.questionVersion??QUESTION_VERSION,
     CLASSIFICATION_PREPROCESS,
     input.orderedImageHashes,
     input.preparedImageHashes,
