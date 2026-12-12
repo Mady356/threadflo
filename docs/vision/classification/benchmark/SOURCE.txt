@@ -1,0 +1,5 @@
+Implementation source commit: 64d31bde4869f82c3840a275066b5b28f5182c13
+Base PR106 commit: 0741aefc4af1a363da64d8674bb5c84a74519832
+Repository: https://github.com/Mady356/threadflo
+Branch: codex/product-visual-classification
+Frozen questions/guards remain taxonomy 1.0.0; proposed 1.1.0 is not substituted.
