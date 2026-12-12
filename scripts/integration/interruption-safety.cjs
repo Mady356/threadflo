@@ -190,7 +190,7 @@ function report(results) {
     const delta = (after, before) => Object.fromEntries(Object.entries(after).map(([k, v]) => [k, v - before[k]]).filter(([, v]) => v));
     // The sentences a member of staff actually reads, in order, from a captured screen.
     const said = text => [...new Set(String(text).split(/\n|(?<=[.…])\s+/).map(t => t.trim())
-      .filter(t => t.length < 220 && /fetch|retry|saved|recorded|uncertain|invoice status|second invoice|reconciliation|same operation|connection|nothing|checking whether/i.test(t)))]
+      .filter(t => t.length < 220 && /fetch|retry|saved|recorded|received|uncertain|invoice status|second invoice|reconciliation|same operation|connection|nothing|checking whether/i.test(t)))]
       .map(t => "\u201c" + t + "\u201d").join(" ");
     // Only text a person can see: inside the viewport and not covered by another layer.
     // Hidden elements (display:none, behind a full-screen sheet) do not count.
@@ -899,7 +899,7 @@ function report(results) {
         receiveRequests: seen.length, screen: shown, ...outcome };
     });
 
-    await check("production: same job received from two tabs at once", async () => {
+    await check("production: second employee records a job already received on another screen", async () => {
       const piece = takePiece(), job = await issuedJob(piece);
       const second = await owner.context.newPage();
       const [a, b] = [await openReceive(owner.page, job), await openReceive(second, job)];
@@ -907,14 +907,18 @@ function report(results) {
       for (const page of [owner.page, second]) page.on("response", r => {
         if (r.request().method() === "POST" && new URL(r.url()).pathname === "/api/production/workspace" && r.request().postDataJSON()?.command?.action === "receive") statuses.push(r.status());
       });
-      await Promise.all([a.record.click(), b.record.click()]);
-      for (let i = 0; i < 60 && statuses.length < 2; i++) await sleep(250);
-      await sleep(1500);
-      const secondTab = await bodyText(second);
+      await a.record.click();
+      for (let i = 0; i < 60 && statuses.length < 1; i++) await sleep(250);
+      assert.deepEqual(statuses, [200]);
+      // The second screen still shows the job as waiting to be received.
+      await b.record.click();
+      const told = await waitVisible(second, /Already received on another screen/);
+      await shot(second, "production-second-screen");
       await second.close();
       const outcome = await jobOutcome(job, piece);
       assert.equal(outcome.receipts, 1, "one receipt record");
-      return { statuses, secondTab, ...outcome };
+      assert.deepEqual(statuses, [200, 409]);
+      return { statuses, secondScreenSaw: said(told), ...outcome };
     });
 
 
