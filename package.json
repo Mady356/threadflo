@@ -198,7 +198,8 @@
     "test:security:stock-db": "node --import tsx scripts/production-stock-security-tests.ts",
     "storage:audit": "node scripts/storage-audit.mjs",
     "storage:check": "node scripts/check-tracked-storage.mjs --base origin/main",
-    "test:storage-audit": "node scripts/storage-audit-tests.mjs"
+    "test:storage-audit": "node scripts/storage-audit-tests.mjs",
+    "evidence:restore": "node scripts/restore-evidence-archives.mjs"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

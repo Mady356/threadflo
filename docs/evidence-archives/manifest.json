@@ -1,0 +1,35 @@
+{
+  "description": "Large evidence archives kept outside the current tree to save checkout space. They remain byte-for-byte in git history at gitCommit. Restore with: node scripts/restore-evidence-archives.mjs",
+  "archives": [
+    {
+      "path": "docs/implementation/evidence/purchase/completion-2026-11-24/tests/execution-bundle.tar.gz",
+      "sha256": "7fda4224fcf12f492ee352b5b8ebae9e4177063d9be2766db34cc7b9669e3f61",
+      "bytes": 17605984,
+      "gitCommit": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "copies": [
+        "git history: git show 12b1b97dd1343a275cb4ce44cc80c397bffe25cc:docs/implementation/evidence/purchase/completion-2026-11-24/tests/execution-bundle.tar.gz",
+        "Threadflo project files: evidence-archive/purchase-2026-11-24/completion-2026-11-24/execution-bundle.tar.gz"
+      ]
+    },
+    {
+      "path": "docs/implementation/evidence/purchase/final-acceptance-2026-11-24/tests/execution-bundle.tar.gz",
+      "sha256": "21e10bc0593767b902526af2a2e2e277738bfca80a4423c69c7e2a2c53fda122",
+      "bytes": 4748869,
+      "gitCommit": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "copies": [
+        "git history: git show 12b1b97dd1343a275cb4ce44cc80c397bffe25cc:docs/implementation/evidence/purchase/final-acceptance-2026-11-24/tests/execution-bundle.tar.gz",
+        "Threadflo project files: evidence-archive/purchase-2026-11-24/final-acceptance-2026-11-24/execution-bundle.tar.gz"
+      ]
+    },
+    {
+      "path": "docs/implementation/evidence/purchase/gap-closure-2026-11-24/tests/execution-bundle.tar.gz",
+      "sha256": "9724de499f796bf7b796d5d6478db3b8dd43cf937a26ffdb1ea97793be094ed2",
+      "bytes": 6913539,
+      "gitCommit": "12b1b97dd1343a275cb4ce44cc80c397bffe25cc",
+      "copies": [
+        "git history: git show 12b1b97dd1343a275cb4ce44cc80c397bffe25cc:docs/implementation/evidence/purchase/gap-closure-2026-11-24/tests/execution-bundle.tar.gz",
+        "Threadflo project files: evidence-archive/purchase-2026-11-24/gap-closure-2026-11-24/execution-bundle.tar.gz"
+      ]
+    }
+  ]
+}

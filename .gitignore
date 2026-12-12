@@ -81,3 +81,6 @@ blob-report/
 __pycache__/
 *.pyc
 .eslintcache
+
+# Evidence archives kept out of the tree; restore with scripts/restore-evidence-archives.mjs
+docs/implementation/evidence/purchase/*/tests/execution-bundle.tar.gz

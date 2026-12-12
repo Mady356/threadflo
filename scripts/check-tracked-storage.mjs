@@ -6,7 +6,7 @@
 //          .DS_Store, node_modules, model weights, databases, env files)
 //   fails  on any added or changed file larger than --max (default 5 MB)
 //   warns  on files larger than --warn (default 1 MB), and on large files
-//          rewritten again (each rewrite of a 1 MB registry adds 1 MB to every clone)
+//          rewritten again (binary files do not delta-compress in history)
 //
 // Exceptions live in .storage-allowlist: one path or glob per line, followed by
 // "  # reason". Existing files are never flagged, only the diff.
@@ -80,7 +80,7 @@ function main() {
     const hit = FORBIDDEN.find(([r, , extra]) => r.test(p) && (!extra || extra(p)));
     if (hit) failures.push(`${p}: ${hit[1]}`);
     else if (size > maxBytes) failures.push(`${p}: ${(size / 1048576).toFixed(1)} MB is over the ${(maxBytes / 1048576).toFixed(0)} MB limit`);
-    else if (size > warnBytes) warnings.push(`${p}: ${(size / 1048576).toFixed(1)} MB ${status === "M" ? "rewritten (every version stays in history)" : "added"}`);
+    else if (size > warnBytes) warnings.push(`${p}: ${(size / 1048576).toFixed(1)} MB ${status === "M" ? "rewritten (images and archives are stored again in full each time)" : "added"}`);
   }
   for (const w of warnings) console.log(`warning: ${w}`);
   if (failures.length) {
