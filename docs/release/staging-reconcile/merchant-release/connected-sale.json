@@ -1,0 +1,18 @@
+{
+  "purchaseId": "9059e9be-605b-45c3-9faa-399dcfc729ff",
+  "visit": "759de046-2ea2-43bd-afb4-3032ce6eb006",
+  "barcode": "UF-1ecfd421-e89d-4a62-a1ce-c69b92e8c968",
+  "legacyLot": "FICBARA0001",
+  "committedResponsesLost": 1,
+  "saveRequests": 1,
+  "freshSignIn": true,
+  "lines": [
+    {
+      "stock": "1ecfd421-e89d-4a62-a1ce-c69b92e8c968",
+      "barcode": "UF-1ecfd421-e89d-4a62-a1ce-c69b92e8c968",
+      "product": "db067e26-4e31-47a4-8e65-931d166cc05e",
+      "quantity": 1
+    }
+  ],
+  "inventoryRowsUnchanged": 7
+}
