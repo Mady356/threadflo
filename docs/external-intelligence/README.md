@@ -31,7 +31,7 @@ nothing in production. Stop the database with `node scripts/external-intelligenc
 | Screen | What it shows |
 | --- | --- |
 | ![](screenshots/01-investigations.png) | Investigations, each labelled Observed or Synthetic demo, and a form to open one (merchant, decision, product scope, evidence class). |
-| ![](screenshots/02-fit-question-worth-testing.png) | **Fit question worth testing.** Three buyer mentions collapse to two independent voices (the TikTok repost counts once). Creator advice and a seller promotion are shown separately and not counted. The Cleveland Indians cap is discarded as a false positive. One contrary buyer is shown. Two verified product pages omit head size, so the rules say "supports proposing a test". The founder records *Propose a test* with the measure "fit-related inquiries per 100 product-page visits"; commercial impact stays unmeasured. The verdict is still there after refresh. |
+| ![](screenshots/02-fit-question-worth-testing.png) | **Fit question worth testing.** Four buyer mentions collapse to two dated independent voices: the TikTok repost counts once, and an undated Reddit post is shown but not counted. Creator advice and a seller promotion are shown separately and not counted. The Cleveland Indians cap is discarded as a false positive. One contrary buyer is shown. Two verified product pages omit head size, so the rules say "supports proposing a test". The founder records *Propose a test* with the measure "fit-related inquiries per 100 product-page visits"; commercial impact stays unmeasured. The verdict is still there after refresh. |
 | ![](screenshots/03-dismissed-after-dedup.png) | **Promising-looking finding dismissed after deduplication.** Four "colour fades" mentions are one comment, its repost, a Reddit link to it and the same author again: one voice, a lead at most. The founder dismisses it with a reason. |
 | ![](screenshots/04-too-little-evidence.png) | **Too little evidence.** YouTube failed, so coverage is unknown (not "no demand"). TikTok returned only a Cleveland Indians cap and an undated creator guide. The catalogue check is unverified. The founder records *Investigate further*. |
 
@@ -56,8 +56,10 @@ calls/minutes spent.
   promotions are distinct evidence and do not.
 - Only items the researcher marked `relevant` count. A query match is not relevance.
 - A failed or skipped retrieval makes coverage unknown.
-- Two independent buyer voices on a theme, a verified product page that does not answer it,
-  and fewer contrary voices than supporting ones: **supports proposing a test**. If the verified
+- Undated buyer posts are shown but never count toward the threshold (founder decision,
+  11 Dec 2026). A voice is dated when any copy of its content has a publication date.
+- Two dated independent buyer voices on a theme, a verified product page that does not answer it,
+  and fewer dated contrary voices than supporting ones: **supports proposing a test**. If the verified
   page already answers it: **already answered**. One voice, an unverified page, or matching
   contrary evidence: **lead**. None: **too little evidence**.
 - A *Propose a test* verdict requires a primary outcome measure. Commercial impact is always
