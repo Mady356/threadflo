@@ -10,7 +10,7 @@
       "verification": "Households and population for all 640 districts match the official table A-1 (A-1_NO_OF_VILLAGES_TOWNS_HOUSEHOLDS_POPULATION_AND_AREA.xlsx, sha256 6b649697…84f5) exactly: identical SHA-256 76752ccd…86e0 over sorted 'state,district,households,population' lines, computed on 11 Dec 2026. Area and urban population come from the same official A-1 table. Houselisting asset shares are from the mirror only and have not been checked against the official HH tables."
     },
     "nfhs5": {
-      "districts": 17,
+      "districts": 707,
       "indicators": [
         "populationUnder15",
         "sexRatio",
@@ -21,7 +21,7 @@
         "womenLiterate",
         "women10YearsSchooling"
       ],
-      "censusCodesDiscarded": null
+      "censusCodesDiscarded": 624
     },
     "lights": {
       "districts": 17,
@@ -123,9 +123,8 @@
         "medium": 6
       },
       "nfhs5": {
-        "medium": 3,
-        "high": 14,
-        "none": 1
+        "medium": 4,
+        "high": 14
       },
       "lights": {
         "high": 10,
@@ -623,7 +622,7 @@
           "key": "district:MAHARASHTRA|PUNE",
           "label": "PUNE, MAHARASHTRA",
           "resembles": "THANE, MAHARASHTRA",
-          "distance": 0.41,
+          "distance": 0.42,
           "indicatorsCompared": 5,
           "confidence": "high",
           "evidence": {

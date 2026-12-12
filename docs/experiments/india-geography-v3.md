@@ -51,7 +51,7 @@ Collection cost is nil for all of these. Access means access from the build cont
 
 | Category | Source | Level | Age / update | Licence | Reliability | Commercial value | Status |
 |---|---|---|---|---|---|---|---|
-| Socio-economic, current | **NFHS-5 district factsheets** (MoHFW/IIPS) | 707 districts, about 900 households sampled each | 2019-21; NFHS-6 fieldwork ran 2023-24, district results not yet out | Official data GODL-India; CSV conversions are community mirrors | Survey estimates with sampling error; mirror values cross-checked for phase 1 only | Electricity, clean cooking fuel, sanitation, insurance, women's schooling, age structure: current-district proxies for living standards | **Built** |
+| Socio-economic, current | **NFHS-5 district factsheets** (MoHFW/IIPS) | 707 districts, about 900 households sampled each | 2019-21; NFHS-6 fieldwork ran 2023-24, district results not yet out | Official data GODL-India; founder reports NFHS approval for full use; CSV is a community conversion | Survey estimates with sampling error; mirror values cross-checked for phase 1 only | Electricity, clean cooking fuel, sanitation, insurance, women's schooling, age structure: current-district proxies for living standards | **Built**; full file committed |
 | Consumption | **HCES 2023-24** state MPCE (MoSPI) | State × rural/urban | Aug 2023 – Jul 2024 | Government publication | Official; transcribed from the factsheet | State spending level for pricing and assortment context | **Built** (36 rows) |
 | Consumption, district | HCES 2023-24 unit-level data | Household (district estimable) | 2023-24 | Free with registration (MoSPI microdata portal) | Official; district samples small | True district spending, with intervals | Not attempted: registration and host blocked here |
 | Economic activity | **VIIRS night lights**, district panel | 640 districts (2011 boundaries) | Annual 2012-2024 | EOG products with attribution; aggregation repo has no licence | Satellite; flares, ports and industry distort totals | Intensity as an urbanisation and activity proxy | **Built** |
@@ -120,9 +120,7 @@ Orders and variants come from `fixtures/geography/activity.synthetic.csv`. Couri
 
 ## 7. Decisions for the founder
 
-1. **Licences of the community conversions.** The NFHS-5 707-district CSV and the VIIRS district panel have no licence, although the underlying data is open government or EOG data. Only small slices are committed. Choose one:
-   - accept slices with attribution (current state), or
-   - have someone download the official NFHS-5 district file from data.gov.in so the conversion can be checked and replaced.
+1. **Licences (resolved for NFHS-5, 12 Dec 2026).** The founder reports written approval from NFHS to use the full district data. All 707 districts and every indicator are now committed as `fixtures/geography/public/nfhs5-districts.full.csv.gz` (587 KB). Its decompressed SHA-256 matches the manifest, and the importer keeps every indicator on request (`{ all: true }`). The VIIRS district panel is still committed only as a slice, because its aggregation repository states no licence.
 2. **Real courier exports.** The importer is ready for a Shiprocket-style or courier-direct export. It needs one real export, with personal columns present or removed, to validate status vocabularies.
 3. **Using expansion lookalikes in the product.** They are reasonable as research prompts. Before any automated targeting, decide whether the founder review screen should show them at all.
 

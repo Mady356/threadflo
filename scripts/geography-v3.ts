@@ -15,6 +15,7 @@
  *   npm run geography:v3 -- --full --directory <pincode.csv> --directory-source <manifest.json>
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import path from "node:path";
 import { importPinDirectory, normalizePlace, normalizeState, type PinSource } from "../lib/geography/india-pin";
 import { importCensus2011, type DatasetSource } from "../lib/geography/census2011";
@@ -39,10 +40,11 @@ const census = importCensus2011(JSON.parse(read(`${F}/census2011/source.json`)) 
   read(full ? `${C}/pca-total.csv` : `${F}/census2011/pca-total.slice.csv`), read(full ? `${C}/hlpca-total.csv` : `${F}/census2011/hlpca-total.slice.csv`),
   read(`${F}/census2011/a1-area.slice.csv`));
 const censusJoin = makeCrosswalk(census);
-const nfhsRaw = importNfhs5(src("NFHS-5 district factsheets (2019-21)", { vintage: "2019-21" }), read(full ? `${C}/v3/nfhs5-india.csv` : `${F}/public/nfhs5-districts.slice.csv`));
-// Code checks need the full census list; on the slice, codes outside it simply stay unused.
+const nfhsRaw = importNfhs5(src("NFHS-5 district factsheets (2019-21)", { vintage: "2019-21" }), gunzipSync(readFileSync(`${F}/public/nfhs5-districts.full.csv.gz`)).toString("utf8"));
+// All 707 NFHS-5 districts are committed (use approved by NFHS). Census codes that cannot be checked
+// against the loaded Census districts (all of them on the 17-district slice) are dropped, never trusted.
 const checked = checkCensusCodes(nfhsRaw, census.districts);
-const nfhs = full ? checked.nfhs : nfhsRaw;
+const nfhs = checked.nfhs;
 const nfhsJoin = makeNfhsJoin(nfhs, censusJoin);
 const lights = importNightlights(src("VIIRS district night lights 2012-2024"), read(full ? `${C}/v3/nl-panel.csv` : `${F}/public/nightlights-viirs.slice.csv`));
 const hces = importHces(src("HCES 2023-24 state MPCE", { provenance: "official" }), read(`${F}/public/hces-2023-24-state-mpce.csv`));
@@ -101,7 +103,7 @@ const result = {
     mode: full ? "full public files" : "committed fixtures",
     directory: { title: directory.source.title, provenance: directory.source.provenance },
     census: { districts: census.report.districts, verification: census.source.verification },
-    nfhs5: { districts: nfhs.report.districts, indicators: nfhs.report.indicatorsFound, censusCodesDiscarded: full ? checked.dropped.length : null },
+    nfhs5: { districts: nfhs.report.districts, indicators: nfhs.report.indicatorsFound, censusCodesDiscarded: checked.dropped.length },
     lights: { districts: lights.report.districts, years: `${lights.report.years[0]}–${lights.report.years.at(-1)}` },
     spending: { states: hces.report.states, source: "HCES 2023-24 factsheet, Statement 7" },
     places: places ? { districts: Object.keys(places).length, source: "Overture Maps places 2026-11-18.0, counted by nearest post office within 10 km" } : null,

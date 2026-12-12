@@ -7,6 +7,7 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 
 type Source = { id: string; title: string; provenance: string; licence: string; vintage: string; cachePath?: string; sha256?: string; committed: string; fetch: string };
 const { sources } = JSON.parse(readFileSync("fixtures/geography/sources/manifest.json", "utf8")) as { sources: Source[] };
@@ -17,6 +18,12 @@ for (const s of sources) {
   if (verify && s.sha256 && s.cachePath && existsSync(s.cachePath)) {
     const got = createHash("sha256").update(readFileSync(s.cachePath)).digest("hex");
     status = got === s.sha256 ? "hash OK" : `HASH CHANGED (${got.slice(0, 12)}…)`;
+    if (got !== s.sha256) mismatches++;
+  } else if (verify && s.sha256 && s.committed.startsWith("full:")) {
+    // Committed as gzip: the decompressed bytes must match the recorded hash.
+    const file = s.committed.match(/fixtures\/geography\/[\w./-]+\.gz/)?.[0];
+    const got = file && existsSync(file) ? createHash("sha256").update(gunzipSync(readFileSync(file))).digest("hex") : null;
+    status = got === s.sha256 ? "hash OK (committed)" : "COMMITTED COPY DIFFERS";
     if (got !== s.sha256) mismatches++;
   } else if (verify && s.sha256) status = "not downloaded";
   console.log(`${s.id.padEnd(26)} ${s.provenance.padEnd(8)} ${s.vintage.slice(0, 40).padEnd(40)} ${status}`);

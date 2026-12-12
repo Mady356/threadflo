@@ -65,16 +65,17 @@
       "officialUrl": "https://www.data.gov.in/catalog/national-family-health-survey-5-nfhs-5-india-districts-factsheet-data",
       "url": "https://raw.githubusercontent.com/SaiSiddhardhaKalla/NFHS/main/India.csv",
       "fetch": "scripts/geography-fetch-public.sh",
-      "cachePath": ".cache/geography/v3/nfhs5-india.csv",
+      "cachePath": "fixtures/geography/public/nfhs5-districts.full.csv.gz (committed); .cache/geography/v3/nfhs5-india.csv when re-fetched",
       "sha256": "750be317111bdd313d05d49ee48b6414b76def1018dc893dcea813334cefa0c8",
       "bytes": 10804529,
       "rows": 73631,
-      "licence": "Official factsheets are open government data (GODL-India on data.gov.in). The conversion states no licence; not committed beyond a slice.",
+      "licence": "Official factsheets are open government data (GODL-India on data.gov.in). The founder reports written approval from NFHS (by email, December 2026) to use the full district data; the approval itself is not stored in the repository. The CSV is a community conversion of the official PDFs (SaiSiddhardhaKalla/NFHS), which states no licence.",
       "vintage": "Fieldwork June 2019 – April 2021; districts as they were then",
       "granularity": "District (about 900 households sampled per district); 104 indicators",
       "retrievedAt": "2026-12-12",
-      "committed": "slice: fixtures/geography/public/nfhs5-districts.slice.csv (19 districts, 8 indicators)",
-      "verification": "Values for 341 phase-1 districts agree exactly (2,696 of 2,696 values compared) with the CC BY 4.0 conversion pratapvardhan/NFHS-5, but that conversion supplied this one's phase-1 data, so the check is not independent. Phase-2 values are unchecked. 15 of 641 census codes in the conversion were wrong (the 13 residual Andhra Pradesh districts, Virudhunagar and Purba Barddhaman) and are discarded by the importer."
+      "committed": "full: fixtures/geography/public/nfhs5-districts.full.csv.gz (all 707 districts, all indicators, gzip of the cached CSV; same SHA-256 when decompressed)",
+      "verification": "Values for 341 phase-1 districts agree exactly (2,696 of 2,696 values compared) with the CC BY 4.0 conversion pratapvardhan/NFHS-5, but that conversion supplied this one's phase-1 data, so the check is not independent. Phase-2 values are unchecked. 15 of 641 census codes in the conversion were wrong (the 13 residual Andhra Pradesh districts, Virudhunagar and Purba Barddhaman) and are discarded by the importer.",
+      "sha256Gzip": "b2b92a34dea75bc8645d08e0cf312d70f2956e8c54331cea3759f85f54ddab63"
     },
     {
       "id": "nfhs5-districts-phase1",

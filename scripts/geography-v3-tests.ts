@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { gunzipSync } from "node:zlib";
 import { importPinDirectory, type PinSource } from "../lib/geography/india-pin";
 import { importCensus2011, type DatasetSource } from "../lib/geography/census2011";
 import { makeCrosswalk } from "../lib/geography/crosswalk";
@@ -57,6 +59,18 @@ assert.equal(phase1.districts["nfhs5:MAHARASHTRA|MUMBAI"].indicators.cleanCookin
 assert.deepEqual(phase1.districts["nfhs5:MAHARASHTRA|MUMBAI"].indicators.womenLiterate, { nfhs5: 0.885, nfhs4: 0.87, smallSample: true });
 assert.equal(phase1.report.smallSampleValues, 1);
 assert.throws(() => importNfhs5(src("x"), "State,Value\nA,1\n"), /missing columns/);
+
+// The full committed NFHS-5 file: all 707 districts, decompressing to the manifest's recorded hash.
+const fullNfhsText = gunzipSync(readFileSync(`${F}/public/nfhs5-districts.full.csv.gz`)).toString("utf8");
+const nfhsManifest = manifest.sources.find((s) => s.id === "nfhs5-districts")!;
+assert.equal(createHash("sha256").update(fullNfhsText).digest("hex"), nfhsManifest.sha256);
+const fullNfhs = importNfhs5(src("NFHS-5 full"), fullNfhsText, { all: true });
+assert.equal(fullNfhs.report.districts, 707);
+assert.equal(fullNfhs.report.rejected.length, 0);
+assert.equal(fullNfhs.report.indicatorsFound.length, 8);
+assert.ok(Object.keys(fullNfhs.districts["nfhs5:RAJASTHAN|BARMER"].allIndicators!).length >= 100, "every indicator kept on request");
+assert.equal(nfhs.districts["nfhs5:RAJASTHAN|BARMER"].allIndicators, undefined, "only on request");
+assert.deepEqual(fullNfhs.districts["nfhs5:RAJASTHAN|BARMER"].indicators, nfhs.districts["nfhs5:RAJASTHAN|BARMER"].indicators, "the slice is cut from the full file");
 
 // Wrong census codes in a conversion are discarded: a state whose codes are shifted keeps only name agreements.
 const shifted = importNfhs5(src("shifted"), [

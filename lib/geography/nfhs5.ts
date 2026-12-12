@@ -39,6 +39,8 @@ export type NfhsDistrict = {
   /** Census 2011 district this row corresponds to, when the source gives one. */
   census2011Key: string | null;
   indicators: Partial<Record<NfhsIndicator, NfhsValue>>;
+  /** Every indicator in the source, by cleaned label (shares as published, in percent; only with { all: true }). */
+  allIndicators?: Record<string, NfhsValue>;
 };
 
 export type NfhsImport = {
@@ -90,7 +92,7 @@ function parseValue(v: string | undefined) {
   return { value: Number.isFinite(n) ? n : null, smallSample: small };
 }
 
-export function importNfhs5(source: DatasetSource, csv: string): NfhsImport {
+export function importNfhs5(source: DatasetSource, csv: string, opts: { all?: boolean } = {}): NfhsImport {
   // One conversion has both "District" and "DISTRICT" (a name_serial label); headers are case-insensitive here, so rename repeats.
   const text = csv.replace(/^\uFEFF/, "");
   const nl = text.indexOf("\n");
@@ -120,8 +122,9 @@ export function importNfhs5(source: DatasetSource, csv: string): NfhsImport {
     const key = `nfhs5:${state}|${name}`;
     const d = districts[key] ?? (districts[key] = { key, name, state, census2011Key: null, indicators: {} });
     if (!d.census2011Key && cStateCode && cDistCode && r[cDistCode]?.trim()) d.census2011Key = censusKeyFromSerial(r[cStateCode] ?? "", r[cDistCode]);
-    if (!id) return;
     const v5 = parseValue(r[c5]), v4 = parseValue(c4 ? r[c4] : undefined);
+    if (opts.all && ind) (d.allIndicators ??= {})[ind] = { nfhs5: v5.value, nfhs4: v4.value, smallSample: v5.smallSample };
+    if (!id) return;
     const smallSample = v5.smallSample || /25-49 unweighted/i.test(cNote5 ? r[cNote5] ?? "" : "");
     if (smallSample) smallSampleValues++;
     const scale = id === "sexRatio" ? 1 : 0.01;
