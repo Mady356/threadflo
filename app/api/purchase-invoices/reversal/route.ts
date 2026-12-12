@@ -98,13 +98,22 @@ export async function GET(request: Request) {
     ]);
     if (products.error || stock.error || supplier.error)
       throw new AuthError("Could not load return availability.", 503);
-    const stockRows = (Array.isArray(stock.data) ? stock.data : []) as {
+    const availableRows = (Array.isArray(stock.data) ? stock.data : []) as {
       product_id: string;
       location_id: string;
       quantity: number;
       identified?: number;
       metadata: Record<string, string>;
     }[];
+    // Stock received on a colourway still belongs to the design's purchase line.
+    // Read each unknown product's design so the line can count its colourways' stock.
+    const colourwayIds = [...new Set(availableRows.map((u) => u.product_id).filter((pid) => !ids.includes(pid)))];
+    const colourways = colourwayIds.length
+      ? await db.from("products").select("id,parent_product_id").in("id", colourwayIds).eq("business_group_id", actor.businessGroupId)
+      : { data: [], error: null };
+    if (colourways.error) throw new AuthError("Could not load return availability.", 503);
+    const designOf = new Map((colourways.data || []).map((row) => [row.id as string, row.parent_product_id as string]));
+    const stockRows = availableRows.map((unit) => ({ ...unit, product_id: designOf.get(unit.product_id) || unit.product_id }));
     let rows;
     try {
       rows = purchaseReversalLines(
@@ -232,7 +241,7 @@ export async function GET(request: Request) {
       const stock=result.kind==="match" && (result.record.kind==="lot" || result.record.kind==="piece") ? result.record : null;
       const scanned=stock ? await db.from("inventory_units").select("product_id,status,quantity,metadata").eq("company_entity_id",p.company_entity_id).eq("id",stock.id) : {data:[],error:null};
       if(scanned.error)throw new AuthError("Barcode lookup unavailable. Search the original purchase or retry.",503);
-      const units=scanned.data || [];
+      const units=(scanned.data || []).map(unit=>({...unit,product_id:designOf.get(unit.product_id)||unit.product_id}));
       scanItemIds = items
         .filter((item) =>
           stock
