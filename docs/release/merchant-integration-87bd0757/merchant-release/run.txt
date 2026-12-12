@@ -1,0 +1,26 @@
+PASS no Windows installer is served without an approved release
+PASS registration, Mailpit verification, business and default branch
+PASS merchant creates godown through workspace
+PASS item review and PostgreSQL persistence preserve UTF-8, code, HSN, attributes and INR
+PASS partial result and spreadsheet-safe correction download
+PASS lost confirmation recovered from original durable ID after reload
+PASS supplier and customer persisted in their canonical masters
+PASS concurrent distinct import IDs, same-ID replay and identity conflict
+PASS fresh authenticated session sees Masters, Purchase and Sales, with no stock or accounting writes
+PASS cross-business reads and exports denied
+PASS staff accepts invitation through Supabase local test OTP
+PASS joined Sales staff can use Sales but cannot import, read the owner's import or export
+PASS staff switches between two accepted invitations with old branch access denied
+PASS already-open export includes the item saved after the screen opened
+PASS authoritative CSV beyond the 1,000-row cap matches PostgreSQL IDs
+PASS imported design retains its explicit supplier article mapping
+PASS branch GST registration and default godown saved through Business details
+PASS first purchase posts and receives three physical pieces against the imported item
+PASS first sale issues a real invoice and records cash payment
+PASS return creates the recorded return and store-credit resolution
+PASS first Production issue and receipt reuse the received physical piece
+PASS logout denies the durable read
+PASS Mailpit password recovery and login after reset
+PASS browser page errors
+Captured 3022:1507 Eligible permanent piece from a posted Purchase, reviewed before adding
+PASS reviewed and added one original purchased barcode to a saved Sales cart. Changing labels and cancellation cleared the review, duplicate add was refused, and original stock was unchanged.
