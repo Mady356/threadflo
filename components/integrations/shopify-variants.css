@@ -1,0 +1,25 @@
+/* Shopify variant review. Phone first: one column, 44px touch targets, Threadflo tokens only. */
+.sv-screen .tf-body{display:flex;flex-direction:column;gap:16px;padding-bottom:96px}
+.sv-label{font:var(--tf-type-section);color:var(--tf-ink);margin:0;display:flex;gap:8px;align-items:baseline}
+.sv-label span{font:var(--tf-type-support);color:var(--tf-muted)}
+.sv-help,.sv-summary,.sv-owner p{font:var(--tf-type-body);color:var(--tf-muted);margin:0}
+.sv-section{display:flex;flex-direction:column;gap:10px}
+.sv-done summary{cursor:pointer;min-height:var(--tf-touch);display:flex;align-items:center}
+.sv-owner{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--tf-border);border-radius:var(--tf-radius-card);background:var(--tf-surface)}
+.sv-card{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--tf-border);border-radius:var(--tf-radius-card);background:var(--tf-card)}
+.sv-changed .sv-card,.sv-deleted .sv-card{border-color:var(--tf-warning);background:var(--tf-warning-soft)}
+.sv-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sv-pair>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sv-pair strong{font:var(--tf-type-item);color:var(--tf-ink);overflow-wrap:anywhere}
+.sv-side{font:var(--tf-type-tab);text-transform:uppercase;letter-spacing:.04em;color:var(--tf-muted)}
+.sv-meta{font:var(--tf-type-support);color:var(--tf-muted);overflow-wrap:anywhere}
+.sv-reason{font:var(--tf-type-body);color:var(--tf-ink);margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sv-note{font:var(--tf-type-body);color:var(--tf-danger);background:var(--tf-danger-soft);border-radius:var(--tf-radius-input);padding:8px 10px;margin:0}
+.sv-actions,.sv-choices{display:flex;flex-wrap:wrap;gap:8px}
+.sv-actions .tf-button,.sv-choices .tf-button{min-height:var(--tf-touch);flex:1 1 auto}
+.sv-choices{flex-direction:column}
+.sv-history summary{font:var(--tf-type-support);color:var(--tf-link);cursor:pointer;min-height:32px;display:flex;align-items:center}
+.sv-history ol{margin:4px 0 0;padding-left:18px;font:var(--tf-type-support);color:var(--tf-muted)}
+.sv-shop{display:flex;flex-direction:column;gap:6px;font:var(--tf-type-action);color:var(--tf-ink)}
+.sv-shop select,.sv-search{min-height:var(--tf-touch);border:1px solid var(--tf-border);border-radius:var(--tf-radius-input);padding:0 12px;font:var(--tf-type-item);background:var(--tf-card);width:100%}
+.sv-option{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:var(--tf-touch);padding:10px 4px;border:0;border-bottom:1px solid var(--tf-border);background:none;text-align:left;cursor:pointer}

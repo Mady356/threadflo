@@ -5,6 +5,7 @@
   "scripts": {
     "test:intelligence:acceptance": "node --test scripts/intelligence-acceptance/acceptance.test.mjs",
     "eval:intelligence:acceptance": "node scripts/intelligence-acceptance/run.mjs",
+    "test:shopify:variants": "node --import tsx scripts/provider-normalizers/shopify-variant-mapping-tests.mts && node --import tsx scripts/provider-normalizers/shopify-variant-confirmation-db-tests.mts",
     "test:production:amendments:connected": "node --import tsx scripts/production-amendment-connected-tests.ts && node scripts/production-amendment-browser-tests.cjs && node --import tsx scripts/production-amendment-boundary-tests.ts && node --import tsx scripts/production-amendment-reissue-tests.ts",
     "test:sales:v2:production-edits": "node --import tsx scripts/sales-v2-production-edit-allocation-tests.ts",
     "test:sales:v2:production-navigation": "node --import tsx scripts/production-detail-navigation-tests.ts",

@@ -1,0 +1,364 @@
+{
+  "ranAt": "2026-12-12T07:14:32.220Z",
+  "synthetic": true,
+  "postgres": "PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+  "passed": [
+    "fresh install: every migration including this one applies in order on an empty database",
+    "upgrade: the migration applies on top of an existing database with live products and changes none of them",
+    "first sync stores every Shopify variant once; the same sync replayed changes nothing",
+    "suggestions are sorted into ready, check, ambiguous and mismatch, with reasons",
+    "Shopify set as the stock owner, but nothing confirmed yet: no Shopify quantity is believed",
+    "bulk confirmation saves every high-confidence suggestion in one step, and only those",
+    "a double tap or lost response replays the same saved result and writes nothing twice",
+    "an unchanged Shopify variant is never asked again: re-sync keeps it confirmed; confirming again is a no-op",
+    "once confirmed and owned by Shopify, Shopify's quantity is believed for those colourways only",
+    "medium-confidence suggestions are confirmed one at a time",
+    "ambiguous Teal: the owner picks one of the two Threadflo records; the other stays free",
+    "a colourway can hold only one Shopify variant per shop, so stock is never counted twice",
+    "rejecting a Shopify-only product keeps it out, and it is not asked again while unchanged",
+    "an archived or another business's product, or a design rather than a colourway, cannot be confirmed",
+    "a renamed Shopify product keeps its confirmation and is recorded in history",
+    "a colour, size, SKU or inventory item change in Shopify needs a fresh decision and stops Shopify stock for it",
+    "a decision made on a screen shown before the Shopify change is refused, not applied to the new data",
+    "the owner re-confirms the changed variant; history keeps both decisions",
+    "remapping moves a variant to another colourway and records from and to",
+    "unlinking returns the variant to suggestions; a rejection can be undone the same way",
+    "archiving a confirmed colourway in Threadflo moves its mapping to mismatches and stops Shopify stock for it",
+    "a variant deleted in Shopify is shown as removed and its stock is no longer believed",
+    "a late webhook carrying older data is ignored; it neither restores the deleted variant nor undoes the change",
+    "reconnecting the same shop and resyncing restores the variant with its earlier confirmation, unasked",
+    "a newly introduced Shopify variant appears as a new suggestion without disturbing confirmed ones",
+    "a different shop starts empty: decisions never carry across shops",
+    "conflicting SKUs, duplicate colours, missing sizes and missing attributes are never put up for bulk confirmation",
+    "two phones confirming different Shopify variants to the same colourway at once: exactly one wins",
+    "two phones deciding the same variant from the same screen: the second is told someone else decided",
+    "staff below owner or admin cannot read or decide; another business cannot reach this one",
+    "browser roles have no access to the new tables or functions; only the server's service role does",
+    "the request parser refuses malformed or duplicated decisions before they reach the database",
+    "stock authority: Shopify primary with Threadflo fallback uses Threadflo while Shopify is disconnected",
+    "stock authority: switching to Threadflo makes Threadflo's ledger the count; Shopify's difference stays visible",
+    "stock authority per location: Shopify owns the online godown, Threadflo the shop floor",
+    "no existing product, stock or other business data changed during the whole run (apart from the test's own Navy colourway)"
+  ],
+  "evidence": {
+    "fresh install: every migration including this one applies in order on an empty database": {
+      "migrations": 218
+    },
+    "upgrade: the migration applies on top of an existing database with live products and changes none of them": {
+      "productsHash": "270185591ceff815aa6d95d9a32901a9eb3dee11c56f9d5435ebc01f36836668"
+    },
+    "first sync stores every Shopify variant once; the same sync replayed changes nothing": {
+      "stale": 0,
+      "changed": 0,
+      "deleted": 0,
+      "renamed": 0,
+      "inserted": 8,
+      "restored": 0,
+      "unchanged": 0
+    },
+    "suggestions are sorted into ready, check, ambiguous and mismatch, with reasons": {
+      "ready": 3,
+      "check": 2,
+      "ambiguous": 1,
+      "mismatch": 2,
+      "changed": 0,
+      "deleted": 0,
+      "confirmed": 0,
+      "rejected": 0
+    },
+    "bulk confirmation saves every high-confidence suggestion in one step, and only those": {
+      "applied": 3,
+      "results": [
+        {
+          "outcome": "confirm",
+          "variant": "gid://shopify/ProductVariant/3031",
+          "revision": 1
+        },
+        {
+          "outcome": "confirm",
+          "variant": "gid://shopify/ProductVariant/3011",
+          "revision": 1
+        },
+        {
+          "outcome": "confirm",
+          "variant": "gid://shopify/ProductVariant/3012",
+          "revision": 1
+        }
+      ],
+      "operationId": "6454befa-af20-4649-8ff3-32a1a7803ab3"
+    },
+    "once confirmed and owned by Shopify, Shopify's quantity is believed for those colourways only": [
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000111",
+        "location": "00000000-0000-4000-8000-000000000901",
+        "threadflo": 4,
+        "shopify": 4,
+        "difference": 0,
+        "shown": 4,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000111",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 7,
+        "shopify": 6,
+        "difference": -1,
+        "shown": 6,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000112",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 3,
+        "shopify": 3,
+        "difference": 0,
+        "shown": 3,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000311",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 10,
+        "shopify": 10,
+        "difference": 0,
+        "shown": 10,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      }
+    ],
+    "a colour, size, SKU or inventory item change in Shopify needs a fresh decision and stops Shopify stock for it": {
+      "variant": "gid://shopify/ProductVariant/3012",
+      "productTitle": "Trail Cap 2.0",
+      "options": {
+        "colour": "Brick"
+      },
+      "sku": "TRAIL-RST",
+      "inventoryItemId": "gid://shopify/InventoryItem/3012",
+      "fingerprint": "a0ee4fa66979c8bf3cb0bd0b5994eda9",
+      "revision": 1,
+      "current": "00000000-0000-4000-8000-000000000112",
+      "suggestion": "00000000-0000-4000-8000-000000000112",
+      "candidates": [
+        {
+          "id": "00000000-0000-4000-8000-000000000112",
+          "design": "Trail Cap",
+          "colour": "Rust",
+          "size": null,
+          "sku": "TRAIL-RST",
+          "archived": false
+        }
+      ],
+      "reasons": [
+        "changed_in_shopify_after_confirmation",
+        "options_and_sku_agree",
+        "no_threadflo_design_named_like_this_product"
+      ],
+      "change": {
+        "before": {
+          "sku": "TRAIL-RST",
+          "options": {
+            "colour": "rust"
+          },
+          "inventoryItemId": "gid://shopify/InventoryItem/3012"
+        },
+        "after": {
+          "sku": "TRAIL-RST",
+          "options": {
+            "colour": "Brick"
+          },
+          "inventoryItemId": "gid://shopify/InventoryItem/3012"
+        }
+      },
+      "history": [
+        {
+          "at": "2026-12-12T07:14:32.058555+00:00",
+          "id": 10,
+          "action": "shopify_changed",
+          "detail": {
+            "after": {
+              "sku": "TRAIL-RST",
+              "options": {
+                "colour": "Brick"
+              },
+              "inventoryItemId": "gid://shopify/InventoryItem/3012"
+            },
+            "before": {
+              "sku": "TRAIL-RST",
+              "options": {
+                "colour": "rust"
+              },
+              "inventoryItemId": "gid://shopify/InventoryItem/3012"
+            }
+          },
+          "variant": "gid://shopify/ProductVariant/3012",
+          "toProduct": null,
+          "fromProduct": "00000000-0000-4000-8000-000000000112"
+        },
+        {
+          "at": "2026-12-12T07:14:32.050896+00:00",
+          "id": 9,
+          "action": "shopify_renamed",
+          "detail": {
+            "after": "Trail Cap 2.0",
+            "before": "Trail Cap"
+          },
+          "variant": "gid://shopify/ProductVariant/3012",
+          "toProduct": null,
+          "fromProduct": "00000000-0000-4000-8000-000000000112"
+        },
+        {
+          "at": "2026-12-12T07:14:32.003037+00:00",
+          "id": 3,
+          "action": "confirm",
+          "detail": {
+            "reason": null
+          },
+          "variant": "gid://shopify/ProductVariant/3012",
+          "toProduct": "00000000-0000-4000-8000-000000000112",
+          "fromProduct": null
+        }
+      ],
+      "renamed": true,
+      "confidence": null,
+      "section": "changed"
+    },
+    "conflicting SKUs, duplicate colours, missing sizes and missing attributes are never put up for bulk confirmation": {
+      "8001": [
+        "check",
+        "design_and_options_match"
+      ],
+      "8002": [
+        "check",
+        "design_and_options_match"
+      ],
+      "8003": [
+        "ambiguous",
+        "more_than_one_threadflo_variant"
+      ],
+      "8004": [
+        "mismatch",
+        "no_active_threadflo_variant"
+      ],
+      "8005": [
+        "mismatch",
+        "no_threadflo_design_named_like_this_product"
+      ],
+      "8006": [
+        "ambiguous",
+        "sku_and_options_disagree"
+      ]
+    },
+    "two phones confirming different Shopify variants to the same colourway at once: exactly one wins": [
+      {
+        "outcome": "confirm",
+        "variant": "gid://shopify/ProductVariant/8001",
+        "revision": 1
+      },
+      {
+        "outcome": "colourway_already_mapped",
+        "variant": "gid://shopify/ProductVariant/8002",
+        "revision": null
+      }
+    ],
+    "browser roles have no access to the new tables or functions; only the server's service role does": {
+      "denied": 8,
+      "rls": [
+        {
+          "relname": "channel_stock_authority",
+          "relrowsecurity": true
+        },
+        {
+          "relname": "channel_variant_mapping_events",
+          "relrowsecurity": true
+        },
+        {
+          "relname": "channel_variant_mappings",
+          "relrowsecurity": true
+        },
+        {
+          "relname": "channel_variant_observations",
+          "relrowsecurity": true
+        },
+        {
+          "relname": "channel_variant_operations",
+          "relrowsecurity": true
+        }
+      ]
+    },
+    "stock authority per location: Shopify owns the online godown, Threadflo the shop floor": [
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000111",
+        "location": "00000000-0000-4000-8000-000000000901",
+        "threadflo": 4,
+        "shopify": 4,
+        "difference": 0,
+        "shown": 4,
+        "source": "threadflo",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000111",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 7,
+        "shopify": 6,
+        "difference": -1,
+        "shown": 6,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000112",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 3,
+        "shopify": 3,
+        "difference": 0,
+        "shown": 3,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000211",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": null,
+        "shopify": 2,
+        "difference": null,
+        "shown": 2,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000212",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": null,
+        "shopify": 1,
+        "difference": null,
+        "shown": 1,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      },
+      {
+        "threadfloVariant": "00000000-0000-4000-8000-000000000311",
+        "location": "00000000-0000-4000-8000-000000000902",
+        "threadflo": 10,
+        "shopify": 10,
+        "difference": 0,
+        "shown": 10,
+        "source": "shopify",
+        "status": "resolved",
+        "reason": "specific_agreement"
+      }
+    ]
+  }
+}
