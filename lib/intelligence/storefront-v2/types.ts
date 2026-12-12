@@ -9,6 +9,7 @@ export type Requirement = {
   hard: boolean; sourceText: string; evidenceRequired: string[];
   scope?: { product?: string; variant?: string; component?: string };
   sourceScope?: "cross_source";
+  query?: { condition?: string; orderValueMinor?: number };
   quantifier?: "any" | "all";
 };
 export type GeneralObjective = {

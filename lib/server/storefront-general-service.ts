@@ -26,8 +26,9 @@ const sourceFingerprint=(result:GeneralInvestigation,facts:EvidenceRecord[])=>di
   outcome:result.evaluation.outcome,checks:result.evaluation.candidates.map(candidate=>({product:candidate.productId,variant:candidate.variantId,qualifies:candidate.qualifies,checks:candidate.checks.map(({requirementId,status})=>({requirementId,status}))})).sort((a,b)=>(a.product+a.variant).localeCompare(b.product+b.variant)),
 });
 const grantFingerprint=(target:StorefrontTarget)=>digest({origin:target.origin,paths:target.allowedPathPrefixes,kind:target.kind,approval:target.approval,robotsPolicy:target.robotsPolicy});
+const localHeadFitRequirement=(requirement:GeneralInvestigation["objective"]["requirements"][number])=>requirement.key==="head_circumference"&&requirement.unit==="cm"&&typeof requirement.value==="number"&&(requirement.kind==="fit"||requirement.kind==="information"&&Number.isFinite(requirement.value)&&requirement.operator==="contains");
 function previewAvailable(result:GeneralInvestigation,finding:Finding,facts:EvidenceRecord[]) {
- if(result.status!=="completed"||finding.category!=="missing_product_information"||finding.classification!=="missing_product_fact"||finding.feasibility!=="supported_local_preview"||!result.objective.requirements.some(req=>req.kind==="fit"&&req.key==="head_circumference"&&req.unit==="cm"&&typeof req.value==="number"))return false;
+ if(result.status!=="completed"||finding.category!=="missing_product_information"||finding.classification!=="missing_product_fact"||finding.feasibility!=="supported_local_preview"||!result.objective.requirements.some(localHeadFitRequirement))return false;
  return result.knowledge.products.some(product=>{
   if(!finding.productIds.includes(product.id))return false;
   return product.variants.some(variant=>{
@@ -157,7 +158,7 @@ export async function createGeneralLocalPreview(actor:OperationalActor,entity:st
  const target=await targetRow(db,actor,entity,before.target_id);
  const fresh=await runner({target:{...target.target,startUrl:before.target_snapshot.startUrl},mode:before.input.mode,objectiveText:before.input.objective,viewport:before.input.viewport,approach:"deterministic",budget:before.input.budget,internalEvidence:target.internal_evidence});
  if(fresh.status!=="completed"||sourceFingerprint(fresh,target.internal_evidence)!==before.source_fingerprint||target.revision!==before.target_revision)throw new AuthError("The storefront changed. Run a new investigation before generating the demonstration.",409);
- const fit=before.result.objective.requirements.find(requirement=>requirement.kind==="fit"&&requirement.key==="head_circumference"&&typeof requirement.value==="number"&&requirement.unit==="cm");
+ const fit=before.result.objective.requirements.find(localHeadFitRequirement);
  const products=before.result.knowledge.products.filter(product=>finding.productIds.includes(product.id));
  const matches=products.flatMap(product=>product.variants.flatMap(variant=>{
    if(!finding.variantIds.includes(variant.id))return[];

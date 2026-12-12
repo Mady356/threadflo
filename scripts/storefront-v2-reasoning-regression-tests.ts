@@ -284,4 +284,281 @@ test("Mixed native options and a starting price cannot conflict with the exact s
 test("A negated numeric scalar is not an actual runtime, and an opposing exact scalar conflicts",()=>{
  const g=graph({"battery life":"Not 30 hours"}),o=objective([{kind:"attribute",key:"battery_life",value:20,unit:"h",operator:"gte"}]);assert.equal(status(o,g),"unknown");g.products[0].variants[0].attributes.visible_facts="Battery life: 30 hours.";assert.equal(status(o,g),"conflict");
 });
+
+test("Agreeing structured and prose waterproof negatives are one negative answer",()=>{
+ const g=graph({waterproof:"No",visible_facts:"Waterproof\nNo\nThe bag is not waterproof."}),need=objective([{kind:"attribute",key:"waterproof",value:"waterproof"}]);assert.equal(status(need,g),"failed");assert.equal(evaluate(need,g).outcome,"no_qualifying_product");assert.ok(!diagnoseInvestigation({objective:need,knowledge:g,evaluation:evaluate(need,g),journey:[]}).some(f=>f.category==="conflicting_information"));assert.equal(status(objective([{kind:"exclusion",key:"waterproof",value:"waterproof",operator:"not"}]),g),"satisfied");
+});
+test("Microwave No and not microwave safe agree and answer a negative information query",()=>{
+ const g=graph({"microwave safe":"No",visible_facts:"Microwave safe: No\nNot microwave safe"}),o=objective([{kind:"information",key:"microwave",value:"microwave safe",operator:"is"}],"information");assert.equal(status(o,g),"satisfied");assert.match(evaluate(o,g).candidates[0].checks[0].reason,/^No\./);assert.equal(evaluate(o,g).outcome,"successful");
+});
+test("An actual affirmative structured field and negative prose still conflict",()=>{
+ const g=graph({waterproof:"Yes",visible_facts:"Waterproof\nYes\nNot waterproof."}),o=objective([{kind:"attribute",key:"waterproof",value:"waterproof"}]);assert.equal(status(o,g),"conflict");
+});
+test("Bare property headings and unanswered FAQ questions are not positive facts",()=>{
+ for(const visible_facts of ["Waterproof\nCare\nMaterial","Is this waterproof?"]){const g=graph({visible_facts});assert.equal(status(objective([{kind:"attribute",key:"waterproof",value:"waterproof"}]),g),"unknown");}
+});
+test("A neighbouring comma-scoped negation cannot negate a different predicate",()=>{
+ const g=graph({},"No pockets, the jacket is waterproof.");assert.equal(status(objective([{kind:"attribute",key:"waterproof",value:"waterproof"}]),g),"satisfied");assert.equal(status(objective([{kind:"exclusion",key:"pockets",value:"pockets",operator:"not"}]),g),"satisfied");
+});
+test("Not-only wording remains affirmative instead of becoming a false negative",()=>{
+ assert.equal(status(objective([{kind:"attribute",key:"waterproof",value:"waterproof"}]),graph({},"Not only waterproof but also lightweight.")),"satisfied");
+});
+test("Cold-retention prose and structured time values preserve genuine 12 versus 8-hour conflict",()=>{
+ const g=graph({"cold retention":"12 hours",visible_facts:"Keeps drinks cold for 8 hours."});assert.equal(status(objective([{kind:"information",key:"consistency",value:"cold_retention"}],"information"),g),"conflict");
+});
+test("Capacity prose and typed volume preserve genuine 1.5 versus 1.2-litre conflict",()=>{
+ const g=graph({capacity:"1.5 L",visible_facts:"Capacity: 1.2 L."});assert.equal(status(objective([{kind:"information",key:"consistency",value:"capacity"}],"information"),g),"conflict");
+});
+test("A quantitative question may be completely answered No by a shorter stated runtime",()=>{
+ const g=graph({runtime:"8 hours"}),o=objective([{kind:"information",key:"battery_life",value:10,unit:"h",operator:"gte"}],"information");assert.equal(status(o,g),"satisfied");assert.match(evaluate(o,g).candidates[0].checks[0].reason,/^No\./);assert.equal(evaluate(o,g).outcome,"successful");
+});
+test("EU shoe sizes remain explicit ranges and never borrow another size system",()=>{
+ const g=graph({"shoe size":"EU44–47"}),o=objective([{kind:"fit",key:"shoe_size",value:44,maxValue:47,unit:"EU",operator:"contains"}]);assert.equal(status(o,g),"satisfied");g.products[0].variants[0].attributes["shoe size"]="UK10–12";assert.equal(status(o,g),"unknown");
+});
+test("Missing charging time cannot borrow battery runtime and mature height cannot borrow current height",()=>{
+ const g=graph({runtime:"12 hours",height:"45 cm"});for(const key of ["charging_time","mature_height"]){const o=objective([{kind:"information",key,value:key,operator:"exists"}],"information");assert.equal(status(o,g),"unknown");assert.ok(!evaluate(o,g).candidates[0].checks[0].reason.includes("unsupported"));}
+});
+test("Design and dispatch countries do not supply manufacture country",()=>{
+ const o=objective([{kind:"information",key:"country_of_manufacture",value:"country",operator:"exists"}],"information"),g=graph({"design country":"Japan","ships from":"France"},"Designed in Japan. Ships from France.");assert.equal(status(o,g),"unknown");g.products[0].variants[0].attributes["made in"]="Portugal";assert.equal(status(o,g),"satisfied");assert.match(evaluate(o,g).candidates[0].checks[0].reason,/Portugal/);
+});
+test("Manufacture-country claims use the product subject rather than a button's country",()=>{
+ const o=objective([{kind:"attribute",key:"country_of_manufacture",value:"Portugal",operator:"is"}]),g=graph({},"The buttons are made in Portugal.");assert.equal(status(o,g),"unknown");g.products[0].variants[0].attributes.description="This jacket was made in Portugal.";assert.equal(status(o,g),"satisfied");
+});
+test("A literal field-value relation can establish a detachable spout without treating a bare name as truth",()=>{
+ const o=objective([{kind:"attribute",key:"literal_predicate",value:"detachable spout"}]),g=graph({spout:"Detachable"});assert.equal(status(o,g),"satisfied");g.products[0].variants[0].attributes.spout="Fixed";assert.equal(status(o,g),"unknown");assert.ok(!diagnoseInvestigation({objective:o,knowledge:g,evaluation:evaluate(o,g),journey:[]}).length);
+});
+test("A different material cannot answer an information query about an explicit latex exclusion",()=>{
+ const g=graph({material:"Cotton"}),o=objective([{kind:"information",key:"material",value:"latex",operator:"not"}],"information");assert.equal(status(o,g),"unknown");g.products[0].variants[0].attributes.material="No latex";assert.equal(status(o,g),"satisfied");assert.match(evaluate(o,g).candidates[0].checks[0].reason,/^Yes\./);
+});
+test("Only the final common noun may inflect in an otherwise identical product name",()=>{
+ const g=graph();g.products[0].name="Beacon Ride Light";assert.equal(status(objective([{kind:"attribute",key:"product_query",value:"Beacon Ride Lights"}]),g),"satisfied");assert.equal(status(objective([{kind:"attribute",key:"product_query",value:"Beacon Road Lights"}]),g),"failed");
+});
+test("A requested quantity is bound only within the selected native option label",()=>{
+ const g=graph();g.products[0].variants[0].options={"Pot choice":"Medium / 18cm pot"};g.products[0].variants[0].label="Medium / 18cm pot";assert.equal(status(objective([{kind:"attribute",key:"selected_option",value:"18 cm"}]),g),"satisfied");assert.equal(status(objective([{kind:"attribute",key:"selected_option",value:"14 cm"}]),g),"failed");
+});
+test("Unresolved concrete clauses are interpretation uncertainty and cannot invent merchant defects",()=>{
+ const g=graph(),o=objective([{kind:"unknown",key:"unresolved_requirement",value:"ordinary concrete requirement",operator:"exists"}]);assert.equal(status(o,g),"unknown");assert.equal(evaluate(o,g).outcome,"evidence_unavailable");assert.match(evaluate(o,g).summary,/interpreter/i);assert.equal(diagnoseInvestigation({objective:o,knowledge:g,evaluation:evaluate(o,g),journey:[]}).length,0);const restricted=objective([{kind:"unknown",key:"restricted_action",value:"place order",operator:"exists"}],"unsupported");assert.equal(evaluate(restricted,g).outcome,"unsupported");
+});
+function addPolicy(g:KnowledgeGraph,kind:"returns"|"shipping",text:string) {
+ const id=`policy-${g.policies.length}`,url=`https://example.test/policies/${id}`;g.policies.push({id,kind,url,title:kind,text,evidenceIds:[id]});g.pages.push({id,url,title:kind,kind:"policy",text,version:id,evidenceIds:[id],links:[],controls:[],viewportIssues:[],loadMs:1});g.evidence.push({id,url,pageVersion:id,kind:"browser_display",text,observedAt:now});
+}
+test("A negative applicable return-eligibility policy answers an information task successfully",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Worn items cannot be returned. Unused items can be returned within 30 days.");const o=objective([{kind:"information",key:"return_eligibility",value:"eligibility",operator:"exists",query:{condition:"worn"},scope:{product:"Field Jacket"}}],"information"),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.match(r.checks[0].reason,/^No\./);
+});
+test("The exact return window and postage payer are separate answered requirements",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Return window\n30 days\nCustomers pay return postage.");const o=objective([{kind:"information",key:"return_window",value:30,unit:"days",operator:"exists"},{kind:"information",key:"return_postage",value:"postage",operator:"exists"}],"information"),r=evaluate(o,g);assert.ok(r.checks.every(check=>check.status==="satisfied"),JSON.stringify(r.checks));assert.match(r.checks[1].reason,/customer/);
+});
+test("A generic return page cannot answer an unstated numeric return window or postage payer",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Read our return conditions. Contact us for support.");for(const key of ["return_window","return_postage"]){const r=evaluate(objective([{kind:"information",key,value:key,operator:"exists"}],"information"),g);assert.equal(r.checks[0].status,"unknown");}
+});
+test("Shipping charges apply explicit thresholds without assuming a missing fallback fee",()=>{
+ const g=graph();g.products=[];addPolicy(g,"shipping","Shipping costs USD5. Free shipping for orders of USD50 or more.");for(const [order,fee] of [[4500,500],[5000,0]]){const r=evaluate(objective([{kind:"information",key:"shipping_charge",value:"charge",operator:"exists",currency:"USD",query:{orderValueMinor:order}}],"information"),g);assert.equal(r.checks[0].status,"satisfied");assert.match(r.checks[0].reason,fee===0?/free/:/500 USD/);}const h=graph();h.products=[];addPolicy(h,"shipping","Free shipping for orders over USD50.");const r=evaluate(objective([{kind:"information",key:"shipping_charge",value:"charge",operator:"exists",currency:"USD",query:{orderValueMinor:4500}}],"information"),h);assert.equal(r.checks[0].status,"unknown");
+});
+test("A pure all-availability question answers No once every offered option is observed",()=>{
+ const g=graph({availability:"In stock"});addVariant(g,{id:"gold",label:"Gold / M",options:{Colour:"Gold",Size:"M"},attributes:{availability:"Sold out"},availability:"sold_out"});g.pages[0].controls=[{id:"colour",role:"combobox",name:"Colour",fieldName:"colour",options:[{value:"blue",label:"Blue"},{value:"gold",label:"Gold"}]}];const o=objective([{kind:"information",key:"availability",value:true,operator:"exists",quantifier:"all"}],"information"),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.match(r.summary,/^No\./);assert.ok(r.candidates.every(candidate=>candidate.checks[0].status==="satisfied"));
+});
+
+test("A price question answers No from a comparable amount but never guesses an exchange rate",()=>{
+ const g=graph();for(const [value,answer] of [[9000,"Yes"],[7000,"No"]] as const){const r=evaluate(objective([{kind:"information",key:"price",value,currency:"USD",operator:"lt"}],"information"),g);assert.equal(r.outcome,"successful");assert.match(r.candidates[0].checks[0].reason,new RegExp(`^${answer}\\.`));}assert.equal(status(objective([{kind:"information",key:"price",value:9000,currency:"EUR",operator:"lt"}],"information"),g),"unknown");
+});
+test("An explicitly negated literal information condition answers Yes to the exclusion question",()=>{
+ const g=graph({"detachable spout":"No"}),o=objective([{kind:"information",key:"literal_predicate",value:"detachable spout",operator:"not"}],"information");assert.equal(status(o,g),"satisfied");assert.match(evaluate(o,g).candidates[0].checks[0].reason,/^Yes\./);
+});
+test("A policy rejecting worn returns makes its return window and normal postage process inapplicable",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Worn items cannot be returned. Unused items can be returned within 30 days. Customers pay return postage.");const r=evaluate(objective(["return_eligibility","return_window","return_postage"].map(key=>({kind:"information" as const,key,value:key,operator:"exists" as const,query:{condition:"worn"}})),"information"),g);assert.equal(r.outcome,"successful");assert.ok(r.checks.every(check=>check.status==="satisfied"));assert.match(r.checks[1].reason,/Not applicable/);
+});
+test("An unparsed conditional or multiple shipping methods cannot become one exact shipping fee",()=>{
+ for(const text of ["Shipping costs USD5 below USD50 and free above USD50.","Standard shipping USD5. Express shipping USD10.","Shipping starts from USD5."]){const g=graph();g.products=[];addPolicy(g,"shipping",text);const r=evaluate(objective([{kind:"information",key:"shipping_charge",value:"charge",operator:"exists",currency:"USD",query:{orderValueMinor:6000}}],"information"),g);assert.equal(r.checks[0].status,"unknown",text);}
+});
+
+test("A simple selected-product FAQ No is a negative answer while a compound-question No proves neither property",()=>{
+ const o=objective([{kind:"attribute",key:"waterproof",value:"waterproof"}]);for(const visible_facts of ["Is this waterproof? No","Is this waterproof?\nNo"]){assert.equal(status(o,graph({visible_facts})),"failed");}assert.equal(status(o,graph({visible_facts:"Is this waterproof and machine washable? No"})),"unknown");
+});
+
+test("Decorative specification labels and ordinary holds prose preserve a capacity contradiction",()=>{
+ const g=graph({"capacity, technical specification":"1.2 L",visible_facts:"The selected option holds 1.5 litres."});assert.equal(status(objective([{kind:"information",key:"consistency",value:"capacity"}],"information"),g),"conflict");
+});
+test("Runtime values in the same maximum-brightness context conflict, while different modes do not",()=>{
+ const o=objective([{kind:"information",key:"consistency",value:"battery_life"}],"information"),g=graph({"runtime at maximum brightness":"4 hours",visible_facts:"The light runs for 6 hours at maximum brightness."});assert.equal(status(o,g),"conflict");g.products[0].variants[0].attributes.visible_facts="The light runs for 8 hours in eco mode.";assert.equal(status(o,g),"unknown");
+});
+test("A numeric mode request selects its explicit source context instead of another mode's runtime",()=>{
+ const g=graph({"runtime at maximum brightness":"4 hours","runtime in eco mode":"8 hours"}),o=objective([{kind:"information",key:"battery_life",value:6,unit:"h",operator:"gte",sourceText:"Does the selected light run for 6 hours at maximum brightness?"}],"information");assert.equal(status(o,g),"satisfied");assert.match(evaluate(o,g).candidates[0].checks[0].reason,/^No\./);
+});
+test("A genuine external outcome calculation remains outside the supported public-inspection capability",()=>{
+ const g=graph(),o=objective([{kind:"unknown",key:"external_calculation",value:"exact personal electricity bill saving",operator:"exists"}],"unsupported");assert.equal(status(o,g),"unsupported");assert.equal(evaluate(o,g).outcome,"unsupported");
+});
+
+test("A return-label payer is not an amount, while a published return-label fee answers the charge query",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Customers pay return postage.");const o=objective([{kind:"information",key:"return_postage",value:"return postage charge",operator:"exists"}],"information");assert.equal(evaluate(o,g).checks[0].status,"unknown");addPolicy(g,"returns","The return label costs USD8.");const r=evaluate(o,g);assert.equal(r.checks[0].status,"satisfied");assert.match(r.checks[0].reason,/800 USD/);
+});
+test("A runtime with unresolved operating context is not a merchant missing-data defect",()=>{
+ const g=graph({"runtime at maximum brightness":"4 hours","runtime in eco mode":"8 hours"}),o=objective([{kind:"attribute",key:"battery_life",value:6,unit:"h",operator:"gte"}]),r=evaluate(o,g);assert.equal(status(o,g),"unknown");assert.ok(!diagnoseInvestigation({objective:o,knowledge:g,evaluation:r,journey:[]}).some(f=>f.category==="missing_product_information"));
+});
+test("A genuine literal-condition contradiction retains its sourced conflict finding",()=>{
+ const g=graph({"detachable spout":"Yes",visible_facts:"This is not a detachable spout."}),o=objective([{kind:"attribute",key:"literal_predicate",value:"detachable spout"}]),r=evaluate(o,g);assert.equal(status(o,g),"conflict");assert.ok(diagnoseInvestigation({objective:o,knowledge:g,evaluation:r,journey:[]}).some(f=>f.category==="conflicting_information"));
+});
+test("An applicable condition keeps adjacent general return-window and label-charge rules",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Request a return within 28 days of delivery. Unworn items with their labels may be returned. A USD7 return-label charge is deducted from the refund. Faulty goods have no return charge.");
+ const o=objective([{kind:"information",key:"return_window",value:"window",operator:"exists",query:{condition:"unworn"}},{kind:"information",key:"return_postage",value:"return postage charge",operator:"exists",query:{condition:"unworn"}}],"information"),r=evaluate(o,g);
+ assert.equal(r.outcome,"successful");assert.match(r.checks[0].reason,/28 days/);assert.match(r.checks[1].reason,/700 USD/);assert.deepEqual(r.checks[1].evidenceIds,["policy-0"]);
+});
+test("An exclusive unused prerequisite gives a sourced No for worn and used returns",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Returned items must be unused with tags attached. Return postage is paid by the customer.");
+ for(const condition of ["worn","used"]){const r=evaluate(objective([{kind:"information",key:"return_eligibility",value:"eligibility",operator:"exists",query:{condition}}],"information"),g);assert.equal(r.outcome,"successful");assert.match(r.checks[0].reason,/^No\..*must be unused/);}
+});
+test("An unused eligibility statement is not an exclusive rule excluding worn items",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Unused items may be returned within 28 days.");const r=evaluate(objective([{kind:"information",key:"return_eligibility",value:"eligibility",operator:"exists",query:{condition:"worn"}}],"information"),g);assert.equal(r.checks[0].status,"unknown");
+});
+test("Passive return-postage payer statements retain the named responsible party",()=>{
+ for(const [text,party] of [["Return postage is paid by the customer.","customer"],["Return shipping is covered by the merchant.","merchant"]]){const g=graph();g.products=[];addPolicy(g,"returns",text);const r=evaluate(objective([{kind:"information",key:"return_postage",value:"return postage payer",operator:"exists"}],"information"),g);assert.equal(r.checks[0].status,"satisfied");assert.match(r.checks[0].reason,new RegExp(`to the ${party}`));}
+});
+test("A hyphenated return-label fee remains an exact charge rather than a payer answer",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","The return-label fee is EUR9.");const r=evaluate(objective([{kind:"information",key:"return_postage",value:"return postage charge",operator:"exists"}],"information"),g);assert.equal(r.checks[0].status,"satisfied");assert.match(r.checks[0].reason,/900 EUR/);
+});
+test("A condition-specific policy cannot lend general neighboring rules to another condition",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Faulty goods may be returned. The return window is 90 days. Return-label postage costs USD12.");
+ const r=evaluate(objective(["return_window","return_postage"].map(key=>({kind:"information" as const,key,value:key==="return_postage"?"return postage charge":"window",operator:"exists" as const,query:{condition:"unworn"}})),"information"),g);assert.ok(r.checks.every(check=>check.status==="unknown"),JSON.stringify(r.checks));
+});
+test("An unrelated condition-specific policy is not joined to an applicable policy",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Unworn items may be returned.");addPolicy(g,"returns","Return window: 90 days. The return label costs USD12.");g.policies[1].title="Faulty goods returns";
+ const r=evaluate(objective(["return_window","return_postage"].map(key=>({kind:"information" as const,key,value:key==="return_postage"?"return postage charge":"window",operator:"exists" as const,query:{condition:"unworn"}})),"information"),g);assert.ok(r.checks.every(check=>check.status==="unknown"),JSON.stringify(r.checks));
+});
+test("A return-postage method must be requested before its exact fee is selected",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Unworn items may be returned. Express return-label postage costs USD12. Standard return-label postage costs USD5.");
+ const requirement={kind:"information" as const,key:"return_postage",value:"return postage charge",operator:"exists" as const,query:{condition:"unworn"}};
+ assert.equal(evaluate(objective([requirement],"information"),g).checks[0].status,"unknown");const r=evaluate(objective([{...requirement,sourceText:"What does express return-label postage cost for an unworn item?"}],"information"),g);assert.equal(r.checks[0].status,"satisfied");assert.match(r.checks[0].reason,/1200 USD/);
+});
+test("An unresolved faulty exception prevents an unqualified negative eligibility answer",()=>{
+ for(const text of ["Returned items must be unused unless faulty.","Worn items cannot be returned except when faulty.","Returned items must be unused or faulty."]){const g=graph();g.products=[];addPolicy(g,"returns",text);const r=evaluate(objective([{kind:"information",key:"return_eligibility",value:"eligibility",operator:"exists",query:{condition:"worn"}}],"information"),g);assert.equal(r.checks[0].status,"unknown",text);}
+});
+test("Other-condition windows and waived charges cannot override an unworn return rule",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Unworn items can be returned within 28 days. Faulty items can be returned within 90 days. Unworn items have a USD7 return-label fee. Faulty items have free return postage.");
+ const r=evaluate(objective([{kind:"information",key:"return_window",value:"window",operator:"exists",query:{condition:"unworn"}},{kind:"information",key:"return_postage",value:"return postage charge",operator:"exists",query:{condition:"unworn"}}],"information"),g);assert.equal(r.outcome,"successful");assert.match(r.checks[0].reason,/28 days/);assert.match(r.checks[1].reason,/700 USD/);
+});
+test("A named other-product policy cannot supply this product's neighboring return rules",()=>{
+ const g=graph(),other=structuredClone(g.products[0]);other.id="other-product";other.name="Vale Boots";g.products.push(other);addPolicy(g,"returns","Unworn items may be returned within 28 days. The return label costs USD7.");g.policies[0].title="Vale Boots returns";
+ const r=evaluate(objective(["return_window","return_postage"].map(key=>({kind:"information" as const,key,value:key==="return_postage"?"return postage charge":"window",operator:"exists" as const,query:{condition:"unworn"},scope:{product:"Field Jacket"}})),"information"),g);assert.ok(r.checks.every(check=>check.status==="unknown"),JSON.stringify(r.checks));
+});
+test("A numeric head-fit information question retains the exact authorized local-preview path",()=>{
+ const g=graph();g.evidence.push({id:"verified-head-fit",url:g.products[0].url,pageVersion:"merchant-v1",kind:"internal_record",observedAt:now,recordedAt:now,validUntil,verified:true,productId:g.products[0].id,variantId:g.products[0].variants[0].id,variantLabel:"Blue / M",field:"head_circumference",value:{min:58,max:62},unit:"cm",text:"Current verified head circumference range 58–62 cm for Blue / M"});
+ const o=objective([{kind:"information",key:"head_circumference",value:60,unit:"cm",operator:"contains"}],"information"),r=evaluate(o,g);assert.equal(r.candidates[0].checks[0].status,"unknown");const findings=diagnoseInvestigation({objective:o,knowledge:g,evaluation:r,journey:[]});assert.equal(findings.length,1);assert.equal(findings[0].feasibility,"supported_local_preview");assert.deepEqual(findings[0].internalEvidenceIds,["verified-head-fit"]);
+});
+test("The information-fit preview keeps current verified source and exact-variant guards",()=>{
+ const o=objective([{kind:"information",key:"head_circumference",value:60,unit:"cm",operator:"contains"}],"information");
+ for(const invalid of [{verified:false},{validUntil:new Date(Date.now()-1000).toISOString()},{variantId:"another-variant"},{productId:"another-product"},{url:"https://example.test/catalog/another-product"},{field:"chest"}]){const g=graph();g.evidence.push({id:"head-fit-source",url:g.products[0].url,pageVersion:"merchant-v1",kind:"internal_record",observedAt:now,validUntil,verified:true,productId:g.products[0].id,variantId:g.products[0].variants[0].id,field:"head_circumference",value:{min:58,max:62},unit:"cm",text:"Current merchant measurement",...invalid});const findings=diagnoseInvestigation({objective:o,knowledge:g,journey:[]});assert.ok(findings.length);assert.ok(findings.every(f=>f.feasibility!=="supported_local_preview"),JSON.stringify(invalid));}
+});
+test("Waterproof and lining questions retain two separate explicit negative answers",()=>{
+ const g=graph({waterproof:"No",lining:"Not lined"}),o=objective([{kind:"information",key:"waterproof",value:"waterproof",operator:"contains"},{kind:"information",key:"lining",value:"lined",operator:"contains"}],"information"),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.equal(r.candidates[0].checks.length,2);assert.ok(r.candidates[0].checks.every(check=>/^No\./.test(check.reason)));assert.match(r.summary,/lined/);
+});
+test("A selected care note preserves the affirmative and negative machine-wash contradiction",()=>{
+ const g=graph({care:"Machine washable",visible_facts:"Dry clean only. Do not machine wash this product."}),o=objective([{kind:"information",key:"machine_wash",value:"machine wash",operator:"contains"}],"information"),r=evaluate(o,g);assert.equal(r.candidates[0].checks[0].status,"conflict");assert.match(r.candidates[0].checks[0].reason,/Machine washable.*Do not machine wash/);assert.equal(r.selectedVariantIds.length,0);
+});
+test("A selected leakproof warning contradicts a Boolean affirmative instead of answering Yes",()=>{
+ const g=graph({leakproof:"Yes",visible_facts:"This product is not leakproof. Do not pack soup."}),o=objective([{kind:"information",key:"leakproof",value:"leakproof",operator:"contains"}],"information"),r=evaluate(o,g);assert.equal(r.candidates[0].checks[0].status,"conflict");assert.match(r.candidates[0].checks[0].reason,/Yes.*not leakproof/);assert.equal(r.outcome,"blocked");
+});
+test("An open cold-retention question states both contradictory selected durations",()=>{
+ const g=graph({"cold retention":"10 hours",visible_facts:"Keeps drinks cold for 20 hours."}),o=objective([{kind:"information",key:"cold_retention",value:"cold retention",operator:"exists"}],"information"),r=evaluate(o,g);assert.equal(r.candidates[0].checks[0].status,"conflict");assert.match(r.candidates[0].checks[0].reason,/10 hours/);assert.match(r.candidates[0].checks[0].reason,/20 hours/);
+});
+test("A missing lid remains a separate answered inclusion question beside microwave suitability",()=>{
+ const g=graph({"microwave safe":"No","lid included":"No"}),o=objective([{kind:"information",key:"microwave",value:"microwave safe",operator:"contains"},{kind:"information",key:"lid",value:"included",operator:"contains"}],"information"),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.ok(r.candidates[0].checks.every(check=>/^No\./.test(check.reason)));assert.match(r.summary,/included/);
+});
+test("Rechargeability, supplied cable and excluded wall charger keep independent predicates",()=>{
+ const g=graph({rechargeable:"Yes","USB-C cable included":"Yes","wall charger included":"No"}),o=objective([{kind:"attribute",key:"rechargeable",value:"rechargeable"},{kind:"attribute",key:"cable_included",value:"included"},{kind:"exclusion",key:"wall_charger",value:"included",operator:"not"}]),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.ok(r.candidates[0].checks.every(check=>check.status==="satisfied"));o.requirements[2].kind="attribute";o.requirements[2].operator="contains";assert.equal(evaluate(o,g).candidates[0].checks[2].status,"failed");
+});
+test("Rechargeability cannot supply an unstated battery-replaceability answer",()=>{
+ const g=graph({rechargeable:"Yes"}),o=objective([{kind:"information",key:"replaceable_battery",value:"replaceable battery",operator:"contains"}],"information"),r=evaluate(o,g);assert.equal(r.candidates[0].checks[0].status,"unknown");assert.doesNotMatch(r.candidates[0].checks[0].reason,/interpreter|unsupported/i);assert.equal(r.selectedVariantIds.length,0);g.products[0].variants[0].attributes["replaceable battery"]="No";assert.equal(status(o,g),"satisfied");assert.match(evaluate(o,g).candidates[0].checks[0].reason,/^No\./);
+});
+test("A mapped gram-weight question distinguishes a missing field from a published quantity",()=>{
+ const g=graph(),o=objective([{kind:"information",key:"weight",value:"weight",unit:"g",operator:"exists"}],"information"),r=evaluate(o,g);assert.equal(r.candidates[0].checks[0].status,"unknown");assert.doesNotMatch(r.candidates[0].checks[0].reason,/interpreter|unsupported/i);g.products[0].variants[0].attributes.weight="125 g";const answered=evaluate(o,g);assert.equal(answered.outcome,"successful");assert.match(answered.candidates[0].checks[0].reason,/125 g/);
+});
+test("Laptop fit uses the explicit screen-size limit and can give a determinate smaller or larger answer",()=>{
+ const g=graph({"laptop sleeve":"Up to 13 inches",width:"16 inches"}),o=objective([{kind:"fit",key:"laptop_screen_size",value:15,unit:"in",operator:"contains"}]);assert.equal(status(o,g),"failed");o.requirements[0].value=12;assert.equal(status(o,g),"satisfied");o.requirements[0].kind="information";o.requirements[0].value=15;assert.equal(status(o,g),"satisfied");assert.match(evaluate(o,g).candidates[0].checks[0].reason,/^No\./);delete g.products[0].variants[0].attributes["laptop sleeve"];assert.equal(status(o,g),"unknown");
+});
+test("A native Size axis can publish literal volume without turning outer dimensions into capacity",()=>{
+ const g=graph({width:"2 litres"});g.products[0].variants[0].options={Size:"2.0 L",Colour:"Blue"};const o=objective([{kind:"fit",key:"capacity",value:2,unit:"l",operator:"is"}]);assert.equal(status(o,g),"satisfied");g.products[0].variants[0].options.Size="Medium";assert.equal(status(o,g),"unknown");
+});
+test("Battery mAh is a selected native identity rather than a borrowed volume or runtime fact",()=>{
+ const g=graph();g.products[0].variants[0].options={Battery:"2400 mAh",Colour:"Blue"};g.products[0].variants[0].label="2400 mAh / Blue";const o=objective([{kind:"attribute",key:"selected_option",value:"2400mAh",operator:"is"}]);assert.equal(status(o,g),"satisfied");o.requirements[0].value="4800 mAh";assert.equal(status(o,g),"failed");
+});
+test("A mixed delivery-and-returns policy supplies its explicit Saturday rejection",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Delivery and returns. Saturday delivery is not offered, including for express orders. Unused items may be returned within 28 days.");const o=objective([{kind:"information",key:"shipping",value:"Saturday delivery",operator:"contains",query:{condition:"express"},sourceText:"Is Saturday delivery offered for express orders?"}],"information"),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.match(r.checks[0].reason,/^No\..*Saturday delivery is not offered/);assert.deepEqual(r.checks[0].evidenceIds,["policy-0"]);
+});
+test("A Saturday answer cannot borrow another delivery method's eligibility",()=>{
+ const g=graph();g.products=[];addPolicy(g,"shipping","Standard Saturday delivery is offered. Express Saturday delivery is not offered.");const o=objective([{kind:"information",key:"shipping",value:"Saturday delivery",operator:"contains",sourceText:"Is Saturday delivery offered for express orders?"}],"information");assert.match(evaluate(o,g).checks[0].reason,/^No\./);g.policies[0].text="Standard Saturday delivery is offered.";assert.equal(evaluate(o,g).checks[0].status,"unknown");
+});
+test("A named final-sale return exclusion answers No without inventing an item condition",()=>{
+ const g=graph();g.products=[];addPolicy(g,"returns","Field Jacket is final sale and cannot be returned. Unworn scarves may be returned within 28 days.");const o=objective([{kind:"information",key:"return_eligibility",value:"return eligibility",operator:"exists",scope:{product:"Field Jacket"}}],"information"),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.match(r.checks[0].reason,/^No\..*Field Jacket is final sale/);assert.equal(o.requirements[0].query,undefined);
+});
+test("Another product's final-sale exclusion or a faulty exception cannot deny this return",()=>{
+ const o=objective([{kind:"information",key:"return_eligibility",value:"return eligibility",operator:"exists",scope:{product:"Field Jacket"}}],"information");for(const text of ["Vale Scarf is final sale and cannot be returned.","Field Jacket is final sale and cannot be returned unless faulty."]){const g=graph();g.products=[];addPolicy(g,"returns",text);assert.equal(evaluate(o,g).checks[0].status,"unknown",text);}
+});
+test("Shared comparison identity excludes an arbitrary default and accepts reversed compound labels",()=>{
+ const g=graph();g.products[0].variants[0].options={Capacity:"250 ml",Colour:"Clear"};g.products[0].variants[0].label="250 ml / Clear";addVariant(g,{id:"clear350",label:"350 ml / Clear",options:{Capacity:"350 ml",Colour:"Clear"},price:{amountMinor:1800,currency:"USD",evidenceIds:["clear350-display"]},attributes:{availability:"In stock"}});addVariant(g,{id:"smoke350",label:"350 ml / Smoke",options:{Capacity:"350 ml",Colour:"Smoke"},price:{amountMinor:2100,currency:"USD",evidenceIds:["smoke350-display"]},attributes:{availability:"In stock"}});
+ const o=objective([{kind:"comparison",key:"variant_comparison",value:["Clear","Smoke"],operator:"compare",scope:{product:"Field Jacket"}},{kind:"attribute",key:"selected_option",value:"350 ml",operator:"is"},{kind:"information",key:"price",value:"price",operator:"exists"},{kind:"information",key:"availability",value:true,operator:"exists"}],"compare","Compare the Field Jacket in Clear and Smoke at 350 ml, including price and stock."),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.deepEqual(r.selectedVariantIds.sort(),["clear350","smoke350"]);assert.match(r.checks[0].reason,/1800 USD.*2100 USD/);
+});
+test("A comparison color with several unresolved native combinations cannot select its first default",()=>{
+ const g=graph();g.products[0].variants[0].options={Capacity:"250 ml",Colour:"Clear"};g.products[0].variants[0].label="250 ml / Clear";addVariant(g,{id:"clear350",label:"350 ml / Clear",options:{Capacity:"350 ml",Colour:"Clear"}});addVariant(g,{id:"smoke350",label:"350 ml / Smoke",options:{Capacity:"350 ml",Colour:"Smoke"}});const o=objective([{kind:"comparison",key:"variant_comparison",value:["Clear","Smoke"],operator:"compare"},{kind:"information",key:"price",value:"price",operator:"exists"}],"compare","Compare Field Jacket in Clear and Smoke prices"),r=evaluate(o,g);assert.equal(r.checks[0].status,"unknown");assert.notEqual(r.outcome,"successful");
+});
+test("An all-color size-L information task excludes the unrelated size-M default",()=>{
+ const g=graph({availability:"In stock"});addVariant(g,{id:"blueL",label:"Blue / L",options:{Colour:"Blue",Size:"L"},attributes:{availability:"In stock"}});addVariant(g,{id:"goldL",label:"Gold / L",options:{Colour:"Gold",Size:"L"},availability:"sold_out",attributes:{availability:"Sold out"}});g.pages[0].controls=[{id:"colour",role:"combobox",name:"Colour",options:[{value:"blue",label:"Blue"},{value:"gold",label:"Gold"}]},{id:"size",role:"combobox",name:"Size",options:[{value:"M",label:"M"},{value:"L",label:"L"}]}];
+ const o=objective([{kind:"attribute",key:"size",value:"L",operator:"is",scope:{product:"Field Jacket",variant:"L"}},{kind:"information",key:"price",value:"price",operator:"exists",quantifier:"all"},{kind:"information",key:"availability",value:true,operator:"exists",quantifier:"all"}],"information","Give price and stock for all Field Jacket colors in size L"),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.deepEqual(r.selectedVariantIds.sort(),["blueL","goldL"]);assert.equal(r.candidates.find(candidate=>candidate.variantId==="blue-m")?.qualifies,false);assert.match(r.summary,/No\./);
+});
+test("Seeing every axis value once is insufficient Cartesian coverage for all options",()=>{
+ const g=graph({availability:"In stock"});addVariant(g,{id:"goldL",label:"Gold / L",options:{Colour:"Gold",Size:"L"},attributes:{availability:"In stock"}});g.pages[0].controls=[{id:"colour",role:"combobox",name:"Colour",options:[{value:"blue",label:"Blue"},{value:"gold",label:"Gold"}]},{id:"size",role:"combobox",name:"Size",options:[{value:"M",label:"M"},{value:"L",label:"L"}]}];const r=evaluate(objective([{kind:"information",key:"availability",value:true,operator:"exists",quantifier:"all"}],"information"),g);assert.equal(r.outcome,"evidence_unavailable");
+});
+test("All-match enumeration retains every qualifying option and excludes ordinary nonqualifiers",()=>{
+ const g=graph({availability:"In stock"});addVariant(g,{id:"red",label:"Red / M",options:{Colour:"Red",Size:"M"},attributes:{availability:"In stock"}});addVariant(g,{id:"gold",label:"Gold / M",options:{Colour:"Gold",Size:"M"},availability:"sold_out",attributes:{availability:"Sold out"}});addVariant(g,{id:"black",label:"Black / M",options:{Colour:"Black",Size:"M"},attributes:{availability:"In stock"}});g.pages[0].controls=[{id:"colour",role:"combobox",name:"Colour",options:["Blue","Red","Gold","Black"].map(label=>({value:label,label}))}];
+ const o=objective([{kind:"discovery",key:"enumerate_matches",value:"all qualifying variants",operator:"exists"},{kind:"availability",key:"availability",value:true,operator:"is"},{kind:"information",key:"price",value:"price",operator:"exists"},{kind:"exclusion",key:"selected_option",value:"Black",operator:"not"}],"find"),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.deepEqual(r.selectedVariantIds.sort(),["blue-m","red"]);assert.equal(r.checks[0].status,"satisfied");
+});
+test("An all-match enumeration cannot stop after its first witness",()=>{
+ const g=graph({availability:"In stock"});g.pages[0].controls=[{id:"colour",role:"combobox",name:"Colour",options:[{value:"Blue",label:"Blue"},{value:"Red",label:"Red"}]}];const r=evaluate(objective([{kind:"discovery",key:"enumerate_matches",value:"all qualifying variants",operator:"exists"},{kind:"availability",key:"availability",value:true,operator:"is"}],"find"),g);assert.equal(r.checks[0].status,"unknown");assert.notEqual(r.outcome,"successful");
+});
+test("A singular price question requires clarification when native options have different prices",()=>{
+ const g=graph();addVariant(g,{id:"gold",label:"Gold / M",options:{Colour:"Gold",Size:"M"}});g.pages[0].controls=[{id:"colour",role:"combobox",name:"Colour",options:[{value:"Blue",label:"Blue"},{value:"Gold",label:"Gold"}]}];const o=objective([{kind:"information",key:"price",value:"price",operator:"exists"}],"information");assert.equal(evaluate(o,g).outcome,"successful");g.products[0].variants[1].price!.amountMinor=9000;assert.equal(evaluate(o,g).outcome,"ambiguous");o.requirements.push({...o.requirements[0],id:"selected-blue",kind:"attribute",key:"selected_option",value:"Blue",operator:"is"});assert.equal(evaluate(o,g).outcome,"successful");
+});
+test("Opposing exact selected stock clauses remain a conflict for an information question",()=>{
+ const g=graph({availability:"In stock; Sold out"});g.products[0].variants[0].availability="unknown";const r=evaluate(objective([{kind:"information",key:"availability",value:true,operator:"exists"}],"information"),g);assert.equal(r.candidates[0].checks[0].status,"conflict");assert.equal(r.selectedVariantIds.length,0);
+});
+test("A dishwasher care question binds the typed dishwasher field for the selected product",()=>{
+ const g=graph({"dishwasher safe":"Yes","lid care":"Hand wash only"}),o=objective([{kind:"information",key:"care",value:"dishwasher safe",operator:"contains"}],"information");assert.equal(status(o,g),"satisfied");assert.match(evaluate(o,g).candidates[0].checks[0].reason,/^Yes\./);g.products[0].variants[0].attributes["dishwasher safe"]="No";assert.match(evaluate(o,g).candidates[0].checks[0].reason,/^No\./);
+});
+test("A supplied USB-C cable is established by its selected cable field and exact contents prose",()=>{
+ const o=objective([{kind:"attribute",key:"cable_connector",value:"USB-C",operator:"contains"}]);assert.equal(status(o,graph({"USB-C cable included":"Yes"})),"satisfied");assert.equal(status(o,graph({visible_facts:"One USB-C cable is supplied."})),"satisfied");assert.equal(status(o,graph({"cable connector":"USB-C"})),"satisfied");
+});
+test("A device USB-C charging port cannot supply an unstated cable connector",()=>{
+ const o=objective([{kind:"attribute",key:"cable_connector",value:"USB-C",operator:"contains"}]);for(const attributes of [{"charging port":"USB-C","cable included":"Yes"},{"USB-C cable included":"No"},{visible_facts:"USB-C port and cable included."}] as Record<string,string>[])assert.equal(status(o,graph(attributes)),"unknown");
+});
+test("An ambiguous singular price question never qualifies an arbitrary default option",()=>{
+ const g=graph();g.pages[0].controls=[{id:"colour",role:"combobox",name:"Colour",options:[{value:"Blue",label:"Blue"},{value:"Gold",label:"Gold"}]}];const r=evaluate(objective([{kind:"information",key:"price",value:"price",operator:"exists"}],"information"),g);assert.equal(r.outcome,"ambiguous");assert.equal(r.selectedVariantIds.length,0);assert.ok(r.candidates.every(candidate=>!candidate.qualifies));
+});
+test("An explicit oven-safe No rejects a demand and answers an information question negatively",()=>{
+ const g=graph({"oven safe":"No"}),o=objective([{kind:"attribute",key:"oven_safe",value:"oven safe",operator:"contains"}]);assert.equal(status(o,g),"failed");assert.equal(evaluate(o,g).outcome,"no_qualifying_product");o.requirements[0].kind="information";o.intent="information";assert.equal(evaluate(o,g).outcome,"successful");assert.match(evaluate(o,g).candidates[0].checks[0].reason,/^No\./);
+});
+test("Battery inequalities compare only explicit selected or typed mAh capacity",()=>{
+ const g=graph({runtime:"8 hours",capacity:"3 litres"});g.products[0].variants[0].options={Size:"2400 mAh",Colour:"Blue"};const o=objective([{kind:"attribute",key:"battery_capacity",value:2000,unit:"mAh",operator:"gte"}]);assert.equal(status(o,g),"satisfied");o.requirements[0].value=3000;assert.equal(status(o,g),"failed");o.requirements[0].operator="lte";assert.equal(status(o,g),"satisfied");g.products[0].variants[0].options.Size="Medium";assert.equal(status(o,g),"unknown");g.products[0].variants[0].attributes.battery="4000 mAh";assert.equal(status(o,g),"failed");
+});
+test("An allowed native option set restricts every quantified subject and its coverage",()=>{
+ const g=graph({availability:"In stock"});addVariant(g,{id:"redM",label:"Red / M",options:{Colour:"Red",Size:"M"},attributes:{availability:"In stock"}});addVariant(g,{id:"greenM",label:"Green / M",options:{Colour:"Green",Size:"M"},availability:"sold_out",attributes:{availability:"Sold out"}});g.pages[0].controls=[{id:"colour",role:"combobox",name:"Colour",options:["Blue","Red","Green"].map(label=>({value:label,label}))}];const o=objective([{kind:"attribute",key:"selected_options",value:["Blue","Red"],operator:"contains",scope:{product:"Field Jacket"}},{kind:"information",key:"availability",value:true,operator:"exists",quantifier:"all"},{kind:"information",key:"price",value:"price",operator:"exists",quantifier:"all"}],"information"),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.deepEqual(r.selectedVariantIds.sort(),["blue-m","redM"]);assert.equal(r.candidates.find(candidate=>candidate.variantId==="greenM")?.qualifies,false);
+});
+test("Sleeve length uses the typed sleeve relation and preserves a definite shorter-sleeve rejection",()=>{
+ const g=graph({sleeves:"Long sleeve"}),o=objective([{kind:"attribute",key:"sleeve_length",value:"long sleeve",operator:"contains"}]);assert.equal(status(o,g),"satisfied");g.products[0].variants[0].attributes.sleeves="Short sleeve";assert.equal(status(o,g),"failed");g.products[0].variants[0].attributes.sleeves="Unknown";assert.equal(status(o,g),"unknown");
+});
+test("An inner numeric field label cannot inherit the preceding thermal subject",()=>{const g=graph({"cold retention":"12 hours. Hot retention: 6 hours.",visible_facts:"Keeps drinks cold for 24 hours."}),o=objective([{kind:"information",key:"cold_retention",value:"cold retention",operator:"exists"}],"information"),r=evaluate(o,g);assert.equal(r.candidates[0].checks[0].status,"conflict");assert.match(r.candidates[0].checks[0].reason,/12 hours/);assert.match(r.candidates[0].checks[0].reason,/24 hours/);assert.doesNotMatch(r.candidates[0].checks[0].reason,/6 hours/);const q=graph({"cold retention":"12 hours. Hot retention: 6 hours."});assert.equal(status(o,q),"satisfied");});
+test("A declared different ordinary product type is a definite category rejection",()=>{const g=graph();g.products[0].name="Folded Lunchbox";g.products[0].description="Lunchbox";const r=evaluate(objective([{kind:"category",key:"category",value:"bowl",operator:"is"}]),g);assert.equal(r.candidates[0].checks[0].status,"failed");});
+test("Requested product-and-policy coverage cites both actually observed public sources",()=>{
+ const g=graph();addPolicy(g,"returns","Field Jacket is final sale and cannot be returned.");const o=objective([{kind:"information",key:"return_eligibility",value:"return eligibility",operator:"exists",scope:{product:"Field Jacket"}},{kind:"information",key:"policy_sources",value:"product page and returns policy",operator:"exists",scope:{product:"Field Jacket"}}],"information"),r=evaluate(o,g);assert.equal(r.outcome,"successful");assert.match(r.checks[0].reason,/^No\./);assert.equal(r.checks[1].status,"satisfied");assert.deepEqual(r.checks[1].evidenceIds.sort(),["blue-m-display","policy-0"]);
+});
+test("A policy-only correct No leaves the requested product-source inspection incomplete",()=>{
+ const g=graph();g.products=[];g.pages=[];g.evidence=[];addPolicy(g,"returns","Field Jacket is final sale and cannot be returned.");const o=objective([{kind:"information",key:"return_eligibility",value:"return eligibility",operator:"exists",scope:{product:"Field Jacket"}},{kind:"information",key:"policy_sources",value:"product page and returns policy",operator:"exists",scope:{product:"Field Jacket"}}],"information"),r=evaluate(o,g);assert.match(r.checks[0].reason,/^No\./);assert.equal(r.checks[1].status,"unknown");assert.equal(r.outcome,"evidence_unavailable");assert.deepEqual(diagnoseInvestigation({objective:o,knowledge:g,evaluation:r,journey:[]}),[]);
+});
+test("Another product page mentioning the requested title cannot satisfy named-product coverage",()=>{
+ const g=graph();g.products[0].name="Nearby Coat";g.products[0].description="A companion to Field Jacket.";g.pages[0].title="Nearby Coat";g.pages[0].text="Nearby Coat. A companion to Field Jacket.";g.evidence[0].text=g.pages[0].text;addPolicy(g,"returns","Field Jacket is final sale and cannot be returned.");const r=evaluate(objective([{kind:"information",key:"policy_sources",value:"product page and returns policy",operator:"exists",scope:{product:"Field Jacket"}}],"information"),g);assert.equal(r.checks[0].status,"unknown");assert.deepEqual(r.checks[0].evidenceIds,["policy-0"]);
+});
+test("Product-and-policy coverage requires current URL-bound browser evidence from each page",()=>{
+ const o=objective([{kind:"information",key:"policy_sources",value:"product page and returns policy",operator:"exists",scope:{product:"Field Jacket"}}],"information");
+ for(const source of [0,1])for(const invalid of ["stale","wrong-url","internal"]){const g=graph();addPolicy(g,"returns","Unused items may be returned within 28 days.");const e=g.evidence[source];if(invalid==="stale")e.observedAt=new Date(Date.now()-2*86400000).toISOString();else if(invalid==="wrong-url")e.url="https://example.test/another-page";else{e.kind="internal_record";e.verified=true;e.validUntil=validUntil;}assert.equal(evaluate(o,g).checks[0].status,"unknown",`${source} ${invalid}`);}
+});
+test("A stored policy record without its observed page cannot satisfy requested source coverage",()=>{
+ const g=graph();addPolicy(g,"returns","Unused items may be returned within 28 days.");g.pages=g.pages.filter(page=>page.id!=="policy-0");const r=evaluate(objective([{kind:"information",key:"policy_sources",value:"product page and returns policy",operator:"exists",scope:{product:"Field Jacket"}}],"information"),g);assert.equal(r.checks[0].status,"unknown");assert.deepEqual(r.checks[0].evidenceIds,["blue-m-display"]);
+});
 console.log(`${passed}/${passed} handcrafted contradiction/variant reasoning groups passed`);

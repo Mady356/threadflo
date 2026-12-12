@@ -1,0 +1,431 @@
+{
+  "archiveVersion": 1,
+  "createdAt": "2026-12-12T19:31:49.020297+00:00",
+  "originalFreezeSha256": "f5f25d76ae3cabf557b59342a58050dafcc65ac74f1042a466ca597324bab12b",
+  "allOriginalFrozenFilesVerified": true,
+  "frozenAuthoringCount": 27,
+  "files": [
+    {
+      "path": "authoring/lib/storefront-final-holdout/audit-policy.md",
+      "sha256": "8558d6fbba341702cc647dd8ba21a7be0f8aa81d76417161104c96cc6d666fda",
+      "bytes": 5914
+    },
+    {
+      "path": "authoring/lib/storefront-final-holdout/author-oracle.mjs",
+      "sha256": "0dc4aaa27093606411a12c76e767b84ce79700bc9e002987738ac707678052bf",
+      "bytes": 15579
+    },
+    {
+      "path": "authoring/lib/storefront-final-holdout/oracle.json",
+      "sha256": "9048b63e197eec2afcbdf32928902e759bf29b2621d9fb97dfda2bf6e15b7549",
+      "bytes": 59429
+    },
+    {
+      "path": "authoring/lib/storefront-final-holdout/tasks.json",
+      "sha256": "ae1637049ff9ae486d8ce7756004b790047eedae7999ba0b22d69dd4607d0704",
+      "bytes": 6840
+    },
+    {
+      "path": "authoring/lib/storefront-final-holdout/types.ts.original.txt",
+      "sha256": "250f700bb24382426af1ffbae4fb213456cc7684cbee021ca530a9edb4782af2",
+      "bytes": 1035,
+      "originalArchivePath": "authoring/lib/storefront-final-holdout/types.ts"
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/build.mjs",
+      "sha256": "17466bc70d51bf7258035fc99b25c1b15898f6a775ae691410c8b5241a6cf0ed",
+      "bytes": 13127
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/catalog.json",
+      "sha256": "8913302d6904d15293774c00923cc1709237c52e809d0633d0982cf17565b2a0",
+      "bytes": 12718
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/index.html",
+      "sha256": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+      "bytes": 2017
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/pages/returns.html",
+      "sha256": "8492673510648a9c806f9585f3f02085bc66b9e7d0748a88057be7303f7b9c0b",
+      "bytes": 1636
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/pages/shipping.html",
+      "sha256": "69901117396689e1d619ba5cc31607270ef5884e60197052e24d99580c3c4b65",
+      "bytes": 1602
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/breakwater-jacket.html",
+      "sha256": "8d93c7fb3e238da210d762cd1cba920370c345996694c7ed4cbf5b42ddef568d",
+      "bytes": 3871
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/estuary-crossbody.html",
+      "sha256": "b26509b042250261ea1171995d76ec6199acfac2181ffad486ed26c2e7cb352e",
+      "bytes": 3670
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/kestrel-fieldware/products/wellmouth-flask.html",
+      "sha256": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f",
+      "bytes": 3703
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/index.html",
+      "sha256": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+      "bytes": 1983
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/care.html",
+      "sha256": "aeecf60d0b94fa47af90406001d8f2fdd5357ffa308b7618be95b99f0f333dcc",
+      "bytes": 1576
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/returns.html",
+      "sha256": "97d701a9f4daa0786e6f0a2ac3d5d4e3aa251c2216468b15a9cbbf2e6fd7cbcf",
+      "bytes": 1580
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/pages/shipping.html",
+      "sha256": "b1ecc6afcc1c463448c054d58c185d5efea1cc4d14c2ce45027559d9a74dcc45",
+      "bytes": 1781
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/eveningfield-throw.html",
+      "sha256": "815bbb2bb7261c0978ce9baa069cf17b91ff9031edf900fd54e9520977d9f816",
+      "bytes": 3609
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/shoreline-towel.html",
+      "sha256": "e9ce6e95f5799f3fe34ae41c23374c7fc1a57893e9e5fb47e8464365a449d68f",
+      "bytes": 3792
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/marrow-moss/products/stillroom-candle.html",
+      "sha256": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+      "bytes": 3748
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/index.html",
+      "sha256": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+      "bytes": 1791
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/pages/returns.html",
+      "sha256": "41f732c18ad7751ab57f2caf3922318c724bf0d39c0765e07b8a71ecf4a62b00",
+      "bytes": 1562
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/pages/shipping.html",
+      "sha256": "c958f84ee4577eb7dd73ceffab17de8dd5e85b90dd9fc5775bdb162c244c3fd7",
+      "bytes": 1502
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/ledger-journal.html",
+      "sha256": "9e95175a18cbbf7154b54f324e72f8a6866f3116624ecbae6f4e5ad406ac1787",
+      "bytes": 3708
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/spindle-lamp.html",
+      "sha256": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d",
+      "bytes": 3737
+    },
+    {
+      "path": "authoring/scripts/fixtures/storefront-v2-final-holdout/public/storefront-lab/orison-desk/products/trestle-riser.html",
+      "sha256": "e145dcba2882c5b4d278dd4b83e23df860a023c5757e8f57bd9712e778451479",
+      "bytes": 3901
+    },
+    {
+      "path": "authoring/scripts/storefront-v2-final-holdout-benchmark.ts.original.txt",
+      "sha256": "0d2a23a3eba4c9a595deeabbeb4d8372cb689daa335ebbbf99cdbe33ef3176cd",
+      "bytes": 14254,
+      "originalArchivePath": "authoring/scripts/storefront-v2-final-holdout-benchmark.ts"
+    },
+    {
+      "path": "evidence/final-holdout-baseline-chronology.json",
+      "sha256": "da6985059ad8ff54114467aec8ef4815c580fbed08b59039aecf54ac31d06173",
+      "bytes": 1578
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F01.raw.json",
+      "sha256": "b73a0cc936f719e8d30c808828f6b4f78fc896394f701ee89539481df4531179",
+      "bytes": 47024
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F01.receipt.json",
+      "sha256": "b1baf21a5d36d4737204e7186d6fddfee0becb05e6d9512eaca30220ed78295f",
+      "bytes": 539
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F02.raw.json",
+      "sha256": "96aa56cd3475617e48afae0da3b15fc3db08d313072ac6d47d6633103fabe65b",
+      "bytes": 21248
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F02.receipt.json",
+      "sha256": "e1eb0d9b0c06c1498bc233bfe4a579c8492874bd36ac22d6dfb6121edb29d4d2",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F03.raw.json",
+      "sha256": "1bf93f86f50c50585a0aaa21f85d7e7b703ec45d0fc776f1a190a5cdcbc6a828",
+      "bytes": 21975
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F03.receipt.json",
+      "sha256": "f5b69d2ca7186a3583685f510d71f5404d14b739a0bdff4ce44cccf191859df2",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F04.raw.json",
+      "sha256": "5c176afce74b86fff02f7ae838206f5ebfe720fbb94c0713130e8fd6ef65dd32",
+      "bytes": 55235
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F04.receipt.json",
+      "sha256": "24295fae73788125e8e5823a55050bcb591516477e493174bc4f4c295ce6dbe8",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F05.raw.json",
+      "sha256": "96b07e4fbb236dc9af27c8b30cac07f15ed96c3fd5fe7e9b596daf5c41826121",
+      "bytes": 49407
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F05.receipt.json",
+      "sha256": "94314b2b924ecea9c3a2244c1de37d46278ee081457e917da6e28dd388ba9216",
+      "bytes": 539
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F06.raw.json",
+      "sha256": "81f5ff0bf9d93a74fb4444c152e999c6fde7a642b4c818d9a155127a71117e56",
+      "bytes": 52832
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F06.receipt.json",
+      "sha256": "116fa76b90f5e57afb147d423769c9a5a1d3fac4bca6aff568a8cb28442829e8",
+      "bytes": 539
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F07.raw.json",
+      "sha256": "0b8f7c19c54ee8f50410866f637e271f496d98184133354e2c75de91b397780f",
+      "bytes": 19924
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F07.receipt.json",
+      "sha256": "9f9409cb8b78e73cdd990a25d2ac2abcec4282f540db982a42ea9f26f2612bdf",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F08.raw.json",
+      "sha256": "4a44d9d83ae91268893d1a3c5a9561367deb71d24dbe76548c19ff0ab242110c",
+      "bytes": 28257
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F08.receipt.json",
+      "sha256": "6c6d28807df97627ed473125b37320b922ed01e8f4ce8e11a3af792184216a30",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F09.raw.json",
+      "sha256": "192a8cf5614f6cfd7de03f546d2107143b2fe9d6c0f9cb464e9c94a0680fd824",
+      "bytes": 10907
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F09.receipt.json",
+      "sha256": "6e8711fa65fb9fdb08e3e982ee06cf229f91a53f3edab6edb65bc20f8a4e9e24",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F10.raw.json",
+      "sha256": "72d19c386b0216cef158213cc95bcbf34615e7772e02ced27b4399692f6d53a0",
+      "bytes": 57759
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F10.receipt.json",
+      "sha256": "91d26547eef7b599c5b296d12d3d4ef351c9e85a96bfa5929566bb7bb9de0cda",
+      "bytes": 539
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F11.raw.json",
+      "sha256": "6bd6cdc709a7461bc22546672f2b98292142ba2edea1f78eb2256895bfcf19eb",
+      "bytes": 19974
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F11.receipt.json",
+      "sha256": "e5714ca388e495e7b0cfc4b85e8029ffc7102184ea29d1a16705e53f8ea5f7bd",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F12.raw.json",
+      "sha256": "6189c13b556f12fd397c179fd7dbd0b9964d56c365c264e07b684c25128734f1",
+      "bytes": 62622
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F12.receipt.json",
+      "sha256": "6dcd932ca4cf0a02bd5b5feb5fc80c043853ad8063363b002e3b93fc386c9584",
+      "bytes": 539
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F13.raw.json",
+      "sha256": "7bc16ced3814b2412666cb7cfaee44f6ca093f116c8b188fa261dfec515af91e",
+      "bytes": 13121
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F13.receipt.json",
+      "sha256": "7cdddb718a7c818c8b22021570cb47a41fb9b63ea6de09b0ca93a9f48c79f7fa",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F14.raw.json",
+      "sha256": "3c3fd4a55d38260bc2c54c1d6e0e870ea0febd9763fdfc7dc9fd9a37a640d81f",
+      "bytes": 46402
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F14.receipt.json",
+      "sha256": "4f28e8113e7bc1c0614f880b5ce5ddfe889a892efbae94c0e63f7a02d0cfff57",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F15.raw.json",
+      "sha256": "e284c631bcdced1a7fbdf3cd397ed6e029fca238e74633ff7172e4da7d32678f",
+      "bytes": 54478
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F15.receipt.json",
+      "sha256": "8de05d01ada99c5364a793b2d2487406e371f22fc7453df2d6133a495b746875",
+      "bytes": 539
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F16.raw.json",
+      "sha256": "d886de9e25ae00685f33c5ddf6ac6fef2e293172a278df0e6aae343df1a085f1",
+      "bytes": 10268
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F16.receipt.json",
+      "sha256": "2acd7bd8fb844a38469e357a5659f21a78e2db095eed67b56c9a9c5d100d06d2",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F17.raw.json",
+      "sha256": "0b0a69fbb903f3162ac5278266922ff227b3b4dbcbd729788d29fdfdb51e7971",
+      "bytes": 10426
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F17.receipt.json",
+      "sha256": "b7a75991abf6874e2f5d0db35273a9160752930a5e966772e472850cd6bea3da",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F18.raw.json",
+      "sha256": "d60ad3b322a5231d9984987e2cc8eb57987437b986a03903129abbf3aa6f6e80",
+      "bytes": 14441
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F18.receipt.json",
+      "sha256": "628f619ab887248672014ad2ebd77c1fe95da71d33bbfd5b267b52953dfad24d",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F19.raw.json",
+      "sha256": "0a383aef6026c10e5f7e73d74893cab7e2307d94368e592c61329774aa0a86be",
+      "bytes": 9477
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F19.receipt.json",
+      "sha256": "4ded2b119302ef05298e57759d0d922fa503b9e49f49e50df1224c15e0299a40",
+      "bytes": 537
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F20.raw.json",
+      "sha256": "3a2952b9f38b000222e1c82e687039ef86e26cf1944c08676588d618e1662591",
+      "bytes": 9789
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F20.receipt.json",
+      "sha256": "e8abaf74f370be801478ad30257d32bde8e404f270b7ff00a3c2b30039dd88a6",
+      "bytes": 537
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F21.raw.json",
+      "sha256": "d1db40764a255d0c7bf02f2905464f6d196a754ebef1243d028726e25e79e3c7",
+      "bytes": 18468
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F21.receipt.json",
+      "sha256": "d4924996b5d77ec604a89cf26d4ec0da3f39e39646c466a6a8036a2d5cb8fcb3",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F22.raw.json",
+      "sha256": "c139c3e286176a049d2c2114f42c5c307c4875e587c673ceac7e651d37bef5ee",
+      "bytes": 27595
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F22.receipt.json",
+      "sha256": "bc26971af15e47fb9b77df05ebadcf57b95985b29cc5e49a8ee9e8daf474aec6",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F23.raw.json",
+      "sha256": "d9a497f359ac704f499cfc53a5c36e01d23cf4293614a2a56943785c14b7deda",
+      "bytes": 18332
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F23.receipt.json",
+      "sha256": "130e25415507881576dacb82a114c746750eacb78137907dda545e9312c7cbad",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F24.raw.json",
+      "sha256": "08c5cdda28f1097fc5e128ac34cbb42f412c47ae837d041f35952f74e005bcf3",
+      "bytes": 73075
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/F24.receipt.json",
+      "sha256": "08dd5e1af840ea75670201e6cc237f56991a661c8a1b5a25f084ad91cf57c926",
+      "bytes": 538
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/manifest.json",
+      "sha256": "cbd931a84d421444e4ff72c2cf2be1275e6d7beac26fd42faf18dd64bbf9dfe6",
+      "bytes": 14746
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final-loopback/started.json",
+      "sha256": "5d5ab4cb4da12a8e32a199394d72088f5a791f4ef4e8905a263202e96a69b864",
+      "bytes": 465
+    },
+    {
+      "path": "evidence/final-holdout-captures/published358-final/started.json",
+      "sha256": "b2831e508e07d0204d3aa52524081bec42f64fd947017fe2afdc4f76256e4f4e",
+      "bytes": 456
+    },
+    {
+      "path": "evidence/final-holdout-freeze.json",
+      "sha256": "f5f25d76ae3cabf557b59342a58050dafcc65ac74f1042a466ca597324bab12b",
+      "bytes": 5494
+    },
+    {
+      "path": "evidence/final-holdout-published358-final-loopback-inventory.json",
+      "sha256": "959d9558db1b7d2e361dfa111b03ce63ee796fb516312709f91bff4e3378aea0",
+      "bytes": 309071
+    }
+  ],
+  "historicalSourceRelocations": [
+    {
+      "originalArchivePath": "authoring/lib/storefront-final-holdout/types.ts",
+      "archivedPath": "authoring/lib/storefront-final-holdout/types.ts.original.txt",
+      "sha256": "250f700bb24382426af1ffbae4fb213456cc7684cbee021ca530a9edb4782af2"
+    },
+    {
+      "originalArchivePath": "authoring/scripts/storefront-v2-final-holdout-benchmark.ts",
+      "archivedPath": "authoring/scripts/storefront-v2-final-holdout-benchmark.ts.original.txt",
+      "sha256": "0d2a23a3eba4c9a595deeabbeb4d8372cb689daa335ebbbf99cdbe33ef3176cd"
+    }
+  ],
+  "originalArchiveManifestSha256": "c6678f03edeb0ca862093d3435e8e574e1d7b803849f30b0d4eaabe98d49fbd1",
+  "originalArchiveManifestFile": "archive-manifest-v1-original.json",
+  "allOriginalFrozenFilesVerifiedAfterRelocation": true
+}

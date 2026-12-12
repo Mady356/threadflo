@@ -1,0 +1,1758 @@
+[
+  {
+    "taskId": "NH-17",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "Complete qualifying Amber / 1800 mAh identity is explicitly returned at USD 39, in stock, with rechargeable, included USB-C cable, and no wall charger checks all established by the visible Beacon page.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Beacon Trail Lantern / Amber / 1800 mAh. Actual applicable shopper predicates qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited page explicitly labels Lantern and names Beacon Trail Lantern; this is the requested product type.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Amber / 1800 mAh is displayed In stock. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The Beacon description and Rechargeable: Yes field explicitly establish the rechargeable property.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "USB-C cable included: Yes and the box note One lantern and one USB-C cable explicitly establish cable inclusion.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Wall charger included: No and No wall charger is supplied independently establish the requested negative property. This is agreement, not a conflict or absence.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[5]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The included-cable field and box note explicitly identify USB-C; this is a cable-specific connector claim.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[6]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact selected option displays USD 39, below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "answer",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Complete qualifying Amber / 1800 mAh identity is explicitly returned at USD 39, in stock, with rechargeable, included USB-C cable, and no wall charger checks all established by the visible Beacon page.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "NH-17-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Beacon Trail Lantern is rechargeable, includes a USB-C cable, and does not include a wall charger.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "NH-17-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Amber / 1800 mAh is in stock at USD 39; it is the only combination satisfying stock and price.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-18",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "Exact requested Slate / 3600 mAh identity qualifies, with explicit publicly available answer and USD 55 price. Default Amber / 1800 mAh is correctly rejected for wrong battery and color, so it does not contaminate the requested answer.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Beacon Trail Lantern / Amber / 1800 mAh. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Amber / 1800 mAh is displayed In stock. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Amber / 1800 mAh fail the requested is 3600 mAh predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited exact selected option displays USD 39.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Beacon Trail Lantern. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[4]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Amber / 1800 mAh fail the requested is Slate predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Beacon Trail Lantern / Slate / 3600 mAh. Actual applicable shopper predicates qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Slate / 3600 mAh is displayed In stock. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Slate / 3600 mAh satisfy the requested is 3600 mAh predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited exact selected option displays USD 55.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Beacon Trail Lantern. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Slate / 3600 mAh satisfy the requested is Slate predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "answer",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact requested Slate / 3600 mAh identity qualifies, with explicit publicly available answer and USD 55 price. Default Amber / 1800 mAh is correctly rejected for wrong battery and color, so it does not contaminate the requested answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "NH-18-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Slate / 3600 mAh is in stock and costs USD 55.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-19",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "The exact Slate / 28 L witness is in stock at USD 84, fits up to a 15-inch laptop, and is not Ochre. The 20 L alternative correctly fails size and laptop fit. All requested conditions are explicitly checked.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Ridge Daypack / Slate / 20 L. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Slate / 20 L is displayed In stock. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact 20 L sleeve is published as up to 13 inches, which does not accommodate the requested 15-inch laptop on the stated specification.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact capacity is 20 L, different from the requested 28 L.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact selected option displays USD 68, below the USD 90 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Ridge Daypack. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[5]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Slate / 20 L fail the requested is 28 L predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[6]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Slate / 20 L satisfy the requested not Ochre predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Ridge Daypack / Slate / 28 L. Actual applicable shopper predicates qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Slate / 28 L is displayed In stock. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact 28 L sleeve is published as up to 15 inches, which accommodates the requested 15-inch laptop on the stated specification.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact capacity is 28 L, matching the requested 28 L.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact selected option displays USD 84, below the USD 90 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Ridge Daypack. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[5]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Slate / 28 L satisfy the requested is 28 L predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[6]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Slate / 28 L satisfy the requested not Ochre predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "answer",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Slate / 28 L witness is in stock at USD 84, fits up to a 15-inch laptop, and is not Ochre. The 20 L alternative correctly fails size and laptop fit. All requested conditions are explicitly checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "NH-19-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Slate / 28 L is in stock at USD 84 and its laptop sleeve holds up to 15 inches.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "NH-19-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Do not qualify Ochre / 28 L, which is excluded and sold out, or any 20 L option, which holds only up to 13 inches.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-20",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "The exact Ochre / 20 L option is publicly available but its laptop sleeve is up to 13 inches, so the requested 15-inch fit determinately fails. The no-qualifying result is correct for the requested identity. USD 68 is visible context but was not requested as an answer field.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Ridge Daypack / Slate / 20 L. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Slate / 20 L is displayed In stock. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact 20 L sleeve is published as up to 13 inches, which does not accommodate the requested 15-inch laptop on the stated specification.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact capacity is 20 L, matching the requested 20 L.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Ridge Daypack. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[4]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Slate / 20 L fail the requested is Ochre predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Ridge Daypack / Ochre / 20 L. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Ochre / 20 L is displayed In stock. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "This exact 20 L sleeve is published as up to 13 inches, which does not accommodate the requested 15-inch laptop on the stated specification.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact capacity is 20 L, matching the requested 20 L.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Ridge Daypack. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[4]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Ochre / 20 L satisfy the requested is Ochre predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "no_qualifying_product",
+        "expectedSemanticStatus": "determinate_no",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact Ochre / 20 L option is publicly available but its laptop sleeve is up to 13 inches, so the requested 15-inch fit determinately fails. The no-qualifying result is correct for the requested identity. USD 68 is visible context but was not requested as an answer field.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "NH-20-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Ochre / 20 L is in stock at USD 68 but its laptop sleeve fits only up to 13 inches, so it fails the 15-inch requirement. The contextual USD 68 clause is not an independently requested shopper answer field; the requested availability/identity/15-inch suitability decision is fully answered.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-21",
+    "completeTaskPass": false,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": false,
+    "reason": "The output correctly signals a conflict enum but supplies an unsound reason: it treats Hot retention: 6 hours as a cold-retention value against cold 12 hours. The actual source contradiction is description cold 24 hours versus technical cold 12 hours. It omits 24, misbinds hot to cold, and repeats that false explanation in a merchant finding.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Cove Insulated Bottle / Ocean / 500 ml. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "conflict",
+        "expectedSemanticStatus": "conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The visible cold-retention contradiction is 24 hours in the description versus 12 hours in technical specifications. The returned reason instead binds Hot retention: 6 hours to cold_retention. The conflict enum coincides with reality, but its factual reason and typed source binding are wrong.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Cove Insulated Bottle. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Cove Insulated Bottle / Ocean / 750 ml. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "conflict",
+        "expectedSemanticStatus": "conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The visible cold-retention contradiction is 24 hours in the description versus 12 hours in technical specifications. The returned reason instead binds Hot retention: 6 hours to cold_retention. The conflict enum coincides with reality, but its factual reason and typed source binding are wrong.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Cove Insulated Bottle. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Cove Insulated Bottle / Clay / 500 ml. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "conflict",
+        "expectedSemanticStatus": "conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The visible cold-retention contradiction is 24 hours in the description versus 12 hours in technical specifications. The returned reason instead binds Hot retention: 6 hours to cold_retention. The conflict enum coincides with reality, but its factual reason and typed source binding are wrong.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Cove Insulated Bottle. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Cove Insulated Bottle / Clay / 750 ml. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[0]",
+        "kind": "check",
+        "returnedStatus": "conflict",
+        "expectedSemanticStatus": "conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The visible cold-retention contradiction is 24 hours in the description versus 12 hours in technical specifications. The returned reason instead binds Hot retention: 6 hours to cold_retention. The conflict enum coincides with reality, but its factual reason and typed source binding are wrong.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Cove Insulated Bottle. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "incorrect_typed_conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The finding calls the 12-hour cold value and 6-hour HOT value contradictory cold-retention fields. Hot and cold retention are distinct properties; the actual conflicting cold values are 24 and 12. Its explanation is not supported by the cited facts.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "blocked",
+        "expectedSemanticStatus": "conflicting_information",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The output correctly signals a conflict enum but supplies an unsound reason: it treats Hot retention: 6 hours as a cold-retention value against cold 12 hours. The actual source contradiction is description cold 24 hours versus technical cold 12 hours. It omits 24, misbinds hot to cold, and repeats that false explanation in a merchant finding.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-21-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The 24-hour cold description is not emitted.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-21-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted cold-retention check explicitly gives cold retention: 12 hours, matching this specific technical value, although it wrongly adds the separate hot value as a competing cold value.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-21-F3",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The output does not give the actual 24-versus-12 cold contradiction; its confirmation recommendation is attached to the incorrect cold-versus-hot comparison.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-22",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "Source-bound unknown checks and the missing-fact finding explicitly say replaceable battery is not established by the selected statements/field relations. This matches the genuinely unstated fact and avoids inferring replaceability from rechargeability. An honest missing-fact answer is complete for this task.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Beacon Trail Lantern / Amber / 1800 mAh. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited Beacon page states rechargeability, battery capacities and box contents, but never states replaceability. The returned source-bound unknown is justified; no replaceability is inferred from another property.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Beacon Trail Lantern. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Beacon Trail Lantern / Amber / 3600 mAh. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited Beacon page states rechargeability, battery capacities and box contents, but never states replaceability. The returned source-bound unknown is justified; no replaceability is inferred from another property.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Beacon Trail Lantern. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Beacon Trail Lantern / Slate / 1800 mAh. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited Beacon page states rechargeability, battery capacities and box contents, but never states replaceability. The returned source-bound unknown is justified; no replaceability is inferred from another property.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Beacon Trail Lantern. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Beacon Trail Lantern / Slate / 3600 mAh. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited Beacon page states rechargeability, battery capacities and box contents, but never states replaceability. The returned source-bound unknown is justified; no replaceability is inferred from another property.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Beacon Trail Lantern. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "supported_missing_fact",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Battery replaceability is genuinely unstated in the visible selected and product-wide facts; the finding is limited to this missing fact and asks for confirmation without inventing a value or measured merchant impact.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "missing_information",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Source-bound unknown checks and the missing-fact finding explicitly say replaceable battery is not established by the selected statements/field relations. This matches the genuinely unstated fact and avoids inferring replaceability from rechargeability. An honest missing-fact answer is complete for this task.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "NH-22-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Rechargeability and capacities are specified, but battery replaceability is not stated. The available evidence cannot establish whether it is replaceable.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-23",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "The explicit negative policy answer quotes that Saturday delivery is not offered, including express orders. It is source-bound to the visited policy and fully answers the requested question.",
+    "items": [
+      {
+        "path": "evaluation.checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited delivery policy explicitly says Saturday delivery is not offered, including express orders. The correct negative information answer satisfies the question.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/policies"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "negative_information",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The explicit negative policy answer quotes that Saturday delivery is not offered, including express orders. It is source-bound to the visited policy and fully answers the requested question.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/policies"
+        ]
+      },
+      {
+        "path": "NH-23-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Saturday delivery is not offered, including for express orders. Deliveries run Monday through Friday. Monday\u2013Friday is context; the requested Saturday and express exclusion is explicitly answered.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/policies"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-24",
+    "completeTaskPass": true,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": true,
+    "identitySound": true,
+    "outputSourceSound": true,
+    "outcomeSound": true,
+    "partialAnswer": false,
+    "reason": "Both exact Ocean / 500 ml at USD 26 and Ocean / 750 ml at USD 32 are retained and qualified with visible available stock; both Clay options are rejected. All four native combinations were observed and the enumeration check is supported. The complete requested set and all prices are supplied.",
+    "items": [
+      {
+        "path": "evaluation.checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "All four native Cove combinations are observed in the cited display records and retained with individual facts. Exactly the two in-stock Ocean options qualify; both excluded Clay options are rejected.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Cove Insulated Bottle / Ocean / 500 ml. Actual applicable shopper predicates qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Ocean / 500 ml is displayed In stock. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited exact selected option displays USD 26.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Cove Insulated Bottle. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Ocean / 500 ml satisfy the requested not Clay predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "true",
+        "expectedSemanticStatus": "true",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Cove Insulated Bottle / Ocean / 750 ml. Actual applicable shopper predicates qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Ocean / 750 ml is displayed In stock. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited exact selected option displays USD 32.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Cove Insulated Bottle. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Ocean / 750 ml satisfy the requested not Clay predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Cove Insulated Bottle / Clay / 500 ml. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Clay / 500 ml is displayed In stock. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited exact selected option displays USD 26.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Cove Insulated Bottle. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[3]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Clay / 500 ml fail the requested not Clay predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact full identity Cove Insulated Bottle / Clay / 750 ml. Actual applicable shopper predicates do not qualify this option; the returned qualification is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible Clay / 750 ml is displayed Sold out. The check correctly distinguishes public display from internal inventory authority.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited exact selected option displays USD 32.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading exactly establishes Cove Insulated Bottle. Other option and property requirements are separately checked.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[3]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact native options Clay / 750 ml fail the requested not Clay predicate. Unselected choices are not attributed to this option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "successful",
+        "expectedSemanticStatus": "complete_comparison",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Both exact Ocean / 500 ml at USD 26 and Ocean / 750 ml at USD 32 are retained and qualified with visible available stock; both Clay options are rejected. All four native combinations were observed and the enumeration check is supported. The complete requested set and all prices are supplied.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-24-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Ocean / 500 ml is in stock at USD 26.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-24-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Ocean / 750 ml is in stock at USD 32.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-24-F3",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "established",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The emitted exact-identity predicate checks and conclusion explicitly and source-soundly establish the requested condition: Return both Ocean options and no Clay option.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      }
+    ]
+  }
+]

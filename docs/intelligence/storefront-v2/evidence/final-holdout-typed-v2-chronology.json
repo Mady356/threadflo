@@ -1,0 +1,25 @@
+{
+  "recordedAt": "2026-12-12T19:32:35.863403+00:00",
+  "version": 2,
+  "status": "typed runner and complete corpus frozen before new inspector invocation",
+  "originalFreezeSha256": "f5f25d76ae3cabf557b59342a58050dafcc65ac74f1042a466ca597324bab12b",
+  "typedFreezeSha256": "5e45a323cfe7e05e248f13ff2009fdd998e2fce924ab00e1c184347e150a0755",
+  "archiveManifestSha256": "c6678f03edeb0ca862093d3435e8e574e1d7b803849f30b0d4eaabe98d49fbd1",
+  "runtimeEquivalenceProofSha256": "133fc3f2086a6a4c42109c6f6ec2f2529633ebe511dc309f81cd62d8f19dda3c",
+  "onlyChangedSourceFile": [
+    "scripts/storefront-v2-final-holdout-benchmark.ts"
+  ],
+  "onlyChanges": "Two explicit TypeScript annotations; identical esbuild-erased CommonJS runtime/scorer",
+  "typecheck": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false",
+    "exitCode": 0,
+    "scope": "whole repository; no exclusions or weakened options"
+  },
+  "supersededPreflightLabels": [
+    "published358-final",
+    "published358-final-loopback"
+  ],
+  "newBaselineLabel": "published358-typed-v2",
+  "oracleAccessChronology": "Original baseline returns were persisted before private baseline-only oracle/inventory access. That original capture is superseded preflight. No quality/corpus/oracle content was disclosed to implementation authors; frozen source semantics remain identical. The new capture command never loads oracle. Semantic review is paused until final candidate capture.",
+  "candidateCaptureComplete": false
+}

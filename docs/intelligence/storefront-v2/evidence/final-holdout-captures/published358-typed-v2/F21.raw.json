@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 2,
+  "id": "4532ad7b-f875-4685-a658-3a6a01371368",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "kestrel-fieldware",
+    "name": "kestrel-fieldware",
+    "origin": "http://127.0.0.1:62857",
+    "startUrl": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/kestrel-fieldware/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "If I add a personalised patch to the Wide Ink Estuary crossbody, can I send it back unused within 30 days?",
+    "intent": "assess",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "crossbody",
+        "hard": true,
+        "sourceText": "If I add a personalised patch to the Wide Ink Estuary crossbody, can I send it back unused within 30 days?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "carry_style"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required attribute (carry_style): contains crossbody",
+      "requirementIds": [
+        "requirement-1"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "kestrel-fieldware",
+    "pages": [
+      {
+        "id": "page-c5ad7bd718ff79655f3e",
+        "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+        "title": "Shop Kestrel Fieldware",
+        "kind": "collection",
+        "text": "Shop Kestrel Fieldware\nBreakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00\n\nWellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00\n\nEstuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Breakwater jacket",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+            "role": "link",
+            "context": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00"
+          },
+          {
+            "id": "link-5",
+            "text": "Wellmouth flask",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+            "role": "link",
+            "context": "Wellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Estuary crossbody",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+            "role": "link",
+            "context": "Estuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 17,
+        "status": 200
+      },
+      {
+        "id": "page-6eae1bb23eef6d77637b",
+        "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+        "title": "Estuary crossbody",
+        "kind": "product",
+        "text": "Estuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.\n\nChoose your option\n\nStrap \nNarrow\nWide\n\nShade\n Ink Clay\nNarrow / Ink\n\n$54.00 USD\n\nIn stock\n\n1.5 cm strap\n\nAdd to bag\nUseful details\n\nThe narrow strap is 1.5 cm wide; the wide strap is 4 cm wide. A personalised patch can be ordered for $9 extra. Read our returns page before choosing a patch.\n\nOption guide\nEstuary crossbody — every option\nStrap Shade Price Availability Details\nNarrow Ink $54.00 USD In stock 1.5 cm strap\nWide Ink $62.00 USD In stock 4 cm strap\nNarrow Clay $54.00 USD Sold out 1.5 cm strap\nWide Clay $62.00 USD In stock 4 cm strap\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "b26509b042250261ea1171995d76ec6199acfac2181ffad486ed26c2e7cb352e",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Strap",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Narrow",
+                "label": "Narrow",
+                "disabled": false
+              },
+              {
+                "value": "Wide",
+                "label": "Wide",
+                "disabled": false
+              }
+            ],
+            "value": "Narrow",
+            "disabled": false,
+            "fieldName": "strap",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "Ink",
+            "type": "radio",
+            "value": "Ink",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "shade",
+            "group": "Shade"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "Clay",
+            "type": "radio",
+            "value": "Clay",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "shade",
+            "group": "Shade"
+          },
+          {
+            "id": "control-3",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 10,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-6eae1bb23eef6d77637b",
+        "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+        "pageId": "page-6eae1bb23eef6d77637b",
+        "name": "Estuary crossbody",
+        "description": "A cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-efc7a396196319180f14",
+            "label": "Ink",
+            "options": {
+              "shade": "Ink"
+            },
+            "price": {
+              "amountMinor": 5400,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "strap": "Narrow",
+              "shade": "Ink",
+              "price": "$54.00 USD",
+              "availability": "In stock",
+              "description": "A cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.",
+              "visible_facts": "Estuary crossbody\nA cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.\nChoose your option\nNarrow / Ink\n$54.00 USD\nIn stock\n1.5 cm strap\nUseful details\nThe narrow strap is 1.5 cm wide; the wide strap is 4 cm wide. A personalised patch can be ordered for $9 extra. Read our returns page before choosing a patch.\nOption guide\nNarrow\nInk\n$54.00 USD\nIn stock\n1.5 cm strap\nWide\nInk\n$62.00 USD\nIn stock\n4 cm strap\nNarrow\n$54.00 USD\nSold out\n1.5 cm strap\nWide\n$62.00 USD\nIn stock\n4 cm strap",
+              "colour": "Ink"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+        "pageVersion": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+        "kind": "browser_display",
+        "text": "Shop Kestrel Fieldware\nBreakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00\n\nWellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00\n\nEstuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:33:54.783Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+        "pageVersion": "b26509b042250261ea1171995d76ec6199acfac2181ffad486ed26c2e7cb352e",
+        "kind": "browser_display",
+        "text": "Estuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing. Every version is free of wool and leather.\n\nChoose your option\n\nStrap \nNarrow\nWide\n\nShade\n Ink Clay\nNarrow / Ink\n\n$54.00 USD\n\nIn stock\n\n1.5 cm strap\n\nAdd to bag\nUseful details\n\nThe narrow strap is 1.5 cm wide; the wide strap is 4 cm wide. A personalised patch can be ordered for $9 extra. Read our returns page before choosing a patch.\n\nOption guide\nEstuary crossbody — every option\nStrap Shade Price Availability Details\nNarrow Ink $54.00 USD In stock 1.5 cm strap\nWide Ink $62.00 USD In stock 4 cm strap\nNarrow Clay $54.00 USD Sold out 1.5 cm strap\nWide Clay $62.00 USD In stock 4 cm strap\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:33:54.801Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-6eae1bb23eef6d77637b",
+        "variantId": "variant-efc7a396196319180f14"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:33:54.384Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 389,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Kestrel Fieldware",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 399,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 399,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+      "reason": "Follow the visible “Estuary crossbody” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+      "depth": 1,
+      "elapsedMs": 409,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Estuary crossbody",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+      "depth": 1,
+      "elapsedMs": 417,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+      "url": "http://127.0.0.1:62857/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+      "depth": 1,
+      "elapsedMs": 417,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    }
+  ],
+  "evaluation": {
+    "outcome": "successful",
+    "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+    "candidates": [
+      {
+        "productId": "product-6eae1bb23eef6d77637b",
+        "variantId": "variant-efc7a396196319180f14",
+        "name": "Estuary crossbody · Ink",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Visible selected product/variant carry_style wording establishes crossbody.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [
+      "product-6eae1bb23eef6d77637b"
+    ],
+    "selectedVariantIds": [
+      "variant-efc7a396196319180f14"
+    ],
+    "evidenceIds": [
+      "display-2"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 2,
+    "interactions": 2,
+    "elapsedMs": 462,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:33:54.384Z",
+  "completedAt": "2026-12-12T19:33:54.846Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

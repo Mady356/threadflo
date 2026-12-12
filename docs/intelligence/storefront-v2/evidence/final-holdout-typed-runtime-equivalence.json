@@ -1,0 +1,13 @@
+{
+  "proof": "esbuild.transform(oldText,{loader:ts,format:cjs,target:node22}).code === esbuild.transform(newText,sameOptions).code",
+  "equal": true,
+  "oldSourceSha256": "0d2a23a3eba4c9a595deeabbeb4d8372cb689daa335ebbbf99cdbe33ef3176cd",
+  "typedSourceSha256": "25414f22e1f5a4294b7b8171da66951befd4e36d663a7d8646379b6effe33009",
+  "oldErasedRuntimeSha256": "0b4e73f5c7b5a3c8237896c89d821307cff165369e5c1ad440f96b1a42ab42ae",
+  "typedErasedRuntimeSha256": "0b4e73f5c7b5a3c8237896c89d821307cff165369e5c1ad440f96b1a42ab42ae",
+  "changes": [
+    "checks.filter callback parameter annotated ManualAudit judgments element",
+    "metrics array annotated string[]"
+  ],
+  "logicChanges": false
+}

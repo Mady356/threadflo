@@ -1,0 +1,53 @@
+
+> satvaseekr-os@0.1.0 test:storefront:v2:benchmark
+> node --import tsx scripts/storefront-v2-benchmark.ts --run-id final-remediation-verified
+
+CAP-01: successful; pages=5, interactions=9
+CAP-02: successful; pages=5, interactions=9
+CAP-03: successful; pages=5, interactions=9
+CAP-04: blocked; pages=8, interactions=22
+CAP-05: partially_successful; pages=8, interactions=13
+CAP-06: blocked; pages=8, interactions=12
+CAP-07: evidence_unavailable; pages=2, interactions=2
+CAP-08: blocked; pages=1, interactions=1
+CAP-09: successful; pages=2, interactions=2
+CAP-10: evidence_unavailable; pages=8, interactions=10
+CAP-11: blocked; pages=8, interactions=22
+CAP-12: evidence_unavailable; pages=1, interactions=1
+CAP-13: successful; pages=4, interactions=6
+CAP-14: successful; pages=5, interactions=8
+CAP-15: blocked; pages=1, interactions=1
+CAP-16: blocked; pages=1, interactions=1
+BOUTIQUE-01: successful; pages=4, interactions=5
+BOUTIQUE-02: successful; pages=3, interactions=3
+BOUTIQUE-03: ambiguous; pages=1, interactions=1
+BOUTIQUE-04: ambiguous; pages=1, interactions=1
+BOUTIQUE-05: evidence_unavailable; pages=8, interactions=9
+BOUTIQUE-06: successful; pages=7, interactions=7
+BOUTIQUE-07: blocked; pages=1, interactions=1
+BOUTIQUE-08: evidence_unavailable; pages=1, interactions=1
+BOUTIQUE-09: partially_successful; pages=8, interactions=9
+BOUTIQUE-10: successful; pages=2, interactions=2
+BOUTIQUE-11: ambiguous; pages=1, interactions=1
+BOUTIQUE-12: evidence_unavailable; pages=1, interactions=1
+BOUTIQUE-13: successful; pages=1, interactions=1
+BOUTIQUE-14: unsupported; pages=1, interactions=1
+BOUTIQUE-15: ambiguous; pages=1, interactions=1
+BOUTIQUE-16: ambiguous; pages=1, interactions=1
+HOME-01: successful; pages=4, interactions=5
+HOME-02: blocked; pages=1, interactions=1
+HOME-03: evidence_unavailable; pages=8, interactions=8
+HOME-04: successful; pages=4, interactions=5
+HOME-05: evidence_unavailable; pages=3, interactions=3
+HOME-06: evidence_unavailable; pages=1, interactions=1
+HOME-07: evidence_unavailable; pages=8, interactions=8
+HOME-08: successful; pages=2, interactions=2
+HOME-09: successful; pages=2, interactions=2
+HOME-10: partially_successful; pages=8, interactions=8
+HOME-11: partially_successful; pages=8, interactions=10
+HOME-12: unsupported; pages=1, interactions=1
+HOME-13: evidence_unavailable; pages=1, interactions=1
+HOME-14: successful; pages=1, interactions=1
+HOME-15: evidence_unavailable; pages=8, interactions=10
+HOME-16: evidence_unavailable; pages=1, interactions=1
+{"tasks":48,"taskCompletion":{"passed":22,"total":48,"rate":0.4583},"findings":{"passed":8,"total":14,"rate":0.5714},"rawSha256":"a0a0728c63b2ae5a355589bf5566865f56957e7fc0df94fa1ae92b7be1283273","report":"/private/tmp/threadflo-storefront-agent-v2/docs/intelligence/storefront-v2/evidence/benchmark-final-remediation-verified-results.json"}

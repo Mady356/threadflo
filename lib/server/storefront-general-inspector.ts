@@ -8,7 +8,7 @@ import { enrichFindings, interpretObjective, suggestAction } from "@/lib/intelli
 import { suggestInterpretations } from "@/lib/intelligence/storefront-v2/interpretations";
 import { deduplicateFindings, diagnoseInvestigation, evaluateObjective } from "@/lib/intelligence/storefront-v2/diagnosis";
 import { admittedURL, normalizeInvestigationBudget, validateTarget } from "./storefront-general/destinations";
-import { pageVersion, productFromSnapshot, semanticSnapshot, stableId, visibleCurrencyDeclarations, type SemanticSnapshot } from "./storefront-general/extract";
+import { pageVersion, productFromSnapshot, semanticSnapshot, stableId, visibleCurrencyDeclarations, isVariantControl, type SemanticSnapshot } from "./storefront-general/extract";
 import { publicGET } from "./storefront-general/public-fetch";
 
 export { normalizeInvestigationBudget, admittedURL as validatedStorefrontURL } from "./storefront-general/destinations";
@@ -20,12 +20,11 @@ export type GeneralInspectionOptions = {
 type QueuedPage = { url: string; depth: number; reason: string; action: "open" | "follow_link"; score?: number; link?: SemanticSnapshot["links"][number] };
 type Candidate = ActionCandidate & { selector?: string; control?: SemanticSnapshot["controls"][number]; score: number; depth: number; modelReason?: string; link?: SemanticSnapshot["links"][number] };
 const POLICY_WORDS = /return|refund|shipping|delivery|policy|terms/i;
-const VARIANT_WORDS = /colou?r|shade|tone|size|variant|finish|scent|capacity|configuration|option|choice|pack|style|format|edition|flavou?r|pattern|length|width|\bfit\b|mount|shape/i;
 const FILTER_WORDS = /filter|sort|order by|refine/i;
 const UNSAFE_CONTROL = /add to (?:cart|bag|basket)|buy(?: now)?|checkout|purchase|pay(?:ment)?|subscribe|sign.?up|sign.?in|log.?in|account|send|delete|remove|cancel order|contact|chat|upload/i;
 const MAX_HTML = 768 * 1024;
 const normalizeWords = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-const universalObjective = (objective: GeneralObjective) => objective.requirements.some(requirement=>requirement.hard&&requirement.quantifier==="all");
+const universalObjective = (objective: GeneralObjective) => objective.requirements.some(requirement=>requirement.hard&&(requirement.quantifier==="all"||requirement.kind==="discovery"&&requirement.key==="enumerate_matches"));
 
 function scopeFor(mode: InvestigationMode, objective: GeneralObjective, snapshot: SemanticSnapshot): NonNullable<GeneralInvestigation["scope"]> {
   if (mode === "review") return { kind: "review", variantSelection: "any", reason: "A bounded set of explicitly declared tasks covers the observed area; this is not an exhaustive store audit." };
@@ -49,16 +48,22 @@ function scopeFor(mode: InvestigationMode, objective: GeneralObjective, snapshot
 function linkRelevant(link: SemanticSnapshot["links"][number], objective: GeneralObjective, scope: NonNullable<GeneralInvestigation["scope"]>) {
   const text = `${link.text} ${new URL(link.url).pathname}`;
   const policies = objective.requirements.filter(requirement => requirement.kind === "information" || requirement.kind === "purchase_readiness");
-  const hasPolicy = policies.some(requirement => /returns|shipping|warranty/.test(requirement.key || "") || requirement.kind === "purchase_readiness");
+  const sourceProducts=policies.filter(requirement=>requirement.key==='policy_sources'&&requirement.scope?.product).map(requirement=>normalizeWords(requirement.scope!.product!));
+  if(sourceProducts.length){
+    const label=normalizeWords(link.text).replace(/^(?:view|read|see|open|shop)\s+(?:the\s+)?/,'').replace(/\s+(?:product page|product details|details)$/,'');
+    return sourceProducts.includes(label)||/return|refund|policy|conditions/i.test(text);
+  }
+  const hasPolicy = policies.some(requirement => /^(?:return|shipping|warranty)/.test(requirement.key || "") || requirement.kind === "purchase_readiness");
+  const fitInformation = policies.some(requirement => requirement.kind === "information" && typeof requirement.value === "number" && Boolean(requirement.unit) && /^(?:(?:head|palm|wrist|chest|bust|waist|hip|neck|hand|finger|foot)_circumference|circumference|dimensions|width|depth|height|length|diameter|strap_length|capacity|shoe_size|ease)$/.test(requirement.key || ""));
   if (scope.kind === "selected_product" || scope.kind === "page") {
     if (objective.intent === "campaign") return false;
     if (policies.some(requirement => requirement.key === "consistency") && /catalog|collection|equipment|shop|notes?|specification|details?|guide|wavelength|stock|price/i.test(text)) return true;
-    if (objective.requirements.some(requirement => requirement.kind === "fit") && !POLICY_WORDS.test(text) && /fit|siz(?:e|ing)|measur|specification|product detail/i.test(text)) return true;
-    if (policies.some(requirement => /returns/.test(requirement.key || "") || requirement.kind === "purchase_readiness") && /return|refund|policy|conditions|help|support|faq|before you (?:buy|choose)/i.test(text)) return true;
-    if (policies.some(requirement => requirement.key === "shipping") && /ship|delivery|dispatch|policy|help|support|faq/i.test(text)) return true;
+    if ((fitInformation || objective.requirements.some(requirement => requirement.kind === "fit")) && !POLICY_WORDS.test(text) && /fit|siz(?:e|ing)|measur|specification|product detail/i.test(text)) return true;
+    if (policies.some(requirement => /^return/.test(requirement.key || "") || requirement.kind === "purchase_readiness") && /return|refund|policy|conditions|help|support|faq|before you (?:buy|choose)/i.test(text)) return true;
+    if (policies.some(requirement => /^shipping/.test(requirement.key || "")) && /ship|delivery|dispatch|policy|help|support|faq/i.test(text)) return true;
     if (policies.some(requirement => /care|dishwasher|microwave/.test(requirement.key || "")) && /care|clean|wash|instruction|specification|detail/i.test(text)) return true;
     if (policies.some(requirement => requirement.key === "material") && /material|fabric|fibre|fiber|specification|detail/i.test(text)) return true;
-    if (policies.some(requirement => requirement.key === "warranty") && /warrant|guarantee|policy/i.test(text)) return true;
+    if (policies.some(requirement => /^warranty/.test(requirement.key || "")) && /warrant|guarantee|policy/i.test(text)) return true;
     return false;
   }
   return !POLICY_WORDS.test(text) || hasPolicy;
@@ -68,13 +73,17 @@ function requestedOption(label: string, objective: GeneralObjective) {
   const clean = normalizeWords(label.replace(/\s*[—–|]\s*(?:(?:₹|\$|€|£|INR|USD|EUR|GBP)\s*\d|sold out|available|in stock).*$/i, ""));
   if (!clean) return false;
   const aliases: Record<string, string> = { xs: "extra small", s: "small", m: "medium", l: "large", xl: "extra large" };
-  const wanted = objective.requirements.flatMap(requirement => [
+  const wanted = objective.requirements.filter(requirement=>requirement.operator!=="not"&&requirement.kind!=="exclusion").flatMap(requirement => [
     ...(requirement.kind === "colour" || ["size", "selected_option"].includes(requirement.key || "") ? [String(requirement.value)] : []),
     ...(requirement.scope?.variant ? [requirement.scope.variant] : []),
     ...(requirement.key === "variant_comparison" && Array.isArray(requirement.value) ? requirement.value : []),
   ]).map(normalizeWords);
-  return wanted.some(value => clean === value || aliases[clean] === value || aliases[value] === clean ||
-    (` ${clean} `).includes(` ${value} `) || Boolean(aliases[value] && (` ${clean} `).includes(` ${aliases[value]} `))) || !universalObjective(objective) && clean.length > 1 && new RegExp(`(?:^| )${clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?: |$)`, "i").test(normalizeWords(objective.text));
+  const matches=(value:string)=>clean===value||aliases[clean]===value||aliases[value]===clean||(` ${clean} `).includes(` ${value} `)||Boolean(aliases[value]&&(` ${clean} `).includes(` ${aliases[value]} `));
+  if(objective.requirements.some(requirement=>(requirement.operator==="not"||requirement.kind==="exclusion")&&typeof requirement.value==="string"&&matches(normalizeWords(requirement.value))))return false;
+  if(wanted.some(matches))return true;
+  if(universalObjective(objective)||clean.length<=1)return false;
+  const literal=new RegExp(`(?:^| )${clean.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?= |$)`,"gi"),text=normalizeWords(objective.text);
+  return [...text.matchAll(literal)].some(match=>{const start=match.index!+(match[0].startsWith(' ')?1:0);return !/(?:\b(?:exclude|excluding|avoid|without|except|not|no)|\bdon t want|\bother than)\s+(?:(?:the|a|an|colour|color|option|variant)\s+)*$/.test(text.slice(Math.max(0,start-65),start));});
 }
 
 export function knowledgeFingerprint(input: KnowledgeGraph | GeneralInvestigation) {
@@ -199,10 +208,12 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
     else knowledge.pages.push(row);
     const product = productFromSnapshot(snapshot, row.id, [evidenceId], currencyEvidenceIds);
     if (product) {
-      evidence.productId = product.id; evidence.variantId = product.variants[0].id;
       const previous = knowledge.products.find(candidate => candidate.id === product.id);
-      if (!previous) knowledge.products.push(product);
+      if(previous&&normalizeWords(previous.name)!==normalizeWords(product.name)) {
+        coverageLimits.push("A native choice changed the visible product identity; its facts were not merged with the earlier product or used for complete catalogue conclusions.");
+      }else if (!previous) {evidence.productId = product.id; evidence.variantId = product.variants[0].id;knowledge.products.push(product);}
       else {
+        evidence.productId = product.id; evidence.variantId = product.variants[0].id;
         const variant = product.variants[0], old = previous.variants.findIndex(candidate => candidate.id === variant.id);
         if (old < 0) previous.variants.push(variant); else previous.variants[old] = variant;
         previous.evidenceIds.push(evidenceId);
@@ -244,7 +255,7 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
     return true;
   };
   const variantWorkNeeded = () => planningObjective.requirements.some(requirement => ["category", "colour", "price", "availability", "fit", "attribute", "use", "exclusion", "comparison"].includes(requirement.kind) ||
-    requirement.kind === "information" && !["returns", "shipping", "warranty"].includes(requirement.key || ""));
+    requirement.kind === "information" && !/^(?:return|shipping|warranty|policy_sources$)/.test(requirement.key || "") || requirement.kind==="discovery"&&requirement.key==="enumerate_matches");
   const readOnlyAction = async (page: Page, action: () => Promise<unknown>) => {
     let startedNavigation = false, navigated = false, resolveStarted!: () => void, resolveNavigated!: () => void;
     const began = new Promise<void>(resolve => { resolveStarted = resolve; }), committed = new Promise<void>(resolve => { resolveNavigated = resolve; });
@@ -387,63 +398,59 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
 
         // Native product controls are exercised without adding to cart or submitting a purchase form.
         if (snapshot.kind === "product" && scope.variantSelection !== "selected" && variantWorkNeeded()) {
-          const variants = snapshot.controls.filter(control => control.primary !== false && control.role === "combobox" && control.options && !control.disabled && VARIANT_WORDS.test(`${control.name} ${control.fieldName || ""} ${control.group || ""}`) && !FILTER_WORDS.test(control.name));
-          const hasUnseenDisabledOptions=snapshot.controls.some(control=>control.primary!==false&&
-            VARIANT_WORDS.test(`${control.name} ${control.fieldName || ""} ${control.group || ""}`)&&!FILTER_WORDS.test(control.name)&&
+          const variants = snapshot.controls.filter(control => control.role === "combobox" && control.options && !control.disabled && isVariantControl(control));
+          const radios = snapshot.controls.filter(control => control.role === "radio" && !control.disabled && isVariantControl(control));
+          const buttonOptions = snapshot.controls.filter(control => control.role === "button" && !control.disabled && isVariantControl(control) && !UNSAFE_CONTROL.test(control.name));
+          const hasUnseenDisabledOptions=snapshot.controls.some(control=>isVariantControl(control)&&
             (control.role==="combobox"&&(control.disabled||control.options?.some(option=>option.disabled&&!/^(?:choose|select|please select|--)/i.test(option.label)))||
               ["radio","button"].includes(control.role)&&control.disabled));
           if(universalObjective(planningObjective)&&hasUnseenDisabledOptions)coverageLimits.push("Disabled offered options could not be independently selected; a universal positive claim remains unverified.");
-          const possibleCombinations = variants.reduce((count, control) => count * (control.options?.filter(option => !option.disabled).length || 1), 1);
-          if (variants.length > 3 || possibleCombinations > 12) coverageLimits.push("More native option combinations existed than the bounded variant walkthrough covered.");
-          let combinations: Array<Array<{ control: typeof variants[number]; value: string }>> = [[]];
-          for (const control of variants.slice(0, 3)) {
-            const eligible = control.options!.filter(option => !option.disabled);
-            const requested = eligible.filter(option => requestedOption(option.label, planningObjective));
-            const values = (requested.length ? requested : eligible).sort((a, b) => {
-              const score = (label: string) => planningObjective.requirements.some(requirement => typeof requirement.value === "string" && label.toLowerCase().includes(requirement.value.toLowerCase())) ? 1 : 0;
-              return score(b.label) - score(a.label);
-            });
-            combinations = combinations.flatMap(combination => values.map(option => [...combination, { control, value: option.value }])).slice(0, 12);
+          type Choice={control:SemanticSnapshot["controls"][number];value:string;label:string;kind:"select"|"radio"|"button"};
+          const axes:Choice[][]=variants.map(control=>control.options!.filter(option=>!option.disabled&&(!/^(?:choose|select|please select|--)/i.test(option.label)||Boolean(option.value))).map(option=>({control,value:option.value,label:option.label,kind:"select"})));
+          for(const [kind,controls] of [["radio",radios],["button",buttonOptions]] as const){
+            const groups=new Map<string,typeof controls[number][]>();
+            for(const control of controls){const key=`${control.formSelector||""}|${control.fieldName||control.groupSelector||control.group||control.id}`;groups.set(key,[...(groups.get(key)||[]),control]);}
+            for(const group of groups.values())axes.push(group.map(control=>({control,value:control.value||"",label:control.name.replace(/^(?:see|view|choose|select)\s+/i,""),kind})));
           }
-          for (const combination of combinations) {
-            if (!active() || !variantWorkNeeded()) break;
-            let changed = false;
-            for (const { control, value } of combination) {
-              if (!active()) break;
-              const locator = page.locator(control.selector);
-              if (await locator.inputValue() === value) continue;
-              const navigated = await readOnlyAction(page, () => locator.selectOption(value, { timeout: remaining() })); changed = true;
-              await record("select_option", control.name, "Check this displayed variant's own price, availability and specifications.", "succeeded");
-              if (!navigated) await submitGETForm(page, control, snapshot);
+          const possibleCombinations=axes.reduce((count,axis)=>count*axis.length,1);
+          if(axes.length>3||possibleCombinations>12)coverageLimits.push("More native option combinations existed than the bounded variant walkthrough covered.");
+          if(radios.length>8)coverageLimits.push("Additional radio options remained outside the bounded variant walkthrough.");
+          if(buttonOptions.length>12)coverageLimits.push("Additional product option buttons remained outside the bounded variant walkthrough.");
+          let combinations:Choice[][]=[[]];
+          for(const axis of axes.slice(0,3)){
+            const requested=axis.filter(choice=>requestedOption(choice.label,planningObjective));
+            const eligible=requested.length?requested:axis;
+            combinations=combinations.flatMap(combination=>eligible.map(choice=>[...combination,choice])).slice(0,12);
+          }
+          let completedCombinations=0;
+          for(const combination of combinations){
+            if(!active()||!variantWorkNeeded())break;
+            let changed=false;
+            for(const choice of combination){
+              if(!active())break;
+              const {control,value,kind}=choice,locator=page.locator(control.selector);
+              if(kind==="select"&&await locator.inputValue()===value||kind==="radio"&&await locator.isChecked())continue;
+              if(kind==="button"&&(await locator.getAttribute("aria-pressed")==="true"||await locator.getAttribute("aria-selected")==="true"||control.fieldName&&new URL(page.url()).searchParams.get(control.fieldName)===value))continue;
+              if(control.formAction)admittedURL(control.formAction,options.target);
+              const navigated=await readOnlyAction(page,()=>kind==="select"?locator.selectOption(value,{timeout:remaining()}):kind==="radio"?locator.check({timeout:remaining()}):locator.click({timeout:remaining()}));changed=true;
+              await record("select_option",control.name,"Inspect this native choice's own displayed facts without a purchase action.","succeeded");
+              if(!navigated&&kind!=="button")await submitGETForm(page,control,snapshot);
             }
-            if (changed) { snapshot = await observe(page, "Record the facts actually displayed after the variant selection."); await terminalCheck(); }
+            if(changed){snapshot=await observe(page,"Record the full native choice combination and its own displayed facts.");await terminalCheck();}
+            let observed=true;
+            for(const choice of combination){
+              const locator=page.locator(choice.control.selector);
+              if(choice.kind==="select"&&await locator.inputValue()!==choice.value||choice.kind==="radio"&&!await locator.isChecked())observed=false;
+              if(choice.kind==="button"){
+                const label=normalizeWords(choice.label.replace(/\s*[—–|]\s*(?:(?:₹|\$|€|£|INR|USD|EUR|GBP)\s*\d|sold out|available|in stock).*$/i,""));
+                const selected=Object.values(snapshot.optionState).some(value=>normalizeWords(value)===label);
+                if(!selected&&!(choice.control.fieldName&&new URL(page.url()).searchParams.get(choice.control.fieldName)===choice.value))observed=false;
+              }
+            }
+            if(observed)completedCombinations++;else coverageLimits.push("A requested native choice combination was not confirmed in the observed control state.");
           }
-          const radios = snapshot.controls.filter(control => control.primary !== false && control.role === "radio" && !control.disabled);
-          if (radios.length > 8) coverageLimits.push("Additional radio options remained outside the bounded variant walkthrough.");
-          const requestedRadios = radios.filter(control => requestedOption(control.name, planningObjective));
-          for (const control of (requestedRadios.length ? requestedRadios : radios).slice(0, 8)) {
-            if (!active() || !variantWorkNeeded()) break;
-            const locator = page.locator(control.selector); if (await locator.isChecked()) continue;
-            await readOnlyAction(page, () => locator.check({ timeout: remaining() }));
-            await record("select_option", control.name, "Inspect a visible product option without invoking a purchase action.", "succeeded");
-            snapshot = await observe(page, "Record the selected radio option and its visible commercial information.");
-            await terminalCheck();
-          }
-          const buttonOptions = snapshot.controls.filter(control => control.primary !== false && control.role === "button" && !control.disabled && !UNSAFE_CONTROL.test(control.name) &&
-            (VARIANT_WORDS.test(control.group || "") || control.formMethod === "GET" && /variant|option|colou?r|finish|choice|size/i.test(control.fieldName || "")));
-          if (buttonOptions.length > 12) coverageLimits.push("Additional product option buttons remained outside the bounded variant walkthrough.");
-          const requestedButtons = buttonOptions.filter(control => requestedOption(control.value || control.name.replace(/^(?:see|view|choose|select)\s+/i, ""), planningObjective));
-          for (const control of (requestedButtons.length ? requestedButtons : buttonOptions).slice(0, 12)) {
-            if (!active() || !variantWorkNeeded()) break;
-            if (control.pressed) continue;
-            if (control.formAction) admittedURL(control.formAction, options.target);
-            await readOnlyAction(page, () => page.locator(control.selector).click({ timeout: remaining() }));
-            await record("select_option", control.name, "Use the visible product option button and inspect that option's own displayed facts.", "succeeded");
-            snapshot = await observe(page, "Record the selected button option, price and public availability.");
-            await terminalCheck();
-          }
-          if(scope.kind==="selected_product"&&universalObjective(planningObjective)&&active()&&!coverageLimits.length&&
-            (variants.length+radios.length+buttonOptions.length)>0&&!hasUnseenDisabledOptions)selectedVariantCoverageComplete=true;
+          if(scope.kind==="selected_product"&&universalObjective(planningObjective)&&active()&&!coverageLimits.length&&axes.length>0&&
+            completedCombinations===combinations.length&&!hasUnseenDisabledOptions)selectedVariantCoverageComplete=true;
         }
         if (terminalRequested) break;
 

@@ -1,0 +1,17 @@
+
+> satvaseekr-os@0.1.0 test:storefront:browser
+> node --import tsx scripts/storefront-browser.ts
+
+PASS Unauthenticated requests cannot read storefront investigations
+PASS Normal ticket sign-in opens the Storefront Intelligence area
+PASS Fit task produces a sourced working preview and retains variant/cart behavior
+PASS The merchant can accept a local preview and restore the original
+PASS Mobile discovery filters only verified purchasable colourways
+PASS The merchant can request revision and reject a preview
+PASS Reopening an earlier investigation retains its evidence and review history
+PASS Read-only inspection works independently of editing
+PASS Missing, unverified, wrong-variant, excluded, visible and conflicting fit evidence are handled
+PASS Changed evidence prevents stale preview acceptance
+PASS Independent verification rejects a deliberately incorrect proposed fit
+PASS Keyboard controls, client errors and network boundaries
+{"passed":12,"failed":0,"output":"/var/folders/r4/5m4wkpz95td3ntz26wdz07lc0000gn/T/threadflo-storefront-evidence","screenshots":["storefront-task-desktop.png","storefront-compare-desktop.png","storefront-fit-preview-desktop.png","storefront-discovery-filter-mobile.png","storefront-discovery-mobile.png","storefront-conflicting-evidence-mobile.png","storefront-stale-review-mobile.png","storefront-faulty-preview-rejected.png"]}

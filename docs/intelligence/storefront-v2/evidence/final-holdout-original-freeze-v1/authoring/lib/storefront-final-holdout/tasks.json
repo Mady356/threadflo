@@ -1,0 +1,194 @@
+[
+  {
+    "id": "F01",
+    "stratum": "exact",
+    "shop": "kestrel-fieldware",
+    "startPath": "/storefront-lab/kestrel-fieldware/",
+    "objectiveText": "How much is the Roomy Ochre Breakwater jacket, is it in stock, and what is its garment chest measurement?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F02",
+    "stratum": "exact",
+    "shop": "kestrel-fieldware",
+    "startPath": "/storefront-lab/kestrel-fieldware/",
+    "objectiveText": "What does the 720 ml Wellmouth flask with the screw lid cost, and can I buy that option now?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F03",
+    "stratum": "exact",
+    "shop": "kestrel-fieldware",
+    "startPath": "/storefront-lab/kestrel-fieldware/",
+    "objectiveText": "I want the Estuary crossbody in Clay with the wide strap. What is the price and is that one available?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F04",
+    "stratum": "exact",
+    "shop": "orison-desk",
+    "startPath": "/storefront-lab/orison-desk/",
+    "objectiveText": "For the Copper Spindle lamp with a clamp mount, tell me the price, stock, and whether a wall plug comes with it.",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F05",
+    "stratum": "exact",
+    "shop": "orison-desk",
+    "startPath": "/storefront-lab/orison-desk/",
+    "objectiveText": "Compare the Grid Linen and Dot Linen Ledger journals: how much is each, and which can I order today?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F06",
+    "stratum": "exact",
+    "shop": "orison-desk",
+    "startPath": "/storefront-lab/orison-desk/",
+    "objectiveText": "Please list every Trestle riser height and finish combination with its price and whether it is in stock.",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F07",
+    "stratum": "exact",
+    "shop": "marrow-moss",
+    "startPath": "/storefront-lab/marrow-moss/",
+    "objectiveText": "What are the dimensions and price of the Basket Fog Eveningfield throw, and is it available?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F08",
+    "stratum": "exact",
+    "shop": "marrow-moss",
+    "startPath": "/storefront-lab/marrow-moss/",
+    "objectiveText": "Is the Unscented 240 g Stillroom candle in stock, and what is its price?",
+    "viewport": "mobile"
+  },
+  {
+    "id": "F09",
+    "stratum": "boolean",
+    "shop": "kestrel-fieldware",
+    "startPath": "/storefront-lab/kestrel-fieldware/",
+    "objectiveText": "Which Breakwater jacket is in stock in Ochre, has a garment chest of at least 110 cm, and costs less than $100? Please leave out Seagrass.",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F10",
+    "stratum": "boolean",
+    "shop": "kestrel-fieldware",
+    "startPath": "/storefront-lab/kestrel-fieldware/",
+    "objectiveText": "I need a Wellmouth flask with no plastic touching the drink, in stock, at $35 or less. Which option works?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F11",
+    "stratum": "boolean",
+    "shop": "kestrel-fieldware",
+    "startPath": "/storefront-lab/kestrel-fieldware/",
+    "objectiveText": "Do any Estuary crossbody options contain wool or leather? I need one that contains at least one of those materials.",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F12",
+    "stratum": "boolean",
+    "shop": "orison-desk",
+    "startPath": "/storefront-lab/orison-desk/",
+    "objectiveText": "Is there a Spindle lamp that is both dimmable and supplied with a wall plug?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F13",
+    "stratum": "boolean",
+    "shop": "orison-desk",
+    "startPath": "/storefront-lab/orison-desk/",
+    "objectiveText": "Find me an in-stock Ledger journal with a linen cover and grid pages, at least 120 gsm, for no more than $25. I do not want ruled or dot pages.",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F14",
+    "stratum": "boolean",
+    "shop": "orison-desk",
+    "startPath": "/storefront-lab/orison-desk/",
+    "objectiveText": "Does the Tall Ash Trestle riser have exactly 12 cm of keyboard clearance? I need that number verified before I buy.",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F15",
+    "stratum": "boolean",
+    "shop": "marrow-moss",
+    "startPath": "/storefront-lab/marrow-moss/",
+    "objectiveText": "Can I machine wash the Basket Fog Eveningfield throw on a cold cycle?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F16",
+    "stratum": "boolean",
+    "shop": "marrow-moss",
+    "startPath": "/storefront-lab/marrow-moss/",
+    "objectiveText": "Is there a blue Waffle Shoreline towel without tassels, in stock for under $30?",
+    "viewport": "mobile"
+  },
+  {
+    "id": "F17",
+    "stratum": "objective",
+    "shop": "orison-desk",
+    "startPath": "/storefront-lab/orison-desk/",
+    "objectiveText": "I have a 15-inch laptop and want to slide my external keyboard into 12 cm of space below it. Which in-stock Charcoal Trestle riser can I get for under $55?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F18",
+    "stratum": "objective",
+    "shop": "marrow-moss",
+    "startPath": "/storefront-lab/marrow-moss/",
+    "objectiveText": "If I order a Waffle Shell Shoreline towel with standard shipping, will it reach Alder Bay by Friday?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F19",
+    "stratum": "objective",
+    "shop": "marrow-moss",
+    "startPath": "/storefront-lab/marrow-moss/",
+    "objectiveText": "How many hours will the 240 g Unscented Stillroom candle burn for?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F20",
+    "stratum": "objective",
+    "shop": "kestrel-fieldware",
+    "startPath": "/storefront-lab/kestrel-fieldware/",
+    "objectiveText": "Which Breakwater jacket cut will fit my chest comfortably over a jumper?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F21",
+    "stratum": "objective",
+    "shop": "kestrel-fieldware",
+    "startPath": "/storefront-lab/kestrel-fieldware/",
+    "objectiveText": "If I add a personalised patch to the Wide Ink Estuary crossbody, can I send it back unused within 30 days?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F22",
+    "stratum": "objective",
+    "shop": "orison-desk",
+    "startPath": "/storefront-lab/orison-desk/",
+    "objectiveText": "I installed a Base Copper Spindle lamp ten days ago and changed my mind. Can I return it for free?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F23",
+    "stratum": "objective",
+    "shop": "orison-desk",
+    "startPath": "/storefront-lab/orison-desk/",
+    "objectiveText": "Will the 120 gsm Linen Ledger journal definitely stop my fountain pen from bleeding through?",
+    "viewport": "desktop"
+  },
+  {
+    "id": "F24",
+    "stratum": "objective",
+    "shop": "marrow-moss",
+    "startPath": "/storefront-lab/marrow-moss/",
+    "objectiveText": "I want a quick-drying gym towel at least 75 by 150 cm, in stock for $35 or less. Please avoid blue. Which Shoreline option should I choose?",
+    "viewport": "mobile"
+  }
+]

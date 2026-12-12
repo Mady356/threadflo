@@ -15,13 +15,18 @@ export function visibleCurrencyDeclarations(text: string): Array<{ currency: str
   ].filter(item => item.matches).map(item => ({ currency: item.currency, text: line.trim() })));
 }
 
-type RawControl = PageObservation["controls"][number] & { selector: string; formMethod?: string; formAction?: string; formSelector?: string; fieldName?: string; group?: string; pressed?: boolean; primary?: boolean };
+type RawControl = PageObservation["controls"][number] & { selector: string; formMethod?: string; formAction?: string; formSelector?: string; fieldName?: string; group?: string; groupSelector?: string; pressed?: boolean; primary?: boolean; variantAxis?: boolean };
 type RawLink = PageObservation["links"][number] & { selector: string; context: string; area?: "content" | "navigation" | "aside" };
 export type SemanticSnapshot = {
-  url: string; canonical: string; heading: string; text: string; facts: string; title: string; description: string;
+  url: string; canonical: string; heading: string; text: string; facts: string; prose?: string; title: string; description: string;
   kind: PageObservation["kind"]; links: RawLink[]; controls: RawControl[]; attributes: Record<string, string>;
   optionState: Record<string, string>; media: { url: string; alt: string }[]; viewportIssues: string[]; currencyHint?: string;
 };
+
+/** Browser snapshots mark observed offer choices; old in-memory callers retain the bounded legacy fallback. */
+export function isVariantControl(control: SemanticSnapshot["controls"][number]) {
+  return control.variantAxis ?? (control.primary !== false && /colou?r|shade|tone|size|variant|finish|scent|capacity|configuration|option|choice|pack|style|format|edition|flavou?r|pattern|length|width|\bfit\b|mount|shape/i.test(`${control.name} ${control.fieldName || ""} ${control.group || ""}`));
+}
 
 /** Semantic DOM only: no Threadflo attributes, hidden SKU contract or fixture identifiers. */
 export async function semanticSnapshot(page: Page): Promise<SemanticSnapshot> {
@@ -55,6 +60,19 @@ export async function semanticSnapshot(page: Page): Promise<SemanticSnapshot> {
     };
     const main = document.querySelector("main,[role=main]") ?? document.body;
     const variationWords = /colou?r|shade|tone|size|variant|finish|scent|capacity|configuration|option|choice|pack|style|format|edition|flavou?r|pattern|length|width|\bfit\b|mount|shape/i;
+    const choiceControl = (element: Element) => {
+      const input = element as HTMLInputElement;
+      const group = element.closest("fieldset,[role=group],[role=radiogroup],[role=tablist]");
+      const label = `${name(element)} ${element.getAttribute("name") || ""} ${group?.getAttribute("aria-label") || group?.querySelector("legend")?.textContent || ""}`;
+      if (/\b(?:quantity|qty|sort|sorting|order by|filter|refine|search|department|category)\b/i.test(label) || /token|ticket|secret|password|authorization|session/i.test(input.name || "")) return false;
+      if (element.tagName === "SELECT") return true;
+      if(input.type === "radio")return Boolean(input.name || group?.matches("[role=radiogroup]"));
+      if (!element.matches('button,input[type=submit],[role=button]') || /add\b|buy|order|checkout|purchase|pay|contact|send|review|wish.?list|compare|account|log.?in|sign.?in/i.test(name(element))) return false;
+      const form = input.form;
+      const namedGET = form?.method.toUpperCase() === "GET" && input.name && [...form.querySelectorAll<HTMLInputElement>("button,input[type=submit]")].filter(peer => peer.name === input.name).length > 1;
+      const stateGroup = group && [...group.querySelectorAll("button,[role=button]")].some(peer => peer.hasAttribute("aria-pressed") || peer.hasAttribute("aria-selected"));
+      return Boolean(namedGET || stateGroup || variationWords.test(label) && group);
+    };
     const optionLabel = (label: string) => clean(label.replace(/\s*[—–|]\s*(?:(?:₹|\$|€|£|INR|USD|EUR|GBP)\s*\d|sold out|available|in stock).*$/i, "").replace(/\s*\((?:sold out|in stock|available)\)\s*$/i, "").replace(/^(?:colou?r|size|fit|option|variant|finish|style|mount|shape)\s*:\s*/i, "").replace(/^([^:;]{1,100}):\s+.+$/, "$1"), 120);
     const optionPieces=(label:string)=>[optionLabel(label),...optionLabel(label).split(/\s*[/|]\s*|\s+[—–]\s+/)].filter(Boolean);
     const identityText = (value: string) => optionLabel(value).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -82,7 +100,7 @@ export async function semanticSnapshot(page: Page): Promise<SemanticSnapshot> {
         [...region.querySelectorAll('[itemprop~="price"]')].some(visible);
       const controls = [...region.querySelectorAll("button,select,input,[role=button]")].filter(visible);
       const purchase = controls.some(element => purchaseName(name(element)));
-      const variation = controls.some(element => variationWords.test(`${name(element)} ${element.getAttribute("name") || ""} ${element.closest("fieldset")?.querySelector("legend")?.textContent || ""}`));
+      const variation = controls.some(choiceControl);
       const rows = region.querySelectorAll("dt,tr").length;
       const headingLink = heading?.querySelector<HTMLAnchorElement>("a[href]");
       const listingHeading = headingLink && new URL(headingLink.href).href !== location.href;
@@ -115,7 +133,22 @@ export async function semanticSnapshot(page: Page): Promise<SemanticSnapshot> {
       return productRegion.contains(element) && !element.closest("nav,footer") && (!aside || productRegion.contains(aside) && !relatedAside(aside)) &&
         (!article || article === productRegion || !productRegion.contains(article) || !article.querySelector("h1 a[href],h2 a[href],h3 a[href]"));
     };
-    const variationElement = (element: Element) => variationWords.test(`${name(element)} ${element.getAttribute("name") || ""} ${element.closest("fieldset,[role=group],[role=radiogroup],[role=tablist]")?.getAttribute("aria-label") || ""} ${element.closest("fieldset")?.querySelector("legend")?.textContent || ""}`);
+    // A product's visible care/technical blocks can be siblings of its purchase article.
+    // Associate only bounded semantic siblings on a single-product surface, never related offers.
+    const productName=clean(primaryHeading?.textContent).toLowerCase();
+    const supplementalRegions=multipleOffers||productRegion===main?[]:[...(productRegion.parentElement?.children||[])].filter(region=>{
+      const summary=region.matches('details')?region.querySelector(':scope > summary'):null;
+      if(region===productRegion||!region.matches('section,aside,details,[role=note]')||!visible(region)&&!(summary&&visible(summary))||relatedAside(region)||region.querySelector('article,[itemtype*="Product"]'))return false;
+      const label=clean(region.getAttribute('aria-label')||region.querySelector('h1,h2,h3,h4')?.textContent||region.querySelector('summary')?.textContent).toLowerCase();
+      const content=clean((region as HTMLElement).innerText).toLowerCase();
+      const semantic=/^(?:(?:product|technical)\s+)?(?:care(?: instructions?| guide| notes?)?|specifications?|details?|information|notes?|construction(?: notes?)?|contents?|box contents|in the box|available options?|option details?|measurements?)(?:\s+and\s+(?:care|contents?|specifications?|details?))?$/.test(label);
+      return Boolean(semantic||productName&&content.includes(productName));
+    }).slice(0,12);
+    const factRoots=[productRegion,...supplementalRegions];
+    const inFactRegion=(element:Element)=>inPrimaryRegion(element)||supplementalRegions.some(region=>region.contains(element)&&!element.closest('nav,footer')&&
+      ![...region.querySelectorAll('aside,[role=complementary]')].some(aside=>aside.contains(element)&&relatedAside(aside)));
+    const factElements=(query:string)=>[...new Set(factRoots.flatMap(region=>[...region.querySelectorAll(query)]))].filter(inFactRegion);
+    const variationElement = choiceControl;
     const selectedValues = [...productRegion.querySelectorAll<HTMLSelectElement>("select")].filter(element => visible(element) && inPrimaryRegion(element) && variationElement(element))
       .flatMap(element => [...element.selectedOptions].map(option => clean(option.textContent))).concat(
         [...productRegion.querySelectorAll<HTMLInputElement>("input[type=radio]:checked")].filter(element => visible(element) && inPrimaryRegion(element) && variationElement(element)).map(element => name(element)),
@@ -130,22 +163,91 @@ export async function semanticSnapshot(page: Page): Promise<SemanticSnapshot> {
       if (term.nextElementSibling?.tagName === "DD") selectedValues.push(clean(term.nextElementSibling.textContent));
     }
     for(const paragraph of [...productRegion.querySelectorAll('p,output')].filter(element=>visible(element)&&inPrimaryRegion(element))){const selected=clean(paragraph.textContent).match(/^(?:selected|current) (?:option|variant|choice|colour|color|size|fit)\s*:\s*(.{1,120})$/i);if(selected)selectedValues.push(selected[1]);}
+    const choiceAxes = new Map<string, { name: string; selected: string[]; offered: string[] }>();
+    for (const element of [...productRegion.querySelectorAll<HTMLSelectElement | HTMLInputElement>("select,input[type=radio]")].filter(element=>visible(element)&&inPrimaryRegion(element)&&variationElement(element))) {
+      const group=element.closest("fieldset,[role=radiogroup]");
+      const axisName=clean(element.tagName === "SELECT" ? name(element) || element.name : group?.getAttribute("aria-label") || group?.querySelector("legend")?.textContent || element.name);
+      const key=element.tagName === "SELECT" ? selector(element) : `${element.form ? selector(element.form) : ""}|${element.name || (group ? selector(group) : selector(element))}`;
+      const axis=choiceAxes.get(key)||{name:axisName,selected:[],offered:[]};
+      if(element.tagName === "SELECT") {
+        const select=element as HTMLSelectElement;
+        axis.offered.push(...[...select.options].flatMap(option=>optionPieces(clean(option.textContent))));
+        axis.selected.push(...[...select.selectedOptions].filter(option=>!option.disabled || Boolean(option.value)).flatMap(option=>optionPieces(clean(option.textContent))));
+      } else {
+        const radio=element as HTMLInputElement;axis.offered.push(...optionPieces(name(radio)));if(radio.checked)axis.selected.push(...optionPieces(name(radio)));
+      }
+      choiceAxes.set(key,axis);
+    }
+    for(const button of optionButtons){
+      const group=button.closest("fieldset,[role=group],[role=radiogroup],[role=tablist]");
+      const key=`button:${button.name || (group ? selector(group) : selector(button))}|${button.form ? selector(button.form) : ""}`;
+      const axis=choiceAxes.get(key)||{name:clean(group?.getAttribute("aria-label")||group?.querySelector("legend")?.textContent||button.name),selected:[],offered:[]};
+      const label=buttonLabel(button);axis.offered.push(...optionPieces(label));
+      if(button.getAttribute("aria-pressed")==="true"||button.getAttribute("aria-selected")==="true"||button.name&&new URL(location.href).searchParams.get(button.name)===button.value)axis.selected.push(...optionPieces(label));
+      choiceAxes.set(key,axis);
+    }
+    for(const axis of choiceAxes.values())if(!axis.selected.length){const offered=axis.offered.map(identityText);axis.selected.push(...selectedValues.flatMap(optionPieces).filter(label=>offered.includes(identityText(label))));}
+    const selectedOffer = (value:string):{bound:false}|{bound:true;price:string;availability?:string}|undefined => {
+      const match=clean(value,1000).match(/^(.+?)\s+(?:[—–|]|-)\s+((?:₹|\$|US\$|€|£|INR(?![A-Za-z])|USD(?![A-Za-z])|EUR(?![A-Za-z])|GBP(?![A-Za-z]))\s*\d.*)$/i);
+      if(!match)return undefined;
+      const prefix=identityText(match[1].replace(/^(?:selected|current)\s+(?:option|variant|choice)\s*:\s*/i,''));
+      const axes=[...choiceAxes.values()].map(axis=>[...new Set(axis.selected.map(identityText).filter(Boolean))].filter(label=>!axis.selected.map(identityText).some(other=>other!==label&&(` ${other} `).includes(` ${label} `))));
+      // Match every full selected label, in either display order, with no extra sibling labels.
+      const exact=(remaining:string,rest:string[][]):boolean=>!rest.length?!remaining:rest.some((labels,index)=>labels.some(label=>
+        remaining===label?rest.length===1:remaining.startsWith(label+' ')&&exact(remaining.slice(label.length+1),rest.filter((_,i)=>i!==index))));
+      if(!axes.length||axes.length>6||axes.some(labels=>!labels.length)||!exact(prefix,axes))return {bound:false};
+      const offer=offerLine(match[2]);
+      return offer?{bound:true,...offer}:{bound:false};
+    };
+    const tableIdentityColumns=new WeakMap<Element,number[]>();
+    const tablesWithColumnHeaders=new WeakSet<Element>();
     const rowApplicable = (row: Element) => {
       const table = row.closest("table"); if (!table || row.closest("thead")) return !row.closest("thead");
       const headers = [...((table.querySelector("thead tr") || table.querySelector("tr"))?.querySelectorAll("th,td") || [])].map(cell => clean(cell.textContent));
-      const optionIndex = headers.findIndex(header => /^(?:options?|variants?|selected option|choice|colour|color|finish|size|style|capacity|(?:[a-z]+ )?fit|mount(?:ing)?|shape)$/i.test(header));
       const headerRow = table.querySelector("thead tr") || table.querySelector("tr");
       const semanticHeader = Boolean(headerRow?.closest("thead")) || Boolean(headerRow && [...headerRow.children].every(cell => cell.tagName === "TH"));
-      if (optionIndex < 0 || headers.length < 2 || headers.length === 2 && !semanticHeader && !/^(?:options?|variants?|choice|selected option)$/i.test(headers[optionIndex])) return true;
+      const axes=[...choiceAxes.values()];
+      if(semanticHeader)tablesWithColumnHeaders.add(table);
+      const allRows=[...table.querySelectorAll("tr")].filter(record=>!record.closest("thead"));
+      const rowHeaderPairs=!semanticHeader&&allRows.length>1&&allRows.every(record=>record.children.length===2&&record.children[0].tagName==="TH"&&record.children[1].tagName==="TD");
+      if(rowHeaderPairs){
+        const rowAxes=axes.filter(axis=>new Set(allRows.map(record=>identityText(record.children[0].textContent||"")).filter(value=>axis.offered.map(identityText).includes(value))).size>=2);
+        if(!rowAxes.length)return true;
+        tableIdentityColumns.set(table,[0]);
+        if(rowAxes.length>1&&new Set(rowAxes.map(axis=>axis.selected.map(identityText).sort().join("|"))).size>1)return false;
+        return rowAxes.flatMap(axis=>axis.selected).flatMap(optionPieces).map(identityText).includes(identityText(row.children[0]?.textContent||""));
+      }
+      const records=[...table.querySelectorAll("tr")].filter(record=>record!==headerRow&&!record.closest("thead"));
+      const tableRole=clean(`${table.querySelector("caption")?.textContent || ""} ${table.previousElementSibling?.matches("h1,h2,h3,h4,h5,h6") ? table.previousElementSibling.textContent : ""}`);
+      const recordsAreOptions=/options?|variants?|choices?|configurations?/i.test(tableRole)||headers.some(header=>/^(?:price|cost|availability|stock|status)$/i.test(header));
+      const identityColumns=headers.flatMap((header,index)=>{
+        const headerName=identityText(header);
+        const prefixes=[headerName,...headerName.split(" ").slice(-1)].filter(Boolean).sort((a,b)=>b.length-a.length);
+        const cellIdentity=(value:string)=>{const literal=identityText(value),prefix=prefixes.find(prefix=>literal.startsWith(prefix+" "));return prefix?literal.slice(prefix.length+1):literal;};
+        const knownHeader=/^(?:options?|variants?|selected option|choice|colour|color|finish|size|style|capacity|(?:[a-z]+ )?fit|mount(?:ing)?|shape)$/i.test(header);
+        const namedAxes=axes.filter(axis=>identityText(axis.name)===headerName||identityText(axis.name).replace(/^(?:choose|select|pick) (?:a |an |the |your )?/,"")===headerName);
+        const matches=axes.filter(axis=>{
+          const offered=axis.offered.map(cellIdentity);const actual=[...new Set(records.map(record=>cellIdentity(record.children[index]?.textContent||"")).filter(Boolean))];
+          return recordsAreOptions&&actual.filter(value=>offered.includes(value)).length>=2;
+        });
+        const selectedMatch=knownHeader&&records.some(record=>selectedValues.flatMap(optionPieces).map(cellIdentity).includes(cellIdentity(record.children[index]?.textContent||"")));
+        return selectedMatch||namedAxes.length||matches.length?[{index,header,axes:namedAxes.length?namedAxes:matches}]:[];
+      });
+      tableIdentityColumns.set(table,identityColumns.map(column=>column.index));
+      const definitionTable=headers.length===2&&/^(?:attribute|property|feature|specification|detail)s?$/i.test(headers[0])&&/^(?:value|detail|description|specification)s?$/i.test(headers[1]);
+      if(!identityColumns.length)return !(semanticHeader&&headers.length>=2&&records.length>1&&axes.length&&!definitionTable);
+      if(semanticHeader&&row===headerRow)return false;
+      if(headers.length<2||headers.length===2&&!semanticHeader&&!/^(?:options?|variants?|choice|selected option)$/i.test(identityColumns[0].header))return true;
       const cells = [...row.querySelectorAll(":scope > th,:scope > td")];
-      const axis = identityText(headers[optionIndex]);
-      const axes=[axis,...axis.split(" ").slice(-1)].filter(Boolean).sort((a,b)=>b.length-a.length);
-      const withoutAxis = (value: string) => { const literal=identityText(value),prefix=axes.find(axis=>literal.startsWith(axis+" "));return prefix?literal.slice(prefix.length+1):literal; };
-      const actual = withoutAxis(cells[optionIndex]?.textContent || "");
-      if (!actual || !selectedValues.length) return false;
-      const selected = selectedValues.flatMap(optionPieces).map(withoutAxis).filter(Boolean);
-      const joined = withoutAxis(selectedValues.join(" / "));
-      return selected.includes(actual) || joined === actual || actual.split(" ").sort().join(" ") === joined.split(" ").sort().join(" ");
+      return identityColumns.every(column=>{
+        const axis=identityText(column.header),prefixes=[axis,...axis.split(" ").slice(-1)].filter(Boolean).sort((a,b)=>b.length-a.length);
+        const withoutAxis=(value:string)=>{const literal=identityText(value),prefix=prefixes.find(prefix=>literal.startsWith(prefix+" "));return prefix?literal.slice(prefix.length+1):literal;};
+        const actual=withoutAxis(cells[column.index]?.textContent||"");if(!actual)return false;
+        if(column.axes.length>1&&new Set(column.axes.map(axis=>axis.selected.map(identityText).sort().join("|"))).size>1)return false;
+        const labels=column.axes.length?column.axes.flatMap(axis=>axis.selected):selectedValues;
+        const selected=labels.flatMap(optionPieces).map(withoutAxis).filter(Boolean),joined=withoutAxis(labels.join(" / "));
+        return selected.includes(actual)||joined===actual||actual.split(" ").sort().join(" ")===joined.split(" ").sort().join(" ");
+      });
     };
     const scopedProse = (element: Element) => {
       const row=element.closest("tr");if(row&&!rowApplicable(row))return "";
@@ -154,13 +256,26 @@ export async function semanticSnapshot(page: Page): Promise<SemanticSnapshot> {
       const escaped=(text:string)=>text.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
       const labels=[...new Set(allOptionLabels.filter(Boolean))].sort((a,b)=>b.length-a.length);
       const choices=labels.map(escaped).join("|");
-      const parts=choices?original.split(new RegExp(`(?:\\s+(?:and|but|while|whereas)\\s+|[;.]\\s+)(?=(?:${choices})(?:\\s|[:—–.]|$))`,"i")):[original];
+      const parts=choices?original.split(new RegExp(`(?:[;.!?](?!\\d)\\s+|\\s+(?:and|but|while|whereas)\\s+(?=(?:${choices})(?:\\s|[:—–.]|$)))`,"i")):[original];
       const selected=selectedValues.flatMap(optionPieces).map(identityText);
-      const kept=parts.filter(part=>{
+      const kept:string[]=[];let inheritedScope:string[]=[];
+      const combinationCount=[...choiceAxes.values()].reduce((count,axis)=>{const labels=[...new Set(axis.offered.map(identityText))];return count*Math.max(1,labels.filter(label=>!labels.some(other=>other!==label&&(` ${other} `).includes(` ${label} `))).length);},1);
+      for(const part of parts){
+        const commercial=selectedOffer(part);if(commercial&&!commercial.bound)continue;
+        const common=/^(?:common|general|all|every|each)\b/i.test(part)||combinationCount===2&&/^both\b/i.test(part);
+        if(common)inheritedScope=[];
         const value=part.replace(/^(?:option|variant|size|fit|mount(?:ing)?|shape|colour|color|finish|style)\s+/i, "");
-        const named=labels.filter(label=>identityText(value)===identityText(label)||new RegExp(`^${escaped(label)}(?:\\s*(?::|[—–]|\\.)|\\s+(?=[₹$€£0-9]|(?:USD|INR|EUR|GBP|price|costs?|stock|in stock|sold out|is|are|has|have|weighs?|measures?|fits?|includes?)\\b))`,"i").test(value));
-        return !named.length||named.some(label=>selected.includes(identityText(label)));
-      });
+        const named=labels.filter(label=>identityText(value)===identityText(label)||new RegExp(`^(?:(?:[A-Za-z][\\w -]{0,50}):\\s*)?(?:(?:the|this|selected)\\s+)?${escaped(label)}(?:\\s*(?::|[—–]|\\.)|\\s+(?=[₹$€£0-9]|(?:USD|INR|EUR|GBP|price|costs?|stock|in stock|sold out|is|are|has|have|weighs?|measures?|fits?|includes?|runtime|battery)\\b)|(?:\\s+[A-Za-z][\\w-]*){1,3}\\s+(?=(?:is|are|has|have|costs?|runs?|provides?|supports?|weighs?|measures?|fits?|includes?|lasts?)\\b))`,"i").test(value));
+        if(named.length)inheritedScope=named;
+        // A mixed-option list is not an exact selected-option assertion, even if it mentions the selection.
+        const sentence=` ${clean(part).toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim()} `;
+        if(!common&&[...choiceAxes.values()].some(axis=>{
+          const mentioned=[...new Set(axis.offered.map(identityText))].filter(label=>label.length>1&&sentence.includes(` ${label} `));
+          return mentioned.filter(label=>!mentioned.some(other=>other!==label&&(` ${other} `).includes(` ${label} `))).length>1;
+        })){inheritedScope=["__unbound_option_scope__"];continue;}
+        if(inheritedScope.length&&!inheritedScope.some(label=>selected.includes(identityText(label))))continue;
+        kept.push(part);
+      }
       if(kept.length!==parts.length)return kept.join("; ");
       return clean((element as HTMLElement).innerText || element.textContent,2000);
     };
@@ -173,10 +288,15 @@ export async function semanticSnapshot(page: Page): Promise<SemanticSnapshot> {
     ].filter(Boolean)));
     const currencyHint = currencies.size === 1 ? [...currencies][0] : undefined;
     const text = clean([mainText, ...currencyLines.filter(line => !mainText.includes(line))].join("\n"));
-    const facts = [...productRegion.querySelectorAll("p,li,output,dt,dd,td,th,span,strong,h1,h2,h3,summary")].filter(element => visible(element) && inPrimaryRegion(element) && proseApplicable(element) &&
+    const facts = factElements("p,li,output,dt,dd,td,th,span,strong,h1,h2,h3,summary").filter(element => visible(element) && proseApplicable(element) &&
       !element.closest("button,input,select,option,textarea,summary,[role=button],label,nav,del,s,strike") &&
       !element.querySelector("p,output,dt,dd,td,th,h1,h2,h3,button,input,select,textarea,summary,[role=button]"))
       .map(element => clean(scopedProse(element), 1000)).filter(Boolean).join("\n").slice(0, 18000);
+    // Property labels and table values remain paired in attributes; labels alone are never affirmative prose.
+    const prose=factElements("p,li,output,[itemprop=description]").filter(element=>visible(element)&&proseApplicable(element)&&
+      !element.closest("table,dt,dd,button,input,select,option,textarea,summary,[role=button],label,nav,del,s,strike")&&
+      !element.querySelector("p,li,output,table,dl,button,input,select,textarea,[role=button]"))
+      .map(element=>clean(scopedProse(element),1000)).filter(Boolean).join("\n").slice(0,18000);
     const heading = clean(primaryHeading?.textContent || document.title, 200);
     const links = [...document.querySelectorAll("a[href]")].filter(visible).slice(0, 100).flatMap((link, index) => {
       const element = link as HTMLAnchorElement;
@@ -209,42 +329,55 @@ export async function semanticSnapshot(page: Page): Promise<SemanticSnapshot> {
         options: tag === "select" ? [...(element as HTMLSelectElement).options].slice(0, 30).map(option => ({ value: option.value, label: clean(option.textContent, 100), disabled: option.disabled })) : undefined,
         formMethod: form?.method?.toUpperCase(), formAction: form?.action, formSelector: form ? selector(form) : undefined, fieldName: element.getAttribute("name") || undefined,
         group: clean(group?.getAttribute("aria-label") || group?.querySelector("legend")?.textContent, 100),
-        pressed: element.getAttribute("aria-pressed") === "true" || element.getAttribute("aria-selected") === "true", primary: inPrimaryRegion(element) };
+        groupSelector: group ? selector(group) : undefined,
+        pressed: element.getAttribute("aria-pressed") === "true" || element.getAttribute("aria-selected") === "true", primary: inPrimaryRegion(element)||type==='summary'&&inFactRegion(element), variantAxis: inPrimaryRegion(element) && choiceControl(element) };
     });
     const attributes: Record<string, string> = {};
+    const putAttribute=(key:string,value:string)=>{
+      if(!key||!value)return;
+      if(!attributes[key])attributes[key]=value;
+      else if(!attributes[key].split('\n').includes(value))attributes[key]+='\n'+value;
+    };
     let specificationRows = 0;
-    for (const term of [...productRegion.querySelectorAll("dt")].filter(inPrimaryRegion)) {
+    for (const term of factElements("dt")) {
       const definition = term.nextElementSibling;
-      if (definition?.tagName === "DD" && visible(term) && visible(definition)) { attributes[clean(term.textContent, 80).toLowerCase()] ??= clean(definition.textContent, 400); specificationRows++; }
+      if (definition?.tagName === "DD" && visible(term) && visible(definition)) { putAttribute(clean(term.textContent, 80).toLowerCase(),clean(definition.textContent, 400)); specificationRows++; }
     }
-    for (const row of [...productRegion.querySelectorAll("tr")].filter(element => inPrimaryRegion(element) && rowApplicable(element))) {
+    for (const row of factElements("tr").filter(rowApplicable)) {
       const cells = [...row.querySelectorAll("th,td")].filter(visible);
       if (cells.length === 2 && !(row.querySelector("a[href]") && /(?:₹|\$|€|£|\bINR\b|\bUSD\b|\bEUR\b|\bGBP\b)\s*[\d,]+/.test((row as HTMLElement).innerText))) {
-        attributes[clean(cells[0].textContent, 80).toLowerCase()] ??= clean(cells[1].textContent, 400); specificationRows++;
+        const table=row.closest("table")!,headerRow=table.querySelector("thead tr")||table.querySelector("tr");
+        const headers=[...(headerRow?.querySelectorAll("th,td")||[])].map(cell=>clean(cell.textContent,80));
+        if(tableIdentityColumns.get(table)?.length&&tablesWithColumnHeaders.has(table)&&headerRow!==row){
+          cells.forEach((cell,index)=>{if(headers[index])putAttribute(headers[index].toLowerCase(),clean(cell.textContent,400));});
+        }else putAttribute(clean(cells[0].textContent,80).toLowerCase(),clean(cells[1].textContent,400));
+        specificationRows++;
       } else if (cells.length >= 3) {
         const table = row.closest("table")!;
         const headerRow=table.querySelector("thead tr")||table.querySelector("tr");
         const headers = [...(headerRow?.querySelectorAll("th,td") || [])].map(cell => clean(cell.textContent));
         cells.forEach((cell, index) => {
           const header = headers[index];
-          if (header && !/measurements? and facts|specifications?|details?/i.test(header)) attributes[header.toLowerCase()] ??= clean(cell.textContent, 400);
+          if (header && !/measurements? and facts|specifications?|details?/i.test(header)) putAttribute(header.toLowerCase(),clean(cell.textContent,400));
           for (const pair of clean(cell.textContent, 1000).split(/;|\n/)) {
             const match = pair.trim().match(/^([A-Za-z][A-Za-z /&()-]{1,45}):\s*(.{1,400})$/);
-            if (match) attributes[match[1].trim().toLowerCase()] ??= match[2].trim();
+            if (match) putAttribute(match[1].trim().toLowerCase(),match[2].trim());
           }
         });
       }
     }
-    for (const line of (facts || text).split(/\n|;/)) {
+    for (const line of facts.split(/\n|;/)) {
       const match = line.trim().match(/^([A-Za-z][A-Za-z /&()-]{1,45}):\s*(.{1,400})$/);
-      if (match) attributes[clean(match[1], 80).toLowerCase()] ??= clean(match[2], 400);
+      if (match) putAttribute(clean(match[1],80).toLowerCase(),clean(match[2],400));
     }
-    for (const element of [...productRegion.querySelectorAll("p,li,output")].filter(element => visible(element) && inPrimaryRegion(element) && proseApplicable(element) && !element.closest("tr"))) {
+    for (const element of factElements("p,li,output").filter(element => visible(element) && proseApplicable(element) && !element.closest("tr"))) {
       const selectedText=scopedProse(element);
       const match = clean(selectedText, 500).match(/^([A-Za-z][A-Za-z /&()-]{1,45}):\s*(.{1,400})$/);
-      if (match) attributes[match[1].trim().toLowerCase()] ??= match[2].trim();
-      const offer=offerLine(selectedText);
-      if(offer){attributes.price??=offer.price;if(offer.availability)attributes.availability??=offer.availability;}
+      if (match) putAttribute(match[1].trim().toLowerCase(),match[2].trim());
+      const selected=selectedOffer(selectedText),offer=selected?.bound?selected:offerLine(selectedText);
+      if(offer){
+        for(const [key,value] of [['price',offer.price],['availability',offer.availability]] as const)if(value)putAttribute(key,value);
+      }
     }
     const visiblePrice = [...productRegion.querySelectorAll('[itemprop~="price"]')].find(element => visible(element) && inPrimaryRegion(element) && proseApplicable(element) && !element.closest("tr"));
     if (visiblePrice) attributes.price ??= clean(visiblePrice.textContent, 100);
@@ -254,22 +387,27 @@ export async function semanticSnapshot(page: Page): Promise<SemanticSnapshot> {
     if (availabilityKey) attributes.availability ??= attributes[availabilityKey];
     if(attributes.status&&stockPhrase(attributes.status))attributes.availability??=stockPhrase(attributes.status)!;
     const optionState: Record<string, string> = {};
+    const optionOwners=new Map<string,string>();
+    const putOption=(key:string,value:string,owner:string)=>{
+      const actual=optionOwners.has(key)&&optionOwners.get(key)!==owner?`${key} [${owner}]`:key;
+      optionState[actual]=value;optionOwners.set(actual,owner);
+    };
     for (const control of controls) if (control.primary && control.role === "combobox" && control.options) {
       const chosen = control.options.find(option => option.value === control.value);
-      if (chosen && variationWords.test(`${control.name} ${control.fieldName || ""} ${control.group || ""}`)) optionState[(control.name || control.fieldName || "option").toLowerCase()] = optionLabel(chosen.label);
+      if (chosen && control.variantAxis && (!chosen.disabled || Boolean(chosen.value))) putOption((control.name || control.fieldName || "option").toLowerCase(),optionLabel(chosen.label),control.selector);
     }
     for (const radio of [...productRegion.querySelectorAll<HTMLInputElement>("input[type=radio]:checked")].filter(inPrimaryRegion)) {
       const group = radio.closest("fieldset,[role=radiogroup]");
-      const label = name(radio); if (label && variationWords.test(`${radio.name} ${group?.getAttribute("aria-label") || group?.querySelector("legend")?.textContent || ""}`)) optionState[radio.name || "option"] = optionLabel(label);
+      const label = name(radio); if (label && choiceControl(radio)) putOption(radio.name || clean(group?.getAttribute("aria-label") || group?.querySelector("legend")?.textContent) || "option",optionLabel(label),`${radio.form ? selector(radio.form) : ""}|${radio.name || (group ? selector(group) : selector(radio))}`);
     }
     const selectedLabel = attributes["selected option"] || attributes["selected variant"] || attributes["selected colour"] || attributes["selected color"];
-    for (const control of controls) if (control.primary && control.role === "button" && !purchaseName(control.name) && control.fieldName && control.formMethod === "GET" && variationWords.test(`${control.fieldName} ${control.group || ""}`)) {
+    for (const control of controls) if (control.variantAxis && control.role === "button" && !purchaseName(control.name) && control.fieldName && control.formMethod === "GET") {
       const selectedValue = new URL(location.href).searchParams.get(control.fieldName);
-      if (selectedValue === control.value || !selectedValue && selectedLabel) optionState[control.fieldName] = optionLabel(selectedLabel || control.name.replace(/^(?:see|view|choose|select)\s+/i, ""));
+      if (selectedValue === control.value || !selectedValue && selectedLabel) putOption(control.fieldName,optionLabel(selectedLabel || control.name.replace(/^(?:see|view|choose|select)\s+/i, "")),`${control.formSelector||""}|${control.fieldName}`);
     }
-    for (const control of controls) if (control.primary && control.pressed && variationWords.test(control.group || control.name)) optionState[(control.group || "option").toLowerCase()] = optionLabel(control.name);
+    for (const control of controls) if (control.variantAxis && control.pressed) putOption((control.group || "option").toLowerCase(),optionLabel(control.name),control.groupSelector||control.selector);
     if (!Object.keys(optionState).length && selectedLabel) optionState.option = optionLabel(selectedLabel);
-    const productControls = controls.some(control => control.primary && (variationWords.test(`${control.name} ${control.group || ""} ${control.fieldName || ""}`) && !/filter|sort/i.test(control.name)));
+    const productControls = controls.some(control => control.variantAxis);
     const purchaseControl = controls.some(control => control.primary && (purchaseName(control.name)||/unavailable/i.test(control.name)));
     const productLinks = links.filter(link => link.area === "content" && /(?:₹|\$|€|£|\bINR\b|\bUSD\b|\bEUR\b|\bGBP\b)\s*[\d,]+|\b(?:sold out|in stock)\b/i.test(link.context));
     const primaryDecisionStructure = Boolean(primaryHeading && (purchaseControl || productControls && (specificationRows > 0 || selectedLabel || attributes.price || attributes["current price"])));
@@ -303,7 +441,7 @@ export async function semanticSnapshot(page: Page): Promise<SemanticSnapshot> {
     const clipped = [...main.querySelectorAll("button,select,input,a[href]")].filter(visible).filter(element => { const rect = element.getBoundingClientRect(); return rect.left < -3 || rect.right > innerWidth + 3; });
     if (clipped.length) viewportIssues.push(`${clipped.length} controls extend beyond the viewport.`);
     const media = [...productRegion.querySelectorAll<HTMLImageElement>("img")].filter(image => visible(image) && inPrimaryRegion(image)).slice(0, 8).map(image => ({ url: image.currentSrc || image.src, alt: clean(image.alt, 180) }));
-    return { url: location.href, canonical, heading, text, facts: facts || text, title: document.title, description, kind, links, controls, attributes, optionState, media, viewportIssues, currencyHint };
+    return { url: location.href, canonical, heading, text, facts, prose, title: document.title, description, kind, links, controls, attributes, optionState, media, viewportIssues, currencyHint };
   });
 }
 
@@ -338,8 +476,7 @@ export function normalizedProductURL(raw: string, variantFields: string[] = []) 
 
 export function productFromSnapshot(snapshot: SemanticSnapshot, pageId: string, evidenceIds: string[], currencyEvidenceIds: string[] = []): ProductObservation | null {
   if (snapshot.kind !== "product") return null;
-  const variationWords=/colou?r|shade|tone|size|variant|finish|scent|capacity|configuration|option|choice|pack|style|format|edition|flavou?r|pattern|length|width|\bfit\b|mount|shape/i;
-  const variantFields = snapshot.controls.filter(control => control.fieldName && ["combobox","radio","button"].includes(control.role)&&variationWords.test(`${control.name} ${control.fieldName} ${control.group || ""}`)).map(control => control.fieldName!);
+  const variantFields = snapshot.controls.filter(control => isVariantControl(control) && control.fieldName && ["combobox","radio","button"].includes(control.role)).map(control => control.fieldName!);
   const quantityFields = snapshot.controls.filter(control => control.fieldName && /^(?:quantity|qty)$/i.test(control.name || control.fieldName)).map(control => control.fieldName!);
   const identityFields = [...variantFields, ...quantityFields];
   const observedURL = normalizedProductURL(snapshot.url, identityFields);
@@ -351,9 +488,11 @@ export function productFromSnapshot(snapshot: SemanticSnapshot, pageId: string, 
   const money = displayedMoney(snapshot.attributes.price || snapshot.attributes["current price"] || snapshot.facts, snapshot.currencyHint);
   const stockText = snapshot.attributes.availability || snapshot.attributes.stock || snapshot.facts.split("\n").find(line => /^(?:sold out|out of stock|not in stock|no stock|currently unavailable|not available|available\b|in stock\b|ready to ship)/i.test(line)) ||
     snapshot.facts.split("\n").find(line=>/^(?:(?:price|cost)\s*:?\s*)?(?:₹|\$|€|£|INR|USD|EUR|GBP)\s*\d/i.test(line)&&/\b(?:in stock|out of stock|sold out|not in stock|not available)\b/i.test(line))||"";
-  const availability = /\b(?:some|other|most|certain|not all)\s+(?:products?|items?|units?|variants?|options?)\b/i.test(stockText)?"unknown":/sold out|out of stock|not in stock|no stock|no (?:products?|items?|units?|variants?|options?)(?: are)? (?:in stock|available)|currently unavailable|not available|unavailable to purchase/i.test(stockText) ? "sold_out" :
-    /\bin stock\b|\bavailable(?: to (?:buy|purchase|order))?\b|ready to ship|ships (?:today|tomorrow)|dispatch(?:es)? in/i.test(stockText) ? "available" : "unknown";
-  const attributes: Record<string, string> = { ...snapshot.attributes, ...options, description: snapshot.description, visible_facts:snapshot.facts.slice(0,18000) };
+  const negativeStock=/sold out|out of stock|not in stock|no stock|no (?:products?|items?|units?|variants?|options?)(?: are)? (?:in stock|available)|currently unavailable|not available|unavailable to purchase/gi;
+  const negative=negativeStock.test(stockText);negativeStock.lastIndex=0;
+  const positive=/\bin stock\b|\bavailable(?: to (?:buy|purchase|order))?\b|ready to ship|ships (?:today|tomorrow)|dispatch(?:es)? in/i.test(stockText.replace(negativeStock,''));
+  const availability = /\b(?:some|other|most|certain|not all)\s+(?:products?|items?|units?|variants?|options?)\b/i.test(stockText)||negative&&positive?"unknown":negative?"sold_out":positive?"available":"unknown";
+  const attributes: Record<string, string> = { ...snapshot.attributes, ...options, description: snapshot.description, visible_facts:(snapshot.prose ?? snapshot.description).slice(0,18000) };
   if (stockText) attributes.availability ??= stockText;
   const materialKey = Object.keys(attributes).find(key => /^(?:material|fabric|composition|fibre|fiber|outer|made of)$/i.test(key));
   if (materialKey) attributes.material = attributes[materialKey];

@@ -1,0 +1,122 @@
+PASS Verbal fit and monetary quantities preserve the original request and distinct predicates
+PASS Unfamiliar product types remain literal requested categories, purpose nouns stay outside them
+PASS Negative materials do not spill into a later positive preference
+PASS Carryall aliases, zip closure and a verbal price do not turn into a top or a dropped budget
+PASS Vegan remains a positive product claim rather than only a leather exclusion
+PASS Volume and a later monetary bound are both retained
+PASS Verbal ranges remain bounded prices and currencies cannot bleed from another clause
+PASS Machine wash is a required suitability predicate, not mere care-information existence
+PASS Published-care questions can ask for negative information without requiring positive suitability
+PASS Warm-white light and USB-C are distinct from finish colour
+PASS A strap reach is a selected-strap measurement, not overall dimensions
+PASS Included mains plug and supplying an adapter are retained independently
+PASS Installation and an IP rating remain explicit information checks on the named product
+PASS A connector alone cannot establish unspecified-device power compatibility
+PASS Variant comparison observes both exact variants and scopes purchase only to the requested one
+PASS Named sizes in a product comparison are scoped, not contradictory global sizes
+PASS A material word inside a quoted comparison name stays out of global material constraints
+PASS Quantified campaign promises retain both exact claim and universal original wording
+PASS Literal option identity and named product numerals survive normalization
+PASS Cheapest-first is a sorting requirement even without a numeric budget
+PASS An unfamiliar literal predicate stays hard instead of becoming an unsupported task or disappearing
+PASS Identical scoped values remain distinct in success requirements
+PASS Control-only commands do not invent a requested product noun or unresolved shopping clause
+PASS Every explicit fastening exclusion preserves negative polarity
+PASS Negative foldability, machine-wash and waterproof requirements never become positive attributes
+PASS An included plug cannot turn a separately excluded adapter into a positive requirement
+PASS Negative included-item predicates also work when negation follows the item
+PASS Positive fastening and included-item requests retain positive polarity
+PASS Negative care and connector predicates bind to their requested subject
+PASS A zipped product cannot satisfy a no-zip request and absence cannot prove an exclusion
+PASS Money tokens preserve valid grouping and never guess or truncate ambiguous separators
+PASS A precise physical quantity is read as a complete token, never its trailing digits
+PASS Hyphenated stock and generic request prefixes retain availability
+PASS Pounds are monetary only in a buying or price context, not a mass or ambiguous context
+PASS A physical circumference keeps its explicit subject instead of defaulting to head
+PASS Safety temperature and source consistency remain substantive requirements beyond identity
+PASS A named unknown assessment cannot succeed merely by locating the named product
+PASS Universal predicates retain all-subject truth while paired source statements do not change quantifier
+PASS Battery time and component counts use typed numeric constraints without consuming budgets
+PASS Selected product questions strip control prefixes and retain exact public option
+PASS Comparison subjects exclude price prefixes and retain separate quantity and colour options
+PASS Connectivity and microphone exclusion are properties rather than product categories
+PASS Purpose and exclusion clauses are retained independently of product class
+PASS Diameter bounds and numeric options stay distinct and fully mapped
+PASS Free-from and duration requests retain their requested evidence predicates
+PASS All and any quantified versions of the same fact remain separate requirements
+PASS A bounded objective never silently drops excess conditions to manufacture success
+PASS Temporal purchase context does not turn a policy question into a product-shopping command
+PASS Appliance-safe care conditions do not also become an unrelated intended-use requirement
+PASS Comparison questions ask for inclusion and available-finish information without demanding included extras
+PASS A mixed shape and decimal-mass option remains one exact option separate from the product name
+PASS A mixed-case mounting option and photographic-media purpose do not become finish colours
+PASS Component material predicates never become duplicate whole-product material requirements
+PASS Material treatments remain substantive modifiers rather than disappearing behind the base material
+PASS Price, stock and wavelength source comparisons explicitly request distinct inspected sources
+PASS A requested measured shrinkage percentage is not a care-temperature question
+PASS Unquantified size and personal-fit needs request clarification without inventing missing attributes
+PASS Inspection instructions, shipping destinations and search phrases are not product intended-use facts
+PASS Unsupported transaction and account-export requests retain the observable restricted action without fake product facts
+PASS A requested body range is retained in full and return timing does not create unrelated shipping or care demands
+PASS Explicit media dimensions retain the requested format without borrowing outer product dimensions
+PASS Literal product names retain prepositions and do not become manufacturing constraints
+PASS Synthetic model interpretation cannot move a component fact or rewrite media axes or source requirements
+PASS A definite lower-case named size and quantity stay separate from the literal product title
+PASS Plural shoe sizes cannot leak a letter S or replace the full EU interval
+PASS A lower-case unfamiliar finish is retained as a native selection, not lost inside a name
+PASS Common-family variant comparison does not invent two product names
+PASS Explicit option nouns permit unfamiliar finish names without guessing two brands
+PASS A positive property question requests an answer while an explicit need still demands the property
+PASS All-options information retains universal coverage without becoming a positive stock promise
+PASS An explicit container capacity is exact unless a minimum or holding need is actually requested
+PASS Brightness and a named position are independent requirements
+PASS Thermal retention and runtime preserve explicit numbers and units in questions
+PASS Charging time, manufacture country and mature height are precise requested fields
+PASS Context about a home does not become a fabricated literal use requirement
+PASS Public return questions carry condition, window and postage without product qualification
+PASS Return-label amount and who pays remain different questions
+PASS Delivery charge queries preserve the exact order threshold context without inventing currency
+PASS Literal concrete clauses do not absorb unresolved numeric or conditional requirements
+PASS Model output cannot rewrite policy conditions, order totals or the currency of a query
+PASS A model cannot change an explicit volume unit or replace a demand with an information question
+PASS Validated declared policy query parameters survive model replay without live execution
+PASS Lower-case negative material wording cannot become a selected option
+PASS Affirmative conjunctions reset negation and literal clause polarity
+PASS Opposing mentions stay explicit and require clarification for a purchase
+PASS Runtime and charging durations bind to their local subjects
+PASS Return after a stated day count retains condition and numeric window
+PASS A measured qualifier on a known boolean stays hard when its interpretation is unresolved
+PASS Empty model output cannot erase an unresolved required numeric behavior
+PASS Contain wording does not add a second unresolved literal exclusion
+PASS Runtime and charging time work before and after their bounded quantities
+PASS Existential shopping questions retain product qualification instead of answering each condition separately
+PASS May-return eligibility and financial return-label charges cannot become product charging time
+PASS Material percentages and sleeve length remain explicit hard requirements
+PASS A typed oven-safe request is a property rather than a dropped adjective
+PASS A fronted named product query preserves its option, size and information intent
+PASS A Boolean question containing or requests both source answers
+PASS A lid question does not disappear beside another care question
+PASS Specific unknown weight and cold-duration questions have precise fields
+PASS Instruction against inference cannot turn rechargeability into the requested predicate
+PASS Cable inclusion and charger exclusion remain separate from connector compatibility
+PASS An unlisted excluded option cannot replace the following product subject
+PASS Battery capacity is an exact native identity independent of a named finish
+PASS Uppercase litre options cannot become part of the product title or laptop dimensions
+PASS Can I get a selected product remains an availability and fit demand
+PASS A warranty period cannot borrow return-window meaning
+PASS Saturday delivery retains the requested day and express condition
+PASS Collecting all qualifying options does not demand every offered option be in stock
+PASS Universal single-product comparison keeps the shared size and scoped information fields
+PASS Shared product option comparison keeps capacity and does not invent a second product
+PASS A mixed selection and property question keeps identity while allowing a negative answer
+PASS An explicitly unchosen native option requests clarification rather than a fabricated exact price
+PASS A requested cable connector never invents the device charging port
+PASS Manufacturing country is not a selected native option
+PASS An explicit stock demand survives a later stock question without inventing an in-stock option
+PASS A negated native battery capacity cannot become a positive identity
+PASS A minimum battery capacity stays numeric and cannot become exact volume or native equality
+PASS Universal comparison exclusions filter subjects and plain stock remains requested
+PASS Alternative native colours in a universal comparison form an allowed identity set
+PASS Exact model replay accepts a baseline-grounded component material information question
+PASS An explicit product-page and policy check retains both source obligations
+121/121 objective-mapping regression groups passed; handcrafted cases only.

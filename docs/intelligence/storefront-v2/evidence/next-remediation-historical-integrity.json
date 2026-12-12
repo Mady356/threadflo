@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-12T18:54:55.548526+00:00",
+  "review": "Independent read-only audit; new holdout excluded",
+  "baselineCommit": "35861f49c302735d6a138284e378cca839c2771d",
+  "trackedHistoricalFilesUnchanged": 320,
+  "manifestHashesVerified": 206,
+  "manifests": {
+    "original48InputFreeze": 3,
+    "first30StudyFinalManifest": 33,
+    "second24StudyFinalReportFreeze": 75,
+    "third24StudyEvidenceManifest": 95
+  },
+  "additionalChecks": [
+    "Original48 combined digest",
+    "Three second-study immutable inspector bundles",
+    "Third-study input-freeze hash",
+    "Third-study95 byte counts and totalBytes"
+  ],
+  "mismatches": []
+}

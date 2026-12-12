@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "promotedAt": "2026-12-12T19:07:16.761207+00:00",
+  "study": "Fourth independent24-task next-holdout study",
+  "report": "next-holdout-paired-report.md",
+  "immutableAuditManifestSha256": "cc0a651cb314f02f07a78ae6d8804aee4bb955750d9fc9e82efd0eeae4c42753",
+  "completeTasks": {
+    "published35861f49": 0,
+    "candidate3721d4c4": 1,
+    "total": 24
+  },
+  "newUse": "Development only after completed full paired audit; old runtime remained frozen throughout captures and audits. User continuation authorizes repairing the now observed variant-binding, negation and mapping failures. All failed measurements and inputs remain intact.",
+  "newIndependentStudy": "Separate isolated author creating final-holdout namespaces without implementation, previous fixture or quality access. Engineering authors must not read it before final candidate freeze and capture."
+}

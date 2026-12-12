@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 2,
+  "id": "6eefff1e-8477-42dc-b7b0-229731021bfc",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "kestrel-fieldware",
+    "name": "kestrel-fieldware",
+    "origin": "http://127.0.0.1:62077",
+    "startUrl": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/kestrel-fieldware/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "Which Breakwater jacket cut will fit my chest comfortably over a jumper?",
+    "intent": "assess",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "unknown",
+        "operator": "exists",
+        "value": "Which Breakwater jacket cut will fit my chest comfortably over a jumper?",
+        "hard": true,
+        "sourceText": "Which Breakwater jacket cut will fit my chest comfortably over a jumper?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ]
+      }
+    ],
+    "ambiguities": [
+      "The request needs a concrete observable product, information or navigation requirement."
+    ],
+    "successCondition": {
+      "description": "Required unknown: exists Which Breakwater jacket cut will fit my chest comfortably over a jumper?",
+      "requirementIds": [
+        "requirement-1"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "kestrel-fieldware",
+    "pages": [
+      {
+        "id": "page-9a86265669c4d37a975f",
+        "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+        "title": "Shop Kestrel Fieldware",
+        "kind": "collection",
+        "text": "Shop Kestrel Fieldware\nBreakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00\n\nWellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00\n\nEstuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Breakwater jacket",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+            "role": "link",
+            "context": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00"
+          },
+          {
+            "id": "link-5",
+            "text": "Wellmouth flask",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+            "role": "link",
+            "context": "Wellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Estuary crossbody",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+            "role": "link",
+            "context": "Estuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 9,
+        "status": 200
+      }
+    ],
+    "products": [],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+        "pageVersion": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+        "kind": "browser_display",
+        "text": "Shop Kestrel Fieldware\nBreakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00\n\nWellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00\n\nEstuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:26.355Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:13:26.067Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 281,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Kestrel Fieldware",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 288,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 288,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The declared objective requires clarification or an unsupported action. Stop and preserve the ambiguity instead of inventing a shopping preference.",
+      "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 288,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "unsupported",
+    "summary": "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.",
+    "candidates": [],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "The request needs a concrete observable product, information or navigation requirement."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 1,
+    "interactions": 1,
+    "elapsedMs": 325,
+    "navigationDepth": 0,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:13:26.067Z",
+  "completedAt": "2026-12-12T19:13:26.392Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "The request needs a concrete observable product, information or navigation requirement.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

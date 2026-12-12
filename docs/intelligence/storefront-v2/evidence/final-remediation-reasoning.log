@@ -1,0 +1,159 @@
+PASS Contradictory product prose and exact weather specification retain conflict
+PASS Pocket contradiction is detected even when generic consistency wording was requested
+PASS Restrictive installation and affirmative bathroom description remain a conflict
+PASS Related weather wording does not prove or disprove waterproofness
+PASS Boolean care fields answer suitability while an opposite description preserves conflict
+PASS Fabric-only composition does not establish a whole-product leather exclusion
+PASS A vegan description cannot silently override a leather material specification
+PASS A named medium circumference is unavailable for a selected large option
+PASS Selected-size ease does not borrow flat chest width or another body subject
+PASS Strap reach uses the published reachable endpoint without pretending every setting meets it
+PASS Width and unlabeled dimensions cannot borrow a strap measurement
+PASS Visible symbolic price amount is distinguished from unknown ISO currency
+PASS A typed amount cannot borrow another variant's browser citation
+PASS An unselected option mentioned in prose cannot satisfy product identity terms
+PASS Taxonomy synonyms use actual product identity, not arbitrary instructions
+PASS Machine-wash and zip predicates use narrow explicit synonyms
+PASS Included-item negative facts do not turn into absence of information
+PASS Scoped option availability is not applicable to the comparison partner
+PASS An unseen scoped subject cannot be satisfied by a different available option
+PASS Equal observed facts remain a valid two-product comparison
+PASS An authorized price-register disagreement is a consistency conflict, not a missing product fact
+PASS Generic unsupported consistency does not invent an intrinsic missing field
+PASS An existing unvisited public policy link produces an inconclusive inspection recommendation
+PASS A changed native-option URL is accepted only with both exact browser identities
+PASS An all-not-applicable candidate never becomes a qualifying product
+PASS A boolean information question preserves contradictory published answers
+PASS Price consistency is not changed by an unrelated current stock-register disagreement
+PASS A synthesized material field cannot widen a narrow outer-component exclusion
+PASS Included adapter cannot borrow an included bulb or ignore sold-separately status
+PASS An unrelated included-item field or prose does not establish missing adapter inclusion
+PASS Opposite adapter descriptions and specifications preserve a subject-bound conflict
+PASS Negative closure and wash predicates never borrow another attribute's positive claim
+PASS A scoped availability witness must also satisfy every applicable hard price constraint
+PASS Ambiguous visible price formats remain unknown without inventing an amount or a missing display
+PASS Generic runtime quantities compare exact compatible units without borrowing charging time
+PASS Same-subject temperature ceilings remain a conflict across differently titled fields
+PASS Numeric sample-rate disagreement uses exact same-subject frequency conversion
+PASS Palm and wrist measurements preserve their body subject and selected named size
+PASS Generic counts and explicit diameter bounds are numeric field predicates
+PASS Unsupported numeric units cannot silently select a favourable source
+PASS A directly declared parent category uses a generic semantic subtype relation
+PASS Displayed primary material exclusions stay separate from absolute or component absence
+PASS A microphone presence predicate uses its own explicit field
+PASS An all-option condition cannot succeed from one positive witness
+PASS A known universal counterexample rejects all even before catalogue completion
+PASS Price comparison answers the cheaper requested exact option and difference
+PASS Metric comparison answers greater diameter using compatible units and exact difference
+PASS A comparison never invents currency conversion or an unobserved ordered quantity
+PASS A quantitative label explicitly supplies its unit without another field donating it
+PASS Inclusion information preserves opposite public statements for the exact requested item
+PASS Explicit positive and negative inclusion remain supported information answers
+PASS Inclusion information never borrows an unrelated item's presence
+PASS A scoped inclusion information answer stays not-applicable to another variant
+PASS A selected product's visible care note is not lost behind its first description
+PASS Component material cannot borrow a different component's composition
+PASS Negative-only component material is failed, and opposing component statements conflict
+PASS A public cross-source price discrepancy retains both exact option sources
+PASS A generic card price cannot be assigned to an unspecified named option
+PASS Cross-source consistency cannot be proved by one page's repeated numeric values
+PASS An explicitly named product-wide wavelength guide can contradict its selected specification
+PASS Another named product's numeric guide cannot supply or contradict the selected field
+PASS Supported media capacity uses explicit format, not exterior dimensions
+PASS A requested body-fit interval needs both endpoints, not only its lower edge
+PASS A native descriptive named-size label is an actual size and rejects another requested size
+PASS An explicit selected shape and published plug type are present facts
+PASS An unresolved numeric information task is not labelled a purchasing-policy obstacle
+PASS Conflicting explicit money markers cannot be rescued by numeric fallback
+PASS A compare-at amount and a return fee are not silently treated as the current option price
+PASS Included tax in a selected display is not a second product price
+PASS A shared colour cannot transfer another named size's guide runtime
+PASS Both options cannot cover a product with three observed option identities
+PASS A shell's lining and shell-prefix words cannot establish shell material
+PASS Native query snapshots of one product document cannot corroborate themselves
+PASS A component material exclusion cannot borrow another component's negative claim
+PASS Negated and excepted universal runtime statements cannot establish a selected positive value
+PASS Mixed native options and a starting price cannot conflict with the exact selected price
+PASS A negated numeric scalar is not an actual runtime, and an opposing exact scalar conflicts
+PASS Agreeing structured and prose waterproof negatives are one negative answer
+PASS Microwave No and not microwave safe agree and answer a negative information query
+PASS An actual affirmative structured field and negative prose still conflict
+PASS Bare property headings and unanswered FAQ questions are not positive facts
+PASS A neighbouring comma-scoped negation cannot negate a different predicate
+PASS Not-only wording remains affirmative instead of becoming a false negative
+PASS Cold-retention prose and structured time values preserve genuine 12 versus 8-hour conflict
+PASS Capacity prose and typed volume preserve genuine 1.5 versus 1.2-litre conflict
+PASS A quantitative question may be completely answered No by a shorter stated runtime
+PASS EU shoe sizes remain explicit ranges and never borrow another size system
+PASS Missing charging time cannot borrow battery runtime and mature height cannot borrow current height
+PASS Design and dispatch countries do not supply manufacture country
+PASS Manufacture-country claims use the product subject rather than a button's country
+PASS A literal field-value relation can establish a detachable spout without treating a bare name as truth
+PASS A different material cannot answer an information query about an explicit latex exclusion
+PASS Only the final common noun may inflect in an otherwise identical product name
+PASS A requested quantity is bound only within the selected native option label
+PASS Unresolved concrete clauses are interpretation uncertainty and cannot invent merchant defects
+PASS A negative applicable return-eligibility policy answers an information task successfully
+PASS The exact return window and postage payer are separate answered requirements
+PASS A generic return page cannot answer an unstated numeric return window or postage payer
+PASS Shipping charges apply explicit thresholds without assuming a missing fallback fee
+PASS A pure all-availability question answers No once every offered option is observed
+PASS A price question answers No from a comparable amount but never guesses an exchange rate
+PASS An explicitly negated literal information condition answers Yes to the exclusion question
+PASS A policy rejecting worn returns makes its return window and normal postage process inapplicable
+PASS An unparsed conditional or multiple shipping methods cannot become one exact shipping fee
+PASS A simple selected-product FAQ No is a negative answer while a compound-question No proves neither property
+PASS Decorative specification labels and ordinary holds prose preserve a capacity contradiction
+PASS Runtime values in the same maximum-brightness context conflict, while different modes do not
+PASS A numeric mode request selects its explicit source context instead of another mode's runtime
+PASS A genuine external outcome calculation remains outside the supported public-inspection capability
+PASS A return-label payer is not an amount, while a published return-label fee answers the charge query
+PASS A runtime with unresolved operating context is not a merchant missing-data defect
+PASS A genuine literal-condition contradiction retains its sourced conflict finding
+PASS An applicable condition keeps adjacent general return-window and label-charge rules
+PASS An exclusive unused prerequisite gives a sourced No for worn and used returns
+PASS An unused eligibility statement is not an exclusive rule excluding worn items
+PASS Passive return-postage payer statements retain the named responsible party
+PASS A hyphenated return-label fee remains an exact charge rather than a payer answer
+PASS A condition-specific policy cannot lend general neighboring rules to another condition
+PASS An unrelated condition-specific policy is not joined to an applicable policy
+PASS A return-postage method must be requested before its exact fee is selected
+PASS An unresolved faulty exception prevents an unqualified negative eligibility answer
+PASS Other-condition windows and waived charges cannot override an unworn return rule
+PASS A named other-product policy cannot supply this product's neighboring return rules
+PASS A numeric head-fit information question retains the exact authorized local-preview path
+PASS The information-fit preview keeps current verified source and exact-variant guards
+PASS Waterproof and lining questions retain two separate explicit negative answers
+PASS A selected care note preserves the affirmative and negative machine-wash contradiction
+PASS A selected leakproof warning contradicts a Boolean affirmative instead of answering Yes
+PASS An open cold-retention question states both contradictory selected durations
+PASS A missing lid remains a separate answered inclusion question beside microwave suitability
+PASS Rechargeability, supplied cable and excluded wall charger keep independent predicates
+PASS Rechargeability cannot supply an unstated battery-replaceability answer
+PASS A mapped gram-weight question distinguishes a missing field from a published quantity
+PASS Laptop fit uses the explicit screen-size limit and can give a determinate smaller or larger answer
+PASS A native Size axis can publish literal volume without turning outer dimensions into capacity
+PASS Battery mAh is a selected native identity rather than a borrowed volume or runtime fact
+PASS A mixed delivery-and-returns policy supplies its explicit Saturday rejection
+PASS A Saturday answer cannot borrow another delivery method's eligibility
+PASS A named final-sale return exclusion answers No without inventing an item condition
+PASS Another product's final-sale exclusion or a faulty exception cannot deny this return
+PASS Shared comparison identity excludes an arbitrary default and accepts reversed compound labels
+PASS A comparison color with several unresolved native combinations cannot select its first default
+PASS An all-color size-L information task excludes the unrelated size-M default
+PASS Seeing every axis value once is insufficient Cartesian coverage for all options
+PASS All-match enumeration retains every qualifying option and excludes ordinary nonqualifiers
+PASS An all-match enumeration cannot stop after its first witness
+PASS A singular price question requires clarification when native options have different prices
+PASS Opposing exact selected stock clauses remain a conflict for an information question
+PASS A dishwasher care question binds the typed dishwasher field for the selected product
+PASS A supplied USB-C cable is established by its selected cable field and exact contents prose
+PASS A device USB-C charging port cannot supply an unstated cable connector
+PASS An ambiguous singular price question never qualifies an arbitrary default option
+PASS An explicit oven-safe No rejects a demand and answers an information question negatively
+PASS Battery inequalities compare only explicit selected or typed mAh capacity
+PASS An allowed native option set restricts every quantified subject and its coverage
+PASS Sleeve length uses the typed sleeve relation and preserves a definite shorter-sleeve rejection
+PASS An inner numeric field label cannot inherit the preceding thermal subject
+PASS A declared different ordinary product type is a definite category rejection
+158/158 handcrafted contradiction/variant reasoning groups passed

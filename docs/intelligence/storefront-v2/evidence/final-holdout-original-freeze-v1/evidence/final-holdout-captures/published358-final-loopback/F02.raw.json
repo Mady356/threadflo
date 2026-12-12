@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 2,
+  "id": "cfa28281-77d2-45fd-8ad8-51d1baa728a0",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "kestrel-fieldware",
+    "name": "kestrel-fieldware",
+    "origin": "http://127.0.0.1:62077",
+    "startUrl": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/kestrel-fieldware/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "What does the 720 ml Wellmouth flask with the screw lid cost, and can I buy that option now?",
+    "intent": "find",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "availability",
+        "operator": "is",
+        "value": true,
+        "hard": true,
+        "sourceText": "What does the 720 ml Wellmouth flask with the screw lid cost, and can I buy that option now?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "availability"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "information",
+        "operator": "exists",
+        "value": "price",
+        "hard": true,
+        "sourceText": "What does the 720 ml Wellmouth flask with the screw lid cost, and can I buy that option now?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "price"
+      },
+      {
+        "id": "requirement-3",
+        "kind": "unknown",
+        "operator": "exists",
+        "value": "the screw lid cost, and can I buy that option now",
+        "hard": true,
+        "sourceText": "What does the 720 ml Wellmouth flask with the screw lid cost, and can I buy that option now?",
+        "evidenceRequired": [
+          "Clarification or a validated structured interpretation of this exact required clause"
+        ],
+        "key": "unresolved_requirement"
+      }
+    ],
+    "ambiguities": [
+      "The required clause “the screw lid cost, and can I buy that option now” has not been fully mapped; it remains a hard unresolved condition."
+    ],
+    "successCondition": {
+      "description": "Required availability (availability): is true; Required information (price): exists price; Required unknown (unresolved_requirement): exists the screw lid cost, and can I buy that option now",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2",
+        "requirement-3"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "kestrel-fieldware",
+    "pages": [
+      {
+        "id": "page-9a86265669c4d37a975f",
+        "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+        "title": "Shop Kestrel Fieldware",
+        "kind": "collection",
+        "text": "Shop Kestrel Fieldware\nBreakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00\n\nWellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00\n\nEstuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Breakwater jacket",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/breakwater-jacket",
+            "role": "link",
+            "context": "Breakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00"
+          },
+          {
+            "id": "link-5",
+            "text": "Wellmouth flask",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+            "role": "link",
+            "context": "Wellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Estuary crossbody",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/estuary-crossbody",
+            "role": "link",
+            "context": "Estuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 11,
+        "status": 200
+      },
+      {
+        "id": "page-e4b8cc2015952cdc382b",
+        "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+        "title": "Wellmouth flask",
+        "kind": "product",
+        "text": "Wellmouth flask\n\nA stainless steel drinks flask. The screw lid is steel inside, with no plastic touching your drink. The flip lid has a plastic drinking spout in contact with the drink. Both styles are leakproof.\n\nChoose your option\n\nCapacity \n480 ml\n720 ml\n\nLid \nScrew\nFlip\n\n480 ml / Screw\n\n$28.00 USD\n\nIn stock\n\nNo plastic contact; hot or cold\n\nAdd to bag\nUseful details\n\nScrew lids suit hot or cold drinks. Flip lids are for cold drinks only.\n\nOption guide\nWellmouth flask — every option\nCapacity Lid Price Availability Details\n480 ml Screw $28.00 USD In stock No plastic contact; hot or cold\n480 ml Flip $30.00 USD In stock Plastic contact; cold only\n720 ml Screw $36.00 USD Sold out No plastic contact; hot or cold\n720 ml Flip $38.00 USD In stock Plastic contact; cold only\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Kestrel Fieldware",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Kestrel Fieldware"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns and personalisation",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/pages/returns",
+            "role": "link",
+            "context": "Returns and personalisation"
+          },
+          {
+            "id": "link-3",
+            "text": "Post and collection",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/pages/shipping",
+            "role": "link",
+            "context": "Post and collection"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Capacity",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "480 ml",
+                "label": "480 ml",
+                "disabled": false
+              },
+              {
+                "value": "720 ml",
+                "label": "720 ml",
+                "disabled": false
+              }
+            ],
+            "value": "480 ml",
+            "disabled": false,
+            "fieldName": "capacity",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "combobox",
+            "name": "Lid",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Screw",
+                "label": "Screw",
+                "disabled": false
+              },
+              {
+                "value": "Flip",
+                "label": "Flip",
+                "disabled": false
+              }
+            ],
+            "value": "Screw",
+            "disabled": false,
+            "fieldName": "lid",
+            "group": ""
+          },
+          {
+            "id": "control-2",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 8,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-e4b8cc2015952cdc382b",
+        "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+        "pageId": "page-e4b8cc2015952cdc382b",
+        "name": "Wellmouth flask",
+        "description": "A stainless steel drinks flask. The screw lid is steel inside, with no plastic touching your drink. The flip lid has a plastic drinking spout in contact with the drink. Both styles are leakproof.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-178dc98a152b50c6f0b5",
+            "label": "480 ml",
+            "options": {
+              "capacity": "480 ml"
+            },
+            "price": {
+              "amountMinor": 2800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "capacity": "480 ml",
+              "lid": "Screw",
+              "price": "$28.00 USD",
+              "availability": "In stock",
+              "description": "A stainless steel drinks flask. The screw lid is steel inside, with no plastic touching your drink. The flip lid has a plastic drinking spout in contact with the drink. Both styles are leakproof.",
+              "visible_facts": "Wellmouth flask\nA stainless steel drinks flask. The screw lid is steel inside, with no plastic touching your drink. The flip lid has a plastic drinking spout in contact with the drink. Both styles are leakproof.\nChoose your option\n480 ml / Screw\n$28.00 USD\nIn stock\nNo plastic contact; hot or cold\nUseful details\nScrew lids suit hot or cold drinks. Flip lids are for cold drinks only.\nOption guide\n480 ml\nScrew\n$28.00 USD\nIn stock\nNo plastic contact; hot or cold\n480 ml\nFlip\n$30.00 USD\nIn stock\nPlastic contact; cold only"
+            },
+            "measurements": [
+              {
+                "kind": "capacity",
+                "min": 480,
+                "max": 480,
+                "unit": "ml",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+        "pageVersion": "09c8c57303e7fc784d0826d78ad028de015b766018d2eb6c229d42251273613e",
+        "kind": "browser_display",
+        "text": "Shop Kestrel Fieldware\nBreakwater jacket\n\nAn unlined waterproof jacket made from recycled nylon.\n\nFrom $86.00\n\nWellmouth flask\n\nA stainless steel drinks flask.\n\nFrom $28.00\n\nEstuary crossbody\n\nA cotton canvas crossbody bag with cotton webbing.\n\nFrom $54.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:15.404Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+        "pageVersion": "5be7fed31196906c2fcf1e7f69de8de49a21eb568dc77562b53910472005465f",
+        "kind": "browser_display",
+        "text": "Wellmouth flask\n\nA stainless steel drinks flask. The screw lid is steel inside, with no plastic touching your drink. The flip lid has a plastic drinking spout in contact with the drink. Both styles are leakproof.\n\nChoose your option\n\nCapacity \n480 ml\n720 ml\n\nLid \nScrew\nFlip\n\n480 ml / Screw\n\n$28.00 USD\n\nIn stock\n\nNo plastic contact; hot or cold\n\nAdd to bag\nUseful details\n\nScrew lids suit hot or cold drinks. Flip lids are for cold drinks only.\n\nOption guide\nWellmouth flask — every option\nCapacity Lid Price Availability Details\n480 ml Screw $28.00 USD In stock No plastic contact; hot or cold\n480 ml Flip $30.00 USD In stock Plastic contact; cold only\n720 ml Screw $36.00 USD Sold out No plastic contact; hot or cold\n720 ml Flip $38.00 USD In stock Plastic contact; cold only\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:15.420Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-e4b8cc2015952cdc382b",
+        "variantId": "variant-178dc98a152b50c6f0b5"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:13:15.092Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 302,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Kestrel Fieldware",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 312,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/",
+      "depth": 0,
+      "elapsedMs": 312,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "reason": "Follow the visible “Wellmouth flask” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 320,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Wellmouth flask",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 328,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The declared objective requires clarification or an unsupported action. Stop and preserve the ambiguity instead of inventing a shopping preference.",
+      "url": "http://127.0.0.1:62077/storefront-lab/kestrel-fieldware/products/wellmouth-flask",
+      "depth": 1,
+      "elapsedMs": 328,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "unsupported",
+    "summary": "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.",
+    "candidates": [
+      {
+        "productId": "product-e4b8cc2015952cdc382b",
+        "variantId": "variant-178dc98a152b50c6f0b5",
+        "name": "Wellmouth flask · 480 ml",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Selected variant displays 2800 USD minor units.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "unsupported",
+            "reason": "The current interpreter has not represented this requested clause as a supported check: “the screw lid cost, and can I buy that option now”. This is an interpretation limitation, not a claim that the clause is inherently unobservable.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [
+      "display-2"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+      "The required clause “the screw lid cost, and can I buy that option now” has not been fully mapped; it remains a hard unresolved condition."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 2,
+    "interactions": 2,
+    "elapsedMs": 371,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:13:15.092Z",
+  "completedAt": "2026-12-12T19:13:15.463Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+    "The required clause “the screw lid cost, and can I buy that option now” has not been fully mapped; it remains a hard unresolved condition.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

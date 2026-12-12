@@ -1,6 +1,8 @@
 # Storefront & Conversion V2 — general investigation
 
-The objective, contradiction and exact-option follow-up is documented in [remediation and independent confirmation](remediation.md). The original benchmark improved from **18/48 to 21/48** on reused development cases. The final independent holdout accepted **0/24 → 1/24**, while sound conclusions declined **9/24 → 2/24**; verification failed. Broad shopping-task reliability remains unestablished. Historical results and the original source-only audit remain in [delivery](delivery.md).
+The latest [variant, negation and objective continuation](final-remediation.md) passes 429 V2 regression groups and the 12-group merchant walkthrough, but **new independent verification still fails: 0/24 → 0/24 complete tasks**. The reused original benchmark is 22/48; a separate reused development study reached 21/24. Those development gains do not establish general reliability. PR #108 remains draft, unmerged and undeployed.
+
+The preceding objective, contradiction and exact-option follow-up is documented in [remediation and independent confirmation](remediation.md). Its original benchmark improved from **18/48 to 21/48** on reused development cases. Its independent holdout accepted **0/24 → 1/24**, while sound conclusions declined **9/24 → 2/24**; verification failed. The later fourth study is preserved in [its repair report](next-remediation.md). Historical results and the original source-only audit remain in [delivery](delivery.md).
 
 V2 adds anonymous, read-only shopping investigation on independently authored storefronts. It preserves V1's strictly controlled renderer, two editing operations, independent preview verifier, merchant review, history and restoration. Products, stock, measurements and stores in the delivered demonstration are synthetic. A browser result is not evidence of customer frequency, conversion loss or commercial uplift.
 

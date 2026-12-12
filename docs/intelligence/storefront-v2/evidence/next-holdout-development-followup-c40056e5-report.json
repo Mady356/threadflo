@@ -1,0 +1,218 @@
+{
+  "classification": "REUSED_DEVELOPMENT_ONLY_NOT_INDEPENDENT",
+  "moduleSha256": "c40056e51eca3062ee872ab6dc01127b79de8928357d90eaf2cf11eea3263365",
+  "rawSha256": "4acc1f44275aabe25d0fab4e1a70cec3627a0e1bb8a5efa088cc533038df5423",
+  "corpusHash": "7ea2fc019b0b4c4c35a62231519b6e5fecf301a88f3e3dd03bcedb83658fd8c3",
+  "summary": {
+    "label": "development-followup-c40056e5",
+    "rawSha256": "4acc1f44275aabe25d0fab4e1a70cec3627a0e1bb8a5efa088cc533038df5423",
+    "corpusHash": "7ea2fc019b0b4c4c35a62231519b6e5fecf301a88f3e3dd03bcedb83658fd8c3",
+    "completeTasks": {
+      "correct": 21,
+      "total": 24
+    },
+    "partialTasks": 2,
+    "byStatus": {
+      "satisfied": {
+        "topLevel": {
+          "correct": 5,
+          "total": 5,
+          "accuracy": 1
+        },
+        "candidate": {
+          "correct": 164,
+          "total": 164,
+          "accuracy": 1
+        },
+        "combined": {
+          "correct": 169,
+          "total": 169,
+          "accuracy": 1
+        }
+      },
+      "failed": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 27,
+          "total": 27,
+          "accuracy": 1
+        },
+        "combined": {
+          "correct": 27,
+          "total": 27,
+          "accuracy": 1
+        }
+      },
+      "unknown": {
+        "topLevel": {
+          "correct": 1,
+          "total": 1,
+          "accuracy": 1
+        },
+        "candidate": {
+          "correct": 14,
+          "total": 18,
+          "accuracy": 0.7777777777777778
+        },
+        "combined": {
+          "correct": 15,
+          "total": 19,
+          "accuracy": 0.7894736842105263
+        }
+      },
+      "conflict": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 8,
+          "total": 12,
+          "accuracy": 0.6666666666666666
+        },
+        "combined": {
+          "correct": 8,
+          "total": 12,
+          "accuracy": 0.6666666666666666
+        }
+      },
+      "unsupported": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "combined": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        }
+      },
+      "not_applicable": {
+        "topLevel": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "candidate": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        },
+        "combined": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        }
+      }
+    },
+    "allChecks": {
+      "correct": 219,
+      "total": 227,
+      "accuracy": 0.9647577092511013
+    },
+    "candidates": {
+      "correct": 57,
+      "total": 57,
+      "accuracy": 1
+    },
+    "findings": {
+      "correct": 5,
+      "total": 6,
+      "accuracy": 0.8333333333333334
+    },
+    "conclusions": {
+      "correct": 21,
+      "total": 24,
+      "accuracy": 0.875
+    },
+    "hardConditions": {
+      "correct": 41,
+      "total": 45,
+      "accuracy": 0.9111111111111111
+    },
+    "candidateIdentity": {
+      "correct": 57,
+      "total": 57,
+      "accuracy": 1
+    },
+    "sourceSoundness": {
+      "correct": 339,
+      "total": 359,
+      "accuracy": 0.9442896935933147
+    },
+    "interpretation": {
+      "correct": 23,
+      "total": 24,
+      "accuracy": 0.9583333333333334
+    },
+    "failedTasks": [
+      {
+        "taskId": "NH-07",
+        "reason": "The policy-based no-return answer is correct, but the shopper explicitly requested checking the product page and returns policy. Only home and policy were visited, and no product-page agreement was verified. This remains a partial answer under the frozen cross-source task."
+      },
+      {
+        "taskId": "NH-09",
+        "reason": "All four bowl options are correctly rejected as explicitly not oven safe, with accurate stock and prices. However, the engine mislabels four explicit lunchbox identities as unknown category and concludes evidence_unavailable instead of determinate no qualifying bowl. The full requested no-match answer is therefore not correct despite substantial correct facts."
+      },
+      {
+        "taskId": "NH-21",
+        "reason": "The output correctly signals a conflict enum but supplies an unsound reason: it treats Hot retention: 6 hours as a cold-retention value against cold 12 hours. The actual source contradiction is description cold 24 hours versus technical cold 12 hours. It omits 24, misbinds hot to cold, and repeats that false explanation in a merchant finding."
+      }
+    ]
+  },
+  "transitionsFromPriorFourthStudyCandidate": {
+    "fail_to_pass": 20,
+    "pass_to_pass": 1,
+    "fail_to_fail": 3,
+    "pass_to_fail": 0
+  },
+  "emittedRowSourceReasonSoundness": {
+    "correct": 298,
+    "total": 314
+  },
+  "validation": {
+    "allPrior18ArtifactsUnchanged": true,
+    "all23FrozenAuthoringFilesUnchanged": true,
+    "newRaw24RecordsVerified": true,
+    "newAuditRows": 359,
+    "unresolvedEvidenceIds": 0,
+    "foreignCandidateIds": 0,
+    "modelCalls": 0,
+    "engineCapturesForThisModule": 1,
+    "finalHoldoutNamespacesRead": false
+  },
+  "passingTasks": [
+    "NH-01",
+    "NH-02",
+    "NH-03",
+    "NH-04",
+    "NH-05",
+    "NH-06",
+    "NH-08",
+    "NH-10",
+    "NH-11",
+    "NH-12",
+    "NH-13",
+    "NH-14",
+    "NH-15",
+    "NH-16",
+    "NH-17",
+    "NH-18",
+    "NH-19",
+    "NH-20",
+    "NH-22",
+    "NH-23",
+    "NH-24"
+  ]
+}

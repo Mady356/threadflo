@@ -1,0 +1,19 @@
+{
+  "scope": "Independent final holdout capture chronology; no quality disclosure",
+  "freezeSha256": "f5f25d76ae3cabf557b59342a58050dafcc65ac74f1042a466ca597324bab12b",
+  "baselineModuleSha256": "0a991977cca99c8e8829a5e41ca2c546747c6ed563e53effe016028015cb7378",
+  "baselineManifestSha256": "cbd931a84d421444e4ff72c2cf2be1275e6d7beac26fd42faf18dd64bbf9dfe6",
+  "chronology": [
+    "All 27 corpus, oracle, types, audit-policy and runner sources were frozen before any core module was loaded.",
+    "Initial label published358-final failed at sandbox loopback listen EPERM before module loading; its started receipt remains preserved.",
+    "A newly labelled escalated read-only loopback run captured all 24 published358 returned objects, fsynced/hashes/receipts included, with the capture command never loading oracle.json.",
+    "After the complete baseline manifest was persisted, the separate inventory command loaded oracle.json and the author privately inspected baseline returns. This access preceded the candidate capture.",
+    "No baseline quality, task, source fact, oracle detail or proposed fix was disclosed to the engineer/root before candidate capture. Root was sent readiness/hash metadata only.",
+    "At root request, semantic baseline review paused pending candidate capture. No frozen source changes have occurred."
+  ],
+  "baselineFirstOracleAccessEvidence": {
+    "inventorySha256": "959d9558db1b7d2e361dfa111b03ce63ee796fb516312709f91bff4e3378aea0",
+    "inventoryMtime": "2026-12-12T19:13:46.970384+00:00"
+  },
+  "candidateCapturedAtThisRecord": false
+}

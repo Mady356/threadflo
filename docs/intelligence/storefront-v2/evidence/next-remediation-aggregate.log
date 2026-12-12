@@ -1,0 +1,409 @@
+
+> satvaseekr-os@0.1.0 test:storefront:v2
+> npm run test:storefront:v2:domain && npm run test:storefront:v2:objectives:regression && npm run test:storefront:v2:reasoning:regression && npm run test:storefront:v2:model-reasoning && npm run test:storefront:v2:db && npm run test:storefront:v2:inspection && npm run test:storefront:v2:inspector:regression && npm run test:storefront:v2:layout:regression && npm run test:storefront:v2:shopify && npm run test:storefront:v2:model-ledger
+
+
+> satvaseekr-os@0.1.0 test:storefront:v2:domain
+> node --import tsx scripts/storefront-v2-domain-tests.ts
+
+PASS Composable objective preserves simultaneous category, colour, price, stock, closure, fit and intended-use constraints
+PASS Monetary parsing is exact; currency and subjective ambiguity remain explicit
+PASS Information tasks may establish a negative fit answer; shopper constraints cannot be invented by a replay
+PASS Exact variants do not borrow another colourway price, availability or measurement
+PASS Exclusions require positive facts and missing measurements never derive from adjustable/photos
+PASS Current scoped internal facts preserve conflicts; wrong variants and stale sources cannot resolve them
+PASS Successful existing task has no invented recommendation; browser failure is distinct from friction
+PASS General review tasks derive from the observed graph across categories
+PASS Literal product names/options, size aliases and explicit page currency binding preserve unfamiliar requirements
+PASS Care absence and public contradictory claims cannot be reported as a successful decision
+PASS Sorting success requires a recorded interaction and selected visible state; missing-page content differs from automation failure
+PASS Current internal evidence remains valid across its declared period and price/status decoration does not change exact variant identity
+PASS Positive existence succeeds without catalogue coverage; negative absence and selected variants stay bounded
+PASS Purchase intent needs availability and measurement ease does not become a monetary limit
+PASS Exact external savings cannot be silently reduced to a category match
+PASS Internal source conflicts affect only relevant constraints and current variant descriptions stay isolated
+PASS Search success needs actual result evidence and empty homepages do not invent observed product names
+PASS Generated review tasks have no role-word product selector and explicit negative material statements satisfy exclusions
+PASS A discovery suggestion cannot claim a supported local bridge from public attributes alone
+PASS Prototype-like model keys and values remain inert and cannot crash dictionary lookups
+PASS Query-identified products never borrow authorized facts from another query identity
+PASS Compound selected options and explicit page currency resolve names and prices without physical inference
+PASS Current variant leaf fields answer care and pockets and preserve weather contradictions
+PASS Explicit dimensions and capacity use exact compatible units on the selected variant
+PASS Name anchors remain separate from descriptive clauses and comparison partner names
+PASS Universal campaign claims cannot use a single positive witness or incomplete coverage
+PASS Requested filters require actual selected state and control unavailability is not product stock
+PASS Synthetic model output materially changes objective while deterministic hard constraints survive
+PASS Model actions select only supplied candidates, budget stops calls, and missing providers are skipped
+PASS Model finding wording cannot add uncited facts or numerical commercial uplift
+PASS Responses implementation requires explicit scope/spending grant and synthetic transport stays labelled replay
+31/31 V2 domain/model boundary groups passed; genuine pretrained calls 0, all model responses synthetic.
+
+> satvaseekr-os@0.1.0 test:storefront:v2:objectives:regression
+> node --import tsx scripts/storefront-v2-objective-regression-tests.ts
+
+PASS Verbal fit and monetary quantities preserve the original request and distinct predicates
+PASS Unfamiliar product types remain literal requested categories, purpose nouns stay outside them
+PASS Negative materials do not spill into a later positive preference
+PASS Carryall aliases, zip closure and a verbal price do not turn into a top or a dropped budget
+PASS Vegan remains a positive product claim rather than only a leather exclusion
+PASS Volume and a later monetary bound are both retained
+PASS Verbal ranges remain bounded prices and currencies cannot bleed from another clause
+PASS Machine wash is a required suitability predicate, not mere care-information existence
+PASS Published-care questions can ask for negative information without requiring positive suitability
+PASS Warm-white light and USB-C are distinct from finish colour
+PASS A strap reach is a selected-strap measurement, not overall dimensions
+PASS Included mains plug and supplying an adapter are retained independently
+PASS Installation and an IP rating remain explicit information checks on the named product
+PASS A connector alone cannot establish unspecified-device power compatibility
+PASS Variant comparison observes both exact variants and scopes purchase only to the requested one
+PASS Named sizes in a product comparison are scoped, not contradictory global sizes
+PASS A material word inside a quoted comparison name stays out of global material constraints
+PASS Quantified campaign promises retain both exact claim and universal original wording
+PASS Literal option identity and named product numerals survive normalization
+PASS Cheapest-first is a sorting requirement even without a numeric budget
+PASS An unfamiliar literal predicate stays hard instead of becoming an unsupported task or disappearing
+PASS Identical scoped values remain distinct in success requirements
+PASS Control-only commands do not invent a requested product noun or unresolved shopping clause
+PASS Every explicit fastening exclusion preserves negative polarity
+PASS Negative foldability, machine-wash and waterproof requirements never become positive attributes
+PASS An included plug cannot turn a separately excluded adapter into a positive requirement
+PASS Negative included-item predicates also work when negation follows the item
+PASS Positive fastening and included-item requests retain positive polarity
+PASS Negative care and connector predicates bind to their requested subject
+PASS A zipped product cannot satisfy a no-zip request and absence cannot prove an exclusion
+PASS Money tokens preserve valid grouping and never guess or truncate ambiguous separators
+PASS A precise physical quantity is read as a complete token, never its trailing digits
+PASS Hyphenated stock and generic request prefixes retain availability
+PASS Pounds are monetary only in a buying or price context, not a mass or ambiguous context
+PASS A physical circumference keeps its explicit subject instead of defaulting to head
+PASS Safety temperature and source consistency remain substantive requirements beyond identity
+PASS A named unknown assessment cannot succeed merely by locating the named product
+PASS Universal predicates retain all-subject truth while paired source statements do not change quantifier
+PASS Battery time and component counts use typed numeric constraints without consuming budgets
+PASS Selected product questions strip control prefixes and retain exact public option
+PASS Comparison subjects exclude price prefixes and retain separate quantity and colour options
+PASS Connectivity and microphone exclusion are properties rather than product categories
+PASS Purpose and exclusion clauses are retained independently of product class
+PASS Diameter bounds and numeric options stay distinct and fully mapped
+PASS Free-from and duration requests retain their requested evidence predicates
+PASS All and any quantified versions of the same fact remain separate requirements
+PASS A bounded objective never silently drops excess conditions to manufacture success
+PASS Temporal purchase context does not turn a policy question into a product-shopping command
+PASS Appliance-safe care conditions do not also become an unrelated intended-use requirement
+PASS Comparison questions ask for inclusion and available-finish information without demanding included extras
+PASS A mixed shape and decimal-mass option remains one exact option separate from the product name
+PASS A mixed-case mounting option and photographic-media purpose do not become finish colours
+PASS Component material predicates never become duplicate whole-product material requirements
+PASS Material treatments remain substantive modifiers rather than disappearing behind the base material
+PASS Price, stock and wavelength source comparisons explicitly request distinct inspected sources
+PASS A requested measured shrinkage percentage is not a care-temperature question
+PASS Unquantified size and personal-fit needs request clarification without inventing missing attributes
+PASS Inspection instructions, shipping destinations and search phrases are not product intended-use facts
+PASS Unsupported transaction and account-export requests retain the observable restricted action without fake product facts
+PASS A requested body range is retained in full and return timing does not create unrelated shipping or care demands
+PASS Explicit media dimensions retain the requested format without borrowing outer product dimensions
+PASS Literal product names retain prepositions and do not become manufacturing constraints
+PASS Synthetic model interpretation cannot move a component fact or rewrite media axes or source requirements
+PASS A definite lower-case named size and quantity stay separate from the literal product title
+PASS Plural shoe sizes cannot leak a letter S or replace the full EU interval
+PASS A lower-case unfamiliar finish is retained as a native selection, not lost inside a name
+PASS Common-family variant comparison does not invent two product names
+PASS Explicit option nouns permit unfamiliar finish names without guessing two brands
+PASS A positive property question requests an answer while an explicit need still demands the property
+PASS All-options information retains universal coverage without becoming a positive stock promise
+PASS An explicit container capacity is exact unless a minimum or holding need is actually requested
+PASS Brightness and a named position are independent requirements
+PASS Thermal retention and runtime preserve explicit numbers and units in questions
+PASS Charging time, manufacture country and mature height are precise requested fields
+PASS Context about a home does not become a fabricated literal use requirement
+PASS Public return questions carry condition, window and postage without product qualification
+PASS Return-label amount and who pays remain different questions
+PASS Delivery charge queries preserve the exact order threshold context without inventing currency
+PASS Literal concrete clauses do not absorb unresolved numeric or conditional requirements
+PASS Model output cannot rewrite policy conditions, order totals or the currency of a query
+PASS A model cannot change an explicit volume unit or replace a demand with an information question
+PASS Validated declared policy query parameters survive model replay without live execution
+PASS Lower-case negative material wording cannot become a selected option
+PASS Affirmative conjunctions reset negation and literal clause polarity
+PASS Opposing mentions stay explicit and require clarification for a purchase
+PASS Runtime and charging durations bind to their local subjects
+PASS Return after a stated day count retains condition and numeric window
+PASS A measured qualifier on a known boolean stays hard when its interpretation is unresolved
+PASS Empty model output cannot erase an unresolved required numeric behavior
+PASS Contain wording does not add a second unresolved literal exclusion
+PASS Runtime and charging time work before and after their bounded quantities
+PASS Existential shopping questions retain product qualification instead of answering each condition separately
+PASS May-return eligibility and financial return-label charges cannot become product charging time
+93/93 objective-mapping regression groups passed; handcrafted cases only.
+
+> satvaseekr-os@0.1.0 test:storefront:v2:reasoning:regression
+> node --import tsx scripts/storefront-v2-reasoning-regression-tests.ts
+
+PASS Contradictory product prose and exact weather specification retain conflict
+PASS Pocket contradiction is detected even when generic consistency wording was requested
+PASS Restrictive installation and affirmative bathroom description remain a conflict
+PASS Related weather wording does not prove or disprove waterproofness
+PASS Boolean care fields answer suitability while an opposite description preserves conflict
+PASS Fabric-only composition does not establish a whole-product leather exclusion
+PASS A vegan description cannot silently override a leather material specification
+PASS A named medium circumference is unavailable for a selected large option
+PASS Selected-size ease does not borrow flat chest width or another body subject
+PASS Strap reach uses the published reachable endpoint without pretending every setting meets it
+PASS Width and unlabeled dimensions cannot borrow a strap measurement
+PASS Visible symbolic price amount is distinguished from unknown ISO currency
+PASS A typed amount cannot borrow another variant's browser citation
+PASS An unselected option mentioned in prose cannot satisfy product identity terms
+PASS Taxonomy synonyms use actual product identity, not arbitrary instructions
+PASS Machine-wash and zip predicates use narrow explicit synonyms
+PASS Included-item negative facts do not turn into absence of information
+PASS Scoped option availability is not applicable to the comparison partner
+PASS An unseen scoped subject cannot be satisfied by a different available option
+PASS Equal observed facts remain a valid two-product comparison
+PASS An authorized price-register disagreement is a consistency conflict, not a missing product fact
+PASS Generic unsupported consistency does not invent an intrinsic missing field
+PASS An existing unvisited public policy link produces an inconclusive inspection recommendation
+PASS A changed native-option URL is accepted only with both exact browser identities
+PASS An all-not-applicable candidate never becomes a qualifying product
+PASS A boolean information question preserves contradictory published answers
+PASS Price consistency is not changed by an unrelated current stock-register disagreement
+PASS A synthesized material field cannot widen a narrow outer-component exclusion
+PASS Included adapter cannot borrow an included bulb or ignore sold-separately status
+PASS An unrelated included-item field or prose does not establish missing adapter inclusion
+PASS Opposite adapter descriptions and specifications preserve a subject-bound conflict
+PASS Negative closure and wash predicates never borrow another attribute's positive claim
+PASS A scoped availability witness must also satisfy every applicable hard price constraint
+PASS Ambiguous visible price formats remain unknown without inventing an amount or a missing display
+PASS Generic runtime quantities compare exact compatible units without borrowing charging time
+PASS Same-subject temperature ceilings remain a conflict across differently titled fields
+PASS Numeric sample-rate disagreement uses exact same-subject frequency conversion
+PASS Palm and wrist measurements preserve their body subject and selected named size
+PASS Generic counts and explicit diameter bounds are numeric field predicates
+PASS Unsupported numeric units cannot silently select a favourable source
+PASS A directly declared parent category uses a generic semantic subtype relation
+PASS Displayed primary material exclusions stay separate from absolute or component absence
+PASS A microphone presence predicate uses its own explicit field
+PASS An all-option condition cannot succeed from one positive witness
+PASS A known universal counterexample rejects all even before catalogue completion
+PASS Price comparison answers the cheaper requested exact option and difference
+PASS Metric comparison answers greater diameter using compatible units and exact difference
+PASS A comparison never invents currency conversion or an unobserved ordered quantity
+PASS A quantitative label explicitly supplies its unit without another field donating it
+PASS Inclusion information preserves opposite public statements for the exact requested item
+PASS Explicit positive and negative inclusion remain supported information answers
+PASS Inclusion information never borrows an unrelated item's presence
+PASS A scoped inclusion information answer stays not-applicable to another variant
+PASS A selected product's visible care note is not lost behind its first description
+PASS Component material cannot borrow a different component's composition
+PASS Negative-only component material is failed, and opposing component statements conflict
+PASS A public cross-source price discrepancy retains both exact option sources
+PASS A generic card price cannot be assigned to an unspecified named option
+PASS Cross-source consistency cannot be proved by one page's repeated numeric values
+PASS An explicitly named product-wide wavelength guide can contradict its selected specification
+PASS Another named product's numeric guide cannot supply or contradict the selected field
+PASS Supported media capacity uses explicit format, not exterior dimensions
+PASS A requested body-fit interval needs both endpoints, not only its lower edge
+PASS A native descriptive named-size label is an actual size and rejects another requested size
+PASS An explicit selected shape and published plug type are present facts
+PASS An unresolved numeric information task is not labelled a purchasing-policy obstacle
+PASS Conflicting explicit money markers cannot be rescued by numeric fallback
+PASS A compare-at amount and a return fee are not silently treated as the current option price
+PASS Included tax in a selected display is not a second product price
+PASS A shared colour cannot transfer another named size's guide runtime
+PASS Both options cannot cover a product with three observed option identities
+PASS A shell's lining and shell-prefix words cannot establish shell material
+PASS Native query snapshots of one product document cannot corroborate themselves
+PASS A component material exclusion cannot borrow another component's negative claim
+PASS Negated and excepted universal runtime statements cannot establish a selected positive value
+PASS Mixed native options and a starting price cannot conflict with the exact selected price
+PASS A negated numeric scalar is not an actual runtime, and an opposing exact scalar conflicts
+PASS Agreeing structured and prose waterproof negatives are one negative answer
+PASS Microwave No and not microwave safe agree and answer a negative information query
+PASS An actual affirmative structured field and negative prose still conflict
+PASS Bare property headings and unanswered FAQ questions are not positive facts
+PASS A neighbouring comma-scoped negation cannot negate a different predicate
+PASS Not-only wording remains affirmative instead of becoming a false negative
+PASS Cold-retention prose and structured time values preserve genuine 12 versus 8-hour conflict
+PASS Capacity prose and typed volume preserve genuine 1.5 versus 1.2-litre conflict
+PASS A quantitative question may be completely answered No by a shorter stated runtime
+PASS EU shoe sizes remain explicit ranges and never borrow another size system
+PASS Missing charging time cannot borrow battery runtime and mature height cannot borrow current height
+PASS Design and dispatch countries do not supply manufacture country
+PASS Manufacture-country claims use the product subject rather than a button's country
+PASS A literal field-value relation can establish a detachable spout without treating a bare name as truth
+PASS A different material cannot answer an information query about an explicit latex exclusion
+PASS Only the final common noun may inflect in an otherwise identical product name
+PASS A requested quantity is bound only within the selected native option label
+PASS Unresolved concrete clauses are interpretation uncertainty and cannot invent merchant defects
+PASS A negative applicable return-eligibility policy answers an information task successfully
+PASS The exact return window and postage payer are separate answered requirements
+PASS A generic return page cannot answer an unstated numeric return window or postage payer
+PASS Shipping charges apply explicit thresholds without assuming a missing fallback fee
+PASS A pure all-availability question answers No once every offered option is observed
+PASS A price question answers No from a comparable amount but never guesses an exchange rate
+PASS An explicitly negated literal information condition answers Yes to the exclusion question
+PASS A policy rejecting worn returns makes its return window and normal postage process inapplicable
+PASS An unparsed conditional or multiple shipping methods cannot become one exact shipping fee
+PASS A simple selected-product FAQ No is a negative answer while a compound-question No proves neither property
+PASS Decorative specification labels and ordinary holds prose preserve a capacity contradiction
+PASS Runtime values in the same maximum-brightness context conflict, while different modes do not
+PASS A numeric mode request selects its explicit source context instead of another mode's runtime
+PASS A genuine external outcome calculation remains outside the supported public-inspection capability
+PASS A return-label payer is not an amount, while a published return-label fee answers the charge query
+PASS A runtime with unresolved operating context is not a merchant missing-data defect
+PASS A genuine literal-condition contradiction retains its sourced conflict finding
+PASS An applicable condition keeps adjacent general return-window and label-charge rules
+PASS An exclusive unused prerequisite gives a sourced No for worn and used returns
+PASS An unused eligibility statement is not an exclusive rule excluding worn items
+PASS Passive return-postage payer statements retain the named responsible party
+PASS A hyphenated return-label fee remains an exact charge rather than a payer answer
+PASS A condition-specific policy cannot lend general neighboring rules to another condition
+PASS An unrelated condition-specific policy is not joined to an applicable policy
+PASS A return-postage method must be requested before its exact fee is selected
+PASS An unresolved faulty exception prevents an unqualified negative eligibility answer
+PASS Other-condition windows and waived charges cannot override an unworn return rule
+PASS A named other-product policy cannot supply this product's neighboring return rules
+PASS A numeric head-fit information question retains the exact authorized local-preview path
+PASS The information-fit preview keeps current verified source and exact-variant guards
+125/125 handcrafted contradiction/variant reasoning groups passed
+
+> satvaseekr-os@0.1.0 test:storefront:v2:model-reasoning
+> node --import tsx scripts/storefront-v2-model-reasoning-tests.ts
+
+PASS A validated synthetic model comparison actually adds a source-backed potential finding
+PASS Phantom product/page IDs, invented quotations and cross-product citations are rejected
+PASS Invented numeric, financial, fit, material and causal statements cannot become model findings
+PASS Hypotheses remain qualitative, low priority, non-authoritative and cannot produce an automatic edit
+PASS Zero model budget abstains and never calls even a replay transport
+5/5 model interpretation boundary groups passed; genuine pretrained calls 0, synthetic replays explicitly labelled.
+
+> satvaseekr-os@0.1.0 test:storefront:v2:db
+> node --import tsx scripts/storefront-v2-db-tests.mts
+
+PASS Three explicit scoped approvals are available without hosted merchant access
+PASS Same request executes once, persists progress, and binds immutable request content
+PASS A deliberate new run retains its earlier-run relationship
+PASS Business, store, function and direct SQL boundaries remain enforced
+PASS Arbitrary destinations and unauthorized model spending cannot be requested
+PASS Review concurrency and exact replay retain one decision and one audit receipt
+PASS Owner review rechecks current function grants after inspection
+PASS Changed page versions block acceptance while preserving original evidence
+PASS Changed internal facts are detected even without a target revision bump
+PASS Visible semantic changes invalidate evidence even when HTML version is unchanged
+PASS Native selected-control state invalidates a recommendation without changing HTML or text
+PASS Facts changing during browser revalidation cannot commit an accepted recommendation
+PASS A revoked approval during inspection cannot release a completed result
+PASS Approval revoked between persistence and execution records owned interruption
+PASS A replacement destination approval before execution blocks the saved destination without a revision bump
+PASS Interrupted execution is retained and a new run cannot be overwritten by its predecessor
+PASS A measured fit-information question retains scoped preview availability and merchant review
+PASS A generic fit finding cannot borrow an unrelated head measurement to authorize a V1 edit
+PASS Revision feedback persists and operational tables remain unchanged
+19/19 V2 persistence/authority groups passed
+
+> satvaseekr-os@0.1.0 test:storefront:v2:inspection
+> node --import tsx scripts/storefront-v2-inspection-tests.ts
+
+PASS Explicit destination, network and budget admission
+PASS Pinned public HTTPS transport prevents a second DNS resolution and bounds response data
+PASS Independent semantic search, product identity, variant stock and prices
+PASS Public return information is found through visible navigation
+PASS Auto-submitting and button-based native GET variants retain canonical identity and exact facts
+PASS Primary product decisions outrank related-product asides while collection filters remain collections
+PASS Visible product-information disclosures are opened before declaring the fact missing
+PASS An untrusted canonical link cannot expand the approved product identity scope
+PASS No private credentials, cart mutation, cross-origin request or WebSocket escapes
+PASS Changed HTML at the same canonical URL changes the browser knowledge fingerprint
+PASS Mobile general review declares tasks and records its bounded observed journey
+PASS A strict page budget prevents additional document navigation
+PASS Access controls and redirects are respected without bypass
+PASS HTTP content failures remain distinguishable from browser transport failures
+PASS Model-assisted and hybrid replay use distinct real-browser action policies with the same fact guards
+PASS A positive existence witness terminates before unrelated navigation and variants
+PASS Missing information for a selected variant cannot borrow another variant's measurement
+PASS A bounded replay can add a cited model hypothesis while keeping its uncertainty and authority distinct
+PASS An explicit visible store currency supports an exact dollar price on a later page with its citation
+PASS A cheapest-first goal drives native price ordering without a numeric price bound
+PASS Adjustability and measurements retain their explicit subject instead of inventing a closure or item dimensions
+PASS Checkbox-only GET filtering submits its own form and records actual checked state
+22/22 general browser checks passed
+
+> satvaseekr-os@0.1.0 test:storefront:v2:inspector:regression
+> node --import tsx scripts/storefront-v2-inspector-regression-tests.ts
+
+PASS Only observed option controls may remove semantic identity query keys
+PASS Model objective scopes require literal request identities and reject nested authority
+PASS Instructional prose plus a currency amount does not create a product offer
+PASS A static single-option offer is recognized from explicit price and specifications
+PASS Quantity is excluded from variant identity while native Style remains selected-option evidence
+PASS The investigator follows the actual offer instead of succeeding from a note's invented price
+PASS A numeric fit information question follows its linked guide and preserves an explicit No answer
+PASS The actual variant walkthrough captures both requested styles and each option's own facts
+PASS A universal option condition traverses every offered option and retains a counterexample
+PASS A static positive selection does not establish an unbounded all-options claim
+PASS An unrecognized offered-product page prevents a complete negative catalogue conclusion
+PASS A mixed native select and radio product traverses the complete Cartesian option scope
+PASS An all-options stock question can answer No from the complete source-bound option states
+PASS An observed unfamiliar GET choice remains one product with distinct source-bound variants
+PASS A choice that changes the product heading cannot merge a different product's facts
+PASS Current aria selection, not an initial pressed flag, controls mixed-button Cartesian traversal
+16/16 handcrafted inspector regressions passed
+
+> satvaseekr-os@0.1.0 test:storefront:v2:layout:regression
+> node --import tsx scripts/storefront-v2-layout-regression-tests.ts
+
+PASS Monetary parsing consumes the full token and rejects ambiguous separators or truncated precision
+PASS Price-adjacent starting qualifiers cannot become exact selected money while unrelated from prose remains harmless
+PASS A product h2 inside a decision article outranks the store header h1 without a hidden-data contract
+PASS Only the selected table row contributes price, availability and typed measurements
+PASS Product notes remain source facts while related product asides cannot supply facts
+PASS A static h3 offer uses ordinary retail-price and stock labels
+PASS Visible standard product-name and price microdata can disambiguate the same rendered facts
+PASS Multiple offer cards remain a collection rather than one invented selected product
+PASS Editorial instructions and generic specifications never create an offer from a prose price
+PASS Nested visible label/value paragraphs retain their displayed price and description
+PASS A two-column named-size table cannot lend another size measurement to the selected size
+PASS Selected structured subfields retain unfamiliar body measurements and runtime units
+PASS Typed quantities preserve frequency, temperature, explicit zero runtime and exact subjects
+PASS An enclosing product h1 and sibling specifications are retained around an inner purchasing panel
+PASS Radio fit identities and header-only variant tables retain only the exact selected row
+PASS Inline suffix-currency offers retain stock and prose while excluding other-option and related-table facts
+PASS An explicit price currency contradiction remains unavailable for typed monetary decisions
+PASS A literal fit prefix binds a compound selected label without matching a different or longer option
+PASS An unfamiliar option-table identity header binds directional module facts to the selected native radio
+PASS Every selected identity axis must match a table row, rather than borrowing the first matching colour
+PASS Bare headings and property labels remain paired attributes and cannot become affirmative prose
+PASS Unfamiliar native choice labels enter identity while quantity and semantic query keys remain distinct
+PASS Native GET buttons with an unfamiliar axis bind their own table row without erasing semantic query identity
+PASS A multi-row price table without an option identity cannot lend its first amount or stock to a selected choice
+PASS An empty selected-fact projection never falls back to whole-document unselected values
+PASS A sibling option named after a prose prefix cannot supply the selected option runtime
+PASS Repeated accessible choice labels cannot overwrite an independent native identity axis
+PASS Native row-label variant tables without a column heading cannot lend the first size measurement
+PASS A common property/value table beginning with an Option property remains a definition table
+PASS A capacity fact does not become an identity column without a matching native capacity choice
+30/30 handcrafted layout regression groups passed
+
+> satvaseekr-os@0.1.0 test:storefront:v2:shopify
+> node --import tsx scripts/storefront-v2-shopify-tests.ts
+
+PASS Minimal Shopify scope/profile never requests orders, customers, financials, themes or arbitrary GraphQL
+PASS Missing read_products is explicit and makes no product call
+PASS Exact native variant prices/options/availability preserve missing stock and measurement truth
+PASS Cross-business/store/account/host and expired grants are refused before any HTTP
+PASS Provider-confirmed identity mismatch and write-capable scope are refused
+PASS Nested/root truncation stays partial and unknown currency precision is unavailable
+PASS GraphQL partial errors never silently supply complete product facts
+7/7 minimal Shopify evidence profile groups passed. All HTTP responses synthetic; live Shopify calls 0.
+
+> satvaseekr-os@0.1.0 test:storefront:v2:model-ledger
+> node --import tsx scripts/storefront-v2-model-ledger-tests.mts
+
+PASS Concurrent provider factories share one durable grant call ceiling
+PASS Unregistered, expanded and cross-scope grants cannot reach the transport
+PASS Atomic monetary reservations remain held after completion and across fresh ledger instances
+PASS Uncertain network outcomes retain budget with no automatic retry or refund
+PASS Reservation identity replay cannot dispatch again or be rebound
+PASS Current revocation and expiry block new reservations without provider calls
+PASS Grant/reservation identity and settlement history are immutable; anonymous SQL is denied
+7/7 durable model budget groups passed; all provider transports synthetic, actual model calls 0.

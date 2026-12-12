@@ -1,0 +1,64 @@
+
+> satvaseekr-os@0.1.0 test:storefront
+> npm run test:storefront:domain && npm run test:storefront:evidence && npm run test:storefront:db && npm run test:storefront:inspection
+
+
+> satvaseekr-os@0.1.0 test:storefront:domain
+> node --import tsx scripts/storefront-domain-tests.ts
+
+PASS all fit cases use one evidence/planning workflow
+PASS fit preview cites exact merchant source and preserves every variant commercial fact
+PASS discovery excludes sold-out fixed and unknown colourways without design-level leakage
+PASS truth checks independently reject incorrect fit range and unavailable colourway
+PASS operation validator rejects invented measurement source cross-variant claims and filter contamination
+PASS stale evidence and changed facts require revalidation even if page payload is unchanged
+PASS cross-business, cross-store and another variant's source never supply measurement truth
+PASS generic identifiers and requests do not rely on successful fixture IDs or exact question wording
+PASS supported operations preserve products colourways and restoration
+PASS fixtures have unique page scopes and explicitly fictional source references
+10 storefront domain groups passed; local model calls 0, injected adapter calls 1 (synthetic callback only).
+
+> satvaseekr-os@0.1.0 test:storefront:evidence
+> node --import tsx scripts/storefront-product-evidence-tests.ts
+
+PASS authorized domain readers receive actor-derived exact product/branch/profile and SKU scope
+PASS missing optional stock mapping preserves unavailable rather than zero
+PASS another branch profile business group product or stock SKU is refused
+PASS reader permission failures propagate rather than returning a guessed answer
+PASS reviewed source basis exact variant age and conflicts govern closure truth
+PASS merchant-confirmed measurements preserve exact source identity revision and timestamps
+PASS measurements from another product variant unconfirmed stale or malformed source are excluded
+PASS contradictory measurement sources and conflicting versions require review
+PASS PR102 colourway commercial seam preserves price precedence and never subtracts reserved twice
+9 Product Passport/Product & Stock compatibility groups passed. All shared domain reads were controlled injected callbacks; live provider/database calls 0.
+
+> satvaseekr-os@0.1.0 test:storefront:db
+> node --import tsx scripts/storefront-db-tests.mts
+
+PASS Actual shared Passport reader preserves reviewed source evidence without inventing measurements
+PASS Durable same-request/content deduplication under concurrent calls
+PASS Business/store/role isolation and fresh permission checks
+PASS Optimistic review concurrency, exact replay and original restoration
+PASS Read-only inspection persists observations without an editable proposal
+PASS An old inspection cannot overwrite a concurrent rejection or acceptance
+PASS Evidence changes make a preview stale while retaining its original source snapshot
+PASS Interrupted browser work resumes the same durable investigation
+PASS Evidence changing during inspection cannot release a proposed page
+PASS Rejected/revision-requested records preserve feedback and no operational records change
+10/10 Storefront persistence/isolation checks passed
+
+> satvaseekr-os@0.1.0 test:storefront:inspection
+> node --import tsx scripts/storefront-inspection-tests.ts
+
+PASS Exact local URL, query and authorized store allowlist
+PASS Scenario A: missing visible fit information becomes independently verified working preview
+PASS Scenario B: mobile and desktop discovery, exact colourway stock/price, selection and cart
+PASS Already correct information completes the original task without a proposal
+PASS Missing, unverified, wrong-variant, conflicting, excluded and stale measurements do not manufacture a successful preview
+PASS A deliberately wrong fit range is rejected by the independent browser oracle
+PASS A deliberately unknown product included by the filter is rejected
+PASS Sold-out colourway and incorrect price faults are rejected
+PASS Evidence expiry after generation requires revalidation
+PASS Untrusted page instructions remain data and do not grant publication authority
+PASS Redirects and external requests are blocked before any external server sees credentials
+11/11 controlled browser inspection cases passed

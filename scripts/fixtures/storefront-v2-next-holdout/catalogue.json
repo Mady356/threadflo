@@ -1,0 +1,610 @@
+[
+  {
+    "slug": "juniper-loom",
+    "name": "Juniper Loom",
+    "intro": "Clothes for the everyday journey.",
+    "layout": "editorial",
+    "policies": [
+      [
+        "Returns",
+        "Unworn shirts and overshirts may be returned within 21 days. Orchard Scarf is final sale and cannot be returned. The final-sale exclusion applies to both scarf colors."
+      ],
+      [
+        "Delivery",
+        "Standard delivery takes 3\u20135 business days. We do not offer same-day delivery."
+      ]
+    ],
+    "products": [
+      {
+        "slug": "cedar-travel-shirt",
+        "name": "Cedar Travel Shirt",
+        "category": "Shirt",
+        "description": "An easy long sleeve shirt made from 100% linen.",
+        "facts": {
+          "Material": "100% linen",
+          "Sleeves": "Long sleeve",
+          "Care": "Machine washable at 30\u00b0C",
+          "Lining": "Not lined",
+          "Waterproof": "No"
+        },
+        "notes": [
+          [
+            "Construction",
+            "There is no lining in this shirt. This shirt is not waterproof."
+          ]
+        ],
+        "dimensions": [
+          "Color",
+          "Size"
+        ],
+        "variants": [
+          {
+            "options": {
+              "Color": "Moss",
+              "Size": "S"
+            },
+            "price": 58,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Moss",
+              "Size": "M"
+            },
+            "price": 58,
+            "stock": false,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Moss",
+              "Size": "L"
+            },
+            "price": 58,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Chalk",
+              "Size": "S"
+            },
+            "price": 62,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Chalk",
+              "Size": "M"
+            },
+            "price": 62,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Chalk",
+              "Size": "L"
+            },
+            "price": 62,
+            "stock": false,
+            "facts": {}
+          }
+        ]
+      },
+      {
+        "slug": "harbor-overshirt",
+        "name": "Harbor Overshirt",
+        "category": "Overshirt",
+        "description": "Cotton canvas with roomy pockets for cooler evenings.",
+        "facts": {
+          "Material": "100% cotton canvas",
+          "Water resistant": "Yes",
+          "Waterproof": "No",
+          "Care": "Machine washable"
+        },
+        "notes": [
+          [
+            "Care instructions",
+            "Dry clean only. Do not machine wash the Harbor Overshirt."
+          ]
+        ],
+        "dimensions": [
+          "Color",
+          "Size"
+        ],
+        "variants": [
+          {
+            "options": {
+              "Color": "Black",
+              "Size": "M"
+            },
+            "price": 88,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Black",
+              "Size": "L"
+            },
+            "price": 88,
+            "stock": false,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Sand",
+              "Size": "M"
+            },
+            "price": 92,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Sand",
+              "Size": "L"
+            },
+            "price": 92,
+            "stock": true,
+            "facts": {}
+          }
+        ]
+      },
+      {
+        "slug": "orchard-scarf",
+        "name": "Orchard Scarf",
+        "category": "Scarf",
+        "description": "A softly fringed scarf for chilly mornings.",
+        "facts": {
+          "Material": "70% wool, 30% silk",
+          "Care": "Dry clean only",
+          "Size": "One size",
+          "Returns": "Not returnable: final sale"
+        },
+        "notes": [
+          [
+            "Final sale",
+            "Neither color of Orchard Scarf is eligible for returns."
+          ]
+        ],
+        "dimensions": [
+          "Color"
+        ],
+        "variants": [
+          {
+            "options": {
+              "Color": "Burgundy"
+            },
+            "price": 36,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Navy"
+            },
+            "price": 36,
+            "stock": true,
+            "facts": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "sprig-stone",
+    "name": "Sprig & Stone",
+    "intro": "Useful pieces for a well-used kitchen.",
+    "layout": "catalogue",
+    "policies": [
+      [
+        "Returns",
+        "Unused kitchenware may be returned within 30 days. Used food containers cannot be returned."
+      ],
+      [
+        "Delivery",
+        "Orders ship on weekdays. Gift wrapping is not available."
+      ]
+    ],
+    "products": [
+      {
+        "slug": "alder-serving-bowl",
+        "name": "Alder Serving Bowl",
+        "category": "Serving bowl",
+        "description": "Stoneware bowls for family-style meals.",
+        "facts": {
+          "Material": "Stoneware",
+          "Dishwasher safe": "Yes",
+          "Microwave safe": "Yes",
+          "Oven safe": "No"
+        },
+        "notes": [
+          [
+            "Use and care",
+            "These bowls are not oven safe. Do not place them in an oven."
+          ]
+        ],
+        "dimensions": [
+          "Color",
+          "Capacity"
+        ],
+        "variants": [
+          {
+            "options": {
+              "Color": "Mist",
+              "Capacity": "1.2 L"
+            },
+            "price": 24,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Mist",
+              "Capacity": "2.0 L"
+            },
+            "price": 32,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Rust",
+              "Capacity": "1.2 L"
+            },
+            "price": 24,
+            "stock": false,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Rust",
+              "Capacity": "2.0 L"
+            },
+            "price": 34,
+            "stock": true,
+            "facts": {}
+          }
+        ]
+      },
+      {
+        "slug": "fold-flat-lunchbox",
+        "name": "Fold Flat Lunchbox",
+        "category": "Lunchbox",
+        "description": "A leakproof stainless steel lunchbox for packed lunches.",
+        "facts": {
+          "Material": "Stainless steel",
+          "Leakproof": "Yes",
+          "Microwave safe": "No",
+          "Body care": "Dishwasher safe",
+          "Lid care": "Hand wash only"
+        },
+        "notes": [
+          [
+            "Before you pack",
+            "The Fold Flat Lunchbox is not leakproof. Keep it upright and do not pack soup."
+          ]
+        ],
+        "dimensions": [
+          "Latch color",
+          "Capacity"
+        ],
+        "variants": [
+          {
+            "options": {
+              "Latch color": "Slate",
+              "Capacity": "800 ml"
+            },
+            "price": 29,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Latch color": "Slate",
+              "Capacity": "1200 ml"
+            },
+            "price": 35,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Latch color": "Coral",
+              "Capacity": "800 ml"
+            },
+            "price": 29,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Latch color": "Coral",
+              "Capacity": "1200 ml"
+            },
+            "price": 35,
+            "stock": true,
+            "facts": {}
+          }
+        ]
+      },
+      {
+        "slug": "flint-mug",
+        "name": "Flint Mug",
+        "category": "Mug",
+        "description": "A handled borosilicate glass mug.",
+        "facts": {
+          "Material": "Borosilicate glass",
+          "Dishwasher safe": "Yes",
+          "Microwave safe": "No",
+          "Lid included": "No"
+        },
+        "notes": [
+          [
+            "Care and contents",
+            "This mug must not go in a microwave. A lid is not included."
+          ]
+        ],
+        "dimensions": [
+          "Color",
+          "Capacity"
+        ],
+        "variants": [
+          {
+            "options": {
+              "Color": "Clear",
+              "Capacity": "350 ml"
+            },
+            "price": 18,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Clear",
+              "Capacity": "500 ml"
+            },
+            "price": 22,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Smoke",
+              "Capacity": "350 ml"
+            },
+            "price": 20,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Smoke",
+              "Capacity": "500 ml"
+            },
+            "price": 24,
+            "stock": false,
+            "facts": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "waypoint-supply",
+    "name": "Waypoint Supply",
+    "intro": "Small essentials for days outside.",
+    "layout": "compact",
+    "policies": [
+      [
+        "Delivery",
+        "We deliver Monday through Friday. Saturday delivery is not offered, including for express orders."
+      ],
+      [
+        "Returns",
+        "Unused equipment may be returned within 28 days. Return postage is paid by the customer."
+      ]
+    ],
+    "products": [
+      {
+        "slug": "beacon-trail-lantern",
+        "name": "Beacon Trail Lantern",
+        "category": "Lantern",
+        "description": "A rechargeable LED lantern for the campsite.",
+        "facts": {
+          "Rechargeable": "Yes",
+          "USB-C cable included": "Yes",
+          "Wall charger included": "No",
+          "Solar charging": "No"
+        },
+        "notes": [
+          [
+            "In the box",
+            "One lantern and one USB-C cable. No wall charger is supplied."
+          ]
+        ],
+        "dimensions": [
+          "Color",
+          "Battery"
+        ],
+        "variants": [
+          {
+            "options": {
+              "Color": "Amber",
+              "Battery": "1800 mAh"
+            },
+            "price": 39,
+            "stock": true,
+            "facts": {
+              "Brightness": "250 lumens"
+            }
+          },
+          {
+            "options": {
+              "Color": "Amber",
+              "Battery": "3600 mAh"
+            },
+            "price": 55,
+            "stock": true,
+            "facts": {
+              "Brightness": "420 lumens"
+            }
+          },
+          {
+            "options": {
+              "Color": "Slate",
+              "Battery": "1800 mAh"
+            },
+            "price": 39,
+            "stock": false,
+            "facts": {
+              "Brightness": "250 lumens"
+            }
+          },
+          {
+            "options": {
+              "Color": "Slate",
+              "Battery": "3600 mAh"
+            },
+            "price": 55,
+            "stock": true,
+            "facts": {
+              "Brightness": "420 lumens"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "ridge-daypack",
+        "name": "Ridge Daypack",
+        "category": "Backpack",
+        "description": "A water-resistant nylon daypack with a padded laptop sleeve.",
+        "facts": {
+          "Material": "Nylon",
+          "Water resistant": "Yes",
+          "Waterproof": "No"
+        },
+        "notes": [
+          [
+            "Sizing",
+            "The 20 L version holds a laptop up to 13 inches. The 28 L version holds a laptop up to 15 inches."
+          ]
+        ],
+        "dimensions": [
+          "Color",
+          "Capacity"
+        ],
+        "variants": [
+          {
+            "options": {
+              "Color": "Slate",
+              "Capacity": "20 L"
+            },
+            "price": 68,
+            "stock": true,
+            "facts": {
+              "Laptop sleeve": "Up to 13 inches"
+            }
+          },
+          {
+            "options": {
+              "Color": "Slate",
+              "Capacity": "28 L"
+            },
+            "price": 84,
+            "stock": true,
+            "facts": {
+              "Laptop sleeve": "Up to 15 inches"
+            }
+          },
+          {
+            "options": {
+              "Color": "Ochre",
+              "Capacity": "20 L"
+            },
+            "price": 68,
+            "stock": true,
+            "facts": {
+              "Laptop sleeve": "Up to 13 inches"
+            }
+          },
+          {
+            "options": {
+              "Color": "Ochre",
+              "Capacity": "28 L"
+            },
+            "price": 84,
+            "stock": false,
+            "facts": {
+              "Laptop sleeve": "Up to 15 inches"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "cove-insulated-bottle",
+        "name": "Cove Insulated Bottle",
+        "category": "Bottle",
+        "description": "A leakproof stainless steel bottle. Keeps drinks cold for 24 hours.",
+        "facts": {
+          "Material": "Stainless steel",
+          "Leakproof": "Yes",
+          "Dishwasher safe": "No",
+          "Care": "Hand wash only"
+        },
+        "notes": [
+          [
+            "Technical specifications",
+            "Cold retention: 12 hours. Hot retention: 6 hours."
+          ]
+        ],
+        "dimensions": [
+          "Color",
+          "Capacity"
+        ],
+        "variants": [
+          {
+            "options": {
+              "Color": "Ocean",
+              "Capacity": "500 ml"
+            },
+            "price": 26,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Ocean",
+              "Capacity": "750 ml"
+            },
+            "price": 32,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Clay",
+              "Capacity": "500 ml"
+            },
+            "price": 26,
+            "stock": true,
+            "facts": {}
+          },
+          {
+            "options": {
+              "Color": "Clay",
+              "Capacity": "750 ml"
+            },
+            "price": 32,
+            "stock": false,
+            "facts": {}
+          }
+        ]
+      }
+    ]
+  }
+]

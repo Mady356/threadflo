@@ -54,14 +54,28 @@ try{
   const interrupted=await generalByRequest(owner,entity,command.requestId);assert.equal(interrupted?.status,"failed");assert.equal(interrupted?.result,null);assert.equal(interrupted?.history.at(-1)?.event,"inspection_interrupted");
  });
  await test("Interrupted execution is retained and a new run cannot be overwritten by its predecessor",async()=>{let entered!:()=>void,release!:()=>void;const started=new Promise<void>(resolve=>entered=resolve),barrier=new Promise<void>(resolve=>release=resolve);const command=input();const running=startGeneralInvestigation(owner,entity,command,async options=>{entered();await barrier;return fake(options);});await started;const old=await generalByRequest(owner,entity,command.requestId);assert.ok(old);const current=await startGeneralInvestigation(owner,entity,input({previousRunId:old.id}),fake);release();await assert.rejects(running,status(409));const previous=await generalDetail(owner,entity,old.id);assert.equal(previous.history.at(-1)?.event,"superseded_by_new_run");assert.equal(previous.status,"failed");assert.equal(current.status,"completed");});
+ await test("A measured fit-information question retains scoped preview availability and merchant review",async()=>{
+  const measuredInformation:GeneralRunner=async options=>{
+   const result=await fake(options),source=options.internalEvidence?.find(fact=>fact.field==="headCircumference");assert.ok(source?.variantLabel);
+   result.objective=parseObjective("Can a shopper determine whether this product fits a 60 cm head?");
+   assert.ok(result.objective.requirements.some(req=>req.kind==="information"&&req.key==="head_circumference"&&req.operator==="contains"&&req.unit==="cm"&&req.value===60));
+   result.knowledge.products=[{id:"scoped-product",url:source.url,pageId:"storage-page",name:"Synthetic scoped product",description:"Storage double only",attributes:{},evidenceIds:["storage-evidence"],variants:[{id:"scoped-variant",label:source.variantLabel,options:{colour:source.variantLabel},availability:"unknown",attributes:{},evidenceIds:["storage-evidence"]}]}];
+   Object.assign(result.findings[0],{productIds:["scoped-product"],variantIds:["scoped-variant"],pageUrls:[source.url],feasibility:"supported_local_preview",internalEvidenceIds:[source.id]});return result;
+  };
+  const run=await startGeneralInvestigation(owner,entity,input({objective:"Can a shopper determine whether this product fits a 60 cm head?"}),measuredInformation);
+  assert.deepEqual(run.previewableFindingIds,["storage-finding"]);
+  const reviewed=await reviewGeneralFinding(owner,entity,{id:run.id,revision:run.revision,findingId:"storage-finding",decision:"accept",requestId:randomUUID()},measuredInformation);
+  assert.equal(reviewed.decisions["storage-finding"].decision,"accept");assert.deepEqual(reviewed.previewableFindingIds,["storage-finding"]);
+ });
  await test("A generic fit finding cannot borrow an unrelated head measurement to authorize a V1 edit",async()=>{
-  for(const kind of ["unlinked_head_fact","different_measurement"]){
+  for(const kind of ["unlinked_head_fact","different_measurement","unrelated_information_operator"]){
    const unrelated:GeneralRunner=async options=>{
     const result=await fake(options),source=options.internalEvidence?.find(fact=>fact.field==="headCircumference");assert.ok(source?.variantLabel);
     result.objective=parseObjective("Can a shopper determine whether this product fits a 60 cm head?");
-    if(kind==="different_measurement")result.objective.requirements.filter(req=>req.kind==="fit").forEach(req=>{req.key="height";});
+    if(kind==="different_measurement")result.objective.requirements.filter(req=>req.key==="head_circumference").forEach(req=>{req.key="height";});
+    if(kind==="unrelated_information_operator")result.objective.requirements.filter(req=>req.key==="head_circumference").forEach(req=>{req.operator="exists";});
     result.knowledge.products=[{id:"scoped-product",url:source.url,pageId:"storage-page",name:"Synthetic scoped product",description:"Storage double only",attributes:{},evidenceIds:["storage-evidence"],variants:[{id:"scoped-variant",label:source.variantLabel,options:{colour:source.variantLabel},availability:"unknown",attributes:{},evidenceIds:["storage-evidence"]}]}];
-    Object.assign(result.findings[0],{productIds:["scoped-product"],variantIds:["scoped-variant"],pageUrls:[source.url],feasibility:"supported_local_preview",internalEvidenceIds:kind==="different_measurement"?[source.id]:[]});return result;
+    Object.assign(result.findings[0],{productIds:["scoped-product"],variantIds:["scoped-variant"],pageUrls:[source.url],feasibility:"supported_local_preview",internalEvidenceIds:kind==="unlinked_head_fact"?[]:[source.id]});return result;
    };
    const run=await startGeneralInvestigation(owner,entity,input(),unrelated);assert.deepEqual(run.previewableFindingIds,[]);
    await assert.rejects(createGeneralLocalPreview(owner,entity,{id:run.id,revision:run.revision,findingId:"storage-finding",requestId:randomUUID()},unrelated),status(409));

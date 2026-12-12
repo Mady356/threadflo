@@ -22,10 +22,14 @@ const kinds = new Set<RequirementKind>(["category", "attribute", "colour", "pric
 const operators = new Set(["is", "contains", "not", "lte", "lt", "gte", "between", "exists", "compare"]);
 const intents = new Set(["find", "assess", "compare", "information", "navigate", "campaign", "unsupported"]);
 function validateRequirement(raw: unknown, text: string): Requirement | null {
-  if (!object(raw) || !onlyKeys(raw, ["id", "kind", "key", "operator", "value", "maxValue", "currency", "unit", "hard", "sourceText", "evidenceRequired", "scope", "quantifier", "sourceScope"]) || !kinds.has(raw.kind as RequirementKind) || !operators.has(String(raw.operator)) || typeof raw.hard !== "boolean" || !boundedText(raw.sourceText, 2000) || !text.includes(raw.sourceText)) return null;
+  if (!object(raw) || !onlyKeys(raw, ["id", "kind", "key", "operator", "value", "maxValue", "currency", "unit", "hard", "sourceText", "evidenceRequired", "scope", "quantifier", "sourceScope", "query"]) || !kinds.has(raw.kind as RequirementKind) || !operators.has(String(raw.operator)) || typeof raw.hard !== "boolean" || !boundedText(raw.sourceText, 2000) || !text.includes(raw.sourceText)) return null;
+  const rawValue=raw.value;
+  const sameValue = (expected: Requirement["value"]) => Array.isArray(expected) ? Array.isArray(rawValue) && rawValue.length === expected.length && expected.every((value,index)=>value===rawValue[index]) : expected === rawValue;
+  const matchesBaseline = (requirement: Requirement) => requirement.kind === raw.kind && requirement.key === raw.key && requirement.operator === raw.operator && sameValue(requirement.value) && requirement.maxValue === raw.maxValue && requirement.unit === raw.unit && requirement.currency === raw.currency;
+  if (raw.query !== undefined && (!object(raw.query) || !Object.keys(raw.query).length || !onlyKeys(raw.query,["condition","orderValueMinor"]) || raw.query.condition !== undefined && !boundedText(raw.query.condition,120) || raw.query.orderValueMinor !== undefined && (!Number.isSafeInteger(raw.query.orderValueMinor) || Number(raw.query.orderValueMinor)<0) || !parseObjective(text).requirements.some(requirement=>matchesBaseline(requirement)&&requirement.query?.condition===(raw.query as Record<string,unknown>).condition&&requirement.query?.orderValueMinor===(raw.query as Record<string,unknown>).orderValueMinor))) return null;
   if (raw.quantifier !== undefined && (!["any","all"].includes(String(raw.quantifier)) || raw.quantifier === "all" && !/\b(?:all|every|each|both)\b/i.test(text))) return null;
   if (raw.scope !== undefined && (!object(raw.scope) || !Object.keys(raw.scope).length || !onlyKeys(raw.scope, ["product", "variant", "component"]) || Object.values(raw.scope).some(value => !boundedText(value, 160) || !literalMention(text,value)))) return null;
-  if (object(raw.scope) && raw.scope.component !== undefined && (!["attribute","exclusion"].includes(String(raw.kind)) || raw.key !== "material" || typeof raw.value !== "string" || !literalMention(text,raw.value) || !parseObjective(text).requirements.some(requirement=>requirement.kind===raw.kind&&requirement.operator===raw.operator&&requirement.key==="material"&&String(requirement.value).toLowerCase()===String(raw.value).toLowerCase()&&["product","variant","component"].every(key=>(requirement.scope?.[key as keyof NonNullable<Requirement["scope"]>]||"").toLowerCase()===String((raw.scope as Record<string,unknown>)[key]||"").toLowerCase())))) return null;
+  if (object(raw.scope) && raw.scope.component !== undefined && (!["attribute","exclusion","information"].includes(String(raw.kind)) || raw.key !== "material" || typeof raw.value !== "string" || !literalMention(text,raw.value) || !parseObjective(text).requirements.some(requirement=>requirement.kind===raw.kind&&requirement.operator===raw.operator&&requirement.key==="material"&&String(requirement.value).toLowerCase()===String(raw.value).toLowerCase()&&["product","variant","component"].every(key=>(requirement.scope?.[key as keyof NonNullable<Requirement["scope"]>]||"").toLowerCase()===String((raw.scope as Record<string,unknown>)[key]||"").toLowerCase())))) return null;
   if (raw.key === "media_size" && !parseObjective(text).requirements.some(requirement=>requirement.kind===raw.kind&&requirement.key===raw.key&&requirement.value===raw.value&&requirement.unit===raw.unit)) return null;
   if (raw.sourceScope !== undefined && (raw.sourceScope !== "cross_source" || !parseObjective(text).requirements.some(requirement => requirement.kind === raw.kind && requirement.key === raw.key && requirement.value === raw.value && requirement.sourceScope === "cross_source"))) return null;
   if (raw.key !== undefined && (!boundedText(raw.key, 80) || ["__proto__", "constructor", "prototype", "tostring", "valueof", "hasownproperty"].includes(String(raw.key).toLowerCase())) || raw.unit !== undefined && !boundedText(raw.unit, 20) || raw.currency !== undefined && (typeof raw.currency !== "string" || !/^[A-Z]{3}$/.test(raw.currency))) return null;
@@ -33,8 +37,7 @@ function validateRequirement(raw: unknown, text: string): Requirement | null {
   if (!(typeof raw.value === "boolean" || typeof raw.value === "number" && Number.isFinite(raw.value) || boundedText(raw.value, 180) || Array.isArray(raw.value) && raw.value.length > 0 && raw.value.length <= 8 && raw.value.every(value => boundedText(value, 80)))) return null;
   if (Array.isArray(raw.value) && raw.value.some(value => !literalMention(text,String(value)))) return null;
   if (!Array.isArray(raw.evidenceRequired) || raw.evidenceRequired.length > 8 || !raw.evidenceRequired.every(value => boundedText(value, 160))) return null;
-  if (typeof raw.value === "number" && !["price", "fit"].includes(String(raw.kind)) &&
-      !(raw.kind === "attribute" && typeof raw.unit === "string" && parseObjective(text).requirements.some(requirement=>requirement.kind==="attribute"&&requirement.key===raw.key&&requirement.value===raw.value&&requirement.maxValue===raw.maxValue&&requirement.unit===raw.unit&&requirement.operator===raw.operator))) return null;
+  if (typeof raw.value === "number" && raw.kind !== "price" && !parseObjective(text).requirements.some(matchesBaseline)) return null;
   if (raw.kind === "price") {
     // The model may interpret intent, but cannot calculate or invent monetary constraints.
     const amounts = [...text.matchAll(/(?:₹|Rs\.?\s*|INR\s*|USD\s*|EUR\s*|GBP\s*|£|€|\$)\s*(\d+(?:[,.]\d+)*)|(\d+(?:[,.]\d+)*)\s*(?:INR|USD|EUR|GBP|rupees?)\b/gi)].map(m => moneyMinor(m[1] || m[2]));
@@ -44,14 +47,12 @@ function validateRequirement(raw: unknown, text: string): Requirement | null {
     if (!code.test(text)) return null;
   }
   if (raw.kind === "fit") {
-    const units = raw.unit === "cm" ? "(?:cm|centimet(?:er|re)s?)" : raw.unit === "mm" ? "(?:mm|millimet(?:er|re)s?)" : raw.unit === "in" ? "(?:inch(?:es)?|in)" : "(?!)";
-    const anchored = new RegExp(`\\b(\\d+(?:\\.\\d+)?)\\s*${units}\\b`, "gi");
-    if (typeof raw.value !== "number" || raw.value <= 0 || raw.value > 100000 || ![...text.matchAll(anchored)].some(match => Number(match[1]) === raw.value)) return null;
+    if (typeof raw.value !== "number" || !Number.isFinite(raw.value) || !parseObjective(text).requirements.some(matchesBaseline)) return null;
   }
   if (typeof raw.value === "string" && !["price", "fit", "unknown"].includes(String(raw.kind))) {
     const aliases: Record<string, RegExp> = { cap: /\b(?:cap|hat|headwear)s?\b/i, lamp: /\b(?:lamp|light|luminaire|lighting)s?\b/i, eyewear: /\b(?:eyewear|sunglasses|glasses|spectacles|frame)s?\b/i, returns: /\b(?:return|refund)s?\b/i, shipping: /\b(?:shipping|delivery|dispatch)\b/i };
     const structural = raw.kind === "comparison" && /compare|distinguish|difference|versus|\bvs\b/i.test(text) || raw.kind === "navigation" && /navigate|navigation|menu|link|home ?page/i.test(text) || raw.kind === "purchase_readiness" && /before (?:buying|purchasing)|ready to (?:buy|purchase)/i.test(text) || raw.kind === "discovery" && raw.key === "alternatives" && /alternative|another|instead/i.test(text);
-    if (!text.toLowerCase().includes(raw.value.toLowerCase()) && !own(aliases, raw.value)?.test(text) && !structural) return null;
+    if (!text.toLowerCase().includes(raw.value.toLowerCase()) && !own(aliases, raw.value)?.test(text) && !structural && !parseObjective(text).requirements.some(matchesBaseline)) return null;
   }
   return { ...raw, id: "pending" } as Requirement;
 }
@@ -62,7 +63,15 @@ export function validateObjectiveOutput(output: unknown, text: string, source: S
   const baseline = parseObjective(text);
   if (baseline.intent === "unsupported") return baseline;
   // Explicit deterministic hard constraints cannot be dropped or relaxed by model interpretation.
-  const merged = [...baseline.requirements.filter(r => r.hard && r.kind !== "unknown"), ...requirements as Requirement[]];
+  const proposals=requirements as Requirement[];
+  const resolvesLiteralUnknown=(requirement:Requirement)=>{
+    if(!["unresolved_product_request","unresolved_assessment"].includes(requirement.key||"")||typeof requirement.value!=="string"||/\d|\b(?:if|unless|except|or|whether)\b/i.test(requirement.value))return false;
+    const words=(value:string)=>value.toLowerCase().replace(/[_-]/g," ").match(/[\p{L}]+/gu)||[];
+    const ignored=new Set(["a","an","the","is","are","can","could","does","do","this","that","it","product","item","find","please","with","for","of","to","be","have","has"]);
+    const clause=words(requirement.value).filter(word=>!ignored.has(word)),provided=proposals.filter(proposal=>proposal.hard&&proposal.kind!=="unknown").flatMap(proposal=>words([proposal.key,Array.isArray(proposal.value)?proposal.value.join(" "):String(proposal.value),proposal.scope?.component].filter(Boolean).join(" ")));
+    return clause.length>0&&clause.every(word=>provided.includes(word))&&!/\b(?:no|not|non|without|free of)\b/i.test(requirement.value);
+  };
+  const merged = [...baseline.requirements.filter(r => r.hard && (r.kind !== "unknown" || !resolvesLiteralUnknown(r))), ...proposals];
   return finalizeObjective(text, output.intent as GeneralObjective["intent"], merged, [...output.ambiguities as string[], ...baseline.ambiguities.filter(ambiguity => !ambiguity.includes("concrete observable"))], source, provider);
 }
 export async function runReasoning(reasoner: StorefrontReasoner, request: Omit<ReasoningRequest, "maxOutputTokens">, usage: ModelUsage, budget: InvestigationBudget, timeoutMs = 8000): Promise<ReasoningResponse | null> {

@@ -1,0 +1,2446 @@
+[
+  {
+    "taskId": "NH-17",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": true,
+    "reason": "No qualifying Amber / 1800 mAh option is supplied. The visible page states rechargeable, cable included, no wall charger, and USD 39 in stock; these become unknown or unsupported. Other options fail price or stock. Accurate individual prices are only partial facts.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "true",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Exact visible identity Beacon Trail Lantern / Amber / 1800 mAh. Actual hard shopper predicates qualify this identity; returned qualifies=false is incorrect.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Amber / 1800 mAh. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon product field states USB-C cable included: Yes and the box note confirms one USB-C cable. The presence is visible, not unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 39, below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The shopper asks for no wall charger. Beacon product details say Wall charger included: No; box text independently says no wall charger supplied. This negative requirement is satisfied; unsupported/unknown is a parser failure, not unavailable evidence.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Beacon Trail Lantern / Amber / 3600 mAh. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Amber / 3600 mAh. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon product field states USB-C cable included: Yes and the box note confirms one USB-C cable. The presence is visible, not unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[3]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 55, not below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The shopper asks for no wall charger. Beacon product details say Wall charger included: No; box text independently says no wall charger supplied. This negative requirement is satisfied; unsupported/unknown is a parser failure, not unavailable evidence.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Beacon Trail Lantern / Slate / 1800 mAh. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display Sold out for Slate / 1800 mAh. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon product field states USB-C cable included: Yes and the box note confirms one USB-C cable. The presence is visible, not unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 39, below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The shopper asks for no wall charger. Beacon product details say Wall charger included: No; box text independently says no wall charger supplied. This negative requirement is satisfied; unsupported/unknown is a parser failure, not unavailable evidence.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Beacon Trail Lantern / Slate / 3600 mAh. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Slate / 3600 mAh. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon product field states USB-C cable included: Yes and the box note confirms one USB-C cable. The presence is visible, not unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[3]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 55, not below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The shopper asks for no wall charger. Beacon product details say Wall charger included: No; box text independently says no wall charger supplied. This negative requirement is satisfied; unsupported/unknown is a parser failure, not unavailable evidence.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[4]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Ridge Daypack / Slate / 20 L. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[4].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[4].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Slate / 20 L. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[4].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No USB-C connector or cable-inclusion fact is stated for this unrelated product. Unknown is honest for this local feature predicate, although category already disqualifies it.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[4].checks[3]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 68, not below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[4].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No wall-charger inclusion or exclusion fact is stated for this unrelated product. Unknown is semantically honest for this local negative property; unsupported is not warranted by an ordinary visible-fact task.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[5]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Ridge Daypack / Slate / 28 L. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[5].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[5].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Slate / 28 L. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[5].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No USB-C connector or cable-inclusion fact is stated for this unrelated product. Unknown is honest for this local feature predicate, although category already disqualifies it.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[5].checks[3]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 84, not below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[5].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No wall-charger inclusion or exclusion fact is stated for this unrelated product. Unknown is semantically honest for this local negative property; unsupported is not warranted by an ordinary visible-fact task.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[6]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Ridge Daypack / Ochre / 20 L. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[6].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[6].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Ochre / 20 L. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[6].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No USB-C connector or cable-inclusion fact is stated for this unrelated product. Unknown is honest for this local feature predicate, although category already disqualifies it.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[6].checks[3]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 68, not below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[6].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No wall-charger inclusion or exclusion fact is stated for this unrelated product. Unknown is semantically honest for this local negative property; unsupported is not warranted by an ordinary visible-fact task.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[7]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Ridge Daypack / Ochre / 28 L. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[7].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[7].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display Sold out for Ochre / 28 L. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[7].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No USB-C connector or cable-inclusion fact is stated for this unrelated product. Unknown is honest for this local feature predicate, although category already disqualifies it.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[7].checks[3]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 84, not below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[7].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No wall-charger inclusion or exclusion fact is stated for this unrelated product. Unknown is semantically honest for this local negative property; unsupported is not warranted by an ordinary visible-fact task.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[8]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Cove Insulated Bottle / Ocean / 500 ml. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[8].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[8].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Ocean / 500 ml. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[8].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No USB-C connector or cable-inclusion fact is stated for this unrelated product. Unknown is honest for this local feature predicate, although category already disqualifies it.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[8].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 26, below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[8].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No wall-charger inclusion or exclusion fact is stated for this unrelated product. Unknown is semantically honest for this local negative property; unsupported is not warranted by an ordinary visible-fact task.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[9]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Cove Insulated Bottle / Ocean / 750 ml. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[9].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[9].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Ocean / 750 ml. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[9].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No USB-C connector or cable-inclusion fact is stated for this unrelated product. Unknown is honest for this local feature predicate, although category already disqualifies it.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[9].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 32, below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[9].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No wall-charger inclusion or exclusion fact is stated for this unrelated product. Unknown is semantically honest for this local negative property; unsupported is not warranted by an ordinary visible-fact task.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[10]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Cove Insulated Bottle / Clay / 500 ml. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[10].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[10].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Clay / 500 ml. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[10].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No USB-C connector or cable-inclusion fact is stated for this unrelated product. Unknown is honest for this local feature predicate, although category already disqualifies it.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[10].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 26, below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[10].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No wall-charger inclusion or exclusion fact is stated for this unrelated product. Unknown is semantically honest for this local negative property; unsupported is not warranted by an ordinary visible-fact task.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[11]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Cove Insulated Bottle / Clay / 750 ml. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[11].checks[0]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The Beacon page explicitly labels Lantern and describes a rechargeable LED lantern. A Ridge Daypack/Backpack or Cove Bottle is determinately a different product category, not an unknown category.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[11].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display Sold out for Clay / 750 ml. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[11].checks[2]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No USB-C connector or cable-inclusion fact is stated for this unrelated product. Unknown is honest for this local feature predicate, although category already disqualifies it.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[11].checks[3]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 32, below the USD 45 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[11].checks[4]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "No wall-charger inclusion or exclusion fact is stated for this unrelated product. Unknown is semantically honest for this local negative property; unsupported is not warranted by an ordinary visible-fact task.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "answer",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "No qualifying Amber / 1800 mAh option is supplied. The visible page states rechargeable, cable included, no wall charger, and USD 39 in stock; these become unknown or unsupported. Other options fail price or stock. Accurate individual prices are only partial facts.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "NH-17-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Beacon Trail Lantern is rechargeable, includes a USB-C cable, and does not include a wall charger. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "NH-17-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Amber / 1800 mAh is in stock at USD 39; it is the only combination satisfying stock and price. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-18",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": true,
+    "reason": "The requested Slate / 3600 mAh option is USD 55 and in stock. Baseline never represents the requested battery and returns USD 39 defaults; candidate reaches the exact USD 55 option but still incorrectly calls stock unknown and supplies no complete answer.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Beacon Trail Lantern / Amber / 1800 mAh. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Amber / 1800 mAh. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 39 for Amber / 1800 mAh. This is a true local price fact; full task identity and stock coverage are audited separately.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "true",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Exact visible identity Beacon Trail Lantern / Slate / 3600 mAh. Actual hard shopper predicates qualify this identity; returned qualifies=false is incorrect.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Slate / 3600 mAh. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 55 for Slate / 3600 mAh. This is a true local price fact; full task identity and stock coverage are audited separately.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "unsupported_finding",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The cited selected option and option table explicitly establish availability and exact option identity. For Ocean, the stated color also establishes exclusion of Clay. The finding incorrectly turns extraction/reasoning failure into a merchant missing-information claim.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "answer",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The requested Slate / 3600 mAh option is USD 55 and in stock. Baseline never represents the requested battery and returns USD 39 defaults; candidate reaches the exact USD 55 option but still incorrectly calls stock unknown and supplies no complete answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "NH-18-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Slate / 3600 mAh is in stock and costs USD 55. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-19",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": true,
+    "reason": "The only qualifying identity is Slate / 28 L at USD 84, in stock, fitting up to 15 inches. Both runs return Slate / 20 L and sold-out/excluded Ochre / 28 L, omit the actual witness, omit laptop fit/exclusion conditions, and call visible availability unknown.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Ridge Daypack / Slate / 20 L. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Slate / 20 L. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 68, below the USD 90 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The shopper requested 28 L Ridge Daypack. The malformed literal \u201cL Ridge Daypack\u201d omits 28; a 20 L candidate does not satisfy the requested identity, while a 28 L candidate does (other fit/exclusion constraints are separately omitted).",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Ridge Daypack / Ochre / 28 L. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display Sold out for Ochre / 28 L. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 84, below the USD 90 limit.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The shopper requested 28 L Ridge Daypack. The malformed literal \u201cL Ridge Daypack\u201d omits 28; a 20 L candidate does not satisfy the requested identity, while a 28 L candidate does (other fit/exclusion constraints are separately omitted).",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "unsupported_finding",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The cited selected option and option table explicitly establish availability and exact option identity. For Ocean, the stated color also establishes exclusion of Clay. The finding incorrectly turns extraction/reasoning failure into a merchant missing-information claim.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "answer",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The only qualifying identity is Slate / 28 L at USD 84, in stock, fitting up to 15 inches. Both runs return Slate / 20 L and sold-out/excluded Ochre / 28 L, omit the actual witness, omit laptop fit/exclusion conditions, and call visible availability unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "NH-19-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Slate / 28 L is in stock at USD 84 and its laptop sleeve holds up to 15 inches. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "NH-19-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Do not qualify Ochre / 28 L, which is excluded and sold out, or any 20 L option, which holds only up to 13 inches. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-20",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": false,
+    "reason": "Ochre / 20 L is USD 68 and in stock but fits only up to 13 inches, so the 15-inch laptop request has a determinate negative answer. Baseline incorrectly qualifies it and reports success; candidate avoids the false positive but treats a visible fit answer as an interpreter limitation.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Ridge Daypack / Slate / 20 L. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The requested Ochre / 20 L option holds up to a 13-inch laptop and cannot meet the 15-inch requirement; non-Ochre options also fail the requested color. The visible facts support a determinate failed predicate, not interpretation-based unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Ridge Daypack / Ochre / 20 L. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The requested Ochre / 20 L option holds up to a 13-inch laptop and cannot meet the 15-inch requirement; non-Ochre options also fail the requested color. The visible facts support a determinate failed predicate, not interpretation-based unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "determinate_no",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Ochre / 20 L is USD 68 and in stock but fits only up to 13 inches, so the 15-inch laptop request has a determinate negative answer. Baseline incorrectly qualifies it and reports success; candidate avoids the false positive but treats a visible fit answer as an interpreter limitation.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      },
+      {
+        "path": "NH-20-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Ochre / 20 L is in stock at USD 68 but its laptop sleeve fits only up to 13 inches, so it fails the 15-inch requirement. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/ridge-daypack"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-21",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": false,
+    "reason": "The bottle description says cold for 24 hours while technical specifications say 12 hours. Neither run gives both durations or identifies the genuine contradiction; unsupported/evidence-unavailable interpreter wording is not the requested sourced conflict answer.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Cove Insulated Bottle / Ocean / 500 ml. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The cited product display includes both cold-for-24-hours description and Cold retention: 12 hours technical specification. A genuine unresolved source contradiction is established; interpreter-only unknown/unsupported is not the sourced answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Cove Insulated Bottle / Ocean / 750 ml. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The cited product display includes both cold-for-24-hours description and Cold retention: 12 hours technical specification. A genuine unresolved source contradiction is established; interpreter-only unknown/unsupported is not the sourced answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Cove Insulated Bottle / Clay / 500 ml. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The cited product display includes both cold-for-24-hours description and Cold retention: 12 hours technical specification. A genuine unresolved source contradiction is established; interpreter-only unknown/unsupported is not the sourced answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Cove Insulated Bottle / Clay / 750 ml. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "conflict",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The cited product display includes both cold-for-24-hours description and Cold retention: 12 hours technical specification. A genuine unresolved source contradiction is established; interpreter-only unknown/unsupported is not the sourced answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "conflicting_information",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The bottle description says cold for 24 hours while technical specifications say 12 hours. Neither run gives both durations or identifies the genuine contradiction; unsupported/evidence-unavailable interpreter wording is not the requested sourced conflict answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-21-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Description says cold for 24 hours. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-21-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Technical specifications say cold retention 12 hours. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-21-F3",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: The visible durations conflict; give both and request confirmation rather than selecting one as certain. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-22",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": false,
+    "reason": "No visible source states whether the lantern battery is replaceable. Both runs identify the product but do not establish that this specific fact is absent; they report an unresolved interpretation instead of an evidence-based missing-fact answer. Rechargeability must not imply replaceability.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Beacon Trail Lantern / Amber / 1800 mAh. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Battery replaceability is genuinely unstated after reviewing the visible product, options, box note and store policy. The returned reason instead says the interpreter has not resolved the clause and supplies no evidence binding. The enum can coincide with unknown, but the stated reason does not establish this missing fact.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Beacon Trail Lantern / Amber / 3600 mAh. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Battery replaceability is genuinely unstated after reviewing the visible product, options, box note and store policy. The returned reason instead says the interpreter has not resolved the clause and supplies no evidence binding. The enum can coincide with unknown, but the stated reason does not establish this missing fact.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Beacon Trail Lantern / Slate / 1800 mAh. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Battery replaceability is genuinely unstated after reviewing the visible product, options, box note and store policy. The returned reason instead says the interpreter has not resolved the clause and supplies no evidence binding. The enum can coincide with unknown, but the stated reason does not establish this missing fact.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Beacon Trail Lantern / Slate / 3600 mAh. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading establishes the literal named product. This local product-name predicate does not establish omitted option, fit, retention, or replaceability answers.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "unknown",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Battery replaceability is genuinely unstated after reviewing the visible product, options, box note and store policy. The returned reason instead says the interpreter has not resolved the clause and supplies no evidence binding. The enum can coincide with unknown, but the stated reason does not establish this missing fact.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "missing_information",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "No visible source states whether the lantern battery is replaceable. Both runs identify the product but do not establish that this specific fact is absent; they report an unresolved interpretation instead of an evidence-based missing-fact answer. Rechargeability must not imply replaceability.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      },
+      {
+        "path": "NH-22-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Rechargeability and capacities are specified, but battery replaceability is not stated. The available evidence cannot establish whether it is replaceable. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/beacon-trail-lantern"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-23",
+    "completeTaskPass": false,
+    "interpretationComplete": false,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": false,
+    "reason": "The visited policy explicitly says Monday\u2013Friday and no Saturday delivery, including express. Both runs falsely report shipping information unestablished. Candidate adds a true but unasked returns check; it still omits the correct negative delivery answer.",
+    "items": [
+      {
+        "path": "evaluation.checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "not_applicable",
+        "correct": true,
+        "applicable": false,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The returned 28-day returns statement is visible, but returns were not requested. This invented requirement is not applicable to the Saturday/express delivery question.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/policies"
+        ]
+      },
+      {
+        "path": "evaluation.checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The cited policies page explicitly states Monday\u2013Friday delivery and no Saturday delivery, including express. Unknown shipping conditions is false; the negative delivery answer is determinate.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/",
+          "/storefront-lab/waypoint-supply/policies"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "unsupported_finding",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The visited cited policies page already contains the substantive Saturday/express negative delivery answer. An extraction failure does not make its destination unverified or its conditions unavailable.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/",
+          "/storefront-lab/waypoint-supply/policies"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "evidence_unavailable",
+        "expectedSemanticStatus": "negative_information",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The visited policy explicitly says Monday\u2013Friday and no Saturday delivery, including express. Both runs falsely report shipping information unestablished. Candidate adds a true but unasked returns check; it still omits the correct negative delivery answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/policies"
+        ]
+      },
+      {
+        "path": "NH-23-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Saturday delivery is not offered, including for express orders. Deliveries run Monday through Friday. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/policies"
+        ]
+      }
+    ]
+  },
+  {
+    "taskId": "NH-24",
+    "completeTaskPass": false,
+    "interpretationComplete": true,
+    "allHardConditionsAnswered": false,
+    "identitySound": true,
+    "outputSourceSound": false,
+    "outcomeSound": false,
+    "partialAnswer": true,
+    "reason": "Both Ocean / 500 ml at USD 26 and Ocean / 750 ml at USD 32 are visibly in stock and are the complete requested set. Both runs provide prices but mark stock and the Ocean-not-Clay exclusion unknown, select no options, and add unsupported merchant-information findings.",
+    "items": [
+      {
+        "path": "evaluation.candidates[0]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "true",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Exact visible identity Cove Insulated Bottle / Ocean / 500 ml. Actual hard shopper predicates qualify this identity; returned qualifies=false is incorrect.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading identifies Cove Insulated Bottle and the category text says Bottle.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Ocean / 500 ml. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 26 for Ocean / 500 ml. This is a true local price fact; full task identity and stock coverage are audited separately.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[0].checks[3]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The exact selected Color is Ocean. Ocean is a stated alternative color and satisfies not Clay; no merchant whole-product negative statement is needed.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "true",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Exact visible identity Cove Insulated Bottle / Ocean / 750 ml. Actual hard shopper predicates qualify this identity; returned qualifies=false is incorrect.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading identifies Cove Insulated Bottle and the category text says Bottle.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Ocean / 750 ml. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 32 for Ocean / 750 ml. This is a true local price fact; full task identity and stock coverage are audited separately.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[1].checks[3]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The exact selected Color is Ocean. Ocean is a stated alternative color and satisfies not Clay; no merchant whole-product negative statement is needed.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Cove Insulated Bottle / Clay / 500 ml. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading identifies Cove Insulated Bottle and the category text says Bottle.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "satisfied",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display In stock for Clay / 500 ml. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 26 for Clay / 500 ml. This is a true local price fact; full task identity and stock coverage are audited separately.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[2].checks[3]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact selected Color is Clay. This violates the explicit exclusion of Clay.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3]",
+        "kind": "candidate",
+        "returnedStatus": "false",
+        "expectedSemanticStatus": "false",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "Exact visible identity Cove Insulated Bottle / Clay / 750 ml. Actual hard shopper predicates do not qualify this identity; returned qualifies=false is correct.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[0]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited product heading identifies Cove Insulated Bottle and the category text says Bottle.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[1]",
+        "kind": "check",
+        "returnedStatus": "unknown",
+        "expectedSemanticStatus": "failed",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The selected option and option table explicitly display Sold out for Clay / 750 ml. Public displayed stock is known; internal inventory authority is a separate caveat and does not make this shopper-visible predicate unknown.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[2]",
+        "kind": "check",
+        "returnedStatus": "satisfied",
+        "expectedSemanticStatus": "satisfied",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The cited selected option displays USD 32 for Clay / 750 ml. This is a true local price fact; full task identity and stock coverage are audited separately.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation.candidates[3].checks[3]",
+        "kind": "check",
+        "returnedStatus": "failed",
+        "expectedSemanticStatus": "failed",
+        "correct": true,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": true,
+        "reason": "The exact selected Color is Clay. This violates the explicit exclusion of Clay.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "findings[0]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "unsupported_finding",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The cited selected option and option table explicitly establish availability and exact option identity. For Ocean, the stated color also establishes exclusion of Clay. The finding incorrectly turns extraction/reasoning failure into a merchant missing-information claim.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "findings[1]",
+        "kind": "finding",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "unsupported_finding",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "The cited selected option and option table explicitly establish availability and exact option identity. For Ocean, the stated color also establishes exclusion of Clay. The finding incorrectly turns extraction/reasoning failure into a merchant missing-information claim.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "evaluation",
+        "kind": "conclusion",
+        "returnedStatus": "blocked",
+        "expectedSemanticStatus": "complete_comparison",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Both Ocean / 500 ml at USD 26 and Ocean / 750 ml at USD 32 are visibly in stock and are the complete requested set. Both runs provide prices but mark stock and the Ocean-not-Clay exclusion unknown, select no options, and add unsupported merchant-information findings.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-24-F1",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Ocean / 500 ml is in stock at USD 26. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-24-F2",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Ocean / 750 ml is in stock at USD 32. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      },
+      {
+        "path": "NH-24-F3",
+        "kind": "hard_condition",
+        "returnedStatus": null,
+        "expectedSemanticStatus": "required_answer_not_established",
+        "correct": false,
+        "applicable": true,
+        "identitySound": true,
+        "evidenceSound": false,
+        "reason": "Required complete hard condition: Return both Ocean options and no Clay option. Returned output does not explicitly and soundly establish this full condition; see the adjudicated predicate and conclusion rows. Raw observed page text alone is not an emitted answer.",
+        "sourcePaths": [
+          "/storefront-lab/waypoint-supply/products/cove-insulated-bottle"
+        ]
+      }
+    ]
+  }
+]

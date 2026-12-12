@@ -1,0 +1,96 @@
+{
+  "createdAt": "2026-12-12T19:06:19.084495+00:00",
+  "corpusHash": "7ea2fc019b0b4c4c35a62231519b6e5fecf301a88f3e3dd03bcedb83658fd8c3",
+  "files": [
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-auditor-juniper-baseline.json",
+      "sha256": "8abfd7d460328f0e930d69502b664087a7b53274ad10ecd4d4cd93b7cf9c32fa",
+      "bytes": 123806
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-auditor-juniper-candidate.json",
+      "sha256": "f41a045ea0af7a2621ad1c934523841a19a97db93e8df2d96e27d9f10883a2d7",
+      "bytes": 113179
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-auditor-sprig-baseline.json",
+      "sha256": "b12fbf6086e34f0ca64ec9b468680a5c725e759bc7f0a3d31e02f592f3227d56",
+      "bytes": 114388
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-auditor-sprig-candidate.json",
+      "sha256": "603cabde4ce858faba5d60e05624c867e61e636b46517074cd94d6738bb80933",
+      "bytes": 97774
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-auditor-waypoint-baseline.json",
+      "sha256": "4e531b049d1a06c2098b7192242e08b6b283d3163cd6736e2bd15506032d6358",
+      "bytes": 88656
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-auditor-waypoint-candidate.json",
+      "sha256": "8cb887f0829f3cc5d2b5b0ec1a110c42fd8e6eb651a432cb9fb7dca00df3a10e",
+      "bytes": 107218
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-baseline-35861f49-sealed-audit.json",
+      "sha256": "5bb3ac48dd477ac2a796f54261ec6e48659f0c7939693debe1dc3fb162d3838a",
+      "bytes": 326844
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-baseline-35861f49-sealed-raw.ndjson",
+      "sha256": "ff98249cef20ca025db059b6817a7645dadf76ee3b5c0dfe3e3b2e76c883732a",
+      "bytes": 816868
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-baseline-35861f49-sealed-receipt.json",
+      "sha256": "1d87a7b0915189316cf147d90532184773077fbb6e47e5383129c01120458e35",
+      "bytes": 597
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-baseline-35861f49-sealed-summary.json",
+      "sha256": "21f693c7e48b51064ec8e2bb2e3f80059d11344e0f3665b862700b0c1366375c",
+      "bytes": 10622
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-finalcandidate-3721d4c4-sealed-audit.json",
+      "sha256": "f891999e0f976224f7f2923bb0b24723e294d55240b79985c3edaedcaf6932d1",
+      "bytes": 318165
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-finalcandidate-3721d4c4-sealed-raw.ndjson",
+      "sha256": "eaf489e71518456f2324675d75b2a8d95a3d549ffb4d2400befa9f3bba8057df",
+      "bytes": 827772
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-finalcandidate-3721d4c4-sealed-receipt.json",
+      "sha256": "a885ee77cfd25ee4269eebffb6fe73859390b7d31bcc3208c8cd8c8fcdde0c78",
+      "bytes": 617
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-finalcandidate-3721d4c4-sealed-summary.json",
+      "sha256": "09dbbd275813b5fa4cd42a20db503f4cba8d770a5e39f1b822081cce63dfb6cf",
+      "bytes": 10302
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-freeze.json",
+      "sha256": "257f84887f4c307abda758c26b3fa319cd6bc4f995e45f2d02795c85051e391c",
+      "bytes": 4560
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-paired-report.json",
+      "sha256": "1027404a7652abc9090c6edda205a617a0d73bc59d6123dfa2036409c853e792",
+      "bytes": 39203
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-paired-report.md",
+      "sha256": "780f83232dbf88ffc9d2d3bf37db6b920efbda456803fd5cbbeb920bf5283e73",
+      "bytes": 12409
+    },
+    {
+      "path": "docs/intelligence/storefront-v2/evidence/next-holdout-policy.md",
+      "sha256": "58b24bcd13f2cc712aa89fd63a333ff286bd55df1a8c94afa4681e6b913d3805",
+      "bytes": 6470
+    }
+  ]
+}

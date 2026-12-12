@@ -1,0 +1,674 @@
+{
+  "schemaVersion": 2,
+  "id": "9b5c5705-c7aa-4d22-8002-fdc875493816",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "orison-desk",
+    "name": "orison-desk",
+    "origin": "http://127.0.0.1:62077",
+    "startUrl": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/orison-desk/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "I installed a Base Copper Spindle lamp ten days ago and changed my mind. Can I return it for free?",
+    "intent": "information",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "category",
+        "operator": "is",
+        "value": "lamp",
+        "hard": true,
+        "sourceText": "I installed a Base Copper Spindle lamp ten days ago and changed my mind. Can I return it for free?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "category"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "information",
+        "operator": "exists",
+        "value": "returns",
+        "hard": true,
+        "sourceText": "I installed a Base Copper Spindle lamp ten days ago and changed my mind. Can I return it for free?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "returns"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required category (category): is lamp; Required information (returns): exists returns",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "orison-desk",
+    "pages": [
+      {
+        "id": "page-add2510f2995f888b40a",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+        "title": "Shop Orison Desk",
+        "kind": "collection",
+        "text": "Shop Orison Desk\nSpindle lamp\n\nDesk lamps — from $68.00\n\nLedger journal\n\nNotebooks — from $18.00\n\nTrestle riser\n\nLaptop stands — from $39.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Orison Desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Orison Desk"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns after setup",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+            "role": "link",
+            "context": "Returns after setup"
+          },
+          {
+            "id": "link-3",
+            "text": "Delivery desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/shipping",
+            "role": "link",
+            "context": "Delivery desk"
+          },
+          {
+            "id": "link-4",
+            "text": "Spindle lamp",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+            "role": "link",
+            "context": "Spindle lamp\n\nDesk lamps — from $68.00"
+          },
+          {
+            "id": "link-5",
+            "text": "Ledger journal",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/ledger-journal",
+            "role": "link",
+            "context": "Ledger journal\n\nNotebooks — from $18.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Trestle riser",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+            "role": "link",
+            "context": "Trestle riser\n\nLaptop stands — from $39.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 13,
+        "status": 200
+      },
+      {
+        "id": "page-b53a8f7172e43eaeca63",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+        "title": "Spindle lamp",
+        "kind": "product",
+        "text": "Spindle lamp\n\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\n\nChoose your option\n\nMount \nBase\nClamp\n\nFinish\n Pewter Copper\nBase / Copper\n\n$82.00 USD\n\nIn stock\n\nDimmable; USB-C; no wall plug included\n\nAdd to bag\nUseful details\n\nThe mount determines power and dimming. Pewter and Copper are finish colours.\n\nOption guide\nSpindle lamp — every option\nMount Finish Price Availability Details\nBase Pewter $74.00 USD In stock Dimmable; USB-C; no wall plug included\nBase Copper $82.00 USD In stock Dimmable; USB-C; no wall plug included\nClamp Pewter $68.00 USD Sold out Not dimmable; wall plug included\nClamp Copper $76.00 USD In stock Not dimmable; wall plug included\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d",
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Orison Desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Orison Desk"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns after setup",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+            "role": "link",
+            "context": "Returns after setup"
+          },
+          {
+            "id": "link-3",
+            "text": "Delivery desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/shipping",
+            "role": "link",
+            "context": "Delivery desk"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Mount",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Base",
+                "label": "Base",
+                "disabled": false
+              },
+              {
+                "value": "Clamp",
+                "label": "Clamp",
+                "disabled": false
+              }
+            ],
+            "value": "Base",
+            "disabled": false,
+            "fieldName": "mount",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "Pewter",
+            "type": "radio",
+            "value": "Pewter",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "finish",
+            "group": "Finish"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "Copper",
+            "type": "radio",
+            "value": "Copper",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "finish",
+            "group": "Finish"
+          },
+          {
+            "id": "control-3",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      },
+      {
+        "id": "page-64b55d2735508c4ea7c4",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+        "title": "Returns after setup",
+        "kind": "policy",
+        "text": "Returns after setup\n\nWe accept returns within 14 days of delivery only when the item is unused and has not been installed. Customers pay return shipping. A lamp that has been installed is not eligible for a change-of-mind return.\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "41f732c18ad7751ab57f2caf3922318c724bf0d39c0765e07b8a71ecf4a62b00",
+        "evidenceIds": [
+          "display-4"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Orison Desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Orison Desk"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns after setup",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+            "role": "link",
+            "context": "Returns after setup"
+          },
+          {
+            "id": "link-3",
+            "text": "Delivery desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/shipping",
+            "role": "link",
+            "context": "Delivery desk"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 9,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-b53a8f7172e43eaeca63",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+        "pageId": "page-b53a8f7172e43eaeca63",
+        "name": "Spindle lamp",
+        "description": "A small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-e914f1a09a263b67a2cf",
+            "label": "Pewter / Base",
+            "options": {
+              "finish": "Pewter",
+              "mount": "Base"
+            },
+            "price": {
+              "amountMinor": 7400,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "mount": "Base",
+              "finish": "Pewter",
+              "price": "$74.00 USD",
+              "availability": "In stock",
+              "description": "A small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.",
+              "visible_facts": "Spindle lamp\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\nChoose your option\nBase / Pewter\n$74.00 USD\nIn stock\nDimmable; USB-C; no wall plug included\nUseful details\nThe mount determines power and dimming; Pewter\nOption guide\nBase\nPewter\n$74.00 USD\nIn stock\nDimmable; USB-C; no wall plug included\nBase\n$82.00 USD\nIn stock\nDimmable; USB-C; no wall plug included",
+              "colour": "Pewter"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "id": "variant-ca5d4ff1b2f431b6f993",
+            "label": "Copper / Base",
+            "options": {
+              "finish": "Copper",
+              "mount": "Base"
+            },
+            "price": {
+              "amountMinor": 7400,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "mount": "Base",
+              "finish": "Copper",
+              "price": "$74.00 USD",
+              "availability": "In stock",
+              "description": "A small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.",
+              "visible_facts": "Spindle lamp\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\nChoose your option\nBase / Copper\n$82.00 USD\nIn stock\nDimmable; USB-C; no wall plug included\nUseful details\nThe mount determines power and dimming; Copper are finish colours.\nOption guide\nBase\n$74.00 USD\nIn stock\nDimmable; USB-C; no wall plug included\nBase\nCopper\n$82.00 USD\nIn stock\nDimmable; USB-C; no wall plug included",
+              "colour": "Copper"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-3"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [
+      {
+        "id": "policy-64b55d2735508c4ea7c4",
+        "kind": "returns",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+        "title": "Returns after setup",
+        "text": "Returns after setup\n\nWe accept returns within 14 days of delivery only when the item is unused and has not been installed. Customers pay return shipping. A lamp that has been installed is not eligible for a change-of-mind return.\nAll prices USD. Availability shown for each option. Continue browsing",
+        "evidenceIds": [
+          "display-4"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+        "pageVersion": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+        "kind": "browser_display",
+        "text": "Shop Orison Desk\nSpindle lamp\n\nDesk lamps — from $68.00\n\nLedger journal\n\nNotebooks — from $18.00\n\nTrestle riser\n\nLaptop stands — from $39.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:27.023Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+        "pageVersion": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d",
+        "kind": "browser_display",
+        "text": "Spindle lamp\n\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\n\nChoose your option\n\nMount \nBase\nClamp\n\nFinish\n Pewter Copper\nBase / Pewter\n\n$74.00 USD\n\nIn stock\n\nDimmable; USB-C; no wall plug included\n\nAdd to bag\nUseful details\n\nThe mount determines power and dimming. Pewter and Copper are finish colours.\n\nOption guide\nSpindle lamp — every option\nMount Finish Price Availability Details\nBase Pewter $74.00 USD In stock Dimmable; USB-C; no wall plug included\nBase Copper $82.00 USD In stock Dimmable; USB-C; no wall plug included\nClamp Pewter $68.00 USD Sold out Not dimmable; wall plug included\nClamp Copper $76.00 USD In stock Not dimmable; wall plug included\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:27.037Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b53a8f7172e43eaeca63",
+        "variantId": "variant-e914f1a09a263b67a2cf"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+        "pageVersion": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d",
+        "kind": "browser_display",
+        "text": "Spindle lamp\n\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\n\nChoose your option\n\nMount \nBase\nClamp\n\nFinish\n Pewter Copper\nBase / Copper\n\n$82.00 USD\n\nIn stock\n\nDimmable; USB-C; no wall plug included\n\nAdd to bag\nUseful details\n\nThe mount determines power and dimming. Pewter and Copper are finish colours.\n\nOption guide\nSpindle lamp — every option\nMount Finish Price Availability Details\nBase Pewter $74.00 USD In stock Dimmable; USB-C; no wall plug included\nBase Copper $82.00 USD In stock Dimmable; USB-C; no wall plug included\nClamp Pewter $68.00 USD Sold out Not dimmable; wall plug included\nClamp Copper $76.00 USD In stock Not dimmable; wall plug included\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:27.200Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b53a8f7172e43eaeca63",
+        "variantId": "variant-ca5d4ff1b2f431b6f993"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+        "pageVersion": "41f732c18ad7751ab57f2caf3922318c724bf0d39c0765e07b8a71ecf4a62b00",
+        "kind": "browser_display",
+        "text": "Returns after setup\n\nWe accept returns within 14 days of delivery only when the item is unused and has not been installed. Customers pay return shipping. A lamp that has been installed is not eligible for a change-of-mind return.\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:27.212Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:13:26.738Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 276,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Orison Desk",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 285,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 285,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "reason": "Follow the visible “Spindle lamp” link to investigate the requested purchasing information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "depth": 1,
+      "elapsedMs": 292,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Spindle lamp",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "depth": 1,
+      "elapsedMs": 299,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "select_option",
+      "target": "Copper",
+      "reason": "Inspect a visible product option without invoking a purchase action.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "depth": 1,
+      "elapsedMs": 457,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Spindle lamp",
+      "reason": "Record the selected radio option and its visible commercial information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "depth": 1,
+      "elapsedMs": 462,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+      "reason": "Follow the visible “Returns after setup” link to investigate the requested purchasing information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+      "depth": 1,
+      "elapsedMs": 471,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-9",
+      "action": "observe",
+      "target": "Returns after setup",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+      "depth": 1,
+      "elapsedMs": 475,
+      "evidenceIds": [
+        "display-4"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-10",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+      "depth": 1,
+      "elapsedMs": 475,
+      "evidenceIds": [
+        "display-4",
+        "display-2",
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    }
+  ],
+  "evaluation": {
+    "outcome": "successful",
+    "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+    "candidates": [
+      {
+        "productId": "product-b53a8f7172e43eaeca63",
+        "variantId": "variant-e914f1a09a263b67a2cf",
+        "name": "Spindle lamp · Pewter / Base",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Observed product category/name: Spindle lamp.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          }
+        ],
+        "qualifies": true
+      },
+      {
+        "productId": "product-b53a8f7172e43eaeca63",
+        "variantId": "variant-ca5d4ff1b2f431b6f993",
+        "name": "Spindle lamp · Copper / Base",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "Observed product category/name: Spindle lamp.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [
+      {
+        "requirementId": "requirement-2",
+        "status": "satisfied",
+        "reason": "Public returns information was located: Returns after setup.",
+        "evidenceIds": [
+          "display-4"
+        ]
+      }
+    ],
+    "selectedProductIds": [
+      "product-b53a8f7172e43eaeca63"
+    ],
+    "selectedVariantIds": [
+      "variant-e914f1a09a263b67a2cf",
+      "variant-ca5d4ff1b2f431b6f993"
+    ],
+    "evidenceIds": [
+      "display-4",
+      "display-2",
+      "display-3"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 3,
+    "interactions": 4,
+    "elapsedMs": 514,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:13:26.738Z",
+  "completedAt": "2026-12-12T19:13:27.252Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

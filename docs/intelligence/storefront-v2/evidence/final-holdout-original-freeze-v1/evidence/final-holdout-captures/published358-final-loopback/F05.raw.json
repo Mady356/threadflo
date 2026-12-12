@@ -1,0 +1,1063 @@
+{
+  "schemaVersion": 2,
+  "id": "d5c2813b-ffd5-456c-8ebd-a606be8cc31c",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "orison-desk",
+    "name": "orison-desk",
+    "origin": "http://127.0.0.1:62077",
+    "startUrl": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/orison-desk/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "Compare the Grid Linen and Dot Linen Ledger journals: how much is each, and which can I order today?",
+    "intent": "compare",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "comparison",
+        "operator": "compare",
+        "value": [
+          "Grid Linen",
+          "Dot Linen Ledger journals"
+        ],
+        "hard": true,
+        "sourceText": "Compare the Grid Linen and Dot Linen Ledger journals: how much is each, and which can I order today?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "comparison"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required comparison (comparison): compare Grid Linen and Dot Linen Ledger journals",
+      "requirementIds": [
+        "requirement-1"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "orison-desk",
+    "pages": [
+      {
+        "id": "page-add2510f2995f888b40a",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+        "title": "Shop Orison Desk",
+        "kind": "collection",
+        "text": "Shop Orison Desk\nSpindle lamp\n\nDesk lamps — from $68.00\n\nLedger journal\n\nNotebooks — from $18.00\n\nTrestle riser\n\nLaptop stands — from $39.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Orison Desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Orison Desk"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns after setup",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+            "role": "link",
+            "context": "Returns after setup"
+          },
+          {
+            "id": "link-3",
+            "text": "Delivery desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/shipping",
+            "role": "link",
+            "context": "Delivery desk"
+          },
+          {
+            "id": "link-4",
+            "text": "Spindle lamp",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+            "role": "link",
+            "context": "Spindle lamp\n\nDesk lamps — from $68.00"
+          },
+          {
+            "id": "link-5",
+            "text": "Ledger journal",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/ledger-journal",
+            "role": "link",
+            "context": "Ledger journal\n\nNotebooks — from $18.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Trestle riser",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+            "role": "link",
+            "context": "Trestle riser\n\nLaptop stands — from $39.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 15,
+        "status": 200
+      },
+      {
+        "id": "page-1897c1317bb89c26400d",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/ledger-journal",
+        "title": "Ledger journal",
+        "kind": "product",
+        "text": "Ledger journal\n\nA lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested.\n\nChoose your option\n\nRuling \nRuled\nGrid\nDot\n\nCover \nPaper\nLinen\n\nRuled / Paper\n\n$18.00 USD\n\nIn stock\n\n90 gsm\n\nAdd to bag\nUseful details\n\nAll prices are for one journal. No blank-page version is offered.\n\nOption guide\nLedger journal — every option\nRuling Cover Price Availability Details\nRuled Paper $18.00 USD In stock 90 gsm\nGrid Paper $18.00 USD In stock 90 gsm\nDot Paper $18.00 USD In stock 90 gsm\nRuled Linen $24.00 USD In stock 120 gsm\nGrid Linen $24.00 USD In stock 120 gsm\nDot Linen $24.00 USD Sold out 120 gsm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "9e95175a18cbbf7154b54f324e72f8a6866f3116624ecbae6f4e5ad406ac1787",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Orison Desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Orison Desk"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns after setup",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+            "role": "link",
+            "context": "Returns after setup"
+          },
+          {
+            "id": "link-3",
+            "text": "Delivery desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/shipping",
+            "role": "link",
+            "context": "Delivery desk"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Ruling",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Ruled",
+                "label": "Ruled",
+                "disabled": false
+              },
+              {
+                "value": "Grid",
+                "label": "Grid",
+                "disabled": false
+              },
+              {
+                "value": "Dot",
+                "label": "Dot",
+                "disabled": false
+              }
+            ],
+            "value": "Ruled",
+            "disabled": false,
+            "fieldName": "ruling",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "combobox",
+            "name": "Cover",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Paper",
+                "label": "Paper",
+                "disabled": false
+              },
+              {
+                "value": "Linen",
+                "label": "Linen",
+                "disabled": false
+              }
+            ],
+            "value": "Paper",
+            "disabled": false,
+            "fieldName": "cover",
+            "group": ""
+          },
+          {
+            "id": "control-2",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 8,
+        "status": 200
+      },
+      {
+        "id": "page-b53a8f7172e43eaeca63",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+        "title": "Spindle lamp",
+        "kind": "product",
+        "text": "Spindle lamp\n\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\n\nChoose your option\n\nMount \nBase\nClamp\n\nFinish\n Pewter Copper\nClamp / Copper\n\n$76.00 USD\n\nIn stock\n\nNot dimmable; wall plug included\n\nAdd to bag\nUseful details\n\nThe mount determines power and dimming. Pewter and Copper are finish colours.\n\nOption guide\nSpindle lamp — every option\nMount Finish Price Availability Details\nBase Pewter $74.00 USD In stock Dimmable; USB-C; no wall plug included\nBase Copper $82.00 USD In stock Dimmable; USB-C; no wall plug included\nClamp Pewter $68.00 USD Sold out Not dimmable; wall plug included\nClamp Copper $76.00 USD In stock Not dimmable; wall plug included\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d",
+        "evidenceIds": [
+          "display-3",
+          "display-4",
+          "display-5"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Orison Desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Orison Desk"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns after setup",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+            "role": "link",
+            "context": "Returns after setup"
+          },
+          {
+            "id": "link-3",
+            "text": "Delivery desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/shipping",
+            "role": "link",
+            "context": "Delivery desk"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Mount",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Base",
+                "label": "Base",
+                "disabled": false
+              },
+              {
+                "value": "Clamp",
+                "label": "Clamp",
+                "disabled": false
+              }
+            ],
+            "value": "Clamp",
+            "disabled": false,
+            "fieldName": "mount",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "Pewter",
+            "type": "radio",
+            "value": "Pewter",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "finish",
+            "group": "Finish"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "Copper",
+            "type": "radio",
+            "value": "Copper",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "finish",
+            "group": "Finish"
+          },
+          {
+            "id": "control-3",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      },
+      {
+        "id": "page-32b4980f9de17c8dbc70",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+        "title": "Trestle riser",
+        "kind": "product",
+        "text": "Trestle riser\n\nA fixed-height laptop riser for laptops up to 15 inches. Each top is 28 cm wide. Low versions leave 5 cm below the top; Tall versions are designed to store an external keyboard beneath.\n\nChoose your option\nHeight\n Low Tall\nFinish\n Ash Charcoal\nTall / Charcoal\n\n$52.00 USD\n\nIn stock\n\n12 cm keyboard clearance\n\nAdd to bag\nUseful details\n\nMeasured keyboard clearance: Low Ash 5 cm; Low Charcoal 5 cm; Tall Ash 12 cm; Tall Charcoal 12 cm. Assembly guide note for Tall Ash: keyboard clearance is 14 cm. Please contact us if clearance is critical.\n\nOption guide\nTrestle riser — every option\nHeight Finish Price Availability Details\nLow Ash $39.00 USD In stock 5 cm keyboard clearance\nTall Ash $49.00 USD In stock 12 cm measured clearance; assembly guide says 14 cm\nLow Charcoal $42.00 USD Sold out 5 cm keyboard clearance\nTall Charcoal $52.00 USD In stock 12 cm keyboard clearance\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "e145dcba2882c5b4d278dd4b83e23df860a023c5757e8f57bd9712e778451479",
+        "evidenceIds": [
+          "display-6",
+          "display-7",
+          "display-8"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Orison Desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Orison Desk"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns after setup",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/returns",
+            "role": "link",
+            "context": "Returns after setup"
+          },
+          {
+            "id": "link-3",
+            "text": "Delivery desk",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/pages/shipping",
+            "role": "link",
+            "context": "Delivery desk"
+          },
+          {
+            "id": "link-4",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "radio",
+            "name": "Low",
+            "type": "radio",
+            "value": "Low",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "height",
+            "group": "Height"
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "Tall",
+            "type": "radio",
+            "value": "Tall",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "height",
+            "group": "Height"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "Ash",
+            "type": "radio",
+            "value": "Ash",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "finish",
+            "group": "Finish"
+          },
+          {
+            "id": "control-3",
+            "role": "radio",
+            "name": "Charcoal",
+            "type": "radio",
+            "value": "Charcoal",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "finish",
+            "group": "Finish"
+          },
+          {
+            "id": "control-4",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 9,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-1897c1317bb89c26400d",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/ledger-journal",
+        "pageId": "page-1897c1317bb89c26400d",
+        "name": "Ledger journal",
+        "description": "A lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-e5bd10893dbeeda6dbec",
+            "label": "Default",
+            "options": {},
+            "price": {
+              "amountMinor": 1800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "ruling": "Ruled",
+              "cover": "Paper",
+              "price": "$18.00 USD",
+              "availability": "In stock",
+              "description": "A lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested.",
+              "visible_facts": "Ledger journal\nA lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested.\nChoose your option\nRuled / Paper\n$18.00 USD\nIn stock\n90 gsm\nUseful details\nAll prices are for one journal. No blank-page version is offered.\nOption guide\nRuled\nPaper\n$18.00 USD\nIn stock\n90 gsm\nGrid\nPaper\n$18.00 USD\nIn stock\n90 gsm\nDot\nPaper\n$18.00 USD\nIn stock\n90 gsm\nRuled\nLinen\n$24.00 USD\nIn stock\n120 gsm\nGrid\nLinen\n$24.00 USD\nIn stock\n120 gsm\nDot\nLinen\n$24.00 USD\nSold out\n120 gsm"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-b53a8f7172e43eaeca63",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+        "pageId": "page-b53a8f7172e43eaeca63",
+        "name": "Spindle lamp",
+        "description": "A small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-e914f1a09a263b67a2cf",
+            "label": "Pewter / Base",
+            "options": {
+              "finish": "Pewter",
+              "mount": "Base"
+            },
+            "price": {
+              "amountMinor": 7400,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "mount": "Base",
+              "finish": "Pewter",
+              "price": "$74.00 USD",
+              "availability": "In stock",
+              "description": "A small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.",
+              "visible_facts": "Spindle lamp\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\nChoose your option\nBase / Pewter\n$74.00 USD\nIn stock\nDimmable; USB-C; no wall plug included\nUseful details\nThe mount determines power and dimming; Pewter\nOption guide\nBase\nPewter\n$74.00 USD\nIn stock\nDimmable; USB-C; no wall plug included\nBase\n$82.00 USD\nIn stock\nDimmable; USB-C; no wall plug included",
+              "colour": "Pewter"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-3",
+              "display-4",
+              "display-5"
+            ]
+          },
+          {
+            "id": "variant-5aa4923f4c499bf6ec80",
+            "label": "Pewter / Clamp",
+            "options": {
+              "finish": "Pewter",
+              "mount": "Clamp"
+            },
+            "price": {
+              "amountMinor": 6800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-4"
+              ]
+            },
+            "availability": "sold_out",
+            "attributes": {
+              "mount": "Clamp",
+              "finish": "Pewter",
+              "price": "$68.00 USD",
+              "availability": "Sold out",
+              "description": "A small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.",
+              "visible_facts": "Spindle lamp\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\nChoose your option\nClamp / Pewter\n$68.00 USD\nSold out\nNot dimmable; wall plug included\nUseful details\nThe mount determines power and dimming; Pewter\nOption guide\nClamp\nPewter\n$68.00 USD\nSold out\nNot dimmable; wall plug included\nClamp\n$76.00 USD\nIn stock\nNot dimmable; wall plug included",
+              "colour": "Pewter"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-4"
+            ]
+          },
+          {
+            "id": "variant-7ecc1aa0309d86065aee",
+            "label": "Copper / Clamp",
+            "options": {
+              "finish": "Copper",
+              "mount": "Clamp"
+            },
+            "price": {
+              "amountMinor": 6800,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-5"
+              ]
+            },
+            "availability": "sold_out",
+            "attributes": {
+              "mount": "Clamp",
+              "finish": "Copper",
+              "price": "$68.00 USD",
+              "availability": "Sold out",
+              "description": "A small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.",
+              "visible_facts": "Spindle lamp\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\nChoose your option\nClamp / Copper\n$76.00 USD\nIn stock\nNot dimmable; wall plug included\nUseful details\nThe mount determines power and dimming; Copper are finish colours.\nOption guide\nClamp\n$68.00 USD\nSold out\nNot dimmable; wall plug included\nClamp\nCopper\n$76.00 USD\nIn stock\nNot dimmable; wall plug included",
+              "colour": "Copper"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-5"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-3",
+          "display-4",
+          "display-5"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-32b4980f9de17c8dbc70",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+        "pageId": "page-32b4980f9de17c8dbc70",
+        "name": "Trestle riser",
+        "description": "A fixed-height laptop riser for laptops up to 15 inches. Each top is 28 cm wide. Low versions leave 5 cm below the top; Tall versions are designed to store an external keyboard beneath.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-b48e03f3de8a46b40790",
+            "label": "Ash",
+            "options": {
+              "finish": "Ash"
+            },
+            "price": {
+              "amountMinor": 3900,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-7"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "height": "Low",
+              "finish": "Ash",
+              "price": "$39.00 USD",
+              "availability": "In stock",
+              "measured keyboard clearance": "Low Ash 5 cm",
+              "description": "A fixed-height laptop riser for laptops up to 15 inches. Each top is 28 cm wide. Low versions leave 5 cm below the top; Tall versions are designed to store an external keyboard beneath.",
+              "visible_facts": "Trestle riser\nA fixed-height laptop riser for laptops up to 15 inches. Each top is 28 cm wide. Low versions leave 5 cm below the top; Tall versions are designed to store an external keyboard beneath.\nChoose your option\nTall / Ash\n$49.00 USD\nIn stock\n12 cm measured clearance; assembly guide says 14 cm\nUseful details\nMeasured keyboard clearance: Low Ash 5 cm; Low Charcoal 5 cm; Tall Ash 12 cm; Tall Charcoal 12 cm. Assembly guide note for Tall Ash: keyboard clearance is 14 cm. Please contact us if clearance is critical.\nOption guide\nLow\nAsh\n$39.00 USD\nIn stock\n5 cm keyboard clearance\nTall\nAsh\n$49.00 USD\nIn stock\n12 cm measured clearance; assembly guide says 14 cm",
+              "colour": "Ash"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-7"
+            ]
+          },
+          {
+            "id": "variant-0da11733b3d978c0eadf",
+            "label": "Charcoal",
+            "options": {
+              "finish": "Charcoal"
+            },
+            "price": {
+              "amountMinor": 4200,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-8"
+              ]
+            },
+            "availability": "sold_out",
+            "attributes": {
+              "height": "Low",
+              "finish": "Charcoal",
+              "price": "$42.00 USD",
+              "availability": "Sold out",
+              "measured keyboard clearance": "Low Ash 5 cm",
+              "description": "A fixed-height laptop riser for laptops up to 15 inches. Each top is 28 cm wide. Low versions leave 5 cm below the top; Tall versions are designed to store an external keyboard beneath.",
+              "visible_facts": "Trestle riser\nA fixed-height laptop riser for laptops up to 15 inches. Each top is 28 cm wide. Low versions leave 5 cm below the top; Tall versions are designed to store an external keyboard beneath.\nChoose your option\nTall / Charcoal\n$52.00 USD\nIn stock\n12 cm keyboard clearance\nUseful details\nMeasured keyboard clearance: Low Ash 5 cm; Low Charcoal 5 cm; Tall Ash 12 cm; Tall Charcoal 12 cm. Assembly guide note for Tall Ash: keyboard clearance is 14 cm. Please contact us if clearance is critical.\nOption guide\nLow\nCharcoal\n$42.00 USD\nSold out\n5 cm keyboard clearance\nTall\nCharcoal\n$52.00 USD\nIn stock\n12 cm keyboard clearance",
+              "colour": "Charcoal"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-8"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-6",
+          "display-7",
+          "display-8"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+        "pageVersion": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+        "kind": "browser_display",
+        "text": "Shop Orison Desk\nSpindle lamp\n\nDesk lamps — from $68.00\n\nLedger journal\n\nNotebooks — from $18.00\n\nTrestle riser\n\nLaptop stands — from $39.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:17.122Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/ledger-journal",
+        "pageVersion": "9e95175a18cbbf7154b54f324e72f8a6866f3116624ecbae6f4e5ad406ac1787",
+        "kind": "browser_display",
+        "text": "Ledger journal\n\nA lay-flat journal with Ruled, Grid or Dot pages. Paper covers have 90 gsm paper. Linen covers have 120 gsm paper. The paper has been tested with ballpoint pens only; fountain-pen bleed-through has not been tested.\n\nChoose your option\n\nRuling \nRuled\nGrid\nDot\n\nCover \nPaper\nLinen\n\nRuled / Paper\n\n$18.00 USD\n\nIn stock\n\n90 gsm\n\nAdd to bag\nUseful details\n\nAll prices are for one journal. No blank-page version is offered.\n\nOption guide\nLedger journal — every option\nRuling Cover Price Availability Details\nRuled Paper $18.00 USD In stock 90 gsm\nGrid Paper $18.00 USD In stock 90 gsm\nDot Paper $18.00 USD In stock 90 gsm\nRuled Linen $24.00 USD In stock 120 gsm\nGrid Linen $24.00 USD In stock 120 gsm\nDot Linen $24.00 USD Sold out 120 gsm\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:17.137Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-1897c1317bb89c26400d",
+        "variantId": "variant-e5bd10893dbeeda6dbec"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+        "pageVersion": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d",
+        "kind": "browser_display",
+        "text": "Spindle lamp\n\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\n\nChoose your option\n\nMount \nBase\nClamp\n\nFinish\n Pewter Copper\nBase / Pewter\n\n$74.00 USD\n\nIn stock\n\nDimmable; USB-C; no wall plug included\n\nAdd to bag\nUseful details\n\nThe mount determines power and dimming. Pewter and Copper are finish colours.\n\nOption guide\nSpindle lamp — every option\nMount Finish Price Availability Details\nBase Pewter $74.00 USD In stock Dimmable; USB-C; no wall plug included\nBase Copper $82.00 USD In stock Dimmable; USB-C; no wall plug included\nClamp Pewter $68.00 USD Sold out Not dimmable; wall plug included\nClamp Copper $76.00 USD In stock Not dimmable; wall plug included\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:17.151Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b53a8f7172e43eaeca63",
+        "variantId": "variant-e914f1a09a263b67a2cf"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+        "pageVersion": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d",
+        "kind": "browser_display",
+        "text": "Spindle lamp\n\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\n\nChoose your option\n\nMount \nBase\nClamp\n\nFinish\n Pewter Copper\nClamp / Pewter\n\n$68.00 USD\n\nSold out\n\nNot dimmable; wall plug included\n\nAdd to bag\nUseful details\n\nThe mount determines power and dimming. Pewter and Copper are finish colours.\n\nOption guide\nSpindle lamp — every option\nMount Finish Price Availability Details\nBase Pewter $74.00 USD In stock Dimmable; USB-C; no wall plug included\nBase Copper $82.00 USD In stock Dimmable; USB-C; no wall plug included\nClamp Pewter $68.00 USD Sold out Not dimmable; wall plug included\nClamp Copper $76.00 USD In stock Not dimmable; wall plug included\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:17.289Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b53a8f7172e43eaeca63",
+        "variantId": "variant-5aa4923f4c499bf6ec80"
+      },
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+        "pageVersion": "6f20a8bd680ff4fce9e37b986a3a510a45f5b241aa3246c9d4c3dd3a7436c65d",
+        "kind": "browser_display",
+        "text": "Spindle lamp\n\nA small task light in two mount styles. Base-mounted lamps are dimmable and powered by USB-C; a wall plug is not included. Clamp-mounted lamps include a mains wall plug and are not dimmable.\n\nChoose your option\n\nMount \nBase\nClamp\n\nFinish\n Pewter Copper\nClamp / Copper\n\n$76.00 USD\n\nIn stock\n\nNot dimmable; wall plug included\n\nAdd to bag\nUseful details\n\nThe mount determines power and dimming. Pewter and Copper are finish colours.\n\nOption guide\nSpindle lamp — every option\nMount Finish Price Availability Details\nBase Pewter $74.00 USD In stock Dimmable; USB-C; no wall plug included\nBase Copper $82.00 USD In stock Dimmable; USB-C; no wall plug included\nClamp Pewter $68.00 USD Sold out Not dimmable; wall plug included\nClamp Copper $76.00 USD In stock Not dimmable; wall plug included\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:17.435Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-b53a8f7172e43eaeca63",
+        "variantId": "variant-7ecc1aa0309d86065aee"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+        "pageVersion": "e145dcba2882c5b4d278dd4b83e23df860a023c5757e8f57bd9712e778451479",
+        "kind": "browser_display",
+        "text": "Trestle riser\n\nA fixed-height laptop riser for laptops up to 15 inches. Each top is 28 cm wide. Low versions leave 5 cm below the top; Tall versions are designed to store an external keyboard beneath.\n\nChoose your option\nHeight\n Low Tall\nFinish\n Ash Charcoal\nLow / Ash\n\n$39.00 USD\n\nIn stock\n\n5 cm keyboard clearance\n\nAdd to bag\nUseful details\n\nMeasured keyboard clearance: Low Ash 5 cm; Low Charcoal 5 cm; Tall Ash 12 cm; Tall Charcoal 12 cm. Assembly guide note for Tall Ash: keyboard clearance is 14 cm. Please contact us if clearance is critical.\n\nOption guide\nTrestle riser — every option\nHeight Finish Price Availability Details\nLow Ash $39.00 USD In stock 5 cm keyboard clearance\nTall Ash $49.00 USD In stock 12 cm measured clearance; assembly guide says 14 cm\nLow Charcoal $42.00 USD Sold out 5 cm keyboard clearance\nTall Charcoal $52.00 USD In stock 12 cm keyboard clearance\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:17.448Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-32b4980f9de17c8dbc70",
+        "variantId": "variant-b48e03f3de8a46b40790"
+      },
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+        "pageVersion": "e145dcba2882c5b4d278dd4b83e23df860a023c5757e8f57bd9712e778451479",
+        "kind": "browser_display",
+        "text": "Trestle riser\n\nA fixed-height laptop riser for laptops up to 15 inches. Each top is 28 cm wide. Low versions leave 5 cm below the top; Tall versions are designed to store an external keyboard beneath.\n\nChoose your option\nHeight\n Low Tall\nFinish\n Ash Charcoal\nTall / Ash\n\n$49.00 USD\n\nIn stock\n\n12 cm measured clearance; assembly guide says 14 cm\n\nAdd to bag\nUseful details\n\nMeasured keyboard clearance: Low Ash 5 cm; Low Charcoal 5 cm; Tall Ash 12 cm; Tall Charcoal 12 cm. Assembly guide note for Tall Ash: keyboard clearance is 14 cm. Please contact us if clearance is critical.\n\nOption guide\nTrestle riser — every option\nHeight Finish Price Availability Details\nLow Ash $39.00 USD In stock 5 cm keyboard clearance\nTall Ash $49.00 USD In stock 12 cm measured clearance; assembly guide says 14 cm\nLow Charcoal $42.00 USD Sold out 5 cm keyboard clearance\nTall Charcoal $52.00 USD In stock 12 cm keyboard clearance\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:17.617Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-32b4980f9de17c8dbc70",
+        "variantId": "variant-b48e03f3de8a46b40790"
+      },
+      {
+        "id": "display-8",
+        "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+        "pageVersion": "e145dcba2882c5b4d278dd4b83e23df860a023c5757e8f57bd9712e778451479",
+        "kind": "browser_display",
+        "text": "Trestle riser\n\nA fixed-height laptop riser for laptops up to 15 inches. Each top is 28 cm wide. Low versions leave 5 cm below the top; Tall versions are designed to store an external keyboard beneath.\n\nChoose your option\nHeight\n Low Tall\nFinish\n Ash Charcoal\nTall / Charcoal\n\n$52.00 USD\n\nIn stock\n\n12 cm keyboard clearance\n\nAdd to bag\nUseful details\n\nMeasured keyboard clearance: Low Ash 5 cm; Low Charcoal 5 cm; Tall Ash 12 cm; Tall Charcoal 12 cm. Assembly guide note for Tall Ash: keyboard clearance is 14 cm. Please contact us if clearance is critical.\n\nOption guide\nTrestle riser — every option\nHeight Finish Price Availability Details\nLow Ash $39.00 USD In stock 5 cm keyboard clearance\nTall Ash $49.00 USD In stock 12 cm measured clearance; assembly guide says 14 cm\nLow Charcoal $42.00 USD Sold out 5 cm keyboard clearance\nTall Charcoal $52.00 USD In stock 12 cm keyboard clearance\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:13:17.770Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-32b4980f9de17c8dbc70",
+        "variantId": "variant-0da11733b3d978c0eadf"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:13:16.792Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 312,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Orison Desk",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 330,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "Inspect the named or contextually identified comparison subjects, then stop once the declared comparison has evidence.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 330,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/ledger-journal",
+      "reason": "Follow the visible “Ledger journal” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/ledger-journal",
+      "depth": 1,
+      "elapsedMs": 339,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Ledger journal",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/ledger-journal",
+      "depth": 1,
+      "elapsedMs": 345,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "reason": "Follow the visible “Spindle lamp” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "depth": 1,
+      "elapsedMs": 353,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Spindle lamp",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "depth": 1,
+      "elapsedMs": 359,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "select_option",
+      "target": "Mount",
+      "reason": "Check this displayed variant's own price, availability and specifications.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "depth": 1,
+      "elapsedMs": 493,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-9",
+      "action": "observe",
+      "target": "Spindle lamp",
+      "reason": "Record the facts actually displayed after the variant selection.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "depth": 1,
+      "elapsedMs": 497,
+      "evidenceIds": [
+        "display-4"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-10",
+      "action": "select_option",
+      "target": "Copper",
+      "reason": "Inspect a visible product option without invoking a purchase action.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "depth": 1,
+      "elapsedMs": 640,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-11",
+      "action": "observe",
+      "target": "Spindle lamp",
+      "reason": "Record the selected radio option and its visible commercial information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/spindle-lamp",
+      "depth": 1,
+      "elapsedMs": 643,
+      "evidenceIds": [
+        "display-5"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-12",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+      "reason": "Follow the visible “Trestle riser” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+      "depth": 1,
+      "elapsedMs": 652,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-13",
+      "action": "observe",
+      "target": "Trestle riser",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+      "depth": 1,
+      "elapsedMs": 657,
+      "evidenceIds": [
+        "display-6"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-14",
+      "action": "select_option",
+      "target": "Tall",
+      "reason": "Inspect a visible product option without invoking a purchase action.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+      "depth": 1,
+      "elapsedMs": 819,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-15",
+      "action": "observe",
+      "target": "Trestle riser",
+      "reason": "Record the selected radio option and its visible commercial information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+      "depth": 1,
+      "elapsedMs": 825,
+      "evidenceIds": [
+        "display-7"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-16",
+      "action": "select_option",
+      "target": "Charcoal",
+      "reason": "Inspect a visible product option without invoking a purchase action.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+      "depth": 1,
+      "elapsedMs": 969,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-17",
+      "action": "observe",
+      "target": "Trestle riser",
+      "reason": "Record the selected radio option and its visible commercial information.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+      "depth": 1,
+      "elapsedMs": 978,
+      "evidenceIds": [
+        "display-8"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-18",
+      "action": "stop",
+      "target": "comparison",
+      "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+      "url": "http://127.0.0.1:62077/storefront-lab/orison-desk/products/trestle-riser",
+      "depth": 1,
+      "elapsedMs": 978,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "evidence_unavailable",
+    "summary": "Required product or policy information was not established by the observed public pages.",
+    "candidates": [
+      {
+        "productId": "product-1897c1317bb89c26400d",
+        "variantId": "variant-e5bd10893dbeeda6dbec",
+        "name": "Ledger journal · Default",
+        "checks": [],
+        "qualifies": false
+      }
+    ],
+    "checks": [
+      {
+        "requirementId": "requirement-1",
+        "status": "unknown",
+        "reason": "Every named comparison product was not independently observed.",
+        "evidenceIds": []
+      }
+    ],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 4,
+    "interactions": 8,
+    "elapsedMs": 1032,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:13:16.792Z",
+  "completedAt": "2026-12-12T19:13:17.824Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "comparison",
+    "variantSelection": "all_relevant",
+    "reason": "Inspect the named or contextually identified comparison subjects, then stop once the declared comparison has evidence."
+  }
+}

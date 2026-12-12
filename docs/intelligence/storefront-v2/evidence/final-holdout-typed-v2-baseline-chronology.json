@@ -1,0 +1,16 @@
+{
+  "recordedAt": "2026-12-12T19:34:09.671336+00:00",
+  "label": "published358-typed-v2",
+  "manifestSha256": "ee48c9dde0be7936427e086f507068dacaa79f7008535c214de899982b136bc2",
+  "typedFreezeSha256": "5e45a323cfe7e05e248f13ff2009fdd998e2fce924ab00e1c184347e150a0755",
+  "rawReceiptsVerified": 24,
+  "allFrozenSourcesUnchanged": true,
+  "newCaptureCommandOracleLoaded": false,
+  "semanticAudit": "Paused pending final immutable candidate capture; no quality disclosure",
+  "wholeRepositoryTscAfterArchiveRelocation": {
+    "command": "node node_modules/typescript/bin/tsc --noEmit --incremental false --pretty false",
+    "exitCode": 0
+  },
+  "chromeReleased": true,
+  "supersededPreflightArtifactsPreserved": true
+}

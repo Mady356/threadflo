@@ -1,0 +1,21 @@
+{
+  "recordedAt": "2026-12-12T19:33:04.716841+00:00",
+  "typedFreezeUnchangedSha256": "5e45a323cfe7e05e248f13ff2009fdd998e2fce924ab00e1c184347e150a0755",
+  "relocatedHistoricalTypescriptSources": [
+    {
+      "originalArchivePath": "authoring/lib/storefront-final-holdout/types.ts",
+      "archivedPath": "authoring/lib/storefront-final-holdout/types.ts.original.txt",
+      "sha256": "250f700bb24382426af1ffbae4fb213456cc7684cbee021ca530a9edb4782af2"
+    },
+    {
+      "originalArchivePath": "authoring/scripts/storefront-v2-final-holdout-benchmark.ts",
+      "archivedPath": "authoring/scripts/storefront-v2-final-holdout-benchmark.ts.original.txt",
+      "sha256": "0d2a23a3eba4c9a595deeabbeb4d8372cb689daa335ebbbf99cdbe33ef3176cd"
+    }
+  ],
+  "originalArchiveManifestSha256": "c6678f03edeb0ca862093d3435e8e574e1d7b803849f30b0d4eaabe98d49fbd1",
+  "currentArchiveManifestSha256": "b219d371ef6faf40dab491b5a64f6b124f01b49f62fcfff6a0e9da79c00cdef5",
+  "allOriginalFrozenHashesVerified": true,
+  "compilerExclusionsChanged": false,
+  "captureNotStarted": true
+}

@@ -41,10 +41,24 @@ function observedConflict(product: ProductObservation, variant: VariantObservati
     return false;
   });
 }
-const categoryAliases: Record<string, string[]> = { cap: ["cap", "hat", "headwear"], eyewear: ["eyewear", "sunglasses", "glasses", "frame", "spectacles"], "t-shirt": ["t-shirt", "t shirt", "tee"], top: ["top", "blouse"], trousers: ["trousers", "pants"], bag: ["bag", "tote", "crossbody", "carryall", "handbag", "satchel", "purse"], cookware: ["cookware", "pan", "saucepan", "casserole", "roaster", "steamer", "skillet", "frying pan"], footwear: ["shoe", "footwear", "trainer"], mug: ["mug", "cup"], lamp: ["lamp", "lighting"], vase: ["vase", "planter"], plate: ["plate", "dinnerware"], chair: ["chair", "seating"], shelf: ["shelf", "shelving"], shirt: ["shirt", "overshirt"], dress: ["dress"], jacket: ["jacket", "coat"], scarf: ["scarf"], bottle: ["bottle", "flask"], blanket: ["blanket", "throw"], cushion: ["cushion", "pillow"] };
+const categoryAliases: Record<string, string[]> = { lunchbox:["lunchbox","lunch box"], lantern:["lantern"], bowl:["bowl","serving bowl"], cap: ["cap", "hat", "headwear"], eyewear: ["eyewear", "sunglasses", "glasses", "frame", "spectacles"], "t-shirt": ["t-shirt", "t shirt", "tee"], top: ["top", "blouse"], trousers: ["trousers", "pants"], bag: ["bag", "tote", "crossbody", "carryall", "handbag", "satchel", "purse"], cookware: ["cookware", "pan", "saucepan", "casserole", "roaster", "steamer", "skillet", "frying pan"], footwear: ["shoe", "footwear", "trainer"], mug: ["mug", "cup"], lamp: ["lamp", "lighting"], vase: ["vase", "planter"], plate: ["plate", "dinnerware"], chair: ["chair", "seating"], shelf: ["shelf", "shelving"], shirt: ["shirt", "overshirt"], dress: ["dress"], jacket: ["jacket", "coat"], scarf: ["scarf"], bottle: ["bottle", "flask"], blanket: ["blanket", "throw"], cushion: ["cushion", "pillow"] };
 function contains(value: string, wanted: string) {
   const target = words(wanted), actual = words(value);
   return Boolean(target && new RegExp(`(?:^| )${escapeRegExp(target)}(?:s|es)?(?: |$)`, "i").test(actual));
+}
+function sameProductName(left:string,right:string) {
+  const a=words(left).split(" "),b=words(right).split(" ");if(a.length!==b.length||!a.length)return false;
+  if(a.every((word,index)=>word===b[index]))return true;
+  if(a.slice(0,-1).some((word,index)=>word!==b[index]))return false;
+  const last=a.at(-1)!,other=b.at(-1)!,forms=(value:string)=>[value+"s",value+"es",...( /[^aeiou]y$/.test(value)?[value.slice(0,-1)+"ies"]:[])];
+  if(a.length<2&&!Object.values(categoryAliases).flat().some(value=>[last,other].includes(words(value))))return false;
+  return forms(last).includes(other)||forms(other).includes(last);
+}
+function selectedOptionMatches(variant:VariantObservation,wanted:string) {
+  const canonicalOption=(value:string)=>cleanOption(value).toLowerCase().replace(/(\d)\s*(mah|cm|mm|ml|kg|oz|in|g|l)\b/gi,"$1 $2").replace(/\s+/g," ").trim();
+  const target=canonicalOption(wanted);if(!target)return false;
+  const pattern=new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegExp(target).replace(/ /g,"\\s+")}(?=$|[^\\p{L}\\p{N}])`,"iu");
+  return [...Object.values(variant.options),variant.label].some(value=>pattern.test(canonicalOption(value)));
 }
 function check(requirement: Requirement, status: RequirementCheck["status"], reason: string, evidenceIds: string[]): RequirementCheck {
   return { requirementId: requirement.id, status, reason, evidenceIds: unique(evidenceIds) };
@@ -54,8 +68,8 @@ function variantAttribute(_product: ProductObservation, variant: VariantObservat
     colour: ["colour", "color", "colourway", "colorway", "shade", "finish"], material: ["material", "fabric", "fibre", "fiber", "composition", "made of"],
     closure: ["closure", "fastening", "buckle", "strap closure"], adjustability: ["adjustability", "adjustable", "adjustment", "closure", "fastening"], intended_use: ["intended_use", "use", "suitable for", "purpose"], size: ["size", "sizing"],
     care: ["care", "care instructions", "cleaning", "washing"], machine_wash: ["care", "care instructions", "washing", "machine wash"], foldability: ["foldability", "packability", "folding", "foldable"], carry_style: ["carry style", "carrying style", "style"], dishwasher: ["dishwasher", "dishwasher safe", "dishwasher suitability"], microwave: ["microwave", "microwave safe", "microwave suitability"],
-    waterproof: ["waterproof", "weather protection", "weather resistance"], pockets: ["pockets", "pocket", "pocket detail", "pocket information"],
-    width: ["width", "overall width", "wide"], depth: ["depth", "overall depth", "deep"], height: ["height", "overall height", "tall"], length: ["length", "overall length", "long"], capacity: ["capacity", "volume", "holding capacity"], strap_length: ["strap length", "strap range", "adjustable strap length"],
+    waterproof: ["waterproof", "weather protection", "weather resistance"], pockets: ["pockets", "pocket", "pocket detail", "pocket information"], sleeve_length:["sleeve length","sleeves","sleeve"], lining:["lining","lined","lining construction"], lid:["lid","lid included","includes lid"], replaceable_battery:["replaceable battery","battery replaceable","battery replaceability"], rechargeable:["rechargeable","rechargeability"], cable_included:["cable included","usb-c cable included","included cable"], wall_charger:["wall charger","wall charger included","charger included"], oven_safe:["oven safe","oven suitability"], laptop_screen_size:["laptop sleeve","laptop screen size","laptop size","laptop capacity"], battery_capacity:["battery capacity","battery","battery size"], weight:["weight","product weight","item weight"],
+    width: ["width", "overall width", "wide"], depth: ["depth", "overall depth", "deep"], height: ["height", "overall height", "tall"], length: ["length", "overall length", "long"], capacity: ["capacity", "volume", "holding capacity"], charging_time:["charging time","charge time","time to charge","full charge time","charging duration"], mature_height:["mature height","expected mature height","height at maturity"], country_of_manufacture:["country of manufacture","manufacturing country","made in","manufactured in"], cold_retention:["cold retention","cold duration","keeps cold","keeps drinks cold"], heat_retention:["heat retention","hot retention","keeps hot","keeps drinks hot"], water_resistance:["water resistance","water resistant","weather resistance"], pet_safe:["pet safe","pet safety"], detachable_spout:["detachable spout","spout"], strap_length: ["strap length", "strap range", "adjustable strap length"],
     connector: ["connector", "input", "power connection", "connection", "charging port"], light_colour: ["light colour", "light color", "light temperature", "colour temperature", "color temperature"],
     ip_rating: ["ip rating", "ingress protection", "water resistance rating"], installation: ["installation", "installation restrictions", "use"], adapter: ["adapter", "power adapter"], plug: ["plug", "power plug"], bulb: ["bulb", "included bulb"], warranty_duration: ["warranty duration", "warranty period", "warranty"], connectivity: ["connectivity", "connection", "wireless", "wired"],
   };
@@ -205,7 +219,7 @@ function scopedMeasure(product: ProductObservation, variant: VariantObservation,
   return undefined;
 }
 function exactMeasure(value: string | number, unit: string): { numerator: bigint; denominator: bigint; dimension: string } | undefined {
-  const factors: Record<string, [number, string]> = { nm: [1, "length"], um: [1000, "length"], mm: [1000000, "length"], cm: [10000000, "length"], m: [1000000000, "length"], in: [25400000, "length"], percent: [1,"percentage"], ml: [1000, "volume"], l: [1000000, "volume"], s: [1000,"time"], min: [60000,"time"], h: [3600000,"time"], hz: [1,"frequency"], khz: [1000,"frequency"], mhz: [1000000,"frequency"], c: [1,"temperature-c"], f: [1,"temperature-f"], count: [1,"count"], g: [1000000000,"mass"], kg: [1000000000000,"mass"], lb:[453592370000,"mass"],oz:[28349523125,"mass"] };
+  const factors: Record<string, [number, string]> = { nm: [1, "length"], um: [1000, "length"], mm: [1000000, "length"], cm: [10000000, "length"], m: [1000000000, "length"], in: [25400000, "length"], percent: [1,"percentage"], ml: [1000, "volume"], l: [1000000, "volume"], mah:[1,"electric-charge-mah"], s: [1000,"time"], min: [60000,"time"], h: [3600000,"time"], hz: [1,"frequency"], khz: [1000,"frequency"], mhz: [1000000,"frequency"], c: [1,"temperature-c"], f: [1,"temperature-f"], count: [1,"count"], eu:[1,"shoe-size-eu"], lm:[1,"luminous-flux"], g: [1000000000,"mass"], kg: [1000000000000,"mass"], lb:[453592370000,"mass"],oz:[28349523125,"mass"] };
   const factor = own(factors, unit), text = String(value), parts = text.match(/^(-?\d+)(?:\.(\d{1,6}))?$/); if (!factor || !parts || text.startsWith("-") && !factor[1].startsWith("temperature")) return undefined;
   const fraction = parts[2] || ""; return { numerator: BigInt(parts[1] + fraction) * BigInt(factor[0]), denominator: 10n ** BigInt(fraction.length), dimension: factor[1] };
 }
@@ -214,44 +228,52 @@ function compareMeasure(left: string, leftUnit: string, right: string | number, 
   const difference = a.numerator * b.denominator - b.numerator * a.denominator; return difference < 0n ? -1 : difference > 0n ? 1 : 0;
 }
 
-type NumericAssertion = { min: string; max: string; unit: string; role: "is" | "limit" | "range" | "not"; source: string; text: string; evidenceIds: string[] };
+type NumericAssertion = { min: string; max: string; unit: string; context?: string; role: "is" | "limit" | "range" | "not"; source: string; text: string; evidenceIds: string[] };
 function numericUnit(raw: string) {
   const value = raw.trim() === "%" ? "percent" : normalized(raw).replace(/°\s*/g, "").replace(/^[µμ]m$/, "um");
-  const aliases: Record<string,string> = { nanometer:"nm",nanometers:"nm",nanometre:"nm",nanometres:"nm",millimeter:"mm",millimeters:"mm",millimetre:"mm",millimetres:"mm",centimeter:"cm",centimeters:"cm",centimetre:"cm",centimetres:"cm",meter:"m",meters:"m",metre:"m",metres:"m",inch:"in",inches:"in",litre:"l",litres:"l",liter:"l",liters:"l",millilitre:"ml",millilitres:"ml",milliliter:"ml",milliliters:"ml",hour:"h",hours:"h",hr:"h",hrs:"h",minute:"min",minutes:"min",mins:"min",second:"s",seconds:"s",sec:"s",secs:"s",celsius:"c",fahrenheit:"f",cell:"count",cells:"count",piece:"count",pieces:"count",unit:"count",units:"count",gram:"g",grams:"g",kilogram:"kg",kilograms:"kg",pound:"lb",pounds:"lb",lbs:"lb",ounce:"oz",ounces:"oz" };
+  const aliases: Record<string,string> = { lumen:"lm",lumens:"lm",nanometer:"nm",nanometers:"nm",nanometre:"nm",nanometres:"nm",millimeter:"mm",millimeters:"mm",millimetre:"mm",millimetres:"mm",centimeter:"cm",centimeters:"cm",centimetre:"cm",centimetres:"cm",meter:"m",meters:"m",metre:"m",metres:"m",inch:"in",inches:"in",litre:"l",litres:"l",liter:"l",liters:"l",millilitre:"ml",millilitres:"ml",milliliter:"ml",milliliters:"ml",hour:"h",hours:"h",hr:"h",hrs:"h",minute:"min",minutes:"min",mins:"min",second:"s",seconds:"s",sec:"s",secs:"s",celsius:"c",fahrenheit:"f",cell:"count",cells:"count",piece:"count",pieces:"count",unit:"count",units:"count",gram:"g",grams:"g",kilogram:"kg",kilograms:"kg",pound:"lb",pounds:"lb",lbs:"lb",ounce:"oz",ounces:"oz" };
   return own(aliases,value) || value;
 }
-const numericUnits = "(?:%|percent|nanometres?|nanometers?|nm|[µμu]m|°\\s*[CF]|[CF]|celsius|fahrenheit|[mk]?hz|millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?|mm|cm|m|inches?|inch|in|ml|lit(?:er|re)s?|l|hours?|hrs?|h|minutes?|mins?|min|seconds?|secs?|s|kg|kilograms?|grams?|g|lbs?|pounds?|oz|ounces?|counts?|cells?|pieces?|units?)";
+const numericUnits = "(?:mAh|EU|lumens?|lm|%|percent|nanometres?|nanometers?|nm|[µμu]m|°\\s*[CF]|[CF]|celsius|fahrenheit|[mk]?hz|millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?|mm|cm|m|inches?|inch|in|ml|lit(?:er|re)s?|l|hours?|hrs?|h|minutes?|mins?|min|seconds?|secs?|s|kg|kilograms?|grams?|g|lbs?|pounds?|oz|ounces?|counts?|cells?|pieces?|units?)";
 function numericLabels(key: string) {
-  const aliases: Record<string,string[]> = { battery_life:["battery life","battery runtime","runtime","battery"], oven_temperature:["oven temperature","oven limit","maximum oven temperature","max oven temperature"], sample_rate:["sample rate","sampling rate","sampling frequency"], cells:["cells","cell count","number of cells"], diameter:["diameter","overall diameter"], capacity:["capacity","volume","holding capacity"], wavelength:["wavelength","rated wavelength","LED wavelength"], shrinkage:["shrinkage","shrinkage percentage","shrink percentage"], strap_length:["strap length","strap range","adjustable strap length"] };
+  if(key==="battery_capacity")return ["battery capacity","battery","battery size"];
+  const aliases: Record<string,string[]> = { laptop_screen_size:["laptop sleeve","laptop screen size","laptop size","laptop capacity","laptop","holds a laptop","fits a laptop"], weight:["weight","product weight","item weight","weighs","weighing"], battery_life:["battery life","battery runtime","runtime","battery","runs","runs for","run for","lasts","lasts for"], battery_runtime:["battery life","battery runtime","runtime","battery","runs","runs for","run for","lasts","lasts for"], runtime:["battery life","battery runtime","runtime","battery","runs","runs for","run for","lasts","lasts for"], cold_retention:["cold retention","cold duration","keeps cold","keep cold","keeps drinks cold","keep drinks cold","keeps beverages cold","keeps contents cold"], heat_retention:["heat retention","hot retention","heat duration","keeps hot","keep hot","keeps drinks hot","keep drinks hot"], charging_time:["charging time","charge time","time to charge","full charge time","charging duration"], mature_height:["mature height","expected mature height","height at maturity"], brightness:["brightness","light output","luminous flux","lumens"], shoe_size:["shoe size","eu size","shoe size eu","eu shoe size","size"], oven_temperature:["oven temperature","oven limit","maximum oven temperature","max oven temperature"], sample_rate:["sample rate","sampling rate","sampling frequency"], cells:["cells","cell count","number of cells"], diameter:["diameter","overall diameter"], capacity:["capacity","volume","holding capacity","holds","can hold"], volume:["capacity","volume","holding capacity","holds","can hold"], wavelength:["wavelength","rated wavelength","LED wavelength"], shrinkage:["shrinkage","shrinkage percentage","shrink percentage"], strap_length:["strap length","strap range","adjustable strap length"] };
   if (own(aliases,key)) return own(aliases,key)!;
   if (key.endsWith("_circumference")) { const body = key.replace(/_circumference$/,"").replace(/_/g," "); return [`${body} circumference`,`${body} fits`,`${body} fit`,`${body} range`,`${body} size range`]; }
   return [key.replace(/_/g," ")];
 }
+function numericMode(value:string) {
+  const match=value.match(/\b(?:at|on|in|using)\s+(?:the\s+)?(maximum brightness|max brightness|full brightness|maximum power|max power|high power|low power|eco(?:nomy)? mode|power[ -]saving mode)\b/i);
+  return match?words(match[1]).replace(/^(?:max|full) brightness$/,"maximum brightness").replace(/^max power$/,"maximum power").replace(/^economy mode$/,"eco mode"):undefined;
+}
 function numericFieldName(value: string) {
-  return words(value.replace(/\([^)]*\)/g," ").replace(/^(?:size\s+)?(?:extra extra small|extra small|extra extra large|extra large|small|medium|large|xxxs|xxs|xs|s|m|l|xl|xxl|xxxl|\d{1,3})\s+(?=(?:garment|product|body|palm|wrist|hand|head|foot|chest|bust|waist|hip|neck|ankle)\b)/i,"").replace(/^(?:garment|product)\s+/i,""));
+  return words(value.replace(/\([^)]*\)/g," ").replace(/\s*[,—–-]\s*(?:technical\s+)?(?:specifications?|specs?|details|overview)\s*$/i,"").replace(/^(?:size\s+)?(?:extra extra small|extra small|extra extra large|extra large|small|medium|large|xxxs|xxs|xs|s|m|l|xl|xxl|xxxl|\d{1,3})\s+(?=(?:garment|product|body|palm|wrist|hand|head|foot|chest|bust|waist|hip|neck|ankle)\b)/i,"").replace(/^(?:garment|product)\s+/i,""));
 }
 function numericAssertions(product: ProductObservation, variant: VariantObservation, key: string, knowledge: KnowledgeGraph): NumericAssertion[] {
   const sources = displayEvidence(variant,knowledge,product), refs=sources.map(source=>source.id); if(!refs.length)return [];
   const labels=numericLabels(key), expected=labels.map(label=>fieldKey(numericFieldName(label))), found:NumericAssertion[]=[];
-  const attributeRows=Object.entries(variant.attributes).map(([name,raw])=>({name,raw,refs,external:false})).concat(additionalPublicStatements(product,variant,knowledge).map(row=>({name:row.label||"public statement",raw:row.text,refs:row.evidenceIds,external:true})));
+  const capacityOptions=["capacity","volume"].includes(key)?Object.entries(variant.options).flatMap(([,raw])=>{const measure=measureLiteral(raw);return measure&&["l","ml"].includes(measure.unit)?[{name:key,raw,refs,external:false}]:[]}):key==="battery_capacity"?Object.values(variant.options).filter(raw=>/^\s*\d+(?:\.\d+)?\s*mAh\s*$/i.test(raw)).map(raw=>({name:"battery capacity",raw,refs,external:false})):[];
+  const attributeRows=Object.entries(variant.attributes).map(([name,raw])=>({name,raw,refs,external:false})).concat(capacityOptions,additionalPublicStatements(product,variant,knowledge).map(row=>({name:row.label||"public statement",raw:row.text,refs:row.evidenceIds,external:true})));
   for(const {name,raw,refs,external} of attributeRows) {
     if(!selectedSizeMatches(name,variant))continue;
-    const named=expected.includes(fieldKey(numericFieldName(name)))||external&&labels.some(label=>contains(name,label)), labelUnit=name.match(new RegExp(`(?<![A-Za-z])(${numericUnits})(?![A-Za-z])`,"i"))?.[1];
-    for(const clause of String(raw).split(/[;\n]|\.(?!\d)|\b(?:but|whereas|while)\b/i)) {
-      if(qualifiedUniversal(clause))continue;
+    const named=expected.includes(fieldKey(numericFieldName(name)))||labels.some(label=>new RegExp(`^${escapeRegExp(words(label))} (?:at|in|on|per) `,"i").test(numericFieldName(name)))||external&&labels.some(label=>contains(name,label)), labelUnit=name.match(new RegExp(`(?<![A-Za-z])(${numericUnits})(?![A-Za-z])`,"i"))?.[1];
+    for(const originalClause of String(raw).split(/[;\n]|\.(?!\d)|\b(?:but|whereas|while)\b/i)) {
+      if(qualifiedUniversal(originalClause))continue;
+      const innerLabel=originalClause.match(/^\s*([\p{L}][\p{L} -]{1,50})\s*:\s*/u)?.[1],clauseNamed=innerLabel?expected.includes(fieldKey(numericFieldName(innerLabel))):named;
+      const clause=originalClause.replace(/\bEU\s*(\d+(?:\.\d+)?(?:\s*(?:[–-]|to)\s*\d+(?:\.\d+)?)?)/gi,"$1 EU");
       const matches=[...clause.matchAll(new RegExp(`(?<![\\w.,])(-?\\d+(?:\\.\\d{1,6})?)\\s*(?:(?:[–-]|to)\\s*(-?\\d+(?:\\.\\d{1,6})?))?\\s*(${numericUnits})(?=$|[\\s.,;)/])`,"gi"))];
-      if(!matches.length && named && labelUnit) {
+      if(!matches.length && clauseNamed && labelUnit) {
         const value=clause.trim().match(/^(-?\d+(?:\.\d{1,6})?)\s*(?:(?:[–-]|to)\s*(-?\d+(?:\.\d{1,6})?))?$/);
-        if(value)found.push({min:value[1],max:value[2]||value[1],unit:numericUnit(labelUnit),role:value[2]?"range":/limit|maximum|max /i.test(name)?"limit":"is",source:name,text:clause.trim(),evidenceIds:refs});
+        if(value)found.push({min:value[1],max:value[2]||value[1],unit:numericUnit(labelUnit),role:value[2]?"range":/limit|maximum|max /i.test(name)&&!numericMode(name)?"limit":"is",context:numericMode(name+" "+originalClause),source:name,text:originalClause.trim(),evidenceIds:refs});
       }
       for(const match of matches) {
-        const before=clause.slice(0,match.index), adjacent=labels.some(label=>new RegExp(`\\b${escapeRegExp(label).replace(/ /g,"[ -]")}(?:\\s*(?:is|are|of|at|:|safe|not|no|up to|maximum|minimum|max|min|rated|supports?))*\\s*$`,"i").test(before));
-        if(!(named && matches.length===1) && !adjacent)continue;
+        const before=clause.slice(0,match.index), adjacent=labels.some(label=>new RegExp(`\\b${escapeRegExp(label).replace(/ /g,"[ -]")}(?:\\s*(?:is|are|of|at|for|:|safe|not|no|up to|maximum|minimum|max|min|rated|supports?))*\\s*$`,"i").test(before));
+        if(!(clauseNamed && matches.length===1) && !adjacent)continue;
         if(matches.length>1 && /\b(?:or|and)\b|\//i.test(clause))continue;
         const unit=numericUnit(match[3]); if(!exactMeasure(match[1],unit)||!exactMeasure(match[2]||match[1],unit))continue;
         const negated=/\b(?:not|no|never|without)\s*(?:(?:exactly|equal to)\s*)?$/i.test(before);
         if(negated&&match[2])continue;
-        found.push({min:match[1],max:match[2]||match[1],unit,role:negated?"not":match[2]?"range":/limit|maximum|max\b|safe up to|rated up to/i.test(name+" "+clause)?"limit":"is",source:name,text:clause.trim(),evidenceIds:refs});
+        found.push({min:match[1],max:match[2]||match[1],unit,role:negated?"not":match[2]?"range":(/limit|maximum|max\b|safe up to|rated up to/i.test(name+" "+clause)||key==="laptop_screen_size"&&/\bup to\b/i.test(clause))&&!numericMode(name+" "+clause)?"limit":"is",context:numericMode(name+" "+originalClause),source:name,text:originalClause.trim(),evidenceIds:refs});
       }
     }
   }
@@ -260,11 +282,12 @@ function numericAssertions(product: ProductObservation, variant: VariantObservat
     const unit=numericUnit(measurement.unit);if(!exactMeasure(measurement.min,unit)||!exactMeasure(measurement.max,unit))continue;
     found.push({min:String(measurement.min),max:String(measurement.max),unit,role:measurement.min===measurement.max?"is":"range",source:measurement.kind,text:`${measurement.min}–${measurement.max} ${measurement.unit}`,evidenceIds:measurement.evidenceIds});
   }
-  return [...new Map(found.map(value=>[JSON.stringify([value.min,value.max,value.unit,value.role,value.source]),value])).values()];
+  return [...new Map(found.map(value=>[JSON.stringify([value.min,value.max,value.unit,value.role,value.source,value.context]),value])).values()];
 }
 function numericDisagreement(values:NumericAssertion[]) {
   for(let a=0;a<values.length;a++)for(let b=a+1;b<values.length;b++) {
     const left=values[a],right=values[b];
+    if(left.context!==right.context)continue;
     if(left.role==="not"||right.role==="not") {if(left.role!==right.role&&[left.role,right.role].includes("is")&&compareMeasure(left.min,left.unit,right.min,right.unit)===0)return [left,right];continue;}
     if(left.role!==right.role)continue;
     const first=compareMeasure(left.min,left.unit,right.min,right.unit),last=compareMeasure(left.max,left.unit,right.max,right.unit);
@@ -273,33 +296,57 @@ function numericDisagreement(values:NumericAssertion[]) {
   return undefined;
 }
 function numericCheck(r:Requirement,product:ProductObservation,variant:VariantObservation,knowledge:KnowledgeGraph):RequirementCheck {
-  const values=numericAssertions(product,variant,r.key||"measurement",knowledge),refs=unique([...variant.evidenceIds,...values.flatMap(value=>value.evidenceIds)]),conflict=numericDisagreement(values);
+  const requestedMode=numericMode(r.sourceText),observations=numericAssertions(product,variant,r.key||"measurement",knowledge),values=requestedMode?observations.filter(value=>value.context===requestedMode):observations,refs=unique([...variant.evidenceIds,...values.flatMap(value=>value.evidenceIds)]),conflict=numericDisagreement(values);
   if(conflict)return check(r,"conflict",`Conflicting selected-variant ${r.key} values: ${conflict.map(value=>`${value.source}: ${value.text}`).join(" / ")}. Both sources are retained; no value was selected.`,refs);
+  if(new Set(values.map(value=>value.context||"unqualified")).size>1)return check(r,"unknown","The published numeric values use different operating contexts; no single favourable value or false contradiction was inferred.",refs);
   const comparable=values.filter(value=>value.role!=="not"&&compareMeasure(value.min,value.unit,Number(r.value),numericUnit(r.unit||""))!==undefined);
   if(!comparable.length&&values.some(value=>value.role==="not"))return check(r,r.operator==="is"&&values.some(value=>value.role==="not"&&compareMeasure(value.min,value.unit,Number(r.value),numericUnit(r.unit||""))===0)?"failed":"unknown","An explicit negative numeric statement does not establish a positive value or bound; no negated number was treated as the measured value.",refs);
   if(!comparable.length || comparable.length!==values.filter(value=>value.role!=="not").length)return check(r,"unknown",values.length ? `Selected-variant ${r.key} values are visible, but compatible unit comparison is unresolved; no favourable value was chosen.` : `An exact comparable selected-variant ${r.key} numeric fact is missing from the inspected evidence; another body subject or field cannot supply it.`,refs);
   const value=comparable[0],minimum=compareMeasure(value.min,value.unit,Number(r.value),numericUnit(r.unit||""))!,maximum=compareMeasure(value.max,value.unit,Number(r.value),numericUnit(r.unit||""))!;
-  const passed=r.operator==="exists"|| (r.operator==="gte"?(r.key==="strap_length"?maximum>=0:minimum>=0):r.operator==="lt"?maximum<0:r.operator==="lte"?maximum<=0:r.operator==="is"?minimum===0&&maximum===0:r.operator==="contains"&&typeof r.maxValue==="number"?minimum<=0&&compareMeasure(value.max,value.unit,r.maxValue,numericUnit(r.unit||""))!>=0:r.operator==="between"?minimum>=0&&compareMeasure(value.max,value.unit,Number(r.maxValue),numericUnit(r.unit||""))!<=0:minimum<=0&&maximum>=0);
+  const passed=r.operator==="exists"|| (r.operator==="gte"?(r.key==="strap_length"?maximum>=0:minimum>=0):r.operator==="lt"?maximum<0:r.operator==="lte"?maximum<=0:r.operator==="is"?minimum===0&&maximum===0:r.operator==="contains"&&r.key==="laptop_screen_size"&&value.role==="limit"?maximum>=0:r.operator==="contains"&&typeof r.maxValue==="number"?minimum<=0&&compareMeasure(value.max,value.unit,r.maxValue,numericUnit(r.unit||""))!>=0:r.operator==="between"?minimum>=0&&compareMeasure(value.max,value.unit,Number(r.maxValue),numericUnit(r.unit||""))!<=0:minimum<=0&&maximum>=0);
   return check(r,passed?"satisfied":"failed",`Displayed selected-variant ${r.key}: ${value.text} (${value.source}); requested ${r.operator} ${r.value} ${r.unit}. Only the published field is compared; physical performance is unverified.`,value.evidenceIds);
 }
 
 function predicateTerms(value: string) {
   return normalized(value).replace(/\b(?:my|our|your|the|a|an)\s+/g, "").replace(/machine[ _-]washable|machine[ _-]wash/g, "machine wash").replace(/dishwasher[ _-]safe/g, "dishwasher safe").replace(/microwave[ _-]safe/g, "microwave safe").replace(/\b(?:zipped|zipper|zippered|zip-top)\b/g, "zip").replace(/\badjustability\b/g, "adjustable").replace(/_/g, " ").trim();
 }
-function polarity(text: string, term: string) {
+type PredicateAssertions = { positive: string[]; negative: string[] };
+function polarity(text: string, term: string, allowBareValue = false): PredicateAssertions {
   const positive: string[] = [], negative: string[] = [], target = predicateTerms(term);
   if (!target) return { positive, negative };
-  const aliases: Record<string, string> = { "machine wash": "machine[ _-]wash(?:able|ing)?", "zip": "zip(?:per(?:ed)?|ped|[- ]top)?", "adjustable": "adjustab(?:le|ility)|tighten(?:ing)?|cinch(?:able)?", "foldable": "fold(?:able|s|ing|ed)?|packable" };
+  const aliases: Record<string, string> = { "machine wash": "machine[ _-]wash(?:able|ing)?", "zip": "zip(?:per(?:ed)?|ped|[- ]top)?", "adjustable": "adjustab(?:le|ility)|tighten(?:ing)?|cinch(?:able)?", "foldable": "fold(?:able|s|ing|ed)?|packable", "leakproof":"leak[ -]?proof", "pet safe":"pet[ -](?:safe|friendly)|safe for pets" };
   const pattern = own(aliases, target) || escapeRegExp(target).replace(/ /g, "[ -]");
-  for (const match of text.matchAll(new RegExp(`\\b(?:${pattern})(?:s|es)?\\b`, "gi"))) {
-    const start = match.index || 0, before = text.slice(Math.max(0, start - 90), start).split(/[.!?;\n]/).at(-1) || "";
-    const quote = text.slice(Math.max(0, start - 45), Math.min(text.length, start + match[0].length + 50)).replace(/\s+/g, " ");
-    if (/^[ -]free\b/i.test(text.slice(start + match[0].length)) || /\b(?:not|no|never|non|without|avoid|prohibit)(?:[ -]+(?:(?!only\b|just\b)\w+[ -]+){0,5}|$)$/i.test(before)) negative.push(quote); else positive.push(quote);
+  const bare = new RegExp(`^\\s*(?:${pattern})(?:s|es)?[.!?:]?\\s*$`, "i");
+  const clauses = text.split(/\n|;|\.(?!\d)|\b(?:but|whereas|while)\b/i).map(value => value.trim()).filter(Boolean);
+  for (let index=0;index<clauses.length;index++) {
+    const clause=clauses[index];
+    if(qualifiedUniversal(clause))continue;
+    const question=clause.split("?"),simpleQuestion=new RegExp(`^(?:is|are)\\s+(?:it|this|this product|this item|the product|the item)\\s+(?:${pattern})\\s*$`,"i").test(question[0]);
+    if(question.length>1&&simpleQuestion){const inline=/^\s*(yes|no|true|false)\b/i.exec(question.slice(1).join("?")),next=!question[1].trim()&&/^(?:yes|no|true|false)$/i.test(clauses[index+1]||"")?clauses[index+1]:undefined,answer=inline?.[1]||next;if(answer){(booleanFact(answer)?positive:negative).push(next?`${clause}\n${clauses[++index]}`:clause);continue;}}
+    // Native label/value pairs and legacy flattened DOM text are relations, not two independent claims.
+    if(bare.test(clause)) {
+      const paired=/^(?:yes|no|true|false)$/i.test(clauses[index+1]||"")?booleanFact(clauses[index+1]):undefined;
+      if(paired!==undefined){(paired?positive:negative).push(`${clause}\n${clauses[++index]}`);continue;}
+      if(!allowBareValue)continue;
+    }
+    const relation=clause.match(new RegExp(`^\\s*(?:${pattern})(?:s|es)?\\s*(?::|=|\\?|\\b(?:is|are)\\b)?\\s*(yes|no|true|false|safe|unsafe|allowed|not allowed)\\s*[.!]?\\s*$`,"i"));
+    if(relation){const truth=booleanFact(relation[1]);if(truth!==undefined){(truth?positive:negative).push(clause);continue;}}
+    if((clause.includes("?")&&!new RegExp(`^\\s*(?:${pattern})(?:s|es)?\\s*\\?`,"i").test(clause))||/\?$/.test(clause)||/\b(?:unknown|unspecified|not (?:stated|specified|published|provided|tested|confirmed))\b/i.test(clause))continue;
+    for (const match of clause.matchAll(new RegExp(`\\b(?:${pattern})(?:s|es)?\\b`, "gi"))) {
+      const start=match.index||0,before=clause.slice(0,start).split(/,/).at(-1)||"",after=clause.slice(start+match[0].length);
+      // A left-hand field label cannot supply an affirmative predicate beside its actual value.
+      if(/^\s*(?::|=)\s*/.test(after))continue;
+      if(/\b(?:may|might|could|possibly|potentially|sometimes)\b[^,;]*$/i.test(before))continue;
+      const negated=/^[ -]free\b/i.test(after)||/^\s*(?:(?:is|are|was|were)\s+)?(?:not|never)\b(?!\s+(?:only|just|merely|simply)\b)/i.test(after)||/\b(?:not|no|never|non|without|avoid|prohibit)(?:[ -]+(?:(?!only\b|just\b|merely\b|simply\b)\w+[ -]+){0,5}|$)$/i.test(before);
+      (negated?negative:positive).push(clause);
+    }
   }
-  return { positive, negative };
+  return { positive:unique(positive), negative:unique(negative) };
 }
+
 function includedItemStatements(description: string, field: string, key: string) {
-  const subject = key === "adapter" ? "(?:power[ -])?adapter|power supply" : key === "bulb" ? "(?:light[ -])?bulb" : "(?:mains[ -])?plug";
+  const subjects:Record<string,string>={adapter:"(?:power[ -])?adapter|power supply",bulb:"(?:light[ -])?bulb",plug:"(?:mains[ -])?plug",lid:"lid",cable_included:"(?:USB[ -]?C[ -])?cable",wall_charger:"wall[ -]charger"};
+  const subject=own(subjects,key)||escapeRegExp(key.replace(/_/g," "));
   const name = `(?:${subject})s?`, facts = field.split(/;\s*/).map(value => {
     const truth = booleanFact(value); return truth === undefined ? value : `${truth ? "" : "not "}included`;
   });
@@ -313,28 +360,65 @@ function includedItemStatements(description: string, field: string, key: string)
   }
   return facts.join("\n");
 }
-function predicateStatements(product: ProductObservation, variant: VariantObservation, key: string, wanted: string) {
+function predicateAssertions(product: ProductObservation, variant: VariantObservation, key: string, wanted: string): PredicateAssertions {
   const description = variantVisibleText(product, variant);
   const consistencyKeys: Record<string, string> = { "dishwasher safe": "dishwasher", "microwave safe": "microwave", vegan: "material", adjustable: "adjustability", foldable: "foldability", bathroom: "intended_use", bathrooms: "intended_use" };
-  const subjectKey = key === "consistency" ? own(consistencyKeys, predicateTerms(wanted)) || wanted.replace(/ /g, "_") : key;
+  const subjectKey = key === "consistency" ? own(consistencyKeys, predicateTerms(wanted)) || wanted.replace(/ /g, "_") : key==="care"&&/^(?:dishwasher|microwave)(?: safe)?$/.test(predicateTerms(wanted))?predicateTerms(wanted).split(" ")[0]:key;
   const field = variantAttribute(product, variant, subjectKey);
-  if (["adapter", "bulb", "plug"].includes(subjectKey) && predicateTerms(wanted) === "included") return includedItemStatements(description, field, subjectKey);
-  if (predicateTerms(wanted)==="present") {
-    const literal=subjectKey.replace(/_/g," "), truth=booleanFact(field), assertions=polarity(field,literal), result:string[]=[];
-    if(truth!==undefined)result.push(`${truth?"":"not "}present`);
-    if(assertions.negative.length)result.push("not present");
-    if(assertions.positive.length && /\b(?:built[ -]in|included|integrated|present|provided|with)\b/i.test(field))result.push("present");
-    return result.join("\n");
+  if (["adapter", "bulb", "plug","lid","cable_included","wall_charger"].includes(subjectKey) && predicateTerms(wanted) === "included") return polarity(includedItemStatements(description,field,subjectKey),"included",true);
+  const result=polarity(description,wanted);
+  if(predicateTerms(wanted)==="present") {
+    const literal=subjectKey.replace(/_/g," "),truth=booleanFact(field),values=polarity(field,literal,true);
+    if(truth!==undefined)(truth?result.positive:result.negative).push(field);
+    result.negative.push(...values.negative);
+    if(/\b(?:built[ -]in|included|integrated|present|provided|with)\b/i.test(field))result.positive.push(...values.positive);
+    return result;
   }
-  const booleanSubject = ["pockets", "waterproof", "dishwasher", "microwave", "adjustability", "foldability"].includes(subjectKey);
-  let body = [description, ...field.split(/;\s*/).map(value => { const truth = booleanSubject ? booleanFact(value) : undefined; return truth === undefined ? value : `${truth ? "" : "not "}${wanted}`; })].filter(Boolean).join("\n");
-  if (["care", "machine_wash"].includes(subjectKey) && /machine[ _-]wash/.test(wanted) && /(?:hand[ -]wash|dry[ -]clean)\s+only/i.test(field)) body += "\nnot machine wash";
-  if (subjectKey === "material" && /\bvegan\b/i.test(wanted) && /\b(?:leather|wool|silk|cashmere|fur|suede)\b/i.test(field) && !/\b(?:no|not|without|faux|synthetic|imitation)\s+(?:\w+\s+){0,2}(?:leather|wool|silk|cashmere|fur|suede)\b/i.test(field)) body += "\nnot vegan";
-  return body;
+  const booleanSubject=["pockets","waterproof","dishwasher","microwave","adjustability","foldability","leakproof","water_resistant","water_resistance","pet_safe","detachable_spout","lining","rechargeable","replaceable_battery","oven_safe"].includes(subjectKey)||fieldKey(subjectKey)===fieldKey(wanted);
+  for(const value of field.split(/;\s*/).filter(Boolean)) {
+    const truth=booleanSubject?booleanFact(value):undefined;
+    if(truth!==undefined)(truth?result.positive:result.negative).push(value);
+    else {const assertions=polarity(value,wanted,true);result.positive.push(...assertions.positive);result.negative.push(...assertions.negative);}
+  }
+  if(["care","machine_wash"].includes(subjectKey)&&/machine[ _-]wash/.test(wanted)&&/(?:hand[ -]wash|dry[ -]clean)\s+only/i.test(field))result.negative.push(field);
+  if(subjectKey==="sleeve_length"&&/^(?:long|short) sleeve$/.test(predicateTerms(wanted))){const length=predicateTerms(wanted).split(" ")[0],other=length==="long"?"short":"long";if(new RegExp(`^${length}(?:[ -]sleeves?)?$`,"i").test(field.trim()))result.positive.push(field);if(new RegExp(`^(?:${other}(?:[ -]sleeves?)?|sleeveless|no sleeves)$`,"i").test(field.trim()))result.negative.push(field);}
+  if(subjectKey==="material"&&/\bvegan\b/i.test(wanted)&&/\b(?:leather|wool|silk|cashmere|fur|suede)\b/i.test(field)&&!/\b(?:no|not|without|faux|synthetic|imitation)\s+(?:\w+\s+){0,2}(?:leather|wool|silk|cashmere|fur|suede)\b/i.test(field))result.negative.push(field);
+  return {positive:unique(result.positive),negative:unique(result.negative)};
+}
+
+function literalPredicateAssertions(product:ProductObservation,variant:VariantObservation,wanted:string):PredicateAssertions {
+  const result=polarity(variantVisibleText(product,variant),wanted),target=words(predicateTerms(wanted)),tokens=target.split(" ").filter(Boolean);
+  for(const [key,value] of Object.entries(variant.attributes)) {
+    if(["description","visiblefacts","price","availability","stock","sku","reference"].includes(fieldKey(key))||qualifiedUniversal(value))continue;
+    const name=words(key),actual=words(value),truth=booleanFact(value);
+    if(name===target&&truth!==undefined){(truth?result.positive:result.negative).push(`${key}: ${value}`);continue;}
+    const nameTokens=tokens.filter(token=>contains(name,token)),valueTokens=tokens.filter(token=>contains(actual,token));
+    if(!nameTokens.length||!valueTokens.length||!tokens.every(token=>contains(name,token)||contains(actual,token)))continue;
+    const assertions=polarity(value,wanted,true),negative=assertions.negative.length>0||/^\s*(?:no|not|without|never)\b/i.test(value);
+    (negative?result.negative:result.positive).push(`${key}: ${value}`);
+  }
+  return {positive:unique(result.positive),negative:unique(result.negative)};
+}
+function manufactureStatements(product:ProductObservation,variant:VariantObservation,knowledge:KnowledgeGraph) {
+  const refs=displayEvidence(variant,knowledge,product).map(source=>source.id),rows:Array<{country:string;evidenceIds:string[]}>=[];
+  for(const [key,value] of Object.entries(variant.attributes))if(["countryofmanufacture","manufacturingcountry","madein","manufacturedin"].includes(fieldKey(key))&&!/unknown|not (?:stated|specified|provided|published)|depending|varies|batch/i.test(value))rows.push({country:value.trim(),evidenceIds:refs});
+  const sources=[{text:variantVisibleText(product,variant),evidenceIds:refs},...additionalPublicStatements(product,variant,knowledge)];
+  for(const source of sources)for(const clause of source.text.split(/\n|;|\.(?!\d)/)) {
+    if(/depending|varies|by batch|some (?:items|products|variants)|selected (?:items|products)/i.test(clause))continue;
+    const marker=/\b(?:hand[ -]?made|made|manufactured|produced)\s+in\s+([^,;.!?()\n]+)/i.exec(clause);if(!marker)continue;
+    const prefix=words(clause.slice(0,marker.index)).replace(/\s+(?:is|are|was|were|has been|have been)$/,""),subject=prefix.replace(/^(?:this|the|our|a|an)\s+/,"");
+    if(prefix&&!/^(?:it|this|the product|this product|our product|this item|our item|the item|each item|each product)$/.test(prefix)&&!sameProductName(subject,product.name)&&(!product.category||subject!==words(product.category)))continue;
+    const country=marker[1].split(/\s+(?:by|using|with|for|and (?:assembled|finished|stitched|packed|shipped))\b/i)[0].trim();
+    if(country&&!/\d|unknown|unspecified|not (?:stated|specified|provided|published)/i.test(country))rows.push({country,evidenceIds:source.evidenceIds});
+  }
+  return [...new Map(rows.map(row=>[words(row.country),row])).values()];
 }
 function scopeApplies(r: Requirement, product: ProductObservation, variant: VariantObservation) {
-  return (!r.scope?.product || words(product.name) === words(r.scope.product) || contains(product.name, r.scope.product)) && (!r.scope?.variant || scopedTokens(variant).includes(normalized(r.scope.variant)) || words(cleanOption(variant.label)) === words(r.scope.variant));
+  return (!r.scope?.product || sameProductName(product.name,r.scope.product) || contains(product.name, r.scope.product)) && (!r.scope?.variant || selectedOptionMatches(variant,r.scope.variant));
 }
+function identityRequirement(r:Requirement) { return r.kind==="category"||r.kind==="colour"||["size","selected_option","selected_options","product_query"].includes(r.key||"")||r.kind==="exclusion"&&["colour","color"].includes(r.key||""); }
+function identityProductApplies(r:Requirement,product:ProductObservation) { return !r.scope?.product||sameProductName(product.name,r.scope.product)||contains(product.name,r.scope.product); }
+function identitySatisfied(r:Requirement,product:ProductObservation,variant:VariantObservation,knowledge:KnowledgeGraph) { return !identityProductApplies(r,product)||productCheck(r,product,variant,knowledge).status==="satisfied"; }
 function currencyBinding(knowledge: KnowledgeGraph): string | undefined {
   const text = knowledge.pages.map(page => page.text).join("\n"), codes: string[] = [];
   for (const match of text.matchAll(/\b(?:currency|prices?|amounts?)\s*(?:(?:are|is|shown|displayed|quoted|listed|in|:)\s*)+(USD|CAD|AUD|NZD|SGD|HKD|INR|EUR|GBP)\b/gi)) codes.push(match[1].toUpperCase());
@@ -352,10 +436,23 @@ function productCheck(r: Requirement, product: ProductObservation, variant: Vari
   const conflicts = observedConflict(product, variant, knowledge).filter(source => relevantFields.includes(fieldKey(source.field || "")));
   if (conflicts.length) return check(r, "conflict", "The displayed exact-variant fact disagrees with a current authorized internal record; both sources are retained.", [...refs, ...conflicts.map(e => e.id)]);
   const wanted = Array.isArray(r.value) ? r.value.join(" ") : String(r.value), value = variantAttribute(product, variant, r.key || "");
+  if(r.key==="cable_connector"&&["attribute","exclusion","information"].includes(r.kind)) {
+    const assertions=polarity(description,`${wanted} cable`),connector=new RegExp(`\\bcable(?: connector| type)?\\s*(?:is|:|=)\\s*${escapeRegExp(wanted).replace(/ /g,"[ -]")}\\b`,"i");
+    for(const clause of description.split(/\n|;|\.(?!\d)/))if(connector.test(clause))assertions.positive.push(clause);
+    for(const [key,part] of Object.entries(variant.attributes)) {
+      if(!/\bcable\b/i.test(words(key))||/\b(?:port|device input|charging socket)\b/i.test(words(key))||booleanFact(part)===false)continue;
+      if(contains(key,wanted)&&booleanFact(part)===true)assertions.positive.push(`${key}: ${part}`);
+      else {const typed=polarity(part,wanted,true);assertions.positive.push(...typed.positive.map(text=>`${key}: ${text}`));assertions.negative.push(...typed.negative.map(text=>`${key}: ${text}`));}
+    }
+    if(assertions.positive.length&&assertions.negative.length)return check(r,"conflict",`Conflicting selected-cable connector statements: ${[...assertions.positive,...assertions.negative].join(" / ")}`,refs);
+    if(!assertions.positive.length&&!assertions.negative.length)return check(r,"unknown",`The selected cable's ${wanted} connector was not established; the device charging port cannot supply the cable type.`,refs);
+    const actual=assertions.positive.length>0,negative=r.kind==="exclusion"||r.operator==="not";
+    return check(r,r.kind==="information"?"satisfied":actual!==negative?"satisfied":"failed",`${r.kind==="information"?actual!==negative?"Yes. ":"No. ":""}The selected cable statements ${actual?"establish":"negate"} ${wanted}: ${[...assertions.positive,...assertions.negative].join(" / ")}`,refs);
+  }
   if(value&&qualifiedUniversal(value))return check(r,"unknown",`The published ${r.key||r.kind} wording qualifies its option scope; it does not establish this selected option’s fact.`,refs);
   if (["attribute", "exclusion", "information"].includes(r.kind) && /^(?:unknown|unverified|not (?:specified|provided|published)|unspecified)\b/i.test(value)) return check(r, "unknown", `The selected-variant ${r.key || r.kind} field is explicitly unknown or unverified.`, refs);
-  if((r.kind==="price"||r.kind==="availability"||r.kind==="information"&&r.key==="consistency"&&["price","availability"].includes(String(r.value)))) {
-    const field=r.kind==="availability"||r.value==="availability"?"availability":"price",facts=publicCommercialFacts(product,variant,knowledge,field),values=unique(facts.map(fact=>fact.value)),citations=unique([...refs,...facts.flatMap(fact=>fact.evidenceIds)]);
+  if((r.kind==="price"||r.kind==="availability"||r.kind==="information"&&(["price","availability"].includes(r.key||"")||r.key==="consistency"&&["price","availability"].includes(String(r.value))))) {
+    const field=r.kind==="availability"||r.key==="availability"||r.value==="availability"?"availability":"price",facts=publicCommercialFacts(product,variant,knowledge,field),values=unique(facts.map(fact=>fact.value)),citations=unique([...refs,...facts.flatMap(fact=>fact.evidenceIds)]);
     if(values.length>1)return check(r,"conflict",`Conflicting source-bound public ${field} statements: ${facts.map(fact=>`“${fact.text}” (${fact.url})`).join(" / ")}. No source was silently selected.`,citations);
     if(r.key==="consistency"&&values.length) {
       const complete=r.sourceScope!=="cross_source"||new Set(facts.map(fact=>publicDocumentKey(fact.url))).size>=2;
@@ -378,6 +475,21 @@ function productCheck(r: Requirement, product: ProductObservation, variant: Vari
       }
     }
     return check(r,match?"satisfied":known?"failed":"unknown",match?"The selected option explicitly supports the requested media rectangle in comparable units.":known?"The published selected-option media format does not establish the requested rectangle; exterior dimensions cannot substitute.":"An explicit selected-option supported media format was not established; exterior dimensions cannot establish usable media capacity.",refs);
+  }
+  if(r.key==="country_of_manufacture"&&["attribute","exclusion","information"].includes(r.kind)) {
+    const statements=manufactureStatements(product,variant,knowledge),citations=unique([...refs,...statements.flatMap(statement=>statement.evidenceIds)]);
+    if(statements.length>1)return check(r,"conflict",`The selected option has differing explicit manufacture-country statements: ${statements.map(statement=>statement.country).join(" / ")}. Design and shipping locations were not used.`,citations);
+    if(!statements.length)return check(r,"unknown","An explicit manufacture-country statement was not established for this selected option; design, dispatch and shipping locations cannot supply it.",refs);
+    const actual=statements[0].country,matches=contains(actual,wanted),query=r.kind==="information";
+    const asksValue=r.operator!=="exists"&&!["country","country of manufacture","country_of_manufacture"].includes(wanted);
+    return check(r,query?"satisfied":(r.kind==="exclusion"?!matches:matches)?"satisfied":"failed",query?(asksValue?`${matches?"Yes":"No"}. `:"")+`Explicit manufacture country: ${actual}; design and shipping locations remain separate.`:`The selected option's explicit manufacture country is ${actual}; requested ${r.kind==="exclusion"?"not ":""}${wanted}.`,citations);
+  }
+  if(r.key==="literal_predicate"&&["attribute","exclusion","information"].includes(r.kind)) {
+    const assertions=literalPredicateAssertions(product,variant,wanted),positive=assertions.positive.length>0,negative=assertions.negative.length>0;
+    if(positive&&negative)return check(r,"conflict",`Opposing selected-option statements concern the requested literal condition ${wanted}; neither source was discarded.`,refs);
+    if(!positive&&!negative)return check(r,"unknown",`The current interpretation did not establish the literal requested condition ${wanted} from a selected statement or explicit field/value relation; this does not prove that the merchant omitted a fact.`,refs);
+    const desiredNegative=r.kind==="exclusion"||r.operator==="not",answer=(positive!==desiredNegative)?"Yes":"No",pass=desiredNegative?negative:positive;
+    return check(r,r.kind==="information"||pass?"satisfied":"failed",`${answer}. A selected statement or explicit field/value relation ${negative?"negates":"establishes"} ${wanted}.`,refs);
   }
   if (["fit","attribute"].includes(r.kind) && typeof r.value === "number" && r.unit && r.key !== "ease") return numericCheck(r,product,variant,knowledge);
   switch (r.kind) {
@@ -423,7 +535,12 @@ function productCheck(r: Requirement, product: ProductObservation, variant: Vari
       return check(r, passed ? "satisfied" : "failed", `Displayed range ${measurement.min}–${measurement.max} ${measurement.unit} ${includes ? "includes" : "excludes"} ${target}. This is a displayed claim, not independently verified physical fit.`, measurement.evidenceIds);
     }
     case "exclusion": {
-      const text = predicateStatements(product, variant, r.key || "", wanted), assertions = polarity(text, wanted);
+      if(["selected_option","colour","color"].includes(r.key||"")) {
+        const actual=r.key==="selected_option"?Object.values(variant.options):Object.entries(variant.options).filter(([key])=>/colou?r|shade|finish/i.test(key)).map(([,value])=>value);
+        const excluded=r.key==="selected_option"?selectedOptionMatches(variant,wanted):actual.some(value=>contains(value,wanted));
+        return check(r,actual.length?excluded?"failed":"satisfied":"unknown",actual.length?`The selected native option ${actual.join(" / ")} ${excluded?"matches":"does not match"} excluded ${wanted}; unselected choices are not facts about this option.`:"A selected native option is needed to apply this literal option exclusion.",refs);
+      }
+      const assertions = predicateAssertions(product, variant, r.key || "", wanted);
       const narrowMaterial = r.key === "material" && Object.entries(variant.attributes).some(([key, part]) => /^(?:outer|shell|lining|fibre|fiber|fabric|trim|upper|sole)\b/i.test(key) && normalized(part) === normalized(variant.attributes.material || variant.attributes.composition || value));
       const wholeDescription = polarity(description, wanted), explicitVeganProduct = wanted === "leather" && polarity(description, "vegan").positive.length;
       if (narrowMaterial && !wholeDescription.negative.length && !explicitVeganProduct) assertions.negative = [];
@@ -433,7 +550,7 @@ function productCheck(r: Requirement, product: ProductObservation, variant: Vari
         const types:Record<string,string>={plastic:"plastic",polypropylene:"plastic",polyethylene:"plastic",polycarbonate:"plastic",abs:"plastic",ceramic:"ceramic",terracotta:"ceramic",porcelain:"ceramic",stoneware:"ceramic",glass:"glass",wood:"wood",bamboo:"wood",oak:"wood",beech:"wood",pine:"wood",metal:"metal",steel:"metal","stainless steel":"metal","cast iron":"metal",aluminium:"metal",aluminum:"metal",copper:"metal",brass:"metal"};
         return own(types,clean);
       };
-      if(r.key==="material")for(const [component,part] of Object.entries(variant.attributes))if(/^(?:material|composition|outer|shell|lining|fibre|fiber|fabric|trim|upper|sole|coating|body)\b/i.test(component)) assertions.positive.push(...polarity(part,wanted).positive);
+      if(r.key==="material")for(const [component,part] of Object.entries(variant.attributes))if(/^(?:material|composition|outer|shell|lining|fibre|fiber|fabric|trim|upper|sole|coating|body)\b/i.test(component)) assertions.positive.push(...polarity(part,wanted,true).positive);
       const sourceFamily=family(primary),excludedFamily=family(wanted),absolute=/\b(?:anywhere|any component|all components|free of|allerg|must avoid|no component)\b/i.test(r.sourceText);
       if(r.key==="material"&&!narrowMaterial&&sourceFamily&&excludedFamily&&sourceFamily===excludedFamily)assertions.positive.push(`The displayed primary material family is ${sourceFamily}.`);
       const components=Object.entries(variant.attributes).some(([key,part])=>/^(?:outer|shell|lining|fibre|fiber|fabric|trim|upper|sole|coating)\b/i.test(key)&&Boolean(part));
@@ -445,12 +562,16 @@ function productCheck(r: Requirement, product: ProductObservation, variant: Vari
       if (r.key === "product_query") {
         const actual = `${product.name} ${product.category || ""} ${Object.values(variant.options).map(cleanOption).join(" ")} `;
         const tokens = words(wanted).split(" ").filter(token => token && !["a", "an", "the", "some", "available", "product", "products"].includes(token));
-        const matches = tokens.every(token => contains(actual, token) || (own(categoryAliases, token) || Object.values(categoryAliases).find(aliases => aliases.includes(token)) || []).some(alias => contains(actual, alias)));
+        const matches = sameProductName(product.name,wanted)||tokens.every(token => contains(actual, token) || (own(categoryAliases, token) || Object.values(categoryAliases).find(aliases => aliases.includes(token)) || []).some(alias => contains(actual, alias)));
         return check(r, matches ? "satisfied" : "failed", matches ? `The visible product identity and selected options match the requested literal product terms “${wanted}”.` : `The selected product/options do not establish every requested literal term in “${wanted}”.`, refs);
       }
       if (r.key === "selected_option") {
-        const matches = scopedTokens(variant).includes(normalized(wanted)) || words(cleanOption(variant.label)) === words(wanted);
+        const matches = selectedOptionMatches(variant,wanted);
         return check(r, matches ? "satisfied" : Object.keys(variant.options).length ? "failed" : "unknown", matches ? `The selected public option explicitly matches “${wanted}”.` : `The requested literal option “${wanted}” was not selected or not stated.`, refs);
+      }
+      if(r.key==="selected_options") {
+        const allowed=Array.isArray(r.value)?r.value:[String(r.value)],matches=allowed.some(option=>selectedOptionMatches(variant,option));
+        return check(r,matches?"satisfied":Object.keys(variant.options).length?"failed":"unknown",matches?`The selected native combination belongs to the requested allowed option set: ${allowed.join(" / ")}.`:`The selected combination is outside the requested allowed option set: ${allowed.join(" / ")}.`,refs);
       }
       if(r.key==="shape"&&value)return check(r,contains(value,wanted)?"satisfied":"failed",`The selected option explicitly states shape “${value}”; requested “${wanted}”.`,refs);
       if (r.key === "size") {
@@ -459,39 +580,55 @@ function productCheck(r: Requirement, product: ProductObservation, variant: Vari
         return check(r, !actual.length ? "unknown" : matches ? "satisfied" : "failed", actual.length ? `Selected option explicitly names ${actual.join(" / ")}; no measurement is inferred from the label.` : "A selected named size was not visible.", refs);
       }
       const key = r.key === "care" && /dishwasher|microwave/i.test(wanted) ? /dishwasher/i.test(wanted) ? "dishwasher" : "microwave" : r.key || "";
-      const text = predicateStatements(product, variant, key, wanted), assertions = polarity(text, wanted);
+      const assertions = predicateAssertions(product, variant, key, wanted);
       if (assertions.positive.length && assertions.negative.length) return check(r, "conflict", `Conflicting visible ${predicateTerms(wanted)} statements: “${assertions.positive[0]}” / “${assertions.negative[0]}”.`, refs);
       if (assertions.negative.length) return check(r, "failed", `The visible selected product/variant information explicitly negates ${wanted}: “${assertions.negative[0]}”.`, refs);
       if (!assertions.positive.length) return check(r, "unknown", `No explicit selected product/variant ${key || r.kind} statement establishes ${wanted}; related wording or absence alone is insufficient.`, refs);
       return check(r, "satisfied", `Visible selected product/variant ${key || r.kind} wording establishes ${wanted}.`, refs);
     }
     case "information": {
+      if(typeof r.value==="number"&&r.unit){const answer=numericCheck(r,product,variant,knowledge);return ["satisfied","failed"].includes(answer.status)?check(r,"satisfied",`${answer.status==="satisfied"?"Yes":"No"}. ${answer.reason}`,answer.evidenceIds):answer;}
+      if(r.key==="availability"){const availability=scopedAvailability(variant,knowledge),answer=availability===(r.value===false?"sold_out":"available");return check(r,availability==="unknown"?"unknown":"satisfied",availability==="unknown"?"The selected option’s public availability was not established.":`${answer?"Yes":"No"}. The selected option is publicly displayed as ${availability}; this is an information answer, not a claim of purchase qualification or internal sellable stock.`,refs);}
+      if(r.key==="price"&&typeof r.value==="number") {
+        const money=scopedPrice(variant,knowledge,product),currency=r.currency||currencyBinding(knowledge);
+        if(money&&currency&&money.currency!==currency)return check(r,"unknown","The requested monetary comparison needs a common currency; no exchange rate or No answer was guessed.",money.evidenceIds);
+        const answer=productCheck({...r,kind:"price"},product,variant,knowledge);
+        return ["satisfied","failed"].includes(answer.status)?check(r,"satisfied",`${answer.status==="satisfied"?"Yes":"No"}. ${answer.reason}`,answer.evidenceIds):answer;
+      }
+      if(r.key!=="consistency"&&r.operator!=="exists"&&(typeof r.value==="string"||typeof r.value==="boolean")) {
+        const target=typeof r.value==="boolean"?(r.key||"").replace(/_/g," "):wanted,assertions=predicateAssertions(product,variant,r.key||"",target);
+        if(assertions.positive.length&&assertions.negative.length)return check(r,"conflict",`Opposing selected-option claims concern ${target}: “${assertions.positive[0]}” / “${assertions.negative[0]}”. Neither source was discarded.`,refs);
+        if(!assertions.positive.length&&!assertions.negative.length)return check(r,"unknown",`The selected statement and typed field/value relations did not establish an answer about ${target}; a different material or another property cannot supply it.`,refs);
+        const actualPositive=assertions.positive.length>0,desiredNegative=r.operator==="not"||r.value===false;
+        return check(r,"satisfied",`${actualPositive!==desiredNegative?"Yes":"No"}. The selected public statements explicitly ${actualPositive?"establish":"negate"} ${target}; this answers the question without declaring the option purchasable.`,refs);
+      }
       if (r.key === "consistency") {
         const assertions=numericAssertions(product,variant,String(r.value),knowledge),pair=numericDisagreement(assertions),quantities=assertions.filter(value=>value.role!=="not");
         if(pair)return check(r,"conflict",`Conflicting selected-variant ${r.value} statements: ${pair.map(value=>`${value.source}: ${value.text}`).join(" / ")}.`,unique([...refs,...pair.flatMap(value=>value.evidenceIds)]));
+        if(new Set(quantities.map(value=>value.context||"unqualified")).size>1)return check(r,"unknown","The cited numeric statements describe different operating contexts; their difference is not an established contradiction or unqualified agreement.",unique([...refs,...quantities.flatMap(value=>value.evidenceIds)]));
         if(quantities.length>1 && quantities.some(value=>compareMeasure(value.min,value.unit,quantities[0].min,quantities[0].unit)===undefined))return check(r,"unknown",`The ${r.value} statements use incomparable units; no agreement or value was inferred.`,refs);
         if(quantities.length&&r.sourceScope==="cross_source"&&new Set(unique(quantities.flatMap(value=>value.evidenceIds)).map(id=>evidenceDocumentKey(id,knowledge)).filter(Boolean)).size<2)return check(r,"unknown",`A second source-bound ${r.value} statement has not been inspected; repeated values on one page do not prove cross-source consistency.`,unique([...refs,...quantities.flatMap(value=>value.evidenceIds)]));
         if(quantities.length)return check(r,"satisfied",`Current source-bound ${r.value} numeric statements agree within the inspected scope; unvisited sources remain unknown.`,unique([...refs,...quantities.flatMap(value=>value.evidenceIds)]));
         const internal = observedConflict(product, variant, knowledge).filter(source => /^(?:price|cost|currency)$/i.test(wanted) ? ["price", "priceminor", "currency"].includes(fieldKey(source.field || "")) : /^(?:stock|availability)$/i.test(wanted) ? ["availability", "stock", "available", "availabletosell"].includes(fieldKey(source.field || "")) : true);
         if (internal.length) return check(r, "conflict", "Current exact-variant public and authorized merchant facts disagree; both source sets are retained.", [...refs, ...internal.map(source => source.id)]);
-        const terms = /^(?:product statements|all|information|statements)$/i.test(wanted) ? unique(["pockets", "waterproof", "dishwasher safe", "microwave safe", "vegan", "adjustable", ...Object.keys(variant.attributes).filter(key => ["intended use", "use"].includes(key)).flatMap(key => String(variant.attributes[key]).match(/bathrooms?|outdoors?|indoors?/gi) || [])]) : [wanted];
-        const pairs = terms.map(term => ({ term, ...polarity(predicateStatements(product, variant, r.key || "", term), term) }));
+        const terms = /^(?:product statements|all|information|statements)$/i.test(wanted) ? unique(["pockets", "waterproof", "dishwasher safe", "microwave safe", "machine wash", "leakproof", "vegan", "adjustable", ...Object.keys(variant.attributes).filter(key => ["intended use", "use"].includes(key)).flatMap(key => String(variant.attributes[key]).match(/bathrooms?|outdoors?|indoors?/gi) || [])]) : [wanted];
+        const pairs = terms.map(term => ({ term, ...predicateAssertions(product, variant, r.key || "", term) }));
         const conflict = pairs.find(pair => pair.positive.length && pair.negative.length);
         if (conflict) return check(r, "conflict", `Conflicting visible ${conflict.term} statements: “${conflict.positive[0]}” / “${conflict.negative[0]}”.`, refs);
         const present = pairs.some(pair => pair.positive.length || pair.negative.length);
         return check(r, present ? "satisfied" : "unknown", present ? "The inspected current statements for the requested field supplied no contradictory pair; unvisited sources remain unknown." : "The requested consistency comparison lacks an identifiable supported predicate; no absence-of-conflict claim was made.", refs);
       }
-      if (["adapter", "bulb", "plug"].includes(r.key || "")) {
-        const assertions=polarity(includedItemStatements(description,value,r.key!),"included");
+      if (["adapter", "bulb", "plug","lid","cable_included","wall_charger"].includes(r.key || "")) {
+        const assertions=polarity(includedItemStatements(description,value,r.key!),"included",true);
         if(assertions.positive.length&&assertions.negative.length)return check(r,"conflict",`Conflicting selected-variant ${r.key} inclusion statements prevent a definite answer; both published sources are retained.`,refs);
         if(assertions.positive.length||assertions.negative.length)return check(r,"satisfied",`The selected-variant ${r.key} is explicitly ${assertions.negative.length?"not included":"included"}; a negative answer remains available information.`,refs);
         return check(r,"unknown",`An explicit selected-variant ${r.key} inclusion answer was not established; another item's status cannot supply it.`,refs);
       }
-      if (["pockets", "dishwasher", "microwave", "waterproof", "foldability", "adjustability"].includes(r.key || "")) {
-        const term = r.key === "dishwasher" || r.key === "microwave" ? `${r.key} safe` : r.key === "foldability" ? "foldable" : r.key === "adjustability" ? "adjustable" : r.key!;
-        const assertions = polarity(predicateStatements(product, variant, r.key!, term), term);
+      if (["pockets", "dishwasher", "microwave", "waterproof", "foldability", "adjustability", "leakproof", "water_resistance", "water_resistant", "pet_safe", "detachable_spout","lining","rechargeable","replaceable_battery","oven_safe"].includes(r.key || "")) {
+        const term = r.key === "dishwasher" || r.key === "microwave" ? `${r.key} safe` : r.key === "foldability" ? "foldable" : r.key === "adjustability" ? "adjustable" :r.key==="lining"?"lined": r.key === "pet_safe"?"pet safe":r.key === "water_resistance"||r.key === "water_resistant"?"water resistant":r.key!.replace(/_/g," ");
+        const assertions = predicateAssertions(product, variant, r.key!, term);
         if (assertions.positive.length && assertions.negative.length) return check(r, "conflict", `Conflicting visible ${term} statements prevent an unqualified answer.`, refs);
-        if (assertions.positive.length || assertions.negative.length) return check(r, "satisfied", `An explicit selected-variant ${term} answer was visible; a negative answer remains available information.`, refs);
+        if (assertions.positive.length || assertions.negative.length) return check(r, "satisfied", `${assertions.negative.length?"No":"Yes"}. An explicit selected-variant ${term} answer was visible; a negative answer remains available information.`, refs);
       }
       if (["dishwasher", "microwave", "care"].includes(r.key || "")) {
         const term = ["dishwasher", "microwave"].includes(r.key || "") ? r.key! : "care";
@@ -512,11 +649,121 @@ function productCheck(r: Requirement, product: ProductObservation, variant: Vari
       const signals: Record<string, RegExp> = { material: /\b(?:material|fabric|composition|cotton|linen|ceramic|wood|steel|glass|wool|silk|nylon|polyester)\b/i, care: /\b(?:care|wash|clean|dishwasher|dry[- ]clean|wipe)\b/i, warranty: /\b(?:warranty|guarantee)\b/i };
       return check(r, text && (own(signals, r.key || "")?.test(text) || Boolean(value)) ? "satisfied" : "unknown", text && value ? `Visible ${r.key}: ${value.slice(0, 240)}.` : `The requested ${r.key || "product information"} was ${own(signals, r.key || "")?.test(text) ? "found in visible product text" : "not established by visible product text"}.`, refs);
     }
-    case "unknown": return check(r, "unsupported", `The current interpreter has not represented this requested clause as a supported check: “${wanted}”. This is an interpretation limitation, not a claim that the clause is inherently unobservable.`, []);
+    case "unknown": return check(r,["restricted_action","external_calculation"].includes(r.key||"")?"unsupported":"unknown",r.key==="restricted_action"?"The requested action exceeds the authorized public read-only inspection.":r.key==="external_calculation"?"This exact external calculation requires separate authorized usage, tariff, baseline or outcome evidence; public product display alone cannot establish it.":`The current interpreter has not resolved this requested clause: ${wanted}. This is an interpretation limitation; it does not establish that merchant information is absent.`, []);
     default: return check(r, "satisfied", "This requirement is evaluated across the observed page graph.", []);
   }
 }
-function globalRequirement(r: Requirement) { return ["comparison", "navigation", "campaign", "purchase_readiness", "discovery"].includes(r.kind) || r.kind === "information" && ["returns", "shipping", "warranty"].includes(r.key || ""); }
+const returnInformationKeys=["returns","return_eligibility","return_window","return_postage"];
+const returnConditions=/\b(?:unused|unworn|unopened|worn|washed|used|opened|faulty|defective|damaged|personalised|personalized|final[ -]sale)\b/gi;
+function policyConditions(text:string) { return unique((words(text).match(returnConditions)||[]).map(value=>value.replace(/-/g," "))); }
+function policyMethodApplies(text:string,request:string) {
+  const methods=unique(text.match(/\b(?:standard|express|economy|priority|overnight|courier|in[ -]store|drop[ -]off)\b/gi)||[]);
+  return methods.every(method=>contains(request,method));
+}
+function policyInformation(r:Requirement,knowledge:KnowledgeGraph,refs:string[]):RequirementCheck {
+  const key=r.kind==="purchase_readiness"?"returns":r.key||"returns",returnPolicy=returnInformationKeys.includes(key),policies=knowledge.policies.filter(policy=>returnPolicy?policy.kind==="returns"||/\breturns?|refund\b/i.test(policy.text):key==="shipping"||key==="shipping_charge"?policy.kind==="shipping"||/\bshipping|delivery|dispatch\b/i.test(policy.text):/warranty|guarantee/i.test(policy.text));
+  const rows=policies.flatMap(policy=>{const lines=policy.text.split(/\n/).map(line=>line.trim()).filter(Boolean),joined:string[]=[];for(let index=0;index<lines.length;index++){if(/^(?:returns?|return (?:window|period|postage|shipping|eligibility|label)|shipping (?:charge|cost)|delivery (?:charge|cost))[.:]?$/i.test(lines[index])&&lines[index+1])joined.push(`${lines[index]}: ${lines[++index]}`);else joined.push(lines[index]);}return joined.join("\n").split(/\n|;|\.(?!\d)|\b(?:but|while|whereas)\b/i).map(text=>({policyId:policy.id,policyTitle:policy.title,text:text.trim(),evidenceIds:evidenceFor(policy.evidenceIds,knowledge).filter(source=>source.kind==="browser_display").map(source=>source.id)}));}).filter(row=>row.text&&row.evidenceIds.length);
+  const condition=words(r.query?.condition||""),conditionPattern=condition?new RegExp(`\\b${escapeRegExp(condition).replace(/ /g,"\\s+")}\\b`,"i"):undefined;
+  const subject=r.scope?.product,last=subject&&words(subject).split(" ").at(-1);
+  const subjectApplies=(text:string)=>!subject||contains(text,subject)||Boolean(last&&contains(text,last))||/\b(?:items?|products?|purchases?|goods|merchandise|orders?)\b/i.test(text);
+  const knownOtherSubject=(text:string)=>Boolean(subject&&knowledge.products.some(product=>!sameProductName(product.name,subject)&&contains(text,product.name))&&!contains(text,subject));
+  const scopedRows=rows.filter(row=>!knownOtherSubject(row.policyTitle)&&!knownOtherSubject(row.text));
+  const applicablePolicies=new Set(scopedRows.filter(row=>{
+    if(!conditionPattern)return true;
+    const titleConditions=policyConditions(row.policyTitle);if(titleConditions.length&&!conditionPattern.test(words(row.policyTitle)))return false;
+    const peers=scopedRows.filter(peer=>peer.policyId===row.policyId),conditional=peers.filter(peer=>policyConditions(peer.text).length&&/\b(?:returns?|returned|returnable|eligible|accepted|must be)\b/i.test(peer.text));
+    return !conditional.length||conditional.some(peer=>conditionPattern.test(words(peer.text))&&subjectApplies(peer.text));
+  }).map(row=>row.policyId));
+  const relevant=conditionPattern?scopedRows.filter(row=>applicablePolicies.has(row.policyId)&&(!policyConditions(row.text).length||conditionPattern.test(words(row.text)))):scopedRows;
+  const references=(values:Array<{evidenceIds:string[]}>)=>unique(values.flatMap(value=>value.evidenceIds));
+  if(key==="return_eligibility") {
+    if(!condition) {
+      const unconditional=scopedRows.filter(row=>(subject?contains(row.text,subject):/\b(?:all|every|any) (?:items?|products?|purchases?|goods|merchandise)\b/i.test(row.text))&&!/\b(?:unless|except|if|when|provided|unworn|unused|unopened|worn|washed|used|opened|faulty|damaged|defective)\b/i.test(row.text));
+      const negative=unconditional.filter(row=>/\b(?:cannot|can't|may not|non[ -]returnable|final[ -]sale|no returns|not (?:be )?(?:returned|returnable|eligible|accepted))\b/i.test(row.text));
+      const positive=unconditional.filter(row=>!negative.includes(row)&&/\b(?:(?:can|may) (?:be )?returned|returns? (?:are )?accepted|returnable)\b/i.test(row.text));
+      if(negative.length&&positive.length)return check(r,"conflict","Unconditional published return clauses give opposing answers for the named product.",references([...negative,...positive]));
+      const answer=negative.length?negative:positive;
+      if(answer.length)return check(r,"satisfied",`${negative.length?"No":"Yes"}. The public policy explicitly ${negative.length?"excludes":"accepts"} returns for ${subject||"all products"}: ${answer.map(row=>row.text).join(" / ")}`,references(answer));
+      return check(r,"unknown","No unconditional return-eligibility answer for the named product was established; an item condition may be needed to apply the published policy.",refs);
+    }
+    const unresolvedException=(text:string)=>/\b(?:unless|except|depending|subject to|provided that|only if|or|not only)\b/i.test(text);
+    const scoped=relevant.filter(row=>subjectApplies(row.text)&&!unresolvedException(row.text));
+    const incompatible:Record<string,string[]>={worn:["unused","unworn"],used:["unused"],opened:["unopened"]};
+    const prerequisite=scopedRows.filter(row=>subjectApplies(row.text)&&!unresolvedException(row.text)&&(!policyConditions(row.policyTitle).length||conditionPattern?.test(words(row.policyTitle)))&&(own(incompatible,condition)||[]).some(required=>new RegExp(`\\b(?:must (?:be |remain )?${required}|(?:returns? (?:are )?(?:accepted|allowed|eligible) (?:for )?)?only ${required}|${required} (?:items?|products?|goods) only)\\b`,"i").test(row.text)));
+    const negative=[...new Set([...scoped.filter(row=>/\b(?:cannot|can't|may not|non[ -]returnable|final sale|no returns|not (?:be )?(?:returned|returnable|eligible|accepted))\b/i.test(row.text)),...prerequisite])];
+    const positive=scoped.filter(row=>!negative.includes(row)&&/\b(?:(?:can|may) (?:be )?returned|returns? (?:are )?accepted|eligible|returnable|accepted (?:for|within))\b/i.test(row.text));
+    if(negative.length&&positive.length)return check(r,"conflict","The applicable published return-eligibility clauses give opposing answers for the same item condition.",references([...negative,...positive]));
+    const answer=negative.length?negative:positive;if(!answer.length)return check(r,"unknown",`An applicable public return-eligibility answer for condition ${r.query?.condition} was not established; a generic policy link does not answer it.`,refs);
+    return check(r,"satisfied",`${negative.length?"No":"Yes"}. The public return policy ${negative.length?"excludes":"accepts"} returns for ${r.query?.condition}: ${answer.map(row=>row.text).join(" / ")}`,references(answer));
+  }
+  if(["return_window","return_postage"].includes(key)&&condition){const eligibility=policyInformation({...r,key:"return_eligibility",value:"eligibility",operator:"exists"},knowledge,refs);if(eligibility.status==="conflict")return eligibility;if(eligibility.status==="satisfied"&&/^No\./.test(eligibility.reason))return check(r,"satisfied",`Not applicable for the stated item condition. ${eligibility.reason}`,eligibility.evidenceIds);}
+  if(key==="return_window") {
+    const windows=relevant.filter(row=>!/\b(?:shipping|dispatch|delivery time)\b/i.test(row.text)).flatMap(row=>{
+      const matches=[...row.text.matchAll(/(?:within|up to|for|(?:return(?:s)? )?(?:window|period)\s*(?:is|of|:)?)\s*(\d+)\s*(days?|hours?)\b|\b(\d+)[ -](days?|hours?)\s+return(?:s| window| period)?\b/gi)];
+      return matches.map(match=>({...row,value:Number(match[1]||match[3]),unit:/hour/i.test(match[2]||match[4])?"h":"day"}));
+    });
+    const uniqueWindows=unique(windows.map(row=>String(row.value*(row.unit==="day"?24:1))));
+    if(uniqueWindows.length>1)return check(r,"unknown","The published return windows vary by condition; a single applicable window has not been established.",references(windows));
+    if(!windows.length)return check(r,"unknown","A numeric public return window for the requested condition was not established.",refs);
+    const actual=windows[0],requested=typeof r.value==="number"?r.value*(/^(?:day|days)$/i.test(r.unit||"")?24:1):undefined,actualHours=actual.value*(actual.unit==="day"?24:1);
+    return check(r,"satisfied",`${requested===undefined?"":actualHours>=requested?"Yes. ":"No. "}The applicable published return window is ${actual.value} ${actual.unit==="day"?"days":"hours"}: ${actual.text}`,references(windows));
+  }
+  if(key==="return_postage") {
+    const postageRows=relevant.filter(row=>policyMethodApplies(row.text,r.sourceText));
+    if(/\b(?:charge|fee|amount|cost)\b/i.test(String(r.value))) {
+      const charges=postageRows.filter(row=>/\b(?:return postage|return shipping|return[ -]label|return fee|return charge)\b/i.test(row.text)).flatMap(row=>{
+        if(/\b(?:free returns?|free return[ -](?:postage|shipping|label)|return[ -](?:postage|shipping|label) (?:is )?free|no return[ -](?:fee|charge))\b/i.test(row.text))return [{...row,fee:0,currency:undefined as string|undefined}];
+        const amounts=[...row.text.matchAll(/(?:₹|Rs\.?|INR|USD|EUR|GBP|£|€|\$)\s*\d(?:[\d,.]*\d)?\s*(?:USD|INR|EUR|GBP)?/gi)].map(match=>explicitMoneyLiteral(match[0].trim())).filter((value):value is NonNullable<ReturnType<typeof explicitMoneyLiteral>>=>Boolean(value));
+        return amounts.length===1?[{...row,fee:amounts[0].amountMinor,currency:amounts[0].currency||currencyBinding(knowledge)}]:[];
+      });
+      if(!charges.length)return check(r,"unknown","The policy may identify who pays, but an explicit applicable return-postage or label charge was not established; payer identity does not supply an amount.",refs);
+      if(new Set(charges.map(charge=>`${charge.currency||"unbound"}:${charge.fee}`)).size>1)return check(r,"unknown","The published return charges vary by condition; one applicable exact charge has not been established.",references(charges));
+      const answer=charges[0];if(answer.fee&&!answer.currency)return check(r,"unknown","A return-postage amount is displayed but its currency is unbound.",references(charges));
+      return check(r,"satisfied",`The explicit public return-postage charge is ${answer.fee===0?"free":`${answer.fee} ${answer.currency} minor units`}: ${answer.text}`,references(charges));
+    }
+    const clauses=postageRows.filter(row=>/\b(?:returns?|return postage|return shipping|return[ -]label)\b/i.test(row.text)),customer=clauses.filter(row=>/\b(?:customers?|buyers?|shoppers?|you)\b.{0,55}\b(?:pay|pays|paid|responsible|expense|cost)\b|\b(?:at your|at the customer.s) (?:cost|expense)\b|\b(?:paid|covered) by (?:the )?(?:customers?|buyers?|shoppers?|you)\b/i.test(row.text)),merchant=clauses.filter(row=>/\bfree returns?\b|\b(?:we|merchants?|sellers?|stores?)\b.{0,45}\b(?:pay|pays|cover|covers|prepaid)\b|\b(?:paid|covered) by (?:the )?(?:merchant|seller|store|us)\b/i.test(row.text));
+    if(customer.length&&merchant.length)return check(r,"unknown","Return-postage responsibility depends on policy conditions; a single applicable payer has not been established.",references([...customer,...merchant]));
+    const answer=customer.length?customer:merchant;if(!answer.length)return check(r,"unknown","An explicit applicable return-postage payer was not established in the inspected policy.",refs);
+    return check(r,"satisfied",`The public policy assigns return postage to ${customer.length?"the customer":"the merchant / free returns"}: ${answer.map(row=>row.text).join(" / ")}`,references(answer));
+  }
+  if(key==="shipping"&&r.operator!=="exists") {
+    const target=String(r.value),clauses=rows.filter(row=>policyMethodApplies(row.text,r.sourceText)),assertions=polarity(clauses.map(row=>row.text).join("\n"),target);
+    if(assertions.positive.length&&assertions.negative.length)return check(r,"conflict",`Opposing public delivery statements concern ${target}: ${[...assertions.positive,...assertions.negative].join(" / ")}`,references(clauses));
+    const answer=assertions.negative.length?assertions.negative:assertions.positive,desiredNegative=r.operator==="not";
+    if(answer.length)return check(r,"satisfied",`${Boolean(assertions.positive.length)!==desiredNegative?"Yes":"No"}. The public policy ${assertions.negative.length?"does not offer":"offers"} ${target}: ${answer.join(" / ")}`,references(clauses.filter(row=>answer.includes(row.text))));
+    return check(r,"unknown",`An explicit applicable public policy answer about ${target} was not established; a generic delivery-policy link cannot supply it.`,refs);
+  }
+  if(key==="shipping_charge") {
+    const modes=unique(rows.flatMap(row=>row.text.match(/\b(?:standard|express|economy|priority|overnight)\b/gi)||[]).map(value=>value.toLowerCase()));
+    if(modes.length>1)return check(r,"unknown","The public shipping charge varies by shipping method; the supplied order amount does not select one method.",refs);
+    const rules:Array<{fee:number;currency?:string;threshold?:number;operator?:"gte"|"gt"|"lt"|"lte";text:string;evidenceIds:string[]}>=[];
+    for(const row of rows) {
+      if(/\breturn(?:s| postage| label| shipping)?\b/i.test(row.text))continue;
+      const amounts=[...row.text.matchAll(/(?:₹|Rs\.?|INR|USD|EUR|GBP|£|€|\$)\s*\d(?:[\d,.]*\d)?\s*(?:USD|INR|EUR|GBP)?/gi)].map(match=>({match,value:explicitMoneyLiteral(match[0].trim())})).filter((value):value is {match:RegExpExecArray;value:NonNullable<ReturnType<typeof explicitMoneyLiteral>>}=>Boolean(value.value));
+      const free=/\b(?:free (?:shipping|delivery|postage|freight)|(?:shipping|delivery|postage|freight) (?:is )?free|no (?:shipping|delivery|postage|freight) charge)\b/i.test(row.text);
+      const threshold=amounts.find(amount=>/\b(?:orders?|purchases?)\b.{0,45}(?:over|above|under|below|at least|from|of|up to)\s*$/i.test(row.text.slice(0,amount.match.index)))||(free?amounts.find(amount=>/\b(?:shipping|delivery)\b.{0,35}(?:over|above|at least|from)\s*$/i.test(row.text.slice(0,amount.match.index))):undefined);
+      if(free&&!threshold&&amounts.some(amount=>amount.value.amountMinor>0))continue;
+      if(!threshold&&amounts.some(amount=>/\b(?:over|above|under|below|at least|from|starting(?: at)?|as low as|up to)\s*$/i.test(row.text.slice(0,amount.match.index))))continue;
+      const conditional=threshold&&/\b(?:over|above|under|below|at least|from|of|up to)\s*$/i.exec(row.text.slice(0,threshold.match.index));
+      const operator=conditional?/^(?:over|above)$/i.test(conditional[0].trim())?"gt":/^(?:under|below)$/i.test(conditional[0].trim())?"lt":/^up to$/i.test(conditional[0].trim())?"lte":"gte":undefined;
+      const fee=free?0:amounts.find(amount=>amount!==threshold)?.value.amountMinor,currency=(threshold?.value.currency||amounts.find(amount=>amount!==threshold)?.value.currency||currencyBinding(knowledge));
+      if(fee===undefined||!free&&!/\b(?:shipping|delivery|postage|freight)\b/i.test(row.text))continue;
+      rules.push({fee,currency,threshold:threshold?.value.amountMinor,operator,text:row.text,evidenceIds:row.evidenceIds});
+    }
+    const order=r.query?.orderValueMinor,applicable=rules.filter(rule=>{
+      if(rule.currency&&r.currency&&rule.currency!==r.currency)return false;
+      if(rule.threshold===undefined)return true;if(order===undefined||!rule.currency||!r.currency)return false;
+      return rule.operator==="gt"?order>rule.threshold:rule.operator==="lt"?order<rule.threshold:rule.operator==="lte"?order<=rule.threshold:order>=rule.threshold;
+    }),conditional=applicable.filter(rule=>rule.threshold!==undefined),answers=conditional.length?conditional:applicable;
+    if(!answers.length)return check(r,"unknown","An exact applicable shipping charge for the stated order amount and currency was not established; eligibility for free shipping alone does not supply an unstated fallback charge.",refs);
+    if(new Set(answers.map(rule=>`${rule.currency||"unbound"}:${rule.fee}`)).size>1)return check(r,"conflict","Applicable public shipping-charge rules disagree for the same supplied order amount.",references(answers));
+    const answer=answers[0];if(answer.fee!==0&&!answer.currency)return check(r,"unknown","A shipping amount is displayed, but its currency remains unbound.",references(answers));
+    return check(r,"satisfied",`The public shipping charge${order===undefined?"":` for the supplied ${order} ${r.currency||"unbound"} minor-unit order`} is ${answer.fee===0?"free":`${answer.fee} ${answer.currency} minor units`}: ${answers.map(rule=>rule.text).join(" / ")}`,references(answers));
+  }
+  const signals=key==="returns"?/\b(?:\d+\s*(?:day|hour)|non[- ]return|no returns|final sale|return window|unused|receipt|required|refund|eligible|except|exclud)\b/i:key==="shipping"?/\b(?:\d+\s*(?:day|hour)|shipping|delivery|dispatch|postage|freight)\b/i:/warranty|guarantee/i,found=rows.filter(row=>signals.test(row.text));
+  return check(r,found.length?"satisfied":"unknown",found.length?`Public ${key} information was located: ${found.map(row=>row.text).join(" / ")}`:`Substantive public ${key} conditions were not established within this inspection.`,found.length?references(found):refs);
+}
+function globalRequirement(r: Requirement) { return ["comparison", "navigation", "campaign", "purchase_readiness", "discovery"].includes(r.kind) || r.kind === "information" && [...returnInformationKeys,"shipping","shipping_charge","warranty","policy_sources"].includes(r.key || ""); }
 function rationalText(numerator:bigint,denominator:bigint) {
   if(denominator<0n){numerator=-numerator;denominator=-denominator;}const whole=numerator/denominator;let remainder=numerator%denominator;if(!remainder)return String(whole);
   let fraction="";for(let i=0;i<9&&remainder;i++){remainder*=10n;fraction+=String(remainder/denominator);remainder%=denominator;}
@@ -524,8 +771,8 @@ function rationalText(numerator:bigint,denominator:bigint) {
 }
 function comparisonAnswer(r:Requirement,objective:GeneralObjective,knowledge:KnowledgeGraph,members:Array<{product:ProductObservation;variants:VariantObservation[];label:string}>):RequirementCheck|undefined {
   if(members.length<2)return undefined;
-  const identity=objective.requirements.filter(requirement=>requirement.hard&&(requirement.kind==="category"||["product_query","selected_option","size"].includes(requirement.key||"")));
-  const groups=members.map(member=>({...member,variants:member.variants.filter(variant=>identity.every(requirement=>["satisfied","not_applicable"].includes(productCheck(requirement,member.product,variant,knowledge).status)))}));
+  const identity=objective.requirements.filter(requirement=>requirement.hard&&identityRequirement(requirement));
+  const groups=members.map(member=>({...member,variants:member.variants.filter(variant=>identity.every(requirement=>identitySatisfied(requirement,member.product,variant,knowledge)))}));
   const refs=unique(groups.flatMap(group=>group.variants.flatMap(variant=>variant.evidenceIds)));
   if(groups.some(group=>!group.variants.length))return check(r,"unknown","Every requested comparison subject and exact scoped option was not independently observed.",refs);
   const answers:string[]=[];
@@ -551,13 +798,14 @@ function comparisonAnswer(r:Requirement,objective:GeneralObjective,knowledge:Kno
 function globalCheck(r: Requirement, objective: GeneralObjective, knowledge: KnowledgeGraph, journey: JourneyStep[] = [], completeCoverage = false): RequirementCheck {
   const pages = knowledge.pages.filter(page => page.evidenceIds.some(id => evidenceFor([id], knowledge).some(e => e.kind === "browser_display")));
   const refs = unique(pages.flatMap(page => page.evidenceIds));
-  if (r.kind === "information" || r.kind === "purchase_readiness") {
-    const key = r.kind === "purchase_readiness" ? "returns" : r.key;
-    const policy = knowledge.policies.filter(p => p.kind === key || key === "warranty" && /warranty|guarantee/i.test(p.text));
-    const signals = key === "returns" ? /\b(?:\d+\s*(?:day|hour)|non[- ]return|no returns|final sale|return window|unused|receipt|required|refund|eligible|except|exclud)\b/i : key === "shipping" ? /\b(?:\d+\s*(?:day|hour)|shipping|delivery|dispatch|postage|freight)\b/i : /warranty|guarantee/i;
-    const found = policy.filter(p => signals.test(p.text) && evidenceFor(p.evidenceIds, knowledge).length);
-    return check(r, found.length ? "satisfied" : "unknown", found.length ? `Public ${key} information was located: ${found.map(p => p.title).join(", ")}.` : `Substantive public ${key} conditions were not found within this inspection.`, found.flatMap(p => p.evidenceIds).length ? found.flatMap(p => p.evidenceIds) : refs);
+  if(r.kind==="information"&&r.key==="policy_sources") {
+    const subject=r.scope?.product,products=subject?knowledge.products.filter(product=>words(product.name)===words(subject)):[];
+    const productSources=products.flatMap(product=>pages.filter(page=>page.kind==="product"&&(page.status||200)<400&&(page.id===product.pageId||canonical(page.url)===canonical(product.url))).flatMap(page=>evidenceFor(product.evidenceIds,knowledge).filter(source=>source.kind==="browser_display"&&page.evidenceIds.includes(source.id)&&(!source.productId||source.productId===product.id)&&canonical(source.url)===canonical(page.url))));
+    const returnSources=knowledge.policies.filter(policy=>policy.kind==="returns").flatMap(policy=>pages.filter(page=>(page.status||200)<400&&canonical(page.url)===canonical(policy.url)).flatMap(page=>evidenceFor(policy.evidenceIds,knowledge).filter(source=>source.kind==="browser_display"&&page.evidenceIds.includes(source.id)&&canonical(source.url)===canonical(page.url))));
+    const observed=unique([...productSources,...returnSources].map(source=>source.id)),complete=Boolean(subject&&productSources.length&&returnSources.length);
+    return check(r,complete?"satisfied":"unknown",complete?`Inspected the named product page for ${subject} and the public returns policy.`:`The requested inspection of both sources is incomplete: ${productSources.length?"the named product page was observed":"the exact named product page was not established"}; ${returnSources.length?"the returns policy was observed":"the returns policy was not established"}. This inspection limit does not establish missing merchant content.`,observed);
   }
+  if (r.kind === "information" || r.kind === "purchase_readiness") return policyInformation(r,knowledge,refs);
   if (r.kind === "navigation" && r.key === "filter") {
     const availability = r.value === "availability", naming = availability ? /stock|availability|available|purchase/i : r.value === "colour" ? /colour|color|shade/i : /filter|stock|colour|color|material|size/i;
     const selected = pages.find(page => page.controls.some(control => naming.test(control.name) && (control.checked === true || control.options?.some(option => option.value === control.value && Boolean(option.value) && !/all|any|unavailable|sold out/i.test(option.label) && (!availability || /available|in stock|purchase|yes/i.test(option.label))))));
@@ -577,13 +825,15 @@ function globalCheck(r: Requirement, objective: GeneralObjective, knowledge: Kno
       const named = knowledge.products.filter(product => normalized(objective.text).includes(normalized(product.name)));
       const contextual = knowledge.pages[0]?.kind === "product" ? knowledge.products.filter(product => product.pageId === knowledge.pages[0].id) : [];
       const relevant = r.scope?.product ? knowledge.products.filter(product => words(product.name) === words(r.scope!.product!) || contains(product.name, r.scope!.product!)) : named.length ? named : contextual.length ? contextual : knowledge.products.length === 1 ? knowledge.products : [];
-      const matches = targets.map(target => relevant.flatMap(product => product.variants.map(variant => ({ product, variant }))).find(({ variant }) => scopedTokens(variant).includes(normalized(target)) || words(cleanOption(variant.label)) === words(target)));
+      const identity=objective.requirements.filter(requirement=>requirement.hard&&identityRequirement(requirement));
+      const choices=targets.map(target=>relevant.flatMap(product=>product.variants.map(variant=>({product,variant}))).filter(({product,variant})=>selectedOptionMatches(variant,target)&&identity.every(requirement=>identitySatisfied(requirement,product,variant,knowledge))));
+      const matches=choices.map(values=>values.length===1?values[0]:undefined);
       const refs = unique(matches.flatMap(match => match?.variant.evidenceIds || []));
       if(targets.length>=2&&matches.every(Boolean)){const answer=comparisonAnswer(r,objective,knowledge,matches.map((match,index)=>({product:match!.product,variants:[match!.variant],label:`${match!.product.name} · ${targets[index]}`})));if(answer)return answer;}
-      return check(r, targets.length >= 2 && matches.every(Boolean) ? "satisfied" : "unknown", matches.every(Boolean) && targets.length >= 2 ? "Every requested literal comparison option was independently observed in its selected public state; option-specific facts remain separately checked." : "Every named comparison option was not independently observed; an unselected option mention is insufficient.", refs);
+      return check(r, targets.length >= 2 && matches.every(Boolean) ? "satisfied" : "unknown", matches.every(Boolean) && targets.length >= 2 ? "Every requested literal comparison option was independently observed in its selected public state; option-specific facts remain separately checked." : "Every named comparison option and shared identity constraint must resolve to one independently observed selected combination; unselected mentions and arbitrary defaults are insufficient.", refs);
     }
     const named = knowledge.products.filter(product => normalized(objective.text).includes(normalized(product.name)));
-    const targetProducts = targets.map(target => knowledge.products.find(product => { const name = target.replace(/\b(?:small|medium|large|XS|S|M|L|XL|XXL)\b/gi, "").replace(/\s+/g, " ").trim(); return words(product.name) === words(name) || contains(product.name, name); }));
+    const targetProducts = targets.map(target => knowledge.products.find(product => { const name = target.replace(/\b(?:small|medium|large|XS|S|M|L|XL|XXL)\b/gi, "").replace(/\s+/g, " ").trim(); return sameProductName(product.name,name) || contains(product.name, name); }));
     const relevant = targets.length ? targetProducts.filter((product): product is ProductObservation => Boolean(product)) : named.length >= 2 ? named : knowledge.products;
     if (targets.length && (relevant.length !== targets.length || new Set(relevant.map(product => product.id)).size < targets.length)) return check(r, "unknown", "Every named comparison product was not independently observed.", relevant.flatMap(product => product.evidenceIds));
     const answer=comparisonAnswer(r,objective,knowledge,relevant.map(product=>({product,variants:product.variants,label:product.name})));if(answer)return answer;
@@ -615,20 +865,35 @@ function globalCheck(r: Requirement, objective: GeneralObjective, knowledge: Kno
     const alternatives = reference && initialVariants.length === 1 ? knowledge.products.flatMap(product => product.variants).filter(variant => variant.id !== initialVariants[0].id && scopedAvailability(variant, knowledge) === "available") : [];
     return check(r, alternatives.length ? "satisfied" : "unknown", alternatives.length ? "A different displayed available variant was observed after the identifiable starting variant; its exact constraints are checked separately." : "An exact reference variant and a different displayed available alternative were not both established; an arbitrary available product is insufficient.", refs);
   }
-  return check(r, "unsupported", "No deterministic verifier supports this requirement yet.", []);
-}
-function visibleVariantCoverage(product:ProductObservation,knowledge:KnowledgeGraph) {
-  const pages=knowledge.pages.filter(page=>page.id===product.pageId || page.evidenceIds.some(id=>knowledge.evidence.some(source=>source.id===id&&source.productId===product.id)));
-  const keys=unique(product.variants.flatMap(variant=>Object.keys(variant.options).map(fieldKey)));
-  for(const page of pages)for(const control of page.controls) {
-    if(!control.options?.length || /quantity|qty|count|sort|order|country/i.test(control.name) || !keys.includes(fieldKey(control.name))&&!/variant|option|choice|style|size|colour|color|finish|capacity|edition|format/i.test(control.name))continue;
-    for(const option of control.options) {
-      if(!option.value || /^(?:choose|select|pick|please)\b/i.test(option.label))continue;
-      const label=normalized(cleanOption(option.label));
-      if(!product.variants.some(variant=>Object.entries(variant.options).some(([name,value])=>fieldKey(name)===fieldKey(control.name)&&(normalized(cleanOption(value))===label||normalized(value)===normalized(option.value))) || scopedTokens(variant).includes(label) || normalized(cleanOption(variant.label))===label))return false;
-    }
+  if(r.kind==="discovery"&&r.key==="enumerate_matches") {
+    const identity=objective.requirements.filter(requirement=>requirement.hard&&identityRequirement(requirement)),productIdentity=identity.filter(requirement=>requirement.kind==="category"||requirement.key==="product_query"),relevant=knowledge.products.filter(product=>product.variants.some(variant=>productIdentity.every(requirement=>identitySatisfied(requirement,product,variant,knowledge))));
+    const covered=completeCoverage&&pages.every(page=>(page.status||200)<400)&&relevant.length>0&&relevant.every(product=>visibleVariantCoverage(product,knowledge,identity));
+    return check(r,covered?"satisfied":"unknown",covered?"Every eligible native option combination in the bounded requested product scope was observed; all qualifying combinations and their individual facts are retained.":"Complete bounded coverage of the requested product and native option combinations was not established; a first qualifying witness cannot complete an all-matches request.",unique(relevant.flatMap(product=>product.evidenceIds)));
   }
-  return true;
+  return check(r,"unknown","The current interpreter has no resolved check for this requirement; this does not establish missing merchant information.",[]);
+}
+function visibleVariantCoverage(product:ProductObservation,knowledge:KnowledgeGraph,identity:Requirement[]=[]) {
+  const pages=knowledge.pages.filter(page=>page.id===product.pageId || page.evidenceIds.some(id=>knowledge.evidence.some(source=>source.id===id&&source.productId===product.id)));
+  const axisKey=(value:string)=>fieldKey(value).replace(/^colour$/,"color"),keys=unique(product.variants.flatMap(variant=>Object.keys(variant.options).map(axisKey))),axes=new Map<string,Array<{value:string;label:string}>>();
+  for(const page of pages)for(const control of page.controls) {
+    const key=axisKey(control.fieldName||control.group||control.name);
+    if(!control.options?.length||/^(?:quantity|qty|count|sort|order)$/i.test(control.name)||!keys.includes(key))continue;
+    const options=control.options.filter(option=>option.value&&!/^(?:choose|select|pick|please)\b/i.test(option.label));
+    axes.set(key,[...new Map([...(axes.get(key)||[]),...options].map(option=>[normalized(option.value),option])).values()]);
+  }
+  const size=(value:string)=>own({s:"small",m:"medium",l:"large",xs:"extra small",xl:"extra large",xxl:"extra extra large"},words(value))||words(value);
+  const scopedAxes=[...axes].map(([key,options])=>{
+    let values=options;
+    for(const requirement of identity.filter(requirement=>identityProductApplies(requirement,product)&&["size","selected_option","selected_options","colour","color"].includes(requirement.key||""))) {
+      if(requirement.key==="size"&&!/size/.test(key)||["colour","color"].includes(requirement.key||"")&&!/color|shade|finish/.test(key))continue;
+      const targets=Array.isArray(requirement.value)?requirement.value:[String(requirement.value)],matches=(option:{value:string;label:string})=>requirement.key==="size"?size(option.label)===size(String(requirement.value)):targets.some(target=>selectedOptionMatches({id:"coverage-choice",label:option.label,options:{[key]:option.label},attributes:{},availability:"unknown",evidenceIds:[]},target));
+      if(options.some(matches))values=values.filter(option=>requirement.kind==="exclusion"||requirement.operator==="not"?!matches(option):matches(option));
+    }
+    return {key,values};
+  });
+  let combinations:Array<Array<{key:string;value:string;label:string}>>=[[]];
+  for(const axis of scopedAxes){if(combinations.length*axis.values.length>256)return false;combinations=combinations.flatMap(combo=>axis.values.map(value=>[...combo,{key:axis.key,...value}]))}
+  return combinations.every(combo=>product.variants.some(variant=>displayEvidence(variant,knowledge,product).length&&combo.every(option=>Object.entries(variant.options).some(([name,value])=>axisKey(name)===option.key&&(words(cleanOption(value))===words(cleanOption(option.label))||normalized(value)===normalized(option.value))))));
 }
 export function evaluateObjective(objective: GeneralObjective, knowledge: KnowledgeGraph, options: { completeCoverage?: boolean; automationError?: string; budgetExhausted?: boolean; journey?: JourneyStep[]; selectedProductIds?: string[]; selectedVariantIds?: string[] } = {}): ObjectiveEvaluation {
   const remainingUncertainty = ["Public display observations do not establish actual internal sellable stock, verified materials or physical fit.", "A browser task result does not measure customer frequency, conversion, revenue or contribution margin."];
@@ -641,7 +906,7 @@ export function evaluateObjective(objective: GeneralObjective, knowledge: Knowle
   else if (/\bthis (?:product|cap|lamp|dress|one)\b/i.test(objective.text) && knowledge.pages[0]?.kind === "product") products = products.filter(p => canonical(p.url) === canonical(knowledge.pages[0].url));
   const candidates: CandidateEvaluation[] = (productRequirements.length || objective.intent === "compare" ? products : []).flatMap(product => product.variants.filter(variant => !options.selectedVariantIds?.length || options.selectedVariantIds.includes(variant.id)).map(variant => {
     const checks = productRequirements.map(r => productCheck(r, product, variant, knowledge));
-    return { productId: product.id, variantId: variant.id, name: `${product.name} · ${variant.label}`, checks, qualifies: checks.some(c => c.status !== "not_applicable") && checks.every(c => !objective.requirements.find(r => r.id === c.requirementId)?.hard || c.status === "satisfied" || c.status === "not_applicable") };
+    return { productId: product.id, variantId: variant.id, name: `${product.name} · ${variant.label}`, checks, qualifies: checks.some(c => c.status !== "not_applicable") && checks.every(c => {const requirement=objective.requirements.find(r=>r.id===c.requirementId)!;if(!requirement.hard)return true;if(identityRequirement(requirement)&&identityProductApplies(requirement,product))return c.status==="satisfied";return c.status==="satisfied"||c.status==="not_applicable";}) };
   }));
   const hardGlobal = globals.filter(c => objective.requirements.find(r => r.id === c.requirementId)?.hard);
   const hardScoped = productRequirements.filter(requirement => requirement.hard && requirement.scope);
@@ -650,29 +915,32 @@ export function evaluateObjective(objective: GeneralObjective, knowledge: Knowle
     return candidate.qualifies && scopeApplies(requirement, product, variant) && candidate.checks.find(result => result.requirementId === requirement.id)?.status === "satisfied";
   }));
   const quantified=productRequirements.filter(requirement=>requirement.hard&&requirement.quantifier==="all");
-  const identity=(requirement:Requirement)=>requirement.kind==="category"||["size","selected_option","product_query"].includes(requirement.key||"");
+  const identities=productRequirements.filter(requirement=>requirement.hard&&identityRequirement(requirement));
   let universalCounterexample=false,universalSuccess=true;
   for(const requirement of quantified) {
     const possible=candidates.filter(candidate=>{
       const product=knowledge.products.find(product=>product.id===candidate.productId)!,variant=product.variants.find(variant=>variant.id===candidate.variantId)!;
-      return scopeApplies(requirement,product,variant)&&!candidate.checks.some(result=>identity(objective.requirements.find(value=>value.id===result.requirementId)!)&&result.status==="failed");
+      return scopeApplies(requirement,product,variant)&&!candidate.checks.some(result=>{const identity=objective.requirements.find(value=>value.id===result.requirementId)!;return identity.hard&&identityRequirement(identity)&&identityProductApplies(identity,product)&&["failed","not_applicable"].includes(result.status);});
     });
-    const confirmed=possible.filter(candidate=>!candidate.checks.some(result=>identity(objective.requirements.find(value=>value.id===result.requirementId)!)&&!["satisfied","not_applicable"].includes(result.status)));
+    const confirmed=possible.filter(candidate=>{const product=knowledge.products.find(product=>product.id===candidate.productId)!;return !candidate.checks.some(result=>{const identity=objective.requirements.find(value=>value.id===result.requirementId)!;return identity.hard&&identityRequirement(identity)&&identityProductApplies(identity,product)&&result.status!=="satisfied";});});
     universalCounterexample ||= confirmed.some(candidate=>["failed","conflict"].includes(candidate.checks.find(result=>result.requirementId===requirement.id)?.status||""));
-    const complete=Boolean(options.completeCoverage&&!options.budgetExhausted)&&knowledge.pages.every(page=>(page.status||200)<400)&&confirmed.every(candidate=>visibleVariantCoverage(knowledge.products.find(product=>product.id===candidate.productId)!,knowledge));
+    const complete=Boolean(options.completeCoverage&&!options.budgetExhausted)&&knowledge.pages.every(page=>(page.status||200)<400)&&confirmed.every(candidate=>visibleVariantCoverage(knowledge.products.find(product=>product.id===candidate.productId)!,knowledge,identities));
     universalSuccess &&= complete&&confirmed.length>0&&confirmed.length===possible.length&&confirmed.every(candidate=>candidate.checks.find(result=>result.requirementId===requirement.id)?.status==="satisfied");
   }
   const globalSuccess = hardGlobal.every(c => c.status === "satisfied") && scopedSuccess && universalSuccess;
-  const identityRequirement = (requirement: Requirement) => requirement.kind === "category" || ["size", "selected_option", "product_query"].includes(requirement.key || "");
-  const relevantComparison = candidates.filter(candidate => !candidate.checks.some(result => result.status === "failed" && identityRequirement(objective.requirements.find(requirement => requirement.id === result.requirementId)!)));
+  const relevantComparison = candidates.filter(candidate => {const product=knowledge.products.find(product=>product.id===candidate.productId)!;return !candidate.checks.some(result=>{const requirement=objective.requirements.find(requirement=>requirement.id===result.requirementId)!;return requirement.hard&&identityRequirement(requirement)&&identityProductApplies(requirement,product)&&["failed","not_applicable"].includes(result.status);});});
   const comparisonUnresolved = objective.intent === "compare" && relevantComparison.some(candidate => candidate.checks.some(result => ["unknown", "unsupported", "conflict"].includes(result.status)));
 
-  const matching = candidates.filter(c => c.qualifies), allChecks = [...globals, ...candidates.flatMap(c => c.checks)];
+  const allChecks = [...globals, ...candidates.flatMap(c => c.checks)];
   const concreteAmbiguities = objective.ambiguities.filter(a => (!a.startsWith("Use the selected product page") || products.length !== 1) && (!a.startsWith("Which currency") || !currencyBinding(knowledge)));
+  if(objective.intent==="information"&&productRequirements.some(requirement=>requirement.key==="price"&&requirement.operator==="exists")&&!quantified.length&&!objective.requirements.some(requirement=>requirement.kind==="comparison"||requirement.key==="enumerate_matches")) {
+    for(const product of products){const eligible=product.variants.filter(variant=>identities.every(requirement=>identitySatisfied(requirement,product,variant,knowledge))),amounts=eligible.map(variant=>scopedPrice(variant,knowledge,product)),prices=unique(amounts.filter((price):price is NonNullable<typeof price>=>Boolean(price)).map(price=>`${price.currency}:${price.amountMinor}`));if(eligible.length&&(prices.length>1||eligible.length>1&&amounts.some(price=>!price)||!visibleVariantCoverage(product,knowledge,identities))){concreteAmbiguities.push("Clarify the native option combination for this price question; the observed options do not establish one common exact price for the requested subject.");for(const candidate of candidates.filter(candidate=>candidate.productId===product.id))candidate.qualifies=false;}}
+  }
+  const matching=candidates.filter(candidate=>candidate.qualifies);
   let outcome: InvestigationOutcome;
   if (options.automationError || !knowledge.pages.length) outcome = "inspection_failed";
   else if (knowledge.pages.every(p => (p.status || 200) >= 400)) outcome = "evidence_unavailable";
-  else if (objective.intent === "unsupported" || productRequirements.length && productRequirements.every(r => r.kind === "unknown")) outcome = "unsupported";
+  else if (objective.intent==="unsupported"||objective.requirements.some(requirement=>requirement.kind==="unknown"&&["restricted_action","external_calculation"].includes(requirement.key||""))) outcome = "unsupported";
   else if (concreteAmbiguities.some(a => /clarify|which currency|price limit|exact promise|concrete|exact intended/i.test(a)) ) outcome = "ambiguous";
   else if (universalCounterexample) outcome = "blocked";
   else if (quantified.length&&!universalSuccess) outcome = "evidence_unavailable";
@@ -683,7 +951,7 @@ export function evaluateObjective(objective: GeneralObjective, knowledge: Knowle
     return targets.every(target => relevantComparison.some(candidate => {
       const product = knowledge.products.find(product => product.id === candidate.productId)!, variant = product.variants.find(variant => variant.id === candidate.variantId)!;
       const name = target.replace(/\b(?:small|medium|large|XS|S|M|L|XL|XXL)\b/gi, "").replace(/\s+/g, " ").trim();
-      return requirement.key === "variant_comparison" ? scopedTokens(variant).includes(normalized(target)) || words(cleanOption(variant.label)) === words(target) : words(product.name) === words(name) || contains(product.name, name);
+      return requirement.key === "variant_comparison" ? selectedOptionMatches(variant,target) : sameProductName(product.name,name) || contains(product.name, name);
     }));
   }))) outcome = "successful";
   else if (allChecks.some(c => c.status === "conflict")) outcome = "blocked";
@@ -697,11 +965,18 @@ export function evaluateObjective(objective: GeneralObjective, knowledge: Knowle
   if (options.automationError) remainingUncertainty.push("An automation or transport failure prevents a storefront-problem conclusion.");
   if(quantified.length&&!universalSuccess)remainingUncertainty.push("An all/every condition requires every eligible named option and complete bounded coverage; a single positive witness is insufficient.");
   remainingUncertainty.push(...concreteAmbiguities);
+  const unresolvedInterpretation=objective.requirements.filter(requirement=>requirement.kind==="unknown"&&!["restricted_action","external_calculation"].includes(requirement.key||""));
+  if(unresolvedInterpretation.length)remainingUncertainty.push("The interpreter has unresolved shopper clauses; this is not evidence of a missing merchant fact or an unsupported public task.");
   const summaries: Record<InvestigationOutcome, string> = {
     successful: "The inspected public experience supplies evidence satisfying the declared shopping requirements.", partially_successful: "A qualifying product was observed, but another declared information or navigation requirement remains unresolved.",
     blocked: "The observed journey cannot satisfy the task without resolving a supported obstacle or conflict.", no_qualifying_product: "No inspected product variant satisfies all hard requirements in the completed bounded catalogue traversal.", evidence_unavailable: "Required product or policy information was not established by the observed public pages.", ambiguous: "The objective needs clarification before an exact success claim can be made.", unsupported: "This task exceeds the supported public read-only investigation or lacks a verifiable requirement.", inspection_failed: "The browser could not inspect sufficient page content; this is not evidence of a customer-facing defect.",
   };
-  return { outcome, summary: summaries[outcome], candidates, checks: globals, selectedProductIds: unique(matching.map(c => c.productId)), selectedVariantIds: unique(matching.map(c => c.variantId)), evidenceIds: unique(allChecks.flatMap(c => c.evidenceIds)), remainingUncertainty: unique(remainingUncertainty) };
+  let summary=outcome==="evidence_unavailable"&&unresolvedInterpretation.length?"The investigation did not resolve every requested clause. Some conditions remain interpreter limitations, not established merchant-information gaps.":summaries[outcome];
+  if(outcome==="successful"&&objective.intent==="information") {
+    const answers=[...globals,...candidates.filter(candidate=>candidate.qualifies).flatMap(candidate=>candidate.checks)].filter(result=>objective.requirements.find(requirement=>requirement.id===result.requirementId)?.kind==="information"&&result.status==="satisfied"),universalAnswers=answers.filter(result=>objective.requirements.find(requirement=>requirement.id===result.requirementId)?.quantifier==="all"),negative=universalAnswers.some(result=>/^No\./.test(result.reason));
+    summary=(universalAnswers.length?negative?"No. The complete observed option scope contains an explicitly negative answer. ":"Yes. The requested information was established across the complete observed option scope. ":"The public-information question was answered. ")+unique(answers.map(result=>result.reason)).slice(0,8).join(" ");
+  }
+  return { outcome, summary, candidates, checks: globals, selectedProductIds: unique(matching.map(c => c.productId)), selectedVariantIds: unique(matching.map(c => c.variantId)), evidenceIds: unique(allChecks.flatMap(c => c.evidenceIds)), remainingUncertainty: unique(remainingUncertainty) };
 }
 
 function finding(input: Partial<Finding> & Pick<Finding, "category" | "title" | "observedBehavior" | "evidenceIds" | "rootCauseKey">, objective: GeneralObjective): Finding {
@@ -735,18 +1010,20 @@ export function diagnoseInvestigation(input: { objective: GeneralObjective; know
   const findings: Finding[] = [], reqs = new Map(objective.requirements.map(r => [r.id, r]));
   for (const candidate of evaluation.candidates) {
     const product = knowledge.products.find(p => p.id === candidate.productId)!, variant = product.variants.find(v => v.id === candidate.variantId)!;
-    if (candidate.checks.some(c => reqs.get(c.requirementId)?.hard && (c.status === "failed" && (["category", "colour", "price", "availability", "exclusion"].includes(reqs.get(c.requirementId)!.kind) || ["product_query", "selected_option", "size"].includes(reqs.get(c.requirementId)!.key || "")) || c.status !== "satisfied" && reqs.get(c.requirementId)?.kind === "category"))) continue;
+    if (candidate.checks.some(c => reqs.get(c.requirementId)?.hard && (c.status === "failed" && (["category", "colour", "price", "availability", "exclusion"].includes(reqs.get(c.requirementId)!.kind) || ["product_query", "selected_option","selected_options", "size"].includes(reqs.get(c.requirementId)!.key || "")) || c.status !== "satisfied" && reqs.get(c.requirementId)?.kind === "category"))) continue;
     for (const c of candidate.checks) {
       const requirement = reqs.get(c.requirementId);
+      if(requirement?.kind==="unknown"||requirement?.key==="literal_predicate"&&c.status==="unknown")continue;
       if (requirement && c.status === "conflict" && !c.evidenceIds.some(id => knowledge.evidence.find(e => e.id === id)?.kind === "internal_record")) findings.push(finding({ category: "conflicting_information", classification: "missing_product_fact", title: `Conflicting public statements for ${product.name}`, pageUrls: [product.url], productIds: [product.id], variantIds: [variant.id], observedBehavior: c.reason, evidenceIds: c.evidenceIds.filter(id => known.has(id)), rootCauseKey: `public-conflict:${canonical(product.url)}:${c.reason.match(/Conflicting visible ([^:]+) statements:/)?.[1] || (requirement.key === "consistency" ? String(requirement.value) : requirement.key || requirement.kind)}`, recommendation: "Ask the merchant to verify the cited contradictory wording and its conditions, resolve the sources, then repeat the same product task.", feasibility: "merchant_evidence_required", missingInformation: ["Which product statement is authoritative and under what conditions?"] }, objective));
       if (!requirement || !requirement.hard || requirement.key === "consistency" || c.status !== "unknown" || !["fit", "attribute", "use", "information", "colour", "price", "availability", "exclusion"].includes(requirement.kind)) continue;
+      if(typeof requirement.value==="number"&&requirement.unit&&(variantAttribute(product,variant,requirement.key||"")||numericAssertions(product,variant,requirement.key||"",knowledge).length))continue;
       const ids = c.evidenceIds.filter(id => known.has(id)); if (!ids.length) continue;
       const field = (requirement.kind === "price" || requirement.key === "price") && visiblePriceText(variant) && !scopedPrice(variant, knowledge, product) ? displayedPrice(variant) ? "currency" : "exact_price" : requirement.key || requirement.kind;
       const internal = scopeInternal(product, variant, knowledge).filter(e => [fieldKey(field), field === "head_circumference" ? "headcircumference" : fieldKey(field)].includes(fieldKey(e.field || "")));
       findings.push(finding({ category: "missing_product_information", classification: "missing_product_fact", title: `${field.replace(/_/g, " ")} was not established for ${product.name}`,
         pageUrls: [product.url], productIds: [product.id], variantIds: [variant.id], observedBehavior: c.reason, evidenceIds: ids, internalEvidenceIds: internal.map(e => e.id),
         recommendation: internal.length ? "Place the current exact-variant authorized fact beside the relevant decision controls, retain its source and verify the rendered claim." : `Ask the merchant to provide or verify the exact ${field.replace(/_/g, " ")} for this product and variant before publishing a factual claim.`,
-        feasibility: internal.length && requirement.kind === "fit" && requirement.key === "head_circumference" ? "supported_local_preview" : "merchant_evidence_required", missingInformation: internal.length ? [] : [`Current merchant-confirmed ${field.replace(/_/g, " ")} for ${variant.label}.`],
+        feasibility: internal.length && requirement.key === "head_circumference" && (requirement.kind === "fit" || requirement.kind === "information" && typeof requirement.value === "number" && Number.isFinite(requirement.value) && requirement.unit === "cm" && requirement.operator === "contains") ? "supported_local_preview" : "merchant_evidence_required", missingInformation: internal.length ? [] : [`Current merchant-confirmed ${field.replace(/_/g, " ")} for ${variant.label}.`],
         rootCauseKey: `missing:${canonical(product.url)}:${field}`, priority: { level: "high", reasons: ["A hard declared shopping requirement cannot be established.", "The observation concerns the cited exact variant, not the whole catalogue.", "Customer frequency and commercial impact remain unmeasured."], observedSeverity: "blocking", measuredFrequency: null, demandEvidence: null, effort: internal.length ? "small" : "unknown", reversible: true, adverseEffects: ["Unverified wording could create a misleading product claim."] } }, objective));
     }
   }
@@ -763,7 +1040,7 @@ export function diagnoseInvestigation(input: { objective: GeneralObjective; know
   }
   for (const c of evaluation.checks) {
     const r = reqs.get(c.requirementId); if (!r || c.status === "satisfied" || !c.evidenceIds.length) continue;
-    if (r.kind === "purchase_readiness" || r.kind === "information" && ["returns","shipping","warranty"].includes(r.key||"")) {
+    if (r.kind === "purchase_readiness" || r.kind === "information" && [...returnInformationKeys,"shipping","shipping_charge","warranty"].includes(r.key||"")) {
       const linked = knowledge.pages.some(page => page.links.some(link => new RegExp(r.key === "shipping" ? "shipping|delivery|dispatch" : r.key === "warranty" ? "warranty|guarantee" : "return|refund", "i").test(link.text)));
       findings.push(finding({ category: "unclear_purchasing_conditions", classification: linked ? "inconclusive" : "usability_obstacle", title: linked ? "An existing policy link remains unverified in this bounded journey" : `${r.key || "Purchasing conditions"} were not established in the inspected journey`,
         pageUrls: unique(knowledge.pages.map(page => page.url)), observedBehavior: c.reason, evidenceIds: c.evidenceIds.filter(id => known.has(id)), rootCauseKey: `policy:${knowledge.storefrontId}:${r.key || r.kind}`,

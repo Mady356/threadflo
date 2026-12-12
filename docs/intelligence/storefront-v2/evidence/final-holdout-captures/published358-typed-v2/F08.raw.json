@@ -1,0 +1,697 @@
+{
+  "schemaVersion": 2,
+  "id": "8c0c88a5-3162-4930-b511-008706805ae5",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "marrow-moss",
+    "name": "marrow-moss",
+    "origin": "http://127.0.0.1:62857",
+    "startUrl": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/marrow-moss/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "mobile",
+  "objective": {
+    "text": "Is the Unscented 240 g Stillroom candle in stock, and what is its price?",
+    "intent": "assess",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "availability",
+        "operator": "is",
+        "value": true,
+        "hard": true,
+        "sourceText": "Is the Unscented 240 g Stillroom candle in stock, and what is its price?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "availability"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "information",
+        "operator": "exists",
+        "value": "price",
+        "hard": true,
+        "sourceText": "Is the Unscented 240 g Stillroom candle in stock, and what is its price?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "price"
+      },
+      {
+        "id": "requirement-3",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "Unscented",
+        "hard": true,
+        "sourceText": "Is the Unscented 240 g Stillroom candle in stock, and what is its price?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "product_query"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required availability (availability): is true; Required information (price): exists price; Required attribute (product_query): contains Unscented",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2",
+        "requirement-3"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "marrow-moss",
+    "pages": [
+      {
+        "id": "page-b0ebce4821caddb5969f",
+        "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+        "title": "Shop Marrow & Moss",
+        "kind": "collection",
+        "text": "Shop Marrow & Moss\nFind your next everyday favourite\nItem Made for From\nEveningfield throw Throws $58.00\nStillroom candle Candles $13.00\nShoreline towel Towels $22.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Eveningfield throw",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/eveningfield-throw",
+            "role": "link",
+            "context": "Eveningfield throw Throws $58.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Stillroom candle",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+            "role": "link",
+            "context": "Stillroom candle Candles $13.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Shoreline towel",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/shoreline-towel",
+            "role": "link",
+            "context": "Shoreline towel Towels $22.00"
+          },
+          {
+            "id": "link-8",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 14,
+        "status": 200
+      },
+      {
+        "id": "page-363eb161da8b6ab08f7f",
+        "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+        "title": "Stillroom candle",
+        "kind": "product",
+        "text": "Stillroom candle\n\nA plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.\n\nChoose your option\n\nScent \nCedar\nUnscented\n\nFill\n 90 g 240 g\nUnscented / 90 g\n\n$13.00 USD\n\nIn stock\n\nApproximately 18 hours burn time\n\nAdd to bag\nUseful details\n\nBurn on a heatproof surface. Trim the wick before each lighting.\n\nOption guide\nStillroom candle — every option\nScent Fill Price Availability Details\nCedar 90 g $14.00 USD In stock Approximately 18 hours burn time\nUnscented 90 g $13.00 USD In stock Approximately 18 hours burn time\nCedar 240 g $29.00 USD In stock Burn time not published\nUnscented 240 g $27.00 USD Sold out Burn time not published\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Marrow & Moss",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Marrow & Moss"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Fabric care",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/pages/care",
+            "role": "link",
+            "context": "Fabric care"
+          },
+          {
+            "id": "link-3",
+            "text": "Shipping to your door",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/pages/shipping",
+            "role": "link",
+            "context": "Shipping to your door"
+          },
+          {
+            "id": "link-4",
+            "text": "Returns",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/pages/returns",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-5",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Scent",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "Cedar",
+                "label": "Cedar",
+                "disabled": false
+              },
+              {
+                "value": "Unscented",
+                "label": "Unscented",
+                "disabled": false
+              }
+            ],
+            "value": "Unscented",
+            "disabled": false,
+            "fieldName": "scent",
+            "group": ""
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "90 g",
+            "type": "radio",
+            "value": "90 g",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "fill",
+            "group": "Fill"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "240 g",
+            "type": "radio",
+            "value": "240 g",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "fill",
+            "group": "Fill"
+          },
+          {
+            "id": "control-3",
+            "role": "button",
+            "name": "Add to bag",
+            "type": "button",
+            "value": "",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [
+          "The page extends horizontally beyond the viewport."
+        ],
+        "loadMs": 8,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-363eb161da8b6ab08f7f",
+        "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+        "pageId": "page-363eb161da8b6ab08f7f",
+        "name": "Stillroom candle",
+        "description": "A plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-f94f5a0c066d5344ac8d",
+            "label": "Cedar",
+            "options": {
+              "scent": "Cedar"
+            },
+            "price": {
+              "amountMinor": 1400,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "scent": "Cedar",
+              "fill": "90 g",
+              "price": "$14.00 USD",
+              "availability": "In stock",
+              "description": "A plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.",
+              "visible_facts": "Stillroom candle\nA plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.\nChoose your option\nCedar / 90 g\n$14.00 USD\nIn stock\nApproximately 18 hours burn time\nUseful details\nBurn on a heatproof surface. Trim the wick before each lighting.\nOption guide\nCedar\n90 g\n$14.00 USD\nIn stock\nApproximately 18 hours burn time\n90 g\n$13.00 USD\nIn stock\nApproximately 18 hours burn time\nCedar\n240 g\n$29.00 USD\nIn stock\nBurn time not published\n240 g\n$27.00 USD\nSold out\nBurn time not published"
+            },
+            "measurements": [
+              {
+                "kind": "fill",
+                "min": 90,
+                "max": 90,
+                "unit": "g",
+                "evidenceIds": [
+                  "display-2",
+                  "display-3"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "id": "variant-bb5efe6cf575c703dfb4",
+            "label": "Unscented",
+            "options": {
+              "scent": "Unscented"
+            },
+            "price": {
+              "amountMinor": 1400,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-3"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "scent": "Unscented",
+              "fill": "90 g",
+              "price": "$14.00 USD",
+              "availability": "In stock",
+              "description": "A plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.",
+              "visible_facts": "Stillroom candle\nA plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.\nChoose your option\nUnscented / 90 g\n$13.00 USD\nIn stock\nApproximately 18 hours burn time\nUseful details\nBurn on a heatproof surface. Trim the wick before each lighting.\nOption guide\n90 g\n$14.00 USD\nIn stock\nApproximately 18 hours burn time\nUnscented\n90 g\n$13.00 USD\nIn stock\nApproximately 18 hours burn time\n240 g\n$29.00 USD\nIn stock\nBurn time not published\nUnscented\n240 g\n$27.00 USD\nSold out\nBurn time not published"
+            },
+            "measurements": [
+              {
+                "kind": "fill",
+                "min": 90,
+                "max": 90,
+                "unit": "g",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-3"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2",
+          "display-3"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+        "pageVersion": "ab11c58a680f9a1981c39323ed018cbdaa249daa0049c8a914b31c595dd24cc8",
+        "kind": "browser_display",
+        "text": "Shop Marrow & Moss\nFind your next everyday favourite\nItem Made for From\nEveningfield throw Throws $58.00\nStillroom candle Candles $13.00\nShoreline towel Towels $22.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:33:46.961Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+        "pageVersion": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+        "kind": "browser_display",
+        "text": "Stillroom candle\n\nA plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.\n\nChoose your option\n\nScent \nCedar\nUnscented\n\nFill\n 90 g 240 g\nCedar / 90 g\n\n$14.00 USD\n\nIn stock\n\nApproximately 18 hours burn time\n\nAdd to bag\nUseful details\n\nBurn on a heatproof surface. Trim the wick before each lighting.\n\nOption guide\nStillroom candle — every option\nScent Fill Price Availability Details\nCedar 90 g $14.00 USD In stock Approximately 18 hours burn time\nUnscented 90 g $13.00 USD In stock Approximately 18 hours burn time\nCedar 240 g $29.00 USD In stock Burn time not published\nUnscented 240 g $27.00 USD Sold out Burn time not published\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:33:46.977Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-363eb161da8b6ab08f7f",
+        "variantId": "variant-f94f5a0c066d5344ac8d"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+        "pageVersion": "068e74f9232b718f096a5c090fc78293e58f04b22e6af479f91d4df551635e03",
+        "kind": "browser_display",
+        "text": "Stillroom candle\n\nA plant-wax candle offered in Cedar or Unscented. The 90 g candles burn for approximately 18 hours. No burn-time estimate is published for the 240 g candles.\n\nChoose your option\n\nScent \nCedar\nUnscented\n\nFill\n 90 g 240 g\nUnscented / 90 g\n\n$13.00 USD\n\nIn stock\n\nApproximately 18 hours burn time\n\nAdd to bag\nUseful details\n\nBurn on a heatproof surface. Trim the wick before each lighting.\n\nOption guide\nStillroom candle — every option\nScent Fill Price Availability Details\nCedar 90 g $14.00 USD In stock Approximately 18 hours burn time\nUnscented 90 g $13.00 USD In stock Approximately 18 hours burn time\nCedar 240 g $29.00 USD In stock Burn time not published\nUnscented 240 g $27.00 USD Sold out Burn time not published\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:33:47.113Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-363eb161da8b6ab08f7f",
+        "variantId": "variant-bb5efe6cf575c703dfb4"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:33:46.649Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 305,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Marrow & Moss",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 312,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/",
+      "depth": 0,
+      "elapsedMs": 312,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+      "reason": "Follow the visible “Stillroom candle” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 320,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Stillroom candle",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 328,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "select_option",
+      "target": "Scent",
+      "reason": "Check this displayed variant's own price, availability and specifications.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 459,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Stillroom candle",
+      "reason": "Record the facts actually displayed after the variant selection.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 464,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "All hard requirements of the declared task now have browser evidence. Stop without visiting unrelated pages or options.",
+      "url": "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle",
+      "depth": 1,
+      "elapsedMs": 464,
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    }
+  ],
+  "evaluation": {
+    "outcome": "successful",
+    "summary": "The inspected public experience supplies evidence satisfying the declared shopping requirements.",
+    "candidates": [
+      {
+        "productId": "product-363eb161da8b6ab08f7f",
+        "variantId": "variant-f94f5a0c066d5344ac8d",
+        "name": "Stillroom candle · Cedar",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Selected variant displays 1400 USD minor units.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "failed",
+            "reason": "The selected product/options do not establish every requested literal term in “Unscented”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-363eb161da8b6ab08f7f",
+        "variantId": "variant-bb5efe6cf575c703dfb4",
+        "name": "Stillroom candle · Unscented",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "satisfied",
+            "reason": "The selected variant is displayed as available; an unavailable control is not a stock claim, and actual internal sellable stock is a separate fact.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "Selected variant displays 1400 USD minor units.",
+            "evidenceIds": [
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "requirement-3",
+            "status": "satisfied",
+            "reason": "The visible product identity and selected options match the requested literal product terms “Unscented”.",
+            "evidenceIds": [
+              "display-2",
+              "display-3"
+            ]
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [
+      "product-363eb161da8b6ab08f7f"
+    ],
+    "selectedVariantIds": [
+      "variant-bb5efe6cf575c703dfb4"
+    ],
+    "evidenceIds": [
+      "display-2",
+      "display-3"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+    ]
+  },
+  "findings": [
+    {
+      "id": "finding-viewport-http-127-0-0-1-62857-storefront-lab-marrow-moss-products-stillroom-candle-The-page-extends-horizontally-beyond-",
+      "category": "mobile_interaction",
+      "classification": "usability_obstacle",
+      "title": "The inspected viewport has an observed layout obstacle",
+      "rootCauseKey": "viewport:http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle:The page extends horizontally beyond the viewport.",
+      "pageUrls": [
+        "http://127.0.0.1:62857/storefront-lab/marrow-moss/products/stillroom-candle"
+      ],
+      "productIds": [],
+      "variantIds": [],
+      "objective": "Is the Unscented 240 g Stillroom candle in stock, and what is its price?",
+      "observedBehavior": "The page extends horizontally beyond the viewport.",
+      "evidenceIds": [
+        "display-2",
+        "display-3"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Correct the cited layout/control geometry and repeat this exact viewport journey with keyboard and touch-sized controls.",
+      "feasibility": "implementation_required",
+      "missingInformation": [],
+      "verification": "Reinspect the same page/variant at the recorded viewport and verify that the cited issue disappears without breaking desktop navigation.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "0 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    }
+  ],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 2,
+    "interactions": 3,
+    "elapsedMs": 509,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:33:46.649Z",
+  "completedAt": "2026-12-12T19:33:47.158Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

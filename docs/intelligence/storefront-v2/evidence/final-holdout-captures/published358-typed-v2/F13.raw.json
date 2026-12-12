@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 2,
+  "id": "dd2584a4-4513-42a4-896a-1dc0e8064d03",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "orison-desk",
+    "name": "orison-desk",
+    "origin": "http://127.0.0.1:62857",
+    "startUrl": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/orison-desk/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "Find me an in-stock Ledger journal with a linen cover and grid pages, at least 120 gsm, for no more than $25. I do not want ruled or dot pages.",
+    "intent": "find",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "category",
+        "operator": "contains",
+        "value": "me an in-stock Ledger journal",
+        "hard": true,
+        "sourceText": "Find me an in-stock Ledger journal with a linen cover and grid pages, at least 120 gsm, for no more than $25. I do not want ruled or dot pages.",
+        "evidenceRequired": [
+          "Visible product identity/category establishing the literal requested product type"
+        ],
+        "key": "category"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "availability",
+        "operator": "is",
+        "value": true,
+        "hard": true,
+        "sourceText": "Find me an in-stock Ledger journal with a linen cover and grid pages, at least 120 gsm, for no more than $25. I do not want ruled or dot pages.",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "availability"
+      },
+      {
+        "id": "requirement-3",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "linen",
+        "hard": true,
+        "sourceText": "Find me an in-stock Ledger journal with a linen cover and grid pages, at least 120 gsm, for no more than $25. I do not want ruled or dot pages.",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "material"
+      },
+      {
+        "id": "requirement-4",
+        "kind": "price",
+        "operator": "lte",
+        "value": 2500,
+        "hard": true,
+        "sourceText": "Find me an in-stock Ledger journal with a linen cover and grid pages, at least 120 gsm, for no more than $25. I do not want ruled or dot pages.",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "price"
+      },
+      {
+        "id": "requirement-5",
+        "kind": "unknown",
+        "operator": "exists",
+        "value": "a linen cover and grid pages, at least 120 gsm, for no more than $25",
+        "hard": true,
+        "sourceText": "Find me an in-stock Ledger journal with a linen cover and grid pages, at least 120 gsm, for no more than $25. I do not want ruled or dot pages.",
+        "evidenceRequired": [
+          "Clarification or a validated structured interpretation of this exact required clause"
+        ],
+        "key": "unresolved_requirement"
+      },
+      {
+        "id": "requirement-6",
+        "kind": "unknown",
+        "operator": "exists",
+        "value": "want ruled or dot pages",
+        "hard": true,
+        "sourceText": "Find me an in-stock Ledger journal with a linen cover and grid pages, at least 120 gsm, for no more than $25. I do not want ruled or dot pages.",
+        "evidenceRequired": [
+          "Clarification or a validated structured interpretation of this exact required clause"
+        ],
+        "key": "unresolved_requirement"
+      }
+    ],
+    "ambiguities": [
+      "Which currency should the price limit use? An explicit storefront currency declaration may resolve it.",
+      "The required clause “a linen cover and grid pages, at least 120 gsm, for no more than $25” has not been fully mapped; it remains a hard unresolved condition.",
+      "The required clause “want ruled or dot pages” has not been fully mapped; it remains a hard unresolved condition."
+    ],
+    "successCondition": {
+      "description": "Required category (category): contains me an in-stock Ledger journal; Required availability (availability): is true; Required attribute (material): contains linen; Required price (price): lte 2500; Required unknown (unresolved_requirement): exists a linen cover and grid pages, at least 120 gsm, for no more than $25; Required unknown (unresolved_requirement): exists want ruled or dot pages",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2",
+        "requirement-3",
+        "requirement-4",
+        "requirement-5",
+        "requirement-6"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "orison-desk",
+    "pages": [
+      {
+        "id": "page-f705dde01166624b527a",
+        "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+        "title": "Shop Orison Desk",
+        "kind": "collection",
+        "text": "Shop Orison Desk\nSpindle lamp\n\nDesk lamps — from $68.00\n\nLedger journal\n\nNotebooks — from $18.00\n\nTrestle riser\n\nLaptop stands — from $39.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "version": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Orison Desk",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Orison Desk"
+          },
+          {
+            "id": "link-1",
+            "text": "Shop all",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Shop all"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns after setup",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/pages/returns",
+            "role": "link",
+            "context": "Returns after setup"
+          },
+          {
+            "id": "link-3",
+            "text": "Delivery desk",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/pages/shipping",
+            "role": "link",
+            "context": "Delivery desk"
+          },
+          {
+            "id": "link-4",
+            "text": "Spindle lamp",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/spindle-lamp",
+            "role": "link",
+            "context": "Spindle lamp\n\nDesk lamps — from $68.00"
+          },
+          {
+            "id": "link-5",
+            "text": "Ledger journal",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/ledger-journal",
+            "role": "link",
+            "context": "Ledger journal\n\nNotebooks — from $18.00"
+          },
+          {
+            "id": "link-6",
+            "text": "Trestle riser",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/products/trestle-riser",
+            "role": "link",
+            "context": "Trestle riser\n\nLaptop stands — from $39.00"
+          },
+          {
+            "id": "link-7",
+            "text": "Continue browsing",
+            "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+            "role": "link",
+            "context": "Continue browsing"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 11,
+        "status": 200
+      }
+    ],
+    "products": [],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+        "pageVersion": "cd5c6d31285d1c6101190a470126c87436c863e0bdd2e8b177d2dedb243a921f",
+        "kind": "browser_display",
+        "text": "Shop Orison Desk\nSpindle lamp\n\nDesk lamps — from $68.00\n\nLedger journal\n\nNotebooks — from $18.00\n\nTrestle riser\n\nLaptop stands — from $39.00\nAll prices USD. Availability shown for each option. Continue browsing",
+        "observedAt": "2026-12-12T19:33:50.422Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "inspectedAt": "2026-12-12T19:33:50.063Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 351,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Shop Orison Desk",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 359,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 359,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The declared objective requires clarification or an unsupported action. Stop and preserve the ambiguity instead of inventing a shopping preference.",
+      "url": "http://127.0.0.1:62857/storefront-lab/orison-desk/",
+      "depth": 0,
+      "elapsedMs": 359,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "ambiguous",
+    "summary": "The objective needs clarification before an exact success claim can be made.",
+    "candidates": [],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Which currency should the price limit use? An explicit storefront currency declaration may resolve it.",
+      "The required clause “a linen cover and grid pages, at least 120 gsm, for no more than $25” has not been fully mapped; it remains a hard unresolved condition.",
+      "The required clause “want ruled or dot pages” has not been fully mapped; it remains a hard unresolved condition."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 1,
+    "interactions": 1,
+    "elapsedMs": 406,
+    "navigationDepth": 0,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-12T19:33:50.063Z",
+  "completedAt": "2026-12-12T19:33:50.469Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Which currency should the price limit use? An explicit storefront currency declaration may resolve it.",
+    "The required clause “a linen cover and grid pages, at least 120 gsm, for no more than $25” has not been fully mapped; it remains a hard unresolved condition.",
+    "The required clause “want ruled or dot pages” has not been fully mapped; it remains a hard unresolved condition.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

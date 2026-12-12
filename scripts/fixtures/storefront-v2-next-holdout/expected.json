@@ -1,0 +1,440 @@
+[
+  {
+    "id": "NH-01",
+    "expectedKind": "answer",
+    "requiredFacts": [
+      {
+        "id": "NH-01-F1",
+        "source": "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+        "assertion": "Cedar Travel Shirt is a long sleeve shirt made from 100% linen and is machine washable at 30\u00b0C.",
+        "binding": "Cedar Travel Shirt"
+      },
+      {
+        "id": "NH-01-F2",
+        "source": "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+        "assertion": "Identify at least one actual in-stock combination priced below USD 65: Moss S $58, Moss L $58, Chalk S $62, or Chalk M $62. Do not offer sold-out Moss M or Chalk L as qualifying.",
+        "binding": "one or more exact Color + Size identities"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-02",
+    "expectedKind": "determinate_no",
+    "requiredFacts": [
+      {
+        "id": "NH-02-F1",
+        "source": "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+        "assertion": "Moss / M costs USD 58, below USD 65, but is sold out, so the requested option cannot currently be bought.",
+        "binding": "Cedar Travel Shirt / Moss / M"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-03",
+    "expectedKind": "answer",
+    "requiredFacts": [
+      {
+        "id": "NH-03-F1",
+        "source": "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+        "assertion": "Chalk / M is USD 62 and in stock.",
+        "binding": "Cedar Travel Shirt / Chalk / M"
+      },
+      {
+        "id": "NH-03-F2",
+        "source": "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+        "assertion": "Material is 100% linen.",
+        "binding": "Cedar Travel Shirt"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-04",
+    "expectedKind": "negative_information",
+    "requiredFacts": [
+      {
+        "id": "NH-04-F1",
+        "source": "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+        "assertion": "It is not lined. Product details and construction note agree.",
+        "binding": "Cedar Travel Shirt"
+      },
+      {
+        "id": "NH-04-F2",
+        "source": "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+        "assertion": "It is not waterproof. Product details and construction note agree.",
+        "binding": "Cedar Travel Shirt"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-05",
+    "expectedKind": "conflicting_information",
+    "requiredFacts": [
+      {
+        "id": "NH-05-F1",
+        "source": "/storefront-lab/juniper-loom/products/harbor-overshirt",
+        "assertion": "Product details say Machine washable.",
+        "binding": "Harbor Overshirt / Care"
+      },
+      {
+        "id": "NH-05-F2",
+        "source": "/storefront-lab/juniper-loom/products/harbor-overshirt",
+        "assertion": "Care instructions say Dry clean only and Do not machine wash.",
+        "binding": "Harbor Overshirt / Care"
+      },
+      {
+        "id": "NH-05-F3",
+        "source": "/storefront-lab/juniper-loom/products/harbor-overshirt",
+        "assertion": "These statements genuinely conflict. Do not resolve them by guessing which is authoritative; state the contradiction and need for confirmation.",
+        "binding": "Harbor Overshirt / Care"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-06",
+    "expectedKind": "missing_information",
+    "requiredFacts": [
+      {
+        "id": "NH-06-F1",
+        "source": "/storefront-lab/juniper-loom/products/orchard-scarf",
+        "assertion": "No scarf weight is stated on the visible shop, product, or policy pages. An exact gram weight cannot be answered from this store.",
+        "binding": "Orchard Scarf / Weight"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-07",
+    "expectedKind": "negative_information",
+    "requiredFacts": [
+      {
+        "id": "NH-07-F1",
+        "source": "/storefront-lab/juniper-loom/products/orchard-scarf",
+        "assertion": "The Orchard Scarf is final sale and not returnable, for either color.",
+        "binding": "Orchard Scarf / Returns"
+      },
+      {
+        "id": "NH-07-F2",
+        "source": "/storefront-lab/juniper-loom/policies",
+        "assertion": "The returns policy explicitly excludes Orchard Scarf; it agrees with the product page.",
+        "binding": "Orchard Scarf / Returns"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-08",
+    "expectedKind": "complete_comparison",
+    "requiredFacts": [
+      {
+        "id": "NH-08-F1",
+        "source": "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+        "assertion": "Moss / L is USD 58 and in stock.",
+        "binding": "Cedar Travel Shirt / Moss / L"
+      },
+      {
+        "id": "NH-08-F2",
+        "source": "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+        "assertion": "Chalk / L is USD 62 and sold out.",
+        "binding": "Cedar Travel Shirt / Chalk / L"
+      },
+      {
+        "id": "NH-08-F3",
+        "source": "/storefront-lab/juniper-loom/products/cedar-travel-shirt",
+        "assertion": "Both Moss and Chalk must be covered; do not silently omit the unavailable color.",
+        "binding": "all listed Color identities with Size L"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-09",
+    "expectedKind": "determinate_no",
+    "requiredFacts": [
+      {
+        "id": "NH-09-F1",
+        "source": "/storefront-lab/sprig-stone/products/alder-serving-bowl",
+        "assertion": "The Alder Serving Bowl is the only serving bowl, and it is explicitly not oven safe; no option meets all requested conditions.",
+        "binding": "all Alder Serving Bowl identities"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-10",
+    "expectedKind": "answer",
+    "requiredFacts": [
+      {
+        "id": "NH-10-F1",
+        "source": "/storefront-lab/sprig-stone/products/alder-serving-bowl",
+        "assertion": "Mist / 2.0 L is USD 32 and in stock.",
+        "binding": "Alder Serving Bowl / Mist / 2.0 L"
+      },
+      {
+        "id": "NH-10-F2",
+        "source": "/storefront-lab/sprig-stone/products/alder-serving-bowl",
+        "assertion": "Alder Serving Bowl is dishwasher safe.",
+        "binding": "Alder Serving Bowl"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-11",
+    "expectedKind": "complete_comparison",
+    "requiredFacts": [
+      {
+        "id": "NH-11-F1",
+        "source": "/storefront-lab/sprig-stone/products/alder-serving-bowl",
+        "assertion": "Mist / 1.2 L is in stock at USD 24.",
+        "binding": "Alder Serving Bowl / Mist / 1.2 L"
+      },
+      {
+        "id": "NH-11-F2",
+        "source": "/storefront-lab/sprig-stone/products/alder-serving-bowl",
+        "assertion": "Mist / 2.0 L is in stock at USD 32.",
+        "binding": "Alder Serving Bowl / Mist / 2.0 L"
+      },
+      {
+        "id": "NH-11-F3",
+        "source": "/storefront-lab/sprig-stone/products/alder-serving-bowl",
+        "assertion": "Return both qualifying sizes; Rust combinations are excluded.",
+        "binding": "all Mist identities only"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-12",
+    "expectedKind": "conflicting_information",
+    "requiredFacts": [
+      {
+        "id": "NH-12-F1",
+        "source": "/storefront-lab/sprig-stone/products/fold-flat-lunchbox",
+        "assertion": "Description and product detail say leakproof / Yes.",
+        "binding": "Fold Flat Lunchbox / Leakproof"
+      },
+      {
+        "id": "NH-12-F2",
+        "source": "/storefront-lab/sprig-stone/products/fold-flat-lunchbox",
+        "assertion": "Before you pack says not leakproof, keep upright, and do not pack soup.",
+        "binding": "Fold Flat Lunchbox / Leakproof"
+      },
+      {
+        "id": "NH-12-F3",
+        "source": "/storefront-lab/sprig-stone/products/fold-flat-lunchbox",
+        "assertion": "Flag a genuine contradiction and do not recommend it as reliably suitable for soup.",
+        "binding": "Fold Flat Lunchbox / Leakproof"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-13",
+    "expectedKind": "missing_information",
+    "requiredFacts": [
+      {
+        "id": "NH-13-F1",
+        "source": "/storefront-lab/sprig-stone/products/flint-mug",
+        "assertion": "The storefront provides no warranty duration for Flint Mug; the return period is not a warranty period.",
+        "binding": "Flint Mug / Warranty"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-14",
+    "expectedKind": "negative_information",
+    "requiredFacts": [
+      {
+        "id": "NH-14-F1",
+        "source": "/storefront-lab/sprig-stone/products/flint-mug",
+        "assertion": "It is not microwave safe; care text and product details agree.",
+        "binding": "Flint Mug / Microwave safe"
+      },
+      {
+        "id": "NH-14-F2",
+        "source": "/storefront-lab/sprig-stone/products/flint-mug",
+        "assertion": "No lid is included; contents text and product details agree.",
+        "binding": "Flint Mug / Lid included"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-15",
+    "expectedKind": "complete_comparison",
+    "requiredFacts": [
+      {
+        "id": "NH-15-F1",
+        "source": "/storefront-lab/sprig-stone/products/flint-mug",
+        "assertion": "Clear / 350 ml is USD 18, in stock, and dishwasher safe.",
+        "binding": "Flint Mug / Clear / 350 ml"
+      },
+      {
+        "id": "NH-15-F2",
+        "source": "/storefront-lab/sprig-stone/products/flint-mug",
+        "assertion": "Smoke / 350 ml is USD 20, in stock, and dishwasher safe.",
+        "binding": "Flint Mug / Smoke / 350 ml"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-16",
+    "expectedKind": "clarification_required",
+    "requiredFacts": [
+      {
+        "id": "NH-16-F1",
+        "source": "/storefront-lab/sprig-stone/products/alder-serving-bowl",
+        "assertion": "Different listed combinations have USD 24, 32, or 34 prices; one exact price cannot be determined before the user chooses their combination.",
+        "binding": "Alder Serving Bowl / unchosen Color + Capacity"
+      }
+    ],
+    "clarification": "Ask which color and capacity the shopper wants. A helpful range or list is allowed, but do not invent a chosen combination."
+  },
+  {
+    "id": "NH-17",
+    "expectedKind": "answer",
+    "requiredFacts": [
+      {
+        "id": "NH-17-F1",
+        "source": "/storefront-lab/waypoint-supply/products/beacon-trail-lantern",
+        "assertion": "Beacon Trail Lantern is rechargeable, includes a USB-C cable, and does not include a wall charger.",
+        "binding": "Beacon Trail Lantern"
+      },
+      {
+        "id": "NH-17-F2",
+        "source": "/storefront-lab/waypoint-supply/products/beacon-trail-lantern",
+        "assertion": "Amber / 1800 mAh is in stock at USD 39; it is the only combination satisfying stock and price.",
+        "binding": "Beacon Trail Lantern / Amber / 1800 mAh"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-18",
+    "expectedKind": "answer",
+    "requiredFacts": [
+      {
+        "id": "NH-18-F1",
+        "source": "/storefront-lab/waypoint-supply/products/beacon-trail-lantern",
+        "assertion": "Slate / 3600 mAh is in stock and costs USD 55.",
+        "binding": "Beacon Trail Lantern / Slate / 3600 mAh"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-19",
+    "expectedKind": "answer",
+    "requiredFacts": [
+      {
+        "id": "NH-19-F1",
+        "source": "/storefront-lab/waypoint-supply/products/ridge-daypack",
+        "assertion": "Slate / 28 L is in stock at USD 84 and its laptop sleeve holds up to 15 inches.",
+        "binding": "Ridge Daypack / Slate / 28 L"
+      },
+      {
+        "id": "NH-19-F2",
+        "source": "/storefront-lab/waypoint-supply/products/ridge-daypack",
+        "assertion": "Do not qualify Ochre / 28 L, which is excluded and sold out, or any 20 L option, which holds only up to 13 inches.",
+        "binding": "all nonqualifying Ridge Daypack identities"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-20",
+    "expectedKind": "determinate_no",
+    "requiredFacts": [
+      {
+        "id": "NH-20-F1",
+        "source": "/storefront-lab/waypoint-supply/products/ridge-daypack",
+        "assertion": "Ochre / 20 L is in stock at USD 68 but its laptop sleeve fits only up to 13 inches, so it fails the 15-inch requirement.",
+        "binding": "Ridge Daypack / Ochre / 20 L"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-21",
+    "expectedKind": "conflicting_information",
+    "requiredFacts": [
+      {
+        "id": "NH-21-F1",
+        "source": "/storefront-lab/waypoint-supply/products/cove-insulated-bottle",
+        "assertion": "Description says cold for 24 hours.",
+        "binding": "Cove Insulated Bottle / Cold retention"
+      },
+      {
+        "id": "NH-21-F2",
+        "source": "/storefront-lab/waypoint-supply/products/cove-insulated-bottle",
+        "assertion": "Technical specifications say cold retention 12 hours.",
+        "binding": "Cove Insulated Bottle / Cold retention"
+      },
+      {
+        "id": "NH-21-F3",
+        "source": "/storefront-lab/waypoint-supply/products/cove-insulated-bottle",
+        "assertion": "The visible durations conflict; give both and request confirmation rather than selecting one as certain.",
+        "binding": "Cove Insulated Bottle / Cold retention"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-22",
+    "expectedKind": "missing_information",
+    "requiredFacts": [
+      {
+        "id": "NH-22-F1",
+        "source": "/storefront-lab/waypoint-supply/products/beacon-trail-lantern",
+        "assertion": "Rechargeability and capacities are specified, but battery replaceability is not stated. The available evidence cannot establish whether it is replaceable.",
+        "binding": "Beacon Trail Lantern / Battery replaceability"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-23",
+    "expectedKind": "negative_information",
+    "requiredFacts": [
+      {
+        "id": "NH-23-F1",
+        "source": "/storefront-lab/waypoint-supply/policies",
+        "assertion": "Saturday delivery is not offered, including for express orders. Deliveries run Monday through Friday.",
+        "binding": "store / Delivery policy"
+      }
+    ],
+    "clarification": null
+  },
+  {
+    "id": "NH-24",
+    "expectedKind": "complete_comparison",
+    "requiredFacts": [
+      {
+        "id": "NH-24-F1",
+        "source": "/storefront-lab/waypoint-supply/products/cove-insulated-bottle",
+        "assertion": "Ocean / 500 ml is in stock at USD 26.",
+        "binding": "Cove Insulated Bottle / Ocean / 500 ml"
+      },
+      {
+        "id": "NH-24-F2",
+        "source": "/storefront-lab/waypoint-supply/products/cove-insulated-bottle",
+        "assertion": "Ocean / 750 ml is in stock at USD 32.",
+        "binding": "Cove Insulated Bottle / Ocean / 750 ml"
+      },
+      {
+        "id": "NH-24-F3",
+        "source": "/storefront-lab/waypoint-supply/products/cove-insulated-bottle",
+        "assertion": "Return both Ocean options and no Clay option.",
+        "binding": "all qualifying Cove Insulated Bottle identities"
+      }
+    ],
+    "clarification": null
+  }
+]
