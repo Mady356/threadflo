@@ -19,6 +19,7 @@ import {purchaseDraftAccess} from '@/lib/server/purchase-record-access';
 import {purchaseDuplicates} from '@/lib/server/purchase-duplicates';
 import {resolvePurchaseColours} from '@/lib/server/purchase-colour-identity';
 import {partitionErrors,receiptPartitions} from '@/lib/threadflo/receipt-partitions';
+import {notePosting} from '@/lib/observability/hooks';
 
 export async function POST(request: Request) {
   try {
@@ -127,6 +128,7 @@ export async function POST(request: Request) {
       const failure = purchasePostFailure(error, Number(document.h.item_identity_version));
       // Stable categories only: database messages may contain private invoice values.
       console.warn('purchase_post_rejected', { reason: failure.code, databaseCode: error.code });
+      await notePosting({ actor, name: 'purchase.failed', operationId: draftId, entityType: 'purchase_entry', outcome: 'refused', httpStatus: failure.status, message: failure.code });
       return NextResponse.json({error: failure.message, code: failure.code}, {
         status: failure.status, headers: {'Cache-Control': 'no-store'},
       });
@@ -150,6 +152,8 @@ export async function POST(request: Request) {
         /* Existing durable accounting retry handles downstream failure. */
       }
     }
+    await notePosting({ actor, name: 'purchase.created', operationId: draftId, entityType: 'purchase_entry',
+      entityId: String(data?.purchaseId || ''), outcome: receipt?.stage === 'posted' ? 'replay' : 'first' });
     return NextResponse.json(data, {
       headers: { "Cache-Control": "no-store" },
     });

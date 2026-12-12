@@ -72,9 +72,11 @@ export function RetailPurchaseReview({
   onContextChange,
   receiving,
   setReceiving,
+  postNotice,
 }: {
   doc: VoucherDocument;
   errors: string[];
+  postNotice?: string;
   busy: boolean;
   photoFor: (line: VoucherLine) => string | undefined;
   update: (fn: (doc: VoucherDocument) => void) => void;
@@ -247,6 +249,7 @@ export function RetailPurchaseReview({
         errors={errors}
         back={() => setPreview(false)}
         confirm={post}
+        notice={postNotice}
       />
     );
   const compactManual = itemsFirst && !missingTax && !missingOnlyHsn && doc.h.purchase_manual_entry && !hasOriginal && !hasPurchaseSource(doc);

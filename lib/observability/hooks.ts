@@ -276,3 +276,45 @@ export async function noteSearchFailure(actor: OperationalActor, error: unknown)
     // The search response is unchanged.
   }
 }
+
+/**
+ * One diagnostic per posting attempt for Purchase, Sale and Production receive, keyed by the
+ * client's operation ID so a founder can line up a merchant report with what the server did:
+ * first commit, replay of an already committed request, or refusal. Never throws.
+ */
+export async function notePosting(input: {
+  actor: { businessId: string; userId?: string | null };
+  name: Extract<OpsEventName, "purchase.created" | "purchase.failed" | "sale.completed" | "sale.failed" | "production.receipt_created" | "production.receipt_failed">;
+  operationId: string;
+  entityType: string;
+  entityId?: string | null;
+  outcome: "first" | "replay" | "refused";
+  httpStatus?: number;
+  message?: string;
+}) {
+  try {
+    if (!isUuid(input.operationId) || !isUuid(input.actor.businessId)) return;
+    const failed = input.outcome === "refused";
+    const errorCode = failed ? classifyOperationalError(input.message || "") : null;
+    const context = await requestContext();
+    await runDiagnostic(async () => { await recordOpsEvent({
+      name: input.name,
+      businessId: input.actor.businessId,
+      actorUserId: input.actor.userId,
+      status: failed ? "failure" : input.outcome === "replay" ? "recovered" : "success",
+      correlationId: input.operationId,
+      operationId: input.operationId,
+      entityType: input.entityType,
+      entityId: input.entityId && isUuid(input.entityId) ? input.entityId : null,
+      errorCode,
+      error: failed ? { message: input.message, classification: errorCode || undefined, source: "api" } : null,
+      metadata: { kind: input.outcome, ...(input.httpStatus ? { phase: "http-" + input.httpStatus } : {}) },
+      idempotencyKey: `${input.name}:${input.actor.businessId}:${input.operationId}:${input.outcome}${errorCode ? ":" + errorCode : ""}`,
+      appVersion: context.appVersion,
+      deviceCategory: context.deviceCategory,
+      requestId: context.requestId,
+    }); });
+  } catch {
+    // Diagnostics never change the posting result.
+  }
+}

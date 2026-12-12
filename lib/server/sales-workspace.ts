@@ -721,7 +721,7 @@ export async function salesCommand(
       throw new AuthError("Choose an alteration item and valid status", 400);
     if (payload.accountingDate !== undefined) {
       const date=String(payload.accountingDate);
-      const today = action === 'payment' || action === 'return' ? collectionToday() : new Date().toISOString().slice(0, 10);
+      const today=collectionToday();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||date>today||date<String(record.document.document.h.date)) throw new AuthError("Choose an accounting date on or after the invoice and no later than today",400);
       if (date<today&&!["owner","admin"].includes(actor.role))throw new AuthError("An owner or admin must authorise a backdated entry",403);
     }

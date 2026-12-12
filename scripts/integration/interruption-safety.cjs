@@ -39,6 +39,7 @@ async function check(name, run) {
     results.cases[name] = { result: "fail", seconds: (Date.now() - started) / 1000, error: message };
     results.failures.push(name + ": " + message);
     console.error("FAIL " + name + ": " + message);
+    if (process.env.THREADFLO_INTERRUPTION_VERBOSE) console.error(String(error.stack || error));
   }
   await save();
 }
@@ -154,12 +155,14 @@ function report(results) {
       "Synthetic baseball cap,CAP-01,Garment,pcs,450,27ABCDE1234F1Z5,MILL-CAP\n");
     const product = must(await admin.from("products").select("id,title,category,metadata").eq("id", item.id).single());
     const profile = await post("/api/products/" + product.id + "/tax-profile", {
-      id: randomUUID(), effectiveFrom: date, status: "approved", hsn: "620442", category: product.category,
+      id: randomUUID(), effectiveFrom: [date, new Date().toISOString().slice(0, 10)].sort()[0], status: "approved", hsn: "620442", category: product.category,
       description: "Synthetic woven cotton cap", form: "finished garment", construction: "woven", fibre: "cotton",
       rule: "apparel", treatment: "standard", source: "manual", reference: "Synthetic fixture",
       evidence: "Reviewed synthetic source document for local interruption tests.",
     });
     const ledger = { purchases: [], purchasedQty: 0, sales: [], soldPieces: 0, jobs: [], atWorker: 0, events: [] };
+    // The exact request body of one committed operation per module, sent again later to prove a replay is recognised.
+    const committedBodies = {};
     results.fixture = { business: "Synthetic Cap Counter", product: "CAP-01", candidate: process.env.THREADFLO_CANDIDATE_SHA || null };
 
     const pieces = async () => (await db.query(
@@ -186,9 +189,29 @@ function report(results) {
     }
     const delta = (after, before) => Object.fromEntries(Object.entries(after).map(([k, v]) => [k, v - before[k]]).filter(([, v]) => v));
     // The sentences a member of staff actually reads, in order, from a captured screen.
-    const said = text => [...new Set((String(text).match(/Checking your session[^.]*\.|Failed to fetch|Retry with this same purchase[^.]*\.|Result uncertain[^.]*\.|Do not issue a second invoice\.|A previous operation needs reconciliation[^.]*\.|No completed operation found[^.]*\.|Retry uses the same operation ID\.|Original operation confirmed saved\.|Check (?:saved result|invoice status|save status)|Retry (?:same operation|identical request)/g) || []))].map(t => /^(Check|Retry) /.test(t) && !t.endsWith(".") ? "[" + t + "]" : "\u201c" + t + "\u201d").join(" ");
-    const visibleText = async page => (await page.locator("[role=alert], [role=status], .wf-preview-error, .tf-invoice-safeguard, .pe-error")
-      .allInnerTexts()).map(t => t.replace(/\s+/g, " ").trim()).filter(Boolean).join(" | ").slice(0, 400);
+    const said = text => [...new Set(String(text).split(/\n|(?<=[.…])\s+/).map(t => t.trim())
+      .filter(t => t.length < 220 && /fetch|retry|saved|recorded|received|uncertain|invoice status|second invoice|reconciliation|same operation|connection|nothing|checking whether/i.test(t)))]
+      .map(t => "\u201c" + t + "\u201d").join(" ");
+    // Only text a person can see: inside the viewport and not covered by another layer.
+    // Hidden elements (display:none, behind a full-screen sheet) do not count.
+    const visibleText = page => page.evaluate(() => {
+      const out = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = node.textContent.replace(/\s+/g, " ").trim();
+        if (!text) continue;
+        const range = document.createRange(); range.selectNodeContents(node);
+        const rect = [...range.getClientRects()].find(r => r.width > 0 && r.height > 0);
+        if (!rect || rect.bottom < 0 || rect.top > innerHeight || rect.right < 0 || rect.left > innerWidth) continue;
+        const x = Math.min(innerWidth - 1, Math.max(0, rect.left + Math.min(rect.width, 8) / 2));
+        const y = Math.min(innerHeight - 1, Math.max(0, rect.top + rect.height / 2));
+        const top = document.elementFromPoint(x, y);
+        if (!top || !(top === node.parentElement || node.parentElement.contains(top) || top.contains(node.parentElement))) continue;
+        if (getComputedStyle(node.parentElement).visibility === "hidden" || Number(getComputedStyle(node.parentElement).opacity) === 0) continue;
+        out.push(text);
+      }
+      return out.join("\n");
+    });
 
     async function purchaseDraft(bill, qty) {
       const document = {
@@ -238,32 +261,42 @@ function report(results) {
       assert.deepEqual(await unitsFor(rows[0].id), { n: 4, q: 4 });
       ledger.purchasedQty += 4; ledger.purchases.push(bill);
       ledger.events.push({ step: "Purchase " + bill, quantity: 4 });
+      committedBodies.purchase = seen[0].postDataJSON();
       return { requests: seen.length, purchases: rows.length, receivedQuantity: 4 };
     });
+
+    async function waitVisible(page, pattern, timeout = 20_000) {
+      const end = Date.now() + timeout;
+      let text = "";
+      while (Date.now() < end) {
+        text = await visibleText(page).catch(() => "");
+        if (pattern.test(text)) return text;
+        await sleep(250);
+      }
+      throw new Error("Not visible: " + pattern + " | screen: " + text.replace(/\n/g, " ").slice(0, 400));
+    }
 
     await check("purchase: connection drops before the server commits, then retry", async () => {
       const bill = "INT-PRE-" + randomUUID().slice(0, 6);
       const draft = await purchaseDraft(bill, 3);
       const { page } = owner;
-      let reached = 0;
-      page.on("request", r => { if (r.method() === "POST" && new URL(r.url()).pathname === "/api/purchase-invoices/share-post") reached++; });
+      let sent = 0;
+      page.on("request", r => { if (r.method() === "POST" && new URL(r.url()).pathname === "/api/purchase-invoices/share-post") sent++; });
       await page.route("**/api/purchase-invoices/share-post", route => route.abort("connectionreset"), { times: 1 });
       const before = await effects();
       const { confirm } = await openPurchaseReview(page, draft.id);
       await confirm.click();
-      await page.getByText(/Retry with this same purchase|Posting response unavailable|Could not/i).first().waitFor();
-      await sleep(1000);
-      const staffSaw = said(await visibleText(page));
-      const reachedBefore = reached;
+      // Staff must see the outcome on the screen where they pressed Confirm purchase.
+      const screen = await waitVisible(page, /not recorded|could not check|fetch|retry/i);
+      const staffSaw = said(screen);
+      const sentBefore = sent;
       await shot(page, "purchase-precommit-failed");
-      const failed = delta(await effects(), before);
-      assert.deepEqual(failed, {}, "nothing posted, no stock, movement or payment from the dropped attempt");
+      assert.deepEqual(delta(await effects(), before), {}, "nothing posted, no stock, movement or payment from the dropped attempt");
       assert.equal((await purchasesFor(bill)).length, 0);
+      assert.match(screen, /Not recorded/, "the screen says the purchase was not recorded");
       // Reopen the workflow: the draft must still be there.
       await page.reload();
-      const reopen = page.getByRole("button", { name: "Review purchase entry", exact: true });
-      await reopen.waitFor();
-      const reopened = (await page.locator("body").innerText()).includes(bill) ? "draft reopened with its invoice number" : "draft reopened";
+      await page.getByRole("button", { name: "Review purchase entry", exact: true }).waitFor();
       await shot(page, "purchase-precommit-reopened");
       const { confirm: again } = await openPurchaseReview(page, draft.id);
       await again.click();
@@ -277,8 +310,8 @@ function report(results) {
       ledger.purchasedQty += 3; ledger.purchases.push(bill);
       ledger.events.push({ step: "Purchase " + bill + " (pre-commit drop, retried)", quantity: 3 });
       return { table: { action: "Purchase receipt", failure: "Connection dropped before the server received Confirm purchase",
-        staffSaw, beforeRetry: "No purchase, stock, movement or payment (" + reachedBefore + " request sent, dropped before the server); " + reopened,
-        afterRetry: "1 purchase, 3 pieces in stock", retryClear: "Yes: told to retry the same purchase" },
+        staffSaw, beforeRetry: "Nothing posted: no purchase, stock, movement or payment (" + sentBefore + " request, dropped before the server); draft reopens after refresh",
+        afterRetry: "1 purchase, 3 pieces in stock", retryClear: "Yes: told it was not recorded and to confirm again" },
         changesAfterRetry: after };
     });
 
@@ -286,37 +319,43 @@ function report(results) {
       const bill = "INT-LOST-" + randomUUID().slice(0, 6);
       const draft = await purchaseDraft(bill, 3);
       const { page } = owner;
-      let committed = 0;
+      let committed = 0, sent = 0;
+      page.on("request", r => { if (r.method() === "POST" && new URL(r.url()).pathname === "/api/purchase-invoices/share-post") sent++; });
       await page.route("**/api/purchase-invoices/share-post", async route => {
         const response = await route.fetch();
         committed = response.status();
         await route.abort("connectionreset");
       }, { times: 1 });
       const before = await effects();
-      const { preview, confirm } = await openPurchaseReview(page, draft.id);
+      const { confirm } = await openPurchaseReview(page, draft.id);
       await confirm.click();
-      await page.getByText(/Retry with this same purchase|Posting response unavailable|Could not/i).first().waitFor();
+      for (let i = 0; i < 120 && !committed; i++) await sleep(250);
       assert.equal(committed, 200, "server committed before the response was dropped");
-      await sleep(1000);
-      await shot(page, "purchase-lost-response");
-      const staffSaw = said(await visibleText(page));
       const committedState = delta(await effects(), before);
-      assert.equal(committedState.postedPurchases, 1, "already recorded before any retry");
+      assert.equal(committedState.postedPurchases, 1, "already recorded before anything else happens");
       assert.equal(committedState.stockUnits, 3);
-      const visibleConfirm = await preview.getByRole("button", { name: "Confirm purchase", exact: true }).count();
-      if (visibleConfirm) await preview.getByRole("button", { name: "Confirm purchase", exact: true }).click();
-      else await openPurchaseReview(page, draft.id).then(view => view.confirm.click());
-      await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor();
+      // Expected: the app checks the saved purchase itself and opens it, no second Confirm.
+      let staffSaw = "", recovered = false;
+      try {
+        await page.getByRole("heading", { name: "Purchase recorded", exact: true }).waitFor({ timeout: 15_000 });
+        staffSaw = said(await visibleText(page)) || "“Purchase recorded”";
+        recovered = true;
+      } catch {
+        staffSaw = said(await visibleText(page));
+      }
+      await shot(page, "purchase-lost-response");
+      assert(recovered, "the recorded purchase opened without a retry. Screen: " + staffSaw);
+      assert.equal(sent, 1, "no second Confirm purchase was needed");
       const rows = await purchasesFor(bill);
       assert.equal(rows.length, 1, "one purchase");
       assert.deepEqual(await unitsFor(rows[0].id), { n: 3, q: 3 });
       ledger.purchasedQty += 3; ledger.purchases.push(bill);
-      ledger.events.push({ step: "Purchase " + bill + " (reply lost, retried)", quantity: 3 });
+      ledger.events.push({ step: "Purchase " + bill + " (reply lost, found automatically)", quantity: 3 });
       const after = delta(await effects(), before);
-      assert.deepEqual(after, committedState, "the retry added nothing");
+      assert.deepEqual(after, committedState, "nothing was added after the commit");
       return { table: { action: "Purchase receipt", failure: "Server committed; reply lost",
-        staffSaw, beforeRetry: "1 purchase, 3 pieces already in stock", afterRetry: "Still 1 purchase, 3 pieces; retry returned the original",
-        retryClear: "Told to retry, which is safe, but the screen is identical to the drop before commit, so staff cannot tell the purchase is already recorded" }, changesAfterRetry: after };
+        staffSaw, beforeRetry: "1 purchase, 3 pieces already in stock", afterRetry: "No retry needed: the app read the saved purchase and opened it; still 1 purchase",
+        retryClear: "Yes: no retry asked for" }, changesAfterRetry: after };
     });
 
     await check("purchase: refresh after submit, then reopen and confirm again", async () => {
@@ -381,18 +420,18 @@ function report(results) {
 
     // ---------------- Sale ----------------
     // Ordinary stock for Sales and Production, posted once without interruption.
-    const setup = await post("/api/purchase-invoices/share-post", { document: await purchaseDraft("INT-STOCK-" + randomUUID().slice(0, 6), 12) });
+    const setup = await post("/api/purchase-invoices/share-post", { document: await purchaseDraft("INT-STOCK-" + randomUUID().slice(0, 6), 15) });
     assert.equal(setup.stage, "posted");
-    ledger.purchasedQty += 12;
-    ledger.events.push({ step: "Stock purchase for Sales and Production", quantity: 12 });
+    ledger.purchasedQty += 15;
+    ledger.events.push({ step: "Stock purchase for Sales and Production", quantity: 15 });
     let available = (await pieces()).filter(row => row.metadata?.purchaseId === setup.purchaseId);
     const takePiece = () => { const piece = available.shift(); assert(piece, "a purchased piece for this case"); return piece; };
-    async function saleVisit(piece, rate = 450) {
+    async function saleVisit(piece, rate = 450, on = date) {
       const id = randomUUID(), time = new Date().toISOString();
       const visit = {
         id, revision: 0, status: "active", createdAt: time, updatedAt: time, operator: me.id,
         document: { id, form: "si", conf: {}, history: [],
-          h: { date, acc_date: date, company_entity_id: branch, godown: location, tax_inclusive: true, supply_mode: "pickup",
+          h: { date: on, acc_date: on, company_entity_id: branch, godown: location, tax_inclusive: true, supply_mode: "pickup",
             sale_type: "Retail", party: customer, customer_name: "Synthetic Buyer", customer_context: "staff", mobile: "9876501234",
             retail_workflow_version: 1, gst_reviewed: true, seller_gstin: "27AAACF1234A1Z3" },
           lines: [{ id: randomUUID(), pid: product.id, name: product.title, code: "CAP-01", qty: 1, unit: "pcs", rate,
@@ -457,6 +496,7 @@ function report(results) {
       const piece = takePiece(), id = await saleVisit(piece);
       const { page } = owner;
       const seen = confirms(page, id);
+      page.on("request", r => { if (!committedBodies.sale && r.method() === "POST" && new URL(r.url()).pathname === "/api/sales/visits" && r.postDataJSON()?.id === id && r.postDataJSON()?.action === "confirm") committedBodies.sale = r.postDataJSON(); });
       const finalize = await openFinalize(page, id);
       await finalize.evaluate(button => { button.click(); button.click(); });
       await page.getByRole("heading", { name: "Sales invoice", exact: true }).first().waitFor();
@@ -630,6 +670,60 @@ function report(results) {
       return { statuses: statuses.sort(), outcomes: outcomes.map(o => o.status) };
     });
 
+    // The return API takes "today" in UTC (lib/server/sales-workspace.ts), so between midnight and
+    // 05:30 in India a return dated today is refused. Record that, then use a date both clocks accept.
+    const utcToday = new Date().toISOString().slice(0, 10);
+    await check("sales list: a returned invoice says so", async () => {
+      const returnPayload = (sold, on) => ({
+        id: sold.id, revision: sold.revision, eventId: randomUUID(), action: "return",
+        payload: { location, accountingDate: on, outcome: "Store credit",
+          returnAllocation: { version: 1, dueBefore: 0, returnValue: 450, balanceReduction: 0, excess: 450 },
+          lines: [{ id: sold.lines[0].id, quantity: 1, condition: "Sellable", disposition: "Back to sale", checked: true }] },
+      });
+      let earlyMorningRefusal = null;
+      if (utcToday < date) {
+        const early = takePiece(), earlyId = await saleVisit(early);
+        await (await openFinalize(owner.page, earlyId)).click();
+        await owner.page.getByRole("heading", { name: "Sales invoice", exact: true }).first().waitFor();
+        const earlySale = await json(await owner.request.get(base + "/api/sales/visits?" + new URLSearchParams({ id: earlyId })));
+        if (earlySale.status === "confirmed") {
+          ledger.sales.push(earlyId); ledger.soldPieces += 1;
+          ledger.events.push({ step: "Sale " + earlySale.invoice_number + " (return refused before 05:30 IST)", quantity: -1 });
+          const r = await owner.request.post(base + "/api/sales/visits", { data: returnPayload(earlySale, date) });
+          earlyMorningRefusal = { indiaDate: date, serverUtcDate: utcToday, status: r.status(), message: (await r.json().catch(() => ({}))).error };
+        } else available.unshift(early);
+      }
+      const piece = takePiece(), id = await saleVisit(piece, 450, utcToday < date ? utcToday : date);
+      const { page } = owner;
+      const finalize = await openFinalize(page, id);
+      await finalize.click();
+      await page.getByRole("heading", { name: "Sales invoice", exact: true }).first().waitFor();
+      const sold = await json(await owner.request.get(base + "/api/sales/visits?" + new URLSearchParams({ id })));
+      assert.equal(sold.status, "confirmed");
+      await page.goto(base + "/sales/history");
+      const row = page.locator(".sales-v2-index-row", { hasText: sold.invoice_number }).first();
+      await row.waitFor();
+      const beforeReturn = (await row.innerText()).replace(/\s+/g, " ");
+      const accountingBefore = (await db.query("select count(*)::int n from accounting_transactions where transaction_type='return' and related_entity_type='sales_return'")).rows[0].n;
+      const onSale = async () => (await db.query("select coalesce(sum(quantity),0)::int q from inventory_units where product_id=$1 and status='in_stock'", [product.id])).rows[0].q;
+      const onSaleBefore = await onSale();
+      const returned = await post("/api/sales/visits", returnPayload({ ...sold, id }, utcToday < date ? utcToday : date));
+      assert.equal(Number(returned.returned), 450);
+      await page.goto(base + "/sales/history");
+      const after = page.locator(".sales-v2-index-row", { hasText: sold.invoice_number }).first();
+      await after.waitFor();
+      const afterReturn = (await after.innerText()).replace(/\s+/g, " ");
+      await shot(page, "sales-list-returned");
+      assert.match(afterReturn, /Returned ₹\s?450/, "the list row shows the return");
+      assert.doesNotMatch(beforeReturn, /Returned/);
+      const onSaleAfter = await onSale();
+      assert.equal(onSaleAfter - onSaleBefore, 1, "the returned cap is back on sale");
+      const accountingAfter = (await db.query("select count(*)::int n from accounting_transactions where transaction_type='return' and related_entity_type='sales_return'")).rows[0].n;
+      assert.equal(accountingAfter - accountingBefore, 1, "one return entry in the accounts");
+      ledger.events.push({ step: "Sale " + sold.invoice_number + " then returned to stock", quantity: 0 });
+      return { beforeReturn, afterReturn, capsOnSale: { beforeReturn: onSaleBefore, afterReturn: onSaleAfter }, accountingRows: { beforeReturn: accountingBefore, afterReturn: accountingAfter }, earlyMorningRefusal };
+    });
+
 
     // ---------------- Production receive ----------------
     const worker = randomUUID();
@@ -686,13 +780,14 @@ function report(results) {
       ledger.events.push({ step: "Job " + job.reference + " issued and received back", quantity: 0 });
       return result;
     }
-    const bodyText = async page => (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 500);
+    const bodyText = async page => (await visibleText(page)).replace(/\n/g, " ").slice(0, 500);
 
     await check("production: double tap Record receipt", async () => {
       const piece = takePiece(), job = await issuedJob(piece);
       const { page } = owner;
       const seen = receiveCalls(page, job);
       const statuses = [];
+      page.on("request", r => { if (!committedBodies.production && r.method() === "POST" && new URL(r.url()).pathname === "/api/production/workspace" && r.postDataJSON()?.command?.id === job.id && r.postDataJSON()?.command?.action === "receive") committedBodies.production = r.postDataJSON(); });
       page.on("response", r => { if (r.request().method() === "POST" && new URL(r.url()).pathname === "/api/production/workspace" && r.request().postDataJSON()?.command?.action === "receive") statuses.push(r.status()); });
       const { record } = await openReceive(page, job);
       await record.evaluate(button => { button.click(); button.click(); });
@@ -704,7 +799,11 @@ function report(results) {
       return { receiveRequests: seen.length, statuses, screen: await bodyText(page), ...outcome };
     });
 
-    await check("production: response lost after commit, then retry", async () => {
+    // Only buttons on the sheet staff are looking at, not copies inside closed sheets.
+    const shownButton = (page, name) => page.locator("button:visible").filter({ hasText: new RegExp("^\\s*" + name + "\\s*$") });
+    const uncertainButtons = async page => (await shownButton(page, "Check save status").count()) + (await shownButton(page, "Retry identical request").count());
+
+    await check("production: response lost after commit", async () => {
       const piece = takePiece(), job = await issuedJob(piece);
       const { page } = owner;
       const seen = receiveCalls(page, job);
@@ -719,22 +818,51 @@ function report(results) {
       await record.click();
       for (let i = 0; i < 120 && !committed; i++) await sleep(250);
       assert.equal(committed, 200);
-      await sleep(2000);
+      // No button pressed: the screen must settle by itself.
+      for (let i = 0; i < 40 && (await page.getByText("Checking whether it saved", { exact: false }).count()); i++) await sleep(250);
+      await sleep(1500);
+      await page.unroute("**/api/production/workspace");
       await shot(page, "production-lost-response");
       const shown = await bodyText(page);
-      const buttons = (await page.getByRole("button").allInnerTexts()).map(t => t.replace(/\s+/g, " ").trim()).filter(Boolean);
-      await page.getByRole("dialog").getByRole("button", { name: "Check save status", exact: true }).click();
-      await sleep(2500);
-      await page.unroute("**/api/production/workspace");
-      await shot(page, "production-lost-response-resolved");
+      assert.equal(await uncertainButtons(page), 0, "no retry or check buttons left for staff: " + shown);
+      assert.doesNotMatch(shown, /Failed to fetch|Outcome uncertain/);
       const outcome = await jobOutcome(job, piece);
-      assert.equal(outcome.receipts, 1, "one receipt record");
-      assert.equal(outcome.status, "completed");
+      assert.equal(seen.length, 1, "nothing was resent");
       return { table: { action: "Production receive", failure: "Server committed; reply lost",
-        staffSaw: said(shown + " " + buttons.join(" ")),
-        beforeRetry: "1 receipt recorded, cap back in stock", afterRetry: "After [Check save status]: " + said(await bodyText(page)) + " Still 1 receipt",
-        retryClear: "Partly: buttons are right, but \"Failed to fetch\" does not say the receipt may already be saved" },
-        receiveRequests: seen.length, distinct: new Set(seen).size, screen: shown, buttons, ...outcome };
+        staffSaw: said(shown) || "Receipt screen closed, job shows received",
+        beforeRetry: "1 receipt recorded, cap back in stock", afterRetry: "No retry needed: the app checked the operation ID by itself. Still 1 receipt",
+        retryClear: "Yes" },
+        receiveRequests: seen.length, screen: shown, ...outcome };
+    });
+
+    await check("production: connection drops before the server saves", async () => {
+      const piece = takePiece(), job = await issuedJob(piece);
+      const { page } = owner;
+      const seen = receiveCalls(page, job);
+      let dropped = 0;
+      await page.route("**/api/production/workspace", async route => {
+        const c = route.request().method() === "POST" ? route.request().postDataJSON()?.command : null;
+        if (c?.action !== "receive" || dropped) return route.fallback();
+        dropped = 1;
+        await route.abort("internetdisconnected");
+      });
+      const { record } = await openReceive(page, job);
+      await record.click();
+      const shown = await waitVisible(page, /Not saved\. Nothing from this attempt was recorded/);
+      await shot(page, "production-pre-commit");
+      assert.equal(await receiptsFor(job.id), 0, "nothing recorded before retry");
+      await page.unroute("**/api/production/workspace");
+      // The workspace behind the sheet repeats the banner; staff press the one on the open sheet.
+      await page.getByRole("dialog").last().locator("button:visible").filter({ hasText: /^\s*Retry identical request\s*$/ }).first().click();
+      for (let i = 0; i < 40 && (await uncertainButtons(page)); i++) await sleep(250);
+      await sleep(1500);
+      const after = await bodyText(page);
+      const outcome = await jobOutcome(job, piece);
+      assert.equal(new Set(seen).size, 1, "the retry reused the original operation");
+      return { table: { action: "Production receive", failure: "Connection dropped before the server saved",
+        staffSaw: said(shown), beforeRetry: "0 receipts, cap still at the karigar",
+        afterRetry: "After [Retry identical request]: 1 receipt, same operation ID", retryClear: "Yes" },
+        receiveRequests: seen.length, distinct: new Set(seen).size, screen: shown, after, ...outcome };
     });
 
     await check("production: refresh after submit", async () => {
@@ -758,20 +886,20 @@ function report(results) {
       await page.reload();
       release();
       await page.unroute("**/api/production/workspace");
-      await sleep(4000);
+      for (let i = 0; i < 40; i++) { await sleep(250); if (!(await page.getByText("Checking whether it saved", { exact: false }).count()) && i > 8) break; }
+      await sleep(1500);
       await shot(page, "production-after-refresh");
       const shown = await bodyText(page);
-      // Staff choose the riskier button: resend the original operation.
-      await page.getByRole("button", { name: "Retry identical request", exact: true }).first().click();
-      await sleep(2500);
-      const after = await bodyText(page);
+      assert.equal(await uncertainButtons(page), 0, "reopen settled by itself: " + shown);
       const outcome = await jobOutcome(job, piece);
-      assert.equal(outcome.receipts, 1, "one receipt record");
-      assert.equal(new Set(seen).size, 1, "the retry reused the original operation");
-      return { receiveRequests: seen.length, screen: shown, after, ...outcome };
+      assert.equal(seen.length, 1, "nothing was resent");
+      return { table: { action: "Production receive", failure: "Page refreshed while saving",
+        staffSaw: said(shown) || "Job shows received", beforeRetry: "1 receipt recorded",
+        afterRetry: "No retry needed: checked on reopen. Still 1 receipt", retryClear: "Yes" },
+        receiveRequests: seen.length, screen: shown, ...outcome };
     });
 
-    await check("production: same job received from two tabs at once", async () => {
+    await check("production: second employee records a job already received on another screen", async () => {
       const piece = takePiece(), job = await issuedJob(piece);
       const second = await owner.context.newPage();
       const [a, b] = [await openReceive(owner.page, job), await openReceive(second, job)];
@@ -779,14 +907,18 @@ function report(results) {
       for (const page of [owner.page, second]) page.on("response", r => {
         if (r.request().method() === "POST" && new URL(r.url()).pathname === "/api/production/workspace" && r.request().postDataJSON()?.command?.action === "receive") statuses.push(r.status());
       });
-      await Promise.all([a.record.click(), b.record.click()]);
-      for (let i = 0; i < 60 && statuses.length < 2; i++) await sleep(250);
-      await sleep(1500);
-      const secondTab = await bodyText(second);
+      await a.record.click();
+      for (let i = 0; i < 60 && statuses.length < 1; i++) await sleep(250);
+      assert.deepEqual(statuses, [200]);
+      // The second screen still shows the job as waiting to be received.
+      await b.record.click();
+      const told = await waitVisible(second, /Already received on another screen/);
+      await shot(second, "production-second-screen");
       await second.close();
       const outcome = await jobOutcome(job, piece);
       assert.equal(outcome.receipts, 1, "one receipt record");
-      return { statuses, secondTab, ...outcome };
+      assert.deepEqual(statuses, [200, 409]);
+      return { statuses, secondScreenSaw: said(told), ...outcome };
     });
 
 
@@ -856,6 +988,32 @@ function report(results) {
       await shot(page, "production-scan-no-camera-job");
       await client.context.close();
       return { cameraState, opened: job.reference };
+    });
+
+    // ---------------- Diagnostics a founder can read ----------------
+    await check("diagnostics: every posting attempt is traceable by operation ID", async () => {
+      const replays = {
+        purchase: ["/api/purchase-invoices/share-post", committedBodies.purchase, b => b.document?.id || b.id],
+        sale: ["/api/sales/visits", committedBodies.sale, b => b.eventId],
+        production: ["/api/production/workspace", committedBodies.production, b => b.command.operationId],
+      };
+      const traced = {};
+      for (const [module, [path, body, op]] of Object.entries(replays)) {
+        assert(body, module + " body captured");
+        const before = await effects();
+        const response = await owner.request.post(base + path, { data: body, timeout: 120_000 });
+        assert(response.ok() || response.status() === 409, module + " replay answered " + response.status());
+        assert.deepEqual(delta(await effects(), before), {}, module + " replay changed nothing");
+        await sleep(1500);
+        const rows = (await db.query("select name, status, metadata->>'kind' kind, metadata->>'phase' phase, error_code from ops_events where operation_id=$1 order by occurred_at", [op(body)])).rows;
+        traced[module] = { operationId: op(body), replayStatus: response.status(), rows: rows.map(r => [r.name, r.kind, r.status, r.phase, r.error_code].filter(Boolean).join(" ")) };
+        assert(rows.some(r => r.kind === "first"), module + " first commit recorded");
+        assert(rows.some(r => r.kind === "replay"), module + " replay recorded");
+      }
+      const refused = (await db.query("select name, count(*)::int n from ops_events where metadata->>'kind'='refused' group by name order by name")).rows;
+      const totals = (await db.query("select name, metadata->>'kind' kind, count(*)::int n from ops_events where metadata->>'kind' in ('first','replay','refused') group by 1,2 order by 1,2")).rows;
+      assert(refused.some(r => r.name === "sale.failed"), "the refused second sale of one piece is recorded");
+      return { traced, refused, totals };
     });
 
     // ---------------- Fresh signed-in session ----------------

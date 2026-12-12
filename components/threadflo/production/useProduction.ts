@@ -244,6 +244,46 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
     });
     return body;
   }, [entity]);
+  // One status read of the original operation, shortly after the failure so a request
+  // still finishing on the server is not reported as unsaved.
+  const savedOutcome = useCallback(async (body: { entity: string; command: Command }) => {
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      const r = await fetch(`/api/production/workspace?entity=${encodeURIComponent(body.entity)}&operation=${encodeURIComponent(body.command.operationId)}`);
+      const result = await r.json();
+      return r.ok && (result.status === "committed" || result.status === "unresolved") ? result : { status: "unknown" };
+    } catch {
+      return { status: "unknown" };
+    }
+  }, []);
+  // Reopened with an unconfirmed save: ask for its result once, before staff choose anything.
+  const autoChecked = useRef("");
+  useEffect(() => {
+    const original = pending.current;
+    if (!uncertain || !original || lock.current) return;
+    const key = cache + ":" + original.command.operationId;
+    if (autoChecked.current === key) return;
+    autoChecked.current = key;
+    const version = generation.current;
+    setStatus("Checking whether it saved…");
+    void savedOutcome(original).then((outcome) => {
+      if (version !== generation.current || pending.current !== original) return;
+      if (outcome.status === "committed") {
+        pending.current = null;
+        localStorage.removeItem(cache);
+        setUncertain(false);
+        setRecovered(outcome.result);
+        setStatus("Saved");
+        setError("");
+        patchResult(outcome.result);
+      } else {
+        setStatus("Outcome uncertain");
+        setError(outcome.status === "unresolved"
+          ? "Not saved. Nothing from the earlier attempt was recorded. Retry identical request to send the same entry again."
+          : "We could not confirm whether the earlier entry was saved. Check save status before doing anything else.");
+      }
+    });
+  }, [uncertain, cache, savedOutcome, patchResult]);
   const send = useCallback(
     async (body: { entity: string; command: Command }) => {
       if (lock.current) return null;
@@ -270,6 +310,19 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
             localStorage.removeItem(cache);
             setUncertain(false);
             setStatus("Not recorded");
+            // Another screen changed the job first. Read it so staff are told what happened
+            // and the view stops showing the old state.
+            if (r.status === 409 && body.command.id) {
+              const latest = await fetch(`/api/production/workspace?entity=${encodeURIComponent(body.entity)}&id=${encodeURIComponent(body.command.id)}`)
+                .then((x) => (x.ok ? x.json() : null)).catch(() => null);
+              const current = latest?.job || latest;
+              if (current?.id === body.command.id) {
+                await load(current.id).catch(() => undefined);
+                throw Error(body.command.action === "receive" && current.status === "completed"
+                  ? "Already received on another screen. Nothing was added by this attempt. Close this to see the recorded receipt."
+                  : "This job was changed on another screen. Nothing was added by this attempt. Refresh the job and check the quantities before recording.");
+              }
+            }
           } else {
             setUncertain(true);
             setStatus("Outcome uncertain");
@@ -294,9 +347,28 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         if (version === generation.current) {
           if (pending.current) {
             setUncertain(true);
+            setStatus("Checking whether it saved…");
+            autoChecked.current = cache + ":" + pending.current.command.operationId;
+            // The connection failed or the server could not answer. Ask for the original
+            // operation before telling staff anything, so they never guess.
+            const outcome = await savedOutcome(pending.current);
+            if (version !== generation.current) return null;
+            if (outcome.status === "committed") {
+              pending.current = null;
+              localStorage.removeItem(cache);
+              setUncertain(false);
+              setRecovered(outcome.result);
+              setStatus("Saved");
+              setError("");
+              patchResult(outcome.result);
+              await load(outcome.result?.job?.id).catch((err)=>setError(`Saved, but current stock could not refresh: ${err.message}`));
+              return outcome.result;
+            }
             setStatus("Outcome uncertain");
-          }
-          setError(e instanceof Error ? e.message : "Could not record");
+            setError(outcome.status === "unresolved"
+              ? "Not saved. Nothing from this attempt was recorded. Retry identical request to send the same entry again."
+              : "Connection lost. We could not confirm whether this was saved. Check save status before doing anything else.");
+          } else setError(e instanceof Error ? e.message : "Could not record");
         }
         return null;
       } finally {
@@ -305,7 +377,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         if (version === generation.current) setBusy(false);
       }
     },
-    [cache, patchResult,load],
+    [cache, patchResult, load, savedOutcome],
   );
   async function command(c: Command) {
     if (pending.current) {
@@ -341,7 +413,7 @@ export function useProduction(entity: string, user: string, home: HomeQuery) {
         await load(body.result?.job?.id).catch((e)=>setError(`Saved, but current stock could not refresh: ${e.message}`));
       } else
         setError(
-          "No committed result yet. This does not prove failure. Check again or retry the identical operation.",
+          "Not saved yet. Nothing from the original attempt is recorded. Retry identical request to send the same entry again.",
         );
       return body;
     } catch (e) {
