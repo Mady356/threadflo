@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createInterface } from "node:readline";
 
 const origin = process.env.THREADFLO_ENGINEERING_ORIGIN;
@@ -36,6 +37,43 @@ const request = async (search, body) => {
   return value;
 };
 const write = action => args => request(null, { ...args, action });
+const captureInput = schema({
+  confirmed: { type: "boolean", const: true, description: "The user explicitly asked to send this exact wording for founder review." },
+  component: string, text: { ...string, maxLength: 1500 }, rationale: { ...string, maxLength: 900 },
+  notes: { type: "array", items: uuid, maxItems: 8 }, evidence: { type: "array", items: string, maxItems: 8 },
+  discussion: { type: "array", items: string, maxItems: 8 }, criteria: { type: "array", items: string, maxItems: 8 },
+}, ["confirmed", "component", "text", "rationale"]);
+
+// The two existing server commands have separate, durable idempotency receipts.
+// Derive the second UUID once per user command, even across transport restarts.
+function submissionKey(key) {
+  const hex = createHash("sha256").update("capture_for_review:submit:" + key).digest("hex");
+  return [hex.slice(0, 8), hex.slice(8, 12), "4" + hex.slice(13, 16), "8" + hex.slice(17, 20), hex.slice(20, 32)].join("-");
+}
+
+async function captureForReview(args, view) {
+  const { session, key, version, input } = args;
+  if (input?.confirmed !== true || Object.keys(input).some(name => !Object.hasOwn(captureInput.properties, name)) ||
+      Object.keys(args).some(name => !["session", "key", "version", "input"].includes(name))) throw new Error("invalid_command");
+  const { component, text, rationale, notes, evidence, discussion: links, criteria } = input;
+  if (!view.write.includes(component)) throw new Error("scope_denied");
+  const proposal = discussionView(await write("propose")({ session, key, version,
+    input: { id: key, components: [component], text, rationale, notes, evidence, discussion: links, criteria } }));
+  if (!proposal.write.includes(component)) throw new Error("scope_denied");
+  const saved = proposal.decisions.find(item => item.id === key);
+  if (!saved) throw new Error("decision_conflict");
+  // Never auto-advance a stale proposal past an intervening edit. A retry after
+  // a lost submission response can simply return the current recorded status.
+  let latest = proposal;
+  if (saved.status === "proposed") {
+    latest = discussionView(await write("submit_decision")({ session, key: submissionKey(key),
+      version: version + 1, input: { id: key, version: 1 } }));
+  }
+  const decision = latest.decisions.find(item => item.id === key);
+  if (!decision) throw new Error("decision_conflict");
+  return { session, version: latest.session.version, component, decisionId: key, text: decision.text, status: decision.status };
+}
+
 const tools = {
   list_sessions: tool("List sessions accessible to this credential.", schema({}), () => request()),
   list_components: tool("Read the components selected in an accessible session.", sessionArg, async args => (await request(args)).components),
@@ -71,6 +109,9 @@ const tools = {
       milestone: { type: ["string", "null"] } }, ["id", "item", "goal", "score", "rationale", "evidence", "milestone"])), write("propose_assessment")),
   submit_for_founder_approval: tool("Submit a previously proposed decision to a human founder.",
     commandArgs(schema({ id: uuid, version: positive })), write("submit_decision")),
+  ...(discussion && { capture_for_review: tool(
+    "After explicit user confirmation only, send one new agreed decision to Overview for founder review. Read this session first. The command key is also the decision ID. On interruption retry identical arguments. On conflict reread that ID. Never approves or publishes.",
+    commandArgs(captureInput), captureForReview) }),
   create_session: tool("Create a private session within the credential scope.",
     schema({ session: uuid, key: uuid, input: schema({ title: string, objective: string, components: componentIds, writable: componentIds,
       completionCriteria: { type: "array", items: string, maxItems: 8 } }, ["title", "objective", "components", "writable"]) }),
@@ -90,7 +131,7 @@ function discussionView(view) {
   if (write.length) {
     permitted.push("add_note", "propose_decision");
     if (goalItems.length) permitted.push("propose_goal_change", "propose_assessment");
-    permitted.push("submit_for_founder_approval");
+    permitted.push("submit_for_founder_approval", "capture_for_review");
   }
   return { ...view, write, discussion: { tools: permitted, goalItems } };
 }
@@ -104,6 +145,7 @@ async function callTool(name, args) {
   const view = await currentDiscussion();
   if (name === "read_session") return view;
   if (!view.discussion.tools.includes(name)) throw new Error("scope_denied");
+  if (name === "capture_for_review") return captureForReview(args, view);
   return discussionView(await tools[name].run(args));
 }
 

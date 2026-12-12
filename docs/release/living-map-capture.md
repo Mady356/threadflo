@@ -22,14 +22,39 @@ For this conversation only, use the scoped Living Map connection to read session
 <session-id>. Check that its objective matches <objective>. Show the available
 discussion tools and writable components. Capture only new observations, ideas
 and questions about <component-id> as short, typed notes. Reuse existing notes.
-Draft directly agreed decisions with links to the relevant notes. Ask before
-proposing goal changes, ratings or submitting any proposal for founder review.
+Show the exact wording and wait for me to request founder review. Use
+capture_for_review for a new confirmed decision and link the relevant notes.
+For an existing proposal, submit that ID instead of creating a duplicate.
+Ask before proposing changes to a goal or rating.
 Never approve, publish or execute. Verify saved IDs with read_session.
 If only read-only HQ is available, scope is missing, or my target is outside
 the write list, leave a suggested note in this chat and make no changes.
 ```
 
-## How to capture a discussion
+## Send a decision to Overview
+
+When the user has explicitly requested founder review of the exact wording, call
+`capture_for_review` for one new decision. The session must be active and the
+selected component must be writable. The tool appears only in the single-session
+capture profile. Check existing decisions first.
+
+Pass `session`, the current session `version`, a fresh UUID v4 `key` and an
+`input` object containing `confirmed: true`, `component`, `text` and `rationale`.
+Optional `notes` are IDs from this session and component. Optional `criteria`,
+`evidence` and `discussion` use the same lists as `propose_decision`.
+
+The key doubles as the decision ID. The tool uses the existing proposal and submission
+commands. The server checks access and versions for each write. An interruption can
+leave a saved proposal. Retry with **identical arguments**, including the original
+version and key, even if the transport restarted. After a conflict, use `read_session`
+to look up that ID and review changes before submitting any existing proposal.
+Never retry an uncertain result with a new key.
+
+Check the returned ID, wording and status against `read_session`. The founder can open
+**Overview → Waiting for approval** and select **Review** on an `awaiting_approval`
+decision. Only a founder can approve. Publication and engineering access remain separate.
+
+## Other ways to capture a discussion
 
 1. Use `read_session` with the selected session ID. Check its objective, current version, active status and exact `write` list. Select a child only if that child is explicitly writable. A parent grant never implies access to its children.
 2. Compare existing notes and decisions before saving. Use `add_note` for one concise point at a time. Its input takes a new UUID v4 `id`, a `component`, plain `text` and optional `kind` of `observation`, `idea` or `question`. The label travels with the text in history and handoffs. Omit sensitive information and transcripts.
@@ -40,4 +65,4 @@ the write list, leave a suggested note in this chat and make no changes.
 
 ## Verify locally
 
-Run `node --import tsx --test scripts/atlas-capture-tests.ts` from the repository root. It exercises repeated discovery, the general server, the read and capture profiles, revoked access and a paused session through a loopback test adapter and a disposable SQLite ledger. It does not test a hosted connector or start a tunnel.
+Run `node --import tsx --test scripts/atlas-capture-tests.ts scripts/atlas-inbox-tests.ts` from the repository root. The loopback adapter and disposable SQLite ledger exercise discovery, both discussion profiles, founder inbox delivery, lost responses, stale session versions, revoked access and paused sessions. The tests do not contact a hosted connector or start a tunnel.

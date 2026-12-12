@@ -7,6 +7,16 @@ const encode = JSON.stringify;
 const decode = <T>(row: unknown): T => JSON.parse((row as { record: string }).record);
 const historyPageSize = 40;
 export type DecisionHistoryCursor = { id: string; at: number | null };
+export type InboxSection = "approvals" | "threads";
+export type InboxItem = DecisionHistoryCursor & {
+  session: string;
+  components: string[];
+  title: string;
+  kind: "thread" | "assessment" | "goal" | "decision";
+  paused: boolean;
+  fixture: boolean;
+};
+export type InboxPage = { viewer: string; items: InboxItem[]; next: string | null };
 
 export class SharedKnowledge extends ComponentNotes {
   constructor(filename: string) {
@@ -99,6 +109,47 @@ export class SharedKnowledge extends ComponentNotes {
   decisions(session: string) {
     return this.all(`SELECT record FROM scoped_decisions WHERE session=?
       ORDER BY json_extract(record, '$.updated') DESC,id LIMIT 41`, session).map(decode<Decision>);
+  }
+
+  // A quiet thread can still have a pending decision. Filter before paging rather
+  // than deriving either queue from the bounded, most-recent session index.
+  founderInbox(section: InboxSection, canRead: (session: ScopedSession) => boolean, after?: DecisionHistoryCursor) {
+    this.db.function("can_read_inbox_session", record => Number(canRead(JSON.parse(String(record)))));
+    this.db.function("inbox_recorded_millis", { deterministic: true },
+      (updated, created) => decisionRecordedTime(updated, created)?.millis ?? null);
+    const size = 8;
+    const candidates = section === "approvals"
+      ? `SELECT d.id, s.id AS session, s.status, d.record
+         FROM readable s JOIN scoped_decisions d ON d.session=s.id
+         WHERE json_extract(d.record,'$.status')='awaiting_approval'`
+      : `SELECT id, id AS session, status, record FROM readable WHERE status='active'`;
+    const rows = this.all(`
+      WITH readable AS MATERIALIZED (
+        SELECT id, record, json_extract(record,'$.status') AS status FROM scoped_sessions
+        WHERE json_extract(record,'$.status') IN ('active','paused') AND can_read_inbox_session(record)
+      ), candidates AS (${candidates}), ranked AS (
+        SELECT *, inbox_recorded_millis(json_extract(record,'$.updated'),json_extract(record,'$.created')) AS at
+        FROM candidates
+      )
+      SELECT * FROM ranked
+      WHERE :cursorId IS NULL OR at < :cursorTime OR (at IS :cursorTime AND id > :cursorId)
+        OR (at IS NULL AND :cursorTime IS NOT NULL)
+      ORDER BY at DESC, id ASC LIMIT :limit`,
+      { cursorId: after?.id ?? null, cursorTime: after?.at ?? null, limit: size + 1 }
+    ) as (DecisionHistoryCursor & { session: string; status: string; record: string })[];
+    const items = rows.slice(0, size).map<InboxItem>(row => {
+      const { id, at, session } = row;
+      const base = { id, at, session, paused: row.status === "paused" };
+      if (section === "threads") {
+        const { title, components } = decode<ScopedSession>(row);
+        return { ...base, title, components, kind: "thread", fixture: false };
+      }
+      const { text, components, assessment, goalChange } = decode<Decision>(row);
+      return { ...base, title: text, components, kind: assessment ? "assessment" : goalChange ? "goal" : "decision",
+        fixture: Boolean(assessment?.fixture || goalChange?.fixture) };
+    });
+    const last = items[items.length - 1];
+    return { items, next: rows.length > size ? { id: last.id, at: last.at } : null };
   }
 
   decisionHistory(canRead: (session: ScopedSession) => boolean, session?: string, component?: string, after?: DecisionHistoryCursor) {

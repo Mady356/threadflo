@@ -169,13 +169,14 @@ function DiscussionPrompt({ session, component }: { session: string; component: 
     "For this discussion only, use the scoped Living Map connection to read session " + session + ".",
     "Check its objective and permissions. Limit capture to " + component + ".",
     "If the connection offers add_note and this component is explicitly writable, save new observations, ideas and questions as short typed notes. Reuse existing notes.",
-    "Link agreed wording to its notes in a decision draft. Verify saved IDs by reading the session back.",
-    "Ask before proposing a goal, rating or submitting a decision. Never approve, publish or execute.",
+    "Ask before proposing a goal or rating. Show me the exact decision wording and wait for me to request founder review.",
+    "For a new confirmed decision use capture_for_review if available. For an existing draft use submit_for_founder_approval with its ID. Never duplicate an existing proposal.",
+    "Link relevant notes. Read the session back and report the saved ID and status. Never approve, publish or execute.",
     "If the connection is read-only, unavailable or outside scope, leave the suggested wording in chat and do not write.",
   ].join(" ");
   return <details>
     <summary>Continue this discussion in ChatGPT</summary>
-    <p>Use a connection authorized for this session. The read-only HQ connection can show context and suggest wording.</p>
+    <p>With a writable connection, ChatGPT can send a decision to Overview after you confirm the wording. Read-only HQ can suggest wording in chat.</p>
     <label>Discussion prompt<textarea readOnly rows={4} value={prompt} onFocus={event => event.target.select()} /></label>
     <button type="button" onClick={async () => {
       try { await navigator.clipboard.writeText(prompt); setCopied("Prompt copied."); }

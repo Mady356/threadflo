@@ -26,7 +26,7 @@ const browser = await chromium.launch();
 const inspector = page => page.getByRole("complementary", { name: "Component inspector" });
 const navigate = (page, url) => page.goto(url, { waitUntil: "commit" });
 const decisionArticle = (page, id) => page.locator("#decision-" + id);
-const locationFor = item => map + "?" + new URLSearchParams({ component: item, area: "map", inspector: "overview" });
+const locationFor = item => map + "?" + new URLSearchParams({ catalog: "1", component: item, area: "map", inspector: "overview" });
 const exact = (page, name) => page.getByText(name, { exact: true });
 
 async function signIn() {

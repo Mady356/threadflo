@@ -61,7 +61,7 @@ async function view(context, session) {
 try {
   const context = await browser.newContext({ viewport: { width: 1440, height: 940 } });
   const page = await founder(context);
-  await page.goto(path);
+  await page.goto(path + "?catalog=1");
   await expect(page).toHaveTitle("Living Map | Threadflo");
   await page.locator('[data-component="' + production + '"]').click({ timeout: 40000 });
   await expect(page.locator('[data-atlas-id="module:production"]')).toBeVisible();

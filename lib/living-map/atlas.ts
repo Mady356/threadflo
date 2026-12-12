@@ -1,4 +1,5 @@
 import { GRAPH_NODES } from "./graph";
+import { JOURNEYS, journeyByComponent, journeyReferences } from "./journeys";
 
 export const ROOT_ID = "infra:threadflo";
 export type AtlasEntry = {
@@ -20,8 +21,6 @@ export type AtlasEntry = {
 const repository = "https://github.com/Mady356/threadflo/";
 const revision = "dab365e510e003792f8e2c82ec5155ea187d8793";
 const reviewed = repository + "blob/" + revision + "/";
-const purchaseDecisions = "https://docs.google.com/document/d/145bD1z9FSV3mdhgboGhzsn4ysQJgRfj4RMfy7rzSYEk/edit";
-const companyDecisions = "https://docs.google.com/document/d/1haMIX_qSIpdEFEHh1UAf74v2AMiCxfpBtQIdXCUZMCg/edit";
 const source = (label: string, href: string) => ({ label, href });
 
 type Review = Omit<AtlasEntry, "proposed" | "families" | "frames"> &
@@ -46,7 +45,6 @@ const reviews: Record<string, Review> = {
     sources: [
       source("More menu", reviewed + "components/threadflo/More.tsx"),
       source("Product purpose", reviewed + "PRODUCT.md#L17-L25"),
-      source("Company decisions", companyDecisions),
       source("Staging walkthrough", repository + "pull/106"),
     ],
   },
@@ -63,7 +61,6 @@ const reviews: Record<string, Review> = {
       "A return updates both stock and the supplier balance once.",
     ],
     sources: [
-      source("Purchase decisions · Brain 03", purchaseDecisions),
       source("Hosted walkthrough · #106", repository + "pull/106"),
       source("Return date finding · #114", repository + "blob/1ef9a07fd1bd7e5367de076c1f0ea32b3a774426/docs/release/staging-reconcile/README.md#L54-L55"),
     ],
@@ -167,7 +164,7 @@ const reviews: Record<string, Review> = {
     parent: ROOT_ID, name: "Bridge",
     overview: "Connect a shop computer, printer or accounting system.",
     goal: "Connect incoming and outgoing records.",
-    proof: "The hosted status check returned zero paired computers and zero connections.",
+    proof: "The staging check found no paired computers or connections there. The desktop preview leaves native setup disabled.",
     next: "Pair a test device and confirm a retry produces only one job.",
     frames: ["2973:98493", "2973:98739"], families: [29, 30, 31, 32, 33],
     criteria: [
@@ -222,7 +219,6 @@ const reviews: Record<string, Review> = {
     ],
     sources: [
       source("Component definition", reviewed + "lib/living-map/graph.ts#L78"),
-      source("Company decisions", companyDecisions),
     ],
   },
   "agent:product-stock": {
@@ -237,7 +233,6 @@ const reviews: Record<string, Review> = {
     ],
     sources: [
       source("Component definition", reviewed + "lib/living-map/graph.ts#L80"),
-      source("Company decisions", companyDecisions),
     ],
   },
   "agent:advertising": {
@@ -252,7 +247,6 @@ const reviews: Record<string, Review> = {
     ],
     sources: [
       source("Component definition", reviewed + "lib/living-map/graph.ts#L82"),
-      source("Company decisions", companyDecisions),
     ],
   },
   "agent:customer-assistance": {
@@ -267,7 +261,6 @@ const reviews: Record<string, Review> = {
     ],
     sources: [
       source("Component definition", reviewed + "lib/living-map/graph.ts#L84"),
-      source("Company decisions", companyDecisions),
     ],
   },
   "agent:cash-reconciliation": {
@@ -281,7 +274,6 @@ const reviews: Record<string, Review> = {
       "Outstanding amounts reconcile with the source statement.",
     ],
     sources: [
-      source("Company decisions", companyDecisions),
       source("Reconciliation draft", repository + "pull/92"),
     ],
   },
@@ -296,7 +288,6 @@ const reviews: Record<string, Review> = {
       "An approved comparison measures whether a proposed fix helps.",
     ],
     sources: [
-      source("Company decisions", companyDecisions),
       source("Storefront draft", repository + "pull/108"),
     ],
   },
@@ -380,7 +371,7 @@ const reviews: Record<string, Review> = {
       "A duplicate invoice is visible before posting.",
       "Corrections to size, quantity and tax survive a round trip through review.",
     ],
-    sources: [source("Purchase decisions", purchaseDecisions)],
+    sources: [],
   },
   "workflow:purchase.inward": {
     parent: "module:purchase", name: "Receive stock",
@@ -443,7 +434,6 @@ const reviews: Record<string, Review> = {
     sources: [
       source("Return date test · #114", repository + "blob/1ef9a07fd1bd7e5367de076c1f0ea32b3a774426/docs/release/staging-reconcile/README.md#L54-L55"),
       source("Return handling", reviewed + "app/api/purchase-invoices/return-batch/route.ts#L216"),
-      source("Purchase decisions", purchaseDecisions),
     ],
   },
   "step:purchase.return-source": {
@@ -457,7 +447,7 @@ const reviews: Record<string, Review> = {
       "A shared barcode opens a choice of invoices.",
       "Cancelling changes no quantities.",
     ],
-    sources: [source("Purchase decisions · DEC-022", purchaseDecisions)],
+    sources: [],
   },
   "step:purchase.return-one": {
     parent: "workflow:purchase.return", name: "Return one piece",
@@ -516,7 +506,7 @@ const reviews: Record<string, Review> = {
       "The supplier document reopens from the return.",
       "Attaching it again creates no additional financial or stock entry.",
     ],
-    sources: [source("Purchase decisions", purchaseDecisions)],
+    sources: [],
   },
   "workflow:purchase.orders": {
     parent: "module:purchase", name: "Purchase Orders",
@@ -530,7 +520,6 @@ const reviews: Record<string, Review> = {
       "A split delivery leaves the undelivered quantity visible until received or cancelled.",
     ],
     sources: [
-      source("Purchasing direction · Brain 03", purchaseDecisions),
       source("Product graph", reviewed + "lib/living-map/graph.ts"),
       source("Design inventory", reviewed + "docs/implementation/2026-11-27-v3/parity/figma-inventory.json"),
     ],
@@ -545,7 +534,7 @@ const reviews: Record<string, Review> = {
       "An order names the supplier, variants, quantities and promised date.",
       "Confirming it has no effect on stock.",
     ],
-    sources: [source("Purchasing direction · Brain 03", purchaseDecisions)],
+    sources: [source("Supplier order proposal", repository + "blob/77e51c3f26542bba969f604bb4eb616f11fb15a2/lib/living-map/graph.ts#L134-L137")],
   },
   "step:purchase.order-match": {
     parent: "workflow:purchase.orders", name: "Match a delivery",
@@ -586,7 +575,7 @@ const reviews: Record<string, Review> = {
       "Each work plan identifies its source demand.",
       "Changes preserve already issued work.",
     ],
-    sources: [source("Production decisions", purchaseDecisions)],
+    sources: [],
   },
   "capability:stock-reservations": {
     parent: "module:sales", name: "Stock reservations",
@@ -1208,6 +1197,29 @@ const reviews: Record<string, Review> = {
 
 // Curated link labels only. Keep the complete design inventory out of client bundles.
 export const frameTitles: Record<string, string> = {
+  "2873:92630": "Review purchase · split the invoice quantity by size",
+  "2873:92178": "Review purchase · 28 received, 2 pending",
+  "2873:92712": "Final purchase invoice · Share invoice and Done",
+  "2940:22624": "02 · Production Orders home",
+  "2941:25054": "42 · Single Sales Order production",
+  "2941:24989": "41 · Stock Production Order",
+  "2940:22698": "03 · Transfers home",
+  "2941:24112": "28 · New transfer · dispatch",
+  "2941:24493": "34 · Receive Transfer · partial",
+  "2940:23180": "10 · Select two Job Issues",
+  "2940:23405": "12 · Job Receive · partial",
+  "2956:28861": "02.16 · Issued retail invoice",
+  "2956:27156": "01.09 · Sales Orders · active",
+  "2960:32775": "03.41 · All five invoiced · handover pending",
+  "2959:29703": "04.04 · Return · not saleable · QC hold",
+  "2959:30670": "04.21 · Exchange · replacement invoice",
+  "2965:34681": "03 · S14 · Employees · searchable directory",
+  "2965:34797": "03 · S17 · Job workers · searchable directory",
+  "2965:34986": "03 · S20 · Suppliers · searchable directory",
+  "2965:38419": "05 · S23 · Godowns · items by selected location",
+  "2965:38355": "05 · S09B · Stock journey timeline · Navy / M",
+  "2965:33941": "06 · TallyPrime · connected",
+  "2973:98519": "B02 · ERP Connections",
   "2965:38559": "07 · S26 · Settings · overview",
   "2965:33119": "01 · More home · Connections collapsed",
   "2965:33292": "01 · More home · Connections expanded",
@@ -1330,12 +1342,123 @@ export const frameTitles: Record<string, string> = {
 };
 
 const byId = new Map(GRAPH_NODES.map(node => [node.id, node]));
+
+// The engineering catalogue retains its original paths, including proposals and
+// historical entries that are not part of the merchant's primary navigation.
+// A registered goal comes from the graph and remains stable if map copy changes.
+function register(id: string, parent: string, overview: string, proof: string) {
+  const journey = JOURNEYS[id];
+  const node = byId.get(journey.componentId);
+  if (!node || reviews[node.id]) throw new Error("Invalid new component " + id);
+  reviews[node.id] = {
+    parent, name: node.name, overview, goal: node.summary, proof,
+    next: journey.check, criteria: [journey.check], sources: [],
+  };
+}
+
+register("newpurchase", "module:purchase",
+  "Start with a supplier invoice or enter the goods by hand, then review and record the receipt.",
+  "The purchase entry screen has capture and review paths. A complete receipt still needs a stock and supplier balance check.");
+register("confirm", "workflow:purchase.new",
+  "Save the reviewed purchase and reopen its record.",
+  "The posting operation commits stock and the purchase record together. A visible success message alone cannot prove the balances agree.");
+register("pieces", "workflow:purchase.return",
+  "Find and select the goods going back to a supplier.",
+  "The piece picker and the selected-piece test cover the selection step. Check that the actual locations match the displayed ones.");
+register("returnreview", "workflow:purchase.return",
+  "Check the amount and quantities before committing a supplier return.",
+  "The return form submits against an original purchase. Verify the dated document and final balances on the target release.");
+register("customerwork", "workflow:production.orders",
+  "Create a work plan for an existing customer order.",
+  "The planner can use an order as its source. Check the link again after the order changes.");
+register("stockwork", "workflow:production.orders",
+  "Plan a batch of goods to replenish shop stock.",
+  "The direct planner records demand separately from receiving finished goods.");
+register("dispatch", "workflow:inventory.godown-transfer",
+  "Move selected pieces into transit between two locations.",
+  "The transfer workspace has separate dispatch and immediate receipt paths.");
+register("arrived", "workflow:inventory.godown-transfer",
+  "Accept goods at the destination or record a shortage.",
+  "The arrival screen records selected pieces. A complete transfer must account for any earlier partial receipts.");
+register("selectissue", "workflow:production.job-receive",
+  "Find the original work slips for one delivery from a worker.",
+  "A delivery can draw on multiple issues. Each issue needs its own traceable balance.");
+register("reconcile", "workflow:production.job-receive",
+  "Separate returned materials from finished output and work still due.",
+  "The receipt flow supports incremental output. Verify the outstanding quantity against the original issue.");
+register("cart", "workflow:sales.sale",
+  "Find a piece and confirm its variant before adding it to the sale.",
+  "The item picker and scanner include exact-piece selection. Verify availability again at checkout.");
+register("checkout", "workflow:sales.sale",
+  "Record payment or credit and give the customer an invoice.",
+  "Checkout includes an invoice review and recovery flow. Reopen the saved record to confirm the result.");
+register("promise", "workflow:sales.orders",
+  "Capture requirements, quantities and dates for the customer.",
+  "The order form supports custom lines alongside items from stock.");
+register("fulfil", "workflow:sales.orders",
+  "Take an order through preparation, billing and handover.",
+  "Order fulfilment includes a separate handover action. Check partial billing and handover independently.");
+register("condition", "workflow:sales.return",
+  "Check each returned piece before putting it back on sale.",
+  "Sales Returns has a source selection flow. Test both saleable and held items against available stock.");
+register("resolve", "workflow:sales.return",
+  "Settle a return with a replacement, credit or payment.",
+  "The settlement screen records the chosen outcome. Check the refund and any replacement against the source invoice.");
+register("more", ROOT_ID,
+  "Find issued documents, shared records, inventory and service connections.",
+  "The More screen groups records, masters and stock locations alongside connection controls. Access depends on the employee’s permissions.");
+register("records", "module:more",
+  "Look up completed purchases, sales and production work.",
+  "The Records menu opens three registers. Check the original documents and linked corrections in each.");
+register("productionrecords", "workflow:more.records",
+  "Look up production orders, work slips and transfers.",
+  "The register separates orders, issues and receipts, and transfers. Check that older records keep their original references.");
+register("customers", "module:masters",
+  "Find the right customer and review their account.",
+  "The customer directory opens linked account details. Confirm that similar names never combine balances.");
+register("employees", "module:masters",
+  "Maintain staff records separately from sign-in permissions.",
+  "The staff directory and access administration use different routes. Role labels describe employees without granting account access.");
+register("workers", "module:masters",
+  "Find a job worker and review their work history.",
+  "The job worker view uses the shared master directory. Check the worker’s identity against an actual job.");
+register("suppliers", "module:masters",
+  "Find supplier details and follow balances back to purchases.",
+  "The supplier directory uses shared master records. Verify a balance with both an invoice and a return.");
+register("locations", "module:inventory",
+  "Review the stock held in a specific location.",
+  "The godown directory exists. Staff still need to check the available quantity after a transfer.");
+register("connections", "module:more",
+  "Inspect connection settings and follow up on disconnected services.",
+  "More shows a service’s connection state. A connected service can still have documents awaiting delivery.");
+register("device", "workflow:more.connections",
+  "Check the desktop paired with the shop.",
+  "The settings page lists paired devices and applies Bridge access checks. Confirm a real print on a designated test device.");
+register("whatsapp", "module:production",
+  "Keep WhatsApp updates alongside the relevant job, with staff responsible for receiving stock.",
+  "The documented local test used a fake provider. A live WhatsApp channel has not been verified.");
+register("scanner", "module:vision",
+  "Use a label to find a job or select a piece in context.",
+  "The release notes map scanner states to code and test cases. Camera performance on physical phones still needs review.");
+
 export const atlas: Record<string, AtlasEntry> = Object.create(null);
 const children = new Map<string, string[]>();
 for (const [id, review] of Object.entries(reviews)) {
   const node = byId.get(id);
   if (!node) throw new Error("Missing graph node for " + id);
   const sources = [...review.sources];
+  const frames = [...(review.frames ?? [])];
+  const journey = journeyByComponent[id];
+  if (journey) {
+    const frame = journey.frame.replace("-", ":");
+    // December's scanner design is linked separately. It was never in the
+    // November capture inventory and must not change its review counts.
+    if (frame && frameTitles[frame] && !frames.includes(frame)) frames.push(frame);
+    for (const link of journeyReferences(journey)) {
+      if (link.label === "GitHub" || (link.label.startsWith("Figma") && frames.includes(frame))) continue;
+      if (!sources.some(item => item.href === link.href)) sources.push(link);
+    }
+  }
   for (const [label, path] of [
     ["Implementation", node.evidence.code[0]],
     ["Test source", node.evidence.tests?.[0]],
@@ -1346,7 +1469,7 @@ for (const [id, review] of Object.entries(reviews)) {
     if (!sources.some(link => link.href.split("#")[0] === href)) sources.push(source(label, href));
   }
   atlas[id] = {
-    frames: [], families: [], ...review, sources,
+    families: [], ...review, frames, sources,
     proposed: node.status === "proposed",
   };
   if (review.parent !== null) {

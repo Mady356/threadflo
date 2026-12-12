@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { projectComponentRegistry } from "../lib/living-map/component-workspace";
-import { clientPrincipal, handoffNotes, publishedAssessments, publishedItemGoals, sessionCommand, sessionFor, sessionView } from "../lib/living-map/scoped-session-service";
+import { clientPrincipal, handoffNotes, publishedAssessments, publishedItemGoals, sessionAccess, sessionCommand, sessionFor, sessionView } from "../lib/living-map/scoped-session-service";
 import { SharedKnowledge } from "../lib/living-map/shared-knowledge";
 import { WorkspaceStore } from "./engineering-control-plane/phase4/state.mjs";
 
@@ -34,6 +34,8 @@ test("scoped conversation capture survives discovery refresh and stops at founde
     input: { title: "Purchase review", objective: "Check partial receipts", participants: [actor],
       components: [item, other], writable: [item, other] } });
   // The loopback adapter substitutes only HTTP routing. The grants, session service and ledger are real.
+  let loseResponse: "propose" | "submit_decision" | undefined;
+  let afterProposal: (() => void) | undefined;
   const server = createServer(async (req, res) => {
     try {
       const principal = clientPrincipal(req.headers.authorization ?? null, grant());
@@ -43,7 +45,16 @@ test("scoped conversation capture survives discovery refresh and stops at founde
       if (req.method === "POST") {
         let data = "";
         for await (const chunk of req) data += chunk;
-        target = sessionCommand(ledger, goals, principal, registry, JSON.parse(data)).sessionId;
+        const command = JSON.parse(data);
+        target = sessionCommand(ledger, goals, principal, registry, command).sessionId;
+        if (command.action === "propose" && afterProposal) {
+          afterProposal();
+          afterProposal = undefined;
+        }
+        if (loseResponse === command.action) {
+          loseResponse = undefined;
+          return res.destroy();
+        }
       }
       res.end(JSON.stringify(sessionView(ledger, goals, principal, sessionFor(ledger, principal, target!), registry)));
     } catch (error) {
@@ -101,16 +112,20 @@ test("scoped conversation capture survives discovery refresh and stops at founde
   const generic = await connect({});
   const { call, discover } = await connect({ THREADFLO_DISCUSSION_SESSION: session, THREADFLO_DISCUSSION_MODE: "capture" });
   const readOnly = await connect({ THREADFLO_DISCUSSION_SESSION: session });
-  assert.ok((await generic.discover()).update_session);
+  const genericTools = await generic.discover();
+  assert.ok(genericTools.update_session);
+  assert.ok(!genericTools.capture_for_review);
   assert.deepEqual(Object.keys(await readOnly.discover()), ["read_session"]);
   assert.deepEqual((await readOnly.call("read_session", { session })).write, []);
-  const expectedTools = ["read_session", "add_note", "propose_decision", "propose_goal_change", "propose_assessment", "submit_for_founder_approval"];
+  const expectedTools = ["read_session", "add_note", "propose_decision", "propose_goal_change", "propose_assessment", "submit_for_founder_approval", "capture_for_review"];
   for (let refresh = 0; refresh < 2; refresh++) {
     const byName = await discover();
     assert.deepEqual(Object.keys(byName), expectedTools);
     assert.equal(byName.read_session.inputSchema.properties.session.const, session);
     assert.deepEqual(byName.add_note.inputSchema.properties.input.properties.kind.enum, ["observation", "idea", "question"]);
     assert.equal(byName.propose_decision.inputSchema.properties.input.properties.draft.type, "boolean");
+    assert.equal(byName.capture_for_review.inputSchema.properties.input.properties.confirmed.const, true);
+    assert.equal(byName.capture_for_review.annotations.readOnlyHint, false);
     assert.equal(byName.add_note.annotations.readOnlyHint, false);
     assert.equal(byName.read_session.annotations.readOnlyHint, true);
     for (const name of ["approve", "authorize_brain_write", "handoff", "pin", "execute"]) assert.ok(!(name in byName));
@@ -160,7 +175,7 @@ test("scoped conversation capture survives discovery refresh and stops at founde
   await call("update_session", command({ title: "Change" }), "scope_denied");
   await call("submit_for_founder_approval", submission, "scope_denied");
   writable = [other];
-  assert.deepEqual(Object.keys(await discover()), ["read_session", "add_note", "propose_decision", "submit_for_founder_approval"]);
+  assert.deepEqual(Object.keys(await discover()), ["read_session", "add_note", "propose_decision", "submit_for_founder_approval", "capture_for_review"]);
   assert.deepEqual((await call("read_session", { session })).discussion.goalItems, []);
   await call("submit_for_founder_approval", submission, "scope_denied");
   const childNote = { id: randomUUID(), component: other, kind: "question", text: "Can one order have several receipts?" };
@@ -184,9 +199,59 @@ test("scoped conversation capture survives discovery refresh and stops at founde
   assert.deepEqual(publishedItemGoals(ledger), {});
   assert.deepEqual(publishedAssessments(ledger, founder, registry), {});
   assert.equal(view.session.budget.modelCalls, 0);
+  const inbox = () => ledger.founderInbox("approvals", record => sessionAccess(record, founder)).items;
+  const agreed = { confirmed: true, component: item, text: "Show the remaining balance after each delivery.",
+    rationale: draft.rationale, evidence, notes: [idea.id] };
+  const review = command(agreed);
+  await readOnly.call("capture_for_review", review, "scope_denied");
+  await call("capture_for_review", { ...review, session: randomUUID() }, "scope_denied");
+  await call("capture_for_review", command({ ...agreed, component: other }), "scope_denied");
+  await call("capture_for_review", command({ ...agreed, confirmed: false }), "invalid_command");
+  await call("capture_for_review", command({ ...agreed, action: "approve" }), "invalid_command");
+  await call("capture_for_review", command({ ...agreed, text: "/Users/private/secrets" }), "invalid_command");
+  assert.equal(ledger.session(session)!.version, review.version);
+  // Simulate a lost response after each commit. The same arguments must resume
+  // across a new client process without creating duplicate decisions or activity.
+  loseResponse = "propose";
+  await call("capture_for_review", review, "request_failed");
+  assert.equal(ledger.decision(review.key)?.status, "proposed");
+  assert.ok(!inbox().some(entry => entry.id === review.key));
+  const restarted = await connect({ THREADFLO_DISCUSSION_SESSION: session, THREADFLO_DISCUSSION_MODE: "capture" });
+  await restarted.discover();
+  loseResponse = "submit_decision";
+  await restarted.call("capture_for_review", review, "request_failed");
+  const receipt = await call("capture_for_review", review);
+  assert.deepEqual(receipt, { session, component: item, version: review.version + 2, decisionId: review.key,
+    text: agreed.text, status: "awaiting_approval" });
+  const readback = await restarted.call("read_session", { session });
+  assert.equal(readback.decisions.find((entry: { id: string }) => entry.id === receipt.decisionId).status, receipt.status);
+  assert.deepEqual(await restarted.call("capture_for_review", review), receipt);
+  await call("capture_for_review", { ...review, input: { ...agreed, text: "Changed" } }, "idempotency_conflict");
+  assert.equal(ledger.session(session)!.version, review.version + 2);
+  assert.deepEqual(ledger.decision(review.key)?.sources, [{ component: item, id: idea.id, version: 1 }]);
+  assert.equal(ledger.decision(review.key)?.approval, null);
+  assert.equal(ledger.decision(review.key)?.authority, null);
+  const matches = inbox().filter(entry => entry.id === review.key);
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].session, session);
+  assert.equal(matches[0].title, agreed.text);
+  assert.deepEqual(matches[0].components, [item]);
+  // Every write still passes the API's current scope and version checks.
+  afterProposal = () => { writable = []; };
+  const revoked = command({ ...agreed, text: "Track short deliveries separately." });
+  await call("capture_for_review", revoked, "scope_denied");
+  assert.equal(ledger.decision(revoked.key)?.status, "proposed");
+  writable = [item];
+  afterProposal = () => { sessionCommand(ledger, goals, founder, registry, { action: "edit", ...command({ objective: "Review returns" }) }); };
+  const stale = command({ ...agreed, text: "Record the supplier reference." });
+  await call("capture_for_review", stale, "session_conflict");
+  await call("capture_for_review", stale, "session_conflict");
+  assert.equal(ledger.decision(stale.key)?.status, "proposed");
+  assert.ok(!inbox().some(entry => entry.id === stale.key || entry.id === revoked.key));
   sessionCommand(ledger, goals, founder, registry, { action: "status", ...command({ status: "paused" }) });
   assert.deepEqual(Object.keys(await discover()), ["read_session"]);
   await call("add_note", command(idea), "scope_denied");
+  await call("capture_for_review", command(agreed), "scope_denied");
 });
 
 test("a founder rating belongs to one step, independent of the workflow, module and product", t => {

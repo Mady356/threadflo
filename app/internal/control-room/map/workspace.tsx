@@ -2,12 +2,17 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useDeferredValue, useEffect, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useState } from "react";
 import { containsOrigin, mapHref, mapRoute, type Component } from "@/lib/living-map/component-workspace";
 import { ComponentInspector, ComponentKnowledge, inspectorTabs } from "./inspector";
 import { DirectoryCard, DirectoryInspector, GoalProgressGuide } from "./directory";
 import { companyGoal, directories, directoryItems, directoryOf, type Directory } from "./directory-model";
 import { atlas, ROOT_ID, trail } from "@/lib/living-map/atlas";
+import { JourneyShell, JourneyMap } from "./journey-map";
+import { JourneyDetail } from "./journey-detail";
+import { journeyState } from "./journey-model";
+import { journeyByComponent } from "@/lib/living-map/journeys";
+import { Overview } from "./overview";
 import { AtlasIndex } from "./atlas-index";
 import { AtlasPage, explorerHref } from "./atlas-page";
 import { KnowledgeDialog } from "./knowledge-dialog";
@@ -30,7 +35,7 @@ const areas = [
 ] as const;
 
 const directoryIds = Object.keys(directories) as Directory[];
-const directoryHref = (directory: Directory) => directory === "products" ? mapRoute : mapRoute + "?directory=" + directory;
+const directoryHref = (directory: Directory) => mapRoute + "?catalog=1" + (directory === "products" ? "" : "&directory=" + directory);
 
 export function LivingMapWorkspace() {
   const params = useSearchParams();
@@ -46,6 +51,7 @@ export function LivingMapWorkspace() {
   const requestedId = params.get("component");
   const session = params.get("session");
   const savedSession = session !== "new" ? session : null;
+  const inbox = !session && params.get("area") === "overview";
   const requestedFocus = params.get("focus");
   const focus = requestedFocus === "goal" || requestedFocus === "assessment" ? requestedFocus : undefined;
   const overview = requestedId === ROOT_ID;
@@ -55,9 +61,27 @@ export function LivingMapWorkspace() {
   const view = inspectorTabs.find(tab => tab.id === params.get("inspector"))?.id ?? "overview";
   const group = data?.registry.components.find(item => item.id === params.get("group"));
 
+  const onAccessChanged = useCallback(() => {
+    setData(null);
+    setLoadState("access_changed");
+  }, []);
+
   useEffect(() => {
     const request = new AbortController();
-    fetch("/api/internal/living-map/workspace", { cache: "no-store", signal: request.signal }).then(async response => {
+    // A different founder may sign in while this tab is hidden. Clear the entire
+    // inbox, including paged rows and engineering reviews, before revalidating.
+    const resetInbox = () => {
+      request.abort();
+      setData(null);
+      setLoadState("loading");
+      if (document.visibilityState === "visible") setRefresh(value => value + 1);
+    };
+    if (inbox) {
+      document.addEventListener("visibilitychange", resetInbox);
+      setData(null);
+      setLoadState("loading");
+    }
+    if (!inbox || document.visibilityState === "visible") fetch("/api/internal/living-map/workspace", { cache: "no-store", signal: request.signal }).then(async response => {
       if (!response.ok) throw new Error(response.status === 404 ? "denied" : "unavailable");
       const result = await response.json();
       if (!request.signal.aborted) { setData(result); setLoadState("ready"); }
@@ -66,8 +90,11 @@ export function LivingMapWorkspace() {
       if (error.message === "denied") setData(null);
       setLoadState(error.message === "denied" ? "denied" : "unavailable");
     });
-    return () => request.abort();
-  }, [refresh, savedSession]);
+    return () => {
+      request.abort();
+      document.removeEventListener("visibilitychange", resetInbox);
+    };
+  }, [refresh, savedSession, inbox]);
 
   function go(href: string) {
     if (location.pathname + location.search + location.hash !== href) window.history.pushState(null, "", href);
@@ -114,6 +141,28 @@ export function LivingMapWorkspace() {
 
   useEffect(() => { setMenu(false); }, [requestedId, directory, area.id]);
 
+  const notice = loadState !== "ready" && <div className={styles.status} role="status">
+          {loadState === "loading" ? data ? "Refreshing. Displaying the last snapshot." : "Loading Living Map…"
+            : loadState === "access_changed" ? "Account access changed. Reload to check your current permissions."
+            : loadState === "denied" ? "Operator access is required." : data ? "Refresh failed. The displayed workspace is stale." : "Living Map is unavailable."}
+          {(loadState === "unavailable" || loadState === "access_changed") && <button type="button" onClick={() => { setLoadState("loading"); setRefresh(value => value + 1); }}>Retry</button>}
+        </div>;
+  const catalog = params.get("catalog") === "1";
+  const journey = !catalog && exploring && component && journeyByComponent[component.id];
+  const landing = !catalog && map && !requestedId && !session && !group;
+  if (inbox || landing || journey) {
+    const selection = journeyState(params.get("directory"), params.get("branch"));
+    return <main className={styles.workspace}>
+      <JourneyShell selection={selection} overview={inbox} detail={journey ? component?.id : undefined} fixture={data?.designFixture}>
+        {notice}
+        {data && (inbox ? <Overview snapshot={data} onAccessChanged={onAccessChanged} />
+          : journey && component ? <JourneyDetail key={component.id} item={component} snapshot={data} goals={relevant} showScale={() => setGuide(true)} />
+          : <JourneyMap selection={selection} snapshot={data} />)}
+        {guide && <GoalProgressGuide close={() => setGuide(false)} />}
+      </JourneyShell>
+    </main>;
+  }
+
   return <main className={styles.workspace}>
     <div className={styles.shell}>
       <aside className={styles.rail} data-menu={menu} data-exploring={Boolean(exploring)} data-detail={Boolean(component && map)}>
@@ -124,7 +173,8 @@ export function LivingMapWorkspace() {
           <Link className={styles.mobilePrivate} href={areaHref("connections")} aria-label="Workspace connections" prefetch={false}>Private</Link>
         </div>
         <nav id="map-directories" aria-label="Map directories">
-          <Link href={explorerHref(ROOT_ID)} prefetch={false} aria-current={exploring && overview ? "page" : undefined}>Overview</Link>
+          <Link href={mapRoute} prefetch={false}>Living Map</Link>
+          <Link href={mapRoute + "?area=overview"} prefetch={false}>Overview</Link>
           {directoryIds.map(id => <Link href={directoryHref(id)} key={id} prefetch={false}
             aria-current={area.id === "map" && !overview && directory === id ? "page" : undefined} onClick={event => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -158,11 +208,7 @@ export function LivingMapWorkspace() {
           {area.id === "improvements" && data?.notesAllowed && !session &&
             <Link className={styles.primary} href={newGoalHref(component?.id)} prefetch={false}>New goal</Link>}
         </header>}
-        {loadState !== "ready" && <div className={styles.status} role="status">
-          {loadState === "loading" ? data ? "Refreshing. Displaying the last snapshot." : "Loading Living Map…"
-            : loadState === "denied" ? "Operator access is required." : data ? "Refresh failed. The displayed workspace is stale." : "Living Map is unavailable."}
-          {loadState === "unavailable" && <button type="button" onClick={() => { setLoadState("loading"); setRefresh(value => value + 1); }}>Retry</button>}
-        </div>}
+        {notice}
         {data && (savedSession ? component && data.notesAllowed
           ? <ScopedSessionPanel key={savedSession + ":" + component.id} selection={savedSession} selected={component} components={nodes} focus={focus} backToMap={params.get("explore") === "1"} />
           : <p role="status" className={styles.status}>Founder access and a registered component are required.</p>
@@ -204,7 +250,7 @@ export function LivingMapWorkspace() {
                   {requestedId && !component && <p role="status">This component is unavailable. Choose a registered item below.</p>}
                   {choices.length ? <div className={styles.directoryGrid}>
                     {choices.map(item => <DirectoryCard key={item.id} item={item} selected={item.id === component?.id} fixture={data.designFixture} approved={data.assessments?.[item.id]}
-                      open={() => { setQuery(""); setSearchOpen(false); go(explorerHref(item.id)); window.scrollTo(0, 0); }} />)}
+                      open={() => { setQuery(""); setSearchOpen(false); go(explorerHref(item.id) + "&catalog=1"); window.scrollTo(0, 0); }} />)}
                   </div> : <p className={styles.notice}>No areas or components match this search.</p>}
                 </div>
                 <div className={styles.directoryTools}>

@@ -22,7 +22,7 @@ function Children({ ids, snapshot }: { ids: string[]; snapshot: MapSnapshot }) {
       const child = atlas[id];
       const approved = snapshot.assessments?.[id];
       const score = itemAssessment(id, approved, snapshot.designFixture);
-      return <Link className={styles.row} key={id} href={explorerHref(id)} prefetch={false}>
+      return <Link className={styles.row} key={id} href={explorerHref(id) + "&catalog=1"} prefetch={false}>
         <span><strong>{child.name}</strong><small>{child.overview}</small></span>
         <span data-proposed={child.proposed}>{child.proposed ? "Proposed" : score.label}
           {score.status === "Provisional" && <small>Sample</small>}</span>
@@ -91,7 +91,7 @@ export function AtlasPage({ item, snapshot, goals, showScale }: Props) {
         <section className={styles.section}><h2>Open questions</h2>
           <div className={styles.list}>
             {["workflow:purchase.return", "workflow:purchase.orders", "module:accounting"].filter(key => visible.has(key)).map(key =>
-              <Link key={key} className={styles.row} href={explorerHref(key)} prefetch={false}>
+              <Link key={key} className={styles.row} href={explorerHref(key) + "&catalog=1"} prefetch={false}>
                 <span><strong>{atlas[key].name}</strong><small>{atlas[key].next}</small></span>
                 <span>{atlas[key].proposed ? "Proposed" : "Review"}</span><span aria-hidden="true">›</span>
               </Link>)}
@@ -118,7 +118,7 @@ export function AtlasPage({ item, snapshot, goals, showScale }: Props) {
           <Link prefetch={false} href={mapHref(id, "map", "evidence")}>Verification and deployment evidence →</Link>
         </details>
         {related.length > 0 && <details><summary>Connected components · {related.length}</summary>
-          {related.filter(key => visible.has(key)).map(key => <Link prefetch={false} key={key} href={explorerHref(key)}>{atlas[key].name} →</Link>)}
+          {related.filter(key => visible.has(key)).map(key => <Link prefetch={false} key={key} href={explorerHref(key) + "&catalog=1"}>{atlas[key].name} →</Link>)}
         </details>}
       </div>
     </article>

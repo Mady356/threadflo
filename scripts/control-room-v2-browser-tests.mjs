@@ -10,6 +10,7 @@ const gateway = new URL(process.env.THREADFLO_ENGINEERING_BROWSER_LOGIN ?? "http
 assert([origin, gateway].every(url => url.protocol === "http:" && url.hostname === "127.0.0.1"));
 assert(gateway.pathname === "/__fixture/operator", "Use the disposable synthetic Auth gateway");
 const map = origin + "internal/control-room/map";
+const catalog = map + "?catalog=1";
 const artifacts = process.env.THREADFLO_BROWSER_ARTIFACTS ?? "/private/tmp/threadflo-control-room-v2-browser";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const production = '[data-component="module:production"]';
@@ -37,7 +38,7 @@ async function capture(page, name, figma) {
   frames[name] = { figma, viewport: page.viewportSize() };
 }
 async function openMap(page) {
-  await page.goto(map);
+  await page.goto(catalog);
   await expect(heading(page, "Modules")).toBeVisible();
   await expect(page.locator("[data-component]")).toHaveCount(10);
 }
@@ -190,9 +191,11 @@ try {
   checks.push("F · Readiness is separate, reports real fixture state and discloses setup per connection");
 
   const denied = await preview(1440, 940, "denied");
-  await denied.goto(map);
-  await expect(denied.getByText(/This page could not be found|Page not found/i)).toBeVisible();
-  await expect(denied.locator("[data-component]")).toHaveCount(0);
+  for (const url of [map, catalog]) {
+    await denied.goto(url);
+    await expect(denied.getByText(/This page could not be found|Page not found/i)).toBeVisible();
+    await expect(denied.locator("[data-component], [data-branch]")).toHaveCount(0);
+  }
   assert.equal((await denied.request.get(origin + "api/internal/living-map/sessions")).status(), 404);
   checks.push("G · Signed-in identity outside the allowlists is denied the Control Room and the session endpoint");
 

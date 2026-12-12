@@ -11,6 +11,7 @@ const gateway = new URL(process.env.THREADFLO_ENGINEERING_BROWSER_LOGIN ?? "http
 assert([origin, gateway].every(url => url.protocol === "http:" && url.hostname === "127.0.0.1" && !url.username && !url.password));
 assert.equal(gateway.pathname, "/__fixture/operator");
 const root = origin.origin + "/internal/control-room/map";
+const catalog = root + "?catalog=1";
 const endpoint = origin.origin + "/api/internal/living-map/sessions";
 const artifacts = process.env.THREADFLO_BROWSER_ARTIFACTS ?? "/private/tmp/threadflo-directory-proof";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
@@ -20,7 +21,7 @@ const mapLink = (page, name) => page.getByRole("navigation", { name: "Map direct
 const directoryHeading = page => page.getByRole("region", { name: "Component map" }).getByRole("heading", { level: 2 });
 const inspector = page => page.getByRole("complementary", { name: "Component inspector" });
 const item = (page, id) => page.locator('[data-component="' + id + '"]');
-const openItem = id => root + "?" + new URLSearchParams({ component: id, area: "map", inspector: "overview" });
+const openItem = id => catalog + "&" + new URLSearchParams({ component: id, area: "map", inspector: "overview" });
 const cases = [
   ["products", "70-356", "70-424", [["module:production", "Production", "70-378", "70-438", "70-560", "70-571"]]],
   ["agents", "63-102", "63-364", [["agent:order-operations", "Order Operations", "63-151", "63-411", "65-354", "65-366"]]],
@@ -69,7 +70,8 @@ async function captureDirectories() {
     await page.goto(root);
     await checkExplorer(page);
     for (const [directory, desktopFrame, mobileFrame, items] of cases) {
-      await page.goto(directory === "products" ? root : root + "?directory=" + directory, { waitUntil: "domcontentloaded" });
+      const directoryUrl = directory === "products" ? catalog : catalog + "&directory=" + directory;
+      await page.goto(directoryUrl, { waitUntil: "domcontentloaded" });
       const roots = page.locator("[data-component]");
       await expect(roots).toHaveCount(directory === "products" ? 10 : directory === "agents" ? 6 : 4);
       await expect(inspector(page)).toHaveCount(0);
@@ -78,6 +80,8 @@ async function captureDirectories() {
       await capture(page, width === 1440 ? desktopFrame : mobileFrame);
       for (const [id, name, desktop, mobile, sessionFrame, noteFrame] of items) {
         await item(page, id).click();
+        await expect(page).toHaveURL(url => url.searchParams.get("component") === id &&
+          url.searchParams.get("explore") === "1" && url.searchParams.get("catalog") === "1");
         await page.getByRole("link", { name: "Open inspector", exact: true }).click();
         const title = inspector(page).getByRole("heading", { name, exact: true });
         await expect(title).toBeVisible();
@@ -106,6 +110,7 @@ async function captureDirectories() {
         }
         if (width === 390) await inspector(page).getByRole("button", { name: /^‹\s*All / }).click();
         else await mapLink(page, directory === "products" ? "Modules" : directory === "agents" ? "Agents" : "Technologies").click();
+        await expect(page).toHaveURL(directoryUrl);
         await expect(inspector(page)).toHaveCount(0);
       }
     }
@@ -121,7 +126,7 @@ async function captureDirectories() {
     await expect(guide).toHaveCount(0);
   }
   const tablet = await signIn(768, 900);
-  await tablet.goto(root);
+  await tablet.goto(catalog);
   await mapLink(tablet, "Technologies").click();
   await expect(directoryHeading(tablet)).toHaveCSS("font-size", "28px");
   await item(tablet, "model:visual-matching").click();
@@ -142,7 +147,7 @@ async function captureDirectories() {
 
 async function verifyWorkflow() {
   const page = await signIn(1440, 940);
-  await page.goto(root);
+  await page.goto(catalog);
   await expect(page.locator("[data-component]")).toHaveCount(10);
   const production = await read(page, "?history=first&component=module%3Aproduction");
   const previous = production.decisions.find(record => record.status === "approved" &&

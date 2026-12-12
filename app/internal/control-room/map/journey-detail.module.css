@@ -1,0 +1,35 @@
+.body {
+  background: white; width: 100%; max-width: 810px; margin-inline: auto;
+  padding: 24px 30px 40px; font-size: 14px; line-height: 1.55;
+}
+.body h1 { font-size: 26px; letter-spacing: -.8px; line-height: 1.24; margin: 3px 0 9px; }
+.body h2 { font-size: 15px; letter-spacing: -.2px; margin-bottom: 9px; }
+.body p { color: #626475; max-width: 64ch; }
+.body .goal { color: #1c2034; font-size: 16px; max-width: 56ch; }
+.body .caption { font-size: 13px; margin-top: 10px; }
+.label { display: block; font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; color: #415f9c; font-weight: 700; margin: 14px 0 8px; }
+.body a { color: #415f9c; font-weight: 650; font-size: 13px; }
+.body :is(.links,.pair) a { display: flex; gap: 6px; align-items: center; min-height: 36px; }
+.body svg { flex: none; }
+.body .links svg { width: 13px; height: 13px; }
+.body .links,.body .pair { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 20px; }
+.body .pair { justify-content: space-between; }
+.section { margin: 20px 0 14px; padding-top: 18px; border-top: 1px solid #e3e4ec; }
+.body > .section > .links { margin-top: 6px; }
+.body .row { display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; color: #1c2034; font-size: 14px; padding: 8px 0; }
+.row svg:last-child { margin-left: auto; }
+.body details.progress { border: 0; border-radius: 11px; background: #f7f7f9; padding: 14px 16px; margin-top: 18px; }
+.body summary { color: #415f9c; font-weight: 650; }
+.progress summary { display: flex; gap: 9px; list-style: none; align-items: center; color: #1c2034; font-size: 14px; }
+.progress summary::-webkit-details-marker { display: none; }
+.progress summary svg { margin-left: auto; }
+.progress[open] summary svg { transform: rotate(180deg); }
+.scale { display: flex; gap: 3px; }
+.scale i { width: 12px; height: 5px; border-radius: 3px; background: #bec5d4; }
+.scale [data-met="true"] { background: #405e9d; }
+@media (max-width:595px) {
+  .body { padding: 18px; }
+  .body h1 { font-size: 23px; }
+  .body .goal { font-size: 15px; }
+  .body :is(.links,.pair) a { min-height: 44px; }
+}
