@@ -5,6 +5,7 @@ import captureSchema from './contracts/capture-asset.schema.json';
 import profileSchema from './contracts/clothing-profile.schema.json';
 import visualSchema from './contracts/visual-proposal.schema.json';
 import registry from './contracts/clothing-vocabulary.v1.json';
+import capTaxonomy from '../vision/category/taxonomies/cap.v1.json';
 import type {CaptureAsset} from './generated/capture-asset';
 import type {ClothingProfile,Target,Observation,Composition} from './generated/clothing-profile';
 import type {VisualProposal} from './generated/visual-proposal';
@@ -23,6 +24,7 @@ export function validateTarget(p:ClothingProfile,target:Target,key?:string,appli
  const component=p.components.find(c=>c.component_id===target.component_id);check(component,'Unknown component');
  const region=component.region_slots.find(r=>r.region_id===target.region_id);check(target.region_id===null||region,'Unknown or cross-component region');
  if(key&&applicable){const attr=registry.attributes.find(a=>a.key===key);check(attr,'Unknown attribute');check(attr.categories.includes(component.category),'Attribute does not apply to category');if(attr.region_kinds!==null){check(attr.region_kinds.length?region&&attr.region_kinds.includes(region.kind):target.region_id===null,'Attribute does not apply to target region');}}
+ if(key&&applicable&&key.startsWith('cap.')){const definition=capTaxonomy.attributes.find(a=>a.id===key);if(definition?.ownership==='variant')check(p.subject.variant_id&&p.subject.scope!=='design','Choose the exact variant before recording a variant attribute');}
 }
 export function validateProfile(value:unknown):ClothingProfile{
  shape('profile',value);const p=value as ClothingProfile,s=p.subject;
@@ -50,6 +52,7 @@ export function validateProfile(value:unknown):ClothingProfile{
  for(const e of p.evidence){if('asset_id'in e&&e.asset_id)check(assets.has(e.asset_id),'Unknown evidence asset');if(e.kind==='image_region'||e.kind==='document_text'){box(e.bbox);check(assets.get(e.asset_id)!.kind==='document'?e.page_number!==null:e.page_number===null,'Incorrect evidence page');}}
  for(const r of p.analysis_runs)check(r.asset_ids.every(id=>assets.has(id)),'Unknown run asset');
  for(const o of p.observations){
+  if(o.classification){const definition=capTaxonomy.attributes.find(a=>a.id===o.attribute_key);check(definition&&o.classification.taxonomy_id===capTaxonomy.id&&o.classification.taxonomy_version===capTaxonomy.version,'Unknown classification provenance');check(o.classification.knowledge_kind===definition.knowledge_kind&&o.classification.ownership===definition.ownership,'Classification provenance conflicts with taxonomy');}
   validateTarget(p,o.target,o.attribute_key,o.availability!=='not_applicable');check(o.evidence_ids.every(id=>evidence.has(id)),'Unknown observation evidence');const ev=o.evidence_ids.map(id=>evidence.get(id)!);
   if(o.producer.kind==='model'){const run=runs.get(o.run_id||'');check(run&&!['queued','cancelled'].includes(run.status),'Invalid model run');check(ev.every(e=>!('asset_id'in e)||!e.asset_id||run.asset_ids.includes(e.asset_id)),'Evidence outside model inputs');}else check(o.run_id===null&&o.confidence_band===null,'Human/import observation cannot claim model confidence/run');
   check(o.basis!=='visual_inference'||o.producer.kind==='model','Visual basis requires model');check(!['measured','staff_observed','merchandiser_tagged'].includes(o.basis)||o.producer.kind==='user','Physical judgement requires user');

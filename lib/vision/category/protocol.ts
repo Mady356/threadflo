@@ -10,7 +10,8 @@ export type RegionDef = { id: string; kind: "whole" | "component" | "decoration"
 export type AttributeDef = {
   key: string;
   /** Controlled vocabulary, "palette" for colour, or "presence" for a yes/no observation. */
-  values: readonly string[] | "palette" | "presence";
+  values: readonly string[] | "palette" | "presence" | "structured";
+  selection?: "single" | "multiple";
   /** Sources that may establish the value. Image evidence counts only when "image" is listed. */
   sources: readonly EvidenceSource[];
   /** Any one of these stored views can support image evidence. Empty means not observable from photographs. */
@@ -179,7 +180,9 @@ export function guardModelOutput(p: VisualProtocol, applicability: AttributeAppl
   if (app.standing === "metadata_provided") return abstain("metadata_already_provided");
   const cited = output.citedViews.filter(v => app.supportingViews.includes(v));
   if (cited.length === 0) return abstain("cited_view_not_applicable");
-  if (Array.isArray(def.values) && !def.values.includes(output.value as string)) return abstain("value_outside_vocabulary");
+  if (Array.isArray(def.values) && (def.selection==='multiple'
+    ? !Array.isArray(output.value)||!output.value.length||output.value.some(v=>!def.values.includes(v))
+    : !def.values.includes(output.value as string))) return abstain("value_outside_vocabulary");
   if (def.values === "presence" && typeof output.value !== "boolean") return abstain("value_outside_vocabulary");
   if (def.values === "palette" && !(Array.isArray(output.value) && output.value.length > 0 && output.value.every(v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)))) return abstain("value_outside_vocabulary");
   const confidence = typeof output.confidence === "number" && output.confidence >= 0 && output.confidence <= 1 ? output.confidence : null;

@@ -75,11 +75,14 @@ export default function SharedPassport({
   productId,
   onClose,
   presentation = "standard",
+  dataEndpoint,
 }: {
   productId: string;
   onClose?: () => void;
   returnLabel?: string;
   presentation?: "standard" | "more";
+  /** Optional transport for isolated component fixtures; normal callers use the authorized product API. */
+  dataEndpoint?: string;
 }) {
   const [removing, setRemoving] = useState(false);
   const [manualAttribute, setManualAttribute] = useState("colour.primary");
@@ -130,7 +133,7 @@ export default function SharedPassport({
   >([]);
   const root = useRef<HTMLElement>(null),
     generation = useRef(0);
-  const endpoint = `/api/products/${encodeURIComponent(productId)}/passport`;
+  const endpoint = dataEndpoint ?? `/api/products/${encodeURIComponent(productId)}/passport`;
   const load = useCallback(async () => {
     const r = await captureJSON(
       `${endpoint}${profileId ? `?profile=${encodeURIComponent(profileId)}` : ""}`,
@@ -291,7 +294,7 @@ export default function SharedPassport({
     : p
       ? passportDetails(p)
       : null;
-  const field = (region: string, attribute: string) =>
+  const field = (region: string | null, attribute: string) =>
     component
       ? detailKey(
           { component_id: component.component_id, region_id: region },
@@ -637,7 +640,7 @@ export default function SharedPassport({
             ) : null}
             {view === "detail" && p && selectedPhoto && !selectedPhoto.asset_id.startsWith("legacy:") && (
               <CapDesignReview key={p.profile_id + selectedPhoto.asset_id} profile={p} assetId={selectedPhoto.asset_id}
-                editable={data.canEdit} refresh={() => load().then(setData)} />
+                editable={data.canEdit && !dataEndpoint} refresh={() => load().then(setData)} />
             )}
             {(view === "details" || view === "manual") && !p ? (
               <section className="pp-section">
@@ -850,6 +853,13 @@ export default function SharedPassport({
             ) : null}
             {view === "details" && p && component ? (
               <>
+                {component.category==='cap' ? <section className="pp-section">
+                  <h2>Cap details</h2>
+                  <p className="pp-caption">Suggested details come from the saved photos. Hidden features stay unknown. Your reviewed details remain unchanged.</p>
+                  {vocabulary.attributes.filter(a=>a.key.startsWith('cap.') &&
+                    (fields?.selected.has(field(null,a.key))||fields?.suggestions.has(field(null,a.key))||fields?.disagreements.has(field(null,a.key))))
+                    .map(a=>detailRow(null,a.key,a.label))}
+                </section> : null}
                 {regions.map((r) => (
                   <section className="pp-section" key={r.region_id}>
                     <h2>{label(r.label)}</h2>
@@ -858,6 +868,7 @@ export default function SharedPassport({
                       "pattern.family",
                       "motif.family",
                       "work.appearance",
+                      ...(component.category==='cap'?vocabulary.attributes.filter(a=>a.key.startsWith('cap.')).map(a=>a.key):[]),
                     ]
                       .filter(
                         (a) =>
@@ -868,13 +879,13 @@ export default function SharedPassport({
                         detailRow(
                           r.region_id,
                           a,
-                          a === "colour.primary"
+                          vocabulary.attributes.find(v=>v.key===a&&a.startsWith('cap.'))?.label ?? (a === "colour.primary"
                             ? "Colour"
                             : a === "pattern.family"
                               ? "Pattern"
                               : a === "motif.family"
                                 ? "Motif"
-                                : "Work appearance",
+                                : "Work appearance"),
                         ),
                       )}
                     {!p.observations.some(
@@ -1372,6 +1383,7 @@ function AttributeEditor({
     attribute: editor.attribute,
     observationId,
     value: choice,
+    evidenceIds: editor.attribute.startsWith('cap.') ? (suggestion||accepted)?.evidence_ids.filter(id=>editor.profile.evidence.some(e=>e.evidence_id===id&&e.kind==='image_region')) : undefined,
     note: wording || undefined,
   });
   return (
@@ -1458,7 +1470,7 @@ function AttributeEditor({
               key={v}
               aria-pressed={values.includes(v)}
               disabled={!data.canEdit || busy || uncertain}
-              onClick={() => setChoice(list ? [v] : v)}
+              onClick={() => setChoice(list ? editor.attribute.startsWith('cap.') ? values.includes(v) ? values.filter(x=>x!==v) : [...values.filter(x=>x!==null),v] : [v] : v)}
             >
               <span
                 className={

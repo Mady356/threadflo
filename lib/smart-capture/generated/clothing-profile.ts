@@ -225,6 +225,238 @@ export type Observation =
   | (ObservationBase & {
       attribute_key?: "care.instructions";
       [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.headwear_type";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.style";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.crown.structure";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.crown.profile";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.crown.shape";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.panel_count";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.visor.shape";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.visor.length";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.back.construction";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.closure";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.eyelets";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.top_button";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.construction.details";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.sweatband";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.colour.primary";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.colour.secondary";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.colour.crown";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.colour.visor";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.colour.artwork";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.colour.distribution";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.colour.contrast";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.colour.saturation";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.colour.palette";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.pattern";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.texture";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.finish";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.presence";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.type";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.technique";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.placement";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.coverage";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.typography";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.visible_text";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.text_treatment";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.composition";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.complexity";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.theme";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.branding_prominence";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.decoration.instances";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.aesthetic.styles";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.aesthetic.mood";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.aesthetic.design_language";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.aesthetic.density";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.aesthetic.styling";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.material.composition";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.material.name";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.size.label";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.fit";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.head_circumference_cm";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.brand";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.collection";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.manufacturer";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.country_of_origin";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.official_colourway";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.performance";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.care";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.dimensions_cm";
+      [k: string]: unknown;
+    })
+  | (ObservationBase & {
+      attribute_key?: "cap.certifications";
+      [k: string]: unknown;
     });
 
 /**
@@ -256,7 +488,8 @@ export interface ClothingProfile {
     | "jacket"
     | "fabric"
     | "outfit_set"
-    | "unknown";
+    | "unknown"
+    | "cap";
   /**
    * @minItems 1
    */
@@ -321,7 +554,8 @@ export interface ClothingProfile {
  */
 export interface Component {
   component_id: Id;
-  category: "saree" | "dupatta" | "kurta" | "blouse" | "lehenga" | "dress" | "bottom" | "jacket" | "fabric" | "unknown";
+  category:
+    "saree" | "dupatta" | "kurta" | "blouse" | "lehenga" | "dress" | "bottom" | "jacket" | "fabric" | "unknown" | "cap";
   role: "primary" | "associated";
   label: Text;
   /**
@@ -348,7 +582,15 @@ export interface Component {
       | "sleeve"
       | "surface"
       | "waistband"
-      | "yoke";
+      | "yoke"
+      | "rear"
+      | "side"
+      | "top"
+      | "crown"
+      | "visor"
+      | "closure"
+      | "decoration"
+      | "interior";
     label: Text;
   }[];
 }
@@ -380,6 +622,11 @@ export interface Asset {
       | "measurement_reference"
       | "invoice"
       | "other"
+      | "side"
+      | "rear"
+      | "top"
+      | "interior"
+      | "detail"
     ),
     ...(
       | "overview"
@@ -397,6 +644,11 @@ export interface Asset {
       | "measurement_reference"
       | "invoice"
       | "other"
+      | "side"
+      | "rear"
+      | "top"
+      | "interior"
+      | "detail"
     )[]
   ];
   /**
@@ -478,7 +730,65 @@ export interface ObservationBase {
     | "sleeve.style"
     | "closure.type"
     | "styling.occasions"
-    | "care.instructions";
+    | "care.instructions"
+    | "cap.headwear_type"
+    | "cap.style"
+    | "cap.crown.structure"
+    | "cap.crown.profile"
+    | "cap.crown.shape"
+    | "cap.panel_count"
+    | "cap.visor.shape"
+    | "cap.visor.length"
+    | "cap.back.construction"
+    | "cap.closure"
+    | "cap.eyelets"
+    | "cap.top_button"
+    | "cap.construction.details"
+    | "cap.sweatband"
+    | "cap.colour.primary"
+    | "cap.colour.secondary"
+    | "cap.colour.crown"
+    | "cap.colour.visor"
+    | "cap.colour.artwork"
+    | "cap.colour.distribution"
+    | "cap.colour.contrast"
+    | "cap.colour.saturation"
+    | "cap.colour.palette"
+    | "cap.pattern"
+    | "cap.texture"
+    | "cap.finish"
+    | "cap.decoration.presence"
+    | "cap.decoration.type"
+    | "cap.decoration.technique"
+    | "cap.decoration.placement"
+    | "cap.decoration.coverage"
+    | "cap.decoration.typography"
+    | "cap.decoration.visible_text"
+    | "cap.decoration.text_treatment"
+    | "cap.decoration.composition"
+    | "cap.decoration.complexity"
+    | "cap.decoration.theme"
+    | "cap.decoration.branding_prominence"
+    | "cap.decoration.instances"
+    | "cap.aesthetic.styles"
+    | "cap.aesthetic.mood"
+    | "cap.aesthetic.design_language"
+    | "cap.aesthetic.density"
+    | "cap.aesthetic.styling"
+    | "cap.material.composition"
+    | "cap.material.name"
+    | "cap.size.label"
+    | "cap.fit"
+    | "cap.head_circumference_cm"
+    | "cap.brand"
+    | "cap.collection"
+    | "cap.manufacturer"
+    | "cap.country_of_origin"
+    | "cap.official_colourway"
+    | "cap.performance"
+    | "cap.care"
+    | "cap.dimensions_cm"
+    | "cap.certifications";
   availability: "value" | "unknown" | "not_visible" | "not_applicable";
   value: unknown;
   basis:
@@ -501,6 +811,22 @@ export interface ObservationBase {
   created_at: Timestamp;
   raw_text: Text | null;
   supersedes_observation_id: Id | null;
+  classification?: {
+    taxonomy_id: string;
+    taxonomy_version: string;
+    question_version: string;
+    knowledge_kind: "observable" | "calculated" | "inferred" | "supplied";
+    ownership: "product" | "variant" | "photograph";
+    confidence: number | null;
+    confidence_calibrated: false;
+    /**
+     * @minItems 1
+     */
+    source_sha256s: [string, ...string[]];
+    view_labels_verified: boolean;
+    provider_request_ids: string[];
+    status_reason: string | null;
+  };
 }
 /**
  * This interface was referenced by `ClothingProfile`'s JSON-Schema
@@ -567,7 +893,65 @@ export interface Decision {
     | "sleeve.style"
     | "closure.type"
     | "styling.occasions"
-    | "care.instructions";
+    | "care.instructions"
+    | "cap.headwear_type"
+    | "cap.style"
+    | "cap.crown.structure"
+    | "cap.crown.profile"
+    | "cap.crown.shape"
+    | "cap.panel_count"
+    | "cap.visor.shape"
+    | "cap.visor.length"
+    | "cap.back.construction"
+    | "cap.closure"
+    | "cap.eyelets"
+    | "cap.top_button"
+    | "cap.construction.details"
+    | "cap.sweatband"
+    | "cap.colour.primary"
+    | "cap.colour.secondary"
+    | "cap.colour.crown"
+    | "cap.colour.visor"
+    | "cap.colour.artwork"
+    | "cap.colour.distribution"
+    | "cap.colour.contrast"
+    | "cap.colour.saturation"
+    | "cap.colour.palette"
+    | "cap.pattern"
+    | "cap.texture"
+    | "cap.finish"
+    | "cap.decoration.presence"
+    | "cap.decoration.type"
+    | "cap.decoration.technique"
+    | "cap.decoration.placement"
+    | "cap.decoration.coverage"
+    | "cap.decoration.typography"
+    | "cap.decoration.visible_text"
+    | "cap.decoration.text_treatment"
+    | "cap.decoration.composition"
+    | "cap.decoration.complexity"
+    | "cap.decoration.theme"
+    | "cap.decoration.branding_prominence"
+    | "cap.decoration.instances"
+    | "cap.aesthetic.styles"
+    | "cap.aesthetic.mood"
+    | "cap.aesthetic.design_language"
+    | "cap.aesthetic.density"
+    | "cap.aesthetic.styling"
+    | "cap.material.composition"
+    | "cap.material.name"
+    | "cap.size.label"
+    | "cap.fit"
+    | "cap.head_circumference_cm"
+    | "cap.brand"
+    | "cap.collection"
+    | "cap.manufacturer"
+    | "cap.country_of_origin"
+    | "cap.official_colourway"
+    | "cap.performance"
+    | "cap.care"
+    | "cap.dimensions_cm"
+    | "cap.certifications";
   observation_id: Id | null;
   actor_user_id: Id;
   at: Timestamp;

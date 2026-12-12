@@ -28,7 +28,7 @@ check("built-in protocols are internally consistent", () => {
   for (const p of protocols.list()) assert.deepEqual(protocolProblems(p), [], p.protocolId);
   assert.equal(protocols.get("saree-v1")?.version, "1.0.0");
   assert.equal(protocols.get("cap-v0")?.status, "provisional");
-  assert.deepEqual(protocols.forSchema("headwear.cap.v1").map(p => p.protocolId), ["cap-v0"]);
+  assert.deepEqual(protocols.forSchema("headwear.cap.v1").map(p => p.protocolId), ["cap-v0", "cap-v1"]);
   assert.deepEqual(protocols.forSchema("apparel.saree.v1").map(p => p.protocolId), ["saree-v1"]);
   assert.deepEqual(protocols.forSchema("headwear.cap"), []);
 });

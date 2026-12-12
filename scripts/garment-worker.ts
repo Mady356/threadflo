@@ -25,7 +25,7 @@ async function main(){
   const expected=process.env.THREADFLO_EXPECTED_SUPABASE_REF,url=process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL;
   if(!localAcceptance&&(!expected||!url||new URL(url).hostname!==`${expected}.supabase.co`))throw Error('Explicit worker project binding required; refusing to claim jobs.');
   const capabilities=kind==='invoice'?null:JSON.parse((await promisify(execFile)(process.env.THREADFLO_VISION_PYTHON||'.venv-vision/bin/python',['scripts/garment-readiness.py'],{timeout:30000,maxBuffer:100000})).stdout);
-  if(kind==='garment' && process.env.THREADFLO_CAP_MATCH_BUSINESS_ID && process.env.THREADFLO_CAP_MATCH_ENTITY_ID){
+  if(kind==='garment' && process.env.THREADFLO_CAP_COMPARISON_EXPERIMENT==='1' && process.env.THREADFLO_CAP_MATCH_BUSINESS_ID && process.env.THREADFLO_CAP_MATCH_ENTITY_ID){
    const {readGallery}=await import('../lib/server/cap-match-worker');
    const {capScopeId}=await import('../lib/server/cap-match-scope');
    const business=process.env.THREADFLO_CAP_MATCH_BUSINESS_ID,entity=process.env.THREADFLO_CAP_MATCH_ENTITY_ID;
