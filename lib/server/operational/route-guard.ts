@@ -1,4 +1,4 @@
-import { SIGN_IN_EXPIRED } from "@/lib/server/auth";
+import { SIGN_IN_EXPIRED } from "@/lib/auth/messages";
 import { NextResponse } from "next/server";
 import { AuthError, authErrorResponse } from "@/lib/server/auth";
 import { requireOperationalActor, type OperationalActor } from "@/lib/server/operational/authz";

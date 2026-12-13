@@ -27,6 +27,7 @@ async function child(device: string) {
   const { newVoucher } = await import("../lib/threadflo/data");
   const { collectionToday } = await import("../lib/threadflo/sales-collection");
   const { refundToday } = await import("../lib/threadflo/sales-refunds");
+  const { accountingToday } = await import("../lib/threadflo/accounting-date");
   const RealDate = Date;
   const rows = [];
   for (const at of instants) {
@@ -42,7 +43,7 @@ async function child(device: string) {
       rows.push({
         at, device,
         sale: voucher.date, saleAccounting: voucher.acc_date, purchase: purchase.date,
-        payment: collectionToday(), refund: refundToday(), today: businessToday(), dueIn7: businessDaysFromToday(7),
+        payment: collectionToday(), refund: refundToday(), accounting: accountingToday(), today: businessToday(), dueIn7: businessDaysFromToday(7),
         // The two formulas this change replaced.
         beforeDeviceLocal: new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
         beforeUtc: new Date().toISOString().slice(0, 10),
@@ -79,7 +80,7 @@ function parent() {
     summary[device] = { followsBusinessDay: 0, beforeDeviceLocalWrong: 0, beforeUtcWrong: 0 };
     for (const row of rows) {
       const ist = businessDateAt(row.at, "Asia/Kolkata");
-      for (const key of ["sale", "saleAccounting", "purchase", "payment", "refund", "today"]) {
+      for (const key of ["sale", "saleAccounting", "purchase", "payment", "refund", "accounting", "today"]) {
         assert.equal(row[key], ist, `${key} on a ${device} device at ${row.at}`);
         checks++;
       }

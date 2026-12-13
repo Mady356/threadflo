@@ -1334,6 +1334,43 @@ function report(results) {
       return { serverStateAfterClose: state.status, requestSent: sent, staffSawOnReopen: staffSaw };
     });
 
+    await check("reliability: one piece moved to two godowns and sold at the same moment", async () => {
+      const purchase = await post("/api/purchase-invoices/share-post", { document: await relPurchase("REL-MOVE-" + randomUUID().slice(0, 6), 1) });
+      relLedger.purchased += 1; relLedger.events.push({ step: "Purchase 1 for the transfer race", quantity: 1 });
+      const [piece] = (await relPieces()).filter(p => p.metadata?.purchaseId === purchase.purchaseId);
+      const godowns = [];
+      for (const name of ["Synthetic back godown", "Synthetic second shop"]) {
+        const id = randomUUID();
+        must(await admin.from("inventory_locations").insert({ id, company_entity_id: branch, business_group_id: group, name, location_type: "godown" }));
+        godowns.push(id);
+      }
+      const at = new Date().toISOString();
+      const transfer = to => ({ id: randomUUID(), entity: branch, reference: "TR-REL-" + randomUUID().slice(0, 4), revision: 0, status: "draft", from: location, to, date,
+        lines: [{ id: randomUUID(), stockId: piece.id, productId: rel.id, name: rel.title, code: "CAP-02", unit: "pcs", quantity: 1, received: 0 }],
+        createdBy: me.id, createdAt: at, updatedAt: at });
+      const move = document => owner.request.post(base + "/api/production/transfers", { timeout: 120_000,
+        data: { entity: branch, operation: randomUUID(), action: "receive_now", document } })
+        .then(async r => ({ kind: "transfer", status: r.status(), error: (await r.json().catch(() => ({}))).error }));
+      const sale = await relVisit([piece]);
+      const sell = confirmVisit(sale).then(r => ({ kind: "sale", status: r.status, error: r.error }));
+      const started = Date.now();
+      const results = (await Promise.all([move(transfer(godowns[0])), move(transfer(godowns[1])), sell]))
+        .map(r => ({ ...r, seconds: (Date.now() - started) / 1000 }));
+      const winners = results.filter(r => r.status === 200);
+      const rows = (await db.query("select location_id, status, sum(quantity)::int q from inventory_units where product_id=$1 and (id=$2 or metadata->>'transferredFrom'=$2::text or barcode=$3) group by 1,2", [rel.id, piece.id, piece.barcode])).rows;
+      const inStockAnywhere = (await db.query("select coalesce(sum(quantity),0)::int q from inventory_units where product_id=$1 and status='in_stock' and barcode=$2", [rel.id, piece.barcode])).rows[0].q;
+      assert.equal(winners.length, 1, "exactly one of the two moves and the sale takes the piece: " + JSON.stringify(results));
+      assert(results.every(r => r.status !== 503 && r.seconds < 15), "every refused attempt answers quickly: " + JSON.stringify(results));
+      if (winners[0].kind === "sale") {
+        assert.equal(inStockAnywhere, 0, "sold piece is in no godown");
+        relLedger.sold += 1; relLedger.paid += 450; relLedger.sales.push(sale.id); relLedger.events.push({ step: "Transfer race: sold", quantity: -1 });
+      } else {
+        assert.equal(inStockAnywhere, 1, "moved piece is in exactly one godown");
+        relLedger.events.push({ step: "Transfer race: moved to one godown", quantity: 0 });
+      }
+      return { results, winner: winners[0].kind, pieceRows: rows };
+    });
+
     await check("reliability: CAP-02 stock, cash and accounting reconcile", async () => {
       const expected = relLedger.purchased - relLedger.sold + relLedger.returnedToSale - (relLedger.atWorker || 0);
       const inStock = await relStock();
@@ -1343,13 +1380,21 @@ function report(results) {
         const v = await readVisit(id);
         if (v.status === "confirmed" || Number(v.returned) > 0) { confirmed++; paid += Number(v.paid); credited += Number(v.returned || 0); }
       }
-      const accounting = (await db.query(`select transaction_type, count(*)::int n, sum(amount)::numeric total from accounting_transactions
-        where related_entity_id = any($1::uuid[]) group by 1 order by 1`, [[...new Set(relLedger.sales)]])).rows;
+      // Accounting rows hang off the issued sale entry (and its returns), not the visit.
+      const accounting = Object.fromEntries((await db.query(`select a.transaction_type, sum(a.amount)::float total from accounting_transactions a
+        where a.related_entity_id in (select v.sale_id from sales_visits v where v.id = any($1::uuid[]))
+           or a.related_entity_id in (select r.id from sales_returns r join sales_visits v on v.sale_id = r.sale_id where v.id = any($1::uuid[]))
+        group by 1 order by 1`, [[...new Set(relLedger.sales)]]).catch(async () => db.query(`select a.transaction_type, sum(a.amount)::float total
+        from accounting_transactions a where a.related_entity_id in (select v.sale_id from sales_visits v where v.id = any($1::uuid[])) group by 1`, [[...new Set(relLedger.sales)]]))).rows
+        .map(r => [r.transaction_type, r.total]));
       assert.equal(inStock, expected, "CAP-02 database stock equals the hand count");
       assert.equal(relLedger.events.reduce((s, e) => s + e.quantity, 0), expected, "the trace adds up");
       // An invoice's paid amount is net of credit given back on a return.
       assert.equal(paid + credited, relLedger.paid, "cash received equals what was sold");
       assert.equal(credited, relLedger.refunded, "credit given equals what was returned");
+      assert.equal(accounting.sale, relLedger.paid, "sale entries in the accounts equal the invoices issued");
+      assert.equal(accounting.payment, relLedger.paid, "payment entries in the accounts equal the cash received");
+      assert.equal(accounting.return, relLedger.refunded, "return entries in the accounts equal the credit given");
       return { expected, inStock, byStatus, invoices: confirmed, paid, credited, accounting, trace: relLedger.events };
     });
 

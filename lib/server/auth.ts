@@ -16,8 +16,8 @@ import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabas
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-/** Told to anyone whose session ended mid-task: say plainly that nothing was recorded. */
-export const SIGN_IN_EXPIRED = "Your sign-in has expired. Nothing from this request was saved. Sign in again, then retry.";
+export { SIGN_IN_EXPIRED } from "@/lib/auth/messages";
+import { SIGN_IN_EXPIRED } from "@/lib/auth/messages";
 
 export class AuthError extends Error {
   status: number;
