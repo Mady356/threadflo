@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { mapHref, type Component, type ComponentNote } from "@/lib/living-map/component-workspace";
+import { sessionDraft } from "@/lib/living-map/work-queue";
 import { journeyByComponent } from "@/lib/living-map/journeys";
 import { decisionStatusLabel, type BrainReadStatus, type Decision, type DecisionHistory, type DecisionSummary, type ProvenDecision, type TransitionPreview, type ScopedSession, type SessionView } from "@/lib/living-map/scoped-session";
 import { MapDialog } from "./map-dialog";
@@ -33,7 +34,7 @@ const statusMessage: Record<string, string> = {
 };
 const sessionLabels = { active: "Active", paused: "Paused", archived: "Archived" };
 const activityLabels: Record<string, string> = {
-  "session.created": "Session created", "decision.synchronized": "Authority revision verified", "decision.sync_failed": "Brain synchronization failed",
+  assign: "Agent assignment changed", "session.created": "Session created", "decision.synchronized": "Authority revision verified", "decision.sync_failed": "Brain synchronization failed",
   "decision.superseded": "Decision superseded", note: "Observation saved", propose: "Decision drafted or proposed",
   submit_decision: "Submitted for founder approval", approve: "Founder approval recorded", pin: "Context reviewed",
   status: "Session status changed", attach_note: "Observation attached", attach_goal: "Goal attached", attach_finding: "Finding attached",
@@ -42,7 +43,7 @@ const activityLabels: Record<string, string> = {
 };
 
 export const sessionHref = (component: string, session: string) => mapHref(component, "map", "work") + "&session=" + encodeURIComponent(session);
-export type SessionFocus = "goal" | "assessment";
+export type SessionFocus = "goal" | "assessment" | "audit";
 const criteriaFrom = (value: FormDataEntryValue | null) => String(value ?? "").split("\n").map(line => line.trim()).filter(Boolean);
 
 type Index = {
@@ -69,7 +70,7 @@ function IndexedDecision({ item }: { item: ProvenDecision }) {
   </details>;
 }
 
-export function useSessionIndex(component: string | undefined, enabled: boolean, refresh = 0) {
+export function useSessionIndex(component: string | undefined, enabled: boolean, refresh: number | string = 0) {
   const [data, setData] = useState<Index | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -231,8 +232,8 @@ function SessionNotes({ component, choices, change, busy }: {
   </details>;
 }
 
-export function ScopedSessionPanel({ selection, selected, components, close, focus, backToMap }: {
-  selection: string; selected: Component; components: Component[]; close?: () => void; focus?: SessionFocus; backToMap?: boolean;
+export function ScopedSessionPanel({ agents = [], revised, selection, selected, components, close, focus, backToMap }: {
+  agents?: string[]; revised?: boolean; selection: string; selected: Component; components: Component[]; close?: () => void; focus?: SessionFocus; backToMap?: boolean;
 }) {
   const [view, setView] = useState<SessionView | null>(null);
   const [busy, setBusy] = useState(false);
@@ -250,10 +251,12 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
   const settings = useRef<HTMLDetailsElement>(null);
   const editor = useRef<HTMLDetailsElement>(null);
   const creating = selection === "new";
-  const fromBrief = creating && backToMap && Boolean(journeyByComponent[selected.id]);
+  const draft = creating && focus === "audit" ? sessionDraft(selected.id) : undefined;
+  const fromBrief = creating && backToMap && Boolean(draft || journeyByComponent[selected.id]);
+  const [assignee, setAssignee] = useState("");
   const displayName = (backToMap && journeyByComponent[selected.id]?.name) || areaName(selected);
   const [choices, setChoices] = useState<NoteChoice[]>([]);
-  const [objective, setObjective] = useState(focus === "goal" ? "Review the goal for " + displayName : "");
+  const [objective, setObjective] = useState(draft?.objective ?? (focus === "goal" ? "Review the goal for " + displayName : ""));
   const focused = useRef(false);
   useEffect(() => {
     if (!view) return;
@@ -298,7 +301,9 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
       }
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
-      if (action === "create" && choices.length && code === "note_conflict") {
+      if ((action === "assign" || (action === "create" && assignee)) && code === "scope_denied") {
+        setMessage("Check the agent’s current access and any selected notes. Nothing was assigned.");
+      } else if (action === "create" && choices.length && code === "note_conflict") {
         setMessage("A selected note changed or closed. Reload notes and select again.");
       } else if (action === "create" && choices.length && code === "scope_denied") {
         setMessage("A note may contain private information or be outside this session. Deselect it and try again.");
@@ -347,21 +352,32 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
       const goal = objective.trim();
       const completionCriteria = criteriaFrom(new FormData(event.currentTarget).get("completionCriteria"));
       if (goal) run("create", { title: goal.slice(0, 100), objective: goal, completionCriteria, components: [selected.id], writable: [selected.id],
+        ...(assignee && { assignee }),
         ...(fromBrief && choices.length > 0 && { notes: choices }) });
     }}>
+      {draft && <p role="note">Draft from the 12 Dec audit. {revised && "The approved goal has changed. "}Check the current goal and evidence before saving.</p>}
       <label><span className={styles.eyebrow}>Session goal</span>
         <textarea required maxLength={850} placeholder="What would you like to verify?" value={objective}
           onChange={event => setObjective(event.target.value)} />
       </label>
       <label><span className={styles.eyebrow}>Completion criteria</span>
-        <textarea name="completionCriteria" maxLength={2807} placeholder="What must the final output show? One criterion per line." rows={2} />
+        <textarea name="completionCriteria" defaultValue={draft?.criteria.join("\n")} maxLength={2807} placeholder="What must the final output show? One criterion per line." rows={2} />
       </label>
+      <label>Assign an agent
+        <select value={assignee} disabled={busy} onChange={e => setAssignee(e.target.value)}>
+          <option value="">Unassigned</option>
+          {agents.map(agent => <option key={agent} value={agent}>{agent.slice(7)}</option>)}
+          {assignee && !agents.includes(assignee) && <option disabled value={assignee}>Access unavailable</option>}
+        </select>
+      </label>
+      <p className={styles.meta}>{assignee ? "Saving shares the session, selected notes and later edits with this agent. No run starts."
+        : agents.length ? "Only agents with write access to this component are listed." : "No eligible agent is configured. You can save this session unassigned."}</p>
       {fromBrief && <SessionNotes key={selected.id} component={selected.id} choices={choices} busy={busy}
         change={next => { setChoices(next); setMessage(""); }} />}
       {message && <p role="alert">{message}</p>}
       <div className={styles.dialogActions}>
         <button type="button" onClick={close}>Cancel</button>
-        <button type="submit" className={styles.primary} disabled={busy || !objective.trim()}>Save session</button>
+        <button type="submit" className={styles.primary} disabled={busy || !objective.trim() || Boolean(assignee && !agents.includes(assignee))}>Save session</button>
       </div>
     </form>
   </MapDialog>;
@@ -388,6 +404,25 @@ export function ScopedSessionPanel({ selection, selected, components, close, foc
       {message && <p role="alert" className={styles.notice}>{message}</p>}
       <article className={styles.card + " " + styles.sessionTitle}>
         <h2>{session.title}</h2><p>{session.objective}</p>
+        {session.assignee && <p className={styles.meta}>Assigned to {session.assignee.slice(7)}
+          {view.eligibleAgents && !view.eligibleAgents.includes(session.assignee) && " · Access unavailable"}</p>}
+        {view.founder && active && view.eligibleAgents && (!!view.eligibleAgents.length || session.assignee) &&
+          <details><summary>Manage assignment</summary>
+            <form key={session.version} onSubmit={e => {
+              e.preventDefault();
+              const agent = String(new FormData(e.currentTarget).get("agent") || "");
+              if (agent !== (session.assignee ?? "")) run("assign", { assignee: agent || null });
+            }}>
+              <label>Agent<select name="agent" defaultValue={session.assignee ?? ""}>
+                <option value="">Unassigned</option>
+                {session.assignee && !view.eligibleAgents.includes(session.assignee) &&
+                  <option value={session.assignee}>Access unavailable</option>}
+                {view.eligibleAgents.map(id => <option key={id} value={id}>{id.slice(7)}</option>)}
+              </select></label>
+              <p>Changing the assignment removes the previous agent from this session. The new agent can read the session history, linked notes and later edits. No run starts.</p>
+              <button type="submit" disabled={busy}>Save assignment</button>
+            </form>
+          </details>}
         {active && view.write.includes(selected.id) && <DiscussionPrompt key={selected.id + session.id} session={session.id} component={selected.id} />}
         {Boolean(session.completionCriteria?.length) && <div>
           <h3>Completion criteria</h3><ul>{session.completionCriteria?.map(criterion => <li key={criterion}>{criterion}</li>)}</ul>

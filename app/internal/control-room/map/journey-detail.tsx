@@ -14,6 +14,8 @@ import type { ComponentGoal } from "@/lib/living-map/component-workspace-server"
 import type { MapSnapshot } from "./map-model";
 import { componentReviews, possibleLinks } from "@/lib/living-map/github-changes";
 import { ChangeIcon, ReviewStamp, type Reviews } from "./github-changes";
+import { ComponentWorkPanel } from "./work-queue";
+import { evidenceChanges } from "@/lib/living-map/work-queue";
 import { AuditReview } from "./purchase-review";
 import { ComponentNotes } from "./notes";
 import { useDecisionHistory, useSessionIndex, sessionHref } from "./scoped-sessions";
@@ -91,7 +93,7 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
   const entry = journeyByComponent[id];
   const record = atlas[id];
   const allowed = Boolean(snapshot.notesAllowed && snapshot.author);
-  const { data, failed } = useSessionIndex(id, allowed);
+  const { data, failed } = useSessionIndex(id, allowed, snapshot.checkedAt);
   const sessions = data?.sessions.filter(s => s.components.includes(id) && s.status !== "archived") ?? [];
   const active = sessions.find(s => s.status === "active" && s.writable?.includes(id));
   const session = sessionHref(id, active?.id ?? "new") + "&explore=1";
@@ -100,7 +102,8 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
   const goal = snapshot.itemGoals?.[id];
   const effective = goal?.text ?? registered;
   const evidence = journeyEvidence[entry.id];
-  const suggested = !approved && !goal?.revision ? evidence?.score : undefined;
+  const changed = evidenceChanges(id, reviews.feed).length > 0 || item.state === "stale" || item.state === "failing";
+  const suggested = !approved && !goal?.revision && !changed ? evidence?.score : undefined;
   const outcome = goal?.revision ? goal.text : approved?.assessment.goal ?? entry.goal;
   const check = approved?.assessment.milestone || nextCheck(entry);
   const visible = new Set(snapshot.registry.components.map(c => c.id));
@@ -218,6 +221,8 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
           </div>
         </details>
         <p className={styles.next}><strong>{approved?.assessment.milestone ? "Next milestone" : "Next check"}</strong> {check}</p>
+        {changed && <p role="note">Evidence needs a fresh check. The audit below describes its original revision.</p>}
+        <ComponentWorkPanel id={id} snapshot={snapshot} feed={reviews.feed} />
         <AuditReview key={id} id={id} revised={Boolean(goal?.revision)} />
         <section className={styles.section}>
           <div className={styles.heading}><h2>Figma designs</h2>
@@ -227,7 +232,7 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
         </section>
         <PullRequests entry={entry} reports={reviews} />
         <section className={styles.section}>
-          {allowed && snapshot.author ? <ComponentNotes component={{ ...item, name: entry.name }} author={snapshot.author} goals={goals} sidebar />
+          {allowed && snapshot.author ? <ComponentNotes checkedAt={snapshot.checkedAt} component={{ ...item, name: entry.name }} author={snapshot.author} goals={goals} sidebar />
             : <><div className={styles.heading}><h2>Notes</h2></div><p className={styles.muted}>Founder access is required for notes and sessions.</p></>}
         </section>
         <details className={styles.related}>

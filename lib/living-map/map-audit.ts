@@ -16,9 +16,10 @@ const reviews: Record<string, Finding> = {
   modules: {
     group: "Threadflo", score: 3, headline: "One piece from receipt to return",
     observed: "The staging rehearsal used three test pieces. Stock and accounts balanced after purchase, job work, sale and return.",
-    gap: "The full connected run belongs to an earlier build. The final company ledger still needs independent confirmation.",
+    gap: "The newer #124 report records 31 merchant-day and 21 interruption checks passing on 40904452. The external ledger still needs independent confirmation.",
     action: "Run one cap through purchase, job issue, receipt, sale and return on one candidate. Reopen after each retry and reconcile barcodes, locations, cash, credit and accounting events against a hand count.",
     sources: [
+      ["Connected rerun · #124", repo + "194a9db325e18ce7fad844d19a8e3627ba2f56a4/docs/release/unified-integration/README.md"],
       ["Staging review · #106", "https://github.com/Mady356/threadflo/pull/106"],
       ["Integration review · #124", candidate + "docs/release/unified-integration/README.md"],
       ["Candidate source", candidate + "PRODUCT.md"],
@@ -213,9 +214,10 @@ const reviews: Record<string, Finding> = {
   orders: {
     group: "Sales", score: 3, headline: "Reconcile an order after a change",
     observed: "An earlier local run traced two orders through one production batch, two invoices and two handovers.",
-    gap: "In #124 an older browser expectation stops the cancellation test before its later checks.",
+    gap: "The newer #124 trial retained three invoiced pieces and recorded one cancellation across three attempts. A changed mixed order still needs a check with a nonzero advance.",
     action: "Verify the revised quantity controls against the design. Resume the interrupted edit, cancel only the outstanding line and check the reservation release and remaining advance without dropping assertions.",
     sources: [
+      ["Connected rerun · #124", repo + "194a9db325e18ce7fad844d19a8e3627ba2f56a4/docs/release/unified-integration/README.md"],
       ["Review evidence", candidate + "docs/sales-v2/test-results.md#L66"],
       ["Integration review · #124", candidate + "docs/release/unified-integration/README.md"],
       ["Candidate source", candidate + "components/threadflo/sales/SalesOrders.tsx"],

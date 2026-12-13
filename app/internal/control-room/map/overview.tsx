@@ -11,6 +11,7 @@ import { explorerHref } from "./atlas-page";
 import type { MapSnapshot } from "./map-model";
 import { RepositoryChanges, type Reviews } from "./github-changes";
 import { sessionHref } from "./scoped-sessions";
+import { WorkQueue } from "./work-queue";
 import { AuditIndex } from "./audit-index";
 import styles from "./overview.module.css";
 
@@ -111,7 +112,7 @@ export function Overview({ snapshot, reviews, onAccessChanged }: { reviews: Revi
     <div className={styles.body}>
       <h1>Overview</h1>
       {snapshot.notesAllowed && snapshot.author ? <>
-        <p>Threads that need your attention</p>
+        <WorkQueue snapshot={snapshot} feed={reviews.feed} />
         <InboxQueue key={"approvals:" + snapshot.author} section="approvals" viewer={snapshot.author} onAccessChanged={onAccessChanged} />
         <EngineeringReviews snapshot={snapshot} />
         <InboxQueue key={"threads:" + snapshot.author} section="threads" viewer={snapshot.author} onAccessChanged={onAccessChanged} />

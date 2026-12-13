@@ -94,16 +94,19 @@ const reviews = {
   115: ["Cap photo attribute study", "Draft"],
   117: ["Load the full purchase catalogue", "Merged"],
   119: ["Offline storefront reasoning study", "Draft"],
+  124: ["Consolidate and test the pilot candidate", "Draft"],
+  126: ["Check storefront answers against their evidence", "Draft"],
+  127: ["Check business dates and concurrent posting", "Draft"],
 } satisfies Record<number, [string, State]>;
 
 const direct: Record<string, (keyof typeof reviews)[]> = {
-  modules: [106, 110], purchase: [21, 100, 117], review: [104], receive: [21, 102], confirm: [100],
-  supplierreturn: [21, 114], returnreview: [114],
-  production: [23, 75], jobs: [23, 75], jobreceive: [100],
-  sales: [111, 103], cart: [75, 103], salesrecords: [100],
+  modules: [106, 110, 124], purchase: [21, 100, 117], review: [104], receive: [21, 102], confirm: [100],
+  supplierreturn: [21, 114], returnreview: [114, 127],
+  production: [23, 75], jobs: [23, 75], jobreceive: [100, 127], transfers: [127],
+  sales: [111, 103], sell: [111, 103, 127], checkout: [127], orders: [124], cart: [75, 103], salesrecords: [100],
   more: [77, 41], inventory: [102, 112], connections: [112], bridge: [65, 44], printing: [44], sync: [65],
   whatsapp: [88], help: [79], stock: [89], ops: [90], cash: [92, 98], ads: [84],
-  storefront: [108, 107, 119], invoice: [21], scanner: [75], vision: [115, 104],
+  storefront: [108, 107, 119, 126], invoice: [21], scanner: [75], vision: [115, 104],
   match: [104], attributes: [115],
 };
 

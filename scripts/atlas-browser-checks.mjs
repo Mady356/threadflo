@@ -94,6 +94,11 @@ export async function checkExplorer(page) {
   await opened("workflow:production.workspace");
   await checkLayout();
   await choose("Overview");
+  const queue = page.getByRole("region", { name: "Work queue" });
+  await expect(queue).toBeVisible();
+  await queue.getByRole("button", { name: /^Assigned/ }).click();
+  await expect(queue.getByRole("button", { name: /^Assigned/ })).toHaveAttribute("aria-pressed", "true");
+  await queue.getByRole("button", { name: /^All/ }).click();
   await expect(page.getByRole("heading", { name: "Waiting for approval" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Active threads" })).toBeVisible();
   const changes = page.getByRole("region", { name: "GitHub changes" });
@@ -111,6 +116,13 @@ export async function checkExplorer(page) {
   await click(/Purchase Orders/);
   await opened("workflow:purchase.orders");
   await expect(content).toContainText("Proposed goal");
+  await click(/Prepare session from audit/);
+  const proposal = page.getByRole("dialog", { name: "Start session" });
+  await expect(proposal.getByLabel("Session goal")).toHaveValue(/Do not implement/);
+  await expect(proposal.getByLabel("Assign an agent")).toHaveValue("");
+  await expect(proposal.locator("input:checked")).toHaveCount(0);
+  await proposal.getByRole("button", { name: "Cancel" }).click();
+  await opened("workflow:purchase.orders");
   await expect(content).toContainText("No exact Figma frame linked");
   await expect(page.getByRole("link", { name: /Propose assessment/ })).toHaveCount(0);
   await click(/Create a supplier order/);

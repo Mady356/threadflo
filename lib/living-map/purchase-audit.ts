@@ -35,7 +35,7 @@ const findings: Record<string, PurchaseAudit> = {
     headline: "One invoice across two deliveries",
     observed: "The 20-piece test preserved the supplier bill and original barcodes when the last four pieces arrived. The local source test also matched supplier and item defaults across both data sources.",
     requirement: "The later receiving design lets staff record what arrived and leave the balance on the original purchase.",
-    gap: "The earlier Brain rule specifies one receipt. The November 20 direction and later Figma screens support partial delivery. The full connected test is still open on #124.",
+    gap: "The earlier Brain rule specifies one receipt. The November 20 direction and later Figma screens support partial delivery. The exact two-delivery example still needs a connected check.",
     action: "Test one 30-piece invoice with 28 received. Save a draft, confirm, reopen and receive the last two. Verify zero stock from the draft, 28 then 30 available and one unchanged supplier bill.",
     sources: [["Receipt history", parity + "341"], ["Source tests", map + "scripts/purchase-source-tests.ts"], ["#124 release gaps", limits]],
   },

@@ -10,12 +10,14 @@ import { itemAssessment } from "./directory-model";
 import { implementationLabel, verificationLabel, type MapSnapshot } from "./map-model";
 import { sessionHref, useSessionIndex } from "./scoped-sessions";
 import { ComponentNotes } from "./notes";
+import type { ReviewFeed } from "@/lib/living-map/github-changes";
+import { ComponentWorkPanel } from "./work-queue";
 import { AuditReview } from "./purchase-review";
 import styles from "./atlas-page.module.css";
 
 export const explorerHref = (id: string) => mapHref(id) + "&explore=1";
 
-type Props = { item: Component; snapshot: MapSnapshot; goals: ComponentGoal[]; showScale: () => void };
+type Props = { feed: ReviewFeed; item: Component; snapshot: MapSnapshot; goals: ComponentGoal[]; showScale: () => void };
 
 function Children({ ids, snapshot }: { ids: string[]; snapshot: MapSnapshot }) {
   return <div className={styles.list}>
@@ -33,7 +35,7 @@ function Children({ ids, snapshot }: { ids: string[]; snapshot: MapSnapshot }) {
   </div>;
 }
 
-export function AtlasPage({ item, snapshot, goals, showScale }: Props) {
+export function AtlasPage({ feed, item, snapshot, goals, showScale }: Props) {
   const { id } = item;
   const entry = atlas[id];
   const parent = entry.parent;
@@ -45,7 +47,7 @@ export function AtlasPage({ item, snapshot, goals, showScale }: Props) {
   const approved = snapshot.assessments?.[id];
   const score = itemAssessment(id, approved, snapshot.designFixture);
   const allowed = snapshot.notesAllowed;
-  const { data, failed } = useSessionIndex(id, allowed);
+  const { data, failed } = useSessionIndex(id, allowed, snapshot.checkedAt);
   const sessions = data?.sessions.filter(s => s.status !== "archived") ?? [];
   const active = sessions.find(s => s.status === "active" && s.writable?.includes(id));
   const session = sessionHref(id, active?.id ?? "new") + "&explore=1";
@@ -82,6 +84,7 @@ export function AtlasPage({ item, snapshot, goals, showScale }: Props) {
         <p>{goal ?? "Agree on the outcome before rating this work."}</p>
       </div>
       <a className={styles.jump} href="#progress">Goal progress · {score.label} ↓</a>
+      <ComponentWorkPanel snapshot={snapshot} id={id} feed={feed} />
       <AuditReview key={id} id={id} revised={Boolean(current?.revision)} />
       {root ? <>
         <section className={styles.section}><h2>Explore Threadflo</h2>
@@ -148,7 +151,7 @@ export function AtlasPage({ item, snapshot, goals, showScale }: Props) {
         <small>{implementationLabel(item)} · {verificationLabel[item.state] ?? "Unverified"}</small>
       </section>
       {ids.length > 0 && <section><h3>{next}</h3><p>{entry.next}</p></section>}
-      {allowed && snapshot.author && <ComponentNotes component={item} author={snapshot.author} goals={goals} compact />}
+      {allowed && snapshot.author && <ComponentNotes checkedAt={snapshot.checkedAt} component={item} author={snapshot.author} goals={goals} compact />}
       {allowed ? <section>
         <h3>Discussion</h3>
         {failed && <p role="status">Session history is unavailable.</p>}

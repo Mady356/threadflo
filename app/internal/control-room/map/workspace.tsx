@@ -54,7 +54,7 @@ export function LivingMapWorkspace() {
   const savedSession = session !== "new" ? session : null;
   const inbox = !session && params.get("area") === "overview";
   const requestedFocus = params.get("focus");
-  const focus = requestedFocus === "goal" || requestedFocus === "assessment" ? requestedFocus : undefined;
+  const focus = requestedFocus === "goal" || requestedFocus === "assessment" || requestedFocus === "audit" ? requestedFocus : undefined;
   const overview = requestedId === ROOT_ID;
   const directory = directoryIds.find(id => id === params.get("directory")) ?? directoryOf(requestedId ?? "");
   const directoryInfo = directories[directory];
@@ -96,6 +96,47 @@ export function LivingMapWorkspace() {
       document.removeEventListener("visibilitychange", resetInbox);
     };
   }, [refresh, savedSession, inbox]);
+
+  // A refresh replaces the snapshot without remounting any draft editor.
+  // The session view owns its own version and never receives polling writes.
+  const monitoring = Boolean(data?.author && !session && (inbox || params.get("explore") === "1"));
+  const viewer = data?.author;
+  useEffect(() => {
+    if (!monitoring) return;
+    let request: AbortController | undefined;
+    let dirty = false;
+    async function reload() {
+      if (document.visibilityState !== "visible") return;
+      if (request) { dirty = true; return; }
+      const controller = new AbortController();
+      request = controller;
+      try {
+        const res = await fetch("/api/internal/living-map/workspace", { cache: "no-store", signal: controller.signal });
+        if (controller.signal.aborted) return;
+        if ([401, 403, 404].includes(res.status)) return onAccessChanged();
+        if (!res.ok) throw new Error();
+        const next: MapSnapshot = await res.json();
+        if (controller.signal.aborted) return;
+        if (next.author !== viewer || !next.notesAllowed) return onAccessChanged();
+        setData(next);
+        setLoadState("ready");
+      } catch {
+        if (!controller.signal.aborted) setLoadState("unavailable");
+      } finally {
+        request = undefined;
+        if (dirty && !controller.signal.aborted) { dirty = false; void reload(); }
+      }
+    }
+    const timer = window.setInterval(reload, 60_000);
+    window.addEventListener("threadflo:map-change", reload);
+    if (!inbox) document.addEventListener("visibilitychange", reload);
+    return () => {
+      request?.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("threadflo:map-change", reload);
+      document.removeEventListener("visibilitychange", reload);
+    };
+  }, [monitoring, viewer, inbox, onAccessChanged]);
 
   function go(href: string) {
     if (location.pathname + location.search + location.hash !== href) window.history.pushState(null, "", href);
@@ -150,7 +191,7 @@ export function LivingMapWorkspace() {
         </div>;
   const catalog = params.get("catalog") === "1";
   const journey = !catalog && exploring && component && journeyByComponent[component.id];
-  const reviews = useReviewFeed(Boolean(data && (inbox || journey)), onAccessChanged);
+  const reviews = useReviewFeed(Boolean(data && (inbox || exploring)), onAccessChanged);
   const landing = !catalog && map && !requestedId && !session && !group;
   if (inbox || landing || journey) {
     const selection = journeyState(params.get("directory"), journey ? journey.id : params.get("branch"));
@@ -215,7 +256,7 @@ export function LivingMapWorkspace() {
         </header>}
         {notice}
         {data && (savedSession ? component && data.notesAllowed
-          ? <ScopedSessionPanel key={savedSession + ":" + component.id} selection={savedSession} selected={component} components={nodes} focus={focus} backToMap={params.get("explore") === "1"} />
+          ? <ScopedSessionPanel key={savedSession + ":" + component.id + ":" + data.author} selection={savedSession} selected={component} components={nodes} focus={focus} backToMap={params.get("explore") === "1"} />
           : <p role="status" className={styles.status}>Founder access and a registered component are required.</p>
           : area.id === "designs" || area.id === "audit" ? <AtlasIndex key={area.id + requestedId} mode={area.id} component={requestedId ?? undefined} snapshot={data} />
           : area.id === "connections" ? <FounderReadiness />
@@ -232,7 +273,7 @@ export function LivingMapWorkspace() {
               go(mapRoute + "?" + next);
             }} />
           : exploring && component ? <>
-              <AtlasPage key={component.id} snapshot={data} item={component} goals={relevant} showScale={() => setGuide(true)} />
+              <AtlasPage feed={reviews.feed} key={component.id + ":" + data.author} snapshot={data} item={component} goals={relevant} showScale={() => setGuide(true)} />
               {guide && <GoalProgressGuide close={() => setGuide(false)} />}
             </>
           : manage && notes ? <ComponentKnowledge key={notes.id} component={notes} snapshot={data} goals={relevant} />
@@ -283,7 +324,7 @@ export function LivingMapWorkspace() {
               browseAll={() => browse()} browseMembers={() => select(component.id, "overview", component.id)} />}
             {notes && <KnowledgeDialog key={"knowledge:" + notes.id} item={notes} enabled={data.notesAllowed} close={() => select(notes.id)} />}
             {session === "new" && component && data.notesAllowed &&
-              <ScopedSessionPanel key={"new:" + component.id} selection="new" selected={component} components={nodes} focus={focus} backToMap={params.get("explore") === "1"} close={() => params.get("explore") === "1" ? go(explorerHref(component.id)) : select(component.id)} />}
+              <ScopedSessionPanel agents={data.activity?.[component.id]?.agents} revised={Boolean(data.itemGoals?.[component.id]?.revision)} key={"new:" + component.id + ":" + focus + ":" + data.author} selection="new" selected={component} components={nodes} focus={focus} backToMap={params.get("explore") === "1"} close={() => params.get("explore") === "1" ? go(explorerHref(component.id)) : select(component.id)} />}
             {guide && <GoalProgressGuide close={() => setGuide(false)} />}
           </div>)}
       </div>

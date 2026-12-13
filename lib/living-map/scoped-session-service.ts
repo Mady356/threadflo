@@ -45,6 +45,35 @@ export function clientPrincipal(header: string | null, raw = process.env.THREADF
   return liveClientGrants(raw).find(grant => timingSafeEqual(Buffer.from(grant.sha256, "hex"), presented))?.actor ?? null;
 }
 
+// An assignment is a participant on one knowledge session. It neither issues a
+// credential nor authorizes an engineering transition. Never combine grants.
+export function agentDirectory(raw = process.env.THREADFLO_SCOPED_CLIENTS) {
+  const grants = liveClientGrants(raw);
+  return (scope: string, session?: string) => stable(grants.flatMap(({ actor }) =>
+    (!actor.session || actor.session === session) && actor.read?.includes(scope) &&
+      actor.write?.includes(scope) ? [actor.id] : []));
+}
+
+export function eligibleAgents(scope: string, session?: string) {
+  return agentDirectory()(scope, session);
+}
+
+function assignAgent(session: ScopedSession, value: unknown, actor: KnowledgeActor) {
+  if (!actor.founder || session.components.length !== 1 || session.writable[0] !== session.components[0])
+    throw new Error("scope_denied");
+  const agent = value === null ? null : short(value, 40);
+  if (agent && (!eligibleAgents(session.components[0], session.id).includes(agent)
+    || agent === session.creator || session.participants.includes(agent)))
+    throw new Error("scope_denied");
+  if (session.assignee) session.participants = session.participants.filter(id => id !== session.assignee);
+  delete session.assignee;
+  if (agent) {
+    if (session.participants.length >= 12) throw new Error("scope_denied");
+    session.assignee = agent;
+    session.participants = [...session.participants, agent];
+  }
+}
+
 export function scopedClientSetup(raw = process.env.THREADFLO_SCOPED_CLIENTS) {
   return liveClientGrants(raw).length > 0 ? "grant_ready" : "setup_required";
 }
@@ -232,6 +261,10 @@ export function sessionView(store: SharedKnowledge, goals: WorkspaceStore, actor
   return {
     session: { ...session, linkedGoals: session.linkedGoals.filter(goal => goals.canReadKnowledgeHandoff(goal, actor.id)) },
     read: session.components, write, founder: actor.founder,
+    ...(actor.founder && session.components.length === 1 && session.writable.includes(session.components[0]) && {
+      eligibleAgents: eligibleAgents(session.components[0], session.id)
+        .filter(id => id !== session.creator && (id === session.assignee || !session.participants.includes(id))),
+    }),
     components: registry.components.filter(item => session.components.includes(item.id)).map(item => {
       const { id, name, summary } = item;
       const goal = currentItemGoal(store, item);
@@ -385,7 +418,7 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
   if (!actor.founder && !actor.write?.length) throw new Error("scope_denied");
   return store.once(actor.id, key, raw, () => {
     if (action === "create") {
-      const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants", "notes"]);
+      const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants", "notes", "assignee"]);
       if (raw.version !== undefined || store.session(sessionId)) throw new Error("session_conflict");
       const components = list(fields.components, 8, component);
       const writable = list(fields.writable ?? [], 8, component);
@@ -414,9 +447,11 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
         title: safeText(fields.title, 100), objective: safeText(fields.objective, 850),
         completionCriteria: list(fields.completionCriteria ?? [], 8, value => safeText(value, 350)), components, writable, status: "active",
         decisions: [], findings: [], notes, linkedGoals: [], pinned: {} as SessionContext, budget: { modelCalls: 0 } };
+      if (fields.assignee !== undefined) assignAgent(session, fields.assignee, actor);
       session.pinned = captureSessionContext(store, session, registry);
       store.saveSession(session);
       store.sessionEvent(session.id, actor.id, "session.created", null);
+      if (session.assignee) store.sessionEvent(session.id, actor.id, "assign", session.assignee);
       for (const note of notes) store.sessionEvent(session.id, actor.id, "attach_note", note.id);
       return { sessionId, decisionId: null };
     }
@@ -435,6 +470,12 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
       if (session.status !== "active") throw new Error("invalid_transition");
       const writable = noteScope(session, actor);
       switch (action) {
+        case "assign": {
+          const fields = object(input, ["assignee"]);
+          assignAgent(next, fields.assignee, actor);
+          reference = next.assignee ?? null;
+          break;
+        }
         case "edit": {
           if (!actor.founder && !writable.length) throw new Error("scope_denied");
           const fields = object(input, ["title", "objective", "completionCriteria", "components", "writable", "participants"]);
@@ -457,6 +498,9 @@ export function sessionCommand(store: SharedKnowledge, goals: WorkspaceStore, ac
               const name = short(item, 40);
               return principal.test(name) ? name : invalid();
             });
+            if (next.assignee && !next.participants.includes(next.assignee)) delete next.assignee;
+            if (next.assignee && (next.components.join() !== session.components.join()
+              || next.writable.join() !== session.writable.join())) throw new Error("scope_denied");
             if (next.components.join() !== session.components.join()) next.pinned = captureSessionContext(store, next, registry);
           }
           break;
