@@ -1018,11 +1018,16 @@ function useBuildStore() {
       }
     };
     // Screen-specific homes load their own bounded data first. Warm the snapshot once
-    // they are idle so the forms opened from them do not wait for it.
+    // they are idle so the forms opened from them do not wait for it. The first idle moment
+    // comes while the home's own requests are still in flight, so wait for those first:
+    // the snapshot download and its processing otherwise delayed the first Sales results.
     const browser = window as Window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     const deferred = screenSpecific && !isDemoClient();
-    const idleId = deferred ? browser.requestIdleCallback?.(() => void apply(), { timeout: 3000 }) : undefined;
-    const timerId = deferred && idleId === undefined ? window.setTimeout(() => void apply(), 1500) : undefined;
+    let idleId: number | undefined;
+    const timerId = deferred ? window.setTimeout(() => {
+      idleId = browser.requestIdleCallback?.(() => void apply(), { timeout: 3000 });
+      if (idleId === undefined) void apply();
+    }, 2000) : undefined;
     if (!deferred) void apply();
     const onFocus = () => { void apply(); };
     window.addEventListener("focus", onFocus);
