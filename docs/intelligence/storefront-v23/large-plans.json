@@ -1,0 +1,620 @@
+{
+  "runner": "b45eeb814f3bf99dfdb10aa761d5c1940ce9f894d0669025deb1f5b2d6aebc25",
+  "modelSha": "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+  "results": [
+    {
+      "id": "F01",
+      "sha": "6514c4b365518cbb1088dc0d42438d83d004b12d0505f493279ad698596b34ad",
+      "inputHash": "409891cf3fa7f979f10f545338b3534a64b3f6d7bef4d4e6a6e9ee0c60d1e22c",
+      "raw": "{\n    \"product\": \"Roomy Ochre Breakwater jacket\",\n    \"mode\": \"find\",\n    \"needs\": [\"price\", \"stock\", \"measurement\"],\n    \"exclude\": \"\"\n}",
+      "plan": {
+        "product": "Roomy Ochre Breakwater jacket",
+        "mode": "find",
+        "needs": [
+          "price",
+          "stock",
+          "measurement"
+        ],
+        "exclude": ""
+      },
+      "ms": 13313,
+      "tokens": {
+        "usedInputTokens": 133,
+        "usedOutputTokens": 47
+      }
+    },
+    {
+      "id": "F02",
+      "sha": "383c0431a7dd24eb18cded6703cd0edbbf318aaa3780baefdc661146f69a01a8",
+      "inputHash": "2ff1114aa040cb3ece0652362eaaf1077a51d2769e9d49760b8f73f7637357d6",
+      "raw": "{\n    \"product\": \"720 ml Wellmouth flask with the screw lid\",\n    \"mode\": \"find\",\n    \"needs\": [\"price\"],\n    \"exclude\": \"\"\n}",
+      "plan": {
+        "product": "720 ml Wellmouth flask with the screw lid",
+        "mode": "find",
+        "needs": [
+          "price"
+        ],
+        "exclude": ""
+      },
+      "ms": 13119,
+      "tokens": {
+        "usedInputTokens": 132,
+        "usedOutputTokens": 44
+      }
+    },
+    {
+      "id": "F03",
+      "sha": "37a62e340df5bcd1c14ef3f15d6d3c7cc10a60dea5195d949e342a3b9ccfb91d",
+      "inputHash": "3fd5ead0245ddc41953d8b33a67baaf14abd535cc102e425de9f5b538d45d4d5",
+      "raw": "{\n    \"product\": \"Estuary crossbody\",\n    \"mode\": \"find\",\n    \"needs\": [\"price\", \"stock\"],\n    \"exclude\": \"Clay wide strap\"\n}",
+      "plan": {
+        "product": "Estuary crossbody",
+        "mode": "find",
+        "needs": [
+          "price",
+          "stock"
+        ],
+        "exclude": "Clay wide strap"
+      },
+      "ms": 11976,
+      "tokens": {
+        "usedInputTokens": 131,
+        "usedOutputTokens": 45
+      }
+    },
+    {
+      "id": "F04",
+      "sha": "d380129175026a793302f5c5819a5a71a319e2181d89e07ec7d4149f65e8e1fb",
+      "inputHash": "8ff20d9e578306e986b0058cb02f3017686e36696d723e3cb8aee6cb610b30b3",
+      "raw": "{\n    \"product\": \"Copper Spindle lamp with a clamp mount\",\n    \"mode\": \"find\",\n    \"needs\": [\"price\", \"stock\", \"feature\"],\n    \"exclude\": \"measurement, material, returns, shipping, care, fit\"\n}",
+      "plan": {
+        "product": "Copper Spindle lamp with a clamp mount",
+        "mode": "find",
+        "needs": [
+          "price",
+          "stock",
+          "feature"
+        ],
+        "exclude": "measurement, material, returns, shipping, care, fit"
+      },
+      "ms": 14720,
+      "tokens": {
+        "usedInputTokens": 134,
+        "usedOutputTokens": 60
+      }
+    },
+    {
+      "id": "F05",
+      "sha": "397c3a739b20bbf7fa3a3381b4dc82a3b04fc2d5b8632e8d8fd13cdab5909cb0",
+      "inputHash": "2d4ad451a42dc95f242c345ccb22b21930b415dd988e45d4f3d1704a37b874b6",
+      "raw": "{\n    \"product\": \"Grid Linen and Dot Linen Ledger journals\",\n    \"mode\": \"compare\",\n    \"needs\": [\"price\", \"stock\"],\n    \"exclude\": \"\"\n}",
+      "plan": {
+        "product": "Grid Linen and Dot Linen Ledger journals",
+        "mode": "compare",
+        "needs": [
+          "price",
+          "stock"
+        ],
+        "exclude": ""
+      },
+      "ms": 12391,
+      "tokens": {
+        "usedInputTokens": 131,
+        "usedOutputTokens": 45
+      }
+    },
+    {
+      "id": "F06",
+      "sha": "7d0ed9fefb2228a7cc0b6de9c8e14e94aaf344191ccbc98ae0cbce990e83af97",
+      "inputHash": "9369954af000cd94f830c4111926f9fb3bad8b095ca068a5f93e2b3456efb8e9",
+      "raw": "{\n    \"product\": \"Trestle riser\",\n    \"mode\": \"list\",\n    \"needs\": [\"price\", \"stock\"],\n    \"exclude\": \"\"\n}",
+      "plan": {
+        "product": "Trestle riser",
+        "mode": "list",
+        "needs": [
+          "price",
+          "stock"
+        ],
+        "exclude": ""
+      },
+      "ms": 11499,
+      "tokens": {
+        "usedInputTokens": 129,
+        "usedOutputTokens": 41
+      }
+    },
+    {
+      "id": "F07",
+      "sha": "8053d02368aa52a544833777f55f0f5a10afeb7ab22ab306ce9350399ef5374d",
+      "inputHash": "6087d632853fdb8f41b73fae5fa0e8d5ac4bf9d229de3a21aa3534cd81c476ed",
+      "raw": "{\n    \"product\": \"Basket Fog Eveningfield throw\",\n    \"mode\": \"list\",\n    \"needs\": [\"price\", \"stock\", \"measurement\"],\n    \"exclude\": \"\"\n}",
+      "plan": {
+        "product": "Basket Fog Eveningfield throw",
+        "mode": "list",
+        "needs": [
+          "price",
+          "stock",
+          "measurement"
+        ],
+        "exclude": ""
+      },
+      "ms": 13732,
+      "tokens": {
+        "usedInputTokens": 126,
+        "usedOutputTokens": 44
+      }
+    },
+    {
+      "id": "F08",
+      "sha": "837377656c72dbe3511a34c4b24e7badf513377826046d2c68b941ec0c5f6627",
+      "inputHash": "1ae3ea232241b3ce6c49aa760e14af7b694e777ab9a93adeb23fc40023f963bd",
+      "raw": "{\n    \"product\": \"Unscented 240 g Stillroom candle\",\n    \"mode\": \"find\",\n    \"needs\": [\"stock\", \"price\"],\n    \"exclude\": \"\"\n}",
+      "plan": {
+        "product": "Unscented 240 g Stillroom candle",
+        "mode": "find",
+        "needs": [
+          "stock",
+          "price"
+        ],
+        "exclude": ""
+      },
+      "ms": 13663,
+      "tokens": {
+        "usedInputTokens": 129,
+        "usedOutputTokens": 48
+      }
+    },
+    {
+      "id": "F09",
+      "sha": "d6ac483f7d79f9c1fce142a41c6f49d36527f9669186ea4cbab6c311dd53eb83",
+      "inputHash": "3f1141b1c0b666beff762cac7d9e65944012aa184ddd4afa3eab1c69e1457288",
+      "raw": "{\n    \"product\": \"Breakwater jacket\",\n    \"mode\": \"find\",\n    \"needs\": [\"stock\", \"measurement\", \"price\"],\n    \"exclude\": \"Seagrass\"\n}",
+      "plan": {
+        "product": "Breakwater jacket",
+        "mode": "find",
+        "needs": [
+          "stock",
+          "measurement",
+          "price"
+        ],
+        "exclude": "Seagrass"
+      },
+      "ms": 13520,
+      "tokens": {
+        "usedInputTokens": 148,
+        "usedOutputTokens": 47
+      }
+    },
+    {
+      "id": "F10",
+      "sha": "ef5ae2818aa61a45e1b611dfd3bb342a356d566daf59aef545e3c0e4fcd3655b",
+      "inputHash": "cd82c040770a559ebaa937c003715e0e3fd84fd3730b4df17a7bcaa21d1b6e8f",
+      "raw": "{\n    \"product\": \"Wellmouth flask\",\n    \"mode\": \"find\",\n    \"needs\": [\"material\", \"price\", \"stock\"],\n    \"exclude\": \"plastic touching the drink\"\n}",
+      "plan": {
+        "product": "Wellmouth flask",
+        "mode": "find",
+        "needs": [
+          "material",
+          "price",
+          "stock"
+        ],
+        "exclude": "plastic touching the drink"
+      },
+      "ms": 14600,
+      "tokens": {
+        "usedInputTokens": 134,
+        "usedOutputTokens": 48
+      }
+    },
+    {
+      "id": "F11",
+      "sha": "f420a4d600aacb948871eb0f913025da7fdcfeb5f2d2d77a8bf3ee0aae03c077",
+      "inputHash": "fd3bc9f2687898c5d4d504b04d833f961a2a27751524f07414c977cf16108273",
+      "raw": "{\n    \"product\": \"Estuary crossbody\",\n    \"mode\": \"find\",\n    \"needs\": [\"material\"],\n    \"exclude\": \"wool or leather\"\n}",
+      "plan": {
+        "product": "Estuary crossbody",
+        "mode": "find",
+        "needs": [
+          "material"
+        ],
+        "exclude": "wool or leather"
+      },
+      "ms": 14652,
+      "tokens": {
+        "usedInputTokens": 131,
+        "usedOutputTokens": 42
+      }
+    },
+    {
+      "id": "F12",
+      "sha": "a0adf6fe074bf7f5ee38621d74f52c6873ba943fce0a02aae63a216da5161957",
+      "inputHash": "33391735e4a457f2afb684955d76fc50c96622d53bafe35302d53f3fff2e80db",
+      "raw": "{\n    \"product\": \"Spindle lamp\",\n    \"mode\": \"find\",\n    \"needs\": [\"price\", \"stock\", \"measurement\", \"material\", \"feature\", \"returns\"],\n    \"exclude\": \"shipping, care, fit\"\n}",
+      "plan": {
+        "product": "Spindle lamp",
+        "mode": "find",
+        "needs": [
+          "price",
+          "stock",
+          "measurement",
+          "material",
+          "feature",
+          "returns"
+        ],
+        "exclude": "shipping, care, fit"
+      },
+      "ms": 15801,
+      "tokens": {
+        "usedInputTokens": 126,
+        "usedOutputTokens": 57
+      }
+    },
+    {
+      "id": "F13",
+      "sha": "358a3c93ea21a67d0bf486e881d717d293c983403431a15ee6bc4427c3a4cfb7",
+      "inputHash": "02fcbe76529dfcac735fdda92996a41ad78d03fc5816b831c48ef056bf286299",
+      "raw": "{\n    \"product\": \"Ledger journal\",\n    \"mode\": \"find\",\n    \"needs\": [\"stock\", \"material\", \"feature\", \"price\"],\n    \"exclude\": \"ruled or dot pages, linen cover and grid pages, at least 120 gsm, for no more than $25\"\n}",
+      "plan": {
+        "product": "Ledger journal",
+        "mode": "find",
+        "needs": [
+          "stock",
+          "material",
+          "feature",
+          "price"
+        ],
+        "exclude": "ruled or dot pages, linen cover and grid pages, at least 120 gsm, for no more than $25"
+      },
+      "ms": 19812,
+      "tokens": {
+        "usedInputTokens": 148,
+        "usedOutputTokens": 74
+      }
+    },
+    {
+      "id": "F14",
+      "sha": "7cee597acd1f7c1e54ae6d38e1e3f643cdfd68a5b456e2184f10d4aba6b4092c",
+      "inputHash": "4ba2505fd5752c1ffc62ab812e126736875e9eaccbd65642ff7c5d97daf06d6f",
+      "raw": "{\n    \"product\": \"Tall Ash Trestle riser\",\n    \"mode\": \"find\",\n    \"needs\": [\"measurement\"],\n    \"exclude\": \"price, stock, material, feature, returns, shipping, care, fit\"\n}",
+      "plan": {
+        "product": "Tall Ash Trestle riser",
+        "mode": "find",
+        "needs": [
+          "measurement"
+        ],
+        "exclude": "price, stock, material, feature, returns, shipping, care, fit"
+      },
+      "ms": 16195,
+      "tokens": {
+        "usedInputTokens": 135,
+        "usedOutputTokens": 57
+      }
+    },
+    {
+      "id": "F15",
+      "sha": "1f887c000a3238664c9495dab08e3eb72aae229226221a533834f9d34c19eeec",
+      "inputHash": "b75e3240bd45ca04a2758df18783af39f897a33e5b582cfa5545fcb34f4cc6a8",
+      "raw": "{\n    \"product\": \"Basket Fog Eveningfield throw\",\n    \"mode\": \"find\",\n    \"needs\": [\"care\"],\n    \"exclude\": \"price, stock, measurement, material, feature, returns, shipping, fit\"\n}",
+      "plan": {
+        "product": "Basket Fog Eveningfield throw",
+        "mode": "find",
+        "needs": [
+          "care"
+        ],
+        "exclude": "price, stock, measurement, material, feature, returns, shipping, fit"
+      },
+      "ms": 13844,
+      "tokens": {
+        "usedInputTokens": 122,
+        "usedOutputTokens": 54
+      }
+    },
+    {
+      "id": "F16",
+      "sha": "8d96c4377dbe7a723bebd9c3f1a67620dd1719429ed34c5df349d50cf243e74f",
+      "inputHash": "4efa9f30a1b2cf32c04aa4fda225c789428d47e79e3de28bf28d48c1fd6d50f6",
+      "raw": "{\n    \"product\": \"Waffle Shoreline towel\",\n    \"mode\": \"find\",\n    \"needs\": [\"price\", \"stock\", \"measurement\", \"material\", \"feature\", \"returns\"],\n    \"exclude\": \"tassels, in stock for under $30, blue\"\n}",
+      "plan": {
+        "product": "Waffle Shoreline towel",
+        "mode": "find",
+        "needs": [
+          "price",
+          "stock",
+          "measurement",
+          "material",
+          "feature",
+          "returns"
+        ],
+        "exclude": "tassels, in stock for under $30, blue"
+      },
+      "ms": 16983,
+      "tokens": {
+        "usedInputTokens": 129,
+        "usedOutputTokens": 67
+      }
+    },
+    {
+      "id": "F17",
+      "sha": "9ea2539d0c3fa0b27bf97225f2e3346dc8cad50b7210439fd72be8f19b1e140d",
+      "inputHash": "3674740a17fbb787000e8eee1032317f654bded2fa2c424bbfeba87cb2130c5a",
+      "raw": "{\n    \"product\": \"Charcoal Trestle riser\",\n    \"mode\": \"find\",\n    \"needs\": [\"stock\", \"price\"],\n    \"exclude\": \"15-inch laptop, external keyboard, 12 cm, fit, measurement, material, feature, returns, shipping, care\"\n}",
+      "plan": {
+        "product": "Charcoal Trestle riser",
+        "mode": "find",
+        "needs": [
+          "stock",
+          "price"
+        ],
+        "exclude": "15-inch laptop, external keyboard, 12 cm, fit, measurement, material, feature, returns, shipping, care"
+      },
+      "ms": 17068,
+      "tokens": {
+        "usedInputTokens": 151,
+        "usedOutputTokens": 70
+      }
+    },
+    {
+      "id": "F18",
+      "sha": "e18098c1d4da7aa745fc171bd9932ddde8bff77a718467c41adabf161db3e39c",
+      "inputHash": "d18c62596e9f73668ce2721f8178870fac6fb97a927265607a9feb5493c5ff59",
+      "raw": "{\n    \"product\": \"Waffle Shell Shoreline towel\",\n    \"mode\": \"find\",\n    \"needs\": [\"shipping\", \"fit\"],\n    \"exclude\": \"order, reach, Alder Bay, Friday\"\n}",
+      "plan": {
+        "product": "Waffle Shell Shoreline towel",
+        "mode": "find",
+        "needs": [
+          "shipping",
+          "fit"
+        ],
+        "exclude": "order, reach, Alder Bay, Friday"
+      },
+      "ms": 14203,
+      "tokens": {
+        "usedInputTokens": 130,
+        "usedOutputTokens": 52
+      }
+    },
+    {
+      "id": "F19",
+      "sha": "1605f78b42896728b1bfa326dcd85f410de5547e50705ee91f09a95db047fd6f",
+      "inputHash": "d5d9257449931b453e3e836e775302c9d8887bad154100d66abe7209399e73be",
+      "raw": "{\n    \"product\": \"Unscented Stillroom candle\",\n    \"mode\": \"find\",\n    \"needs\": [\"price\", \"stock\", \"measurement\", \"material\", \"feature\", \"returns\"],\n    \"exclude\": \"shipping, care, fit\"\n}",
+      "plan": {
+        "product": "Unscented Stillroom candle",
+        "mode": "find",
+        "needs": [
+          "price",
+          "stock",
+          "measurement",
+          "material",
+          "feature",
+          "returns"
+        ],
+        "exclude": "shipping, care, fit"
+      },
+      "ms": 16045,
+      "tokens": {
+        "usedInputTokens": 126,
+        "usedOutputTokens": 61
+      }
+    },
+    {
+      "id": "F20",
+      "sha": "eb41eff0f172884c18bbdcade33ffd6e3bc0e4457d6cce3eca9d116732f0ad98",
+      "inputHash": "03ce1ec39cfb39b5594e2fceec47f56b9e222c604143350a265ac61c99c8ec47",
+      "raw": "{\n    \"product\": \"Breakwater jacket\",\n    \"mode\": \"find\",\n    \"needs\": [\"fit\"],\n    \"exclude\": \"price, stock, measurement, material, feature, returns, shipping, care\"\n}",
+      "plan": {
+        "product": "Breakwater jacket",
+        "mode": "find",
+        "needs": [
+          "fit"
+        ],
+        "exclude": "price, stock, measurement, material, feature, returns, shipping, care"
+      },
+      "ms": 13975,
+      "tokens": {
+        "usedInputTokens": 121,
+        "usedOutputTokens": 52
+      }
+    },
+    {
+      "id": "F21",
+      "sha": "2246a510e9849726008c886a10e332b11870281d66a880713931356459a15d5f",
+      "inputHash": "ca75b92dd19c9c0b92d40e3f11591d91af5e28f19c4f28bc41648ce4e7d63f55",
+      "raw": "{\n    \"product\": \"Wide Ink Estuary crossbody\",\n    \"mode\": \"policy\",\n    \"needs\": [\"returns\"],\n    \"exclude\": \"add a personalised patch to the Wide Ink Estuary crossbody can I send it back unused within 30 days\"\n}",
+      "plan": {
+        "product": "Wide Ink Estuary crossbody",
+        "mode": "policy",
+        "needs": [
+          "returns"
+        ],
+        "exclude": "add a personalised patch to the Wide Ink Estuary crossbody can I send it back unused within 30 days"
+      },
+      "ms": 15569,
+      "tokens": {
+        "usedInputTokens": 134,
+        "usedOutputTokens": 63
+      }
+    },
+    {
+      "id": "F22",
+      "sha": "06ad0ec4f64da4f36ab2d66a52b12a65cfe4531cc0f8bc1646f5a5ea6ff1514f",
+      "inputHash": "c5bc29130e180032d0f8519066e95b6cbb96fb7bf955df8675feeea7ec5bb936",
+      "raw": "{\n    \"product\": \"Base Copper Spindle lamp\",\n    \"mode\": \"policy\",\n    \"needs\": [\"returns\"],\n    \"exclude\": \"\"\n}",
+      "plan": {
+        "product": "Base Copper Spindle lamp",
+        "mode": "policy",
+        "needs": [
+          "returns"
+        ],
+        "exclude": ""
+      },
+      "ms": 11109,
+      "tokens": {
+        "usedInputTokens": 130,
+        "usedOutputTokens": 38
+      }
+    },
+    {
+      "id": "F23",
+      "sha": "d47644cd7ce435f0d097934898f58c34679dda885ecde3d6472f6d95c54cf14f",
+      "inputHash": "51e22900b0a9ac42783e63af4ee1cd217d9b7e6fd10b8f1eb939daa725b4315d",
+      "raw": "{\n    \"product\": \"120 gsm Linen Ledger journal\",\n    \"mode\": \"find\",\n    \"needs\": [\"fit\", \"returns\", \"shipping\", \"care\"],\n    \"exclude\": \"bleeding through\"\n}",
+      "plan": {
+        "product": "120 gsm Linen Ledger journal",
+        "mode": "find",
+        "needs": [
+          "fit",
+          "returns",
+          "shipping",
+          "care"
+        ],
+        "exclude": "bleeding through"
+      },
+      "ms": 14163,
+      "tokens": {
+        "usedInputTokens": 128,
+        "usedOutputTokens": 55
+      }
+    },
+    {
+      "id": "F24",
+      "sha": "edf892b4cd87485c4bf305c2eae118e59b96b492d3e848bb945903a2a7665fa6",
+      "inputHash": "bcf65e2f43df88198995fe87f0c35d759ae17eab2c0568609011235637f47f01",
+      "raw": "{\n    \"product\": \"gym towel\",\n    \"mode\": \"find\",\n    \"needs\": [\"price\", \"stock\", \"measurement\", \"feature\", \"returns\", \"shipping\"],\n    \"exclude\": \"blue\"\n}",
+      "plan": {
+        "product": "gym towel",
+        "mode": "find",
+        "needs": [
+          "price",
+          "stock",
+          "measurement",
+          "feature",
+          "returns",
+          "shipping"
+        ],
+        "exclude": "blue"
+      },
+      "ms": 13647,
+      "tokens": {
+        "usedInputTokens": 148,
+        "usedOutputTokens": 53
+      }
+    },
+    {
+      "id": "P1",
+      "sha": "b9459529583c20a24e3cefe732078c550fd80759c81117708389025f16d4beb9",
+      "inputHash": "747fe84396b5fbf12dc2e22bc41f97192f28bb1a2da3ed14d466780980f514aa",
+      "raw": "{\n    \"product\": \"Reef cap\",\n    \"mode\": \"find\",\n    \"needs\": [\"fit\", \"price\"],\n    \"exclude\": \"cost less than $30 and fit a 60 cm head\"\n}",
+      "plan": {
+        "product": "Reef cap",
+        "mode": "find",
+        "needs": [
+          "fit",
+          "price"
+        ],
+        "exclude": "cost less than $30 and fit a 60 cm head"
+      },
+      "ms": 13745,
+      "tokens": {
+        "usedInputTokens": 127,
+        "usedOutputTokens": 54
+      }
+    },
+    {
+      "id": "P2",
+      "sha": "ed20234e050cf7ad6eb2abadae840398ad9780cfccfda37ec3b2af3f20b16962",
+      "inputHash": "07044404969045b4168489b738e5f6e980d3c1886c1912e3795e5655874fc7cd",
+      "raw": "{\n    \"product\": \"Mica tote\",\n    \"mode\": \"find\",\n    \"needs\": [\"material\"],\n    \"exclude\": \"price, stock, measurement, feature, returns, shipping, care, fit\"\n}",
+      "plan": {
+        "product": "Mica tote",
+        "mode": "find",
+        "needs": [
+          "material"
+        ],
+        "exclude": "price, stock, measurement, feature, returns, shipping, care, fit"
+      },
+      "ms": 13652,
+      "tokens": {
+        "usedInputTokens": 120,
+        "usedOutputTokens": 52
+      }
+    },
+    {
+      "id": "P3",
+      "sha": "ca4c81dee47ea94a1b82d3d38c63ef9e2ea5df84c8436d47e7e79a2b015624ad",
+      "inputHash": "9d80b0b055f51f9738d9f6d7d5f34f8dcb7cb67f922ec551a7516bf676f15609",
+      "raw": "{\n    \"product\": \"Fjord lunch jar\",\n    \"mode\": \"find\",\n    \"needs\": [\"measurement\"],\n    \"exclude\": \"price, stock, material, feature, returns, shipping, care, fit\"\n}",
+      "plan": {
+        "product": "Fjord lunch jar",
+        "mode": "find",
+        "needs": [
+          "measurement"
+        ],
+        "exclude": "price, stock, material, feature, returns, shipping, care, fit"
+      },
+      "ms": 14906,
+      "tokens": {
+        "usedInputTokens": 121,
+        "usedOutputTokens": 54
+      }
+    },
+    {
+      "id": "P4",
+      "sha": "183c6af8c46e24158da4d1b2823866a0d88a516d8ad2dd4be066b4fc16e8e7ed",
+      "inputHash": "6d9c1a8d26e32e23ea57d461d06a221975bead279b5984bf8ada447689cd0152",
+      "raw": "{\n    \"product\": \"Elm apron\",\n    \"mode\": \"policy\",\n    \"needs\": [\"returns\"],\n    \"exclude\": \"\"\n}",
+      "plan": {
+        "product": "Elm apron",
+        "mode": "policy",
+        "needs": [
+          "returns"
+        ],
+        "exclude": ""
+      },
+      "ms": 11347,
+      "tokens": {
+        "usedInputTokens": 126,
+        "usedOutputTokens": 37
+      }
+    },
+    {
+      "id": "P5",
+      "sha": "548b06d2a0edffc9185bf0083528ea674c4048f3035d28f790f206750776cf81",
+      "inputHash": "8ef35b60e33123c971d13f446a7502a6e48116a0f7197203ee6869b0954098f7",
+      "raw": "{\n    \"product\": \"Loop mat\",\n    \"mode\": \"find\",\n    \"needs\": [\"measurement\"],\n    \"exclude\": \"exactly 70 cm\"\n}",
+      "plan": {
+        "product": "Loop mat",
+        "mode": "find",
+        "needs": [
+          "measurement"
+        ],
+        "exclude": "exactly 70 cm"
+      },
+      "ms": 11613,
+      "tokens": {
+        "usedInputTokens": 118,
+        "usedOutputTokens": 42
+      }
+    },
+    {
+      "id": "P6",
+      "sha": "a1ffa5dd270858fc44e1920254c286b152e2244cd9b94e13d9c91374c16b2cdc",
+      "inputHash": "865a533aa59e48b58af54d9e03337e3dfab0f6cfe9489040e3dad4177cf2e1a6",
+      "raw": "{\n    \"product\": \"Nook tray\",\n    \"mode\": \"find\",\n    \"needs\": [\"price\", \"stock\"],\n    \"exclude\": \"today for under\"\n}",
+      "plan": {
+        "product": "Nook tray",
+        "mode": "find",
+        "needs": [
+          "price",
+          "stock"
+        ],
+        "exclude": "today for under"
+      },
+      "ms": 11956,
+      "tokens": {
+        "usedInputTokens": 121,
+        "usedOutputTokens": 43
+      }
+    }
+  ]
+}

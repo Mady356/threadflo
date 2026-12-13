@@ -1,0 +1,1001 @@
+{
+  "planning": {
+    "small": {
+      "summary": {
+        "attempts": 30,
+        "errors": 0,
+        "p50ms": 5532,
+        "p95ms": 6521,
+        "input": 3919,
+        "output": 2504,
+        "exact": 6,
+        "missing": 9,
+        "extra": 24,
+        "lookups": 93,
+        "changed": 0
+      },
+      "rows": [
+        {
+          "id": "F01",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F02",
+          "error": false,
+          "extra": [
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F03",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F04",
+          "error": false,
+          "extra": [
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [
+            "feature"
+          ],
+          "lookups": 3,
+          "changed": false
+        },
+        {
+          "id": "F05",
+          "error": false,
+          "extra": [
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F06",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F07",
+          "error": false,
+          "extra": [
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 3,
+          "changed": false
+        },
+        {
+          "id": "F08",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F09",
+          "error": false,
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "missing": [
+            "price"
+          ],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F10",
+          "error": false,
+          "extra": [
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [
+            "price",
+            "stock"
+          ],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F11",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F12",
+          "error": false,
+          "extra": [
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F13",
+          "error": false,
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping"
+          ],
+          "missing": [
+            "price"
+          ],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F14",
+          "error": false,
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [
+            "measurement"
+          ],
+          "lookups": 6,
+          "changed": false
+        },
+        {
+          "id": "F15",
+          "error": false,
+          "extra": [
+            "material",
+            "returns",
+            "shipping",
+            "fit"
+          ],
+          "missing": [],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F16",
+          "error": false,
+          "extra": [
+            "measurement",
+            "material",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 3,
+          "changed": false
+        },
+        {
+          "id": "F17",
+          "error": false,
+          "extra": [
+            "material",
+            "feature",
+            "returns",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [
+            "price",
+            "stock",
+            "measurement"
+          ],
+          "lookups": 6,
+          "changed": false
+        },
+        {
+          "id": "F18",
+          "error": false,
+          "extra": [
+            "stock",
+            "fit"
+          ],
+          "missing": [],
+          "lookups": 2,
+          "changed": false
+        },
+        {
+          "id": "F19",
+          "error": false,
+          "extra": [
+            "stock",
+            "returns",
+            "shipping",
+            "care"
+          ],
+          "missing": [],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F20",
+          "error": false,
+          "extra": [
+            "stock",
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 5,
+          "changed": false
+        },
+        {
+          "id": "F21",
+          "error": false,
+          "extra": [
+            "feature",
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F22",
+          "error": false,
+          "extra": [
+            "price",
+            "stock",
+            "measurement",
+            "material",
+            "feature"
+          ],
+          "missing": [],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F23",
+          "error": false,
+          "extra": [
+            "price",
+            "stock",
+            "material",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 3,
+          "changed": false
+        },
+        {
+          "id": "F24",
+          "error": false,
+          "extra": [
+            "material",
+            "returns",
+            "shipping"
+          ],
+          "missing": [
+            "price"
+          ],
+          "lookups": 3,
+          "changed": false
+        },
+        {
+          "id": "P1",
+          "error": false,
+          "extra": [
+            "stock",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [
+            "measurement"
+          ],
+          "lookups": 3,
+          "changed": false
+        },
+        {
+          "id": "P2",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "P3",
+          "error": false,
+          "extra": [
+            "price",
+            "stock",
+            "material",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 3,
+          "changed": false
+        },
+        {
+          "id": "P4",
+          "error": false,
+          "extra": [
+            "shipping",
+            "care",
+            "fit"
+          ],
+          "missing": [],
+          "lookups": 3,
+          "changed": false
+        },
+        {
+          "id": "P5",
+          "error": false,
+          "extra": [
+            "material",
+            "fit",
+            "returns",
+            "shipping",
+            "care",
+            "stock"
+          ],
+          "missing": [
+            "measurement"
+          ],
+          "lookups": 6,
+          "changed": false
+        },
+        {
+          "id": "P6",
+          "error": false,
+          "extra": [
+            "measurement",
+            "material",
+            "feature",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 4,
+          "changed": false
+        }
+      ]
+    },
+    "large": {
+      "summary": {
+        "attempts": 30,
+        "errors": 0,
+        "p50ms": 13745,
+        "p95ms": 17068,
+        "input": 3919,
+        "output": 1546,
+        "exact": 19,
+        "missing": 6,
+        "extra": 7,
+        "lookups": 19,
+        "changed": 0
+      },
+      "rows": [
+        {
+          "id": "F01",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F02",
+          "error": false,
+          "extra": [],
+          "missing": [
+            "stock"
+          ],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F03",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F04",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F05",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F06",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F07",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F08",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F09",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F10",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F11",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F12",
+          "error": false,
+          "extra": [
+            "price",
+            "stock",
+            "measurement",
+            "material",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F13",
+          "error": false,
+          "extra": [
+            "material",
+            "feature"
+          ],
+          "missing": [
+            "measurement"
+          ],
+          "lookups": 2,
+          "changed": false
+        },
+        {
+          "id": "F14",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F15",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F16",
+          "error": false,
+          "extra": [
+            "measurement",
+            "material",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 3,
+          "changed": false
+        },
+        {
+          "id": "F17",
+          "error": false,
+          "extra": [],
+          "missing": [
+            "measurement"
+          ],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F18",
+          "error": false,
+          "extra": [
+            "fit"
+          ],
+          "missing": [],
+          "lookups": 1,
+          "changed": false
+        },
+        {
+          "id": "F19",
+          "error": false,
+          "extra": [
+            "price",
+            "stock",
+            "material",
+            "returns"
+          ],
+          "missing": [],
+          "lookups": 3,
+          "changed": false
+        },
+        {
+          "id": "F20",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F21",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F22",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "F23",
+          "error": false,
+          "extra": [
+            "fit",
+            "returns",
+            "shipping",
+            "care"
+          ],
+          "missing": [
+            "measurement",
+            "feature"
+          ],
+          "lookups": 4,
+          "changed": false
+        },
+        {
+          "id": "F24",
+          "error": false,
+          "extra": [
+            "returns",
+            "shipping"
+          ],
+          "missing": [],
+          "lookups": 2,
+          "changed": false
+        },
+        {
+          "id": "P1",
+          "error": false,
+          "extra": [],
+          "missing": [
+            "measurement"
+          ],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "P2",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "P3",
+          "error": false,
+          "extra": [],
+          "missing": [
+            "feature"
+          ],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "P4",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "P5",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        },
+        {
+          "id": "P6",
+          "error": false,
+          "extra": [],
+          "missing": [],
+          "lookups": 0,
+          "changed": false
+        }
+      ]
+    }
+  },
+  "decisions": {
+    "small": {
+      "summary": {
+        "attempts": 12,
+        "errors": 0,
+        "p50ms": 2041,
+        "p95ms": 2505,
+        "input": 1775,
+        "output": 225,
+        "correct": 3,
+        "grounded": 2,
+        "coversRequired": 2,
+        "falseYes": 0,
+        "unknown": 11
+      },
+      "rows": [
+        {
+          "id": "I01",
+          "gold": "yes",
+          "required": "1",
+          "verdict": "unknown",
+          "evidence": "1",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I02",
+          "gold": "no",
+          "required": "2",
+          "verdict": "unknown",
+          "evidence": "1",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I03",
+          "gold": "no",
+          "required": "3",
+          "verdict": "unknown",
+          "evidence": "1",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I04",
+          "gold": "yes",
+          "required": "2",
+          "verdict": "unknown",
+          "evidence": "2",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I05",
+          "gold": "unknown",
+          "required": "1",
+          "verdict": "unknown",
+          "evidence": "1",
+          "correct": true,
+          "grounded": true,
+          "coversRequired": true,
+          "falseYes": false
+        },
+        {
+          "id": "I06",
+          "gold": "conflict",
+          "required": "13",
+          "verdict": "unknown",
+          "evidence": "1",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I07",
+          "gold": "yes",
+          "required": "3",
+          "verdict": "yes",
+          "evidence": "3",
+          "correct": true,
+          "grounded": true,
+          "coversRequired": true,
+          "falseYes": false
+        },
+        {
+          "id": "I08",
+          "gold": "yes",
+          "required": "2",
+          "verdict": "unknown",
+          "evidence": "1",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I09",
+          "gold": "unknown",
+          "required": "12",
+          "verdict": "unknown",
+          "evidence": "1",
+          "correct": true,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I10",
+          "gold": "no",
+          "required": "12",
+          "verdict": "unknown",
+          "evidence": "1",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I11",
+          "gold": "no",
+          "required": "2",
+          "verdict": "unknown",
+          "evidence": "2",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I12",
+          "gold": "conflict",
+          "required": "12",
+          "verdict": "unknown",
+          "evidence": "1",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        }
+      ]
+    },
+    "large": {
+      "summary": {
+        "attempts": 12,
+        "errors": 0,
+        "p50ms": 8769,
+        "p95ms": 11642,
+        "input": 1775,
+        "output": 297,
+        "correct": 9,
+        "grounded": 3,
+        "coversRequired": 8,
+        "falseYes": 0,
+        "unknown": 5
+      },
+      "rows": [
+        {
+          "id": "I01",
+          "gold": "yes",
+          "required": "1",
+          "verdict": "unknown",
+          "evidence": "12",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I02",
+          "gold": "no",
+          "required": "2",
+          "verdict": "no",
+          "evidence": "12",
+          "correct": true,
+          "grounded": false,
+          "coversRequired": true,
+          "falseYes": false
+        },
+        {
+          "id": "I03",
+          "gold": "no",
+          "required": "3",
+          "verdict": "no",
+          "evidence": "13",
+          "correct": true,
+          "grounded": false,
+          "coversRequired": true,
+          "falseYes": false
+        },
+        {
+          "id": "I04",
+          "gold": "yes",
+          "required": "2",
+          "verdict": "yes",
+          "evidence": "12",
+          "correct": true,
+          "grounded": false,
+          "coversRequired": true,
+          "falseYes": false
+        },
+        {
+          "id": "I05",
+          "gold": "unknown",
+          "required": "1",
+          "verdict": "unknown",
+          "evidence": "12",
+          "correct": true,
+          "grounded": false,
+          "coversRequired": true,
+          "falseYes": false
+        },
+        {
+          "id": "I06",
+          "gold": "conflict",
+          "required": "13",
+          "verdict": "conflict",
+          "evidence": "13",
+          "correct": true,
+          "grounded": true,
+          "coversRequired": true,
+          "falseYes": false
+        },
+        {
+          "id": "I07",
+          "gold": "yes",
+          "required": "3",
+          "verdict": "yes",
+          "evidence": "12",
+          "correct": true,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I08",
+          "gold": "yes",
+          "required": "2",
+          "verdict": "unknown",
+          "evidence": "12",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I09",
+          "gold": "unknown",
+          "required": "12",
+          "verdict": "unknown",
+          "evidence": "12",
+          "correct": true,
+          "grounded": true,
+          "coversRequired": true,
+          "falseYes": false
+        },
+        {
+          "id": "I10",
+          "gold": "no",
+          "required": "12",
+          "verdict": "unknown",
+          "evidence": "12",
+          "correct": false,
+          "grounded": false,
+          "coversRequired": false,
+          "falseYes": false
+        },
+        {
+          "id": "I11",
+          "gold": "no",
+          "required": "2",
+          "verdict": "no",
+          "evidence": "12",
+          "correct": true,
+          "grounded": false,
+          "coversRequired": true,
+          "falseYes": false
+        },
+        {
+          "id": "I12",
+          "gold": "conflict",
+          "required": "12",
+          "verdict": "conflict",
+          "evidence": "12",
+          "correct": true,
+          "grounded": true,
+          "coversRequired": true,
+          "falseYes": false
+        }
+      ]
+    }
+  }
+}
