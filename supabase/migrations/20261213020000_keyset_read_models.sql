@@ -3,7 +3,9 @@
 -- or added above the cursor while someone scrolls shifts every later row: one
 -- is shown twice or one is never shown. The offset versions stay for older
 -- clients; routes use these when the client sends a cursor or asks for one.
--- Same filters, permissions and row shapes as the originals.
+-- Same filters, permissions and row shapes as the originals. The movement
+-- history version also reads newest-first through an index and joins each
+-- source record by uuid (see its comment).
 begin;
 
 create function public.more_location_stock_after(p_group uuid,p_entity uuid,p_location uuid,p_query text,p_after_title text,p_after_id uuid)
@@ -33,34 +35,23 @@ end $$;
 
 create function public.more_movement_history_after(p_group uuid,p_entity uuid,p_location uuid,p_product uuid,p_query text,p_after_at timestamptz,p_after_id uuid)
 returns jsonb language plpgsql stable security invoker set search_path=public,pg_temp as $$
+-- Same rows and fields as more_movement_history, read newest first through
+-- (business_group_id, created_at desc, id desc) and stopped at 41 matches, with
+-- each source record joined by its uuid. The offset version enriched the whole
+-- ledger and joined sources by text, so at about 500,000 movements its first
+-- page exceeded the API statement timeout.
 declare result jsonb;
 begin
  if not exists(select 1 from company_entities where id=p_entity and business_group_id=p_group)
  or (p_location is not null and not exists(select 1 from inventory_locations where id=p_location and company_entity_id=p_entity))
  or (p_product is not null and not exists(select 1 from products where id=p_product and business_group_id=p_group and current_entity_id=p_entity)) then raise exception 'more_scope_denied' using errcode='42501';end if;
- with ledger as (
-  select m.*,coalesce(to_jsonb(m)->>'related_entity_id',to_jsonb(m)->>'related_document_id') source_id,
-  p.title,coalesce(nullif(p.metadata->>'business_product_code',''),p.internal_code,p.barcode,'') code,
+ with chosen as materialized (
+  select m.id,m.product_id,p.title,coalesce(nullif(p.metadata->>'business_product_code',''),p.internal_code,p.barcode,'') code,
   p.metadata->>'colour' colour,p.metadata->>'size' size,coalesce(nullif(p.metadata->>'unit',''),'pcs') unit,
+  m.movement_type,m.quantity,m.from_location_id,m.to_location_id,
   case when f.company_entity_id=p_entity then f.name when f.id is not null then 'Other branch (restricted)' else null end from_name,
-  case when t.company_entity_id=p_entity then t.name when t.id is not null then 'Other branch (restricted)' else null end to_name
-  from inventory_movements m join products p on p.id=m.product_id and p.business_group_id=p_group
-  left join inventory_locations f on f.id=m.from_location_id left join inventory_locations t on t.id=m.to_location_id
-  where m.business_group_id=p_group and (m.from_entity_id=p_entity or m.to_entity_id=p_entity or f.company_entity_id=p_entity or t.company_entity_id=p_entity)
-  and (p_location is null or m.from_location_id=p_location or m.to_location_id=p_location)
-  and (p_product is null or m.product_id=p_product)
-  and (p_after_id is null or (m.created_at,m.id)<(p_after_at,p_after_id))
- ), enriched as (
-  select m.id,m.product_id,m.title,m.code,m.colour,m.size,m.unit,m.movement_type,m.quantity,m.from_location_id,m.to_location_id,m.from_name,m.to_name,m.created_at,
-  to_jsonb(m)->>'created_by' actor_id,m.source_id,
-  case when pe.id is not null then coalesce(nullif(pe.invoice_number,''),'Purchase invoice') when se.id is not null then coalesce(nullif(se.invoice_number,''),'Sales invoice')
-   when j.id is not null then coalesce(nullif(j.workspace->>'reference',''),'Production job') when ji.id is not null then coalesce(nullif(ji.slip_number,''),'Work issue')
-   when jr.id is not null then 'Work receipt' when gt.id is not null then gt.document->>'reference'
-   when pr.id is not null then 'Purchase return' when sr.id is not null then 'Sales return' else null end reference,
-  case when pe.id is not null then '/r/'||pe.id when se.id is not null then case when nullif(to_jsonb(se)->>'sales_visit_id','') is not null then '/sales?visit='||(to_jsonb(se)->>'sales_visit_id') else '/r/'||se.id end
-   when j.id is not null then '/production?job='||j.id when ji.id is not null then '/r/'||ji.id when jr.id is not null then '/r/'||jr.id
-   when gt.id is not null then '/more/production/source/transfer/'||gt.id when pr.id is not null then '/r/'||pr.id when sr.id is not null then '/r/'||sr.id else null end href,
-  case when j.id is not null then worker.name else null end worker,
+  case when t.company_entity_id=p_entity then t.name when t.id is not null then 'Other branch (restricted)' else null end to_name,
+  m.created_at,m.created_by::text actor_id,m.related_entity_id::text source_id,src.reference,src.href,src.worker,
   case when m.movement_type='transfer' and p_location is null and m.from_location_id is not null and m.to_location_id is not null then null
    when m.to_location_id is not null and m.from_location_id is null then abs(m.quantity)
    when m.from_location_id is not null and m.to_location_id is null then -abs(m.quantity)
@@ -68,17 +59,37 @@ begin
    when p_location is not null and m.from_location_id=p_location and m.to_location_id is distinct from p_location then -abs(m.quantity)
    when m.movement_type in ('sale','job_issue','write_off','alteration_send') then -abs(m.quantity)
    when m.movement_type in ('inward','job_receive','alteration_receive') then abs(m.quantity) else m.quantity end signed_quantity
-  from ledger m
-  left join purchase_entries pe on pe.id::text=m.source_id and pe.business_group_id=p_group and pe.company_entity_id=p_entity
-  left join sale_entries se on se.id::text=m.source_id and se.business_group_id=p_group and se.company_entity_id=p_entity
-  left join production_jobs j on j.id::text=m.source_id and j.business_group_id=p_group and j.company_entity_id=p_entity
-  left join external_parties worker on worker.id::text=j.workspace->>'worker' and worker.business_group_id=p_group
-  left join job_issue_slips ji on ji.id::text=m.source_id and exists(select 1 from production_jobs job where job.id=ji.job_id and job.business_group_id=p_group and job.company_entity_id=p_entity)
-  left join job_receive_records jr on jr.id::text=m.source_id and exists(select 1 from production_jobs job where job.id=jr.job_id and job.business_group_id=p_group and job.company_entity_id=p_entity)
-  left join godown_transfers gt on gt.id::text=m.source_id and gt.business_group_id=p_group and gt.company_entity_id=p_entity
-  left join purchase_returns pr on pr.id::text=m.source_id and exists(select 1 from purchase_entries purchase where purchase.id=pr.purchase_entry_id and purchase.business_group_id=p_group and purchase.company_entity_id=p_entity)
-  left join sales_returns sr on sr.id::text=m.source_id and exists(select 1 from sale_entries sale where sale.id=sr.sale_id and sale.business_group_id=p_group and sale.company_entity_id=p_entity)
- ), chosen as(select * from enriched where p_query='' or position(lower(p_query) in lower(concat_ws(' ',title,code,colour,size,reference,source_id,movement_type)))>0 order by created_at desc,id desc limit 41)
+  from inventory_movements m
+  join products p on p.id=m.product_id and p.business_group_id=p_group
+  left join inventory_locations f on f.id=m.from_location_id
+  left join inventory_locations t on t.id=m.to_location_id
+  left join lateral (
+   select
+    case when pe.id is not null then coalesce(nullif(pe.invoice_number,''),'Purchase invoice') when se.id is not null then coalesce(nullif(se.invoice_number,''),'Sales invoice')
+     when j.id is not null then coalesce(nullif(j.workspace->>'reference',''),'Production job') when ji.id is not null then coalesce(nullif(ji.slip_number,''),'Work issue')
+     when jr.id is not null then 'Work receipt' when gt.id is not null then gt.document->>'reference'
+     when pr.id is not null then 'Purchase return' when sr.id is not null then 'Sales return' else null end reference,
+    case when pe.id is not null then '/r/'||pe.id when se.id is not null then case when nullif(to_jsonb(se)->>'sales_visit_id','') is not null then '/sales?visit='||(to_jsonb(se)->>'sales_visit_id') else '/r/'||se.id end
+     when j.id is not null then '/production?job='||j.id when ji.id is not null then '/r/'||ji.id when jr.id is not null then '/r/'||jr.id
+     when gt.id is not null then '/more/production/source/transfer/'||gt.id when pr.id is not null then '/r/'||pr.id when sr.id is not null then '/r/'||sr.id else null end href,
+    case when j.id is not null then (select w.name from external_parties w where w.id::text=j.workspace->>'worker' and w.business_group_id=p_group) else null end worker
+   from (select m.related_entity_id rid) k
+   left join purchase_entries pe on pe.id=k.rid and pe.business_group_id=p_group and pe.company_entity_id=p_entity
+   left join sale_entries se on se.id=k.rid and se.business_group_id=p_group and se.company_entity_id=p_entity
+   left join production_jobs j on j.id=k.rid and j.business_group_id=p_group and j.company_entity_id=p_entity
+   left join job_issue_slips ji on ji.id=k.rid and exists(select 1 from production_jobs job where job.id=ji.job_id and job.business_group_id=p_group and job.company_entity_id=p_entity)
+   left join job_receive_records jr on jr.id=k.rid and exists(select 1 from production_jobs job where job.id=jr.job_id and job.business_group_id=p_group and job.company_entity_id=p_entity)
+   left join godown_transfers gt on gt.id=k.rid and gt.business_group_id=p_group and gt.company_entity_id=p_entity
+   left join purchase_returns pr on pr.id=k.rid and exists(select 1 from purchase_entries purchase where purchase.id=pr.purchase_entry_id and purchase.business_group_id=p_group and purchase.company_entity_id=p_entity)
+   left join sales_returns sr on sr.id=k.rid and exists(select 1 from sale_entries sale where sale.id=sr.sale_id and sale.business_group_id=p_group and sale.company_entity_id=p_entity)
+  ) src on true
+  where m.business_group_id=p_group and (m.from_entity_id=p_entity or m.to_entity_id=p_entity or f.company_entity_id=p_entity or t.company_entity_id=p_entity)
+  and (p_location is null or m.from_location_id=p_location or m.to_location_id=p_location)
+  and (p_product is null or m.product_id=p_product)
+  and (p_after_id is null or (m.created_at,m.id)<(p_after_at,p_after_id))
+  and (p_query='' or position(lower(p_query) in lower(concat_ws(' ',p.title,coalesce(nullif(p.metadata->>'business_product_code',''),p.internal_code,p.barcode,''),p.metadata->>'colour',p.metadata->>'size',src.reference,m.related_entity_id::text,m.movement_type)))>0)
+  order by m.created_at desc,m.id desc limit 41
+ )
  select jsonb_build_object('rows',coalesce((select jsonb_agg(to_jsonb(row) order by row.created_at desc,row.id desc) from(select * from chosen order by created_at desc,id desc limit 40) row),'[]'),
  'cursor',case when (select count(*) from chosen)>40 then (select jsonb_build_object('at',created_at,'id',id) from (select created_at,id from chosen order by created_at desc,id desc limit 40) last order by created_at,id limit 1) else null end) into result;
  return result;

@@ -38,9 +38,10 @@ const pick3 = (rows) => [["first", rows[0]], ["middle", rows[Math.floor(rows.len
   const post = async (area, path, body) => { const r = await c.post(path, body); time(area, r.ms); return r; };
   async function walk(area, pathFor, rowsOf, nextOf, max = 100000) {
     const seen = new Map();
-    let dupes = 0, pages = 0, cursor = 0;
+    let dupes = 0, pages = 0, cursor = 0, after = null;
     for (;;) {
-      const r = await get(area + " (walk)", pathFor(cursor));
+      const r = await get(area + " (walk)", pathFor(cursor, after));
+      after = r.body?.after || null;
       if (r.status !== 200) return { error: r.status, seen, dupes, pages };
       pages++;
       for (const row of rowsOf(r.body)) { if (seen.has(row.id)) dupes++; seen.set(row.id, row); }
@@ -106,13 +107,13 @@ const pick3 = (rows) => [["first", rows[0]], ["middle", rows[Math.floor(rows.len
     record("item master", `${label} product found by code with correct stock`, row && Number(row.available ?? 0) === (stockByProduct.get(p.id) || 0), { ms: r.ms, code: p.code, available: row?.available, expected: stockByProduct.get(p.id) || 0 });
   }
   if (WALK) {
-    const w = await walk("item master", (o) => `/api/item-master?entity=${E}&q=&category=&offset=${o}&view=designs`, (b) => b.rows || [], (b) => b.next);
+    const w = await walk("item master", (o, a) => `/api/item-master?entity=${E}&q=&category=&offset=${o}&view=designs&keyset=1${a ? `&after=${a}` : ""}`, (b) => b.rows || [], (b) => b.next);
     record("item master", "full directory walk returns every product once", w.seen.size === products.length && w.dupes === 0, { pages: w.pages, unique: w.seen.size, expected: products.length, dupes: w.dupes });
   }
 
   // 5. Stock at the godown: every page summed equals the database.
   if (WALK) {
-    const w = await walk("location stock", (o) => `/api/workspace/stock?view=location&entity=${E}&location=${L}&q=&offset=${o}`, (b) => b.rows || [], (b) => b.next);
+    const w = await walk("location stock", (o, a) => `/api/workspace/stock?view=location&entity=${E}&location=${L}&q=&offset=${o}&keyset=1${a ? `&after=${a}` : ""}`, (b) => b.rows || [], (b) => b.next);
     const sum = [...w.seen.values()].reduce((a, r) => a + Number(r.available || 0), 0);
     record("inventory", "godown stock pages sum to the database total", sum === totalAvailable && w.dupes === 0, { pages: w.pages, rows: w.seen.size, sum, expected: totalAvailable });
   }
@@ -126,8 +127,19 @@ const pick3 = (rows) => [["first", rows[0]], ["middle", rows[Math.floor(rows.len
   // 6. Stock movement history for a product.
   for (const [label, p] of pick3(products)) {
     const expected = Number((await q(`select count(*) n from inventory_movements where business_group_id=$1 and product_id=$2`, [G, p.id]))[0].n);
-    const w = await walk("movements", (o) => `/api/workspace/stock?view=movements&entity=${E}&product=${p.id}&q=&offset=${o}`, (b) => b.rows || [], (b) => b.next);
+    const w = await walk("movements", (o, a) => `/api/workspace/stock?view=movements&entity=${E}&product=${p.id}&q=&offset=${o}&keyset=1${a ? `&after=${a}` : ""}`, (b) => b.rows || [], (b) => b.next);
     record("transaction history", `${label} product's full movement history`, w.seen.size === expected && w.dupes === 0, { pages: w.pages, rows: w.seen.size, expected });
+  }
+
+  {
+    const r = await get("movements (all, first page)", `/api/workspace/stock?view=movements&entity=${E}&q=&offset=0&keyset=1`);
+    const newest = (await q(`select id from inventory_movements where business_group_id=$1 order by created_at desc, id desc limit 1`, [G]))[0];
+    record("transaction history", "stock movements screen opens on the newest movement", r.status === 200 && r.body.rows?.[0]?.id === newest.id, { ms: r.ms });
+    if (r.body.after) {
+      const r2 = await get("movements (all, next page)", `/api/workspace/stock?view=movements&entity=${E}&q=&offset=40&after=${r.body.after}`);
+      const overlap = (r2.body.rows || []).filter((x) => (r.body.rows || []).some((y) => y.id === x.id)).length;
+      record("transaction history", "next movements page continues without overlap", r2.status === 200 && r2.body.rows?.length && !overlap, { ms: r2.ms });
+    }
   }
 
   // 7. Customers and suppliers.

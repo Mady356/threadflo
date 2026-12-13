@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
@@ -35,6 +35,7 @@ function ScopedMovements({ entity }: { entity: string }) {
     [rows, setRows] = useState<MovementRow[]>([]),
     [next, setNext] = useState<number | null>(null),
     [offset, setOffset] = useState(0),
+    pageAfter = useRef(new Map<number, Record<string, string>>()),
     [loading, setLoading] = useState(false),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0),
@@ -65,19 +66,31 @@ function ScopedMovements({ entity }: { entity: string }) {
     setLoading(true);
     setError("");
     const timer = setTimeout(() => {
+      // Keyset: each product's next page starts after the last movement already
+      // shown for it, so new movements cannot push an older one off a page.
+      if (!offset) pageAfter.current.clear();
+      const cursors = pageAfter.current.get(offset) || {};
       void Promise.all(
         (ids ? ids.split(",") : [""]).map((product) =>
-          fetch(
-            `/api/workspace/stock?${new URLSearchParams({ view: "movements", entity, location, product, q: query, offset: String(offset) })}`,
+          offset && !cursors[product]
+            ? Promise.resolve({ rows: [], next: null, after: null })
+            : fetch(
+            `/api/workspace/stock?${new URLSearchParams({ view: "movements", entity, location, product, q: query, offset: String(offset), keyset: "1", ...(offset ? { after: cursors[product] } : {}) })}`,
             { cache: "no-store", signal: controller.signal },
           ).then(async (response) => {
             const body = await response.json();
             if (!response.ok)
               throw Error(body.error || "Movement history unavailable.");
-            return body;
+            return { ...body, product };
           }),
         ),
       )
+        .then((pages) => {
+          const following: Record<string, string> = {};
+          for (const page of pages) if ("product" in page && page.after) following[page.product as string] = page.after;
+          if (Object.keys(following).length) pageAfter.current.set(offset + 40, following);
+          return pages;
+        })
         .then((pages) => ({
           ok: true,
           json: async () => ({

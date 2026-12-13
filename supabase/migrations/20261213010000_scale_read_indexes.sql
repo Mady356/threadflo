@@ -20,10 +20,16 @@ create index if not exists sale_entries_group_recent_idx on public.sale_entries 
 create index if not exists purchase_entries_group_recent_idx on public.purchase_entries (business_group_id, created_at desc, id);
 create index if not exists purchase_entries_group_supplier_idx on public.purchase_entries (business_group_id, supplier_id, created_at desc, id);
 create index if not exists production_jobs_group_recent_idx on public.production_jobs (business_group_id, created_at desc, id);
-create index if not exists inventory_movements_group_recent_idx on public.inventory_movements (business_group_id, created_at desc, id);
+create index if not exists inventory_movements_group_recent_idx on public.inventory_movements (business_group_id, created_at desc, id desc);
 create index if not exists accounting_transactions_group_recent_idx on public.accounting_transactions (business_group_id, created_at desc, id);
 create index if not exists media_assets_group_idx on public.media_assets (business_group_id, id);
 
 -- Movements and accounting rows that belong to one record (record links).
 create index if not exists inventory_movements_related_idx on public.inventory_movements (related_entity_id) where related_entity_id is not null;
 create index if not exists accounting_transactions_related_idx on public.accounting_transactions (related_entity_id) where related_entity_id is not null;
+
+-- Write path: route_colourway_stock (BEFORE INSERT on inventory_units) asks
+-- whether the received product has colourway children. With no index on
+-- parent_product_id, every stock row received scanned the whole products
+-- table, so receiving a purchase got slower with every product in the catalogue.
+create index if not exists products_parent_product_idx on public.products (parent_product_id) where parent_product_id is not null;
