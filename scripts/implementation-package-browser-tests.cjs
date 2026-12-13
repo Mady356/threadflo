@@ -184,13 +184,15 @@ const doc = {
     await page.route("**/api/sales/visits?**", (r) =>
       r.fulfill({ status: 404, json: { error: "Not saved" } }),
     );
-    await page.route("**/api/sales/customers?**", (r) =>
+    await page.route(/\/api\/(?:sales|workspace)\/customers\?/, (r) =>
       r.fulfill({
         json: {
           customers: [
             {
               id: "80000000-0000-4000-8000-000000000001",
               name: "No-phone customer",
+              code: "C-001",
+              type: "Retail",
               phone: "",
             },
           ],
@@ -296,7 +298,7 @@ const doc = {
     });
     await expect(receive).toBeVisible();
     await expect(
-      receive.getByRole("button", { name: "Confirm Job Receive", exact: true }),
+      receive.getByRole("button", { name: "Review received items", exact: true }),
     ).toBeDisabled();
     await receive
       .getByRole("spinbutton", { name: "Came back Cotton lining", exact: true })
@@ -324,7 +326,7 @@ const doc = {
     ).toHaveCount(0);
     await page.getByRole("button", { name: /No-phone customer/ }).click();
     await page
-      .getByRole("button", { name: "Use this customer", exact: true })
+      .getByRole("button", { name: "Use No-phone customer", exact: true })
       .click();
     await expect(
       page.getByRole("button", { name: "No-phone customer", exact: true }),

@@ -14,7 +14,7 @@ const {
 const base = process.env.FINAL_TEST_BASE || "http://localhost:3198";
 const expect = playwrightExpect.configure({ timeout: 30000 }); // Local Next routes may compile on first entry.
 assert(["localhost", "127.0.0.1"].includes(new URL(base).hostname));
-const out = "/private/tmp/threadflo-sales-v2-qa/invoices";
+const out = process.env.SALES_INVOICE_TEST_OUT || "/private/tmp/threadflo-sales-v2-qa/invoices";
 mkdirSync(out, { recursive: true });
 const now = "2026-11-20T10:00:00Z";
 const { saleTax } = require("tsx/cjs/api").require(
