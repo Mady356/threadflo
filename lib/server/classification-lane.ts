@@ -1,3 +1,4 @@
+import {getAppEnvironment} from './environment';
 import {capScopeId} from './cap-match-scope';
 
 export const CLASSIFICATION_LANE = 'cap-attributes-v1';
@@ -6,7 +7,7 @@ export const CLASSIFICATION_FIELDS = new Set(['cap.colour.primary', 'cap.visor.s
 export function classificationScope() {
  const businessId=process.env.THREADFLO_CLASSIFICATION_BUSINESS_ID;
  const entityId=process.env.THREADFLO_CLASSIFICATION_ENTITY_ID;
- if(process.env.THREADFLO_PRODUCT_CLASSIFICATION!=='1'||!businessId||!entityId)return null;
+ if(getAppEnvironment()!=='staging'||process.env.THREADFLO_PRODUCT_CLASSIFICATION!=='1'||!businessId||!entityId)return null;
  return {businessId,entityId,heartbeatScope:capScopeId(businessId,entityId)};
 }
 
