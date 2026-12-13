@@ -40,6 +40,7 @@ import { draftSyncMessage, syncDraft, writeLocalDraft } from "@/lib/threadflo/dr
 import { purchasePhotos } from '@/lib/threadflo/purchase-photo-outbox';
 import { validPurchaseBranch } from '@/lib/threadflo/purchase-branch';
 import { hasPurchaseContent } from '@/lib/threadflo/purchase-journey';
+import { useRecordFallback } from '@/lib/threadflo/record-fallback';
 
 type SheetState = "products" | "scan" | "source" | "share" | "discard" | "newParty" | "editBlocked" | {line:number} | {setup:number} | {photo:number;step:"camera"|"analyzing"|"review"} | null;
 function reconciledOverallDiscount(result:ReturnType<typeof normalizeIndianInvoicePayload>){
@@ -52,13 +53,17 @@ function reconciledOverallDiscount(result:ReturnType<typeof normalizeIndianInvoi
  return Math.abs(withOverall-source)+1<Math.abs(withoutOverall-source)?reported:0;
 }
 export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:string}) {
- const s=useOSStore(),auth=useAuth(),access=useOSAccess(),router=useRouter(),query=useSearchParams();
+ const live=useOSStore(),auth=useAuth(),access=useOSAccess(),router=useRouter(),query=useSearchParams();
+ // Records outside the device's working set are read from the server and laid over the store.
+ const liveDocuments=useMemo(()=>recordDocuments(live),[live]);
+ const record=useRecordFallback(live,recordId,!recordId||liveDocuments.some(d=>d.recordId===recordId||d.id===recordId));
+ const s=record.store;
  // Purchase Entry reads business data only through this source. New and draft
  // purchases can use the bounded server source (per-device switch); records keep the store.
  const [serverSource]=useState(()=>formKey==='pe'&&!recordId&&serverPurchaseSourceEnabled());
  const storeSrc=useMemo(()=>storePurchaseSource(s),[s]),serverSrc=useServerPurchaseSource(serverSource);
  const src=serverSource?serverSrc:storeSrc;
- const documents=useMemo(()=>recordDocuments(s),[s]);
+ const documents=useMemo(()=>s===live?liveDocuments:recordDocuments(s),[s,live,liveDocuments]);
  const [doc,setDoc]=useState<VoucherDocument|null>(null),[saved,setSaved]=useState(false),[tab,setTab]=useState(0),[sheet,setSheet]=useState<SheetState>(null),[search,setSearch]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[toast,setToast]=useState(""),[newName,setNewName]=useState(""),[masters,setMasters]=useState<Record<string,DurableMaster>>({});
  const [pendingCapture,setPendingCapture]=useState<Record<string,unknown>|null>(null);
  const [duplicateInvoices,setDuplicateInvoices]=useState<DuplicateInvoice[]>([]);
@@ -198,7 +203,7 @@ export function VoucherForm({formKey,recordId}:{formKey?:VoucherKey;recordId?:st
  if(formKey==='pe'&&!recordId&&purchaseId&&!query.get('source')&&!localSavedAt.current&&!draftReady&&!edited.current)return <Screen title="Purchase" back="/purchase" detail><p role="status">Opening saved purchase…</p></Screen>;
  if(!doc&&s.operationalLoadError)return <Screen title="Records unavailable" back="/" detail><Empty title="Could not load records">{s.operationalLoadError}</Empty><Button onClick={s.retryOperationalLoad}>Retry loading</Button></Screen>;
  if(!doc&&formKey==='pe'&&src.ready&&src.branchesLoaded&&!src.isSyntheticDemo&&(!validPurchaseBranch(src.activeEntityId)||!src.entities.some(e=>e.id===src.activeEntityId)))return <Screen title="Select purchase branch" back="/purchase" detail><p>Choose a branch before starting this purchase.</p><select aria-label="Purchase branch" value="" onChange={e=>src.setActiveEntityId(e.target.value)}><option value="">Choose branch</option>{src.entities.filter(e=>validPurchaseBranch(e.id)).map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select><Button onClick={src.retry}>Reload branches</Button></Screen>;
- if(!doc)return <Screen title={recordId?"Record":"Loading…"} back="/" detail><Empty title={recordId?(s.operationalHydrated?"Record not found":"Finding record…"):"Opening form…"}>{recordId&&s.operationalHydrated?"This record is unavailable in the current branch. Check the link or switch branches.":null}</Empty></Screen>;
+ if(!doc)return <Screen title={recordId?"Record":"Loading…"} back="/" detail><Empty title={recordId?(!s.operationalHydrated||record.state==="loading"?"Finding record…":record.state==="error"?"Couldn’t load this record":"Record not found"):"Opening form…"}>{recordId&&s.operationalHydrated&&record.state==="error"?<>Check the connection and try again. <button type="button" className="tf-link" onClick={record.retry}>Try again</button></>:recordId&&s.operationalHydrated&&record.state!=="loading"?"This record is unavailable in the current branch. Check the link or switch branches.":null}</Empty></Screen>;
  const f=F[doc.form],ro=Boolean(doc.confirmed),tabName=f.tabs[tab],inter=isInterstate(s,doc),totals=calculate(doc,inter),party=s.parties.find(p=>p.id===doc.h.party);
  const allowed=getOperationalForm(FORM_KEYS[doc.form]).allowed_functions.some(k=>access.functionAccess.includes(k));
  if(!allowed)return <Screen title={f.name} back="/" detail><Alert title="This form is not available for your role" tone="watch">Your permissions control the forms and records you can open.</Alert></Screen>;

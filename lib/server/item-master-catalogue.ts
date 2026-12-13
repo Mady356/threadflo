@@ -1,3 +1,4 @@
+import { decodeCursor, encodeCursor } from "@/lib/server/keyset-cursor";
 import { AuthError } from "./auth";
 import { canAccessFunction } from "@/lib/function-access";
 import type { OperationalActor } from "./operational/authz";
@@ -58,6 +59,7 @@ async function rpc(name: string, args: Record<string, unknown>) {
   const local = passportLocalDB();
   const order: Record<string, string[]> = {
     item_design_directory: ["p_group", "p_entity", "p_query", "p_category", "p_offset"],
+    item_design_directory_after: ["p_group", "p_entity", "p_query", "p_category", "p_after_at", "p_after_id"],
     item_master_directory: [
       "p_group",
       "p_entity",
@@ -132,14 +134,23 @@ export async function catalogueDirectory(
   const offset = Number(url.searchParams.get("offset") || 0);
   if (!Number.isInteger(offset) || offset < 0 || offset > 100000)
     throw new AuthError("Invalid page.", 400);
-  const directory = url.searchParams.get("view") === "designs" ? "item_design_directory" : "item_master_directory";
+  const designs = url.searchParams.get("view") === "designs";
+  // Designs page by keyset when the client sends a cursor or asks for one.
+  const keyset = designs && (url.searchParams.get("keyset") === "1" || url.searchParams.has("after"));
+  const after = keyset ? decodeCursor(url.searchParams.get("after"), ["id", "at"]) : null;
+  const directory = designs ? (keyset ? "item_design_directory_after" : "item_design_directory") : "item_master_directory";
   const data = await rpc(directory, {
     p_group: actor.businessGroupId,
     p_entity: entity,
     p_query: catalogueSearch(url.searchParams.get("q") || ""),
     p_category: catalogueSearch(url.searchParams.get("category") || ""),
-    p_offset: offset,
+    ...(keyset ? { p_after_at: after?.at ?? null, p_after_id: after?.id ?? null } : { p_offset: offset }),
   });
+  if (keyset) {
+    data.after = encodeCursor(data.cursor);
+    delete data.cursor;
+    data.next = data.after ? offset + 40 : null;
+  }
   let canCreate = false;
   try {
     await catalogueBranch(actor, entity, true);
