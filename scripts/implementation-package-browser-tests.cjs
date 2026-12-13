@@ -397,28 +397,17 @@ const doc = {
       exact: true,
     });
     await expect(custom).toBeVisible();
-    await custom
-      .getByRole("textbox", { name: "Item name", exact: true })
-      .fill("Requested lehenga");
-    await custom
-      .getByRole("textbox", { name: "Reference code", exact: true })
-      .fill("REF-LH12");
-    await custom
-      .getByRole("textbox", { name: "Colour", exact: true })
-      .fill("Maroon");
-    await custom
-      .getByRole("spinbutton", { name: "Quantity", exact: true })
-      .fill("2");
-    await custom
-      .getByRole("spinbutton", { name: "Estimated rate", exact: true })
-      .fill("8000");
-    await custom
-      .getByLabel("Fulfilment", { exact: true })
-      .selectOption("Source");
-    await custom
-      .getByRole("textbox", { name: "Instructions", exact: true })
-      .fill("Use original reference border");
-    await custom.getByRole("button", { name: "Use item", exact: true }).click();
+    await custom.getByLabel("Custom item name", { exact: true }).fill("Requested lehenga");
+    await custom.getByRole("button", { name: /^Reference design/ }).click();
+    const reference = page.getByRole("dialog", { name: "Reference design", exact: true });
+    await reference.getByLabel("Reference code", { exact: true }).fill("REF-LH12");
+    await reference.getByLabel("Requested colour", { exact: true }).fill("Maroon");
+    await reference.getByRole("button", { name: "Done", exact: true }).click();
+    await custom.getByLabel("Custom quantity", { exact: true }).fill("2");
+    await custom.getByLabel("Quoted price", { exact: true }).fill("8000");
+    await custom.getByRole("button", { name: "Source", exact: true }).click();
+    await custom.getByLabel("Requested changes", { exact: true }).fill("Use original reference border");
+    await custom.getByRole("button", { name: "Save custom item", exact: true }).click();
     await page
       .getByRole("button", { name: "Save sales order", exact: true })
       .click();
