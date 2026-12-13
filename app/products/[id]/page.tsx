@@ -1,5 +1,6 @@
 "use client";
 
+import { businessDateOf, businessToday } from "@/lib/threadflo/business-calendar";
 import { ChangeEvent, use, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -194,7 +195,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
   const [invoiceForm, setInvoiceForm] = useState({
     supplierId: firstSupplierId,
     invoiceNumber: "",
-    invoiceDate: new Date().toISOString().slice(0, 10),
+    invoiceDate: businessToday(),
     quantity: "1",
     unit: "pcs",
     rate: "",
@@ -304,7 +305,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
       setInvoiceForm({
         supplierId: p?.supplier_id || firstSupplierId,
         invoiceNumber: "",
-        invoiceDate: new Date().toISOString().slice(0, 10),
+        invoiceDate: businessToday(),
         quantity: String(versionQuantity),
         unit: versionUnit,
         rate: "",
@@ -426,13 +427,13 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     ...versions.map((version) => ({
       id: `version-${version.id}`,
       label: `Version ${version.version_number} · ${formatStatusLabel(version.stage)}`,
-      meta: version.created_at.slice(0, 10),
+      meta: businessDateOf(version.created_at),
       created_at: version.created_at,
     })),
     ...movements.map((movement) => ({
       id: `movement-${movement.id}`,
       label: `${movementBusinessLabel(movement.movement_type)} · ${movement.quantity}`,
-      meta: movement.created_at.slice(0, 10),
+      meta: businessDateOf(movement.created_at),
       created_at: movement.created_at,
     })),
     ...jobs.map((job) => ({
@@ -444,7 +445,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     ...productInteractions.map((interaction) => ({
       id: `interaction-${interaction.id}`,
       label: formatStatusLabel(interaction.interaction_type),
-      meta: interaction.reason || interaction.created_at.slice(0, 10),
+      meta: interaction.reason || businessDateOf(interaction.created_at),
       created_at: interaction.created_at,
     })),
   ].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 8);
@@ -455,7 +456,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
     setInvoiceForm({
       supplierId: p.supplier_id || firstSupplierId,
       invoiceNumber: "",
-      invoiceDate: new Date().toISOString().slice(0, 10),
+      invoiceDate: businessToday(),
       quantity: String(versionQuantity),
       unit: versionUnit,
       rate: "",
@@ -974,7 +975,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                   {media.filter((item) => item.purpose === "inward_photo" || item.purpose === "invoice").slice(0, 4).map((item) => (
                     <article key={item.id} className="rounded-2xl bg-white p-3 ring-1 ring-border">
                       <p className="font-semibold text-ink">{formatStatusLabel(item.typed_media_type || item.purpose)}</p>
-                      <p className="text-xs font-bold text-ink/45">{item.notes || item.uploaded_at.slice(0, 10)}</p>
+                      <p className="text-xs font-bold text-ink/45">{item.notes || businessDateOf(item.uploaded_at)}</p>
                     </article>
                   ))}
                   {!media.some((item) => item.purpose === "inward_photo" || item.purpose === "invoice") && <p className="rounded-2xl bg-white p-3 text-sm font-bold text-ink/45 ring-1 ring-border">No intake evidence attached.</p>}
@@ -1096,7 +1097,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                 {productionEvidence.slice(0, 8).map((item) => (
                   <article key={item.id} className="rounded-2xl bg-sageSoft p-3">
                     <p className="font-semibold text-ink">{formatStatusLabel(item.typed_media_type || item.purpose)}</p>
-                    <p className="mt-1 text-xs font-bold text-ink/45">{item.notes || item.uploaded_at.slice(0, 10)}</p>
+                    <p className="mt-1 text-xs font-bold text-ink/45">{item.notes || businessDateOf(item.uploaded_at)}</p>
                   </article>
                 ))}
                 {!productionEvidence.length && <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No production evidence attached.</p>}
@@ -1169,7 +1170,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                           <p className="text-sm font-bold text-ink/55">{location(movement.from_location_id)} to {location(movement.to_location_id)} · {movement.quantity}</p>
                           {movement.reason && <p className="text-xs font-bold text-ink/45">{movement.reason}</p>}
                         </div>
-                        <StatusBadge value={movement.created_at.slice(0, 10)} />
+                        <StatusBadge value={businessDateOf(movement.created_at)} />
                       </div>
                     </article>
                   )) : <p className="rounded-2xl bg-sageSoft p-4 text-sm font-bold text-ink/50">No inventory movements yet.</p>}
@@ -1251,7 +1252,7 @@ export default function ProductPassport({ params }: { params: Promise<{ id: stri
                 {productCartItems.map((item) => {
                   const cart = s.customerCarts.find((candidate) => candidate.id === item.customer_cart_id);
                   const customer = cart ? s.getCustomerPassport(cart.customer_passport_id) : null;
-                  return <article key={item.id} className="rounded-xl bg-sageSoft p-3"><p className="font-medium text-ink">{customer?.display_name || "Walk-in cart"}</p><p className="mt-1 text-xs font-medium text-ink/45">Added {item.created_at.slice(0, 10)} · {formatStatusLabel(item.status)}</p></article>;
+                  return <article key={item.id} className="rounded-xl bg-sageSoft p-3"><p className="font-medium text-ink">{customer?.display_name || "Walk-in cart"}</p><p className="mt-1 text-xs font-medium text-ink/45">Added {businessDateOf(item.created_at)} · {formatStatusLabel(item.status)}</p></article>;
                 })}
               </div>
             </section>}

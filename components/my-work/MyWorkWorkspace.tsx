@@ -1,5 +1,6 @@
 "use client";
 
+import { businessToday } from "@/lib/threadflo/business-calendar";
 import { ChangeEvent, Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Copy, ExternalLink, FileText, PackageCheck, Paperclip, Pencil, Printer, ScanLine, Trash2, X } from "lucide-react";
 import { MobileWorkerOS } from "@/components/mobile/MobileWorkerOS";
@@ -671,7 +672,7 @@ function PurchaseInvoiceForm({ form: _form, onOpenForm }: { form: OperationalFor
   const suppliers = s.parties.filter((party) => ["supplier", "manufacturer"].includes(party.party_type));
   const firstSupplier = suppliers[0] || s.parties[0];
   const defaultVoucherNo = "PUR/000708/26-27";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
 
   const makeRow = (product: (typeof s.products)[number], index: number): PurchaseEntryRow => {
     const item = product.item_master_id ? s.itemMasters.find((entry) => entry.id === product.item_master_id) : null;
@@ -1429,7 +1430,7 @@ type ReturnRow = { id: string; productId: string; itemCode: string; purchasedQty
 function PurchaseReturnForm({ form: _form }: { form: OperationalFormDefinition }) {
   const s = useOSStore();
   const firstPurchase = s.purchases[0];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
@@ -1619,7 +1620,7 @@ type IssueRow = { id: string; productId: string; itemCode: string; type: string;
 function JobIssueForm({ form: _form }: { form: OperationalFormDefinition }) {
   const s = useOSStore();
   const jobbers = s.parties.filter((party) => ["karigar", "tailor", "dyer", "finisher"].includes(party.party_type));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
@@ -1821,7 +1822,7 @@ type ReceiveRow = { id: string; itemName: string; issuedQty: number; unit: strin
 function JobReceiveForm({ form: _form }: { form: OperationalFormDefinition }) {
   const s = useOSStore();
   const firstSlip = s.jobIssueSlips[0];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
@@ -2012,7 +2013,7 @@ function GodownTransferForm({ form: _form }: { form: OperationalFormDefinition }
   const firstProduct = s.products[0];
   const defaultFrom = firstProduct?.current_location_id || s.locations[0]?.id || "";
   const defaultTo = s.locations.find((l) => l.id !== defaultFrom)?.id || s.locations[0]?.id || "";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
@@ -2188,7 +2189,7 @@ type SaleRow = { id: string; productId: string; itemCode: string; quantity: stri
 
 function SalesInvoiceForm({ form: _form }: { form: OperationalFormDefinition }) {
   const s = useOSStore();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
@@ -2411,7 +2412,7 @@ type SalesReturnRow = { id: string; productId: string; itemCode: string; soldQty
 function SalesReturnForm({ form: _form }: { form: OperationalFormDefinition }) {
   const s = useOSStore();
   const firstSale = s.saleEntries[0];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
   const [status, setStatus] = useState("");
   const [saving, setSaving] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);

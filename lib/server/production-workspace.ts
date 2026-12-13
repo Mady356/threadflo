@@ -1,3 +1,4 @@
+import { branchTimezone } from "@/lib/threadflo/business-calendar";
 import { assertDraftVisible, visibleProductionJob } from "./store-record-visibility";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { Pool } from "pg";
@@ -407,7 +408,7 @@ export async function productionWorkerPage(a: OperationalActor, entity: string,
   throw new AuthError("Worker history is not permitted for your role", 403);
  if (input.worker && !UUID.test(input.worker)) throw new AuthError("Invalid worker", 400);
  const [branch] = await productionLimitedRows("company_entities", { id: entity, business_group_id: a.businessGroupId }, { columns: "id,reporting_timezone", limit: 1 });
- const timezone = branch?.reporting_timezone || "UTC";
+ const timezone = branchTimezone(branch);
  const today = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
  const args = { p_actor: a.userId, p_group: a.businessGroupId, p_business: a.businessId, p_entity: entity, p_worker: input.worker || null, p_type: input.workType,
   p_filter: input.filter, p_query: input.query, p_offset: input.offset, p_limit: input.limit, p_today: today };

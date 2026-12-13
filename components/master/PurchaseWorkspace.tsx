@@ -1,5 +1,6 @@
 "use client";
 
+import { businessToday } from "@/lib/threadflo/business-calendar";
 import Link from "next/link";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { Barcode, Camera, FileText, FileUp, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
@@ -74,12 +75,12 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
     billNo: "",
     entryYear: "26-27",
     partyBillNo: "",
-    accountingDate: new Date().toISOString().slice(0, 10),
-    alternativeDate: new Date().toISOString().slice(0, 10),
+    accountingDate: businessToday(),
+    alternativeDate: businessToday(),
     supplierId: firstPurchaseParty?.id || "",
     companyEntityId: s.activeEntityId,
     invoiceNumber: "",
-    invoiceDate: new Date().toISOString().slice(0, 10),
+    invoiceDate: businessToday(),
     supplierGstin: firstPurchaseParty?.gstin || "",
     buyerGstin: s.companyEntities.find((entity) => entity.id === s.activeEntityId)?.gstin || "",
     godownId: s.locations[0]?.id || "",
@@ -102,8 +103,8 @@ export function PurchaseWorkspace({ initialTab = "purchases" }: { initialTab?: P
     billPrefix: "PRN",
     billNo: "",
     entryYear: "26-27",
-    accountingDate: new Date().toISOString().slice(0, 10),
-    alternativeDate: new Date().toISOString().slice(0, 10),
+    accountingDate: businessToday(),
+    alternativeDate: businessToday(),
     purchaseId: s.purchases[0]?.id || "",
     itemCode: s.purchaseLines[0]?.internal_code || s.purchaseLines[0]?.supplier_code || "",
     quantity: "1",

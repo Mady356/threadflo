@@ -25,6 +25,49 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 // scripts/inventory-integrity-tests.ts
 var import_strict = __toESM(require("node:assert/strict"));
 
+// lib/threadflo/business-calendar.ts
+var DEFAULT_BUSINESS_TIMEZONE = "Asia/Kolkata";
+var formatters = /* @__PURE__ */ new Map();
+function formatter(timeZone) {
+  let format = formatters.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
+    formatters.set(timeZone, format);
+  }
+  return format;
+}
+function isValidTimezone(value) {
+  if (typeof value !== "string" || !value.trim()) return false;
+  try {
+    formatter(value.trim());
+    return true;
+  } catch {
+    return false;
+  }
+}
+function businessTimezone(configured) {
+  return isValidTimezone(configured) ? configured.trim() : DEFAULT_BUSINESS_TIMEZONE;
+}
+function businessDateAt(instant, timeZone) {
+  const date = instant instanceof Date ? instant : new Date(instant);
+  if (Number.isNaN(date.getTime())) throw new RangeError("Invalid instant");
+  return formatter(businessTimezone(timeZone)).format(date);
+}
+var ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+function isCalendarDate(value) {
+  if (typeof value !== "string") return false;
+  const match = ISO_DATE.exec(value);
+  if (!match) return false;
+  const date = new Date(Date.UTC(+match[1], +match[2] - 1, +match[3]));
+  return date.getUTCFullYear() === +match[1] && date.getUTCMonth() === +match[2] - 1 && date.getUTCDate() === +match[3];
+}
+function businessDateOf(value, timeZone) {
+  if (!value) return "";
+  if (isCalendarDate(value)) return value;
+  const instant = new Date(value);
+  return Number.isNaN(instant.getTime()) ? String(value).slice(0, 10) : businessDateAt(instant, timeZone);
+}
+
 // lib/inventory/domain.ts
 var OWNED_STATUSES = ["in_stock", "reserved", "in_production"];
 var SALEABLE_STATUSES = ["in_stock", "reserved"];
@@ -264,7 +307,7 @@ function applySalesReturn(units, input) {
     status: "in_stock",
     cost_price: input.costPrice ?? null,
     selling_price: null,
-    received_date: input.createdAt.slice(0, 10),
+    received_date: businessDateOf(input.createdAt),
     created_at: input.createdAt
   };
   const next = [unit, ...units];

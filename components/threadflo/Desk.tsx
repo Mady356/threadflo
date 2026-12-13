@@ -1,4 +1,5 @@
 "use client";
+import { businessToday } from "@/lib/threadflo/business-calendar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Camera, ChevronDown, FileText, Scissors, Search, ShoppingCart } from "lucide-react";
@@ -157,7 +158,7 @@ export function ProductionBoard() {
   const store = useOSStore(), access = useOSAccess();
   const [filter, setFilter] = useState("Needs action");
   const [query, setQuery] = useState("");
-  const today = new Date().toISOString().slice(0, 10);
+  const today = businessToday();
   const canIssue = access.functionAccess.includes("job_issue");
   const jobs = store.jobs.filter((job) => {
     const product = store.products.find((item) => item.id === job.product_id);

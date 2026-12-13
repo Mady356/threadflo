@@ -1,4 +1,5 @@
 "use client";
+import { businessToday } from "@/lib/threadflo/business-calendar";
 import {businessNamingParts} from '@/lib/threadflo/item-naming';
 
 import Link from "next/link";
@@ -859,7 +860,7 @@ function InvoiceMappingDrawer({ selectedProductIds, onClose, onDone }: { selecte
   const [supplierMatchNote, setSupplierMatchNote] = useState("");
   const [gstin, setGstin] = useState("");
   const [invoiceNumber, setInvoiceNumber] = useState("");
-  const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().slice(0, 10));
+  const [invoiceDate, setInvoiceDate] = useState(businessToday());
   const [totalAmount, setTotalAmount] = useState("");
   const [taxAmount, setTaxAmount] = useState("");
   const [invoiceSummary, setInvoiceSummary] = useState<StructuredInvoiceSummary | null>(null);

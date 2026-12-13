@@ -1,5 +1,6 @@
 "use client";
 
+import { businessDateOf } from "@/lib/threadflo/business-calendar";
 import { useEffect, useState } from "react";
 import { FullScreenTask } from "@/components/threadflo/FullScreenTask";
 import { Button } from "@/components/threadflo/ui";
@@ -349,7 +350,7 @@ export function ItemTaxProfile({
                 </div>
                 <div>{profile.evidence}</div>
                 <small>
-                  {profile.reviewedAt?.slice(0, 10)} · Reviewer{" "}
+                  {businessDateOf(profile.reviewedAt)} · Reviewer{" "}
                   {profile.reviewedBy}
                 </small>
               </li>

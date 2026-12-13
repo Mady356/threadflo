@@ -1,5 +1,6 @@
 "use client";
 
+import { businessDateOf, businessToday } from "@/lib/threadflo/business-calendar";
 import { useParams } from "next/navigation";
 import { useOSStore } from "@/lib/os-store";
 
@@ -10,7 +11,7 @@ export default function PrintAlterationRequestPage() {
   const product = s.products.find((p) => p.id === request?.product_id) || s.products[0];
   const rows = [
     ["Business", s.businessGroup.name],
-    ["Date", request?.created_at?.slice(0, 10) || new Date().toISOString().slice(0, 10)],
+    ["Date", businessDateOf(request?.created_at) || businessToday()],
     ["Product", product?.title || "Product"],
     ["Request", request?.request_type || "Alteration"],
     ["Instructions", request?.instructions || "Customer alteration instructions"],

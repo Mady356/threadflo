@@ -1,3 +1,4 @@
+import { businessDateOf } from "./business-calendar";
 import type { Receipt, VisitRecord } from "./sales-visit";
 import { invoiceBalance } from "./sales-finance";
 import type { VoucherLine } from "./voucher-config";
@@ -89,7 +90,7 @@ export function invoicePaymentStatus(record: VisitRecord) {
 export function invoiceDate(value: unknown) {
   const date = String(value || "");
   if (!/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(date)) return date;
-  const parsed = new Date(`${date.slice(0, 10)}T12:00:00Z`);
+  const parsed = new Date(`${businessDateOf(date)}T12:00:00Z`);
   return Number.isFinite(parsed.getTime())
     ? parsed.toLocaleDateString("en-IN", {
         day: "numeric",
