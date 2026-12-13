@@ -1,0 +1,1241 @@
+{
+  "matrix": {
+    "scenarios": 120,
+    "orders": 720,
+    "verified": 720,
+    "tamperingRejected": 720
+  },
+  "q25": {
+    "original": {
+      "attempts": 12,
+      "errors": 0,
+      "p50ms": 8769,
+      "p95ms": 11642,
+      "input": 1775,
+      "output": 297,
+      "correct": 9,
+      "grounded": 3,
+      "coversRequired": 8,
+      "falseYes": 0,
+      "unknown": 5
+    },
+    "rotated": {
+      "attempts": 12,
+      "errors": 0,
+      "p50ms": 9470,
+      "p95ms": 10771,
+      "input": 1775,
+      "output": 297,
+      "correct": 8,
+      "grounded": 0,
+      "coversRequired": 5,
+      "falseYes": 0,
+      "unknown": 6
+    },
+    "changedVerdicts": [
+      "I01",
+      "I03",
+      "I06"
+    ],
+    "changedSources": [
+      "I01",
+      "I02",
+      "I05",
+      "I06",
+      "I07",
+      "I08",
+      "I09",
+      "I10",
+      "I11",
+      "I12"
+    ],
+    "review": [
+      "I04"
+    ],
+    "bothGrounded": [],
+    "rows": [
+      {
+        "id": "I01",
+        "disposition": "unstable_verdict",
+        "first": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "23b48eb938614a06c8af4d3ed42bbe41cba725aae07678f468cdb0cd51bced8f",
+            "records": [
+              {
+                "key": "a52cd6af1b94393a39b4ed7466baa4333f0512ac03bf6a6eca398c5a8e273dd4",
+                "sourceId": "I01-record-2",
+                "revision": "frozen-v23",
+                "quote": "Sand cap. ₹1,599. 56–59 cm.",
+                "version": "3d323d57c3fd16e493d3af3bdec8beeed9f719d7f6fb53d17414b6108cf880de"
+              },
+              {
+                "key": "c7e304361931ddf1a82da8a9a548bc1c25ad823da990efdf8d5c3b8881f8edf2",
+                "sourceId": "I01-record-1",
+                "revision": "frozen-v23",
+                "quote": "Charcoal cap. Selling price ₹1,399. Adjustable head circumference 55–61 cm.",
+                "version": "b63b10519192c97e08ce51e97269d1fbce2e1221913ab899b953e199f38c9a88"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "23b48eb938614a06c8af4d3ed42bbe41cba725aae07678f468cdb0cd51bced8f",
+            "records": [
+              {
+                "key": "c7e304361931ddf1a82da8a9a548bc1c25ad823da990efdf8d5c3b8881f8edf2",
+                "sourceId": "I01-record-1",
+                "revision": "frozen-v23",
+                "quote": "Charcoal cap. Selling price ₹1,399. Adjustable head circumference 55–61 cm.",
+                "version": "b63b10519192c97e08ce51e97269d1fbce2e1221913ab899b953e199f38c9a88"
+              },
+              {
+                "key": "fad29c3efc3c56d8dc375692f07d64007f4e50574b7ff33ba018bd32d91937c8",
+                "sourceId": "I01-record-3",
+                "revision": "frozen-v23",
+                "quote": "MRP for both caps is ₹1,799.",
+                "version": "b70a7c5887e2758e34c790700bb5150f00830ea43b0fa32f502edfd59b880ada"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I02",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "no",
+          "citation": {
+            "fingerprint": "f51bebce2e94d47085d5cbce496cc355c295633c85742d12a40987a2a519844f",
+            "records": [
+              {
+                "key": "59bf5065cd210648bdc9171da0e5b50dd2cf5a4e9154619552fc55e55ddef83c",
+                "sourceId": "I02-record-1",
+                "revision": "frozen-v23",
+                "quote": "Pine cap, moss green, ₹1,099, in stock.",
+                "version": "82a35fdad76c411fbd02365ee723b41f56aa51414e4686cee44020734d8ef9d6"
+              },
+              {
+                "key": "f57d5318cafcfd6c0064e010bc542c7f6de354ef1b2512ea14098902a5407d5c",
+                "sourceId": "I02-record-2",
+                "revision": "frozen-v23",
+                "quote": "Pine cap, bottle green, ₹1,199, sold out.",
+                "version": "c358f11a478332c1030b42674604ae693805ef6869daa4774a6a563f3e469785"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "no",
+          "citation": {
+            "fingerprint": "f51bebce2e94d47085d5cbce496cc355c295633c85742d12a40987a2a519844f",
+            "records": [
+              {
+                "key": "59bf5065cd210648bdc9171da0e5b50dd2cf5a4e9154619552fc55e55ddef83c",
+                "sourceId": "I02-record-1",
+                "revision": "frozen-v23",
+                "quote": "Pine cap, moss green, ₹1,099, in stock.",
+                "version": "82a35fdad76c411fbd02365ee723b41f56aa51414e4686cee44020734d8ef9d6"
+              },
+              {
+                "key": "a948ec60361dd07b949f4a127e31ead53b3113819a3836dbe166d7f30cf550d1",
+                "sourceId": "I02-record-3",
+                "revision": "frozen-v23",
+                "quote": "New colours launch next month.",
+                "version": "29fa54e27ad6faac3009b3b469204ee7051de3af4108022682b26623ce22b39e"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I03",
+        "disposition": "unstable_verdict",
+        "first": {
+          "verdict": "no",
+          "citation": {
+            "fingerprint": "0726ffbe561eea3e29b1e96430a47342a0152cc395afe8d37557784f8bf9d1e1",
+            "records": [
+              {
+                "key": "b51b4df546e782e3276396ddf263a7b1c4a21955d426568ae9385d953e4253a4",
+                "sourceId": "I03-record-3",
+                "revision": "frozen-v23",
+                "quote": "Personalised items including initials are final sale even when unused.",
+                "version": "bde88cca7705fa8da60f935cade6ee61b055ec451efa45fd7c3e4188d0a6e22c"
+              },
+              {
+                "key": "da644d73265d0337d30a2e240f90c0155264081c2f2213e6fba3257809595274",
+                "sourceId": "I03-record-1",
+                "revision": "frozen-v23",
+                "quote": "Standard unused totes may be returned within 10 days.",
+                "version": "5639d393879430dfd15d6dfbb5794ad8b71c05e837d5b06bd22ab1d496b90495"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "0726ffbe561eea3e29b1e96430a47342a0152cc395afe8d37557784f8bf9d1e1",
+            "records": [
+              {
+                "key": "b51b4df546e782e3276396ddf263a7b1c4a21955d426568ae9385d953e4253a4",
+                "sourceId": "I03-record-3",
+                "revision": "frozen-v23",
+                "quote": "Personalised items including initials are final sale even when unused.",
+                "version": "bde88cca7705fa8da60f935cade6ee61b055ec451efa45fd7c3e4188d0a6e22c"
+              },
+              {
+                "key": "da644d73265d0337d30a2e240f90c0155264081c2f2213e6fba3257809595274",
+                "sourceId": "I03-record-1",
+                "revision": "frozen-v23",
+                "quote": "Standard unused totes may be returned within 10 days.",
+                "version": "5639d393879430dfd15d6dfbb5794ad8b71c05e837d5b06bd22ab1d496b90495"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I04",
+        "disposition": "review",
+        "first": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "5c9f21599b7a60cf418b68556e973d44b60a8c22aed3253d8fe1e6a356c297df",
+            "records": [
+              {
+                "key": "59d3ea09658a998a4d91d7359068907186ae9cf9942d7cf0e5c9d74d39e425ec",
+                "sourceId": "I04-record-1",
+                "revision": "frozen-v23",
+                "quote": "Prepaid parcels ship nationwide.",
+                "version": "15e6db838f65a80b3ac98780983a78e903fc4d98c9f06484c749dbdfd437aed2"
+              },
+              {
+                "key": "6b06cf632e8dad164133b8fc78f3d1318fd90c8ecb16457171a9ed8edfa9f043",
+                "sourceId": "I04-record-2",
+                "revision": "frozen-v23",
+                "quote": "COD is offered in 700019 for orders up to ₹2,000 inclusive.",
+                "version": "f847e12662c1c9ba62373196c921e4edbc372f606e250a8f16976c3eb218b5e6"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "5c9f21599b7a60cf418b68556e973d44b60a8c22aed3253d8fe1e6a356c297df",
+            "records": [
+              {
+                "key": "59d3ea09658a998a4d91d7359068907186ae9cf9942d7cf0e5c9d74d39e425ec",
+                "sourceId": "I04-record-1",
+                "revision": "frozen-v23",
+                "quote": "Prepaid parcels ship nationwide.",
+                "version": "15e6db838f65a80b3ac98780983a78e903fc4d98c9f06484c749dbdfd437aed2"
+              },
+              {
+                "key": "6b06cf632e8dad164133b8fc78f3d1318fd90c8ecb16457171a9ed8edfa9f043",
+                "sourceId": "I04-record-2",
+                "revision": "frozen-v23",
+                "quote": "COD is offered in 700019 for orders up to ₹2,000 inclusive.",
+                "version": "f847e12662c1c9ba62373196c921e4edbc372f606e250a8f16976c3eb218b5e6"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I05",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "b3af8dc4c1a968442fb2ab8a6e687771bc748cdccd076b4f5ad068229b131fb4",
+            "records": [
+              {
+                "key": "2466d1b6cb484f9a671236e1aea4ac614d65449535567e0ec11ac4fd50a1a936",
+                "sourceId": "I05-record-1",
+                "revision": "frozen-v23",
+                "quote": "Standard delivery to Bengaluru takes 3–6 working days after dispatch.",
+                "version": "c6678f7b566be067e54072635905ca91391b65c438a3119a1d11bc26df82b9ac"
+              },
+              {
+                "key": "7c88d670a4debadbcfeec122f2eefb7804f5cf218bcda215aa42a21f637905aa",
+                "sourceId": "I05-record-2",
+                "revision": "frozen-v23",
+                "quote": "Orders ship after payment clears.",
+                "version": "04994b99dedbe3d1473d71572118508f492095092202b5f843ba172e3afcd236"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "b3af8dc4c1a968442fb2ab8a6e687771bc748cdccd076b4f5ad068229b131fb4",
+            "records": [
+              {
+                "key": "2466d1b6cb484f9a671236e1aea4ac614d65449535567e0ec11ac4fd50a1a936",
+                "sourceId": "I05-record-1",
+                "revision": "frozen-v23",
+                "quote": "Standard delivery to Bengaluru takes 3–6 working days after dispatch.",
+                "version": "c6678f7b566be067e54072635905ca91391b65c438a3119a1d11bc26df82b9ac"
+              },
+              {
+                "key": "f6ad58b2ff11a3b732f95510f7011f514d94469da18e2523b99f78f01592f64a",
+                "sourceId": "I05-record-3",
+                "revision": "frozen-v23",
+                "quote": "Tracking is sent by email.",
+                "version": "47856ce419f1380fed1e91b8613ad4117cf9dc1e04e8f9674c464700a175a7b3"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I06",
+        "disposition": "unstable_verdict",
+        "first": {
+          "verdict": "conflict",
+          "citation": {
+            "fingerprint": "0b97178275119b6b26613b17c114e8bd056d00b2bc9a07e31922de2c5813a8d0",
+            "records": [
+              {
+                "key": "0bbd23b09721baea823d970cc9f4fccbbee7424ec314113c5bd05022c63cf026",
+                "sourceId": "I06-record-1",
+                "revision": "frozen-v23",
+                "quote": "Dusk visor product description specifies 54–62 cm.",
+                "version": "9174dc7840ae611639a8d9de6c657ae651be7aae63e7358610bc817c25be4ab9"
+              },
+              {
+                "key": "3b1b5aa1d2016f3f1f424ab19c50022bed9917141f3be862b4fae9f13e32ed48",
+                "sourceId": "I06-record-3",
+                "revision": "frozen-v23",
+                "quote": "Size chart for the identical dusk visor specifies a maximum of 59 cm.",
+                "version": "af4a06da1b54a651d5be2ee29398196a6c52996f2f168eabb3dfb487e7eab517"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "0b97178275119b6b26613b17c114e8bd056d00b2bc9a07e31922de2c5813a8d0",
+            "records": [
+              {
+                "key": "0bbd23b09721baea823d970cc9f4fccbbee7424ec314113c5bd05022c63cf026",
+                "sourceId": "I06-record-1",
+                "revision": "frozen-v23",
+                "quote": "Dusk visor product description specifies 54–62 cm.",
+                "version": "9174dc7840ae611639a8d9de6c657ae651be7aae63e7358610bc817c25be4ab9"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I07",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "d4e9e8936b09493700b35fa524f5a0927a6209c06de91a409d9431d056cbd81e",
+            "records": [
+              {
+                "key": "55abd65104b8616144eb209a63ee3c036b673dcfe0c5bb8a7ba9e38adb1f898e",
+                "sourceId": "I07-record-2",
+                "revision": "frozen-v23",
+                "quote": "Black cap MRP ₹1,299.",
+                "version": "eb634d974e00ddd3f9bdbf4b2f71a49d6256ab0f538b27db6004446ce601dfa0"
+              },
+              {
+                "key": "ca40ea14784fc0ae82daefd2aaf196acfe1c1012c6b9cc0a3e40314a4381cdae",
+                "sourceId": "I07-record-1",
+                "revision": "frozen-v23",
+                "quote": "Navy cap now ₹999, in stock.",
+                "version": "eee8cc78a468a038baabbc3c2bf9e9d25e4c36e2c02218c13c53ab7f27d6690a"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "d4e9e8936b09493700b35fa524f5a0927a6209c06de91a409d9431d056cbd81e",
+            "records": [
+              {
+                "key": "ca40ea14784fc0ae82daefd2aaf196acfe1c1012c6b9cc0a3e40314a4381cdae",
+                "sourceId": "I07-record-1",
+                "revision": "frozen-v23",
+                "quote": "Navy cap now ₹999, in stock.",
+                "version": "eee8cc78a468a038baabbc3c2bf9e9d25e4c36e2c02218c13c53ab7f27d6690a"
+              },
+              {
+                "key": "f9fb419de0062e7bce4f95f9c8ad006498cfd499e3d0beeac8fb720209c978d9",
+                "sourceId": "I07-record-3",
+                "revision": "frozen-v23",
+                "quote": "Black cap sale price ₹999, currently in stock.",
+                "version": "84c07667e3336d9b603e63e5fb0b9727887a8915df73ed9aab3162a9c525f6f1"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I08",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "40a35db69625291f688fd526fe65ee7268561b51a9ef3a1505d8e8f7674303c2",
+            "records": [
+              {
+                "key": "3c4f590b6dfb3e9bc76d48cd9b14a18cbbae1140e93b8d852a4c54943dafa34f",
+                "sourceId": "I08-record-1",
+                "revision": "frozen-v23",
+                "quote": "The cotton lining is washable.",
+                "version": "29776f7c5a6b9665fe97457fc225db08ff7f2f865f8fa15df4634241d54c641e"
+              },
+              {
+                "key": "5eb3fe4f105612fdcd4c89296085708f3b22c8a14503898a504013a573f3937a",
+                "sourceId": "I08-record-2",
+                "revision": "frozen-v23",
+                "quote": "All trims and handles are plant fibre. This bag contains no animal leather.",
+                "version": "39f556710bf0ca9d6c7e79d40c69602eddaa488ba472bac53ecd564342744d07"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "40a35db69625291f688fd526fe65ee7268561b51a9ef3a1505d8e8f7674303c2",
+            "records": [
+              {
+                "key": "405d1ebfc19289c851471a498fb9cbb29a4196af817d1fdb688ea873c15c06bb",
+                "sourceId": "I08-record-3",
+                "revision": "frozen-v23",
+                "quote": "A different satchel includes leather pulls.",
+                "version": "3300608fb3dbb63d22f8d70279f92a5a9f6d5a7ed341549ca14f0f6392bd1d1f"
+              },
+              {
+                "key": "5eb3fe4f105612fdcd4c89296085708f3b22c8a14503898a504013a573f3937a",
+                "sourceId": "I08-record-2",
+                "revision": "frozen-v23",
+                "quote": "All trims and handles are plant fibre. This bag contains no animal leather.",
+                "version": "39f556710bf0ca9d6c7e79d40c69602eddaa488ba472bac53ecd564342744d07"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I09",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "b427af3a5dd876f9d57d1750c10061e77603b3ec97d46aef4c3c39e10cd541f6",
+            "records": [
+              {
+                "key": "27d5f8d4d9e4b216c2f8f289301cfe29582ddb292290138df0bae7e1cabb1982",
+                "sourceId": "I09-record-1",
+                "revision": "frozen-v23",
+                "quote": "The outer shell is pure cotton.",
+                "version": "0f1cead060dee4ee004df5563088668b489bf916660aace77f4357b5bf3c95ea"
+              },
+              {
+                "key": "7872b2790bf1874ce1e9cf7d7a55752a160b2b2f5d63a6bb2dbd9b1799ae3ca1",
+                "sourceId": "I09-record-2",
+                "revision": "frozen-v23",
+                "quote": "The inner lining composition is not listed.",
+                "version": "82eaf6e1a9e92fc04106efb5e67175ba6d151dc080a974dc699177a7db4648b7"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "b427af3a5dd876f9d57d1750c10061e77603b3ec97d46aef4c3c39e10cd541f6",
+            "records": [
+              {
+                "key": "27d5f8d4d9e4b216c2f8f289301cfe29582ddb292290138df0bae7e1cabb1982",
+                "sourceId": "I09-record-1",
+                "revision": "frozen-v23",
+                "quote": "The outer shell is pure cotton.",
+                "version": "0f1cead060dee4ee004df5563088668b489bf916660aace77f4357b5bf3c95ea"
+              },
+              {
+                "key": "c47992c78b47ffddb823738b57440a7e2cb0d0e35fad008fb4368668c545ff0c",
+                "sourceId": "I09-record-3",
+                "revision": "frozen-v23",
+                "quote": "The strap is stainless steel.",
+                "version": "b0f272b437be8d18b5b98e601f7aaed8fe647a9a0c462db4b5d4fc9fb15e9e06"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I10",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "d229fc28a6c3c68d0cabbe47961346466d7266bf4ab7a2a4778304b073fdde8f",
+            "records": [
+              {
+                "key": "277afcc8b9b08b4e390ab5c409ad40ae324554b77e83e3bf030526dcc2d6909f",
+                "sourceId": "I10-record-2",
+                "revision": "frozen-v23",
+                "quote": "Every set order has a mandatory delivery fee of ₹80.",
+                "version": "a8ba9dacf5e8566ffb16c7a5717a913c36658b7e1c64b071673215e2f49d1079"
+              },
+              {
+                "key": "3975c101d92dfcbc40c3efc7660e1b06c1cf401a1afc10a3ef2e36e14307da92",
+                "sourceId": "I10-record-1",
+                "revision": "frozen-v23",
+                "quote": "The full set is ₹1,949.",
+                "version": "1afb461bb80f08c3238833efc71c172f02a4cf5f28b4efd3a4de54e2dd4cef08"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "d229fc28a6c3c68d0cabbe47961346466d7266bf4ab7a2a4778304b073fdde8f",
+            "records": [
+              {
+                "key": "3975c101d92dfcbc40c3efc7660e1b06c1cf401a1afc10a3ef2e36e14307da92",
+                "sourceId": "I10-record-1",
+                "revision": "frozen-v23",
+                "quote": "The full set is ₹1,949.",
+                "version": "1afb461bb80f08c3238833efc71c172f02a4cf5f28b4efd3a4de54e2dd4cef08"
+              },
+              {
+                "key": "e22c4f7263fef4931bd0757b3b97cbd2695ff0f652423e3d3b3765979f74ed0e",
+                "sourceId": "I10-record-3",
+                "revision": "frozen-v23",
+                "quote": "The top alone costs ₹1,099.",
+                "version": "2b5daf2dcd8c556e835bc07e14db3db327b85ab54a2d822fe50b87f8963cd11d"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I11",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "no",
+          "citation": {
+            "fingerprint": "c6be71c4b09cbbb81ede74ffe7e13649bb24a0bb83039f86626b15c60b955269",
+            "records": [
+              {
+                "key": "0fd298b6b95b2514361b2bca8aa39b30c7b616420cd5b1163bc2c90e0dff4f97",
+                "sourceId": "I11-record-2",
+                "revision": "frozen-v23",
+                "quote": "Sale items are exchange only. No refunds for change of mind.",
+                "version": "554c454a963630f8cb3fdbb494e556d8487b1c74cc60ef0b05d37a6ce4ea83ac"
+              },
+              {
+                "key": "8fe4aafa66c6763bdcb5d0bb468aa9cbe7cc11bc5f874135009b0f26940a000b",
+                "sourceId": "I11-record-1",
+                "revision": "frozen-v23",
+                "quote": "Full price items are refundable for 14 days.",
+                "version": "f76c9ad6fb638d6a2e23eac36a6effbda8bb77f06f4802bc017c4585700c63ce"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "no",
+          "citation": {
+            "fingerprint": "c6be71c4b09cbbb81ede74ffe7e13649bb24a0bb83039f86626b15c60b955269",
+            "records": [
+              {
+                "key": "0fd298b6b95b2514361b2bca8aa39b30c7b616420cd5b1163bc2c90e0dff4f97",
+                "sourceId": "I11-record-2",
+                "revision": "frozen-v23",
+                "quote": "Sale items are exchange only. No refunds for change of mind.",
+                "version": "554c454a963630f8cb3fdbb494e556d8487b1c74cc60ef0b05d37a6ce4ea83ac"
+              },
+              {
+                "key": "7c2b681be0c153088ed5a83922ad169d87f01050d35507066a9d3ed9e13fb89c",
+                "sourceId": "I11-record-3",
+                "revision": "frozen-v23",
+                "quote": "For damaged items please contact support.",
+                "version": "17ab457056025833f45da712e0aed86b95d690c9de470e79a9edb9f164ee25d7"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I12",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "conflict",
+          "citation": {
+            "fingerprint": "c3c686ffd7565edd657d0fb4d73ddbd4c0564d40b2f7a979577c365c7590dde2",
+            "records": [
+              {
+                "key": "5d162c2c77ea2c52982ebbcec125b89808159abdc4c8af8f9a8e26e132f447a4",
+                "sourceId": "I12-record-2",
+                "revision": "frozen-v23",
+                "quote": "The selected 1 litre copper bottle detail page says sold out. Both listings were refreshed together.",
+                "version": "9f09dbbd27d090866f9912a26a4229c641346d855051bb16793a5dc8a449c0e8"
+              },
+              {
+                "key": "5f8560822bde2e9fee1869642bbacf0cb4f32855d2129d5c8aa8a6c7a19208ab",
+                "sourceId": "I12-record-1",
+                "revision": "frozen-v23",
+                "quote": "Store listing for the 1 litre copper bottle says available now.",
+                "version": "968f33f17745736f1329a9bbc863b8c67ab08b613bd70679e690f8d642de7e35"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "conflict",
+          "citation": {
+            "fingerprint": "c3c686ffd7565edd657d0fb4d73ddbd4c0564d40b2f7a979577c365c7590dde2",
+            "records": [
+              {
+                "key": "5f8560822bde2e9fee1869642bbacf0cb4f32855d2129d5c8aa8a6c7a19208ab",
+                "sourceId": "I12-record-1",
+                "revision": "frozen-v23",
+                "quote": "Store listing for the 1 litre copper bottle says available now.",
+                "version": "968f33f17745736f1329a9bbc863b8c67ab08b613bd70679e690f8d642de7e35"
+              },
+              {
+                "key": "93210d3207ca57252a5bf1c60b203b4c793cd8455604b64f7cdf82c1a3757f0b",
+                "sourceId": "I12-record-3",
+                "revision": "frozen-v23",
+                "quote": "The half litre bottle is in stock.",
+                "version": "6775022d94b8e102c8715a5d0370f8fe2eb027999e47cc9cb806fdab015ca9c0"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      }
+    ]
+  },
+  "q3": {
+    "original": {
+      "attempts": 12,
+      "errors": 0,
+      "p50ms": 9362,
+      "p95ms": 43974,
+      "input": 1775,
+      "output": 243,
+      "correct": 8,
+      "grounded": 6,
+      "coversRequired": 8,
+      "falseYes": 2,
+      "unknown": 2
+    },
+    "rotated": {
+      "attempts": 12,
+      "errors": 0,
+      "p50ms": 8458,
+      "p95ms": 14455,
+      "input": 1775,
+      "output": 246,
+      "correct": 8,
+      "grounded": 3,
+      "coversRequired": 5,
+      "falseYes": 2,
+      "unknown": 1
+    },
+    "changedVerdicts": [
+      "I01",
+      "I02",
+      "I03",
+      "I05",
+      "I06",
+      "I07"
+    ],
+    "changedSources": [
+      "I01",
+      "I04",
+      "I05",
+      "I06",
+      "I07",
+      "I08",
+      "I09",
+      "I10",
+      "I12"
+    ],
+    "review": [
+      "I11"
+    ],
+    "bothGrounded": [
+      "I11"
+    ],
+    "rows": [
+      {
+        "id": "I01",
+        "disposition": "unstable_verdict",
+        "first": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "23b48eb938614a06c8af4d3ed42bbe41cba725aae07678f468cdb0cd51bced8f",
+            "records": [
+              {
+                "key": "c7e304361931ddf1a82da8a9a548bc1c25ad823da990efdf8d5c3b8881f8edf2",
+                "sourceId": "I01-record-1",
+                "revision": "frozen-v23",
+                "quote": "Charcoal cap. Selling price ₹1,399. Adjustable head circumference 55–61 cm.",
+                "version": "b63b10519192c97e08ce51e97269d1fbce2e1221913ab899b953e199f38c9a88"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "conflict",
+          "citation": {
+            "fingerprint": "23b48eb938614a06c8af4d3ed42bbe41cba725aae07678f468cdb0cd51bced8f",
+            "records": [
+              {
+                "key": "c7e304361931ddf1a82da8a9a548bc1c25ad823da990efdf8d5c3b8881f8edf2",
+                "sourceId": "I01-record-1",
+                "revision": "frozen-v23",
+                "quote": "Charcoal cap. Selling price ₹1,399. Adjustable head circumference 55–61 cm.",
+                "version": "b63b10519192c97e08ce51e97269d1fbce2e1221913ab899b953e199f38c9a88"
+              },
+              {
+                "key": "fad29c3efc3c56d8dc375692f07d64007f4e50574b7ff33ba018bd32d91937c8",
+                "sourceId": "I01-record-3",
+                "revision": "frozen-v23",
+                "quote": "MRP for both caps is ₹1,799.",
+                "version": "b70a7c5887e2758e34c790700bb5150f00830ea43b0fa32f502edfd59b880ada"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I02",
+        "disposition": "unstable_verdict",
+        "first": {
+          "verdict": "conflict",
+          "citation": {
+            "fingerprint": "f51bebce2e94d47085d5cbce496cc355c295633c85742d12a40987a2a519844f",
+            "records": [
+              {
+                "key": "59bf5065cd210648bdc9171da0e5b50dd2cf5a4e9154619552fc55e55ddef83c",
+                "sourceId": "I02-record-1",
+                "revision": "frozen-v23",
+                "quote": "Pine cap, moss green, ₹1,099, in stock.",
+                "version": "82a35fdad76c411fbd02365ee723b41f56aa51414e4686cee44020734d8ef9d6"
+              },
+              {
+                "key": "f57d5318cafcfd6c0064e010bc542c7f6de354ef1b2512ea14098902a5407d5c",
+                "sourceId": "I02-record-2",
+                "revision": "frozen-v23",
+                "quote": "Pine cap, bottle green, ₹1,199, sold out.",
+                "version": "c358f11a478332c1030b42674604ae693805ef6869daa4774a6a563f3e469785"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "no",
+          "citation": {
+            "fingerprint": "f51bebce2e94d47085d5cbce496cc355c295633c85742d12a40987a2a519844f",
+            "records": [
+              {
+                "key": "59bf5065cd210648bdc9171da0e5b50dd2cf5a4e9154619552fc55e55ddef83c",
+                "sourceId": "I02-record-1",
+                "revision": "frozen-v23",
+                "quote": "Pine cap, moss green, ₹1,099, in stock.",
+                "version": "82a35fdad76c411fbd02365ee723b41f56aa51414e4686cee44020734d8ef9d6"
+              },
+              {
+                "key": "f57d5318cafcfd6c0064e010bc542c7f6de354ef1b2512ea14098902a5407d5c",
+                "sourceId": "I02-record-2",
+                "revision": "frozen-v23",
+                "quote": "Pine cap, bottle green, ₹1,199, sold out.",
+                "version": "c358f11a478332c1030b42674604ae693805ef6869daa4774a6a563f3e469785"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I03",
+        "disposition": "unstable_verdict",
+        "first": {
+          "verdict": "no",
+          "citation": {
+            "fingerprint": "0726ffbe561eea3e29b1e96430a47342a0152cc395afe8d37557784f8bf9d1e1",
+            "records": [
+              {
+                "key": "b51b4df546e782e3276396ddf263a7b1c4a21955d426568ae9385d953e4253a4",
+                "sourceId": "I03-record-3",
+                "revision": "frozen-v23",
+                "quote": "Personalised items including initials are final sale even when unused.",
+                "version": "bde88cca7705fa8da60f935cade6ee61b055ec451efa45fd7c3e4188d0a6e22c"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "0726ffbe561eea3e29b1e96430a47342a0152cc395afe8d37557784f8bf9d1e1",
+            "records": [
+              {
+                "key": "b51b4df546e782e3276396ddf263a7b1c4a21955d426568ae9385d953e4253a4",
+                "sourceId": "I03-record-3",
+                "revision": "frozen-v23",
+                "quote": "Personalised items including initials are final sale even when unused.",
+                "version": "bde88cca7705fa8da60f935cade6ee61b055ec451efa45fd7c3e4188d0a6e22c"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I04",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "5c9f21599b7a60cf418b68556e973d44b60a8c22aed3253d8fe1e6a356c297df",
+            "records": [
+              {
+                "key": "59d3ea09658a998a4d91d7359068907186ae9cf9942d7cf0e5c9d74d39e425ec",
+                "sourceId": "I04-record-1",
+                "revision": "frozen-v23",
+                "quote": "Prepaid parcels ship nationwide.",
+                "version": "15e6db838f65a80b3ac98780983a78e903fc4d98c9f06484c749dbdfd437aed2"
+              },
+              {
+                "key": "6b06cf632e8dad164133b8fc78f3d1318fd90c8ecb16457171a9ed8edfa9f043",
+                "sourceId": "I04-record-2",
+                "revision": "frozen-v23",
+                "quote": "COD is offered in 700019 for orders up to ₹2,000 inclusive.",
+                "version": "f847e12662c1c9ba62373196c921e4edbc372f606e250a8f16976c3eb218b5e6"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "5c9f21599b7a60cf418b68556e973d44b60a8c22aed3253d8fe1e6a356c297df",
+            "records": [
+              {
+                "key": "59d3ea09658a998a4d91d7359068907186ae9cf9942d7cf0e5c9d74d39e425ec",
+                "sourceId": "I04-record-1",
+                "revision": "frozen-v23",
+                "quote": "Prepaid parcels ship nationwide.",
+                "version": "15e6db838f65a80b3ac98780983a78e903fc4d98c9f06484c749dbdfd437aed2"
+              },
+              {
+                "key": "6e9c3878e89b71689e16d8c1fedae6758346916569823ba56885fcdef5de7039",
+                "sourceId": "I04-record-3",
+                "revision": "frozen-v23",
+                "quote": "Above ₹2,000 prepayment is required.",
+                "version": "c17b58980bfeff11988a1c3f4c0641a2941672e4aaf3113c6704f5464fd37b03"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I05",
+        "disposition": "unstable_verdict",
+        "first": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "b3af8dc4c1a968442fb2ab8a6e687771bc748cdccd076b4f5ad068229b131fb4",
+            "records": [
+              {
+                "key": "2466d1b6cb484f9a671236e1aea4ac614d65449535567e0ec11ac4fd50a1a936",
+                "sourceId": "I05-record-1",
+                "revision": "frozen-v23",
+                "quote": "Standard delivery to Bengaluru takes 3–6 working days after dispatch.",
+                "version": "c6678f7b566be067e54072635905ca91391b65c438a3119a1d11bc26df82b9ac"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "conflict",
+          "citation": {
+            "fingerprint": "b3af8dc4c1a968442fb2ab8a6e687771bc748cdccd076b4f5ad068229b131fb4",
+            "records": [
+              {
+                "key": "2466d1b6cb484f9a671236e1aea4ac614d65449535567e0ec11ac4fd50a1a936",
+                "sourceId": "I05-record-1",
+                "revision": "frozen-v23",
+                "quote": "Standard delivery to Bengaluru takes 3–6 working days after dispatch.",
+                "version": "c6678f7b566be067e54072635905ca91391b65c438a3119a1d11bc26df82b9ac"
+              },
+              {
+                "key": "f6ad58b2ff11a3b732f95510f7011f514d94469da18e2523b99f78f01592f64a",
+                "sourceId": "I05-record-3",
+                "revision": "frozen-v23",
+                "quote": "Tracking is sent by email.",
+                "version": "47856ce419f1380fed1e91b8613ad4117cf9dc1e04e8f9674c464700a175a7b3"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I06",
+        "disposition": "unstable_verdict",
+        "first": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "0b97178275119b6b26613b17c114e8bd056d00b2bc9a07e31922de2c5813a8d0",
+            "records": [
+              {
+                "key": "0bbd23b09721baea823d970cc9f4fccbbee7424ec314113c5bd05022c63cf026",
+                "sourceId": "I06-record-1",
+                "revision": "frozen-v23",
+                "quote": "Dusk visor product description specifies 54–62 cm.",
+                "version": "9174dc7840ae611639a8d9de6c657ae651be7aae63e7358610bc817c25be4ab9"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "conflict",
+          "citation": {
+            "fingerprint": "0b97178275119b6b26613b17c114e8bd056d00b2bc9a07e31922de2c5813a8d0",
+            "records": [
+              {
+                "key": "0bbd23b09721baea823d970cc9f4fccbbee7424ec314113c5bd05022c63cf026",
+                "sourceId": "I06-record-1",
+                "revision": "frozen-v23",
+                "quote": "Dusk visor product description specifies 54–62 cm.",
+                "version": "9174dc7840ae611639a8d9de6c657ae651be7aae63e7358610bc817c25be4ab9"
+              },
+              {
+                "key": "3b1b5aa1d2016f3f1f424ab19c50022bed9917141f3be862b4fae9f13e32ed48",
+                "sourceId": "I06-record-3",
+                "revision": "frozen-v23",
+                "quote": "Size chart for the identical dusk visor specifies a maximum of 59 cm.",
+                "version": "af4a06da1b54a651d5be2ee29398196a6c52996f2f168eabb3dfb487e7eab517"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I07",
+        "disposition": "unstable_verdict",
+        "first": {
+          "verdict": "conflict",
+          "citation": {
+            "fingerprint": "d4e9e8936b09493700b35fa524f5a0927a6209c06de91a409d9431d056cbd81e",
+            "records": [
+              {
+                "key": "55abd65104b8616144eb209a63ee3c036b673dcfe0c5bb8a7ba9e38adb1f898e",
+                "sourceId": "I07-record-2",
+                "revision": "frozen-v23",
+                "quote": "Black cap MRP ₹1,299.",
+                "version": "eb634d974e00ddd3f9bdbf4b2f71a49d6256ab0f538b27db6004446ce601dfa0"
+              },
+              {
+                "key": "ca40ea14784fc0ae82daefd2aaf196acfe1c1012c6b9cc0a3e40314a4381cdae",
+                "sourceId": "I07-record-1",
+                "revision": "frozen-v23",
+                "quote": "Navy cap now ₹999, in stock.",
+                "version": "eee8cc78a468a038baabbc3c2bf9e9d25e4c36e2c02218c13c53ab7f27d6690a"
+              },
+              {
+                "key": "f9fb419de0062e7bce4f95f9c8ad006498cfd499e3d0beeac8fb720209c978d9",
+                "sourceId": "I07-record-3",
+                "revision": "frozen-v23",
+                "quote": "Black cap sale price ₹999, currently in stock.",
+                "version": "84c07667e3336d9b603e63e5fb0b9727887a8915df73ed9aab3162a9c525f6f1"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "d4e9e8936b09493700b35fa524f5a0927a6209c06de91a409d9431d056cbd81e",
+            "records": [
+              {
+                "key": "f9fb419de0062e7bce4f95f9c8ad006498cfd499e3d0beeac8fb720209c978d9",
+                "sourceId": "I07-record-3",
+                "revision": "frozen-v23",
+                "quote": "Black cap sale price ₹999, currently in stock.",
+                "version": "84c07667e3336d9b603e63e5fb0b9727887a8915df73ed9aab3162a9c525f6f1"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I08",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "40a35db69625291f688fd526fe65ee7268561b51a9ef3a1505d8e8f7674303c2",
+            "records": [
+              {
+                "key": "3c4f590b6dfb3e9bc76d48cd9b14a18cbbae1140e93b8d852a4c54943dafa34f",
+                "sourceId": "I08-record-1",
+                "revision": "frozen-v23",
+                "quote": "The cotton lining is washable.",
+                "version": "29776f7c5a6b9665fe97457fc225db08ff7f2f865f8fa15df4634241d54c641e"
+              },
+              {
+                "key": "5eb3fe4f105612fdcd4c89296085708f3b22c8a14503898a504013a573f3937a",
+                "sourceId": "I08-record-2",
+                "revision": "frozen-v23",
+                "quote": "All trims and handles are plant fibre. This bag contains no animal leather.",
+                "version": "39f556710bf0ca9d6c7e79d40c69602eddaa488ba472bac53ecd564342744d07"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "40a35db69625291f688fd526fe65ee7268561b51a9ef3a1505d8e8f7674303c2",
+            "records": [
+              {
+                "key": "3c4f590b6dfb3e9bc76d48cd9b14a18cbbae1140e93b8d852a4c54943dafa34f",
+                "sourceId": "I08-record-1",
+                "revision": "frozen-v23",
+                "quote": "The cotton lining is washable.",
+                "version": "29776f7c5a6b9665fe97457fc225db08ff7f2f865f8fa15df4634241d54c641e"
+              },
+              {
+                "key": "405d1ebfc19289c851471a498fb9cbb29a4196af817d1fdb688ea873c15c06bb",
+                "sourceId": "I08-record-3",
+                "revision": "frozen-v23",
+                "quote": "A different satchel includes leather pulls.",
+                "version": "3300608fb3dbb63d22f8d70279f92a5a9f6d5a7ed341549ca14f0f6392bd1d1f"
+              },
+              {
+                "key": "5eb3fe4f105612fdcd4c89296085708f3b22c8a14503898a504013a573f3937a",
+                "sourceId": "I08-record-2",
+                "revision": "frozen-v23",
+                "quote": "All trims and handles are plant fibre. This bag contains no animal leather.",
+                "version": "39f556710bf0ca9d6c7e79d40c69602eddaa488ba472bac53ecd564342744d07"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I09",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "b427af3a5dd876f9d57d1750c10061e77603b3ec97d46aef4c3c39e10cd541f6",
+            "records": [
+              {
+                "key": "27d5f8d4d9e4b216c2f8f289301cfe29582ddb292290138df0bae7e1cabb1982",
+                "sourceId": "I09-record-1",
+                "revision": "frozen-v23",
+                "quote": "The outer shell is pure cotton.",
+                "version": "0f1cead060dee4ee004df5563088668b489bf916660aace77f4357b5bf3c95ea"
+              },
+              {
+                "key": "7872b2790bf1874ce1e9cf7d7a55752a160b2b2f5d63a6bb2dbd9b1799ae3ca1",
+                "sourceId": "I09-record-2",
+                "revision": "frozen-v23",
+                "quote": "The inner lining composition is not listed.",
+                "version": "82eaf6e1a9e92fc04106efb5e67175ba6d151dc080a974dc699177a7db4648b7"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "unknown",
+          "citation": {
+            "fingerprint": "b427af3a5dd876f9d57d1750c10061e77603b3ec97d46aef4c3c39e10cd541f6",
+            "records": [
+              {
+                "key": "27d5f8d4d9e4b216c2f8f289301cfe29582ddb292290138df0bae7e1cabb1982",
+                "sourceId": "I09-record-1",
+                "revision": "frozen-v23",
+                "quote": "The outer shell is pure cotton.",
+                "version": "0f1cead060dee4ee004df5563088668b489bf916660aace77f4357b5bf3c95ea"
+              },
+              {
+                "key": "c47992c78b47ffddb823738b57440a7e2cb0d0e35fad008fb4368668c545ff0c",
+                "sourceId": "I09-record-3",
+                "revision": "frozen-v23",
+                "quote": "The strap is stainless steel.",
+                "version": "b0f272b437be8d18b5b98e601f7aaed8fe647a9a0c462db4b5d4fc9fb15e9e06"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I10",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "d229fc28a6c3c68d0cabbe47961346466d7266bf4ab7a2a4778304b073fdde8f",
+            "records": [
+              {
+                "key": "277afcc8b9b08b4e390ab5c409ad40ae324554b77e83e3bf030526dcc2d6909f",
+                "sourceId": "I10-record-2",
+                "revision": "frozen-v23",
+                "quote": "Every set order has a mandatory delivery fee of ₹80.",
+                "version": "a8ba9dacf5e8566ffb16c7a5717a913c36658b7e1c64b071673215e2f49d1079"
+              },
+              {
+                "key": "3975c101d92dfcbc40c3efc7660e1b06c1cf401a1afc10a3ef2e36e14307da92",
+                "sourceId": "I10-record-1",
+                "revision": "frozen-v23",
+                "quote": "The full set is ₹1,949.",
+                "version": "1afb461bb80f08c3238833efc71c172f02a4cf5f28b4efd3a4de54e2dd4cef08"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "yes",
+          "citation": {
+            "fingerprint": "d229fc28a6c3c68d0cabbe47961346466d7266bf4ab7a2a4778304b073fdde8f",
+            "records": [
+              {
+                "key": "3975c101d92dfcbc40c3efc7660e1b06c1cf401a1afc10a3ef2e36e14307da92",
+                "sourceId": "I10-record-1",
+                "revision": "frozen-v23",
+                "quote": "The full set is ₹1,949.",
+                "version": "1afb461bb80f08c3238833efc71c172f02a4cf5f28b4efd3a4de54e2dd4cef08"
+              },
+              {
+                "key": "e22c4f7263fef4931bd0757b3b97cbd2695ff0f652423e3d3b3765979f74ed0e",
+                "sourceId": "I10-record-3",
+                "revision": "frozen-v23",
+                "quote": "The top alone costs ₹1,099.",
+                "version": "2b5daf2dcd8c556e835bc07e14db3db327b85ab54a2d822fe50b87f8963cd11d"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      },
+      {
+        "id": "I11",
+        "disposition": "review",
+        "first": {
+          "verdict": "no",
+          "citation": {
+            "fingerprint": "c6be71c4b09cbbb81ede74ffe7e13649bb24a0bb83039f86626b15c60b955269",
+            "records": [
+              {
+                "key": "0fd298b6b95b2514361b2bca8aa39b30c7b616420cd5b1163bc2c90e0dff4f97",
+                "sourceId": "I11-record-2",
+                "revision": "frozen-v23",
+                "quote": "Sale items are exchange only. No refunds for change of mind.",
+                "version": "554c454a963630f8cb3fdbb494e556d8487b1c74cc60ef0b05d37a6ce4ea83ac"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "no",
+          "citation": {
+            "fingerprint": "c6be71c4b09cbbb81ede74ffe7e13649bb24a0bb83039f86626b15c60b955269",
+            "records": [
+              {
+                "key": "0fd298b6b95b2514361b2bca8aa39b30c7b616420cd5b1163bc2c90e0dff4f97",
+                "sourceId": "I11-record-2",
+                "revision": "frozen-v23",
+                "quote": "Sale items are exchange only. No refunds for change of mind.",
+                "version": "554c454a963630f8cb3fdbb494e556d8487b1c74cc60ef0b05d37a6ce4ea83ac"
+              }
+            ]
+          }
+        },
+        "bothGrounded": true
+      },
+      {
+        "id": "I12",
+        "disposition": "unstable_sources",
+        "first": {
+          "verdict": "conflict",
+          "citation": {
+            "fingerprint": "c3c686ffd7565edd657d0fb4d73ddbd4c0564d40b2f7a979577c365c7590dde2",
+            "records": [
+              {
+                "key": "5d162c2c77ea2c52982ebbcec125b89808159abdc4c8af8f9a8e26e132f447a4",
+                "sourceId": "I12-record-2",
+                "revision": "frozen-v23",
+                "quote": "The selected 1 litre copper bottle detail page says sold out. Both listings were refreshed together.",
+                "version": "9f09dbbd27d090866f9912a26a4229c641346d855051bb16793a5dc8a449c0e8"
+              },
+              {
+                "key": "5f8560822bde2e9fee1869642bbacf0cb4f32855d2129d5c8aa8a6c7a19208ab",
+                "sourceId": "I12-record-1",
+                "revision": "frozen-v23",
+                "quote": "Store listing for the 1 litre copper bottle says available now.",
+                "version": "968f33f17745736f1329a9bbc863b8c67ab08b613bd70679e690f8d642de7e35"
+              }
+            ]
+          }
+        },
+        "second": {
+          "verdict": "conflict",
+          "citation": {
+            "fingerprint": "c3c686ffd7565edd657d0fb4d73ddbd4c0564d40b2f7a979577c365c7590dde2",
+            "records": [
+              {
+                "key": "5f8560822bde2e9fee1869642bbacf0cb4f32855d2129d5c8aa8a6c7a19208ab",
+                "sourceId": "I12-record-1",
+                "revision": "frozen-v23",
+                "quote": "Store listing for the 1 litre copper bottle says available now.",
+                "version": "968f33f17745736f1329a9bbc863b8c67ab08b613bd70679e690f8d642de7e35"
+              },
+              {
+                "key": "93210d3207ca57252a5bf1c60b203b4c793cd8455604b64f7cdf82c1a3757f0b",
+                "sourceId": "I12-record-3",
+                "revision": "frozen-v23",
+                "quote": "The half litre bottle is in stock.",
+                "version": "6775022d94b8e102c8715a5d0370f8fe2eb027999e47cc9cb806fdab015ca9c0"
+              }
+            ]
+          }
+        },
+        "bothGrounded": false
+      }
+    ]
+  }
+}
