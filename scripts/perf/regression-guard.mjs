@@ -13,6 +13,7 @@ import {
   addToSale, barcode, catalogue, coldCatalogue, customerLookup, imageDescriptors, modules, productionMove,
   purchaseEntry, reopenDraft, search, stockTotal, warmCatalogue,
 } from "./guard-subject.mjs";
+import { compareJourneys } from "./compare-baseline.mjs";
 
 const SAMPLES = 30;
 const rows = catalogue(2000);
@@ -85,7 +86,13 @@ const navigation = await time("module-navigation", () => {
 }, { requests: 5, repeats: 5 });
 const productSearch = await time("product-search", () => search(rows, "1500"), { requests: 1, bytes: JSON.stringify(search(rows, "1500")).length });
 const barcodeLookup = await time("barcode-lookup", () => barcode(rows, beyond.barcode), { requests: 1 });
-const saleAdd = await time("sale-add", () => addToSale({ lines: [] }, beyond, 1), { requests: 1 });
+const saleAdd = await time("sale-add", () => {
+  if (process.env.PERF_GUARD_SLOW_SALE === "1") {
+    const wait = performance.now() + 10;
+    while (performance.now() < wait) { /* injected delay for the regression proof */ }
+  }
+  return addToSale({ lines: [] }, beyond, 1);
+}, { requests: 1 });
 const purchase = await time("purchase-entry", () => purchaseEntry({ lines: [] }, { sku: beyond.sku, qty: 1, price: beyond.price }), { requests: 1 });
 const issue = await time("production-issue", () => productionMove([{ sku: beyond.sku, qty: 4 }], beyond.sku, 1, "issue"), { requests: 1 });
 const receipt = await time("production-receipt", () => productionMove([{ sku: beyond.sku, qty: 4 }], beyond.sku, 1, "receipt"), { requests: 1 });
@@ -120,12 +127,7 @@ try {
   const baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
   comparison = {
     baseline: "present",
-    regressions: report.journeys.flatMap(journey => {
-      const previous = baseline.journeys.find(row => row.name === journey.name);
-      if (!previous || previous.p50 < 5) return [];
-      const change = (journey.p50 - previous.p50) / previous.p50;
-      return change > 0.25 && journey.samples >= 30 ? [{ name: journey.name, before: previous.p50, after: journey.p50, change }] : [];
-    }),
+    regressions: compareJourneys(report.journeys, baseline.journeys),
   };
 } catch { /* first run has no baseline */ }
 report.comparison = comparison;
