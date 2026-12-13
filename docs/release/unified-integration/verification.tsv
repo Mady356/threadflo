@@ -35,7 +35,7 @@ test:garment-kurta	Pass	Verified SAM, DINO and semantic checkpoint manifests. Of
 test:garment-leases	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
 test:geography	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
 test:gst-compliance	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
-test:implementation-browser	Failed	Interrupted custom-order save reached the recovered Order details page. The historic assertion expects one combined reference/revision/status label. Subsequent cancellation and held-return approval steps were not verified by this suite.
+test:implementation-browser	Pass	Current-screen Chromium fixture passed custom order save/reload/exact retry, cancellation, owner held-return approval pagination and replay.
 test:implementation-package	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
 test:integration:migrations	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
 test:integration:operational	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
@@ -115,7 +115,7 @@ test:sales:v2:attachments:api	Pass	Suite exit 0 in isolated checkout. See releas
 test:sales:v2:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
 test:sales:v2:cancellation	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
 test:sales:v2:cancellation:api	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
-test:sales:v2:cancellation:browser	Failed	The current review renders individually selectable custom and ready-made pieces and advance handling. The fixture expects a combined summary label and stops before the uncertain-write recovery scenarios.
+test:sales:v2:cancellation:browser	Pass	Current-screen Chromium fixture passed both review layouts, outstanding item selection, one write across lost response and permission-denied retry, advance review, mobile geometry and recorded reload.
 test:sales:v2:collections	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
 test:sales:v2:collections:browser	Pass	Suite exit 0 in isolated checkout. See release gates for exceptions.
 test:sales:v2:collections:live	Unverified	Requires its own seeded API, signed-in application or browser acceptance fixture.
