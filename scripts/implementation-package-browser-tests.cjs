@@ -261,7 +261,7 @@ const doc = {
       ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Sales invoices", exact: true }),
-    ).toHaveAttribute("href", "/sales/history");
+    ).toHaveAttribute("href", "/sales/history?issued=1&from=more");
     await page.screenshot({ path: out + "/more-render.png" });
     const metrics = await page.evaluate(() => ({
       width: innerWidth,

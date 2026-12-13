@@ -1266,7 +1266,7 @@ let browser;
   }
   await goto("/more/settings");
   const settingsLinks = page.locator('[data-figma-node="2965:38559"] .tf-directory-list a');
-  await expect(settingsLinks).toHaveCount(2);
+  await expect(settingsLinks).toHaveCount(4);
   await expect(settingsLinks.nth(0)).toHaveAttribute("href", "/more/settings/business");
   await expect(settingsLinks.nth(1)).toHaveAttribute("href", "/more/naming-logic");
   await shot("settings");
