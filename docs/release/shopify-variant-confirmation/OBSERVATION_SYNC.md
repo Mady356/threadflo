@@ -1,13 +1,15 @@
 # Shopify observation hand-off
 
-`lib/integrations/shopify/sync-observations.ts` is the missing step between a projected Shopify shop and `record_channel_variant_observations`. It is off unless `THREADFLO_SHOPIFY_OBSERVATIONS=1`. The review screen stays on its own flag, `THREADFLO_SHOPIFY_VARIANT_REVIEW=1`.
+`lib/integrations/shopify/sync-observations.ts` stores pages through `record_channel_sync_page` and finishes a run through `finalize_channel_sync_run`. Both are off unless `THREADFLO_SHOPIFY_OBSERVATIONS=1`. The review screen stays on `THREADFLO_SHOPIFY_VARIANT_REVIEW=1`.
 
-The writer does not confirm a variant and does not change stock authority. An unfinished page, an interrupted run, a partial API failure, or a non-null cursor is stored with `p_complete = false`, so absence is not treated as deletion. The existing SQL function still ignores an older `observed_at`, keeps a title-only rename confirmed, and records a colour, size, SKU, or inventory-item change without confirming it. Replaying the same event id does not call the function again. A different shop id only sees that shop's projected variants. An expired connection is skipped.
+A page is never a complete catalogue. `record_channel_variant_observations` still treats `p_complete=true` as "this payload is the whole shop", which deleted earlier pages when the last 500-variant batch was marked complete. Deletion now happens only inside `finalize_channel_sync_run`, after every expected page of that run is stored. An authoritative empty run is a real empty catalogue. An interrupted, expired, gapped, or superseded run deletes nothing.
 
-Chunking 100, 1,000, or 10,000 variants marks only the last chunk complete, and only when the sync itself was complete.
+Idempotency is `channel_sync_operations`, keyed by business, provider, shop, and operation id. The same operation id may be used by two shops. Reusing it in one shop with a different payload is rejected. The operation row and the observation write commit together.
 
-## PR #114
+The writer does not confirm a mapping and does not change stock authority.
 
-Do not merge this branch's history into the merchant release. Copy `lib/integrations/shopify/sync-observations.ts`, the optional `initial` prop on `components/integrations/ShopifyVariantReview.tsx`, and this note onto the release line after review. The database function is already `supabase/migrations/20261213100000_channel_variant_confirmation.sql` on PR #112. No new migration is required. Leave both flags off until a shop connection is approved.
+## PR #124
 
-`npm run test:shopify:observations` uses the apparel fixture through the real Shopify adapter and projection worker, then renders the phone review from that review model. It does not open a Shopify account or a hosted database. The PostgreSQL checks remain `npm run test:shopify:variants`.
+PR #124 at `cd5a3d2c` already contains `20261213100000_channel_variant_confirmation.sql` and the same `ShopifyVariantReview` as PR #112. It does not contain `sync-observations.ts`. Add `20261214120000_channel_sync_runs.sql` after that confirmation migration. Copy the writer, the optional `initial` prop, and this note. Re-apply the `test:shopify:sync-runs` script by hand because `package.json` also changes on #124. Do not merge this branch's history. Leave both flags off.
+
+`npm run test:shopify:sync-runs` uses a throwaway Postgres cluster. `npm run test:shopify:variants` is the existing confirmation suite.
