@@ -48,3 +48,7 @@
 .audit button:hover { background: #e9effb; }
 .audit textarea { display: block; width: 100%; padding: 8px; margin-top: 8px; font: inherit; }
 .sources { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 6px; font-size: 12px; }
+.audit > div > h3 { margin: 14px 0 4px; font-size: 13px; line-height: 1.45; font-weight: 720; }
+.audit > div > p { font-size: 14px; }
+.audit > div > .meta { font-size: 12px; }
+.audit .sources a { color: var(--nav-accent); }

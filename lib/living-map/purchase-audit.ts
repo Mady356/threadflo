@@ -1,12 +1,13 @@
 // Read-only editorial review. These suggestions never enter an approved assessment.
 const repo = "https://github.com/Mady356/threadflo/blob/";
 const map = repo + "a69a5265275280f251081154ece3102f385a956f/";
-const candidate = repo + "cd5a3d2c5757a9a9edccfa83e3993e455697ccf6/";
+const candidate = repo + "8e2c76fa6f08dac70f162430c4d07a3e70c59009/";
 const upstream = repo + "88f6d200663423ef30e042cc20a93e85b324ec61/docs/release/staging-reconcile/";
 const parity = map + "docs/implementation/2026-11-27-v3/parity/verification.md#L";
 const limits = candidate + "docs/release/unified-integration/README.md#L43";
 const lookup = candidate + "lib/server/purchase-home-search.ts#L8-L22";
 const calendar = candidate + "lib/threadflo/accounting-date.ts#L2-L5";
+const calendarTrial = repo + "6da7407bac8b138a66eddfb3cb1af8c2b9ccb901/scripts/business-calendar-device-tests.ts";
 const variants = upstream + "variants/reconciliation.json#L29-L47";
 
 export type PurchaseAudit = {
@@ -25,9 +26,9 @@ const findings: Record<string, PurchaseAudit> = {
     headline: "Two gaps in supplier returns",
     observed: "A local test received 16 pieces, added four later and returned two against one invoice. The original ₹9,240 bill stayed intact.",
     requirement: "Keep the invoice, physical stock and supplier balance traceable through every receipt and return.",
-    gap: "A shared item code found neither invoice in a browser fixture. A device set to UTC also defaulted to yesterday just after midnight in India.",
+    gap: "A shared item code found neither invoice in a browser fixture. A device set to UTC also defaulted to yesterday just after midnight in India. The separate #127 fix passed 397 calendar checks.",
     action: "Fix original invoice lookup first. Then verify the India business date on two devices. Repeat the 16 + 4 receipt and two-piece return on the same build. Reconcile 18 pieces, one bill and one credit after retry.",
-    sources: [["20-piece test", parity + "186"], ["Screen registry", map + "docs/implementation/2026-11-27-v3/parity/state-registry.json"], ["Search filter", lookup], ["Date default", calendar], ["#124 release gaps", limits]],
+    sources: [["20-piece test", parity + "186"], ["Screen registry", map + "docs/implementation/2026-11-27-v3/parity/state-registry.json"], ["Search filter", lookup], ["Date default", calendar], ["Separate fix · #127", calendarTrial], ["#124 release gaps", limits]],
   },
   newpurchase: {
     score: 3,
@@ -79,9 +80,9 @@ const findings: Record<string, PurchaseAudit> = {
     headline: "Invoice lookup and date still need work",
     observed: "A local return credited ₹1,575 for three pieces once. Isolated SQL tests rejected reserved stock and cross-business requests and preserved the original posting.",
     requirement: "Select an eligible source invoice and return only its available goods. Use the shop’s business date and leave the original invoice intact.",
-    gap: "A shared code missed both invoices in a fixture. The database calendar fix does not change the device-local date sent by the form.",
+    gap: "A shared code missed both invoices in a fixture. The #124 form still uses the device date. The separate #127 fix needs a combined trial.",
     action: "Start with two eligible invoices sharing a code. Require an explicit choice, return one piece from each of two locations at 00:15 IST and retry. Verify the chosen invoice, both stock deductions, India date and exactly one credit.",
-    sources: [["Three-piece return", parity + "90"], ["Safety tests", map + "scripts/purchase-return-safety-tests.ts"], ["Search filter", lookup], ["Date default", calendar]],
+    sources: [["Three-piece return", parity + "90"], ["Safety tests", map + "scripts/purchase-return-safety-tests.ts"], ["Search filter", lookup], ["Date default", calendar], ["Separate fix · #127", calendarTrial]],
   },
   original: {
     score: 2,
@@ -104,11 +105,11 @@ const findings: Record<string, PurchaseAudit> = {
   returnreview: {
     score: 3,
     headline: "The date depends on the device",
-    observed: "The ₹1,575 credit survived retry. At the same instant, 00:15 in India on 13 December, the form’s date helper returned 13 December in Kolkata and 12 December on UTC and Los Angeles devices.",
+    observed: "The ₹1,575 credit survived retry. At the same instant, 00:15 in India on 13 December, the form’s date helper returned 13 December in Kolkata and 12 December on UTC and Los Angeles devices. A separate #127 fix passed 397 calendar checks in four device zones.",
     requirement: "Show the stock change and supplier credit before posting. Preserve the original operation and date on retry.",
     gap: "The #114 calendar suite passed 78 checks across several actions. The form still supplies a device-local date. The resulting end-to-end posting on #124 is unverified.",
-    action: "Default new returns to the shop’s India date. Test UTC and Kolkata browsers before and after midnight. Preserve intentional backdates and the saved request on retry. Compare the document, stock and supplier statement.",
-    sources: [["Form date", candidate + "components/threadflo/retail/PurchaseReturn.tsx#L472"], ["Date helper", calendar], ["Calendar tests", upstream + "checks/midnight.txt"], ["Credit test", parity + "90"]],
+    action: "Verify the separate #127 fix on the combined candidate. Test UTC and Kolkata browsers before and after midnight. Preserve intentional backdates and the saved request on retry. Compare the document, stock and supplier statement.",
+    sources: [["Form date", candidate + "components/threadflo/retail/PurchaseReturn.tsx#L472"], ["Date helper", calendar], ["Separate fix · #127", calendarTrial], ["Calendar tests", upstream + "checks/midnight.txt"], ["Credit test", parity + "90"]],
   },
   purchaserecords: {
     score: 3,

@@ -14,7 +14,7 @@ import type { ComponentGoal } from "@/lib/living-map/component-workspace-server"
 import type { MapSnapshot } from "./map-model";
 import { componentReviews, possibleLinks } from "@/lib/living-map/github-changes";
 import { ChangeIcon, ReviewStamp, type Reviews } from "./github-changes";
-import { PurchaseReview } from "./purchase-review";
+import { AuditReview } from "./purchase-review";
 import { ComponentNotes } from "./notes";
 import { useDecisionHistory, useSessionIndex, sessionHref } from "./scoped-sessions";
 import { explorerHref } from "./atlas-page";
@@ -218,7 +218,7 @@ export function JourneyDetail({ item, snapshot, goals, showScale, reviews }: Pro
           </div>
         </details>
         <p className={styles.next}><strong>{approved?.assessment.milestone ? "Next milestone" : "Next check"}</strong> {check}</p>
-        <PurchaseReview key={entry.id} id={entry.id} revised={Boolean(goal?.revision)} />
+        <AuditReview key={id} id={id} revised={Boolean(goal?.revision)} />
         <section className={styles.section}>
           <div className={styles.heading}><h2>Figma designs</h2>
             {!!frames.length && <button type="button" className={styles.text} onClick={() => open(0)}>View all ({frames.length}) <Glyph name="chevron-right" /></button>}

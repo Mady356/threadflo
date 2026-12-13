@@ -9,7 +9,7 @@ Page 10 adds 29 frames for the Purchase brief and its interactions. The prototyp
 ## Read a component brief
 
 - Start with the goal and the next check. Expand the score for the rationale, evidence, criteria and rating guide. Only the founder-approved score fills the meter.
-- Expand **Purchase audit** for a [dated review](living-map-purchase-audit.md) with evidence, remaining uncertainty and a proposed task. **Copy task** copies the instructions and links. It never starts a session or approves a change.
+- In **Overview → Architecture review**, filter by area or type and search for an outcome. Open a component and expand its audit for [evidence and proposed tasks](living-map-evidence.md). Reference reviews use existing criteria. Supplier-order proposals stay decision-only. **Copy task** copies the instructions and links. It never starts a session or approves a change.
 - Select a design to open its gallery and follow **Open in Figma** to the exact node. The gallery links to 99 distinct frames. The operator-only atlas endpoint resizes 97 existing reference PNGs after checking their registry hashes. Barcode scanning and Vision architecture link directly to Figma. A missing or changed export leaves the original link available.
 - Check the date beside **Pull requests**. Select a title to inspect the change on GitHub. **Related pull requests** come from the closest parent with a review. A possible link needs someone to check whether it belongs to this component.
 - Add a note, or expand earlier notes to edit an observation. Open **Related work & sources** for child steps, cross-links, source files and the full inspector. **Sessions & decisions** leads back to the original discussions.
@@ -46,7 +46,7 @@ For automatic checks, supply an optional server-only `THREADFLO_MAP_GITHUB_TOKEN
 
 The [journey registry](../../lib/living-map/journeys.ts) has 68 entries. Agents and Technologies are directories. The other 66 entries have unique component IDs, including the product goal. The underlying registry preserves the earlier 85 goal texts and adds 28 components. There are 55 primary merchant design references across 47 distinct frames. A shared frame may apply to more than one journey. Unlinked items need design review.
 
-The [evidence review](living-map-evidence.md) contains 59 advisory scores and 9 entries without enough evidence. Expand the rating to see the assessment goal and criteria. A proposed journey description and the registered wording may differ. The app suppresses the historical suggestion once the founder approves a goal revision or publishes an assessment.
+The [evidence review](living-map-evidence.md) covers 66 journeys with 59 advisory scores and seven withheld. Two directories have no scores. Another 44 reference reviews and three owner decisions bring the searchable total to 113 components. Expand the rating to see the assessment goal and criteria. A proposed journey description and the registered wording may differ. The app suppresses the historical suggestion once the founder approves a goal revision or publishes an assessment.
 
 ## What the score means
 

@@ -10,6 +10,7 @@ import { itemAssessment } from "./directory-model";
 import { implementationLabel, verificationLabel, type MapSnapshot } from "./map-model";
 import { sessionHref, useSessionIndex } from "./scoped-sessions";
 import { ComponentNotes } from "./notes";
+import { AuditReview } from "./purchase-review";
 import styles from "./atlas-page.module.css";
 
 export const explorerHref = (id: string) => mapHref(id) + "&explore=1";
@@ -81,6 +82,7 @@ export function AtlasPage({ item, snapshot, goals, showScale }: Props) {
         <p>{goal ?? "Agree on the outcome before rating this work."}</p>
       </div>
       <a className={styles.jump} href="#progress">Goal progress · {score.label} ↓</a>
+      <AuditReview key={id} id={id} revised={Boolean(current?.revision)} />
       {root ? <>
         <section className={styles.section}><h2>Explore Threadflo</h2>
           <div className={styles.list}>{directories.map(d => <Link key={d.prefix} className={styles.row} href={d.href} prefetch={false}>

@@ -11,6 +11,7 @@ import { explorerHref } from "./atlas-page";
 import type { MapSnapshot } from "./map-model";
 import { RepositoryChanges, type Reviews } from "./github-changes";
 import { sessionHref } from "./scoped-sessions";
+import { AuditIndex } from "./audit-index";
 import styles from "./overview.module.css";
 
 const kindName = { goal: "Goal wording", decision: "Decision", assessment: "Goal assessment", thread: "" };
@@ -115,6 +116,7 @@ export function Overview({ snapshot, reviews, onAccessChanged }: { reviews: Revi
         <EngineeringReviews snapshot={snapshot} />
         <InboxQueue key={"threads:" + snapshot.author} section="threads" viewer={snapshot.author} onAccessChanged={onAccessChanged} />
       </> : <p role="status">Sign in as a founder to see approval requests and active threads.</p>}
+      <AuditIndex visible={new Set(snapshot.registry.components.map(item => item.id))} />
       <RepositoryChanges reviews={reviews} visible={new Set(snapshot.registry.components.map(item => item.id))} />
       <section className={styles.section} aria-label="Threadflo goal">
         <h2>Threadflo goal</h2>
