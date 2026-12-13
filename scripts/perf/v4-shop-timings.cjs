@@ -14,10 +14,11 @@
  *   PERF_CPU       CPU slowdown list, e.g. "4,6" (default "4,6")
  *   PERF_NETWORKS  network list, "ordinary,constrained" (default both)
  *   PERF_RUNS      browser contexts per cell (default 5). Each context gives several samples.
- *   PERF_ONLY      comma list of: cold, warm, actions
+ *   PERF_ONLY      comma list of: cold, reopen, warm, actions (default all but reopen)
  *
  * Measured per cell (CPU × network), every sample in ms:
  *   cold.<module>      fresh tab, URL typed, until the module's first control is usable
+ *   reopen.<module>    the same with the app's code already in the browser cache (next day's first open)
  *   startup.auth       fresh tab on /, signed in, until the main navigation is usable
  *   warm.<module>      tab bar tap until the module's first control is usable (already visited once)
  *   feedback.tab       tab bar tap until the tapped tab shows as current
@@ -97,6 +98,7 @@ async function phone(browser, config, f, cpu, network, purchaseMode = "server") 
   });
   await signIn(context, config, f);
   await context.addInitScript((mode) => localStorage.setItem("threadflo:purchase-source", mode), purchaseMode);
+  await context.addInitScript(installMarks);
   const page = await context.newPage();
   const requests = [];
   page.on("requestfinished", (r) => {
@@ -110,6 +112,68 @@ async function phone(browser, config, f, cpu, network, purchaseMode = "server") 
     await cdp.send("Network.emulateNetworkConditions", { offline: false, ...NETWORK[network] });
   }
   return { context, page, cdp, requests };
+}
+
+
+/**
+ * Timings are taken inside the page, not from Playwright's polling: under CPU and network
+ * throttling Playwright saw some changes hundreds of milliseconds after they were painted.
+ * A mutation observer checks the wanted conditions once per animation frame and records
+ * performance.now() the first time each holds. Start times come from the page's own
+ * capture-phase click/input event (actions) or from navigation start (page loads).
+ */
+function installMarks() {
+  const name = (el) => (el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ");
+  const any = (sel, test) => { for (const el of document.querySelectorAll(sel)) if (test(el)) return true; return false; };
+  const enabled = (el) => !el.disabled && el.getAttribute("aria-disabled") !== "true";
+  const ready = {
+    Purchase: () => any("button", (b) => name(b) === "New purchase" && enabled(b)),
+    Production: () => any("button", (b) => name(b).includes("Scan job slip") && enabled(b)),
+    Sales: () => any('input[aria-label="Search sales inventory"]', enabled),
+    More: () => any("a", (a) => name(a).startsWith("Customers")),
+    SalesResults: () => any('button[aria-label^="Add "]', () => true),
+    Nav: () => any('nav[aria-label="Main navigation"] a', (a) => name(a) === "Sales"),
+  };
+  const perf = (window.__perf = { seen: {}, wants: [], t0: null });
+  const check = () => {
+    queued = false;
+    for (const [key, test] of Object.entries(ready)) if (!(key in perf.seen)) { try { if (test()) perf.seen[key] = performance.now(); } catch {} }
+    for (const want of perf.wants) {
+      if (want.key in perf.seen) continue;
+      const re = new RegExp(want.re);
+      try {
+        const hit = want.ready ? ready[want.ready]() : any(want.sel, (el) => re.test(name(el)));
+        if (hit) perf.seen[want.key] = performance.now();
+      } catch {}
+    }
+  };
+  let queued = false;
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  new MutationObserver(queue).observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  perf.arm = (wants) => {
+    for (const w of wants) delete perf.seen[w.key];
+    perf.wants = wants;
+    perf.t0 = null;
+    const start = () => { if (perf.t0 === null) perf.t0 = performance.now(); removeEventListener("click", start, true); removeEventListener("input", start, true); };
+    addEventListener("click", start, true);
+    addEventListener("input", start, true);
+    queue();
+  };
+}
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Arm in-page marks for the next click or input; returns a reader of elapsed ms per key. */
+async function arm(page, wants) {
+  await page.evaluate((w) => window.__perf.arm(w), wants);
+  return async (key) => {
+    await page.waitForFunction((k) => k in window.__perf.seen && window.__perf.t0 !== null, key, { timeout: 15000, polling: 50 })
+      .catch(async (e) => { throw Error(`mark ${key}: ${JSON.stringify(await page.evaluate(() => ({ seen: window.__perf.seen, t0: window.__perf.t0, wants: window.__perf.wants })))} ${e.message}`); });
+    return page.evaluate((k) => window.__perf.seen[k] - window.__perf.t0, key);
+  };
+}
+/** Milliseconds from navigation start until a page-load condition first held. */
+async function sinceNavigation(page, key) {
+  await page.waitForFunction((k) => k in window.__perf.seen, key, { timeout: TIMEOUT, polling: 50 });
+  return page.evaluate((k) => window.__perf.seen[k], key);
 }
 
 const nav = (page, name) => page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name, exact: true });
@@ -142,23 +206,37 @@ async function cell(browser, config, f, cpu, network, out, label) {
       for (const mod of ["Purchase", "Production", "Sales", "More"]) {
         const p = await phone(browser, config, f, cpu, network);
         try {
-          const t0 = Date.now();
           await p.page.goto(base + PATHS[mod]);
           await usable(READY[mod](p.page));
-          add("cold." + mod, Date.now() - t0);
+          add("cold." + mod, await sinceNavigation(p.page, mod));
           // Sales is only useful once the first stock cards are listed.
-          if (mod === "Sales") {
-            await p.page.getByRole("button", { name: /^Add / }).first().waitFor({ timeout: TIMEOUT });
-            add("cold.SalesResults", Date.now() - t0);
-          }
+          if (mod === "Sales") add("cold.SalesResults", await sinceNavigation(p.page, "SalesResults"));
         } finally { await p.context.close(); }
       }
       const p = await phone(browser, config, f, cpu, network);
       try {
-        const t0 = Date.now();
         await p.page.goto(base + "/");
         await usable(nav(p.page, "Sales"));
-        add("startup.auth", Date.now() - t0);
+        add("startup.auth", await sinceNavigation(p.page, "Nav"));
+      } finally { await p.context.close(); }
+    }
+    if (ONLY.includes("reopen")) {
+      // Reopening the app the next time: code is already in the browser cache, data is not.
+      const p = await phone(browser, config, f, cpu, network);
+      try {
+        for (const mod of ["Purchase", "Production", "Sales", "More"]) {
+          await p.page.goto(base + PATHS[mod]);
+          await usable(READY[mod](p.page));
+          await settle(p.page);
+        }
+        for (const mod of ["Purchase", "Production", "Sales", "More"]) {
+          await p.page.goto("about:blank");
+          await p.page.goto(base + PATHS[mod]);
+          await usable(READY[mod](p.page));
+          add("reopen." + mod, await sinceNavigation(p.page, mod));
+          if (mod === "Sales") add("reopen.SalesResults", await sinceNavigation(p.page, "SalesResults"));
+          await settle(p.page);
+        }
       } finally { await p.context.close(); }
     }
     if (!ONLY.includes("warm") && !ONLY.includes("actions")) continue;
@@ -174,12 +252,14 @@ async function cell(browser, config, f, cpu, network, out, label) {
         for (const mod of ["Purchase", "Production", "Sales", "More", "Sales", "Purchase", "Production", "More"]) {
           await page.waitForTimeout(300);
           const link = nav(page, mod);
-          const t0 = Date.now();
+          const elapsed = await arm(page, [
+            { key: "feedback", sel: 'nav[aria-label="Main navigation"] a[aria-current="page"]', re: "^" + mod + "$" },
+            { key: "warm", ready: mod },
+          ]);
           await link.click();
-          await page.waitForFunction((name) => [...document.querySelectorAll('nav[aria-label="Main navigation"] a')].some((a) => a.textContent?.trim() === name && a.getAttribute("aria-current") === "page"), mod, { timeout: TIMEOUT, polling: "raf" });
-          add("feedback.tab", Date.now() - t0);
           await usable(READY[mod](page));
-          add("warm." + mod, Date.now() - t0);
+          add("feedback.tab", await elapsed("feedback"));
+          add("warm." + mod, await elapsed("warm"));
           await settle(page);
         }
       }
@@ -193,14 +273,14 @@ async function cell(browser, config, f, cpu, network, out, label) {
           const card = page.getByRole("button", { name: new RegExp("^Add \\S+ cap " + design + " · Olive$") });
           await search.fill("");
           await page.waitForTimeout(200);
-          let t0 = Date.now();
+          let elapsed = await arm(page, [{ key: "search", sel: "button", re: "^Add \\S+ cap " + design + " · Olive$" }]);
           await search.fill("cap " + design);
           await card.waitFor({ timeout: TIMEOUT });
-          add("search.sales", Date.now() - t0);
-          t0 = Date.now();
+          add("search.sales", await elapsed("search"));
+          elapsed = await arm(page, [{ key: "add", sel: 'output, [role="status"]', re: "^Selected \\S+ cap " + design + " · Olive" }]);
           await card.click();
           await page.getByRole("status", { name: new RegExp("^Selected \\S+ cap " + design + " · Olive$") }).waitFor({ timeout: TIMEOUT });
-          add("add.sale", Date.now() - t0);
+          add("add.sale", await elapsed("add"));
         }
         // Production: barcode lookup of first, middle, last and spread pieces.
         await nav(page, "Production").click();
@@ -210,12 +290,15 @@ async function cell(browser, config, f, cpu, network, out, label) {
           const d = page.getByRole("dialog", { name: "Scan for Production" });
           if (!(await d.isVisible())) await READY.Production(page).click();
           await d.getByRole("textbox", { name: "Label or item code" }).fill(piece.barcode);
-          const t0 = Date.now();
+          const elapsed = await arm(page, [
+            { key: "scan", sel: "h2", re: "^" + esc(piece.title) + "$" },
+            { key: "jobs", sel: "a", re: "Open job" },
+          ]);
           await d.getByRole("button", { name: "Find", exact: true }).click();
           await page.getByRole("heading", { name: piece.title, exact: true }).waitFor({ timeout: TIMEOUT });
-          add("scan.production", Date.now() - t0);
           await page.getByRole("link", { name: /Open job/ }).first().waitFor({ timeout: TIMEOUT });
-          add("scan.productionJobs", Date.now() - t0);
+          add("scan.production", await elapsed("scan"));
+          add("scan.productionJobs", await elapsed("jobs"));
           // The item page has no tab bar; the shopkeeper returns with "Back to scanner".
           await page.getByRole("button", { name: "Back to scanner", exact: true }).click();
           await Promise.race([d.waitFor({ timeout: TIMEOUT }), READY.Production(page).waitFor({ timeout: TIMEOUT })]);
@@ -234,20 +317,20 @@ async function cell(browser, config, f, cpu, network, out, label) {
         await page.getByRole("textbox", { name: "Invoice number" }).fill("PERF-V4-" + run);
         await page.getByRole("button", { name: "Choose supplier" }).click();
         const d = page.getByRole("dialog", { name: "Supplier" });
-        let t0 = Date.now();
+        let elapsed = await arm(page, [{ key: "supplier", sel: "button", re: esc(f.supplier.name) }]);
         await d.getByRole("textbox", { name: "Supplier name search" }).fill(f.supplier.name);
         await d.getByRole("button", { name: f.supplier.name + " saved supplier" }).waitFor({ timeout: TIMEOUT });
-        add("lookup.supplier", Date.now() - t0);
+        add("lookup.supplier", await elapsed("supplier"));
         await d.getByRole("button", { name: f.supplier.name + " saved supplier" }).click();
         await d.getByRole("button", { name: "Use selected supplier" }).click();
         await page.waitForFunction(() => !document.querySelector('[aria-label="Add invoice item"]')?.hasAttribute("disabled"), null, { timeout: TIMEOUT });
         await page.getByRole("button", { name: "Add invoice item" }).click();
         const sheet = page.getByRole("dialog", { name: "Select saved item" });
         const code = `CAP${String(1 + ((run * 7) % 50)).padStart(3, "0")}-${["BLK", "NVY", "OLV", "RED", "WHT"][run % 5]}`;
-        t0 = Date.now();
+        elapsed = await arm(page, [{ key: "item", sel: "button", re: code }]);
         await sheet.getByRole("textbox", { name: "Find saved item" }).fill(code);
         await sheet.getByRole("button", { name: new RegExp(code) }).first().waitFor({ timeout: TIMEOUT });
-        add("search.purchaseItem", Date.now() - t0);
+        add("search.purchaseItem", await elapsed("item"));
       }
     } catch (error) {
       await page.screenshot({ path: path.join(out, `${label}-cpu${cpu}-${network}-failure.png`) }).catch(() => {});
