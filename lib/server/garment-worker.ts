@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {claimGarment,claimCapture,renewGarment,publishGarment,getGarmentJob,type GarmentJob} from './garment-queue';
+import {claimGarment,claimCapture,claimClassification,renewGarment,publishGarment,getGarmentJob,type GarmentJob} from './garment-queue';
 import {readImageBytes} from './visual-store';
 import {decomposeImage} from '@/lib/visual-decomposition/engine';
 import {attachPretrainedModels} from '@/lib/visual-decomposition/pretrained';
@@ -117,10 +117,15 @@ export async function runVisualGarment(job:GarmentJob,ctx:WorkerContext){
  });
  await ctx.publish(`${job.claim_token}:complete`,{status:'needs_review',stages:result.pipelineRun.stages,output:result});
 }
-export async function workOneGarment(worker=`${process.pid}:${randomUUID()}`,options:Parameters<typeof runOwnedGarment>[2]={},id:string|null=null,kind:'invoice'|'garment'='garment'){
- const job=kind==='invoice'?await claimCapture(worker,kind,options.leaseSeconds||60,id):await claimGarment(worker,options.leaseSeconds||60,id);if(!job)return false;
+export async function workOneGarment(worker=`${process.pid}:${randomUUID()}`,options:Parameters<typeof runOwnedGarment>[2]={},id:string|null=null,kind:'invoice'|'garment'|'classification'='garment'){
+ const lease=options.leaseSeconds||60;
+ const scope=kind==='classification'?(await import('./classification-lane')).classificationScope():null;
+ if(kind==='classification'&&!scope)throw Error('Classification worker scope required.');
+ const job=scope?await claimClassification(worker,lease,id,scope):kind==='invoice'?await claimCapture(worker,kind,lease,id):await claimGarment(worker,lease,id);
+ if(!job)return false;
  await runOwnedGarment(job,async ctx=>{
-  if(job.job_input.kind==='invoice'){const {runInvoice}=await import('./invoice-worker');await runInvoice(job,ctx);}
+  if(kind==='classification'){const {runCaptureGarment}=await import('./garment-capture');await runCaptureGarment(job,ctx,true);}
+  else if(job.job_input.kind==='invoice'){const {runInvoice}=await import('./invoice-worker');await runInvoice(job,ctx);}
   else if(job.job_input.kind==='capture'){const {runCaptureGarment}=await import('./garment-capture');await runCaptureGarment(job,ctx);}
   else if(job.job_input.kind==='vision_capture_session'){const {visionCaptureProposal}=await import('@/lib/vision/capture-session');await ctx.publish(`${job.claim_token}:complete`,{status:'needs_review',stages:[],output:visionCaptureProposal(job.job_input)});}
   else if(job.job_input.kind==='motif_feature'){const {runMotifFeatureJob}=await import('./motif-feature-job');await runMotifFeatureJob(job,ctx);}
