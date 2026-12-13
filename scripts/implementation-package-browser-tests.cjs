@@ -338,11 +338,17 @@ const doc = {
     let savedOrder = null;
     const orderRequests = [];
     await page.route("**/api/sales/orders?**", (r) => {
-      const requested = new URL(r.request().url()).searchParams.get("id");
+      const params = new URL(r.request().url()).searchParams;
+      const requested = params.get("id");
+      const overview = { version: 1, plans: [], impacts: [], reserved: 0, advanceReceived: 0 };
+      if (params.get("review") === "cancellation") {
+        return r.fulfill({ json: { version: 1, order: savedOrder, overview, advanceRemaining: 0, fulfilmentRevision: 1 } });
+      }
       return r.fulfill({
         json: requested
           ? {
               order: savedOrder,
+              overview,
               revisions: [
                 {
                   revision: savedOrder.revision,
@@ -353,6 +359,7 @@ const doc = {
             }
           : {
               orders: savedOrder?.status === "open" ? [savedOrder] : [],
+              summaries: {},
               next: null,
             },
       });
@@ -429,17 +436,22 @@ const doc = {
       .click();
     await expect(page).toHaveURL((url) => url.searchParams.has("id"));
     await expect(
-      page.getByText("SO/TEST-1042 · revision 1 · open", { exact: true }),
+      page.getByRole("heading", { name: "SO/TEST-1042", exact: true }),
     ).toBeVisible();
     assert.deepEqual(orderRequests[0], orderRequests[1]);
     await page.screenshot({ path: out + "/sales-order-render.png" });
+    assert.equal(savedOrder.revision, 1);
+    assert.equal(savedOrder.status, "open");
+    await page.goto(base + "/sales/orders?id=" + savedOrder.id + "&actions=1");
     await page
-      .getByRole("button", { name: "Cancel remaining demand", exact: true })
+      .getByRole("button", { name: "Cancel remaining", exact: true })
       .click();
     await page
-      .getByRole("button", { name: "Confirm cancellation", exact: true })
+      .getByRole("button", { name: "Record cancellation", exact: true })
       .click();
-    await expect(page.getByText(/revision 2 · cancelled/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "2 open pieces canceled" })).toBeVisible();
+    assert.equal(savedOrder.revision, 2);
+    assert.equal(savedOrder.status, "cancelled");
     await page.goto(base + "/sales/orders");
     await expect(
       page.getByText("No open Sales Orders.", { exact: true }),
