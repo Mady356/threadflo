@@ -4,6 +4,8 @@
  *
  * Control Room can later read diagnosisReport(). This module does not render a dashboard.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
+import { randomUUID } from "node:crypto";
 export const DIAGNOSIS_SCHEMA = "threadflo.perf-diagnosis.v1";
 
 export type PerfArea =
@@ -64,6 +66,17 @@ export function acceptTrace(value: unknown) {
   return typeof value === "string" && TRACE.test(value) ? value.toLowerCase() : null;
 }
 
+const requestTrace = new AsyncLocalStorage<string>();
+
+/** One generated id for every span and job started while this request is running. */
+export function withRequestTrace<T>(trace: string, work: () => Promise<T>) {
+  return requestTrace.run(trace, work);
+}
+
+export function resolveTrace(value: unknown) {
+  return acceptTrace(value) ?? acceptTrace(requestTrace.getStore()) ?? randomUUID();
+}
+
 export function areaForOperation(operation: string): PerfArea {
   const name = operation.toLowerCase();
   if (name.startsWith("auth")) return "auth";
@@ -98,14 +111,14 @@ export function phaseForSpan(name: string): PerfPhase {
 }
 
 export function recordSample(sample: PerfSample, rate = diagnosisSampleRate()) {
-  const trace = acceptTrace(sample.trace) ?? "untraced";
+  const trace = resolveTrace(sample.trace);
   if (!diagnosisEnabled()) return;
   if (!keepTrace(trace, rate)) return;
   if (!Number.isFinite(sample.ms) || sample.ms < 0 || sample.ms > MAX_MS) { rejected.invalid += 1; return; }
   if (sample.operation.length > 80 || /[\s@%]/.test(sample.operation)) { rejected.sensitive += 1; return; }
   if (samples.length >= MAX) samples.shift();
   samples.push({
-    trace: acceptTrace(sample.trace) ?? "untraced",
+    trace,
     area: sample.area,
     phase: sample.phase,
     operation: sample.operation,
@@ -117,9 +130,10 @@ export function recordSample(sample: PerfSample, rate = diagnosisSampleRate()) {
 }
 
 export function recordRouteTiming(input: { route: string; trace: string | null; ok: boolean; status: number; timings: { name: string; ms: number }[]; bytes?: number; queries?: number }) {
+  const trace = resolveTrace(input.trace);
   for (const span of input.timings) {
     recordSample({
-      trace: input.trace ?? "untraced",
+      trace,
       area: areaForOperation(input.route),
       phase: phaseForSpan(span.name),
       operation: `${input.route}.${span.name}`.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80),
@@ -134,8 +148,9 @@ export function recordRouteTiming(input: { route: string; trace: string | null; 
 export function recordJob(input: { name: string; trace: string | null; waitMs: number; runMs: number; ok: boolean; outcome?: "completed" | "failed" | "timeout" | "cancelled" }) {
   const operation = input.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 60);
   const outcome = input.outcome ?? (input.ok ? "completed" : "failed");
-  recordSample({ trace: input.trace ?? "untraced", area: "job", phase: "job-wait", operation: `${operation}.wait.${outcome}`, ms: input.waitMs, ok: outcome === "completed" });
-  recordSample({ trace: input.trace ?? "untraced", area: "job", phase: "job-run", operation: `${operation}.run.${outcome}`, ms: input.runMs, ok: outcome === "completed" });
+  const trace = resolveTrace(input.trace);
+  recordSample({ trace, area: "job", phase: "job-wait", operation: `${operation}.wait.${outcome}`, ms: input.waitMs, ok: outcome === "completed" });
+  recordSample({ trace, area: "job", phase: "job-run", operation: `${operation}.run.${outcome}`, ms: input.runMs, ok: outcome === "completed" });
 }
 
 export function recordClientMarks(input: { trace: unknown; marks: Record<string, unknown> }) {
@@ -181,7 +196,9 @@ export function diagnosisReport() {
       p50: quantile(times, 0.5), p95, p99: enough99 ? quantile(times, 0.99) : null,
       errorRate: Math.round((errors / rows.length) * 1000) / 1000,
       bytesP50: quantile(rows.map(row => row.bytes ?? 0).filter(Boolean).sort((a, b) => a - b), 0.5),
-      queriesP50: quantile(rows.map(row => row.queries ?? 0).filter(value => value > 0).sort((a, b) => a - b), 0.5),
+      queriesP50: quantile(rows.flatMap(row => row.queries === undefined ? [] : [row.queries]).sort((a, b) => a - b), 0.5),
+      queriesKnown: rows.filter(row => row.queries !== undefined).length,
+      zeroQuerySamples: rows.filter(row => row.queries === 0).length,
       slow: Boolean(enough95 && p95 !== null && p95 > (SLOW_MS[phase] ?? 300)),
       tail: enough99 ? "reported" : enough95 ? "p99 withheld: fewer than 100 samples" : "p95 and p99 withheld: fewer than 20 samples",
     };

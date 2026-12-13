@@ -1,5 +1,6 @@
 import {AsyncLocalStorage} from 'node:async_hooks';
-import {acceptTrace, diagnosisEnabled, recordRouteTiming} from '@/lib/performance/diagnosis';
+import {randomUUID} from 'node:crypto';
+import {acceptTrace, diagnosisEnabled, recordRouteTiming, withRequestTrace} from '@/lib/performance/diagnosis';
 
 type Timing={name:string;ms:number};
 type Store=Timing[]&{queries?:number};
@@ -23,15 +24,17 @@ export function instrumentRoute<A extends unknown[],R extends Response>(name:str
   const collect=options?.always||performanceEnabled()||diagnosisEnabled();
   if(!collect)return handler(...args);
   const timings:Store=[],start=performance.now();
-  return context.run(timings,async()=>{
+  timings.queries=0;
+  const trace=traceFrom(args)??randomUUID();
+  return withRequestTrace(trace,()=>context.run(timings,async()=>{
    try{const response=await handler(...args);timings.push({name:'total',ms:performance.now()-start});
     response.headers.set('Server-Timing',timings.map(t=>`${t.name.replace(/[^a-zA-Z0-9_-]/g,'_')};dur=${t.ms.toFixed(1)}`).join(', '));
     const bytes = Number(response.headers.get('content-length'));
-    recordRouteTiming({ route: name, trace: traceFrom(args), ok: true, status: response.status, timings, bytes: Number.isFinite(bytes) ? bytes : undefined, queries: timings.queries });
+    recordRouteTiming({ route: name, trace, ok: true, status: response.status, timings, bytes: Number.isFinite(bytes) ? bytes : undefined, queries: timings.queries });
     if(performanceEnabled()||options?.always)console.info('[threadflo-perf]',{route:name,status:response.status,timings:timings.map(t=>({name:t.name,ms:+t.ms.toFixed(1)}))});
     return response;
-    }catch(error){recordRouteTiming({ route: name, trace: traceFrom(args), ok: false, status: 500, timings: [...timings, { name: 'total', ms: performance.now()-start }], queries: timings.queries });
+    }catch(error){recordRouteTiming({ route: name, trace, ok: false, status: 500, timings: [...timings, { name: 'total', ms: performance.now()-start }], queries: timings.queries });
     if(performanceEnabled()||options?.always)console.info('[threadflo-perf]',{route:name,failed:true,totalMs:Math.round(performance.now()-start)});throw error;}
-  });
+  }));
  };
 }

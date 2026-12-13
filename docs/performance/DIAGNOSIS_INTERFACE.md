@@ -4,7 +4,7 @@
 
 Collection is off unless `THREADFLO_PERF_DIAGNOSIS=1`. `THREADFLO_PERF_SAMPLE` is a rate from 0 to 1 (default 1). With both flags unset, `instrumentRoute` does not add `Server-Timing` and the buffer stays empty. `THREADFLO_PERF=0` still disables the older development default.
 
-A route sample stores the static route name, span name, duration, status class, optional `Content-Length`, and a trace id. The trace id is the `x-threadflo-trace` request header when it is a UUID. Client marks use `recordClientMarks` with the same id and only the numeric fields `network`, `client`, `interactive`, and `startup`. Job queue time uses `recordJob` (`job-wait` and `job-run`).
+A route sample stores the static route name, span name, duration, status class, optional `Content-Length`, and a trace id. The trace id is the `x-threadflo-trace` request header when it is a UUID. A missing or malformed header gets a new id for that request, so untraced requests are not sampled as one group. Spans and jobs started during the request keep that id. Client marks use `recordClientMarks` with the same id and only the numeric fields `network`, `client`, `interactive`, and `startup`. Job queue time uses `recordJob` (`job-wait` and `job-run`).
 
 `diagnosisReport()` returns `threadflo.perf-diagnosis.v1`:
 
@@ -14,6 +14,6 @@ A route sample stores the static route name, span name, duration, status class, 
 
 Areas follow the route name: startup, purchase, sales, production, inventory, item-master, party-search, barcode, shopify, image, auth, database, and job. Spans map to request, authentication, database, compute, serialization, payload, network, client, interactive, job-wait, and job-run.
 
-The buffer keeps 500 samples in the current process. A duration is kept through 24 hours, including a 195 second queue wait and a 30 minute job. A non-finite or negative duration increments `rejected.invalid` instead of disappearing. One sampling decision is made per trace, so the spans of a sampled request stay together. Query counts are present only when `noteDatabaseQuery` ran beside a real database call. A missing `Content-Length` stays unknown. The buffer is not shared across server instances.
+The buffer keeps 500 samples in the current process. A duration is kept through 24 hours, including a 195 second queue wait and a 30 minute job. A non-finite or negative duration increments `rejected.invalid` instead of disappearing. One sampling decision is made per trace, so the spans of a sampled request stay together. An instrumented request reports `queries: 0` when no database call was noted. A sample recorded without a query counter omits `queries`, which is unknown rather than zero. `queriesKnown` and `zeroQuerySamples` keep those apart. A missing `Content-Length` stays unknown. The buffer is not shared across server instances.
 
 `npm run test:perf-diagnosis` checks the off switch and writes `docs/performance/diagnosis-example.json`. That example times a 2,000-row catalogue serialization against a barcode scan of 8,000 stock rows. The scan is the slower span.
