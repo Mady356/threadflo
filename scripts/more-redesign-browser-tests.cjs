@@ -1197,7 +1197,7 @@ let browser;
     }),
   ).toBeVisible();
   await expect(
-    accountDialog.getByRole("link", { name: "Log out", exact: true }),
+    accountDialog.getByRole("button", { name: "Log out", exact: true }),
   ).toBeVisible();
   await accountDialog
     .getByRole("button", { name: "Close", exact: true })

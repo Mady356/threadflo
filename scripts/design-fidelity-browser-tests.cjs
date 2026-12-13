@@ -475,15 +475,15 @@ store.media = [
     const account = page.getByRole("dialog", { name: "Account" });
     for (const name of [
       "Users and permissions",
-      "Team invitations",
+      "Team & businesses",
       "Audit log",
       "Documents and numbering",
       "Intelligence",
       "Threadflo Bridge",
       "Return approvals",
-      "Log out",
     ])
       await expect(account.getByRole("link", { name, exact: true })).toBeVisible();
+    await expect(account.getByRole("button", { name: "Log out", exact: true })).toBeVisible();
     await shot("account");
 
     await page.goto(base + "/sales");
@@ -596,7 +596,7 @@ store.media = [
       sessionStorage.setItem("fidelity-logging-out", "1"),
     );
     await page.getByRole("button", { name: "Account and administration" }).click();
-    await page.getByRole("link", { name: "Log out", exact: true }).click();
+    await page.getByRole("button", { name: "Log out", exact: true }).click();
     await expect(page).toHaveURL(/\/login/, { timeout: 45000 });
     assert.equal(
       await page.evaluate(() =>

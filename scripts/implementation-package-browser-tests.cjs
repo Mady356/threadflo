@@ -229,11 +229,13 @@ const doc = {
       page.getByText("Example Textiles", { exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: out + "/purchase-render.png" });
-    await page.getByRole("button", { name: "Recorded", exact: true }).click();
+    await page.goto(base + "/more");
+    await page.getByRole("link", { name: "Purchase records", exact: true }).click();
+    await expect(page).toHaveURL(/\/more\/purchases$/);
     await expect(
       page.getByText("Example Textiles", { exact: true }),
     ).toHaveCount(0);
-    await page.getByRole("button", { name: "Drafts", exact: true }).click();
+    await page.goto(base + "/purchase");
     await expect(
       page.getByText("Example Textiles", { exact: true }),
     ).toBeVisible();
