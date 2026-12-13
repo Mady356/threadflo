@@ -39,6 +39,11 @@ export function InvestigationList({ investigations, merchants }: { investigation
   return (
     <Screen title="External Intelligence">
       <p className="tf-meta">Founder review of external research for one merchant decision. Operator only. No provider calls are made from here.</p>
+      <Link href="/internal/intelligence/external/decisions" className="tf-card ei-card" style={{ display: "block", color: "inherit" }} data-testid="decision-investigations-link">
+        <p className="tf-eyebrow">Combined intelligence · read only</p>
+        <strong>Decision investigations</strong>
+        <p>Eight merchant questions answered from internal records and external evidence together, with sources, calculations and uncertainty.</p>
+      </Link>
       <div className="tf-stack" data-testid="investigations">
         {investigations.length ? investigations.map((inv) => (
           <Link key={inv.id} href={`/internal/intelligence/external/${inv.id}`} className="tf-card ei-card" style={{ display: "block", color: "inherit" }}>

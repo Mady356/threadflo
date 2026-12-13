@@ -1,0 +1,4703 @@
+{
+ "schema": "threadflo.decision-pack/v1",
+ "generated_from": [
+  "lib/intelligence/decisions/merchant.ts (SYNTHETIC)",
+  "fixtures/competitor-intelligence (OBSERVED public listings, #109)",
+  "fixtures/intelligence-decisions/reobservations-2026-12-12.json (OBSERVED re-read)",
+  "fixtures/geography (OFFICIAL public statistics, #97)"
+ ],
+ "as_of": "2026-12-12T18:29:00Z",
+ "evidence_note": "Internal records are SYNTHETIC. External competitor listings are real public pages observed on the dates shown. Area statistics are official public datasets with their vintages. Competitor observations are never used as customer demand.",
+ "businesses": [
+  {
+   "id": "saffron-lane",
+   "label": "Saffron Lane Caps",
+   "synthetic": true,
+   "category": "caps and headwear",
+   "integrations": [
+    "threadflo",
+    "shopify",
+    "courier",
+    "payments",
+    "whatsapp"
+   ],
+   "description": "Fictional Indian online cap seller (Mumbai). Threadflo + Shopify + courier aggregator + Razorpay + WhatsApp. Synthetic records only."
+  },
+  {
+   "id": "kumaon-knits",
+   "label": "Kumaon Knits",
+   "synthetic": true,
+   "category": "knitwear",
+   "integrations": [
+    "threadflo"
+   ],
+   "description": "Fictional knitwear shop with Threadflo only: no storefront, courier, payments or messaging connected. Synthetic records only."
+  }
+ ],
+ "cases": [
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "saffron-lane",
+    "label": "Saffron Lane Caps",
+    "synthetic": true,
+    "category": "caps and headwear",
+    "integrations": [
+     "threadflo",
+     "shopify",
+     "courier",
+     "payments",
+     "whatsapp"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_stock",
+     "side": "internal",
+     "statement": "51 sellable units on hand now.",
+     "value": 51,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sold28",
+     "side": "internal",
+     "statement": "69 units sold in the last 28 days, on 28 days with stock.",
+     "value": 69,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_instock28",
+     "side": "internal",
+     "statement": "28 of 28 days opened with stock.",
+     "value": 28,
+     "unit": "days",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sold84",
+     "side": "internal",
+     "statement": "219 units sold in the last 84 days, on 66 days with stock.",
+     "value": 219,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_leads",
+     "side": "internal",
+     "statement": "Tirupur cap workshop (synthetic): quoted 12 days; 3 received purchase orders took 13, 15, 18 days.",
+     "value": "13,15,18",
+     "unit": "days",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo purchase receipts (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/purchase receipts",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_returns",
+     "side": "internal",
+     "statement": "Customer returns 4% and returns to origin 10% of finished online deliveries over 84 days.",
+     "value": 0.0410958904109589,
+     "unit": "share",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales returns (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales returns",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_margin",
+     "side": "internal",
+     "statement": "Average contribution ₹234 per unit sold over 84 days (after returns and returns to origin).",
+     "value": 233.76885844748801,
+     "unit": "INR/unit",
+     "provenance": "synthetic_internal",
+     "basis": "financial",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_inq",
+     "side": "internal",
+     "statement": "31 availability inquiries for this colourway arrived while it was out of stock in the last 180 days (31 customers).",
+     "value": 31,
+     "unit": "inquiries",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo messages (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/messages",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [],
+   "calculations": [
+    {
+     "id": "k_v28",
+     "label": "Sales per in-stock day, last 28 days",
+     "formula": "i_sold28 ÷ i_instock28",
+     "inputs": [
+      "i_sold28",
+      "i_instock28"
+     ],
+     "result": 2.46,
+     "unit": "units/day"
+    },
+    {
+     "id": "k_v84",
+     "label": "Sales per in-stock day, last 84 days",
+     "formula": "i_sold84 ÷ in-stock days (84)",
+     "inputs": [
+      "i_sold84"
+     ],
+     "result": 3.32,
+     "unit": "units/day"
+    },
+    {
+     "id": "k_v",
+     "label": "Planning rate",
+     "formula": "min(k_v28, max(k_v84, 0.8 × k_v28))",
+     "inputs": [
+      "k_v28",
+      "k_v84"
+     ],
+     "result": 2.46,
+     "unit": "units/day",
+     "note": "Cautious rate: recent demand, but not more than 20% below it if the longer history is lower."
+    },
+    {
+     "id": "k_cover",
+     "label": "Days of cover",
+     "formula": "i_stock ÷ k_v",
+     "inputs": [
+      "i_stock",
+      "k_v"
+     ],
+     "result": 20.7,
+     "unit": "days"
+    },
+    {
+     "id": "k_rop",
+     "label": "Reorder point",
+     "formula": "k_v × (slowest observed lead time + 7-day review gap)",
+     "inputs": [
+      "k_v",
+      "i_leads"
+     ],
+     "result": 61.61,
+     "unit": "units"
+    },
+    {
+     "id": "k_qty",
+     "label": "Suggested order quantity",
+     "formula": "k_v × (slowest lead + 7 + 30 days of selling) − i_stock",
+     "inputs": [
+      "k_v",
+      "i_leads",
+      "i_stock"
+     ],
+     "result": 85,
+     "unit": "units"
+    },
+    {
+     "id": "k_cash",
+     "label": "Cash committed",
+     "formula": "k_qty × unit cost",
+     "inputs": [
+      "k_qty"
+     ],
+     "result": 17850,
+     "unit": "INR"
+    }
+   ],
+   "slug": "saffron-lane-reorder-slc-cls-olv",
+   "number": 1,
+   "question": "Should I reorder Classic Cotton Cap (Olive)?",
+   "scope": "Classic Cotton Cap (Olive)",
+   "answer": {
+    "status": "supported",
+    "headline": "Yes: reorder about 85 units now (₹17,850 at cost). 51 on hand covers ~20.7 days; the slowest recent delivery took 18 days."
+   },
+   "assumptions": [
+    "Future sales per in-stock day equal the cautious planning rate; days without stock are excluded so stockouts do not understate demand.",
+    "Lead time planned at the slowest observed receipt (18 days), not the supplier's quote (12 days).",
+    "Stock is checked weekly (7-day review gap) and the order should cover 30 days of selling after it arrives.",
+    "Contribution = price paid − unit cost − packaging ₹12 − (online) shipping ₹70 − prepaid fee 2% or COD fee ₹35; a return to origin loses the sale and costs ₹140 more; customer returns are refunded and restocked."
+   ],
+   "explanations": [
+    {
+     "id": "x_run_out",
+     "claim": "supply",
+     "statement": "Stock will run out before a new order can arrive: 20.7 days of cover against lead times up to 18 days.",
+     "supported_by": [
+      "k_cover",
+      "i_leads"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_demand_real",
+     "claim": "demand",
+     "statement": "Recent sales reflect ongoing demand rather than a one-off spike.",
+     "supported_by": [
+      "k_v28",
+      "k_v84",
+      "i_inq"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_season",
+     "claim": "seasonality",
+     "statement": "Demand may fall over the coming weeks (seasonal), so a full-size order could age.",
+     "supported_by": [],
+     "weakened_by": [
+      "k_v28"
+     ],
+     "status": "plausible"
+    }
+   ],
+   "missing": [
+    {
+     "what": "External competitor availability for this product type",
+     "why_it_matters": "If close substitutes are widely out of stock, the merchant may see more demand than its own history shows.",
+     "how_to_get": "Run a competitor study (competitor intelligence pipeline) for this design.",
+     "blocking": false
+    },
+    {
+     "what": "External demand evidence (search interest, marketplace best-seller ranks, social buyer questions) for this product type",
+     "why_it_matters": "Competitor listings show what is offered, not what customers want; without independent demand evidence the market side of the answer is unknown.",
+     "how_to_get": "Import a buyer-evidence run (External Intelligence run file) or a permitted search-interest export for the product type.",
+     "blocking": false
+    },
+    {
+     "what": "Same season last year",
+     "why_it_matters": "Only 180 days of history exist, so the seasonal change over the next 6 weeks is assumed, not measured.",
+     "how_to_get": "Import last year's sales or wait for a full season of Threadflo records.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "medium",
+    "reasons": [
+     "66 in-stock days of history",
+     "3 observed supplier lead times",
+     "No independent demand evidence; seasonal change is assumed"
+    ],
+    "uncertainty": "Planning rate 2.46 units/day; at ±25% the reorder point moves between 46 and 77 units."
+   },
+   "action": {
+    "statement": "Draft a purchase order for 85 units of Classic Cotton Cap (Olive); the owner reviews quantity and supplier before sending.",
+    "reversible": true,
+    "how_to_undo": "A draft purchase order can be edited or deleted before it is sent to the supplier.",
+    "executed": false,
+    "owner_must_approve": true
+   },
+   "expected_outcome": {
+    "metric": "Days with stock over the 45 days after the order is placed",
+    "baseline": "28/28 days with stock in the last 28 days",
+    "expected": "≥ 43 of 45 days with stock, and the new receipt ≥ 60% sold within 45 days of arrival",
+    "window": "45 days"
+   },
+   "evaluation": {
+    "method": "Compare in-stock days and sell-through of the new receipt with the forecast used here.",
+    "comparison": "Forecast units vs actual units sold per in-stock day; stockout days vs the previous 45 days.",
+    "success_rule": "No stockout before arrival and ≥ 60% of the receipt sold in 45 days; otherwise lower the planning rate for this colourway.",
+    "review_after": "2027-01-26"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "saffron-lane",
+    "label": "Saffron Lane Caps",
+    "synthetic": true,
+    "category": "caps and headwear",
+    "integrations": [
+     "threadflo",
+     "shopify",
+     "courier",
+     "payments",
+     "whatsapp"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_out",
+     "side": "internal",
+     "statement": "Out of stock for 39 consecutive days (since 2026-11-04).",
+     "value": 39,
+     "unit": "days",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_pre",
+     "side": "internal",
+     "statement": "43 units sold in the 42 days before the stockout, on 42 days with stock.",
+     "value": 43,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sibs",
+     "side": "internal",
+     "statement": "Other colourways of Turbo Trucker Cap: 0.81 units per in-stock day before, 0.5 during the stockout.",
+     "value": 0.5,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_inq",
+     "side": "internal",
+     "statement": "6 messages asked for this colourway during the stockout, from 6 different customers.",
+     "value": 6,
+     "unit": "customers",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo messages (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/messages",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_subs",
+     "side": "internal",
+     "statement": "4 of those customers bought another colourway of the same design instead.",
+     "value": 4,
+     "unit": "orders",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + messages (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + messages",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_search",
+     "side": "internal",
+     "statement": "Storefront searches for \"black trucker l\" since the stockout: 7, of which 3 returned nothing available.",
+     "value": 7,
+     "unit": "searches",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo storefront search (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront search",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [
+    {
+     "id": "e_comp0",
+     "side": "external",
+     "statement": "Bonkers Corner (direct): ₹899, MRP ₹1199 (25% off), 1/1 variants in stock. A shopper who cannot buy here can buy this; it says nothing about how many did.",
+     "value": 899,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bonkers Corner public product page",
+      "ref": "https://bonkerscorner.com/products/turbo-blaze-cap",
+      "observed_at": "2026-12-12T07:30:53.925Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp1",
+     "side": "external",
+     "statement": "Urban Monkey (adjacent): ₹1250, 1/1 variants in stock. A shopper who cannot buy here can buy this; it says nothing about how many did.",
+     "value": 1250,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Urban Monkey public product page",
+      "ref": "https://urbanmonkey.com/products/urban-monkey-teal-trucker-baseball-cap",
+      "observed_at": "2026-12-12T07:30:58.007Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp2",
+     "side": "external",
+     "statement": "Bluorng (premium peer): ₹3300, 2/2 variants in stock. A shopper who cannot buy here can buy this; it says nothing about how many did.",
+     "value": 3300,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bluorng public product page",
+      "ref": "https://bluorng.com/products/grey-bg-star-cap",
+      "observed_at": "2026-12-12T07:30:58.874Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    }
+   ],
+   "calculations": [
+    {
+     "id": "k_rate",
+     "label": "Pre-stockout sales per in-stock day",
+     "formula": "i_pre ÷ in-stock days before",
+     "inputs": [
+      "i_pre"
+     ],
+     "result": 1.02,
+     "unit": "units/day"
+    },
+    {
+     "id": "k_hidden",
+     "label": "Expected units during the stockout at the earlier rate",
+     "formula": "k_rate × i_out",
+     "inputs": [
+      "k_rate",
+      "i_out"
+     ],
+     "result": 39.93,
+     "unit": "units"
+    },
+    {
+     "id": "k_lost",
+     "label": "Estimated lost units",
+     "formula": "k_hidden − i_subs (switched to another colourway)",
+     "inputs": [
+      "k_hidden",
+      "i_subs"
+     ],
+     "result": 35.93,
+     "unit": "units"
+    },
+    {
+     "id": "k_lost_inr",
+     "label": "Estimated lost contribution",
+     "formula": "k_lost × average contribution per unit (180 days)",
+     "inputs": [
+      "k_lost"
+     ],
+     "result": 14213.1,
+     "unit": "INR"
+    }
+   ],
+   "slug": "saffron-lane-missing-inventory-slc-trk-blk-l",
+   "number": 2,
+   "question": "Am I losing sales because Turbo Trucker Cap (Black L) is out of stock?",
+   "scope": "Turbo Trucker Cap (Black L)",
+   "answer": {
+    "status": "supported",
+    "headline": "Probably yes: about 36 units (₹14,213 contribution) over 39 days, with 6 customers asking for it."
+   },
+   "assumptions": [
+    "Without the stockout, the colourway would have sold at its rate from the 42 days before it ran out.",
+    "A customer who asked and then bought another colourway of the same design was recaptured, not lost.",
+    "Contribution = price paid − unit cost − packaging ₹12 − (online) shipping ₹70 − prepaid fee 2% or COD fee ₹35; a return to origin loses the sale and costs ₹140 more; customer returns are refunded and restocked."
+   ],
+   "explanations": [
+    {
+     "id": "x_lost",
+     "claim": "demand",
+     "statement": "Customers kept wanting this colourway and could not buy it.",
+     "supported_by": [
+      "k_rate",
+      "i_inq",
+      "i_search"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_switched",
+     "claim": "demand",
+     "statement": "Most of that demand switched to another colourway, so little was lost.",
+     "supported_by": [
+      "i_subs",
+      "i_sibs"
+     ],
+     "weakened_by": [
+      "k_lost"
+     ],
+     "status": "weak"
+    },
+    {
+     "id": "x_faded",
+     "claim": "seasonality",
+     "statement": "Demand for this design was falling anyway, so the earlier rate overstates what was lost.",
+     "supported_by": [
+      "i_sibs"
+     ],
+     "weakened_by": [
+      "i_inq"
+     ],
+     "status": "plausible"
+    }
+   ],
+   "missing": [
+    {
+     "what": "Walk-in customers who left without asking",
+     "why_it_matters": "Counter demand during a stockout is invisible in every connected source.",
+     "how_to_get": "A one-week tally at the counter would show its size.",
+     "blocking": false
+    },
+    {
+     "what": "External demand evidence (search interest, marketplace best-seller ranks, social buyer questions) for this product type",
+     "why_it_matters": "Competitor listings show what is offered, not what customers want; without independent demand evidence the market side of the answer is unknown.",
+     "how_to_get": "Import a buyer-evidence run (External Intelligence run file) or a permitted search-interest export for the product type.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "medium",
+    "reasons": [
+     "42 in-stock days before the stockout",
+     "6 distinct customers asked",
+     "Rate before the stockout may not hold through a season change"
+    ],
+    "uncertainty": "If the true rate was 30% lower, lost units fall to ~24."
+   },
+   "action": {
+    "statement": "Draft a small replenishment for Turbo Trucker Cap (Black L) and turn on a \"notify me\" note on its page; reply to the 6 waiting customers when stock arrives.",
+    "reversible": true,
+    "how_to_undo": "Delete the draft order and remove the page note.",
+    "executed": false,
+    "owner_must_approve": true
+   },
+   "expected_outcome": {
+    "metric": "Units sold in the 30 days after restock",
+    "baseline": "43 units in the 42 days before the stockout",
+    "expected": "≥ 21 units in 30 days",
+    "window": "30 days after the receipt"
+   },
+   "evaluation": {
+    "method": "Compare sales after restock with the pre-stockout rate, and count notified customers who buy.",
+    "comparison": "Post-restock sales per in-stock day vs k_rate.",
+    "success_rule": "Post-restock rate ≥ 70% of k_rate confirms the lost-sales estimate; below 40% means demand had faded.",
+    "review_after": "2027-01-26"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "saffron-lane",
+    "label": "Saffron Lane Caps",
+    "synthetic": true,
+    "category": "caps and headwear",
+    "integrations": [
+     "threadflo",
+     "shopify",
+     "courier",
+     "payments",
+     "whatsapp"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_price",
+     "side": "internal",
+     "statement": "List price ₹849 (MRP ₹1,099) since 2026-09-01; was ₹749 before.",
+     "value": 849,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "financial",
+     "source": {
+      "label": "Threadflo prices (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/prices",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_paid",
+     "side": "internal",
+     "statement": "Average price actually paid in the last 28 days: ₹774; 88% of units sold with a discount code.",
+     "value": 774,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "financial",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_margin",
+     "side": "internal",
+     "statement": "Contribution ₹305 per unit in the last 28 days.",
+     "value": 305,
+     "unit": "INR/unit",
+     "provenance": "synthetic_internal",
+     "basis": "financial",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_before",
+     "side": "internal",
+     "statement": "At ₹749: 36 units on 22 in-stock, promotion-free days in the 60 days before the change.",
+     "value": 36,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_after",
+     "side": "internal",
+     "statement": "At ₹849: 36 units on 44 in-stock, promotion-free days in the 60 days after.",
+     "value": 36,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_conv",
+     "side": "internal",
+     "statement": "Add-to-cart per product-page session: 15% before, 16% after the change (621 and 751 sessions). If it did not fall, fewer visits rather than lower conversion drove the drop.",
+     "value": 0.16,
+     "unit": "share",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo storefront analytics (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront analytics",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [
+    {
+     "id": "e_comp0",
+     "side": "external",
+     "statement": "Bonkers Corner (direct): ₹799, MRP ₹1099 (27% off), 1/1 variants in stock, promotions: \"Extra 10% OFF | Use code SHARKTANK10 | Min. cart ₹500 🦈 AS SEEN ON SH\"; \"GET EXTRA 5% OFF ON ALL PREPAID ORDERS\"",
+     "value": 799,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bonkers Corner public product page",
+      "ref": "https://www.bonkerscorner.com/products/webcode-cap",
+      "observed_at": "2026-12-11T21:15:14.155Z",
+      "method": "competitor study caps-bonkers-webcode: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.9,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp1",
+     "side": "external",
+     "statement": "Bewakoof (direct): ₹799, MRP ₹1799 (56% off), promotions: \"Get it for as low as ₹600\"; \"Get Flat ₹200 OFF on Cart Value above ₹1499. Not applicable on Combo O\"",
+     "value": 799,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bewakoof public product page",
+      "ref": "https://www.bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap",
+      "observed_at": "2026-12-11T21:16:45.538Z",
+      "method": "competitor study caps-bonkers-webcode: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.9,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp2",
+     "side": "external",
+     "statement": "The Souled Store (direct): ₹999",
+     "value": 999,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "The Souled Store public product page",
+      "ref": "https://www.thesouledstore.com/product/spider-man-webline-cap",
+      "observed_at": "2026-12-11T21:18:53.109Z",
+      "method": "competitor study caps-bonkers-webcode: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.9,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_re0",
+     "side": "external",
+     "statement": "Re-read 2026-12-12: ₹799 (MRP ₹1099); 3 promotions shown (\"Extra 10% OFF | Use code SHARKTANK10 | Min. cart ₹500\"; \"BONKERS × HUSTLE IS LIVE NOW! USE CODE HUSTLE10 FOR 10% OFF.\"; \"GET EXTRA 5% OFF ON ALL PREPAID ORDERS\").",
+     "value": 799,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Public product page re-read",
+      "ref": "https://bonkerscorner.com/products/webcode-cap",
+      "observed_at": "2026-12-12T23:24:00Z",
+      "method": "WebFetch of the public product page (model-summarised page text, not verbatim capture)"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    }
+   ],
+   "calculations": [
+    {
+     "id": "k_rate_before",
+     "label": "Units per promotion-free in-stock day before",
+     "formula": "i_before ÷ days",
+     "inputs": [
+      "i_before"
+     ],
+     "result": 1.64,
+     "unit": "units/day"
+    },
+    {
+     "id": "k_rate_after",
+     "label": "Units per promotion-free in-stock day after",
+     "formula": "i_after ÷ days",
+     "inputs": [
+      "i_after"
+     ],
+     "result": 0.82,
+     "unit": "units/day"
+    },
+    {
+     "id": "k_elasticity",
+     "label": "Observed price response",
+     "formula": "(ln k_rate_after − ln k_rate_before) ÷ (ln new price − ln old price)",
+     "inputs": [
+      "k_rate_before",
+      "k_rate_after",
+      "i_price"
+     ],
+     "result": -5.53,
+     "unit": "elasticity",
+     "note": "One price change, not a controlled test; seasonality and stockouts can bias it."
+    },
+    {
+     "id": "k_median",
+     "label": "Median shelf price of direct alternatives",
+     "formula": "median(direct competitor prices)",
+     "inputs": [
+      "e_comp0",
+      "e_comp1",
+      "e_comp2"
+     ],
+     "result": 799,
+     "unit": "INR"
+    },
+    {
+     "id": "k_gap",
+     "label": "Our list price vs that median",
+     "formula": "i_price ÷ k_median − 1",
+     "inputs": [
+      "i_price",
+      "k_median"
+     ],
+     "result": 0.06,
+     "unit": "share"
+    }
+   ],
+   "slug": "saffron-lane-pricing-webcode",
+   "number": 3,
+   "question": "Is my pricing competitive for Webcode Spider Cap?",
+   "scope": "Webcode Spider Cap",
+   "answer": {
+    "status": "supported",
+    "headline": "Above direct alternatives: list ₹849 vs a ₹799 median shelf price (6%), and 2 of 3 also advertise extra codes. Our own promotion-free sales per in-stock day fell from 1.64 to 0.82 after the ₹749 → ₹849 increase."
+   },
+   "assumptions": [
+    "Shelf prices are what each page showed when captured; checkout codes, prepaid discounts and personalised offers can lower the effective price and are listed but not applied.",
+    "Competitors are comparable when the competitor study classed them as direct alternatives (same construction and use, overlapping price tier).",
+    "The price response is estimated from one price change on promotion-free, in-stock days; season and other changes are not controlled.",
+    "Contribution = price paid − unit cost − packaging ₹12 − (online) shipping ₹70 − prepaid fee 2% or COD fee ₹35; a return to origin loses the sale and costs ₹140 more; customer returns are refunded and restocked."
+   ],
+   "explanations": [
+    {
+     "id": "x_price_high",
+     "claim": "price",
+     "statement": "Our price is above what shoppers see for close alternatives, which reduces conversion.",
+     "supported_by": [
+      "k_rate_before",
+      "k_rate_after",
+      "k_gap"
+     ],
+     "weakened_by": [
+      "i_conv"
+     ],
+     "status": "leading"
+    },
+    {
+     "id": "x_not_price",
+     "claim": "presentation",
+     "statement": "Shoppers choose on design, licensing or page quality rather than price; a lower price would give away margin.",
+     "supported_by": [],
+     "weakened_by": [
+      "k_rate_after"
+     ],
+     "status": "weak"
+    },
+    {
+     "id": "x_stock_season",
+     "claim": "supply",
+     "statement": "Sales after the change fell for other reasons (stockouts, season), not price.",
+     "supported_by": [],
+     "weakened_by": [],
+     "status": "plausible"
+    }
+   ],
+   "missing": [
+    {
+     "what": "Competitor checkout price after codes and prepaid discounts",
+     "why_it_matters": "Several pages advertise codes; the price a shopper pays may be 10–25% below the shelf price.",
+     "how_to_get": "Analyst checkout check (competitor study `price_at_checkout`), or competitor V4 monitoring.",
+     "blocking": false
+    },
+    {
+     "what": "Competitor sales volume",
+     "why_it_matters": "A cheaper listing that sells little does not set the market price.",
+     "how_to_get": "Not available from public pages; marketplace rank data would need a provider decision.",
+     "blocking": false
+    },
+    {
+     "what": "External demand evidence (search interest, marketplace best-seller ranks, social buyer questions) for this product type",
+     "why_it_matters": "Competitor listings show what is offered, not what customers want; without independent demand evidence the market side of the answer is unknown.",
+     "how_to_get": "Import a buyer-evidence run (External Intelligence run file) or a permitted search-interest export for the product type.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "medium",
+    "reasons": [
+     "3 competitor prices observed",
+     "one internal price change to learn from",
+     "Competitor prices can change daily"
+    ],
+    "uncertainty": "Promotions on competitor pages make the effective gap uncertain by about ±15%."
+   },
+   "action": {
+    "statement": "Run a 4-week price test: Webcode Spider Cap at ₹799, other designs unchanged; revert automatically after 4 weeks unless the owner keeps it.",
+    "reversible": true,
+    "how_to_undo": "Restore the list price to ₹849.",
+    "executed": false,
+    "owner_must_approve": true
+   },
+   "expected_outcome": {
+    "metric": "Contribution per in-stock day for this design",
+    "baseline": "₹447 per in-stock day (last 28 days)",
+    "expected": "Units per in-stock day up ≥ 15% with contribution per day not lower",
+    "window": "4 weeks"
+   },
+   "evaluation": {
+    "method": "Compare the test weeks with the 4 weeks before, against another design whose price did not change (difference in differences).",
+    "comparison": "Units and contribution per in-stock day, test design vs control design.",
+    "success_rule": "Keep the lower price only if contribution per day rises; otherwise revert.",
+    "review_after": "2027-01-16"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "saffron-lane",
+    "label": "Saffron Lane Caps",
+    "synthetic": true,
+    "category": "caps and headwear",
+    "integrations": [
+     "threadflo",
+     "shopify",
+     "courier",
+     "payments",
+     "whatsapp"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_cw0",
+     "side": "internal",
+     "statement": "Classic Cotton Cap (Olive) [solid, earth-tone, no-logo]: 3.17 units per in-stock day over 92 days.",
+     "value": 3.17,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw1",
+     "side": "internal",
+     "statement": "Classic Cotton Cap (Black) [solid, dark, no-logo]: 2.43 units per in-stock day over 106 days.",
+     "value": 2.43,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw2",
+     "side": "internal",
+     "statement": "Classic Cotton Cap (Beige) [solid, earth-tone, no-logo]: 1.46 units per in-stock day over 96 days.",
+     "value": 1.46,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw3",
+     "side": "internal",
+     "statement": "Classic Cotton Cap (Sand) [solid, pastel, no-logo]: 0.16 units per in-stock day over 120 days.",
+     "value": 0.16,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw4",
+     "side": "internal",
+     "statement": "Webcode Spider Cap (Black) [embroidered, licensed-style motif, dark]: 1.32 units per in-stock day over 120 days.",
+     "value": 1.32,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw5",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap (Black M) [mesh-back, dark, foam-front]: 0.94 units per in-stock day over 87 days.",
+     "value": 0.94,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw6",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap (Black L) [mesh-back, dark, foam-front]: 0.95 units per in-stock day over 81 days.",
+     "value": 0.95,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw7",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap (Teal M) [mesh-back, bright, foam-front]: 0.57 units per in-stock day over 106 days.",
+     "value": 0.57,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw8",
+     "side": "internal",
+     "statement": "Washed Denim Cap (Indigo) [washed, dark, no-logo]: 0.2 units per in-stock day over 120 days.",
+     "value": 0.2,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw9",
+     "side": "internal",
+     "statement": "Washed Denim Cap (Light wash) [washed, light, no-logo]: 0.07 units per in-stock day over 120 days.",
+     "value": 0.07,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw10",
+     "side": "internal",
+     "statement": "Rib Knit Beanie (Grey) [rib-knit, neutral]: 0.9 units per in-stock day over 120 days.",
+     "value": 0.9,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_cw11",
+     "side": "internal",
+     "statement": "Rib Knit Beanie (Maroon) [rib-knit, dark]: 0.49 units per in-stock day over 120 days.",
+     "value": 0.49,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + visual tags (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + visual tags",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_ask0",
+     "side": "internal",
+     "statement": "8 different customers asked for a \"bucket hat\", which the shop does not sell (2026-10-02 to 2026-12-09).",
+     "value": 8,
+     "unit": "customers",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo messages (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/messages",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_ask1",
+     "side": "internal",
+     "statement": "3 different customers asked for a \"corduroy cap\", which the shop does not sell (2026-11-08 to 2026-12-06).",
+     "value": 3,
+     "unit": "customers",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo messages (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/messages",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_search_new",
+     "side": "internal",
+     "statement": "Storefront searches for \"bucket hat\": 71 in 180 days, all returning nothing available.",
+     "value": 71,
+     "unit": "searches",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo storefront search (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront search",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [
+    {
+     "id": "e_comp0",
+     "side": "external",
+     "statement": "Bonkers Corner offers \"webcode cap\" at ₹799 (direct). Shows what competitors chose to offer, not what sold.",
+     "value": 799,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bonkers Corner public product page",
+      "ref": "https://www.bonkerscorner.com/products/webcode-cap",
+      "observed_at": "2026-12-11T21:15:14.155Z",
+      "method": "competitor study caps-bonkers-webcode: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.9,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp1",
+     "side": "external",
+     "statement": "Bewakoof offers \"unisex black spidey stealth embroidered baseball cap\" at ₹799 (direct). Shows what competitors chose to offer, not what sold.",
+     "value": 799,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bewakoof public product page",
+      "ref": "https://www.bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap",
+      "observed_at": "2026-12-11T21:16:45.538Z",
+      "method": "competitor study caps-bonkers-webcode: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.9,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp2",
+     "side": "external",
+     "statement": "The Souled Store offers \"spider man webline cap\" at ₹999 (direct). Shows what competitors chose to offer, not what sold.",
+     "value": 999,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "The Souled Store public product page",
+      "ref": "https://www.thesouledstore.com/product/spider-man-webline-cap",
+      "observed_at": "2026-12-11T21:18:53.109Z",
+      "method": "competitor study caps-bonkers-webcode: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.9,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp3",
+     "side": "external",
+     "statement": "Bonkers Corner offers \"turbo blaze cap\" at ₹899 (direct). Shows what competitors chose to offer, not what sold.",
+     "value": 899,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bonkers Corner public product page",
+      "ref": "https://bonkerscorner.com/products/turbo-blaze-cap",
+      "observed_at": "2026-12-12T07:30:53.925Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp4",
+     "side": "external",
+     "statement": "Urban Monkey offers \"urban monkey teal trucker baseball cap\" at ₹1250 (adjacent). Shows what competitors chose to offer, not what sold.",
+     "value": 1250,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Urban Monkey public product page",
+      "ref": "https://urbanmonkey.com/products/urban-monkey-teal-trucker-baseball-cap",
+      "observed_at": "2026-12-12T07:30:58.007Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp5",
+     "side": "external",
+     "statement": "Bluorng offers \"grey bg star cap\" at ₹3300 (premium peer). Shows what competitors chose to offer, not what sold.",
+     "value": 3300,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bluorng public product page",
+      "ref": "https://bluorng.com/products/grey-bg-star-cap",
+      "observed_at": "2026-12-12T07:30:58.874Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    }
+   ],
+   "calculations": [
+    {
+     "id": "k_attr0",
+     "label": "Colourways tagged \"dark\" vs their design's average",
+     "formula": "mean(colourway rate ÷ design average rate)",
+     "inputs": [
+      "i_cw1",
+      "i_cw4",
+      "i_cw5",
+      "i_cw6",
+      "i_cw8",
+      "i_cw11"
+     ],
+     "result": 1.17,
+     "unit": "× design average",
+     "note": "5 colourways"
+    },
+    {
+     "id": "k_attr1",
+     "label": "Colourways tagged \"no-logo\" vs their design's average",
+     "formula": "mean(colourway rate ÷ design average rate)",
+     "inputs": [
+      "i_cw0",
+      "i_cw1",
+      "i_cw2",
+      "i_cw3",
+      "i_cw8",
+      "i_cw9"
+     ],
+     "result": 1,
+     "unit": "× design average",
+     "note": "6 colourways"
+    }
+   ],
+   "slug": "saffron-lane-colours-designs",
+   "number": 4,
+   "question": "Which colours and designs should I introduce?",
+   "scope": "Whole catalogue",
+   "answer": {
+    "status": "supported",
+    "headline": "Colourways tagged \"dark\" sell 1.17× their design average; \"no-logo\" 1×. Test a bucket hat first: 8 customers asked for one."
+   },
+   "assumptions": [
+    "Colour performance is compared within a design, per in-stock day, so stockouts and design popularity do not distort it.",
+    "Visual tags are the colourway's classifier tags; synthetic here, they would come from visual intelligence (#115) in production.",
+    "A customer who asks for a design the shop does not sell is counted once, however many messages they send."
+   ],
+   "explanations": [
+    {
+     "id": "x_new_design",
+     "claim": "demand",
+     "statement": "There is unmet demand for a bucket hat.",
+     "supported_by": [
+      "i_ask0",
+      "i_search_new"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_competitor_mix",
+     "claim": "competition",
+     "statement": "Competitors offering similar colours shows the colours are commercially plausible, but not that they sell.",
+     "supported_by": [
+      "e_comp0",
+      "e_comp1",
+      "e_comp2",
+      "e_comp3",
+      "e_comp4",
+      "e_comp5"
+     ],
+     "weakened_by": [],
+     "status": "plausible"
+    },
+    {
+     "id": "x_colour",
+     "claim": "demand",
+     "statement": "Customers prefer \"dark\" colourways over others within the same design.",
+     "supported_by": [
+      "k_attr0"
+     ],
+     "weakened_by": [],
+     "status": "weak"
+    }
+   ],
+   "missing": [
+    {
+     "what": "External demand evidence for the requested designs",
+     "why_it_matters": "Inquiries show some customers want it; they do not show how many would buy at what price.",
+     "how_to_get": "A buyer-evidence run for the design, or a pre-order page.",
+     "blocking": false
+    },
+    {
+     "what": "Competitor colourway sell-through",
+     "why_it_matters": "Competitor pages show what is offered, never what sold.",
+     "how_to_get": "Not available publicly; monitoring of colourway removals and restocks (competitor V4) is a weak proxy.",
+     "blocking": false
+    },
+    {
+     "what": "Real visual tags",
+     "why_it_matters": "Synthetic tags stand in for visual classification output.",
+     "how_to_get": "Visual intelligence (#115) on real product photos.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "medium",
+    "reasons": [
+     "12 colourways with ≥14 in-stock days",
+     "11 new-design requests",
+     "No external demand data"
+    ],
+    "uncertainty": "Colour ratios from fewer than 4 colourways per tag can move ±30% with a few weeks of sales."
+   },
+   "action": {
+    "statement": "Put up a \"coming soon / notify me\" page for a bucket hat in the best-performing colour family and message the 8 customers who asked; commit stock only if sign-ups clear a threshold the owner sets.",
+    "reversible": true,
+    "how_to_undo": "Unpublish the page; no stock is bought.",
+    "executed": false,
+    "owner_must_approve": true
+   },
+   "expected_outcome": {
+    "metric": "Notify-me sign-ups per 100 page views",
+    "baseline": "No page today",
+    "expected": "≥ 5 sign-ups per 100 views over 3 weeks",
+    "window": "3 weeks"
+   },
+   "evaluation": {
+    "method": "Count sign-ups and replies; if the design is stocked, compare its first 30 days with a typical colourway launch.",
+    "comparison": "Launch sales per in-stock day vs the median existing colourway.",
+    "success_rule": "Proceed to a small batch if sign-ups ≥ the owner's threshold; otherwise drop it.",
+    "review_after": "2027-01-02"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "saffron-lane",
+    "label": "Saffron Lane Caps",
+    "synthetic": true,
+    "category": "caps and headwear",
+    "integrations": [
+     "threadflo",
+     "shopify",
+     "courier",
+     "payments",
+     "whatsapp"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_online",
+     "side": "internal",
+     "statement": "1458 online orders in 180 days, 1458 with a delivery PIN.",
+     "value": 1458,
+     "unit": "orders",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_d0",
+     "side": "internal",
+     "statement": "THANE, MAHARASHTRA: 174 orders; returns to origin 2% of 172 completed shipments.",
+     "value": 174,
+     "unit": "orders",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + courier export (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + courier export",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_d1",
+     "side": "internal",
+     "statement": "BENGALURU URBAN, KARNATAKA: 101 orders; returns to origin 7% of 100 completed shipments.",
+     "value": 101,
+     "unit": "orders",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + courier export (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + courier export",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_d2",
+     "side": "internal",
+     "statement": "PALGHAR, MAHARASHTRA: 37 orders; returns to origin 0% of 36 completed shipments.",
+     "value": 37,
+     "unit": "orders",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + courier export (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + courier export",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_d3",
+     "side": "internal",
+     "statement": "MUMBAI, MAHARASHTRA: 586 orders; returns to origin 4% of 576 completed shipments.",
+     "value": 586,
+     "unit": "orders",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + courier export (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + courier export",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_d4",
+     "side": "internal",
+     "statement": "BARMER, RAJASTHAN: 237 orders; returns to origin 34% of 233 completed shipments.",
+     "value": 237,
+     "unit": "orders",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + courier export (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + courier export",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_d5",
+     "side": "internal",
+     "statement": "JAISALMER, RAJASTHAN: 34 orders; returns to origin 21% of 34 completed shipments.",
+     "value": 34,
+     "unit": "orders",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales + courier export (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales + courier export",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [
+    {
+     "id": "e_hh0",
+     "side": "external",
+     "statement": "THANE, MAHARASHTRA: 25,29,165 households (Census 2011, join medium).",
+     "value": 2529165,
+     "unit": "households",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "Census 2011 district totals (Primary Census Abstract, Houselisting)",
+      "ref": "fixtures/geography/census2011/source.json",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2011"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "stale",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2011)."
+     }
+    },
+    {
+     "id": "e_sp0",
+     "side": "external",
+     "statement": "MAHARASHTRA: about ₹6,623 spending per person per month (HCES 2023-24, state figure, not district).",
+     "value": 6623,
+     "unit": "INR/person/month",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "HCES 2023-24 state monthly per-capita spending",
+      "ref": "fixtures/geography/public/hces-2023-24-state-mpce.csv",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2023-24"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "fresh",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2023-24)."
+     }
+    },
+    {
+     "id": "e_nf0",
+     "side": "external",
+     "statement": "THANE, MAHARASHTRA: women with 10+ years schooling 56% (NFHS-5, 2019-21; area statistic, not about customers).",
+     "value": 0.559,
+     "unit": "share",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "NFHS-5 district factsheets",
+      "ref": "fixtures/geography/public/nfhs5-districts.full.csv.gz",
+      "observed_at": "2026-12-12T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2019-21"
+     },
+     "freshness": {
+      "age_days": 0.8,
+      "status": "aging",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2019-21)."
+     }
+    },
+    {
+     "id": "e_hh1",
+     "side": "external",
+     "statement": "BENGALURU URBAN, KARNATAKA: 23,93,845 households (Census 2011, join high).",
+     "value": 2393845,
+     "unit": "households",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "Census 2011 district totals (Primary Census Abstract, Houselisting)",
+      "ref": "fixtures/geography/census2011/source.json",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2011"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "stale",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2011)."
+     }
+    },
+    {
+     "id": "e_nf1",
+     "side": "external",
+     "statement": "BENGALURU URBAN, KARNATAKA: women with 10+ years schooling 70% (NFHS-5, 2019-21; area statistic, not about customers).",
+     "value": 0.701,
+     "unit": "share",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "NFHS-5 district factsheets",
+      "ref": "fixtures/geography/public/nfhs5-districts.full.csv.gz",
+      "observed_at": "2026-12-12T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2019-21"
+     },
+     "freshness": {
+      "age_days": 0.8,
+      "status": "aging",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2019-21)."
+     }
+    },
+    {
+     "id": "e_hh2",
+     "side": "external",
+     "statement": "PALGHAR, MAHARASHTRA: 25,29,165 households (Census 2011, join low).",
+     "value": 2529165,
+     "unit": "households",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "Census 2011 district totals (Primary Census Abstract, Houselisting)",
+      "ref": "fixtures/geography/census2011/source.json",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2011"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "stale",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2011)."
+     }
+    },
+    {
+     "id": "e_sp2",
+     "side": "external",
+     "statement": "MAHARASHTRA: about ₹6,623 spending per person per month (HCES 2023-24, state figure, not district).",
+     "value": 6623,
+     "unit": "INR/person/month",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "HCES 2023-24 state monthly per-capita spending",
+      "ref": "fixtures/geography/public/hces-2023-24-state-mpce.csv",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2023-24"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "fresh",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2023-24)."
+     }
+    },
+    {
+     "id": "e_nf2",
+     "side": "external",
+     "statement": "PALGHAR, MAHARASHTRA: women with 10+ years schooling 48% (NFHS-5, 2019-21; area statistic, not about customers).",
+     "value": 0.483,
+     "unit": "share",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "NFHS-5 district factsheets",
+      "ref": "fixtures/geography/public/nfhs5-districts.full.csv.gz",
+      "observed_at": "2026-12-12T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2019-21"
+     },
+     "freshness": {
+      "age_days": 0.8,
+      "status": "aging",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2019-21)."
+     }
+    },
+    {
+     "id": "e_hh3",
+     "side": "external",
+     "statement": "MUMBAI, MAHARASHTRA: 6,74,339 households (Census 2011, join high).",
+     "value": 674339,
+     "unit": "households",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "Census 2011 district totals (Primary Census Abstract, Houselisting)",
+      "ref": "fixtures/geography/census2011/source.json",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2011"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "stale",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2011)."
+     }
+    },
+    {
+     "id": "e_sp3",
+     "side": "external",
+     "statement": "MAHARASHTRA: about ₹7,363 spending per person per month (HCES 2023-24, state figure, not district).",
+     "value": 7363,
+     "unit": "INR/person/month",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "HCES 2023-24 state monthly per-capita spending",
+      "ref": "fixtures/geography/public/hces-2023-24-state-mpce.csv",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2023-24"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "fresh",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2023-24)."
+     }
+    },
+    {
+     "id": "e_nf3",
+     "side": "external",
+     "statement": "MUMBAI, MAHARASHTRA: women with 10+ years schooling 71% (NFHS-5, 2019-21; area statistic, not about customers).",
+     "value": 0.711,
+     "unit": "share",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "NFHS-5 district factsheets",
+      "ref": "fixtures/geography/public/nfhs5-districts.full.csv.gz",
+      "observed_at": "2026-12-12T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2019-21"
+     },
+     "freshness": {
+      "age_days": 0.8,
+      "status": "aging",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2019-21)."
+     }
+    },
+    {
+     "id": "e_hh4",
+     "side": "external",
+     "statement": "BARMER, RAJASTHAN: 4,51,629 households (Census 2011, join medium).",
+     "value": 451629,
+     "unit": "households",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "Census 2011 district totals (Primary Census Abstract, Houselisting)",
+      "ref": "fixtures/geography/census2011/source.json",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2011"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "stale",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2011)."
+     }
+    },
+    {
+     "id": "e_sp4",
+     "side": "external",
+     "statement": "RAJASTHAN: about ₹4,654 spending per person per month (HCES 2023-24, state figure, not district).",
+     "value": 4654,
+     "unit": "INR/person/month",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "HCES 2023-24 state monthly per-capita spending",
+      "ref": "fixtures/geography/public/hces-2023-24-state-mpce.csv",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2023-24"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "fresh",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2023-24)."
+     }
+    },
+    {
+     "id": "e_nf4",
+     "side": "external",
+     "statement": "BARMER, RAJASTHAN: women with 10+ years schooling 26% (NFHS-5, 2019-21; area statistic, not about customers).",
+     "value": 0.256,
+     "unit": "share",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "NFHS-5 district factsheets",
+      "ref": "fixtures/geography/public/nfhs5-districts.full.csv.gz",
+      "observed_at": "2026-12-12T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2019-21"
+     },
+     "freshness": {
+      "age_days": 0.8,
+      "status": "aging",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2019-21)."
+     }
+    },
+    {
+     "id": "e_hh5",
+     "side": "external",
+     "statement": "JAISALMER, RAJASTHAN: 1,17,171 households (Census 2011, join high).",
+     "value": 117171,
+     "unit": "households",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "Census 2011 district totals (Primary Census Abstract, Houselisting)",
+      "ref": "fixtures/geography/census2011/source.json",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2011"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "stale",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2011)."
+     }
+    },
+    {
+     "id": "e_sp5",
+     "side": "external",
+     "statement": "RAJASTHAN: about ₹4,785 spending per person per month (HCES 2023-24, state figure, not district).",
+     "value": 4785,
+     "unit": "INR/person/month",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "HCES 2023-24 state monthly per-capita spending",
+      "ref": "fixtures/geography/public/hces-2023-24-state-mpce.csv",
+      "observed_at": "2026-12-11T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2023-24"
+     },
+     "freshness": {
+      "age_days": 1.8,
+      "status": "fresh",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2023-24)."
+     }
+    },
+    {
+     "id": "e_nf5",
+     "side": "external",
+     "statement": "JAISALMER, RAJASTHAN: women with 10+ years schooling 19% (NFHS-5, 2019-21; area statistic, not about customers).",
+     "value": 0.187,
+     "unit": "share",
+     "provenance": "official_public_statistic",
+     "basis": "public_context",
+     "source": {
+      "label": "NFHS-5 district factsheets",
+      "ref": "fixtures/geography/public/nfhs5-districts.full.csv.gz",
+      "observed_at": "2026-12-12T00:00:00Z",
+      "method": "India geography V3 importers (lib/geography)",
+      "vintage": "2019-21"
+     },
+     "freshness": {
+      "age_days": 0.8,
+      "status": "aging",
+      "rule": "Area statistics: fresh ≤3 years after vintage, stale after 7 (vintage 2019-21)."
+     }
+    }
+   ],
+   "calculations": [
+    {
+     "id": "k_reach0",
+     "label": "THANE, MAHARASHTRA: orders vs the merchant's average reach for its size",
+     "formula": "orders ÷ (merchant orders per household × district households)",
+     "inputs": [
+      "i_d0",
+      "e_hh0"
+     ],
+     "result": 0.51,
+     "unit": "× average",
+     "note": "test: Reach is below this merchant's average for the area's size, with confidence."
+    },
+    {
+     "id": "k_reach1",
+     "label": "BENGALURU URBAN, KARNATAKA: orders vs the merchant's average reach for its size",
+     "formula": "orders ÷ (merchant orders per household × district households)",
+     "inputs": [
+      "i_d1",
+      "e_hh1"
+     ],
+     "result": 0.31,
+     "unit": "× average",
+     "note": "test: Reach is below this merchant's average for the area's size, with confidence."
+    },
+    {
+     "id": "k_reach2",
+     "label": "PALGHAR, MAHARASHTRA: orders vs the merchant's average reach for its size",
+     "formula": "orders ÷ (merchant orders per household × district households)",
+     "inputs": [
+      "i_d2",
+      "e_hh2"
+     ],
+     "result": 0.11,
+     "unit": "× average",
+     "note": "test: Reach is below this merchant's average for the area's size, with confidence."
+    },
+    {
+     "id": "k_reach3",
+     "label": "MUMBAI, MAHARASHTRA: orders vs the merchant's average reach for its size",
+     "formula": "orders ÷ (merchant orders per household × district households)",
+     "inputs": [
+      "i_d3",
+      "e_hh3"
+     ],
+     "result": 6.4,
+     "unit": "× average",
+     "note": "comparison: Reach is above this merchant's average: a good comparison area for a test."
+    },
+    {
+     "id": "k_reach4",
+     "label": "BARMER, RAJASTHAN: orders vs the merchant's average reach for its size",
+     "formula": "orders ÷ (merchant orders per household × district households)",
+     "inputs": [
+      "i_d4",
+      "e_hh4"
+     ],
+     "result": 3.86,
+     "unit": "× average",
+     "note": "comparison: Reach is above this merchant's average: a good comparison area for a test."
+    },
+    {
+     "id": "k_reach5",
+     "label": "JAISALMER, RAJASTHAN: orders vs the merchant's average reach for its size",
+     "formula": "orders ÷ (merchant orders per household × district households)",
+     "inputs": [
+      "i_d5",
+      "e_hh5"
+     ],
+     "result": 2.14,
+     "unit": "× average",
+     "note": "comparison: Reach is above this merchant's average: a good comparison area for a test."
+    }
+   ],
+   "slug": "saffron-lane-advertising",
+   "number": 5,
+   "question": "Where should I advertise?",
+   "scope": "Districts with online orders",
+   "answer": {
+    "status": "tentative",
+    "headline": "Test regional ads in THANE, MAHARASHTRA (174 orders vs ~344 at average reach, deliveries reliable), using MUMBAI, MAHARASHTRA as the comparison. Do not advertise cash-on-delivery in BARMER, RAJASTHAN, JAISALMER, RAJASTHAN until returns to origin fall."
+   },
+   "assumptions": [
+    "Reach is compared to this merchant's own average orders per household; it is not a demand forecast.",
+    "District statistics describe places, not customers; they are never used to target individuals.",
+    "Households come from Census 2011; growth since then is not modelled.",
+    "Contribution = price paid − unit cost − packaging ₹12 − (online) shipping ₹70 − prepaid fee 2% or COD fee ₹35; a return to origin loses the sale and costs ₹140 more; customer returns are refunded and restocked."
+   ],
+   "explanations": [
+    {
+     "id": "x_unaware",
+     "claim": "demand",
+     "statement": "THANE, MAHARASHTRA buy less because fewer people know the shop.",
+     "supported_by": [
+      "i_d0"
+     ],
+     "weakened_by": [],
+     "status": "plausible"
+    },
+    {
+     "id": "x_affordability",
+     "claim": "price",
+     "statement": "Lower reach reflects lower spending power or different taste, so ads would convert poorly.",
+     "supported_by": [
+      "e_sp0"
+     ],
+     "weakened_by": [],
+     "status": "plausible"
+    },
+    {
+     "id": "x_delivery",
+     "claim": "fulfilment",
+     "statement": "Delivery problems (returns to origin) make some areas unprofitable regardless of ads.",
+     "supported_by": [
+      "i_d0",
+      "i_d1",
+      "i_d2",
+      "i_d3",
+      "i_d4",
+      "i_d5"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    }
+   ],
+   "missing": [
+    {
+     "what": "Advertising history and costs by area",
+     "why_it_matters": "Under-reached districts may already have been advertised to; cost per order decides whether a test pays.",
+     "how_to_get": "Connect the ads account (Advertising agent, #79–#84) read-only.",
+     "blocking": false
+    },
+    {
+     "what": "Product suitability by area beyond colour mix",
+     "why_it_matters": "Climate and local preferences may make some caps unsuitable.",
+     "how_to_get": "Assortment signals from geography V3 with more orders per district.",
+     "blocking": false
+    },
+    {
+     "what": "1 PINs that could not be placed in one district",
+     "why_it_matters": "Their orders are left out of the comparison.",
+     "how_to_get": "Use the full India Post directory (Kaggle mirror run in #97).",
+     "blocking": false
+    },
+    {
+     "what": "External demand evidence (search interest, marketplace best-seller ranks, social buyer questions) for this product type",
+     "why_it_matters": "Competitor listings show what is offered, not what customers want; without independent demand evidence the market side of the answer is unknown.",
+     "how_to_get": "Import a buyer-evidence run (External Intelligence run file) or a permitted search-interest export for the product type.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "low",
+    "reasons": [
+     "Synthetic orders",
+     "Census households are from 2011",
+     "No advertising history"
+    ],
+    "uncertainty": "Order counts per district have wide intervals below ~50 orders; see each reach calculation."
+   },
+   "action": {
+    "statement": "Run a 3-week geo-targeted ad test in THANE, MAHARASHTRA with a fixed small budget the owner sets; keep MUMBAI, MAHARASHTRA unadvertised as the comparison.",
+    "reversible": true,
+    "how_to_undo": "Pause the campaign; nothing else changes.",
+    "executed": false,
+    "owner_must_approve": true
+   },
+   "expected_outcome": {
+    "metric": "Delivered orders per 100,000 households",
+    "baseline": "174 orders in 180 days",
+    "expected": "≥ 30% more delivered orders per week than the comparison district's change",
+    "window": "3 weeks + 2 weeks for deliveries"
+   },
+   "evaluation": {
+    "method": "Difference in differences: test district vs comparison district, before vs during the test, counting delivered (not just placed) orders.",
+    "comparison": "Delivered orders and contribution net of returns to origin.",
+    "success_rule": "Continue only if contribution net of ad spend is positive.",
+    "review_after": "2027-01-16"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "saffron-lane",
+    "label": "Saffron Lane Caps",
+    "synthetic": true,
+    "category": "caps and headwear",
+    "integrations": [
+     "threadflo",
+     "shopify",
+     "courier",
+     "payments",
+     "whatsapp"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_page0",
+     "side": "internal",
+     "statement": "Classic Cotton Cap page: photos, measurements and material all present.",
+     "value": 0,
+     "unit": "gaps",
+     "provenance": "synthetic_internal",
+     "basis": "presentation",
+     "source": {
+      "label": "Threadflo storefront catalogue (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront catalogue",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_q0",
+     "side": "internal",
+     "statement": "Classic Cotton Cap: 0 pre-sale questions about fit or material in 90 days (0 customers).",
+     "value": 0,
+     "unit": "questions",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo messages (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/messages",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_s0",
+     "side": "internal",
+     "statement": "Classic Cotton Cap: 11637 product-page sessions, add-to-cart 12% in 90 days.",
+     "value": 11637,
+     "unit": "sessions",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo storefront analytics (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront analytics",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_page1",
+     "side": "internal",
+     "statement": "Webcode Spider Cap page: 3 photos, no back/inside photo, size chart absent.",
+     "value": 3,
+     "unit": "gaps",
+     "provenance": "synthetic_internal",
+     "basis": "presentation",
+     "source": {
+      "label": "Threadflo storefront catalogue (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront catalogue",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_q1",
+     "side": "internal",
+     "statement": "Webcode Spider Cap: 7 pre-sale questions about fit or material in 90 days (7 customers).",
+     "value": 7,
+     "unit": "questions",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo messages (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/messages",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_s1",
+     "side": "internal",
+     "statement": "Webcode Spider Cap: 2273 product-page sessions, add-to-cart 16% in 90 days.",
+     "value": 2273,
+     "unit": "sessions",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo storefront analytics (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront analytics",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_page2",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap page: no back/inside photo, size chart present unverified, material not stated, 45-word description.",
+     "value": 4,
+     "unit": "gaps",
+     "provenance": "synthetic_internal",
+     "basis": "presentation",
+     "source": {
+      "label": "Threadflo storefront catalogue (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront catalogue",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_q2",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap: 3 pre-sale questions about fit or material in 90 days (3 customers).",
+     "value": 3,
+     "unit": "questions",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo messages (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/messages",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_s2",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap: 4457 product-page sessions, add-to-cart 12% in 90 days.",
+     "value": 4457,
+     "unit": "sessions",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo storefront analytics (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront analytics",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_page3",
+     "side": "internal",
+     "statement": "Washed Denim Cap page: 2 photos, no back/inside photo, size chart absent, 30-word description.",
+     "value": 4,
+     "unit": "gaps",
+     "provenance": "synthetic_internal",
+     "basis": "presentation",
+     "source": {
+      "label": "Threadflo storefront catalogue (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront catalogue",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_q3",
+     "side": "internal",
+     "statement": "Washed Denim Cap: 2 pre-sale questions about fit or material in 90 days (2 customers).",
+     "value": 2,
+     "unit": "questions",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo messages (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/messages",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_s3",
+     "side": "internal",
+     "statement": "Washed Denim Cap: 1501 product-page sessions, add-to-cart 16% in 90 days.",
+     "value": 1501,
+     "unit": "sessions",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo storefront analytics (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront analytics",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_page4",
+     "side": "internal",
+     "statement": "Rib Knit Beanie page: size chart absent.",
+     "value": 1,
+     "unit": "gaps",
+     "provenance": "synthetic_internal",
+     "basis": "presentation",
+     "source": {
+      "label": "Threadflo storefront catalogue (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront catalogue",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_q4",
+     "side": "internal",
+     "statement": "Rib Knit Beanie: 0 pre-sale questions about fit or material in 90 days (0 customers).",
+     "value": 0,
+     "unit": "questions",
+     "provenance": "synthetic_internal",
+     "basis": "customer_demand",
+     "source": {
+      "label": "Threadflo messages (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/messages",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_s4",
+     "side": "internal",
+     "statement": "Rib Knit Beanie: 3357 product-page sessions, add-to-cart 15% in 90 days.",
+     "value": 3357,
+     "unit": "sessions",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo storefront analytics (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/storefront analytics",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [
+    {
+     "id": "e_comp0",
+     "side": "external",
+     "statement": "Bonkers Corner: 4 photos, size chart present unverified; returns none.",
+     "value": 799,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bonkers Corner public product page",
+      "ref": "https://www.bonkerscorner.com/products/webcode-cap",
+      "observed_at": "2026-12-11T21:15:14.155Z",
+      "method": "competitor study caps-bonkers-webcode: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.9,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp1",
+     "side": "external",
+     "statement": "Bewakoof: ? photos, size chart absent; returns none.",
+     "value": 799,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bewakoof public product page",
+      "ref": "https://www.bewakoof.com/p/unisex-black-spidey-stealth-embroidered-baseball-cap",
+      "observed_at": "2026-12-11T21:16:45.538Z",
+      "method": "competitor study caps-bonkers-webcode: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.9,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp2",
+     "side": "external",
+     "statement": "The Souled Store: 7 photos, size chart absent; returns none.",
+     "value": 999,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "The Souled Store public product page",
+      "ref": "https://www.thesouledstore.com/product/spider-man-webline-cap",
+      "observed_at": "2026-12-11T21:18:53.109Z",
+      "method": "competitor study caps-bonkers-webcode: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.9,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp3",
+     "side": "external",
+     "statement": "Bonkers Corner: 5 photos, size chart absent; returns none.",
+     "value": 899,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bonkers Corner public product page",
+      "ref": "https://bonkerscorner.com/products/turbo-blaze-cap",
+      "observed_at": "2026-12-12T07:30:53.925Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp4",
+     "side": "external",
+     "statement": "Urban Monkey: 4 photos, size chart absent; returns unknown.",
+     "value": 1250,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Urban Monkey public product page",
+      "ref": "https://urbanmonkey.com/products/urban-monkey-teal-trucker-baseball-cap",
+      "observed_at": "2026-12-12T07:30:58.007Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp5",
+     "side": "external",
+     "statement": "Bluorng: 8 photos, size chart with measurements; returns unknown.",
+     "value": 3300,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bluorng public product page",
+      "ref": "https://bluorng.com/products/grey-bg-star-cap",
+      "observed_at": "2026-12-12T07:30:58.874Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    }
+   ],
+   "calculations": [
+    {
+     "id": "k_q0",
+     "label": "Classic Cotton Cap: questions per 1,000 sessions",
+     "formula": "i_q ÷ i_s × 1000",
+     "inputs": [
+      "i_q0",
+      "i_s0"
+     ],
+     "result": 0,
+     "unit": "per 1,000 sessions"
+    },
+    {
+     "id": "k_q1",
+     "label": "Webcode Spider Cap: questions per 1,000 sessions",
+     "formula": "i_q ÷ i_s × 1000",
+     "inputs": [
+      "i_q1",
+      "i_s1"
+     ],
+     "result": 3.08,
+     "unit": "per 1,000 sessions"
+    },
+    {
+     "id": "k_q2",
+     "label": "Turbo Trucker Cap: questions per 1,000 sessions",
+     "formula": "i_q ÷ i_s × 1000",
+     "inputs": [
+      "i_q2",
+      "i_s2"
+     ],
+     "result": 0.67,
+     "unit": "per 1,000 sessions"
+    },
+    {
+     "id": "k_q3",
+     "label": "Washed Denim Cap: questions per 1,000 sessions",
+     "formula": "i_q ÷ i_s × 1000",
+     "inputs": [
+      "i_q3",
+      "i_s3"
+     ],
+     "result": 1.33,
+     "unit": "per 1,000 sessions"
+    },
+    {
+     "id": "k_q4",
+     "label": "Rib Knit Beanie: questions per 1,000 sessions",
+     "formula": "i_q ÷ i_s × 1000",
+     "inputs": [
+      "i_q4",
+      "i_s4"
+     ],
+     "result": 0,
+     "unit": "per 1,000 sessions"
+    },
+    {
+     "id": "k_peer_photos",
+     "label": "Median photos on competitor pages",
+     "formula": "median(competitor photo counts)",
+     "inputs": [
+      "e_comp0",
+      "e_comp1",
+      "e_comp2",
+      "e_comp3",
+      "e_comp4",
+      "e_comp5"
+     ],
+     "result": 5,
+     "unit": "photos"
+    }
+   ],
+   "slug": "saffron-lane-presentation",
+   "number": 6,
+   "question": "Which products deserve better photographs or descriptions?",
+   "scope": "Designs with an online page",
+   "answer": {
+    "status": "supported",
+    "headline": "Webcode Spider Cap first: 3 photos, no back/inside photo, size chart absent, and 7 fit/material questions (3.1 per 1,000 sessions). Then Washed Denim Cap and Turbo Trucker Cap."
+   },
+   "assumptions": [
+    "A pre-sale question about fit or material is a sign the page did not answer it.",
+    "Designs are ranked by page gaps weighted by questions per session; sales volume is not used so small designs are not hidden.",
+    "Competitor pages show common practice in the category, not what makes shoppers buy."
+   ],
+   "explanations": [
+    {
+     "id": "x_page_gap",
+     "claim": "presentation",
+     "statement": "Missing measurements and photos on Webcode Spider Cap cause the questions and lower add-to-cart.",
+     "supported_by": [
+      "i_page1",
+      "i_q1",
+      "k_q1"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_product",
+     "claim": "demand",
+     "statement": "Customers ask because the product itself is uncertain (e.g. fits small), which a better page would not fix.",
+     "supported_by": [
+      "i_q1"
+     ],
+     "weakened_by": [],
+     "status": "plausible"
+    },
+    {
+     "id": "x_traffic",
+     "claim": "data_quality",
+     "statement": "Question counts are small; a few chatty customers could create the difference.",
+     "supported_by": [
+      "i_q1"
+     ],
+     "weakened_by": [],
+     "status": "weak"
+    }
+   ],
+   "missing": [
+    {
+     "what": "Storefront investigation results (Storefront & Conversion agent, #107/#108)",
+     "why_it_matters": "Its page checks would replace the hand-entered page attributes used here.",
+     "how_to_get": "Consume its reviewed findings when that work lands; not merged into this branch.",
+     "blocking": false
+    },
+    {
+     "what": "Questions asked on the page itself (chat widget, reviews)",
+     "why_it_matters": "WhatsApp captures only some questions.",
+     "how_to_get": "Connect store chat or reviews.",
+     "blocking": false
+    },
+    {
+     "what": "External demand evidence (search interest, marketplace best-seller ranks, social buyer questions) for this product type",
+     "why_it_matters": "Competitor listings show what is offered, not what customers want; without independent demand evidence the market side of the answer is unknown.",
+     "how_to_get": "Import a buyer-evidence run (External Intelligence run file) or a permitted search-interest export for the product type.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "medium",
+    "reasons": [
+     "12 questions across 5 designs",
+     "6 competitor pages compared",
+     "Page attributes are synthetic stand-ins"
+    ],
+    "uncertainty": "With fewer than 10 questions per design, rankings between the 2nd and 3rd designs can swap."
+   },
+   "action": {
+    "statement": "Add measured head size, adjustability and a back/inside photo to Webcode Spider Cap; leave Classic Cotton Cap unchanged as a comparison.",
+    "reversible": true,
+    "how_to_undo": "Restore the previous page content from the store's history.",
+    "executed": false,
+    "owner_must_approve": true
+   },
+   "expected_outcome": {
+    "metric": "Fit/material questions per 1,000 sessions and add-to-cart rate",
+    "baseline": "3.1 questions per 1,000 sessions",
+    "expected": "Questions per 1,000 sessions halve; add-to-cart rate up ≥ 10% relative",
+    "window": "4 weeks"
+   },
+   "evaluation": {
+    "method": "Before/after on the changed page vs the unchanged comparison page.",
+    "comparison": "Question rate and add-to-cart rate, changed vs unchanged design.",
+    "success_rule": "Keep and roll out if questions fall and add-to-cart does not drop.",
+    "review_after": "2027-01-11"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "saffron-lane",
+    "label": "Saffron Lane Caps",
+    "synthetic": true,
+    "category": "caps and headwear",
+    "integrations": [
+     "threadflo",
+     "shopify",
+     "courier",
+     "payments",
+     "whatsapp"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_before",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap: 100 units in the previous 56 days (50 per 28 days).",
+     "value": 100,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_now",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap: 33 units in the last 28 days.",
+     "value": 33,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_ctrl",
+     "side": "internal",
+     "statement": "Classic Cotton Cap (comparison): 170.5 per 28 days before, 140 in the last 28 days.",
+     "value": 140,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_so0",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap (Black M): 0 of the last 28 days out of stock (29 of the previous 56).",
+     "value": 0,
+     "unit": "days",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_so1",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap (Black L): 28 of the last 28 days out of stock (11 of the previous 56).",
+     "value": 28,
+     "unit": "days",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_so2",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap (Teal M): 0 of the last 28 days out of stock (0 of the previous 56).",
+     "value": 0,
+     "unit": "days",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_price",
+     "side": "internal",
+     "statement": "List price raised from ₹849 to ₹899 on 2026-10-20.",
+     "value": 899,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "financial",
+     "source": {
+      "label": "Threadflo prices (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/prices",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_promo",
+     "side": "internal",
+     "statement": "Promotions covering this design: FEST20 20% (2026-10-15–2026-11-05) in the earlier window; none now.",
+     "value": 1,
+     "unit": "promotions",
+     "provenance": "synthetic_internal",
+     "basis": "financial",
+     "source": {
+      "label": "Threadflo promotions (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/promotions",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_rto",
+     "side": "internal",
+     "statement": "Returns to origin 9% before vs 20% now; customer returns 3% vs 3%.",
+     "value": 0.2,
+     "unit": "share",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo courier export (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/courier export",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [
+    {
+     "id": "e_comp0",
+     "side": "external",
+     "statement": "Bonkers Corner (direct): ₹899, MRP ₹1199 (25% off), 1/1 variants in stock (single observation: no earlier capture to compare).",
+     "value": 899,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bonkers Corner public product page",
+      "ref": "https://bonkerscorner.com/products/turbo-blaze-cap",
+      "observed_at": "2026-12-12T07:30:53.925Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp1",
+     "side": "external",
+     "statement": "Urban Monkey (adjacent): ₹1250, 1/1 variants in stock (single observation: no earlier capture to compare).",
+     "value": 1250,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Urban Monkey public product page",
+      "ref": "https://urbanmonkey.com/products/urban-monkey-teal-trucker-baseball-cap",
+      "observed_at": "2026-12-12T07:30:58.007Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    },
+    {
+     "id": "e_comp2",
+     "side": "external",
+     "statement": "Bluorng (premium peer): ₹3300, 2/2 variants in stock (single observation: no earlier capture to compare).",
+     "value": 3300,
+     "unit": "INR",
+     "provenance": "observed_public_listing",
+     "basis": "competitive_observation",
+     "source": {
+      "label": "Bluorng public product page",
+      "ref": "https://bluorng.com/products/grey-bg-star-cap",
+      "observed_at": "2026-12-12T07:30:58.874Z",
+      "method": "competitor study auto-bonkerscorner-com-turbo-blaze-cap: browser-capture capture, normalised by lib/intelligence/competitor/normalize.ts"
+     },
+     "freshness": {
+      "age_days": 0.5,
+      "status": "fresh",
+      "rule": "Competitor listings: prices and promotions move daily; fresh ≤3 days, stale after 14."
+     }
+    }
+   ],
+   "calculations": [
+    {
+     "id": "k_change",
+     "label": "Change in units per 28 days",
+     "formula": "i_now ÷ (i_before ÷ 2) − 1",
+     "inputs": [
+      "i_now",
+      "i_before"
+     ],
+     "result": -0.34,
+     "unit": "share"
+    },
+    {
+     "id": "k_ctrl",
+     "label": "Comparison design change (season and shop-wide effects)",
+     "formula": "same formula on the comparison design",
+     "inputs": [
+      "i_ctrl"
+     ],
+     "result": -0.18,
+     "unit": "share"
+    },
+    {
+     "id": "k_excess",
+     "label": "Decline beyond the comparison",
+     "formula": "(1 + k_change) ÷ (1 + k_ctrl) − 1",
+     "inputs": [
+      "k_change",
+      "k_ctrl"
+     ],
+     "result": -0.2,
+     "unit": "share"
+    },
+    {
+     "id": "k_stock_effect",
+     "label": "Units the stockouts likely cost in the last 28 days",
+     "formula": "Σ colourway rate before × stockout days now",
+     "inputs": [
+      "i_so0",
+      "i_so1",
+      "i_so2"
+     ],
+     "result": 28.62,
+     "unit": "units"
+    }
+   ],
+   "slug": "saffron-lane-decline-trucker",
+   "number": 7,
+   "question": "Why has Turbo Trucker Cap performance declined?",
+   "scope": "Turbo Trucker Cap",
+   "answer": {
+    "status": "tentative",
+    "headline": "Sales fell 34% while the comparison design fell 18%, leaving about 8 units unexplained by season. Colourway stockouts likely cost ~29 units, enough to cover that gap; a price rise on 2026-10-20 and an ended promotion are plausible contributors. Competitor changes cannot be judged without earlier observations."
+   },
+   "assumptions": [
+    "Classic Cotton Cap is a fair comparison for season and shop-wide traffic (same channel mix and supplier).",
+    "Stockout effect uses each colourway's earlier sales per in-stock day.",
+    "Effects overlap; the parts are not additive and do not sum to the decline."
+   ],
+   "explanations": [
+    {
+     "id": "x_stock",
+     "claim": "supply",
+     "statement": "Colourway stockouts removed sales.",
+     "supported_by": [
+      "k_stock_effect",
+      "i_so0",
+      "i_so1",
+      "i_so2"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_price",
+     "claim": "price",
+     "statement": "The price increase reduced conversion.",
+     "supported_by": [
+      "i_price"
+     ],
+     "weakened_by": [],
+     "status": "plausible"
+    },
+    {
+     "id": "x_promo",
+     "claim": "price",
+     "statement": "The earlier window was inflated by a promotion that has ended.",
+     "supported_by": [
+      "i_promo"
+     ],
+     "weakened_by": [],
+     "status": "plausible"
+    },
+    {
+     "id": "x_season",
+     "claim": "seasonality",
+     "statement": "Caps sell less in winter; the whole category fell.",
+     "supported_by": [
+      "k_ctrl"
+     ],
+     "weakened_by": [
+      "k_excess"
+     ],
+     "status": "plausible"
+    },
+    {
+     "id": "x_fulfil",
+     "claim": "fulfilment",
+     "statement": "Delivery failures or returns rose.",
+     "supported_by": [
+      "i_rto"
+     ],
+     "weakened_by": [],
+     "status": "plausible"
+    },
+    {
+     "id": "x_competitor",
+     "claim": "competition",
+     "statement": "A competitor cut prices or launched a similar product.",
+     "supported_by": [
+      "e_comp0",
+      "e_comp1",
+      "e_comp2"
+     ],
+     "weakened_by": [],
+     "status": "plausible"
+    }
+   ],
+   "missing": [
+    {
+     "what": "Competitor history (earlier observations of the same listings)",
+     "why_it_matters": "Only a change in a competitor's price, stock or launch can explain a change in ours; one snapshot cannot.",
+     "how_to_get": "Competitor V4 monitoring (repeat captures with timestamps).",
+     "blocking": false
+    },
+    {
+     "what": "Storefront traffic by source",
+     "why_it_matters": "A drop in visits (e.g. ads paused) would look the same as lower conversion.",
+     "how_to_get": "Store analytics by referrer.",
+     "blocking": false
+    },
+    {
+     "what": "External demand evidence (search interest, marketplace best-seller ranks, social buyer questions) for this product type",
+     "why_it_matters": "Competitor listings show what is offered, not what customers want; without independent demand evidence the market side of the answer is unknown.",
+     "how_to_get": "Import a buyer-evidence run (External Intelligence run file) or a permitted search-interest export for the product type.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "low",
+    "reasons": [
+     "Several causes overlap in time",
+     "Only one comparison design",
+     "No competitor history"
+    ],
+    "uncertainty": "The stockout estimate depends on earlier rates that included a promotion."
+   },
+   "action": {
+    "statement": "Restock the out-of-stock colourway first; hold the price for 2 weeks after restock before testing a return to the earlier price.",
+    "reversible": true,
+    "how_to_undo": "Cancel the draft order; the price is unchanged until a separate test.",
+    "executed": false,
+    "owner_must_approve": true
+   },
+   "expected_outcome": {
+    "metric": "Units per 28 days for the design",
+    "baseline": "33 units in the last 28 days",
+    "expected": "Back to ≥ 41 (the comparison design's seasonal level) within 28 days of restock",
+    "window": "28 days after restock"
+   },
+   "evaluation": {
+    "method": "Recompute this investigation 28 days after restock; if the gap to the comparison closes, stockouts were the main cause.",
+    "comparison": "k_excess before vs after restock.",
+    "success_rule": "If k_excess stays below −20% after restock, run the price test next.",
+    "review_after": "2027-01-23"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "saffron-lane",
+    "label": "Saffron Lane Caps",
+    "synthetic": true,
+    "category": "caps and headwear",
+    "integrations": [
+     "threadflo",
+     "shopify",
+     "courier",
+     "payments",
+     "whatsapp"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_sku0",
+     "side": "internal",
+     "statement": "Washed Denim Cap (Light wash): 132 units (₹36,960 at cost), oldest unit 314 days old, 8 sold in 90 days.",
+     "value": 36960,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sku1",
+     "side": "internal",
+     "statement": "Classic Cotton Cap (Black): 140 units (₹29,400 at cost), oldest unit 32 days old, 179 sold in 90 days.",
+     "value": 29400,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sku2",
+     "side": "internal",
+     "statement": "Webcode Spider Cap (Black): 79 units (₹26,070 at cost), oldest unit 26 days old, 127 sold in 90 days.",
+     "value": 26070,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sku3",
+     "side": "internal",
+     "statement": "Classic Cotton Cap (Sand): 33 units (₹6,930 at cost), oldest unit 225 days old, 15 sold in 90 days.",
+     "value": 6930,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sku4",
+     "side": "internal",
+     "statement": "Rib Knit Beanie (Maroon): 59 units (₹8,850 at cost), oldest unit 336 days old, 55 sold in 90 days.",
+     "value": 8850,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sku5",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap (Black M): 38 units (₹11,020 at cost), oldest unit 54 days old, 46 sold in 90 days.",
+     "value": 11020,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sku6",
+     "side": "internal",
+     "statement": "Washed Denim Cap (Indigo): 21 units (₹5,880 at cost), oldest unit 314 days old, 21 sold in 90 days.",
+     "value": 5880,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sku7",
+     "side": "internal",
+     "statement": "Rib Knit Beanie (Grey): 52 units (₹7,800 at cost), oldest unit 51 days old, 105 sold in 90 days.",
+     "value": 7800,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sku8",
+     "side": "internal",
+     "statement": "Classic Cotton Cap (Beige): 40 units (₹8,400 at cost), oldest unit 37 days old, 98 sold in 90 days.",
+     "value": 8400,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sku9",
+     "side": "internal",
+     "statement": "Classic Cotton Cap (Olive): 51 units (₹10,710 at cost), oldest unit 27 days old, 219 sold in 90 days.",
+     "value": 10710,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sku10",
+     "side": "internal",
+     "statement": "Turbo Trucker Cap (Teal M): 20 units (₹5,800 at cost), oldest unit 49 days old, 49 sold in 90 days.",
+     "value": 5800,
+     "unit": "INR",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory + sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/inventory + sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_disc",
+     "side": "internal",
+     "statement": "12 of the flagged colourways' units in 180 days sold with a discount code (MONSOON15, FEST20).",
+     "value": 12,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:saffron-lane/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [],
+   "calculations": [
+    {
+     "id": "k_cover0",
+     "label": "Washed Denim Cap (Light wash): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku0"
+     ],
+     "result": 1485,
+     "unit": "days"
+    },
+    {
+     "id": "k_cover1",
+     "label": "Classic Cotton Cap (Black): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku1"
+     ],
+     "result": 70.39,
+     "unit": "days"
+    },
+    {
+     "id": "k_cover2",
+     "label": "Webcode Spider Cap (Black): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku2"
+     ],
+     "result": 55.98,
+     "unit": "days"
+    },
+    {
+     "id": "k_cover3",
+     "label": "Classic Cotton Cap (Sand): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku3"
+     ],
+     "result": 198,
+     "unit": "days"
+    },
+    {
+     "id": "k_cover4",
+     "label": "Rib Knit Beanie (Maroon): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku4"
+     ],
+     "result": 96.55,
+     "unit": "days"
+    },
+    {
+     "id": "k_cover5",
+     "label": "Turbo Trucker Cap (Black M): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku5"
+     ],
+     "result": 74.35,
+     "unit": "days"
+    },
+    {
+     "id": "k_cover6",
+     "label": "Washed Denim Cap (Indigo): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku6"
+     ],
+     "result": 90,
+     "unit": "days"
+    },
+    {
+     "id": "k_cover7",
+     "label": "Rib Knit Beanie (Grey): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku7"
+     ],
+     "result": 44.57,
+     "unit": "days"
+    },
+    {
+     "id": "k_cover8",
+     "label": "Classic Cotton Cap (Beige): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku8"
+     ],
+     "result": 36.73,
+     "unit": "days"
+    },
+    {
+     "id": "k_cover9",
+     "label": "Classic Cotton Cap (Olive): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku9"
+     ],
+     "result": 20.96,
+     "unit": "days"
+    },
+    {
+     "id": "k_cover10",
+     "label": "Turbo Trucker Cap (Teal M): days of cover at the 90-day rate",
+     "formula": "on hand ÷ (units sold in 90 days ÷ 90)",
+     "inputs": [
+      "i_sku10"
+     ],
+     "result": 36.73,
+     "unit": "days"
+    },
+    {
+     "id": "k_total",
+     "label": "Cash in stock with > 180 days of cover and older than 90 days (non-seasonal)",
+     "formula": "Σ on hand × unit cost for flagged colourways",
+     "inputs": [
+      "i_sku0",
+      "i_sku3"
+     ],
+     "result": 43890,
+     "unit": "INR"
+    }
+   ],
+   "slug": "saffron-lane-cash-tied-up",
+   "number": 8,
+   "question": "Which inventory is tying up cash unnecessarily?",
+   "scope": "All stock on hand",
+   "answer": {
+    "status": "supported",
+    "headline": "₹43,890 at cost sits in 2 slow colourways, led by Washed Denim Cap (Light wash) (132 units, 1485 days of cover)."
+   },
+   "assumptions": [
+    "Cash is counted at unit cost, not selling price.",
+    "Seasonal knitwear is judged against its own season, so winter stock is not flagged in December.",
+    "The last 90 days' sales rate continues; caps are past their summer peak, so this may understate cover."
+   ],
+   "explanations": [
+    {
+     "id": "x_overbought",
+     "claim": "supply",
+     "statement": "The colourway was bought in a quantity its demand never supported.",
+     "supported_by": [
+      "i_sku0",
+      "k_cover0"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_hidden",
+     "claim": "presentation",
+     "statement": "Demand exists but the product is poorly presented or priced.",
+     "supported_by": [],
+     "weakened_by": [
+      "k_cover0"
+     ],
+     "status": "plausible"
+    },
+    {
+     "id": "x_season_wait",
+     "claim": "seasonality",
+     "statement": "It will sell when its season returns, so holding is cheaper than discounting.",
+     "supported_by": [],
+     "weakened_by": [],
+     "status": "plausible"
+    }
+   ],
+   "missing": [
+    {
+     "what": "External competitor prices for the slow products",
+     "why_it_matters": "Shows whether a markdown would make the price competitive or just give margin away.",
+     "how_to_get": "Run a competitor study for the slow design.",
+     "blocking": false
+    },
+    {
+     "what": "Cost of capital and storage",
+     "why_it_matters": "Decides whether holding until next season beats a discount.",
+     "how_to_get": "Owner input.",
+     "blocking": false
+    },
+    {
+     "what": "Supplier return or exchange terms",
+     "why_it_matters": "Returning stock to the supplier may recover more cash than a discount.",
+     "how_to_get": "Supplier agreement.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "medium",
+    "reasons": [
+     "Stock age and movement come straight from records",
+     "No external price check for slow products",
+     "Seasonality assumed from category"
+    ],
+    "uncertainty": "If sales doubled, Washed Denim Cap (Light wash) would still have 743 days of cover."
+   },
+   "action": {
+    "statement": "Bundle Washed Denim Cap (Light wash) with a fast seller at a small saving for 3 weeks, or ask the supplier about an exchange; no markdown on the product page.",
+    "reversible": true,
+    "how_to_undo": "Remove the bundle; prices are unchanged.",
+    "executed": false,
+    "owner_must_approve": true
+   },
+   "expected_outcome": {
+    "metric": "Units cleared and cash recovered",
+    "baseline": "8 units in 90 days",
+    "expected": "≥ 20 units cleared in 3 weeks with positive contribution",
+    "window": "3 weeks"
+   },
+   "evaluation": {
+    "method": "Units and contribution from the bundle vs the 3 weeks before; check the fast seller's own sales did not fall.",
+    "comparison": "Bundle contribution vs margin given up.",
+    "success_rule": "Continue if cash recovered exceeds the discount given and the fast seller's sales hold.",
+    "review_after": "2027-01-02"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "kumaon-knits",
+    "label": "Kumaon Knits",
+    "synthetic": true,
+    "category": "knitwear",
+    "integrations": [
+     "threadflo"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_stock",
+     "side": "internal",
+     "statement": "11 sellable units on hand now.",
+     "value": 11,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/inventory",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sold28",
+     "side": "internal",
+     "statement": "82 units sold in the last 28 days, on 28 days with stock.",
+     "value": 82,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_instock28",
+     "side": "internal",
+     "statement": "28 of 28 days opened with stock.",
+     "value": 28,
+     "unit": "days",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/inventory",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sold84",
+     "side": "internal",
+     "statement": "162 units sold in the last 84 days, on 71 days with stock.",
+     "value": 162,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_leads",
+     "side": "internal",
+     "statement": "Almora weavers (synthetic): quoted 30 days; 2 received purchase orders took 34, 33 days.",
+     "value": "34,33",
+     "unit": "days",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo purchase receipts (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/purchase receipts",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_returns",
+     "side": "internal",
+     "statement": "Customer returns 4% and returns to origin n/a of finished online deliveries over 84 days.",
+     "value": 0.043209876543209874,
+     "unit": "share",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales returns (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/sales returns",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_margin",
+     "side": "internal",
+     "statement": "Average contribution ₹245 per unit sold over 84 days (after returns and returns to origin).",
+     "value": 245.37654320987653,
+     "unit": "INR/unit",
+     "provenance": "synthetic_internal",
+     "basis": "financial",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [],
+   "calculations": [
+    {
+     "id": "k_v28",
+     "label": "Sales per in-stock day, last 28 days",
+     "formula": "i_sold28 ÷ i_instock28",
+     "inputs": [
+      "i_sold28",
+      "i_instock28"
+     ],
+     "result": 2.93,
+     "unit": "units/day"
+    },
+    {
+     "id": "k_v84",
+     "label": "Sales per in-stock day, last 84 days",
+     "formula": "i_sold84 ÷ in-stock days (84)",
+     "inputs": [
+      "i_sold84"
+     ],
+     "result": 2.28,
+     "unit": "units/day"
+    },
+    {
+     "id": "k_v",
+     "label": "Planning rate",
+     "formula": "min(k_v28, max(k_v84, 0.8 × k_v28))",
+     "inputs": [
+      "k_v28",
+      "k_v84"
+     ],
+     "result": 2.34,
+     "unit": "units/day",
+     "note": "Cautious rate: recent demand, but not more than 20% below it if the longer history is lower."
+    },
+    {
+     "id": "k_cover",
+     "label": "Days of cover",
+     "formula": "i_stock ÷ k_v",
+     "inputs": [
+      "i_stock",
+      "k_v"
+     ],
+     "result": 4.7,
+     "unit": "days"
+    },
+    {
+     "id": "k_rop",
+     "label": "Reorder point",
+     "formula": "k_v × (slowest observed lead time + 7-day review gap)",
+     "inputs": [
+      "k_v",
+      "i_leads"
+     ],
+     "result": 96.06,
+     "unit": "units"
+    },
+    {
+     "id": "k_qty",
+     "label": "Suggested order quantity",
+     "formula": "k_v × (slowest lead + 7 + 30 days of selling) − i_stock",
+     "inputs": [
+      "k_v",
+      "i_leads",
+      "i_stock"
+     ],
+     "result": 156,
+     "unit": "units"
+    },
+    {
+     "id": "k_cash",
+     "label": "Cash committed",
+     "formula": "k_qty × unit cost",
+     "inputs": [
+      "k_qty"
+     ],
+     "result": 28080,
+     "unit": "INR"
+    }
+   ],
+   "slug": "kumaon-knits-reorder-kk-muf-nvy",
+   "number": 1,
+   "question": "Should I reorder Ribbed Muffler (Navy)?",
+   "scope": "Ribbed Muffler (Navy)",
+   "answer": {
+    "status": "supported",
+    "headline": "Yes: reorder about 156 units now (₹28,080 at cost). 11 on hand covers ~4.7 days; the slowest recent delivery took 34 days."
+   },
+   "assumptions": [
+    "Future sales per in-stock day equal the cautious planning rate; days without stock are excluded so stockouts do not understate demand.",
+    "Lead time planned at the slowest observed receipt (34 days), not the supplier's quote (30 days).",
+    "Stock is checked weekly (7-day review gap) and the order should cover 30 days of selling after it arrives.",
+    "Contribution = price paid − unit cost − packaging ₹12 − (online) shipping ₹70 − prepaid fee 2% or COD fee ₹35; a return to origin loses the sale and costs ₹140 more; customer returns are refunded and restocked."
+   ],
+   "explanations": [
+    {
+     "id": "x_run_out",
+     "claim": "supply",
+     "statement": "Stock will run out before a new order can arrive: 4.7 days of cover against lead times up to 34 days.",
+     "supported_by": [
+      "k_cover",
+      "i_leads"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_demand_real",
+     "claim": "demand",
+     "statement": "Recent sales reflect ongoing demand rather than a one-off spike.",
+     "supported_by": [
+      "k_v28",
+      "k_v84"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_season",
+     "claim": "seasonality",
+     "statement": "Demand may fall over the coming weeks (seasonal), so a full-size order could age.",
+     "supported_by": [],
+     "weakened_by": [
+      "k_v28"
+     ],
+     "status": "plausible"
+    }
+   ],
+   "missing": [
+    {
+     "what": "External competitor availability for this product type",
+     "why_it_matters": "If close substitutes are widely out of stock, the merchant may see more demand than its own history shows.",
+     "how_to_get": "Run a competitor study (competitor intelligence pipeline) for this design.",
+     "blocking": false
+    },
+    {
+     "what": "External demand evidence (search interest, marketplace best-seller ranks, social buyer questions) for this product type",
+     "why_it_matters": "Competitor listings show what is offered, not what customers want; without independent demand evidence the market side of the answer is unknown.",
+     "how_to_get": "Import a buyer-evidence run (External Intelligence run file) or a permitted search-interest export for the product type.",
+     "blocking": false
+    },
+    {
+     "what": "Same season last year",
+     "why_it_matters": "Only 180 days of history exist, so the seasonal change over the next 6 weeks is assumed, not measured.",
+     "how_to_get": "Import last year's sales or wait for a full season of Threadflo records.",
+     "blocking": false
+    },
+    {
+     "what": "Customer inquiries during stockouts",
+     "why_it_matters": "Without messages, demand during stockouts is invisible and sales per in-stock day may understate it.",
+     "how_to_get": "Connect WhatsApp or log inquiries in Threadflo.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "medium",
+    "reasons": [
+     "71 in-stock days of history",
+     "2 observed supplier lead times",
+     "No independent demand evidence; seasonal change is assumed"
+    ],
+    "uncertainty": "Planning rate 2.34 units/day; at ±25% the reorder point moves between 72 and 120 units."
+   },
+   "action": {
+    "statement": "Draft a purchase order for 156 units of Ribbed Muffler (Navy); the owner reviews quantity and supplier before sending.",
+    "reversible": true,
+    "how_to_undo": "A draft purchase order can be edited or deleted before it is sent to the supplier.",
+    "executed": false,
+    "owner_must_approve": true
+   },
+   "expected_outcome": {
+    "metric": "Days with stock over the 45 days after the order is placed",
+    "baseline": "28/28 days with stock in the last 28 days",
+    "expected": "≥ 43 of 45 days with stock, and the new receipt ≥ 60% sold within 45 days of arrival",
+    "window": "45 days"
+   },
+   "evaluation": {
+    "method": "Compare in-stock days and sell-through of the new receipt with the forecast used here.",
+    "comparison": "Forecast units vs actual units sold per in-stock day; stockout days vs the previous 45 days.",
+    "success_rule": "No stockout before arrival and ≥ 60% of the receipt sold in 45 days; otherwise lower the planning rate for this colourway.",
+    "review_after": "2027-01-26"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "kumaon-knits",
+    "label": "Kumaon Knits",
+    "synthetic": true,
+    "category": "knitwear",
+    "integrations": [
+     "threadflo"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_out",
+     "side": "internal",
+     "statement": "Out of stock for 7 consecutive days (since 2026-12-06).",
+     "value": 7,
+     "unit": "days",
+     "provenance": "synthetic_internal",
+     "basis": "operations",
+     "source": {
+      "label": "Threadflo inventory (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/inventory",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_pre",
+     "side": "internal",
+     "statement": "43 units sold in the 42 days before the stockout, on 31 days with stock.",
+     "value": 43,
+     "unit": "units",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_sibs",
+     "side": "internal",
+     "statement": "Other colourways of Kumaoni Wool Shawl: 1.25 units per in-stock day before, 1.25 during the stockout.",
+     "value": 1.25,
+     "unit": "units/day",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [],
+   "calculations": [
+    {
+     "id": "k_rate",
+     "label": "Pre-stockout sales per in-stock day",
+     "formula": "i_pre ÷ in-stock days before",
+     "inputs": [
+      "i_pre"
+     ],
+     "result": 1.39,
+     "unit": "units/day"
+    },
+    {
+     "id": "k_hidden",
+     "label": "Expected units during the stockout at the earlier rate",
+     "formula": "k_rate × i_out",
+     "inputs": [
+      "k_rate",
+      "i_out"
+     ],
+     "result": 9.71,
+     "unit": "units"
+    },
+    {
+     "id": "k_lost",
+     "label": "Estimated lost units",
+     "formula": "k_hidden (substitutes cannot be linked without messages)",
+     "inputs": [
+      "k_hidden"
+     ],
+     "result": 9.71,
+     "unit": "units"
+    },
+    {
+     "id": "k_lost_inr",
+     "label": "Estimated lost contribution",
+     "formula": "k_lost × average contribution per unit (180 days)",
+     "inputs": [
+      "k_lost"
+     ],
+     "result": 17087.82,
+     "unit": "INR"
+    }
+   ],
+   "slug": "kumaon-knits-missing-inventory-kk-shl-gry",
+   "number": 2,
+   "question": "Am I losing sales because Kumaoni Wool Shawl (Grey) is out of stock?",
+   "scope": "Kumaoni Wool Shawl (Grey)",
+   "answer": {
+    "status": "tentative",
+    "headline": "Probably yes: about 10 units (₹17,088 contribution) over 7 days, estimated from earlier sales only; no inquiry or search data is connected."
+   },
+   "assumptions": [
+    "Without the stockout, the colourway would have sold at its rate from the 42 days before it ran out.",
+    "A customer who asked and then bought another colourway of the same design was recaptured, not lost.",
+    "Contribution = price paid − unit cost − packaging ₹12 − (online) shipping ₹70 − prepaid fee 2% or COD fee ₹35; a return to origin loses the sale and costs ₹140 more; customer returns are refunded and restocked."
+   ],
+   "explanations": [
+    {
+     "id": "x_lost",
+     "claim": "demand",
+     "statement": "Customers kept wanting this colourway and could not buy it.",
+     "supported_by": [
+      "k_rate"
+     ],
+     "weakened_by": [],
+     "status": "plausible"
+    },
+    {
+     "id": "x_switched",
+     "claim": "demand",
+     "statement": "Most of that demand switched to another colourway, so little was lost.",
+     "supported_by": [
+      "i_sibs"
+     ],
+     "weakened_by": [
+      "k_lost"
+     ],
+     "status": "weak"
+    },
+    {
+     "id": "x_faded",
+     "claim": "seasonality",
+     "statement": "Demand for this design was falling anyway, so the earlier rate overstates what was lost.",
+     "supported_by": [
+      "i_sibs"
+     ],
+     "weakened_by": [],
+     "status": "weak"
+    }
+   ],
+   "missing": [
+    {
+     "what": "Customer inquiries",
+     "why_it_matters": "Inquiries are the most direct evidence of demand during a stockout.",
+     "how_to_get": "Connect WhatsApp, or record walk-in requests in Threadflo.",
+     "blocking": false
+    },
+    {
+     "what": "Storefront searches and product-page sessions",
+     "why_it_matters": "Searches that return nothing available show demand that never becomes an inquiry.",
+     "how_to_get": "Connect the online store.",
+     "blocking": false
+    },
+    {
+     "what": "Walk-in customers who left without asking",
+     "why_it_matters": "Counter demand during a stockout is invisible in every connected source.",
+     "how_to_get": "A one-week tally at the counter would show its size.",
+     "blocking": false
+    },
+    {
+     "what": "External competitor availability",
+     "why_it_matters": "Shows whether shoppers had alternatives elsewhere.",
+     "how_to_get": "Run a competitor study for this design.",
+     "blocking": false
+    },
+    {
+     "what": "External demand evidence (search interest, marketplace best-seller ranks, social buyer questions) for this product type",
+     "why_it_matters": "Competitor listings show what is offered, not what customers want; without independent demand evidence the market side of the answer is unknown.",
+     "how_to_get": "Import a buyer-evidence run (External Intelligence run file) or a permitted search-interest export for the product type.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "low",
+    "reasons": [
+     "31 in-stock days before the stockout",
+     "no inquiry or search data",
+     "Rate before the stockout may not hold through a season change"
+    ],
+    "uncertainty": "If the true rate was 30% lower, lost units fall to ~7."
+   },
+   "action": {
+    "statement": "Draft a small replenishment for Kumaoni Wool Shawl (Grey) and turn on a \"notify me\" note on its page; reply to the 0 waiting customers when stock arrives.",
+    "reversible": true,
+    "how_to_undo": "Delete the draft order and remove the page note.",
+    "executed": false,
+    "owner_must_approve": true
+   },
+   "expected_outcome": {
+    "metric": "Units sold in the 30 days after restock",
+    "baseline": "43 units in the 42 days before the stockout",
+    "expected": "≥ 29 units in 30 days",
+    "window": "30 days after the receipt"
+   },
+   "evaluation": {
+    "method": "Compare sales after restock with the pre-stockout rate, and count notified customers who buy.",
+    "comparison": "Post-restock sales per in-stock day vs k_rate.",
+    "success_rule": "Post-restock rate ≥ 70% of k_rate confirms the lost-sales estimate; below 40% means demand had faded.",
+    "review_after": "2027-01-26"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "kumaon-knits",
+    "label": "Kumaon Knits",
+    "synthetic": true,
+    "category": "knitwear",
+    "integrations": [
+     "threadflo"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_online",
+     "side": "internal",
+     "statement": "0 online orders in 180 days.",
+     "value": 0,
+     "unit": "orders",
+     "provenance": "synthetic_internal",
+     "basis": "customer_behaviour",
+     "source": {
+      "label": "Threadflo sales (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/sales",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [],
+   "calculations": [
+    {
+     "id": "k_none",
+     "label": "Orders with a usable delivery PIN",
+     "formula": "count(online orders with PIN)",
+     "inputs": [
+      "i_online"
+     ],
+     "result": 0,
+     "unit": "orders"
+    }
+   ],
+   "slug": "kumaon-knits-advertising",
+   "number": 5,
+   "question": "Where should I advertise?",
+   "scope": "All areas",
+   "answer": {
+    "status": "insufficient",
+    "headline": "Cannot say: there are no online orders with delivery areas to compare, so area statistics would be guesses."
+   },
+   "assumptions": [
+    "Area statistics alone never pick advertising locations; they only help interpret the merchant's own orders."
+   ],
+   "explanations": [
+    {
+     "id": "x_no_data",
+     "claim": "data_quality",
+     "statement": "The shop sells at the counter; its customers' areas are not recorded.",
+     "supported_by": [
+      "i_online"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_local",
+     "claim": "demand",
+     "statement": "Demand may be mostly local, so regional advertising may not matter.",
+     "supported_by": [
+      "i_online"
+     ],
+     "weakened_by": [],
+     "status": "plausible"
+    }
+   ],
+   "missing": [
+    {
+     "what": "Customer delivery areas (online orders or courier export)",
+     "why_it_matters": "Advertising decisions need the merchant's own order geography; public area statistics are context only.",
+     "how_to_get": "Connect an online store or courier, or record customer PIN codes on sales.",
+     "blocking": true
+    },
+    {
+     "what": "External public area statistics joined to orders",
+     "why_it_matters": "Without orders there is nothing to compare them with.",
+     "how_to_get": "Available from India geography V3 once orders exist.",
+     "blocking": true
+    }
+   ],
+   "confidence": {
+    "level": "none",
+    "reasons": [
+     "No order geography"
+    ],
+    "uncertainty": "Entirely unknown."
+   },
+   "action": null,
+   "expected_outcome": null,
+   "evaluation": {
+    "method": "Re-run once 100+ orders have delivery PINs.",
+    "comparison": "n/a",
+    "success_rule": "n/a",
+    "review_after": "2027-02-10"
+   }
+  },
+  {
+   "schema": "threadflo.decision-investigation/v1",
+   "business": {
+    "id": "kumaon-knits",
+    "label": "Kumaon Knits",
+    "synthetic": true,
+    "category": "knitwear",
+    "integrations": [
+     "threadflo"
+    ]
+   },
+   "as_of": "2026-12-12T18:29:00Z",
+   "internal_facts": [
+    {
+     "id": "i_page0",
+     "side": "internal",
+     "statement": "Kumaoni Wool Shawl: no online product page.",
+     "value": 0,
+     "unit": "photos",
+     "provenance": "synthetic_internal",
+     "basis": "presentation",
+     "source": {
+      "label": "Threadflo catalogue (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/catalogue",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    },
+    {
+     "id": "i_page1",
+     "side": "internal",
+     "statement": "Ribbed Muffler: no online product page.",
+     "value": 0,
+     "unit": "photos",
+     "provenance": "synthetic_internal",
+     "basis": "presentation",
+     "source": {
+      "label": "Threadflo catalogue (SYNTHETIC)",
+      "ref": "synthetic:kumaon-knits/catalogue",
+      "observed_at": "2026-12-12T18:29:00Z",
+      "method": "Deterministic synthetic generator, lib/intelligence/decisions/merchant.ts"
+     },
+     "freshness": {
+      "age_days": 0,
+      "status": "fresh",
+      "rule": "Merchant records: fresh when synced within a day, stale after a week."
+     }
+    }
+   ],
+   "external_facts": [],
+   "calculations": [
+    {
+     "id": "k_pages",
+     "label": "Designs with an online page",
+     "formula": "count",
+     "inputs": [
+      "i_page0",
+      "i_page1"
+     ],
+     "result": 0,
+     "unit": "designs"
+    }
+   ],
+   "slug": "kumaon-knits-presentation",
+   "number": 6,
+   "question": "Which products deserve better photographs or descriptions?",
+   "scope": "Whole catalogue",
+   "answer": {
+    "status": "insufficient",
+    "headline": "There is no online storefront, so there are no product pages, sessions or pre-sale questions to compare."
+   },
+   "assumptions": [
+    "Presentation only matters where shoppers see a page."
+   ],
+   "explanations": [
+    {
+     "id": "x_offline",
+     "claim": "presentation",
+     "statement": "Customers see the product in the shop, so photos matter less.",
+     "supported_by": [
+      "k_pages"
+     ],
+     "weakened_by": [],
+     "status": "leading"
+    },
+    {
+     "id": "x_catalogue",
+     "claim": "presentation",
+     "statement": "Catalogue photos may still help staff share products on chat.",
+     "supported_by": [],
+     "weakened_by": [],
+     "status": "plausible"
+    }
+   ],
+   "missing": [
+    {
+     "what": "Storefront pages, sessions and customer questions",
+     "why_it_matters": "Needed to rank products by presentation gaps.",
+     "how_to_get": "Connect an online store or share chat questions.",
+     "blocking": true
+    },
+    {
+     "what": "External competitor presentation",
+     "why_it_matters": "Only useful once there is a page to compare.",
+     "how_to_get": "Competitor study.",
+     "blocking": false
+    }
+   ],
+   "confidence": {
+    "level": "none",
+    "reasons": [
+     "No storefront"
+    ],
+    "uncertainty": "Unknown."
+   },
+   "action": null,
+   "expected_outcome": null,
+   "evaluation": {
+    "method": "n/a until a storefront exists.",
+    "comparison": "n/a",
+    "success_rule": "n/a",
+    "review_after": "2027-03-12"
+   }
+  }
+ ],
+ "guard": []
+}

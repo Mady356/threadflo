@@ -1,0 +1,19 @@
+{
+  "note": "Public product pages re-read on 12 Dec 2026 to check freshness of competitor-study observations. Extraction was a model summary of the fetched page (WebFetch), not a verbatim browser capture, so lines may be paraphrased. Further re-reads were blocked by a usage limit and are left to competitor intelligence V4 monitoring.",
+  "observations": [
+    {
+      "listing_id": "bonkerscorner.com/products/webcode-cap",
+      "url": "https://bonkerscorner.com/products/webcode-cap",
+      "observed_at": "2026-12-12T23:24:00Z",
+      "method": "WebFetch of the public product page",
+      "price": 799,
+      "mrp": 1099,
+      "discount_pct": 27,
+      "in_stock": true,
+      "promotions": ["Extra 10% OFF | Use code SHARKTANK10 | Min. cart ₹500", "BONKERS × HUSTLE IS LIVE NOW! USE CODE HUSTLE10 FOR 10% OFF.", "GET EXTRA 5% OFF ON ALL PREPAID ORDERS"],
+      "returns_line": "Hassle-free returns are accepted within 15 days of delivery for eligible items. (Caps are listed as non-returnable.)",
+      "delivery_line": "Delivered within 4–7 working days",
+      "extraction": "model_summary"
+    }
+  ]
+}
