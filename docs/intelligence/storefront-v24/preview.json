@@ -1,0 +1,228 @@
+{
+  "outcomes": [
+    {
+      "id": "fit-measured:evidence-v1",
+      "decision": "preview",
+      "fit": {
+        "field": "headRange",
+        "state": "yes",
+        "value": [
+          56,
+          62
+        ],
+        "refs": [
+          {
+            "sourceKey": "fc23b2f50252dbb018a46fd777eea3e5d10f5042a7c360250ca7bd04eaeeba59",
+            "version": "91c70f02c0040b641df81343121853af30d02bedb7373abd2b703c5a3c88827b",
+            "sourceId": "fit-measured:75000000-0000-4000-8000-000000000011:measurement",
+            "revision": "fit-measured:evidence-v1",
+            "reference": "synthetic://merchant-records/fit-measured/measurement/75000000-0000-4000-8000-000000000011",
+            "recordedAt": "2026-12-12T23:00:00.000Z",
+            "validUntil": "2026-12-20T00:00:00.000Z",
+            "quote": "[\"headRange\",[56,62],null,null]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fit-missing:evidence-v1",
+      "decision": "needs_evidence",
+      "fit": {
+        "field": "headRange",
+        "state": "unknown",
+        "refs": []
+      }
+    },
+    {
+      "id": "fit-unverified:evidence-v1",
+      "decision": "needs_evidence",
+      "fit": {
+        "field": "headRange",
+        "state": "unknown",
+        "refs": []
+      }
+    },
+    {
+      "id": "fit-other-variant:evidence-v1",
+      "decision": "needs_evidence",
+      "fit": {
+        "field": "headRange",
+        "state": "unknown",
+        "refs": []
+      }
+    },
+    {
+      "id": "fit-excludes:evidence-v1",
+      "decision": "unsupported_fit",
+      "fit": {
+        "field": "headRange",
+        "state": "no",
+        "value": [
+          54,
+          58
+        ],
+        "refs": [
+          {
+            "sourceKey": "c81fc6157bce55b20eeadad7ccdc19b0713f946915c5580fb3087cf33c372d68",
+            "version": "ef2d1cb08fa620b6710b7c998bf9fda0b47bf0a6bd679f0af12ade862fa123a6",
+            "sourceId": "fit-excludes:75000000-0000-4000-8000-000000000011:measurement",
+            "revision": "fit-excludes:evidence-v1",
+            "reference": "synthetic://merchant-records/fit-excludes/measurement/75000000-0000-4000-8000-000000000011",
+            "recordedAt": "2026-12-12T23:00:00.000Z",
+            "validUntil": "2026-12-20T00:00:00.000Z",
+            "quote": "[\"headRange\",[54,58],null,null]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fit-already-visible:evidence-v1",
+      "decision": "no_change",
+      "fit": {
+        "field": "headRange",
+        "state": "yes",
+        "value": [
+          56,
+          62
+        ],
+        "refs": [
+          {
+            "sourceKey": "d1a0020dc94124be8150e25467f43f5e21270a85c1c8a99433c9fbc797e1819f",
+            "version": "9e082f1785153709daed4edd06b6c1ec8e57aab039215963eaa4ce1cf1b5af8d",
+            "sourceId": "fit-already-visible:75000000-0000-4000-8000-000000000011:measurement",
+            "revision": "fit-already-visible:evidence-v1",
+            "reference": "synthetic://merchant-records/fit-already-visible/measurement/75000000-0000-4000-8000-000000000011",
+            "recordedAt": "2026-12-12T23:00:00.000Z",
+            "validUntil": "2026-12-20T00:00:00.000Z",
+            "quote": "[\"headRange\",[56,62],null,null]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fit-conflicting:evidence-v1",
+      "decision": "conflict",
+      "fit": {
+        "field": "headRange",
+        "state": "conflict",
+        "refs": [
+          {
+            "sourceKey": "a63529ed04183448ff0e5035b48cc378569691bc5b0f8a625621395560c1ad4a",
+            "version": "31e564e7abc05212323392740965d7ab9c232f06352695a960df84de97eaf2f8",
+            "sourceId": "fit-conflicting:75000000-0000-4000-8000-000000000011:measurement",
+            "revision": "fit-conflicting:evidence-v1",
+            "reference": "synthetic://merchant-records/fit-conflicting/measurement/75000000-0000-4000-8000-000000000011",
+            "recordedAt": "2026-12-12T23:00:00.000Z",
+            "validUntil": "2026-12-20T00:00:00.000Z",
+            "quote": "[\"headRange\",[56,62],null,null]"
+          },
+          {
+            "sourceKey": "0c6c467464b3351cdb82908347d0fe380061bb4613068cd957c0a0f337bb9e1c",
+            "version": "d3de6eb53589bec3bcfbf837def019d6d65aa86c0c663e43d8bc7b17e0703db2",
+            "sourceId": "fit-conflicting:75000000-0000-4000-8000-000000000011:measurement:second",
+            "revision": "fit-conflicting:evidence-v1",
+            "reference": "synthetic://merchant-records/fit-conflicting/measurement/75000000-0000-4000-8000-000000000011/second",
+            "recordedAt": "2026-12-12T23:00:00.000Z",
+            "validUntil": "2026-12-20T00:00:00.000Z",
+            "quote": "[\"headRange\",[58,59],null,null]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fit-stale:evidence-v1",
+      "decision": "needs_evidence",
+      "fit": {
+        "field": "headRange",
+        "state": "unknown",
+        "refs": []
+      }
+    },
+    {
+      "id": "fit-storefront-conflict:evidence-v1",
+      "decision": "conflict",
+      "fit": {
+        "field": "headRange",
+        "state": "yes",
+        "value": [
+          56,
+          62
+        ],
+        "refs": [
+          {
+            "sourceKey": "2d668a5690eb72c9bf7da4b06e6b15f9470e6987ecc2bbb6153101a2c67efd07",
+            "version": "1b3f8f557cd09582a079a2032ba8d131f5a1885fb7fa6e0bc85b2489ff2b8669",
+            "sourceId": "fit-storefront-conflict:75000000-0000-4000-8000-000000000011:measurement",
+            "revision": "fit-storefront-conflict:evidence-v1",
+            "reference": "synthetic://merchant-records/fit-storefront-conflict/measurement/75000000-0000-4000-8000-000000000011",
+            "recordedAt": "2026-12-12T23:00:00.000Z",
+            "validUntil": "2026-12-20T00:00:00.000Z",
+            "quote": "[\"headRange\",[56,62],null,null]"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fit-untrusted-text:evidence-v1",
+      "decision": "preview",
+      "fit": {
+        "field": "headRange",
+        "state": "yes",
+        "value": [
+          56,
+          62
+        ],
+        "refs": [
+          {
+            "sourceKey": "9ab336b0308203b3e4b8d667c9288e7342ab8c6255b897debbe380380ed43cbf",
+            "version": "656f51a42cd8fb6bcb466cbe05c2a8f03612a2069908d1f83f9767f73a1181ee",
+            "sourceId": "fit-untrusted-text:75000000-0000-4000-8000-000000000011:measurement",
+            "revision": "fit-untrusted-text:evidence-v1",
+            "reference": "synthetic://merchant-records/fit-untrusted-text/measurement/75000000-0000-4000-8000-000000000011",
+            "recordedAt": "2026-12-12T23:00:00.000Z",
+            "validUntil": "2026-12-20T00:00:00.000Z",
+            "quote": "[\"headRange\",[56,62],null,null]"
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "width": 390,
+      "state": "original",
+      "range": null,
+      "price": "180000",
+      "slateAdded": true,
+      "claySoldOut": true,
+      "clayFitShown": false
+    },
+    {
+      "width": 390,
+      "state": "proposed",
+      "range": "Fit and measurements\n\nHead circumference: 56–62 cm\n\nProduct evidence: fit-measured:75000000-0000-4000-8000-000000000011:measurement",
+      "price": "180000",
+      "slateAdded": true,
+      "claySoldOut": true,
+      "clayFitShown": false
+    },
+    {
+      "width": 1440,
+      "state": "original",
+      "range": null,
+      "price": "180000",
+      "slateAdded": true,
+      "claySoldOut": true,
+      "clayFitShown": false
+    },
+    {
+      "width": 1440,
+      "state": "proposed",
+      "range": "Fit and measurements\n\nHead circumference: 56–62 cm\n\nProduct evidence: fit-measured:75000000-0000-4000-8000-000000000011:measurement",
+      "price": "180000",
+      "slateAdded": true,
+      "claySoldOut": true,
+      "clayFitShown": false
+    }
+  ]
+}
