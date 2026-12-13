@@ -6,8 +6,8 @@
     "scan": 20
   },
   "p95": {
-    "serialize": 0.4,
-    "barcodeScan": 104.6
+    "serialize": 0.2,
+    "barcodeScan": 50.1
   },
   "slow": [
     "barcode-scan"

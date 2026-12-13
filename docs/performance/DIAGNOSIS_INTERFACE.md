@@ -14,6 +14,6 @@ A route sample stores the static route name, span name, duration, status class, 
 
 Areas follow the route name: startup, purchase, sales, production, inventory, item-master, party-search, barcode, shopify, image, auth, database, and job. Spans map to request, authentication, database, compute, serialization, payload, network, client, interactive, job-wait, and job-run.
 
-The buffer keeps 500 samples in memory. It drops an operation name that contains a space, `@`, or `%`, so a query or an email address is not stored. Request bodies are not read.
+The buffer keeps 500 samples in the current process. A duration is kept through 24 hours, including a 195 second queue wait and a 30 minute job. A non-finite or negative duration increments `rejected.invalid` instead of disappearing. One sampling decision is made per trace, so the spans of a sampled request stay together. Query counts are present only when `noteDatabaseQuery` ran beside a real database call. A missing `Content-Length` stays unknown. The buffer is not shared across server instances.
 
 `npm run test:perf-diagnosis` checks the off switch and writes `docs/performance/diagnosis-example.json`. That example times a 2,000-row catalogue serialization against a barcode scan of 8,000 stock rows. The scan is the slower span.

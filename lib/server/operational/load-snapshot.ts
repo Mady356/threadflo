@@ -1,5 +1,5 @@
 import {loadBusinessPeople} from './people';
-import { perfSpan } from "@/lib/server/performance";
+import { noteDatabaseQuery, perfSpan } from "@/lib/server/performance";
 import { mapConcurrent } from "@/lib/async-work";
 import type { OperationalActor } from "@/lib/server/operational/authz";
 import { limitsHit, scopeOperationalRows, type SnapshotRow } from "@/lib/server/operational/snapshot";
@@ -50,7 +50,7 @@ async function paged(
   page: (from: number, to: number, count: boolean) => PromiseLike<PageResult>,
   limit: number,
 ): Promise<{ data: PagedRow[]; error: QueryError }> {
-  const first = await perfSpan(label, () => page(0, limit - 1, true));
+  const first = await perfSpan(label, () => { noteDatabaseQuery(); return page(0, limit - 1, true); });
   if (first.error) return { data: [], error: first.error };
   const rows = first.data || [];
   const total = Math.min(limit, first.count ?? rows.length);
@@ -58,7 +58,7 @@ async function paged(
   const starts: number[] = [];
   for (let from = rows.length; from < total; from += rows.length) starts.push(from);
   const rest = await mapConcurrent(starts, 4, (from) =>
-    perfSpan(label, () => page(from, Math.min(total, from + rows.length) - 1, false)),
+    perfSpan(label, () => { noteDatabaseQuery(); return page(from, Math.min(total, from + rows.length) - 1, false); }),
   );
   const failed = rest.find((r) => r.error);
   if (failed) return { data: [], error: failed.error };
@@ -106,7 +106,7 @@ export async function loadOperationalSnapshot(actor: OperationalActor, options: 
   const peopleTask = loadBusinessPeople(admin,actor);
 
   // Group metadata is independent of operational parent queries.
-  const groupTask=perfSpan('db_group',()=>admin.from("business_groups").select("id, name, is_demo").eq("id",bg).maybeSingle());
+  const groupTask=perfSpan('db_group',()=>{ noteDatabaseQuery(); return admin.from("business_groups").select("id, name, is_demo").eq("id",bg).maybeSingle(); });
 
   const [
     products,

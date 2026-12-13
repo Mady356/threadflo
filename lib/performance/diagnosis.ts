@@ -26,7 +26,10 @@ export type PerfSample = {
 };
 
 const MAX = 500;
+const MAX_MS = 24 * 60 * 60 * 1000;
 const samples: PerfSample[] = [];
+const rejected = { invalid: 0, sensitive: 0, unsampled: 0 };
+const traceChoice = new Map<string, boolean>();
 const TRACE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function diagnosisEnabled(env: NodeJS.ProcessEnv = process.env) {
@@ -41,6 +44,20 @@ export function diagnosisSampleRate(env: NodeJS.ProcessEnv = process.env) {
 
 export function resetDiagnosis() {
   samples.length = 0;
+  rejected.invalid = 0;
+  rejected.sensitive = 0;
+  rejected.unsampled = 0;
+  traceChoice.clear();
+}
+
+function keepTrace(trace: string, rate = diagnosisSampleRate()) {
+  const existing = traceChoice.get(trace);
+  if (existing !== undefined) return existing;
+  const keep = diagnosisEnabled() && (rate >= 1 || Math.random() < rate);
+  if (traceChoice.size > 2000) traceChoice.clear();
+  traceChoice.set(trace, keep);
+  if (!keep) rejected.unsampled += 1;
+  return keep;
 }
 
 export function acceptTrace(value: unknown) {
@@ -80,14 +97,12 @@ export function phaseForSpan(name: string): PerfPhase {
   return "compute";
 }
 
-function keep(rate = diagnosisSampleRate()) {
-  return diagnosisEnabled() && (rate >= 1 || Math.random() < rate);
-}
-
 export function recordSample(sample: PerfSample, rate = diagnosisSampleRate()) {
-  if (!keep(rate)) return;
-  if (!Number.isFinite(sample.ms) || sample.ms < 0 || sample.ms > 120_000) return;
-  if (sample.operation.length > 80 || /[\s@%]/.test(sample.operation)) return;
+  const trace = acceptTrace(sample.trace) ?? "untraced";
+  if (!diagnosisEnabled()) return;
+  if (!keepTrace(trace, rate)) return;
+  if (!Number.isFinite(sample.ms) || sample.ms < 0 || sample.ms > MAX_MS) { rejected.invalid += 1; return; }
+  if (sample.operation.length > 80 || /[\s@%]/.test(sample.operation)) { rejected.sensitive += 1; return; }
   if (samples.length >= MAX) samples.shift();
   samples.push({
     trace: acceptTrace(sample.trace) ?? "untraced",
@@ -101,8 +116,7 @@ export function recordSample(sample: PerfSample, rate = diagnosisSampleRate()) {
   });
 }
 
-export function recordRouteTiming(input: { route: string; trace: string | null; ok: boolean; status: number; timings: { name: string; ms: number }[]; bytes?: number }) {
-  const queries = input.timings.filter(span => phaseForSpan(span.name) === "database").length;
+export function recordRouteTiming(input: { route: string; trace: string | null; ok: boolean; status: number; timings: { name: string; ms: number }[]; bytes?: number; queries?: number }) {
   for (const span of input.timings) {
     recordSample({
       trace: input.trace ?? "untraced",
@@ -110,17 +124,18 @@ export function recordRouteTiming(input: { route: string; trace: string | null; 
       phase: phaseForSpan(span.name),
       operation: `${input.route}.${span.name}`.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80),
       ms: span.ms,
-      bytes: span.name === "total" ? input.bytes : undefined,
-      queries: span.name === "total" ? queries : undefined,
+      bytes: span.name === "total" && input.bytes !== undefined ? input.bytes : undefined,
+      queries: span.name === "total" && input.queries !== undefined ? input.queries : undefined,
       ok: input.ok && input.status < 500,
     });
   }
 }
 
-export function recordJob(input: { name: string; trace: string | null; waitMs: number; runMs: number; ok: boolean }) {
+export function recordJob(input: { name: string; trace: string | null; waitMs: number; runMs: number; ok: boolean; outcome?: "completed" | "failed" | "timeout" | "cancelled" }) {
   const operation = input.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 60);
-  recordSample({ trace: input.trace ?? "untraced", area: "job", phase: "job-wait", operation: `${operation}.wait`, ms: input.waitMs, ok: input.ok });
-  recordSample({ trace: input.trace ?? "untraced", area: "job", phase: "job-run", operation: `${operation}.run`, ms: input.runMs, ok: input.ok });
+  const outcome = input.outcome ?? (input.ok ? "completed" : "failed");
+  recordSample({ trace: input.trace ?? "untraced", area: "job", phase: "job-wait", operation: `${operation}.wait.${outcome}`, ms: input.waitMs, ok: outcome === "completed" });
+  recordSample({ trace: input.trace ?? "untraced", area: "job", phase: "job-run", operation: `${operation}.run.${outcome}`, ms: input.runMs, ok: outcome === "completed" });
 }
 
 export function recordClientMarks(input: { trace: unknown; marks: Record<string, unknown> }) {
@@ -177,6 +192,8 @@ export function diagnosisReport() {
     enabled: diagnosisEnabled(),
     sampleRate: diagnosisSampleRate(),
     retained: samples.length,
+    rejected: { ...rejected },
+    retention: "in-process, 500 samples, one decision per trace",
     traces: traces.length,
     operations,
     slow: operations.filter(row => row.slow).map(row => row.operation),

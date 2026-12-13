@@ -28,6 +28,15 @@ assert.ok(traced);
 assert.equal(recordClientMarks({ trace, marks: { network: 40, client: 12, interactive: 180, note: "buyer name" } }), true);
 assert.equal(recordClientMarks({ trace: "not-a-trace", marks: { network: 1 } }), false);
 recordJob({ name: "shopify-sync", trace, waitMs: 20, runMs: 30, ok: true });
+for (const waitMs of [0, 1000, 30_000, 120_000, 195_000, 5 * 60_000, 30 * 60_000]) {
+  recordJob({ name: "vision-queue", trace, waitMs, runMs: 1, ok: true, outcome: waitMs === 0 ? "completed" : "completed" });
+}
+recordJob({ name: "vision-queue-timeout", trace, waitMs: 195_000, runMs: 0, ok: false, outcome: "timeout" });
+recordSample({ trace, area: "job", phase: "job-wait", operation: "negative", ms: -1, ok: true });
+const longWait = diagnosisReport().operations.find(row => row.operation === "vision-queue.wait.completed");
+assert.ok(longWait && longWait.samples >= 7);
+assert.ok(diagnosisReport().operations.some(row => row.operation === "vision-queue-timeout.wait.timeout"));
+assert.ok(diagnosisReport().rejected.invalid >= 1);
 recordSample({ trace, area: "sales", phase: "request", operation: "contains buyer@shop.test", ms: 1, ok: true });
 assert.equal(diagnosisReport().operations.some(row => row.operation.includes("@")), false);
 
@@ -63,7 +72,7 @@ assert.equal(serialize.p99, null);
 assert.equal(scan.samples, 20);
 process.env.THREADFLO_PERF_SAMPLE = "0";
 const before = diagnosisReport().retained;
-recordSample({ trace, area: "sales", phase: "request", operation: "sampled-out", ms: 1, ok: true });
+recordSample({ trace: "00000000-0000-4000-8000-0000000000bb", area: "sales", phase: "request", operation: "sampled-out", ms: 1, ok: true }, 0);
 assert.equal(diagnosisReport().retained, before);
 delete process.env.THREADFLO_PERF_SAMPLE;
 assert.ok(scan.p95 > serialize.p95, `${scan.p95} should exceed serialization ${serialize.p95}`);
