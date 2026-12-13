@@ -16,6 +16,7 @@ import { MemoryDestination, ProjectionWorker, emptyDestination } from "../../lib
 import { authoritativeMappings, buildReview } from "../../lib/integrations/shopify/variant-review";
 import { persistCatalogueSync, runProjectedSync, type Queryable } from "../../lib/integrations/shopify/sync-observations";
 import { parseDecision, requireOwner } from "../../lib/server/shopify-variant-confirmation";
+import { AuthError } from "../../lib/server/auth";
 import type { OperationalActor } from "../../lib/server/operational/authz";
 
 process.env.THREADFLO_SHOPIFY_OBSERVATIONS = "1";
@@ -60,7 +61,7 @@ const after: Array<Record<string, unknown>> = [];
 for (const count of [0, 1, 499, 500, 501, 999, 1000, 1001, 10000, 10001]) {
   const account = `gid://shopify/Shop/scale-${count}`;
   const variants = Array.from({ length: count }, (_, index) => variant(count, index));
-  const saved = await persistCatalogueSync(queryable, { businessId: BIZ, account, runId: `scale-run-${count}`, observedAt: "2026-12-12T12:00:00.000Z", variants, authoritative: true });
+  const saved = await persistCatalogueSync(queryable, { businessId: BIZ, account, runId: `scale-run-${count}`, observedAt: "2026-12-12T12:00:00.000Z", variants, authoritative: true, providerEmpty: count === 0 });
   const tally = await counts(BIZ, account);
   assert.equal(saved.finalize.status, "finalized", String(count));
   assert.equal(tally.active, count, String(count));
@@ -168,7 +169,7 @@ assert.equal(restarted[0].r.status, "finalized");
 assert.equal(restarted[0].r.deleted, 0);
 
 await persistCatalogueSync(queryable, { businessId: BIZ, account: "gid://shopify/Shop/empty", runId: "empty-catalogue", observedAt: at(13), variants: [one("gone")], authoritative: true });
-const cleared = await persistCatalogueSync(queryable, { businessId: BIZ, account: "gid://shopify/Shop/empty", runId: "empty-catalogue-2", observedAt: at(14), variants: [], authoritative: true });
+const cleared = await persistCatalogueSync(queryable, { businessId: BIZ, account: "gid://shopify/Shop/empty", runId: "empty-catalogue-2", observedAt: at(14), variants: [], authoritative: true, providerEmpty: true });
 assert.equal(cleared.finalize.status, "finalized");
 assert.deepEqual(await counts(BIZ, "gid://shopify/Shop/empty"), { active: 0, deleted: 1 });
 await persistCatalogueSync(queryable, { businessId: BIZ, account: "gid://shopify/Shop/kept", runId: "kept-seed", observedAt: at(14), variants: [one("stay")], authoritative: true });
@@ -203,7 +204,10 @@ const phoneReview = buildReview(A.SHOP.id, { observations: apparelReview[0].r.ob
 assert.equal(phoneReview.items.some(item => item.section === "confirmed"), false);
 evidence.apparel = { active: apparel.active, deleted: apparel.deleted, sections: phoneReview.counts };
 
-let browser: "PASS" | "NOT_RUN" = "NOT_RUN";
+const phone = "gid://shopify/Shop/phone";
+await persistCatalogueSync(queryable, { businessId: BIZ, account: phone, runId: "phone-seed-run", observedAt: at(20), variants: [one("phone-a"), one("phone-b")], authoritative: true });
+const phoneDecision = async (variant: string) => (await q<{ decision: string | null }>("select decision from channel_variant_mappings where business_id=$1 and provider_account_id=$2 and external_variant_id=$3", [BIZ, phone, variant]))[0]?.decision ?? null;
+let browser: "PASS" | "FAIL" | "NOT_RUN" = "NOT_RUN";
 try {
   const { chromium } = await import("@playwright/test");
   const esbuild = (await import("esbuild")).default;
@@ -214,46 +218,152 @@ try {
     banner: { js: "globalThis.process={env:{NODE_ENV:'test'}};" },
     plugins: [{ name: "next-stub", setup(build) { build.onResolve({ filter: /^next\// }, args => ({ path: args.path, namespace: "next-stub" })); build.onLoad({ filter: /.*/, namespace: "next-stub" }, () => ({ contents: "export default function Stub(props){return props&&props.children||null}", loader: "js" })); } }],
   });
-  const screen = () => ({ accounts: [A.SHOP.id], account: A.SHOP.id, review: phoneReview, authority: [], catalogue: [] });
+  let failSaves = 1;
+  const actorFor = (req: { headers: { cookie?: string } }) => {
+    const cookie = req.headers.cookie ?? "";
+    if (cookie.includes("tf_role=staff")) return staff;
+    if (cookie.includes("tf_role=other")) return { ...owner, userId: STAFF, businessId: BIZ2, role: "owner" as const };
+    return owner;
+  };
+  const reviewBody = async (actor: OperationalActor) => {
+    requireOwner(actor);
+    const rows = await q<{ r: { observations: unknown[]; mappings: unknown[]; catalogue: Array<{ id: string; design: string; colour: string; size: string | null; sku: string | null; archived?: boolean }>; events: unknown[]; accounts: string[]; authority: unknown[] } }>("select channel_variant_review_data($1,$2,$3,'shopify',$4) r", [actor.businessId, actor.businessGroupId, actor.userId, phone]);
+    const data = rows[0].r;
+    return {
+      accounts: data.accounts, account: phone,
+      review: buildReview(phone, { observations: data.observations as never, mappings: data.mappings as never, catalogue: data.catalogue as never, events: data.events as never }),
+      authority: data.authority ?? [],
+      catalogue: data.catalogue.filter(item => !item.archived).map(({ id, design, colour, size, sku }) => ({ id, design, colour, size, sku })),
+    };
+  };
   const server = createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://127.0.0.1");
-    if (url.pathname === "/") { res.setHeader("content-type", "text/html"); res.end("<!doctype html><div id=root></div><script src=/app.js></script>"); return; }
-    if (url.pathname === "/app.js") { res.setHeader("content-type", "text/javascript"); res.end(bundled.outputFiles[0].text); return; }
-    if (url.pathname === "/api/integrations/shopify/variant-mappings" && req.method === "GET") { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(screen())); return; }
-    res.statusCode = 404; res.end();
+    const send = (status: number, body: unknown) => { res.statusCode = status; res.setHeader("content-type", "application/json"); res.end(JSON.stringify(body)); };
+    try {
+      if (url.pathname === "/") { res.setHeader("content-type", "text/html"); res.end("<!doctype html><div id=root></div><script src=/app.js></script>"); return; }
+      if (url.pathname === "/app.js") { res.setHeader("content-type", "text/javascript"); res.end(bundled.outputFiles[0].text); return; }
+      if (url.pathname !== "/api/integrations/shopify/variant-mappings") { res.statusCode = 404; res.end(); return; }
+      const actor = actorFor(req);
+      if (req.method === "GET") { send(200, await reviewBody(actor)); return; }
+      if (req.method !== "POST") { res.statusCode = 404; res.end(); return; }
+      const raw = await new Promise<string>(resolve => { const chunks: Buffer[] = []; req.on("data", chunk => chunks.push(chunk)); req.on("end", () => resolve(Buffer.concat(chunks).toString())); });
+      const body = JSON.parse(raw) as { kind?: string };
+      if (failSaves > 0) { failSaves -= 1; send(500, { error: "Not saved yet." }); return; }
+      requireOwner(actor);
+      if (body.kind === "authority") { send(403, { error: "Stock authority is not changed from this acceptance check." }); return; }
+      const decision = parseDecision(body);
+      const saved = await q<{ r: { applied: number; replayed?: boolean; results: unknown[] } }>("select decide_channel_variant_mappings($1,$2,$3,$4,'shopify',$5,$6::jsonb) r", [actor.businessId, actor.businessGroupId, actor.userId, decision.operationId, decision.account, JSON.stringify(decision.items)]);
+      send(200, saved[0].r);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      const status = error instanceof AuthError ? error.status : /access_denied|permission denied/.test(message) ? 403 : 500;
+      send(status, { error: error instanceof Error ? error.message : "Shopify variants are unavailable. Please retry." });
+    }
   });
   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", () => resolve()));
   const port = (server.address() as { port: number }).port;
   const chrome = process.env.CHROMIUM_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
   const launched = await chromium.launch({ headless: true, executablePath: chrome });
-  const page = await launched.newPage({ viewport: { width: 390, height: 844 } });
+  const ownerCookie = { name: "tf_role", value: "owner", url: `http://127.0.0.1:${port}/` };
+  const mobile = await launched.newContext({ viewport: { width: 390, height: 844 } });
+  await mobile.addCookies([ownerCookie]);
+  const page = await mobile.newPage();
   const pageErrors: string[] = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   try {
     await page.goto(`http://127.0.0.1:${port}/`);
     await page.getByRole("heading", { name: "Shopify variants" }).waitFor();
     await page.getByText("0 confirmed").waitFor();
-    assert.equal(phoneReview.counts.confirmed, 0);
-    const reject = page.getByRole("button", { name: "Not a Threadflo item" }).first();
-    if (await reject.count()) {
-      await reject.click();
-      evidence.browserClick = "owner rejection control is present";
-    }
+    const confirm = page.locator("article").filter({ hasText: "SKU CAP-NAVY-M" }).getByRole("button", { name: "Confirm", exact: true });
+    await confirm.click();
+    await page.getByText("Not saved yet.").waitFor();
+    assert.equal(await phoneDecision("phone-a"), null);
+    await confirm.click();
+    await page.getByText("1 confirmed").waitFor();
+    assert.equal(await phoneDecision("phone-a"), "confirmed");
+    await page.reload();
+    await page.getByText("1 confirmed").waitFor();
+    const second = await launched.newContext({ viewport: { width: 390, height: 844 } });
+    await second.addCookies([ownerCookie]);
+    const again = await second.newPage();
+    await again.goto(`http://127.0.0.1:${port}/`);
+    await again.getByText("1 confirmed").waitFor();
+    await again.close();
+    await second.close();
+    const otherCard = () => page.locator("article").filter({ hasText: "SKU SKU-phone-b" });
+    await otherCard().getByRole("button", { name: "Not a Threadflo item" }).click();
+    await page.getByText("Not Threadflo items").waitFor();
+    assert.equal(await phoneDecision("phone-b"), "rejected");
+    await page.reload();
+    await page.locator("summary").filter({ hasText: "Not Threadflo items" }).click();
+    await otherCard().getByRole("button", { name: "Undo decision" }).click();
+    await otherCard().getByRole("button", { name: "Not a Threadflo item" }).waitFor();
+    assert.equal(await phoneDecision("phone-b"), null);
+    await persistCatalogueSync(queryable, { businessId: BIZ, account: phone, runId: "phone-change-run", observedAt: at(21), variants: [one("phone-a", { options: { color: "Black", size: "L" } }), one("phone-b")], authoritative: true });
+    await page.reload();
+    await page.getByRole("heading", { name: "Changed in Shopify" }).waitFor();
+    await persistCatalogueSync(queryable, { businessId: BIZ, account: phone, runId: "phone-remove-run", observedAt: at(22), variants: [one("phone-a", { options: { color: "Black", size: "L" } })], authoritative: true });
+    await page.reload();
+    await page.getByRole("heading", { name: "Changed in Shopify" }).waitFor();
+    assert.equal(await page.getByText("SKU SKU-phone-b").count(), 0);
+    const removed = await q<{ gone: boolean }>("select deleted_at is not null as gone from channel_variant_observations where business_id=$1 and provider_account_id=$2 and external_variant_id='phone-b'", [BIZ, phone]);
+    assert.equal(removed[0].gone, true);
+    const live = await q<{ r: { observations: unknown[]; mappings: unknown[]; catalogue: unknown[]; events: unknown[] } }>("select channel_variant_review_data($1,$2,$3,'shopify',$4) r", [BIZ, GROUP, OWNER, phone]);
+    const liveReview = buildReview(phone, { observations: live[0].r.observations as never, mappings: live[0].r.mappings as never, catalogue: live[0].r.catalogue as never, events: live[0].r.events as never });
+    assert.equal(authoritativeMappings(liveReview).some(item => item.shopifyVariant === "phone-b"), false);
+    const authority = await q<{ n: number }>("select count(*)::int n from channel_stock_authority where business_id=$1 and provider_account_id=$2 and revoked_at is null", [BIZ, phone]);
+    assert.equal(authority[0].n, 0);
+    const staffContext = await launched.newContext({ viewport: { width: 1280, height: 800 } });
+    await staffContext.addCookies([{ name: "tf_role", value: "staff", url: `http://127.0.0.1:${port}/` }]);
+    const staffPage = await staffContext.newPage();
+    await staffPage.goto(`http://127.0.0.1:${port}/`);
+    await staffPage.getByText("Only an owner or admin can confirm Shopify variants.").waitFor();
+    await staffPage.close();
+    await staffContext.clearCookies();
+    await staffContext.addCookies([ownerCookie]);
+    const desktop = await staffContext.newPage();
+    await desktop.goto(`http://127.0.0.1:${port}/`);
+    await desktop.getByRole("heading", { name: "Shopify variants" }).waitFor();
+    await desktop.close();
+    await staffContext.close();
+    const foreign = await fetch(`http://127.0.0.1:${port}/api/integrations/shopify/variant-mappings`, { headers: { cookie: "tf_role=other" } });
+    assert.equal(foreign.status, 403);
+    const current = liveReview.items.find(item => item.variant === "phone-a");
+    assert.ok(current);
+    const beforeEvents = await q<{ n: number }>("select count(*)::int n from channel_variant_mapping_events where business_id=$1 and provider_account_id=$2 and external_variant_id='phone-a'", [BIZ, phone]);
+    const replayBody = { kind: "decide", operationId: randomUUID(), account: phone, items: [{ variant: "phone-a", action: "unlink", fingerprint: current.fingerprint, revision: current.revision }] };
+    const firstReplay = await fetch(`http://127.0.0.1:${port}/api/integrations/shopify/variant-mappings`, { method: "POST", headers: { "content-type": "application/json", cookie: "tf_role=owner" }, body: JSON.stringify(replayBody) });
+    const secondReplay = await fetch(`http://127.0.0.1:${port}/api/integrations/shopify/variant-mappings`, { method: "POST", headers: { "content-type": "application/json", cookie: "tf_role=owner" }, body: JSON.stringify(replayBody) });
+    assert.equal(firstReplay.ok, true);
+    assert.equal(secondReplay.ok, true);
+    assert.equal((await secondReplay.json()).replayed, true);
+    const afterEvents = await q<{ n: number }>("select count(*)::int n from channel_variant_mapping_events where business_id=$1 and provider_account_id=$2 and external_variant_id='phone-a'", [BIZ, phone]);
+    assert.ok(afterEvents[0].n <= beforeEvents[0].n + 1);
+    if (pageErrors.length) throw new Error(pageErrors.join("; "));
     browser = "PASS";
+    evidence.browserChecks = ["confirm persists", "reject persists", "undo persists", "change reopens review", "removed variant is not authoritative", "staff forbidden", "other business forbidden", "failed save stays failed", "duplicate operation does not double the decision", "mobile 390x844", "desktop 1280x800"];
   } catch (error) {
+    browser = "FAIL";
     evidence.browserError = error instanceof Error ? error.message : String(error);
     evidence.pageErrors = pageErrors;
-    evidence.browserText = (await page.locator("body").innerText().catch(() => "")).slice(0, 500);
+    evidence.browserText = (await page.locator("body").innerText().catch(() => "")).slice(0, 800);
   } finally {
     await launched.close();
     server.close();
   }
 } catch (error) {
+  browser = "FAIL";
   evidence.browserError = error instanceof Error ? error.message : String(error);
 }
 evidence.browser = browser;
 writeFileSync(new URL("../../docs/release/shopify-variant-confirmation/sync-run-evidence.json", import.meta.url), JSON.stringify(evidence, null, 2));
 await other.end();
 await cluster.stop();
-if (browser !== "PASS") { console.log("BROWSER " + browser); console.log(evidence.browserError); }
-console.log(`PASS sync runs keep ${after.map(row => row.count).join(", ")} variants active until a verified catalogue says otherwise`);
+console.log(`SCALE ${after.map(row => row.count).join(", ")} variants stayed active until a verified catalogue said otherwise`);
+if (browser !== "PASS") {
+  console.log("FAIL required browser acceptance: " + browser);
+  console.log(evidence.browserError ?? "");
+  console.log(evidence.browserText ?? "");
+  process.exit(1);
+}
+console.log("PASS sync runs and the authenticated browser acceptance");

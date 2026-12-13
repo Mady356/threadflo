@@ -92,6 +92,18 @@
       "rejected": 0
     }
   },
-  "browserClick": "owner rejection control is present",
+  "browserChecks": [
+    "confirm persists",
+    "reject persists",
+    "undo persists",
+    "change reopens review",
+    "removed variant is not authoritative",
+    "staff forbidden",
+    "other business forbidden",
+    "failed save stays failed",
+    "duplicate operation does not double the decision",
+    "mobile 390x844",
+    "desktop 1280x800"
+  ],
   "browser": "PASS"
 }

@@ -31,6 +31,7 @@ import { parseDecision } from "../../lib/server/shopify-variant-confirmation";
 
 const MIGRATION = "20261213100000_channel_variant_confirmation.sql";
 const SYNC_MIGRATION = "20261214120000_channel_sync_runs.sql";
+const PUBLICATION_MIGRATION = "20261214140000_channel_sync_publication.sql";
 const evidence: Record<string, unknown> = {};
 const passed: string[] = [];
 async function check(name: string, work: () => unknown | Promise<unknown>) {
@@ -60,7 +61,7 @@ assert.equal(shopVariants.length, 8);
 const freshCluster = await startCluster("threadflo_variant_fresh");
 if (typeof freshCluster === "string") { console.log("SKIP " + freshCluster); process.exit(2); }
 const files = await migrationFiles(true);
-assert.deepEqual(files.slice(-2).map(file => file.name), [MIGRATION, SYNC_MIGRATION]);
+assert.deepEqual(files.slice(-3).map(file => file.name), [MIGRATION, SYNC_MIGRATION, PUBLICATION_MIGRATION]);
 await check("fresh install: every migration including this one applies in order on an empty database", async () => {
   await freshCluster.client.query(PLATFORM);
   for (const f of files) await freshCluster.client.query(await migrationText(f));
@@ -85,7 +86,7 @@ let beforeUpgrade = "";
 
 await check("upgrade: the migration applies on top of an existing database with live products and changes none of them", async () => {
   await db.query(PLATFORM);
-  const added = new Set([MIGRATION, SYNC_MIGRATION]);
+  const added = new Set([MIGRATION, SYNC_MIGRATION, PUBLICATION_MIGRATION]);
   for (const f of files.filter(file => !added.has(file.name))) await db.query(await migrationText(f));
   await q("insert into auth.users(id,email) values ($1,'owner@synthetic.invalid'),($2,'admin@synthetic.invalid'),($3,'staff@synthetic.invalid'),($4,'owner2@synthetic.invalid')", [OWNER, ADMIN, STAFF, OWNER2]);
   await q("insert into businesses(id,name) values ($1,'Synthetic Cap Studio'),($2,'Another synthetic shop')", [BIZ, BIZ2]);

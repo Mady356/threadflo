@@ -76,11 +76,15 @@ export async function persistCatalogueSync(db: Queryable, input: {
   pageSize?: number;
   authoritative: boolean;
   abandon?: boolean;
+  providerEmpty?: boolean;
 }) {
   if (!shopifyObservationsEnabled()) return { skipped: "disabled" as const };
   const size = input.pageSize ?? 500;
   const pages: ObservationInput[][] = [];
   for (let index = 0; index < input.variants.length; index += size) pages.push(input.variants.slice(index, index + size));
+  if (input.authoritative && pages.length === 0 && input.providerEmpty !== true) {
+    return { pages: [], finalize: { status: "refused", deleted: 0, reason: "missing_empty_evidence" } };
+  }
   const stored = [];
   for (let ordinal = 0; ordinal < pages.length; ordinal += 1) {
     const { rows } = await db.query("select record_channel_sync_page($1,$2,$3,$4,$5,$6,$7::jsonb) r", [
@@ -88,11 +92,11 @@ export async function persistCatalogueSync(db: Queryable, input: {
     ]);
     stored.push(rows[0].r);
   }
-  const { rows } = await db.query("select finalize_channel_sync_run($1,$2,$3,$4,$5,$6,$7,$8) r", [
+  const { rows } = await db.query("select finalize_channel_sync_run($1,$2,$3,$4,$5,$6,$7,$8,$9) r", [
     input.businessId, input.account, input.runId, `${input.runId}:finalize`, input.observedAt,
-    input.authoritative ? pages.length : null, input.authoritative, input.abandon === true,
+    input.authoritative ? pages.length : null, input.authoritative, input.abandon === true, input.providerEmpty === true,
   ]);
-  return { pages: stored, finalize: rows[0].r as { status: string; deleted: number; active?: number; replayed?: boolean } };
+  return { pages: stored, finalize: rows[0].r as { status: string; deleted: number; active?: number; replayed?: boolean; reason?: string } };
 }
 
 export async function runProjectedSync(db: Queryable, input: {
@@ -104,12 +108,16 @@ export async function runProjectedSync(db: Queryable, input: {
   state: DestinationState;
   cursor: SyncCursor;
   pageSize?: number;
+  providerReportedEmpty?: boolean;
 }) {
   const write = observationWrite({ ...input, eventId: input.runId });
   if ("skipped" in write) return write;
+  const reportedEmpty = input.providerReportedEmpty === true && write.variants.length === 0;
   return persistCatalogueSync(db, {
     businessId: write.businessId, account: write.account, runId: write.eventId, observedAt: write.observedAt,
-    variants: write.variants, pageSize: input.pageSize, authoritative: verifiedCatalogue(input.cursor),
+    variants: write.variants, pageSize: input.pageSize,
+    authoritative: verifiedCatalogue(input.cursor) && (write.variants.length > 0 || reportedEmpty),
     abandon: input.cursor.expired || input.cursor.interrupted,
+    providerEmpty: reportedEmpty,
   });
 }
