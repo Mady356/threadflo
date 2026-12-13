@@ -649,6 +649,50 @@ export async function salesCataloguePage(
 }
 
 /** Exact products for variant pickers and scanned codes. */
+/** PostgREST `or` value: double-quoted, with ilike wildcards escaped so a code matches only itself. */
+const exactLike = (value: string) =>
+  `"${value.replace(/[\\%_]/g, (c) => `\\${c}`).replace(/"/g, '\\"')}"`;
+const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * The products a lookup can return, plus every product of their design
+ * families (parents and colourways), which is all describe() reads from the
+ * catalogue. The same predicate then runs over these rows, so the result is
+ * the one the whole-catalogue read gave. Null on the local test adapter, which
+ * has no `or` filter; callers then read the whole catalogue as before.
+ */
+async function lookupCandidates(
+  actor: OperationalActor,
+  input: { master?: string; family?: string; code?: string; ids?: string[] },
+): Promise<Row[] | null> {
+  if (salesLocalDB()) return null;
+  const db = createSupabaseAdminClient();
+  const code = input.code?.trim();
+  const clauses: string[] = [];
+  if (input.master && UUID_TEXT.test(input.master)) clauses.push(`item_master_id.eq.${input.master}`);
+  if (input.family && UUID_TEXT.test(input.family)) clauses.push(`id.eq.${input.family}`, `parent_product_id.eq.${input.family}`);
+  for (const id of input.ids || []) if (UUID_TEXT.test(id)) clauses.push(`id.eq.${id}`);
+  if (code) {
+    if (UUID_TEXT.test(code)) clauses.push(`id.eq.${code}`);
+    for (const field of ["sku", "barcode", "internal_code", "metadata->>business_product_code", "metadata->>barcode_value"])
+      clauses.push(`${field}.ilike.${exactLike(code)}`);
+  }
+  if (!clauses.length) return [];
+  const direct = await db.from("products").select("*").eq("business_group_id", actor.businessGroupId).neq("status", "archived").or(clauses.join(",")).order("id").limit(1000);
+  if (direct.error) throw fail("Could not load the catalogue");
+  const rows = (direct.data || []) as Row[];
+  if (rows.length >= 1000) return null; // too broad to narrow; read everything as before
+  const ids = rows.map((p) => p.id as string);
+  const parents = rows.map((p) => p.parent_product_id as string).filter(Boolean);
+  const family = [...new Set([...ids, ...parents])];
+  if (!family.length) return rows;
+  const relatives = [
+    ...(await rowsIn("products", "*", "parent_product_id", family, ["business_group_id", actor.businessGroupId])),
+    ...(await rowsIn("products", "*", "id", parents, ["business_group_id", actor.businessGroupId])),
+  ].filter((p) => p.status !== "archived");
+  return [...new Map([...rows, ...relatives].map((p) => [p.id as string, p])).values()];
+}
+
 export async function salesCatalogueLookup(
   actor: OperationalActor,
   input: {
@@ -668,7 +712,9 @@ export async function salesCatalogueLookup(
     .select("id")
     .eq("company_entity_id", input.entity);
   if (places.error) throw fail("Could not verify catalogue locations");
-  const all = await businessProducts(actor);
+  // Read only the candidates and their design families instead of every
+  // product in the business (4.8 s per scan or code at 50,000 products).
+  const all = (await lookupCandidates(actor, input)) ?? (await businessProducts(actor));
   const code = input.code?.trim().toLowerCase();
   const found = all
     .filter(
