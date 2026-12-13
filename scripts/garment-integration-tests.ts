@@ -13,8 +13,12 @@ async function main(){
  const asset=randomUUID(),business=queueBusinessId('mapping-test'),id=randomUUID(),capture=randomUUID();
  p.profile_id=id;p.catalogue_kind='kurta';p.components[0].category='kurta';p.subject.organisation_id=business;p.assets=[{asset_id:asset,kind:'image',origin:'store_upload',roles:['front'],component_ids:['main'],asset_version:'1'}];
  p.components[0].region_slots=registry.category_regions.kurta.map(kind=>({region_id:kind,kind,label:kind}));validateProfile(p);
- const proposal=garmentProposals(raw,p,asset);assert.ok(proposal.observations.some(o=>o.attribute_key==='colour.primary'&&o.value==='green'));
- await writeFile('/private/tmp/threadflo-kurta-proposed-profile.json',JSON.stringify(appendVisual(p,proposal,{id:'real-local-kurta',model:'garment-evidence-v1',assetIds:[asset],at:new Date().toISOString(),trustedGeometry:true})));
+ const proposal=garmentProposals(raw,p,asset);
+ // This photo includes several measured surfaces. Their colours are review candidates.
+ const colours = proposal.observations.find(o => o.attribute_key === 'colour.secondary');
+ assert.ok(Array.isArray(colours?.value) && colours.value.includes('green') && colours.value.length > 1);
+ assert.ok(!proposal.observations.some(o => o.attribute_key === 'colour.primary'));
+ await writeFile(process.env.THREADFLO_KURTA_PROFILE_OUT || '/private/tmp/threadflo-kurta-proposed-profile.json',JSON.stringify(appendVisual(p,proposal,{id:'real-local-kurta',model:'garment-evidence-v1',assetIds:[asset],at:new Date().toISOString(),trustedGeometry:true})));
  assert.ok(!proposal.observations.some(o=>o.attribute_key?.includes('fibre')));assert.throws(()=>garmentProposals(raw,p,'wrong-image'));
  const partial=structuredClone(raw);delete partial.semantic;
  const early=garmentProposals(partial,p,asset);assert.ok(early.evidence.some(e=>e.bbox));

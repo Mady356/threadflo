@@ -451,9 +451,13 @@ store.media = [
     await expect(
       page.getByRole("heading", { name: "Settings", exact: true }),
     ).toBeVisible();
-    // Settings overview 2965:38559 has two operational record rows.
+    // The owner fixture can import records and install the merchant PWA.
     const settings = page.locator('[data-figma-node="2965:38559"] .more-body');
-    await expect(settings.getByRole("link")).toHaveCount(2);
+    await expect(settings.getByRole("link")).toHaveCount(4);
+    await expect(settings.getByRole("link", { name: /Import \/ export/ }))
+      .toHaveAttribute("href", "/more/import-export");
+    await expect(settings.getByRole("link", { name: /Install threadflo/ }))
+      .toHaveAttribute("href", "/more/settings/install");
     await expect(settings.getByRole("link", { name: /Business details/ }))
       .toHaveAttribute("href", "/more/settings/business");
     await expect(
