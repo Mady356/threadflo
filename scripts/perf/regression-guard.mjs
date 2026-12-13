@@ -18,14 +18,13 @@ import { compareJourneys } from "./compare-baseline.mjs";
 const SAMPLES = 30;
 const rows = catalogue(2000);
 const people = Array.from({ length: 400 }, (_, index) => ({ id: index, name: index === 250 ? "Palitu Counter" : `Buyer ${index}` }));
-const expectedStock = stockTotal(rows);
 const beyond = rows[1500];
 
 function checkCorrectness() {
   assert.equal(rows.length, 2000);
   const found = search(rows, "Cap 1500");
   assert.ok(found.some(row => row.id === beyond.id));
-  assert.equal(stockTotal(rows), expectedStock);
+  assert.equal(stockTotal(rows), rows.reduce((sum, row) => sum + row.qty, 0));
   const hit = barcode(rows, beyond.barcode);
   assert.equal(hit?.price, beyond.price);
   assert.equal(hit?.qty, beyond.qty);
@@ -84,8 +83,17 @@ const navigation = await time("module-navigation", () => {
   assert.equal(seen.length, 25);
   return seen;
 }, { requests: 5, repeats: 5 });
-const productSearch = await time("product-search", () => search(rows, "1500"), { requests: 1, bytes: JSON.stringify(search(rows, "1500")).length });
-const barcodeLookup = await time("barcode-lookup", () => barcode(rows, beyond.barcode), { requests: 1 });
+const productSearch = await time("product-search", () => {
+  if (process.env.PERF_GUARD_SLOW_SEARCH === "1") {
+    const wait = performance.now() + 10;
+    while (performance.now() < wait) { /* injected delay for the regression proof */ }
+  }
+  return search(rows, "1500");
+}, {
+  requests: process.env.PERF_GUARD_DUP_REQUEST === "1" ? 2 : 1,
+  bytes: process.env.PERF_GUARD_BIG_PAYLOAD === "1" ? 100_000 : JSON.stringify(search(rows, "1500")).length,
+});
+const barcodeLookup = await time("barcode-lookup", () => barcode(rows, beyond.barcode), { requests: process.env.PERF_GUARD_EXTRA_QUERY === "1" ? 2 : 1 });
 const saleAdd = await time("sale-add", () => {
   if (process.env.PERF_GUARD_SLOW_SALE === "1") {
     const wait = performance.now() + 10;
@@ -130,6 +138,9 @@ try {
     regressions: compareJourneys(report.journeys, baseline.journeys),
   };
 } catch { /* first run has no baseline */ }
+assert.equal(productSearch.requests, 1, "product search made a duplicate request");
+assert.ok(productSearch.bytes < 20_000, "product search payload grew");
+assert.equal(barcodeLookup.requests, 1, "barcode lookup added a database round trip");
 report.comparison = comparison;
 report.blocked = false;
 const out = new URL("../../docs/performance/regression-guard-report.json", import.meta.url);

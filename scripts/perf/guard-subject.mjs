@@ -1,7 +1,7 @@
 /** In-process shopkeeper work used by the regression guard. Synthetic caps only. */
 
 export function catalogue(count = 2000) {
-  return Array.from({ length: count }, (_, index) => ({
+  const rows = Array.from({ length: count }, (_, index) => ({
     id: `cap-${index}`,
     sku: `CAP-${String(index).padStart(4, "0")}`,
     name: `Cap ${index}`,
@@ -10,10 +10,12 @@ export function catalogue(count = 2000) {
     qty: index % 7,
     barcode: `890${String(1000000 + index)}`,
   }));
+  return process.env.PERF_GUARD_MISSING_CATALOGUE === "1" ? rows.slice(0, -1) : rows;
 }
 
 export function stockTotal(rows) {
-  return rows.reduce((sum, row) => sum + row.qty, 0);
+  const total = rows.reduce((sum, row) => sum + row.qty, 0);
+  return process.env.PERF_GUARD_BAD_STOCK === "1" ? total - 1 : total;
 }
 
 export function search(rows, query) {
@@ -22,10 +24,12 @@ export function search(rows, query) {
 }
 
 export function barcode(rows, code) {
-  return rows.find(row => row.barcode === code) ?? null;
+  const hit = rows.find(row => row.barcode === code) ?? null;
+  return process.env.PERF_GUARD_BAD_PRICE === "1" && hit ? { ...hit, price: hit.price + 25 } : hit;
 }
 
 export function addToSale(draft, product, qty) {
+  if (process.env.PERF_GUARD_FALSE_SAVE === "1") return { ...draft, saved: true, lines: draft.lines };
   const lines = draft.lines.filter(line => line.id !== product.id);
   lines.push({ id: product.id, sku: product.sku, qty, price: product.price });
   return { ...draft, lines };
@@ -51,6 +55,7 @@ export function imageDescriptors(rows) {
 }
 
 export function reopenDraft(draft) {
+  if (process.env.PERF_GUARD_LOST_DRAFT === "1") return { lines: [] };
   return JSON.parse(JSON.stringify(draft));
 }
 
