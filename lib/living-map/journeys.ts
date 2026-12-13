@@ -73,14 +73,14 @@ add("review", "workflow:purchase.review", "newpurchase", {
   source: "components/threadflo/purchase-entry/PurchaseReview.tsx",
 });
 add("receive", "workflow:purchase.inward", "newpurchase", {
-  name: "Receive stock", icon: "package-check", book: 3, frame: "2873-92178",
+  name: "Receive stock", icon: "package-check", book: 3, frame: "2873-92665",
   related: ["locations", "sell"],
   goal: "Count only the pieces that actually arrived, in the location where staff put them.",
   check: "For 30 invoiced and 28 received, the other two stay pending. Confirming twice must leave 28 available.",
   source: "lib/threadflo/purchase-receiving.ts",
 });
 add("confirm", "step:purchase.confirm", "newpurchase", {
-  name: "Confirm purchase", icon: "file-check-2", book: 3, frame: "2873-92712",
+  name: "Confirm purchase", icon: "file-check-2", book: 3, frame: "2882-62664",
   related: ["purchaserecords"],
   goal: "Save the purchase once and keep the original invoice available for corrections and returns.",
   check: "Reopen the saved purchase and match the supplier balance and the change in available stock.",
@@ -97,7 +97,7 @@ add("original", "step:purchase.return-source", "supplierreturn", {
   name: "Find the invoice", icon: "file-search", book: 3, frame: "2947-26536",
   related: ["purchaserecords"],
   goal: "Identify the original purchase and show only goods that can still be returned.",
-  check: "A previously returned piece cannot be selected again.",
+  check: "Scan an item code shared by two invoices. Staff must choose the original invoice before continuing.",
   source: "app/api/purchase-invoices/return-origins/route.ts",
 });
 add("pieces", "step:purchase.return-pieces", "supplierreturn", {

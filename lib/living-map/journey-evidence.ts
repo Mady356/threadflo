@@ -1,3 +1,5 @@
+import { purchaseEvidence } from "./purchase-audit";
+
 /**
  * Read-only review notes, 12 December 2026. Keys identify views in the map.
  * A proposed score describes the journey goal at this review, never the
@@ -16,55 +18,13 @@ const merchantDay = (line: number) =>
   file(`docs/release/merchant-day/README.md#L${line}`);
 const interruption = (line: number) =>
   file(`docs/release/interruption-safety.md#L${line}`);
-const calendar =
-  `${repo}/blob/88f6d200663423ef30e042cc20a93e85b324ec61/docs/release/staging-reconcile/README.md#L55`;
 
 export const journeyEvidence: Record<string, Evidence> = {
   modules: {
     observed: "The staging team traced three test pieces through purchase, job work, sale and return. Stock and account balances agreed, but external accounting still needs a test company.",
     score: 3, url: review(106),
   },
-  purchase: {
-    observed: "A local buyer received 16 pieces, added four later and returned two against one invoice. Supplier returns still need a date check around midnight in India on the target release.",
-    score: 3, url: historical(186),
-  },
-  newpurchase: {
-    observed: "A local shop posted one invoice across two deliveries and kept the original amount owed. Check how a later delivery appears in each colourway’s history.",
-    score: 3, url: historical(341),
-  },
-  capture: {
-    observed: "A local buyer kept the PDF and invoice number after reloading a manual entry. Try the same recovery with a phone photo after a connection drops.",
-    score: 2, url: historical(91),
-  },
-  review: {
-    observed: "The local review split 12 items across two sizes and required confirmation after a size change. Check those corrections against a posted supplier invoice with mixed tax rates.",
-    score: 3, url: historical(94),
-  },
-  receive: {
-    observed: "The test shop received 10 Olive and 6 Rust caps. A later receipt can still put the movement under the design even when the units belong to the colourway.",
-    score: 2, url: merchantDay(89),
-  },
-  confirm: {
-    observed: "A lost reply and a retry left one local purchase and three pieces in stock. Staff still need a clear message when the first attempt may already have saved.",
-    score: 3, url: interruption(81),
-  },
-  supplierreturn: {
-    observed: "The staging baseline used the previous date for returns before 5:30 am in India. A separate fix passed simulated clock tests in PR #114 and still needs verification on the target release.",
-    url: calendar,
-  },
-  original: {
-    observed: "The earlier review covered invoice search and unavailable pieces. Check that a barcode shared by two purchases still requires an explicit choice.",
-    url: historical(90),
-  },
-  pieces: {
-    observed: "The local buyer returned three specific pieces and a stale request left stock unchanged. Repeat the selection using physical labels at two locations.",
-    score: 3, url: historical(90),
-  },
-  returnreview: {
-    observed: "A local return credited ₹1,575 for three pieces, and retrying preserved that credit. Check the supplier statement after the calendar fix.",
-    score: 3, url: historical(90),
-  },
-
+  ...purchaseEvidence,
   production: {
     observed: "A local count reconciled 29 purchased, six sold, one with a worker and 22 on hand across five completed jobs. Repeat the count after a partial receipt and correction on staging.",
     score: 3, url: interruption(74),
@@ -170,10 +130,6 @@ export const journeyEvidence: Record<string, Evidence> = {
   salesrecords: {
     observed: "The local review followed two invoices and their three advances and exercised history recovery. Recheck how a partial return changes what the invoice list shows.",
     score: 3, url: historical(216),
-  },
-  purchaserecords: {
-    observed: "Local staff reopened the original invoice, corrections and credit notes without changing stock or linked events. Repeat after a supplier return across locations.",
-    score: 3, url: historical(92),
   },
   productionrecords: {
     observed: "The local reviewer reopened orders, issues and transfers and checked the source quantities in worker history. Verify the same links after changing branches.",

@@ -63,7 +63,12 @@ export async function checkExplorer(page) {
   await expect(page.getByRole("dialog", { name: "Goal progress" })).toBeVisible();
   await page.keyboard.press("Escape");
   await content.getByText("Related work & sources", { exact: true }).click();
-  await expect(content.getByRole("link", { name: /Figma · 2873:92178/ })).toHaveAttribute("href", /node-id=2873-92178$/);
+  await expect(content.getByRole("link", { name: /Figma · 2873:92665/ })).toHaveAttribute("href", /node-id=2873-92665$/);
+  const audit = content.locator('[data-purchase-review="receive"]');
+  await audit.locator("summary").click();
+  await expect(audit.getByRole("heading", { name: "Codex recommendation · Proposed" })).toBeVisible();
+  await expect(audit.getByRole("link", { name: /Colourway ledger/ })).toHaveAttribute("href", /88f6d200.*reconciliation.json/);
+  await audit.locator("summary").click();
   await expect(content.getByRole("link", { name: /^(Start|Resume) session$/ })).toHaveAttribute("href", /workflow%3Apurchase.inward/);
   await content.getByRole("button", { name: "Sessions & decisions" }).click();
   await expect(content.getByRole("heading", { name: "Recent decisions" })).toBeVisible();
