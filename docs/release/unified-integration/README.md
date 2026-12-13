@@ -1,6 +1,6 @@
 # Unified development candidate
 
-Application source `e57a632b` targets `codex/founder-staging-1211` at `dab365e5`. This is a development review candidate. Founder testing on loopback can start. Hosted founder sign-off, supervised merchant testing and unrestricted use each require the evidence below.
+Candidate source `c4ae608e` (application tree from `b4fda050`) targets `codex/founder-staging-1211` at `dab365e5`. This is a development review candidate. Founder testing on loopback can start. Hosted founder sign-off, supervised merchant testing and unrestricted use each require the evidence below.
 
 ## Inclusion ledger
 
@@ -19,6 +19,17 @@ Application source `e57a632b` targets `codex/founder-staging-1211` at `dab365e5`
 | Internal and external intelligence, communications, agents and research | Founder baseline includes the stock, order, cash, advertising and research modules. #109 adds operator research with a 24-month buyer evidence window. Competitor pipeline, signal, communications and deterministic intelligence checks ran locally. The separate communications review set at 855ed1f0 stays in offline tooling. |
 | Control Room, Living Map, observability and support | #116 at cda267b5 adds founder journeys and linked notes and sessions. Rebuilt the route manifest for Shopify, vision and research routes. Atlas, audit, Living Map, observability and Control Room tests passed. Historic operator parity items are tracked in the stabilization ledger. |
 
+### Drafts opened during verification
+
+These four PRs arrived after the inventory cutoff. All were drafts without an approving review at publication. None changes the migration chain. The disposition applies to this candidate.
+
+| PR and source | Actual change | Disposition |
+| --- | --- | --- |
+| #120 `8fc417ed` | Storefront V2.2 planning, structured evidence and scoped follow-up tools across nine files. | Queue with #107, #108 and #119 for independent Storefront evaluation. |
+| #121 `0000e0ab` | Sampled server performance diagnosis module, report interface, example and tests. | Review overhead and configuration separately from #117’s snapshot fixes. |
+| #122 `5a236b68` | Reporting-only performance guard with its own baseline, subject and runner. | Review baseline and adopt through feature intake. Existing benchmark results use the earlier harness. |
+| #123 `52aa3229` | Gated Shopify observation writer, review UI changes and fixture tests. Partial pages are recorded as incomplete. | Follow-up to #112. Verify the production sync caller and owner flow before enabling real merchant observations. |
+
 ### Conflicts and held work
 
 - #114 already includes the refreshed #106 and #110 tips. Keeping its tree preserves the earlier applied migrations. The alternate #105 and #110 calendar versions must stay off this line.
@@ -28,10 +39,13 @@ Application source `e57a632b` targets `codex/founder-staging-1211` at `dab365e5`
 
 ## Verification and exceptions
 
-[Verification by test entry](verification.tsv) lists all 199 package test commands, including unverified commands. Results span the frozen source and its integration parents. The 18-suite fast gate passed with TypeScript. Lint reported 184 warnings and zero errors. Fourteen database regression suites passed. Native Sales covered exchange balances, stockout rollback, competing returns, revoked access and cross-business reads. The invoice worker passed full-schema interruption and tenant checks. The Bridge fixture tested Tally downtime, queue isolation and retries. Native and simulated tests have distinct coverage from a signed-in merchant session.
+[Verification by test entry](verification.tsv) covers all 199 package test commands. Of those, 176 passed, three failed, one ran partially, one hosted check was held and 18 lack a recorded independent run. Results span the frozen source and its integration parents. The 18-suite fast gate passed with TypeScript. Lint reported 184 warnings and zero errors. Fourteen database regression suites passed. Native Sales covered exchange balances, stockout rollback, competing returns, revoked access and cross-business reads. The invoice worker passed full-schema interruption and tenant checks. The Bridge fixture tested Tally downtime, queue isolation and retries. Native and simulated tests have distinct coverage from a signed-in merchant session.
 
+- A real offline kurta run exposed bounding boxes being retained after EXIF rotation in the surface-first mapper. It now withholds coordinates and upper-image neckline attribution when orientation changes. The fixture retains multiple observed colour families for review. Full-schema invoice and garment review checks cover replay, concurrent human review, stale source rejection and tenant isolation.
 - Shopify, scanner, PWA and CSV button declarations now use the shared stylesheet while retaining their existing selectors and values. The design-fidelity test passes after this correction.
-- The experimental Product Operations proposal (#58) still expects its earlier receipt and inventory function bodies. P01/P02 are proposals under docs/architecture. Reconcile variant identity and the current receipt, stock and return functions before either proposal receives a migration ID. Refreshing only the snapshot would mask the incompatibility.
+- Mobile Sales verification exposed a payment and revision footer extending below the viewport by the height of the staging banner. The corrected screens reserve the measured banner space. Checkout also relies on the inert background during focus transitions. The Sales order, invoice, aftercare, worklist and collection browser cases passed, as did receipt-price fallback and stale-price rollback in the native HTTP fixture.
+- The experimental Product Operations proposal (#58) still expects its earlier receipt and inventory function bodies. P01/P02 are proposals under docs/architecture. Reconcile variant identity and the current receipt, stock and return functions before either proposal receives a migration ID. The capability attributes, digital invoice and proposal generation checks pass independently. The native proposal replay detects drift in commit_sales_return. Refreshing only the snapshot would mask the incompatibility.
+- Two browser suites stop at historical UI expectations. The implementation-package fixture reaches the recovered custom order after an interrupted save but expects the old combined revision label. The cancellation fixture reaches the item selector but expects the old combined quantity label. Their downstream cancellation, uncertain-write and held-return assertions require acceptance against the current screens. Separate Sales refund and customer-account browser tests passed lost-acknowledgement recovery.
 - Research egress passed six of seven checks. Its live container network check is outstanding. The Shopify confirmation page also needs an observation-producing sync and explicit THREADFLO_SHOPIFY_VARIANT_REVIEW enablement for an approved pilot.
 
 ## Database and runtime gates
