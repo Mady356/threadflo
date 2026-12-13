@@ -2,16 +2,16 @@
 
 ## Readiness at the checkpoint
 
-The candidate starts from draft PR #115 at `1a61200d` and its PR #106 base `dab365e5`. The Supabase dashboard identified the staging project as `sfspqwxkkurnajxywekc`. The profile and heartbeat tables exist. The spending-guard table is absent. A read-only heartbeat query found zero workers within 90 seconds and a latest heartbeat of 2026-12-11 23:21:21.806 UTC. The staging plan does not include managed backups. The available December 11 dump is an older checkpoint. Verify a current restorable checkpoint before migration.
+The candidate starts from draft PR #115 at `1a61200d` and its PR #106 base `dab365e5`. The Supabase dashboard identified the staging project as `sfspqwxkkurnajxywekc`. The profile and heartbeat tables exist. The preflight showed the spending-guard table was absent. After a fresh archive and scoped restore rehearsal, both classification migrations were applied and verified on that project. A read-only heartbeat query found zero workers within 90 seconds and a latest heartbeat of 2026-12-11 23:21:21.806 UTC. The staging plan does not include managed backups. The December 12 checkpoint was restored into disposable PostgreSQL for the four affected tables and their data. The two migrations committed together. The budget and receipt tables and scoped claim RPC are present, and the authenticated role cannot execute the RPC. No worker or epoch was activated.
 
 | Component | Readiness | Evidence |
 |---|---|---|
-| Staging project and dashboard | Operational for read-only inspection | Authenticated dashboard SQL and project identity |
+| Staging project and database | Operational for inspection and migration | Verified project, fresh checkpoint and scoped migration read-back |
 | Photo upload and transactional enqueue | Existing foundation, classification integration untested hosted | Finalization stores the selected originals and enqueues the same durable capture job |
 | Documented product and variant binding | Partial | Exact draft-line binding and scoped Passport routes exist. Hosted repeated purchases, supplier collisions and colourway isolation remain open |
 | CPU queue and leases | Local SQL verified | Scoped claim, old garment exclusion, wrong tenant/entity, duplicate claim and expired lease |
 | Jev classification | Prior development inference and current adapter tests | Current live app path awaits hosted credentials, worker and budget epoch |
-| Shared budget | Local PostgreSQL verified | Atomic reservation, usage settlement, scoped access and ambiguous-request reconciliation |
+| Shared budget | Staging schema verified; live guard untested | Atomic reservation, usage settlement, scoped access and ambiguous-request reconciliation |
 | Passport suggestions and correction | Local browser verified | Public-photo fixture displayed Blue and Flat. Black correction survived reload |
 | Phone, staff and tenant isolation | Hosted test pending | The 390 px local browser fixture is emulation |
 | Latency and operations | Instrumented in part | New capture-to-visible latency and recovery await hosted execution |
@@ -65,4 +65,4 @@ No GPU is required by this path. The per-request input ceiling of 65,536 tokens 
 
 ## Pilot gate
 
-Complete a fresh recovery checkpoint and the 20 hosted workflows, including a signed-in non-owner and physical mobile, before approving the supervised pilot. Production rollout also needs permission for merchant-photo processing, evidence from human-labelled Palitu photos, and an operations owner for cost and incidents. Local fixture and historical research results are engineering evidence only.
+Provision the isolated preview and CPU worker, then complete the 20 hosted workflows, including a signed-in non-owner and physical mobile, before approving the supervised pilot. Production rollout also needs permission for merchant-photo processing, evidence from human-labelled Palitu photos, and an operations owner for cost and incidents. Local fixture and historical research results are engineering evidence only.
