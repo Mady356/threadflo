@@ -26,17 +26,6 @@ body:has(.tf-pwa-update) .tf-pwa-install {
   width: 100%;
   max-width: none;
 }
-.tf-pwa-panel .tf-button {
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--tf-border);
-  border-radius: 10px;
-}
-.tf-pwa-panel .tf-button.tf-primary {
-  color: white;
-  border-color: var(--tf-primary);
-  background: var(--tf-primary);
-}
 @media print {
   .tf-pwa-panel {
     display: none;
