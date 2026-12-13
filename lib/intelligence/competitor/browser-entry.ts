@@ -7,6 +7,7 @@ import { dominantColour } from "./colour";
 import { buildRegistry, listAnchors, monitor, runPipeline, type PipelineOptions } from "./pipeline";
 import type { SourceEnv } from "./shopify-source";
 import { discoverStores } from "./store-discovery";
+import { evaluateAnchor } from "./evaluate";
 import { compareSnapshots, takeSnapshot } from "./watch";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -53,6 +54,7 @@ const api = {
   discoverStores: (registry: Parameters<typeof discoverStores>[1], o: Parameters<typeof discoverStores>[2]) => discoverStores(browserEnv(), registry, o),
   takeSnapshot: (host: string, o?: { pages?: number; track?: string[] }) => takeSnapshot(browserEnv(), host, o),
   compareSnapshots,
+  evaluateAnchor: (registry: Parameters<typeof evaluateAnchor>[1], anchor: { host: string; handle: string }) => evaluateAnchor(browserEnv(), registry, anchor),
   monitor: (prev: Parameters<typeof monitor>[0]) => monitor(prev, browserEnv()),
 };
 (globalThis as unknown as { ThreadfloCompetitor: typeof api }).ThreadfloCompetitor = api;

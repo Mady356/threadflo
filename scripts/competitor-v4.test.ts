@@ -233,3 +233,31 @@ test("monitoring: store-wide sale, confirmation on the next snapshot, and stored
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("evaluation scoring: precision, pooled recall, false positives and agreement", async () => {
+  const { scoreRun, agreement, blindSheet, EVAL_SCHEMA } = await import("@/lib/intelligence/competitor/evaluate");
+  const item = (id: string, pipeline: "selected" | "rejected" | "pool") => ({ id, store: id, title: id, price: 1, url: id, pipeline, score: 0.9, role: "direct" });
+  const run = {
+    schema: EVAL_SCHEMA, pipeline_version: "t", started_at: "t", split: "evaluation" as const,
+    records: [{
+      anchor: { id: "a", store: "s", title: "A", price: 1, url: "", category: "cap", audience: "adult-unisex", attributes: [], escalated: [] },
+      items: [item("s1", "selected"), item("s2", "selected"), item("s3", "selected"), item("r1", "rejected"), item("p1", "pool")],
+      extraction: [], review_items: 0, metrics: { seconds: 1, requests: 1, stores_read: 1, products_scored: 1, competitors: 3 },
+    }],
+  };
+  const labels = [
+    { anchor: "a", id: "s1", label: "yes" as const }, { anchor: "a", id: "s2", label: "borderline" as const }, { anchor: "a", id: "s3", label: "no" as const },
+    { anchor: "a", id: "r1", label: "no" as const }, { anchor: "a", id: "p1", label: "yes" as const },
+  ];
+  const m = scoreRun(run, labels);
+  assert.equal(m.precision_strict, 33.3);
+  assert.equal(m.precision_lenient, 66.7);
+  assert.equal(m.pooled_recall, 50, "one of two acceptable products was selected");
+  assert.equal(m.rejection_accuracy, 100);
+  assert.deepEqual(m.false_positives.map((f) => f.id), ["s3"]);
+  const sheet = blindSheet(run);
+  assert.equal(sheet[0].candidates.length, 5);
+  assert.ok(sheet[0].candidates.every((c) => !("pipeline" in c) && !("score" in c)), "the evaluator never sees the pipeline's verdict");
+  assert.equal(agreement(labels, labels).kappa, 1);
+  assert.equal(agreement(labels, labels.map((l) => ({ ...l, label: "yes" as const }))).observed, 40);
+});
