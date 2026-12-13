@@ -16,6 +16,9 @@ import { createSupabaseAdminClient, hasSupabaseAdminClient } from "@/lib/supabas
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+/** Told to anyone whose session ended mid-task: say plainly that nothing was recorded. */
+export const SIGN_IN_EXPIRED = "Your sign-in has expired. Nothing from this request was saved. Sign in again, then retry.";
+
 export class AuthError extends Error {
   status: number;
   code?: string;
@@ -110,7 +113,7 @@ export async function getCurrentUserRole(): Promise<AppRole | null> {
 
 export async function requireAuth(): Promise<AuthSessionUser> {
   const user = await getCurrentUser();
-  if (!user) throw new AuthError("Authentication required");
+  if (!user) throw new AuthError(SIGN_IN_EXPIRED);
   return user;
 }
 
@@ -273,7 +276,7 @@ export async function provisionVerifiedOwnerFromSession(options: { viaConfirmati
   if (!isSupabaseConfigured()) throw new AuthError("Authentication backend is not configured.", 503);
   const supabase = await createSupabaseServerClient();
   const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user?.email) throw new AuthError("Authentication required", 401);
+  if (error || !user?.email) throw new AuthError(SIGN_IN_EXPIRED, 401);
 
   const existingLock = provisionLocks.get(user.id);
   if (existingLock) return existingLock;

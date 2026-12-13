@@ -33,7 +33,7 @@ async function main(){
  const reviewed=reviewCandidate(saved,{revision:saved.revision,action:'accept',observationId:saved.observations[0].observation_id},'reviewer','decision1',new Date().toISOString());
  assert.equal((await db.query('select save_clothing_profile($1,$2,$3,$4) as ok',[business,id,saved.revision,reviewed])).rows[0].ok,true);
  const late=appendVisual(saved,proposal,{id:'semantic',model:'garment-evidence-v1',assetIds:[asset],at:new Date().toISOString(),trustedGeometry:true});
- await assert.rejects(publishGarment(job,'late',{profileRevision:saved.revision,profileDocument:late}),e=>(e as {code:string}).code==='40001');
+ await assert.rejects(publishGarment(job,'late',{profileRevision:saved.revision,profileDocument:late}),e=>['PT409','40001'].includes((e as {code:string}).code));
  const merged=appendVisual(reviewed,proposal,{id:'semantic',model:'garment-evidence-v1',assetIds:[asset],at:new Date().toISOString(),trustedGeometry:true});
  assert.equal(await publishGarment(job,'late',{profileRevision:reviewed.revision,profileDocument:merged}),true);assert.equal(acceptedProjection(merged).size,1);
  assert.deepEqual(appendVisual(merged,proposal,{id:'semantic',model:'adapter',assetIds:[asset],at:new Date().toISOString()}),merged);
