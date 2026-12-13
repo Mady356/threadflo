@@ -96,9 +96,20 @@ export function clientOperationalMode(): "supabase" | "local" {
   return isServerBackedClient() ? "supabase" : "local";
 }
 
-const inFlight=new Map<string,ReturnType<typeof fetchOperationalSnapshot>>();
-export function hydrateOperationalFromServer(scope="legacy") {
-  let pending=inFlight.get(scope);
-  if(!pending){pending=fetchOperationalSnapshot().finally(()=>{inFlight.delete(scope);});inFlight.set(scope,pending);}
+type Snapshot=Awaited<ReturnType<typeof fetchOperationalSnapshot>>&{requestSeq:number};
+const inFlight=new Map<string,Promise<Snapshot>>();
+let requestSeq=0;
+/**
+ * Background loads for the same account share one request. A refresh after a commit passes
+ * fresh: a request that started before the commit may not include it, so it is not reused.
+ */
+export function hydrateOperationalFromServer(scope="legacy",options?:{fresh?:boolean}) {
+  let pending=options?.fresh?undefined:inFlight.get(scope);
+  if(!pending){
+    // Each request is numbered so a screen can ignore an answer older than one it already applied.
+    const seq=++requestSeq;
+    const request:Promise<Snapshot>=fetchOperationalSnapshot().then(result=>({...result,requestSeq:seq})).finally(()=>{if(inFlight.get(scope)===request)inFlight.delete(scope);});
+    pending=request;inFlight.set(scope,request);
+  }
   return pending;
 }

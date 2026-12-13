@@ -969,6 +969,8 @@ function useBuildStore() {
     if (!result.ok || !result.data) {
       throw new Error(result.error || "Failed to refresh operational data from server.");
     }
+    if (result.requestSeq < appliedSnapshotSeq.current) return result;
+    appliedSnapshotSeq.current = result.requestSeq;
     setOperationalSnapshotComplete(result.complete !== false);
     applyOperationalSnapshot(result.data);
     void writeLargeCache(`snapshot:v2:${hydrationScope}`, { data: result.data, complete: result.complete !== false });
@@ -976,6 +978,9 @@ function useBuildStore() {
   };
 
   const lastHydratedAt = useRef(0);
+  const appliedSnapshotSeq = useRef(0);
+  const currentHydrationScope = useRef(hydrationScope);
+  currentHydrationScope.current = hydrationScope;
   const snapshotCacheApplied = useRef(false);
   useEffect(() => {
     if (!isServerBackedClient()) {
@@ -1003,8 +1008,14 @@ function useBuildStore() {
       if (lastHydratedAt.current && Date.now() - lastHydratedAt.current < 60000) return;
       try {
         const result = await hydrateOperationalFromServer(hydrationScope);
-        if (cancelled) return;
+        // Moving to another screen re-runs this effect but keeps the same account. A snapshot
+        // for this account that arrives afterwards is still applied, rather than discarded and
+        // downloaded again by the next screen. A different account never receives it.
+        if (cancelled && currentHydrationScope.current !== hydrationScope) return;
         if (!result.ok || !result.data) { lastHydratedAt.current = 0; setOperationalLoadError("Your records could not be loaded. Check your connection and retry."); return; }
+        // A refresh after a commit may already have applied a newer snapshot.
+        if (result.requestSeq < appliedSnapshotSeq.current) return;
+        appliedSnapshotSeq.current = result.requestSeq;
         lastHydratedAt.current = Date.now();
         setOperationalLoadError("");
         setOperationalSnapshotComplete(result.complete !== false);
