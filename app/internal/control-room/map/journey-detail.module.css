@@ -124,3 +124,9 @@
 @media (max-height: 610px) {
   .body .bottom { position: static; }
 }
+
+.row .change { display: block; margin-top: 2px; color: #875018; font-size: 12px; font-style: normal; font-weight: 550; }
+.matches { margin-top: 6px; color: var(--nav-muted); font-size: 12px; }
+.matches summary { cursor: pointer; color: var(--nav-accent); font-weight: 650; }
+.matches p { margin: 5px 0; }
+.matches a { display: inline-block; padding: 6px 0; margin-right: 16px; }

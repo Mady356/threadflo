@@ -10,7 +10,7 @@ Page 10 adds 29 frames for the Purchase brief and its interactions. The prototyp
 
 - Start with the goal and the next check. Expand the score for the rationale, evidence, criteria and rating guide. Only the founder-approved score fills the meter.
 - Select a design to open its gallery and follow **Open in Figma** to the exact node. The gallery links to 97 distinct frames. The operator-only atlas endpoint resizes 95 existing reference PNGs after checking their registry hashes. Barcode scanning and Vision architecture link directly to Figma. A missing or changed export leaves the original link available.
-- Pull request labels are a snapshot from 12 December 2026. Related pull requests come from the closest parent with a review. Follow the GitHub link for the current state. Recheck the [frame and PR mappings](../../lib/living-map/journey-links.ts) when either source changes.
+- Check the date beside **Pull requests**. Select a title to inspect the change on GitHub. **Related pull requests** come from the closest parent with a review. A possible link needs someone to check whether it belongs to this component.
 - Add a note, or expand earlier notes to edit an observation. Open **Related work & sources** for child steps, cross-links, source files and the full inspector. **Sessions & decisions** leads back to the original discussions.
 - Use **Start session** to set a goal. **Include notes** starts empty and lists open observations among the newest 50 for this exact component. Selected notes remain visible to participants after later edits. If a selected note changes before the session is saved, reload the notes and select again. The session view includes the next check, applicable design frames within scope and direct pull requests. It preserves the existing founder approval and handoff rules.
 
@@ -28,6 +28,18 @@ Page 10 adds 29 frames for the Purchase brief and its interactions. The prototyp
 3. Follow **Production → Jobs** and **Technologies → Barcode scanning → Jobs**. Both open the same task. Each component keeps its own session permissions and notes. Access to an ancestor never grants write access to a child.
 4. In **More**, open Records, Masters, Inventory & locations or Connections. Choose a branch to reveal its next level. The map shows the siblings at the current level, so a new depth does not add a permanent column.
 5. Start a session from a component to discuss its goal or propose an assessment. Use **Overview** to review submissions. The [discussion guide](living-map-capture.md) explains how to opt in to scoped capture. Each confirmed decision enters the review queue. Only a founder can approve it.
+
+## Review GitHub changes
+
+[Desktop overview](https://www.figma.com/design/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=122-7520) · [Phone overview](https://www.figma.com/design/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=122-7660) · [Purchase brief](https://www.figma.com/design/ma4D4N0ZqiLaChtxI3g50W/Threadflo?node-id=121-8031)
+
+Open **Overview → GitHub changes**. Changes to a directly linked PR's status or revision appear first. Choose a component under a PR to inspect its brief. **Recheck evidence** means someone should repeat the relevant check against that revision. A parent change does not mark every child for review. No GitHub activity changes a score, a decision or a handoff.
+
+The [saved review](../../lib/living-map/github-baseline.json) from 12 December 2026 includes 28 linked pull requests. Discovery also examined the 20 most recently updated pull requests, up to 100 files each. Seven file lists were partial. A path must uniquely match a registered source file. If no path matches, a branch based on one open or draft PR in the same repository can suggest a follow-up to one component. For example, [#120](https://github.com/Mady356/threadflo/pull/120) builds on [#119](https://github.com/Mady356/threadflo/pull/119). Its Storefront link remains a suggestion. Discovery can miss changes outside that window.
+
+For automatic checks, supply an optional server-only `THREADFLO_MAP_GITHUB_TOKEN` with read access to pull requests for this repository. Keep it separate from publishing credentials. Only authenticated operators can request the feed. The app checks when Overview or a brief opens, when the tab becomes visible and every five minutes while visible. The server shares results within a process for five minutes. Manual refresh respects a one-minute cooldown and GitHub rate limits.
+
+**Snapshot** means automatic checks are off. **Stale** preserves the last successful result after a failed check. **Offline** shows the saved review if no recent result is available. Expand the counts for coverage and the check time. After reviewing a change, update the [component links](../../lib/living-map/journey-links.ts) and corresponding saved revisions together, then run `npm run test:atlas`. Only explicitly linked PRs enter the tracked set.
 
 ## Review scope
 

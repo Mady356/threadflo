@@ -12,6 +12,7 @@ import { JourneyShell, JourneyMap } from "./journey-map";
 import { JourneyDetail } from "./journey-detail";
 import { journeyState } from "./journey-model";
 import { journeyByComponent } from "@/lib/living-map/journeys";
+import { useReviewFeed } from "./github-changes";
 import { Overview } from "./overview";
 import { AtlasIndex } from "./atlas-index";
 import { AtlasPage, explorerHref } from "./atlas-page";
@@ -149,17 +150,18 @@ export function LivingMapWorkspace() {
         </div>;
   const catalog = params.get("catalog") === "1";
   const journey = !catalog && exploring && component && journeyByComponent[component.id];
+  const reviews = useReviewFeed(Boolean(data && (inbox || journey)), onAccessChanged);
   const landing = !catalog && map && !requestedId && !session && !group;
   if (inbox || landing || journey) {
     const selection = journeyState(params.get("directory"), journey ? journey.id : params.get("branch"));
     return <main className={styles.workspace}>
       <JourneyShell selection={selection} overview={inbox} detail={journey ? component?.id : undefined} fixture={data?.designFixture}>
         {notice}
-        {data && (inbox ? <Overview snapshot={data} onAccessChanged={onAccessChanged} />
+        {data && (inbox ? <Overview reviews={reviews} snapshot={data} onAccessChanged={onAccessChanged} />
           : <>
             <JourneyMap selection={selection} snapshot={data} detail={journey ? journey.id : undefined} />
             {journey && component && <JourneyDetail key={JSON.stringify([component.id, data.author])}
-              item={component} snapshot={data} goals={relevant} showScale={() => setGuide(true)} />}
+              item={component} reviews={reviews} snapshot={data} goals={relevant} showScale={() => setGuide(true)} />}
           </>)}
         {guide && <GoalProgressGuide close={() => setGuide(false)} />}
       </JourneyShell>

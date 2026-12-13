@@ -27,6 +27,7 @@ export async function checkExplorer(page) {
   await opened("module:purchase");
   await expect(content.getByRole("heading", { name: "Goal", exact: false })).toBeVisible();
   await expect(content.locator('a[href$="/pull/21"]')).toBeVisible();
+  await expect(content.locator('a[href$="/pull/117"]')).toBeVisible();
   const scan = content.locator('button[data-frame="2873-90094"]');
   await expect(scan).toBeVisible();
   await scan.click();
@@ -90,6 +91,12 @@ export async function checkExplorer(page) {
   await choose("Overview");
   await expect(page.getByRole("heading", { name: "Waiting for approval" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Active threads" })).toBeVisible();
+  const changes = page.getByRole("region", { name: "GitHub changes" });
+  await expect(changes.getByRole("heading", { name: "GitHub changes" })).toBeVisible();
+  await changes.getByRole("button", { name: /^Show all/ }).click();
+  await expect(changes.locator('a[href$="/pull/117"]')).toBeVisible();
+  await checkLayout();
+  await changes.getByRole("button", { name: "Show fewer" }).click();
   await tools.click();
   await page.getByRole("link", { name: "Component index", exact: true }).click();
   await page.locator('[data-component="module:purchase"]').click();

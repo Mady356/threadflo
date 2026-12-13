@@ -8,6 +8,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { hasJourneyPreview, journeyFrames } from "@/lib/living-map/journey-links";
+import { createGitHubReader } from "@/lib/living-map/github-read";
+import { projectReviews, trackedNumbers } from "@/lib/living-map/github-changes";
 import { JOURNEYS } from "@/lib/living-map/journeys";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +26,7 @@ for (const state of registry.states) {
   }
 }
 
+const readGitHub = createGitHubReader(trackedNumbers);
 const previews = new Map<string, Promise<Buffer>>();
 async function thumbnail(id: string, digest: string) {
   const bytes = await readFile(join(process.cwd(), designFolder, "reference", id + ".png"));
@@ -35,6 +38,13 @@ async function thumbnail(id: string, digest: string) {
 export function GET(request: Request) {
   return withOperator(async () => {
     const query = new URL(request.url).searchParams;
+    const reviews = query.get("reviews");
+    if (reviews !== null) {
+      if (query.size !== 1 || (reviews !== "1" && reviews !== "refresh")) {
+        return livingMapJson({ error: "Invalid review request" }, 400);
+      }
+      return livingMapJson(projectReviews(await readGitHub(reviews === "refresh")));
+    }
     const frame = query.get("frame");
     if (frame !== null) {
       const digest = sources.get(frame);

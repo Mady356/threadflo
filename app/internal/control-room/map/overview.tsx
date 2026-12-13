@@ -9,6 +9,7 @@ import { formatTime } from "../control-room-model";
 import { goalHref } from "../goals/workspace-location";
 import { explorerHref } from "./atlas-page";
 import type { MapSnapshot } from "./map-model";
+import { RepositoryChanges, type Reviews } from "./github-changes";
 import { sessionHref } from "./scoped-sessions";
 import styles from "./overview.module.css";
 
@@ -103,7 +104,7 @@ function EngineeringReviews({ snapshot }: { snapshot: MapSnapshot }) {
   </section>;
 }
 
-export function Overview({ snapshot, onAccessChanged }: { snapshot: MapSnapshot; onAccessChanged: () => void }) {
+export function Overview({ snapshot, reviews, onAccessChanged }: { reviews: Reviews; snapshot: MapSnapshot; onAccessChanged: () => void }) {
   const goal = snapshot.itemGoals?.[ROOT_ID]?.text ?? atlas[ROOT_ID].goal;
   return <div className={styles.surface}>
     <div className={styles.body}>
@@ -114,6 +115,7 @@ export function Overview({ snapshot, onAccessChanged }: { snapshot: MapSnapshot;
         <EngineeringReviews snapshot={snapshot} />
         <InboxQueue key={"threads:" + snapshot.author} section="threads" viewer={snapshot.author} onAccessChanged={onAccessChanged} />
       </> : <p role="status">Sign in as a founder to see approval requests and active threads.</p>}
+      <RepositoryChanges reviews={reviews} visible={new Set(snapshot.registry.components.map(item => item.id))} />
       <section className={styles.section} aria-label="Threadflo goal">
         <h2>Threadflo goal</h2>
         <p>{goal}</p>
