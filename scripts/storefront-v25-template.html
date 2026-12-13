@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storefront review · Threadflo</title>
+<style>
+*{box-sizing:border-box}body{--ink:#182f2c;--accent:#116956;--line:#dae2de;--muted:#5b6c66;margin:0;color:var(--ink);background:#f5f7f5;font:14px/1.5 system-ui,-apple-system,sans-serif}button,select{font:inherit;color:inherit;cursor:pointer}button{min-height:40px;border:0;border-radius:9px;padding:8px 15px;background:none;font-weight:600}button:focus-visible,summary:focus-visible{outline:3px solid #da902e;outline-offset:2px}button:hover{background:#edf2ef}button:disabled{opacity:.45;cursor:default}button svg{width:18px;height:18px}button,.flex{display:flex;align-items:center;gap:9px}header{background:#fff;border-bottom:1px solid var(--line)}.wrap{width:min(1440px,94%);margin:auto}.bar{height:66px;justify-content:space-between}.brand{font-size:20px;letter-spacing:-.8px;font-weight:740}.logo{color:var(--accent);width:30px;height:30px}.crumb{margin-left:12px;border-left:1px solid var(--line);padding-left:20px;font-size:14px;letter-spacing:0;font-weight:500;color:var(--muted)}.chip{font-size:12px;font-weight:550;border-radius:7px;color:#73532e;background:#fbf0db;padding:4px 9px}.store{font-size:13px;font-weight:600}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,2.3vw,36px);line-height:1.25;letter-spacing:-1.1px;margin-bottom:6px}h2{font-size:23px;line-height:1.27;letter-spacing:-.7px;margin:7px 0}h3{font-size:16px;letter-spacing:-.25px}p{color:var(--muted)}.intro{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:30px 0 24px}.primary{background:var(--accent);color:white}.primary:hover{background:#0b5141}.outline{background:white;border:1px solid #cedad4}.count{border-radius:6px;padding:0 7px;background:#ffffff29;font-variant-numeric:tabular-nums}.layout{display:grid;grid-template-columns:clamp(292px,26vw,356px) minmax(0,1fr);gap:22px;align-items:start;padding-bottom:30px}.panel{border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:0 2px 5px #182f2c04;overflow:hidden}.queue{padding:18px 10px 10px}.queue h3{padding:0 9px 12px}.eyebrow{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;font-weight:700;color:#637870}.queue .eyebrow{margin:12px 10px 6px}.item{display:flex;width:100%;text-align:left;gap:12px;padding:15px 12px;align-items:start;border:1px solid transparent}.item[aria-pressed=true]{background:#e8f4ef;border-color:#9dcebc}.tile{width:35px;height:35px;display:grid;place-items:center;flex-shrink:0;border:1px solid var(--line);border-radius:9px;background:white;color:var(--accent)}.tile.amber{color:#936121}.text{flex:1;min-width:0}.text span{display:block}.item .sub{font-size:12px;font-weight:450;color:var(--muted);margin-top:3px}.item .end{color:var(--accent);padding-top:4px}.queue .divider{border-top:1px solid var(--line);margin:10px}.about{padding:17px 12px;font-size:12px}.about summary,details summary{cursor:pointer;font-weight:600}.about p{margin-top:8px}.body{padding:22px 25px}.detailhead{display:flex;justify-content:space-between;gap:15px;align-items:center}.detailhead .primary,.detailhead .outline{white-space:nowrap}.tone{color:var(--accent)}.explanation{max-width:780px;line-height:1.65;margin-top:5px}.evidence{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:13px}.evidence summary{color:var(--accent)}.evidence ul{list-style:none;padding:0;margin-bottom:0}.evidence li{font-size:13px;padding:7px 0;overflow-wrap:anywhere}.evidence small{display:block;color:var(--muted)}.toolbar{background:#f5f7f6;padding:10px 18px;border-block:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}.switch{display:flex;border-radius:10px;background:#e5eae7;padding:3px;gap:3px}.switch button{font-size:13px;min-height:34px;padding:5px 13px;border-radius:7px;color:#53645d}.switch button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #17382e20}.stage{background:#eff2ef;padding:14px;display:flex;justify-content:center}.stage iframe{width:100%;border:1px solid var(--line);border-radius:9px;height:650px;background:white}.stage.phone iframe{max-width:390px}.note{font-size:12px;padding:10px 20px}.empty{margin:0 24px 24px;padding:24px;background:#faf6eb;border-radius:12px}.empty p{margin:8px 0 16px}.empty li{margin:6px 0}.footer{padding:0 0 24px;text-align:center;font-size:12px}dialog{color:var(--ink);border-radius:18px;width:min(94vw,530px);border:1px solid var(--line);padding:24px;box-shadow:0 24px 60px #092e2526}dialog::backdrop{background:#10272075}.spread{justify-content:space-between}dialog li{margin-bottom:10px}dialog h3{margin-top:18px}dialog .buttons{margin-top:20px;flex-wrap:wrap}.close{padding:8px}.result{padding:13px;margin:12px 0;background:#e8f4ef;border-radius:10px}.status{min-height:0;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:3;background:var(--ink);color:#fff;border-radius:10px;font-size:13px}.status:not(:empty){padding:12px 18px}svg{flex-shrink:0}
+@media(max-width:820px){.layout{grid-template-columns:1fr;gap:10px}.queue{display:grid;grid-template-columns:repeat(2,1fr);padding:6px;gap:3px}.queue .eyebrow,.queue .divider,.queue h3{display:none}.about{padding:10px 4px 5px}.intro{padding:20px 0 16px;align-items:flex-start}.item{padding:10px;gap:7px}.bar{height:54px}.crumb{display:none}.body{padding:18px}.stage{padding:6px}.toolbar{padding:9px}.store .name{display:none}.detailhead{flex-wrap:wrap}.intro .primary{flex-shrink:0}.wrap{width:94%}}
+@media(max-width:530px){.intro{flex-wrap:wrap;gap:12px}.intro p{font-size:13px}.item .tile,.item .end{display:none}.item{font-size:13px;padding:9px 8px}.item .sub{font-size:11px}.item.saved .sub{color:var(--accent);font-weight:700}.switch button{padding:6px 10px}.detailhead{gap:5px}.detailhead button{margin:4px 0}.body{padding:15px}.stage iframe{height:685px}.toolbar #width{display:none}.status{width:90%;text-align:center}.stage{padding:0}.stage iframe{border-radius:0;border:0}h2{font-size:21px}.chip{font-size:11px}.bar .brand{font-size:18px}.intro .primary{min-height:42px}}
+</style></head>
+<body>
+<header><div class="wrap bar flex"><div class="brand flex"><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 9h20M8 16h16M7 23h20M14 4l-5 24M23 4l-5 24"/></svg>Threadflo <span class="crumb">Intelligence &nbsp; / &nbsp; Storefront</span></div><div class="flex store"><span class="name">Fieldwork Caps</span><span class="chip">Sample store</span></div></div></header>
+<main class="wrap">
+<div class="intro"><div><h1>Storefront review</h1><p id="summary"></p></div><button id="review" class="primary">Review draft <span class="count" id="total">0</span></button></div>
+<div class="layout"><aside><div class="panel queue" id="queue" aria-label="Review items"></div>
+<details class="about"><summary>How were these ranked?</summary><p>Verified changes appear first, ordered by the number of related questions in the last 30 days. The counts are fictional. Missing measurements stay in the review list until a merchant confirms them.</p></details></aside>
+<section class="panel" id="details" aria-label="Finding details"></section></div>
+<p class="footer">Offline demo · All store data and questions are synthetic. Nothing is published or sent.</p>
+</main>
+<dialog id="draft" aria-labelledby="draft-title"><div class="flex spread"><h2 id="draft-title">Review your draft</h2><button class="close" aria-label="Close" id="close">✕</button></div><div id="contents"></div></dialog>
+<div class="status" role="status" id="message"></div>
+<script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id)
+const paths={fit:'M3 17 17 3l4 4L7 21z M7 13l2 2m1-5 2 2m1-5 2 2',discovery:'M3 6h18M6 12h12M10 18h4',measurement:'M12 3a9 9 0 1 0 .1 0 M12 8v5m0 3v.2',arrow:'m9 6 6 6-6 6',check:'m5 12 5 5L20 7',plus:'M12 5v14M5 12h14',desktop:'M3 4h18v13H3zM12 17v4m-5 0h10',mobile:'M6 2h12v20H6zM11 19h2'}
+const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'
+function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
+const items=data.findings
+let index=0,mask=0,phone=false,original=false,timer
+const saved=f=>!!(mask&f.bit)
+function notice(text){$('message').textContent=text;clearTimeout(timer);timer=setTimeout(()=>$('message').textContent='',2400)}
+$('summary').textContent=data.summary.pages+' pages checked · '+data.summary.products+' products · '+data.summary.variants+' colourways'
+function queue(){
+  $('total').textContent=items.filter(saved).length
+  $('queue').innerHTML='<h3>Findings ('+items.length+')</h3>'+items.map((f,i)=>{
+    const label=f.kind==='fit'?'Add size range':f.kind==='discovery'?'Add a filter':'Confirm measurements'
+    return (i===0?'<div class="eyebrow">Ready to preview</div>':i===2?'<div class="divider"></div><div class="eyebrow">Needs evidence</div>':'')+
+      '<button class="item '+(saved(f)?'saved':'')+'" aria-pressed="'+(index===i)+'" data-id="'+i+'"><span class="tile '+(f.bit?'':'amber')+'">'+icon(f.kind)+'</span><span class="text"><span>'+esc(f.title)+'</span><span class="sub">'+(saved(f)?'In draft · ':'')+label+'</span></span><span class="end">'+icon(saved(f)?'check':'arrow')+'</span></button>'
+  }).join('')
+  $('queue').querySelectorAll('button').forEach(b=>b.onclick=()=>{index=Number(b.dataset.id);original=false;queue();detail();$('queue').querySelector('[aria-pressed=true]').focus({preventScroll:true})})
+}
+function toggle(){
+ const f=items[index]
+ mask^=f.bit
+ queue();updateButton();notice(saved(f)?'Added to this draft':'Removed from this draft')
+}
+function updateButton(){
+ const f=items[index],button=$('toggle')
+ if(!button)return
+ button.className=saved(f)?'outline':'primary'
+ button.innerHTML=icon(saved(f)?'check':'plus')+(saved(f)?'Remove from draft':'Add to draft')
+ button.onclick=toggle
+}
+function detail(){
+ const f=items[index]
+ const title=f.kind==='fit'?'Show the fit range for Slate':f.kind==='discovery'?'Help shoppers find adjustable caps':'Confirm the fit range'
+ $('details').innerHTML='<div class="body"><div class="detailhead"><div><div class="eyebrow tone">'+esc(f.title)+'</div><h2>'+title+'</h2></div>'+(f.bit?'<button id="toggle"></button>':'')+'</div><p class="explanation">'+esc(f.detail)+' '+esc(f.action)+'</p>'+
+ (f.bit?'<details class="evidence"><summary>Source records ('+f.sources.length+')'+(f.signal?' &nbsp; · &nbsp; '+f.signal.count+' related questions in 30 days':'')+'</summary><ul>'+f.sources.map(s=>'<li>'+esc(s.label)+'<small>'+esc(s.id)+'</small></li>').join('')+'</ul><p>Counts are simulated. The effect on sales has not been measured.</p></details>':'')+'</div>'
+ if(!f.bit){
+   $('details').insertAdjacentHTML('beforeend','<div class="empty"><h3>What to check</h3><ol><li>Measure this exact colourway at its smallest and largest settings.</li><li>Record the range in centimetres and the closure type.</li><li>Verify the source before preparing a preview.</li></ol><p>Measurements from other colourways cannot fill this gap.</p><button id="download" class="outline">Download measurement request</button></div>')
+   $('download').onclick=()=>download('measurement-request.txt',f.title+'\n'+f.action+'\nMinimum (cm)\nMaximum (cm)\nClosure\nMeasured by\nDate\n')
+   return
+ }
+ $('details').insertAdjacentHTML('beforeend','<div class="toolbar"><div class="switch"><button id="before">Original</button><button id="after">Proposed</button></div><div class="switch" id="width"><button id="wide" aria-label="Desktop preview">'+icon('desktop')+'</button><button id="phone" aria-label="Phone preview">'+icon('mobile')+'</button></div></div><div id="stage" class="stage"><iframe sandbox="allow-scripts" title="Interactive test store"></iframe></div><p class="note">Switching versions resets the test cart. Draft selections stay in this tab until you reload.</p>')
+ updateButton()
+ function size(){ $('stage').classList.toggle('phone',phone);$('wide').setAttribute('aria-pressed',!phone);$('phone').setAttribute('aria-pressed',phone)}
+ function view(){
+   $('before').setAttribute('aria-pressed',original);$('after').setAttribute('aria-pressed',!original)
+   $('stage').querySelector('iframe').srcdoc=original?f.before:f.after
+ }
+ $('before').onclick=()=>{original=true;view()};$('after').onclick=()=>{original=false;view()}
+ $('wide').onclick=()=>{phone=false;size()};$('phone').onclick=()=>{phone=true;size()}
+ size();view()
+}
+function download(name,text){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+function draft(){
+ const chosen=items.filter(saved),remaining=items.filter(x=>data.combos[mask].remaining.includes(x.id))
+ const list=arr=>'<ul>'+arr.map(f=>'<li><strong>'+esc(f.title)+'</strong><br>'+esc(f.action)+'</li>').join('')+'</ul>'
+ $('contents').innerHTML=(chosen.length?'<p>These changes apply to a local copy only.</p>'+list(chosen)+'<div class="result">Recheck of the sample copy · '+(items.length-remaining.length)+' of '+items.length+' findings resolved</div><h3>Still open</h3>'+list(remaining)+'<p>This is a saved simulation. No change has been published.</p><div class="buttons flex"><button id="export" class="primary">Download review</button><button id="reset" class="outline">Clear draft</button></div>':'<p>Choose a finding and add a verified change to compare the results.</p><div class="buttons"><button id="back" class="primary">Back to findings</button></div>')
+ if(chosen.length){
+   $('reset').onclick=()=>{mask=0;queue();updateButton();draft()}
+   $('export').onclick=()=>download('storefront-review.txt',['Fieldwork Caps · Synthetic review only','Draft copy '+data.combos[mask].version,'','Selected',...chosen.map(f=>f.title+' — '+f.action+'\nSources '+f.sources.map(s=>s.id).join(', ')),'','Still open',...remaining.map(f=>f.title+' — '+f.action),'','No publication. Commercial impact unmeasured.'].join('\n'))
+ }else $('back').onclick=()=>$('draft').close()
+}
+$('close').onclick=()=>$('draft').close()
+$('review').onclick=()=>{draft();$('draft').showModal()}
+queue();detail()
+</script></body></html>
