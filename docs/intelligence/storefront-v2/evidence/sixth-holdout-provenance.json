@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "study": "sixth independent Storefront V2 holdout",
+  "finalizedAt": "2026-12-16",
+  "corpus": {
+    "author": "fresh-context sub-agent; did not read implementation, earlier holdouts, fixtures or audits",
+    "tasks": 24,
+    "strata": "8 x 3",
+    "shops": 4,
+    "implementationAuthorBlind": "Only task field names, stratum counts, href/start-path resolution counts, admission checks and script-block counts were inspected before both captures were hashed; no task text, oracle, criteria or page text was read."
+  },
+  "freeze": {
+    "v1": {
+      "file": "docs/intelligence/storefront-v2/evidence/sixth-holdout-freeze.json",
+      "sha256": "98c048e76a56e7cf2c5c4b1b7de3ed55c8eb08f42f2c811921289d77cd68ca8f",
+      "status": "superseded: transport could not admit the corpus"
+    },
+    "v2": {
+      "file": "docs/intelligence/storefront-v2/evidence/sixth-holdout-freeze-v2.json",
+      "sha256": "b37b4c3d8daded176d11cc411a0a8fbb15bbdda224a89993d6e1947bca387d4c",
+      "change": "runner mounts the unchanged corpus under /storefront-lab/ and rewrites root-relative href/action/src; corpus, oracle, criteria, policy and types unchanged"
+    }
+  },
+  "invalidCaptures": {
+    "labels": [
+      "baseline-f35bb3f",
+      "candidate-cc8fda08"
+    ],
+    "reason": "all 48 tasks threw 'Controlled tests require a registered loopback storefront-lab path' at target admission before any browsing; preserved unchanged, not scored",
+    "manifests": {
+      "baseline-f35bb3f": "395b78aa7b96a2f8db9e43a08b9f165a0aa7381e662cbc16a240323a058884bf",
+      "candidate-cc8fda08": "9684e81ea46615ce58a2187786679d95fbb2f7e6977ba14642eee9da7ebefe8e"
+    },
+    "earlierAbortedStart": "a first run attempt failed creating the label directory (missing parent); nothing was written."
+  },
+  "pair": {
+    "baseline": {
+      "label": "baseline-f35bb3f-v2",
+      "commit": "f35bb3f5565913c21e11529c606e6774db679acf",
+      "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+      "captureManifestSha256": "1ab560ab5509839c6f1a16117b9042270e3928202b4e00ba0f5e145cda3e37cf",
+      "inventorySha256": "7c727bf169fbc3082a872fdada67e2f08c2369c25ce51bf07aeb00f7795b6b00",
+      "manualAuditSha256": "c999edc02fdf2beb7f2d66522a2b99b9445a851a47aac7c1617b2d215716bc92",
+      "scoreSha256": "6da02d5bf3e8eed5b5f318b2896998adb5a44c166bdaaa1f88b4a8f23f28034a",
+      "note": "moduleSha256 equals the fifth study's final-candidate-typed-v2 module, confirming f35bb3f is the published engine"
+    },
+    "candidate": {
+      "label": "candidate-cc8fda08-v2",
+      "commit": "cc8fda0805e2bad1e138e91cd832174716e90088",
+      "moduleSha256": "b5d0e8c18c612839f14a2de69a9e0de54462a028b224130cbc40130937d335e8",
+      "captureManifestSha256": "404c8d748b9e784b78a95ce76b5444bda0cc20ef5edabaf1e2e084570c95d3c3",
+      "inventorySha256": "68656c59baca8d00ad3f6e4e378aa3477e81fb89983f48b663e2cca486a77169",
+      "manualAuditSha256": "7b02d82778e3b7266113cbc6a68abb542934c382b08959258d5b6dcb5a6d4c53",
+      "scoreSha256": "e190dc8645dbd419a7f573538e38cc7b3da436aa0be5a5ae7ec9dedd1288d09b"
+    }
+  },
+  "audit": {
+    "auditors": "6 independent fresh-context sub-agents, 4 tasks each, both runs, instructed not to read implementation or earlier studies",
+    "blinding": "runs relabelled A/B by a random draw; A=baseline-f35bb3f-v2, B=candidate-cc8fda08-v2; mapping revealed only after all six audits were returned and validated",
+    "residualBlindingLimits": [
+      "Output structures differ between engine versions, so an auditor could infer which run used a newer layer; neither label nor commit was visible.",
+      "Auditors differed on whether a correct fact stated only in a non-selected candidate counts (groups 4 and 6 rejected, group 5 accepted). This affects item/hard-fact metrics, not any task verdict."
+    ]
+  },
+  "dataUse": "After this report the sixth corpus is development data too; it must not be reused as independent evidence.",
+  "pairedReportSha256": "ceda542ac1b64bfc10941cf57a7baf47a978065ea40981fa2414566d29465659"
+}

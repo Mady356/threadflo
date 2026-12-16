@@ -1,6 +1,8 @@
 # Storefront & Conversion V2 — general investigation
 
-The latest [variant, negation and objective continuation](final-remediation.md) passes 429 V2 regression groups and the 12-group merchant walkthrough, but **new independent verification still fails: 0/24 → 0/24 complete tasks**. The reused original benchmark is 22/48; a separate reused development study reached 21/24. Those development gains do not establish general reliability. PR #108 remains draft, unmerged and undeployed.
+The [generalization remediation](generalization-remediation.md) adds a compositional, late-bound semantic layer and a sixth blind holdout: **candidate 1/24 strict vs published 0/24, so generalization is still unsolved**; interpretation remains the bottleneck and the next step needs a founder decision on a Storefront model grant.
+
+The earlier [variant, negation and objective continuation](final-remediation.md) passes 429 V2 regression groups and the 12-group merchant walkthrough, but **new independent verification still fails: 0/24 → 0/24 complete tasks**. The reused original benchmark is 22/48; a separate reused development study reached 21/24. Those development gains do not establish general reliability. PR #108 remains draft, unmerged and undeployed.
 
 The preceding objective, contradiction and exact-option follow-up is documented in [remediation and independent confirmation](remediation.md). Its original benchmark improved from **18/48 to 21/48** on reused development cases. Its independent holdout accepted **0/24 → 1/24**, while sound conclusions declined **9/24 → 2/24**; verification failed. The later fourth study is preserved in [its repair report](next-remediation.md). Historical results and the original source-only audit remain in [delivery](delivery.md).
 
