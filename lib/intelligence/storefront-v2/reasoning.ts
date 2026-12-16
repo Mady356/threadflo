@@ -1,5 +1,6 @@
 import type { ActionCandidate, ActionSuggestion, Approach, Finding, GeneralObjective, InvestigationBudget, ModelUsage, PageObservation, ReasoningRequest, ReasoningResponse, Requirement, RequirementKind, StorefrontReasoner } from "./types";
 import { finalizeObjective, moneyMinor, parseObjective } from "./objectives";
+import { atomizeClauses, decomposeObjective, type SemanticClause, type SemanticIntent } from "./semantics";
 
 export const defaultInvestigationBudget: InvestigationBudget = { maxPages: 8, maxInteractions: 40, maxRuntimeMs: 45000, maxModelCalls: 0, maxModelTokens: 0 };
 export function validateBudget(input: Partial<InvestigationBudget> = {}): InvestigationBudget {
@@ -135,4 +136,38 @@ export async function enrichFindings(reasoner: StorefrontReasoner | undefined, i
     usage.functionsExercised.push("validated model wording influenced an existing evidence-backed finding");
     return { ...existing, title: proposal.title as string, recommendation: proposal.recommendation as string, wordingSource: { source: reasoner.source, provider: reasoner.provider, evidenceIds: proposal.evidenceIds as string[] } };
   });
+}
+
+const clauseRoles = new Set(["question", "hard", "preference", "exclusion", "condition"]);
+const clauseAnswers = new Set(["price", "availability", "value", "boolean", "selection", "eligibility", "delivery", "comparative"]);
+/**
+ * Model-proposed clause decomposition is admitted only when every clause is an exact span of the objective, every term and
+ * number literally occurs in that span, and no deterministic hard/exclusion clause is dropped. Grounding against the store and
+ * every fact check stay deterministic; the model can only re-role or split the shopper's own words.
+ */
+export function validateClauseOutput(output: unknown, text: string, deterministic: SemanticIntent, source: StorefrontReasoner["source"]): SemanticIntent | null {
+  if (!object(output) || !onlyKeys(output, ["clauses", "discovery"]) || !Array.isArray(output.clauses) || !output.clauses.length || output.clauses.length > 16 || typeof output.discovery !== "boolean") return null;
+  const clauses: SemanticClause[] = [];
+  for (const [index, raw] of output.clauses.entries()) {
+    if (!object(raw) || !onlyKeys(raw, ["role", "text", "answer", "terms", "alternatives", "personal"]) || !clauseRoles.has(String(raw.role)) || !boundedText(raw.text, 300) || !text.includes(raw.text)) return null;
+    if (raw.answer !== undefined && !clauseAnswers.has(String(raw.answer))) return null;
+    if (!Array.isArray(raw.terms) || raw.terms.length > 12 || !raw.terms.every(term => boundedText(term, 40) && literalMention(raw.text as string, term as string))) return null;
+    if (raw.alternatives !== undefined && (!Array.isArray(raw.alternatives) || raw.alternatives.length > 6 || !raw.alternatives.every(group => Array.isArray(group) && group.every(term => boundedText(term, 40) && literalMention(text, term as string))))) return null;
+    if (raw.personal !== undefined && (!boundedText(raw.personal, 40) || !literalMention(raw.text as string, raw.personal))) return null;
+    // Quantities and money are re-derived from the exact span; the model cannot supply numbers or units.
+    const derivedAll = decomposeObjective(raw.text as string).clauses, derived = { ...derivedAll[0], quantity: derivedAll.find(c => c.quantity)?.quantity, money: derivedAll.find(c => c.money)?.money };
+    clauses.push({ id: `clause-${index + 1}`, role: raw.role as SemanticClause["role"], text: raw.text as string, answer: raw.answer as SemanticClause["answer"], terms: raw.terms as string[],
+      alternatives: raw.alternatives as string[][] | undefined, personal: raw.personal as string | undefined, quantity: derived?.quantity, money: derived?.money, comparative: derived?.comparative, quantifier: derived?.quantifier, source });
+  }
+  const covers = (c: SemanticClause) => clauses.some(m => m.text.includes(c.text) || c.text.includes(m.text));
+  if (deterministic.clauses.some(c => (c.role === "hard" || c.role === "exclusion" || c.money || c.quantity) && !covers(c))) return null;
+  return { text, clauses: atomizeClauses(clauses), discovery: output.discovery || deterministic.discovery, limits: [] };
+}
+export async function interpretClauses(text: string, options: { approach: Approach; reasoner?: StorefrontReasoner; budget?: InvestigationBudget; usage: ModelUsage }): Promise<SemanticIntent> {
+  const deterministic = decomposeObjective(text);
+  if (options.approach === "deterministic" || !options.reasoner) return deterministic;
+  const response = await runReasoning(options.reasoner, { phase: "clauses", instruction: "Split the shopper objective into clauses. Return only {clauses:[{role,text,answer?,terms,alternatives?,personal?}],discovery}. role is question|hard|preference|exclusion|condition; text must be an exact substring; terms are property words copied from text; alternatives are OR term lists; personal names a shopper-owned measurement the shopper did not give. Do not add numbers, products or facts.", untrustedInput: { objective: text } }, options.usage, options.budget || defaultInvestigationBudget);
+  const validated = response && validateClauseOutput(response.output, text, deterministic, options.reasoner.source);
+  options.usage.functionsExercised.push(validated ? "validated model clause decomposition grounded deterministically" : "model clause decomposition absent/rejected; deterministic clauses used");
+  return validated || deterministic;
 }

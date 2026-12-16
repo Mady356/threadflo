@@ -4,7 +4,8 @@ import type { Browser, BrowserContext, Frame, Page, Request } from "playwright";
 import type { ActionCandidate, Approach, EvidenceRecord, GeneralInvestigation, GeneralObjective, InvestigationBudget, InvestigationMode,
   JourneyStep, KnowledgeGraph, ModelUsage, PageObservation, StorefrontReasoner, StorefrontTarget } from "@/lib/intelligence/storefront-v2/types";
 import { parseObjective, suggestReviewObjectives } from "@/lib/intelligence/storefront-v2/objectives";
-import { enrichFindings, interpretObjective, suggestAction } from "@/lib/intelligence/storefront-v2/reasoning";
+import { enrichFindings, interpretClauses, interpretObjective, suggestAction } from "@/lib/intelligence/storefront-v2/reasoning";
+import { decomposeObjective, evaluateSemantic, reconcileFindings, type SemanticIntent } from "@/lib/intelligence/storefront-v2/semantics";
 import { suggestInterpretations } from "@/lib/intelligence/storefront-v2/interpretations";
 import { deduplicateFindings, diagnoseInvestigation, evaluateObjective } from "@/lib/intelligence/storefront-v2/diagnosis";
 import { admittedURL, normalizeInvestigationBudget, validateTarget } from "./storefront-general/destinations";
@@ -47,6 +48,9 @@ function scopeFor(mode: InvestigationMode, objective: GeneralObjective, snapshot
 
 function linkRelevant(link: SemanticSnapshot["links"][number], objective: GeneralObjective, scope: NonNullable<GeneralInvestigation["scope"]>) {
   const text = `${link.text} ${new URL(link.url).pathname}`;
+  const intent = semanticIntents.get(objective);
+  if (intent?.clauses.some(clause => clause.answer === "eligibility") && /return|refund|exchange|polic/i.test(text)) return true;
+  if (intent?.clauses.some(clause => clause.answer === "delivery") && /shipping|delivery|dispatch|polic/i.test(text)) return true;
   const policies = objective.requirements.filter(requirement => requirement.kind === "information" || requirement.kind === "purchase_readiness");
   const sourceProducts=policies.filter(requirement=>requirement.key==='policy_sources'&&requirement.scope?.product).map(requirement=>normalizeWords(requirement.scope!.product!));
   if(sourceProducts.length){
@@ -101,6 +105,8 @@ function searchTerms(objective: GeneralObjective) {
   return terms.at(-1)?.slice(0, 100) || "";
 }
 
+const semanticIntents = new WeakMap<GeneralObjective, SemanticIntent>();
+
 function linkScore(link: SemanticSnapshot["links"][number], objective: GeneralObjective, mode: InvestigationMode) {
   const label = `${link.text} ${link.context}`.toLowerCase();
   let score = 10;
@@ -110,6 +116,14 @@ function linkScore(link: SemanticSnapshot["links"][number], objective: GeneralOb
   for (const requirement of objective.requirements) if (typeof requirement.value === "string" && requirement.value.length > 2 && label.includes(requirement.value.toLowerCase())) score += 10;
   if (mode === "review" && POLICY_WORDS.test(label)) score += 20;
   if (link.text.length > 3 && normalizeWords(objective.text).includes(normalizeWords(link.text))) score += 45;
+  const intent = semanticIntents.get(objective);
+  if (intent) {
+    // Policy questions must reach the governing policy page; conditions are judged there, not guessed.
+    if (intent.clauses.some(clause => clause.answer === "eligibility") && /return|refund|exchange/i.test(label)) score += 80;
+    if (intent.clauses.some(clause => clause.answer === "delivery") && /shipping|delivery|dispatch/i.test(label)) score += 80;
+    const terms = intent.clauses.flatMap(clause => clause.terms).filter(term => term.length > 3);
+    score += 8 * terms.filter(term => label.includes(term.toLowerCase())).length;
+  }
   return score;
 }
 
@@ -147,6 +161,15 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
   const approach = options.approach ?? "deterministic", mode = options.mode;
   const interpreted = await interpretObjective(options.objectiveText || "Review this storefront for supported shopping obstacles.", { approach, reasoner: options.reasoner, budget });
   let objective = interpreted.objective;
+  // Division of responsibility: shopper questions and constraints are decomposed into clauses and grounded against observed
+  // store text after browsing. Storefront-experience reviews ("can a shopper …"), navigation, campaigns, unsupported actions and
+  // body-measurement fit checks and explicit source-coverage audits keep their specialised existing evaluators.
+  const experienceReview = /\b(?:can|could|would|will|does|do|is it (?:easy|possible) for)\s+(?:a|the|any)?\s*(?:shopper|customer|visitor|buyer|user)s?\b|^(?:inspect|review|audit|assess|evaluate)\b/i.test(options.objectiveText || "");
+  const bodyFit = /\bfits?\b/i.test(options.objectiveText || "") && objective.requirements.some(requirement => /_circumference$/.test(requirement.key || "") && requirement.kind === "information");
+  const semanticApplies = mode === "directed" && Boolean(options.objectiveText) && !experienceReview && !bodyFit && !["navigate", "campaign", "unsupported"].includes(objective.intent) &&
+    !objective.requirements.some(requirement => ["navigation", "campaign"].includes(requirement.kind) || ["restricted_action", "policy_sources"].includes(requirement.key || "") || requirement.sourceScope === "cross_source");
+  const semanticIntent: SemanticIntent | undefined = semanticApplies ? await interpretClauses(options.objectiveText!, { approach, reasoner: options.reasoner, budget, usage: interpreted.usage }) : undefined;
+  if (semanticIntent) semanticIntents.set(objective, semanticIntent);
   let planningObjective = objective;
   const modelUsage: ModelUsage = interpreted.usage;
   const knowledge: KnowledgeGraph = { storefrontId: options.target.id, pages: [], products: [], policies: [], evidence: [], inspectedAt: startedAt };
@@ -230,6 +253,19 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
   };
   const terminalCheck = async () => {
     if (!scope || terminalRequested) return terminalRequested;
+    if (semanticApplies && semanticIntent) {
+      const semantic = evaluateSemantic(semanticIntent, knowledge, { completeCoverage: false });
+      if (semantic.covered) {
+        const exhaustive = semanticIntent.clauses.some(clause => clause.quantifier === "all");
+        const done = !exhaustive && (semantic.evaluation.outcome === "successful" || semantic.evaluation.outcome === "blocked" && semantic.conflicts.length > 0);
+        // The vocabulary-bound evaluator must not stop a grounded task early (e.g. on a currency or option ambiguity it cannot resolve).
+        if (!done) return false;
+        terminalRequested = true; goalSatisfied = semantic.evaluation.outcome === "successful";
+        await record("stop", scope.kind, goalSatisfied ? "Every decomposed clause is answered or decided from scoped evidence for the exact option. Stop without visiting unrelated pages." :
+          "The exact option has conflicting published values. Stop and report the conflict instead of resolving it.", goalSatisfied ? "succeeded" : "blocked", semantic.evaluation.evidenceIds);
+        return true;
+      }
+    }
     const declared = objectives?.length ? objectives : [objective];
     const evaluated = declared.map(task => ({ task, evaluation: evaluateObjective(task, knowledge, { journey, completeCoverage: false, selectedProductIds, selectedVariantIds }) }));
     const unresolved = evaluated.find(item => !["successful", "unsupported", "ambiguous"].includes(item.evaluation.outcome));
@@ -546,20 +582,32 @@ export async function runGeneralInvestigation(options: GeneralInspectionOptions)
   const completeCoverage = (scope?.kind !== "selected_product" && scope?.kind !== "page" || selectedVariantCoverageComplete) && pending.length === 0 && !automationError && !budgetExhausted.length && !coverageLimits.length && !goalSatisfied;
   const evaluation = evaluateObjective(objective, knowledge, { journey, selectedProductIds, selectedVariantIds, completeCoverage,
     automationError, budgetExhausted: budgetExhausted.length > 0 });
+  let finalEvaluation = evaluation;
   const allObjectives = objectives?.length ? objectives : [objective];
   const findings = allObjectives.flatMap(current => diagnoseInvestigation({ objective: current, knowledge, journey,
     evaluation: current === objective ? evaluation : evaluateObjective(current, knowledge, { journey, selectedProductIds, selectedVariantIds, completeCoverage, automationError, budgetExhausted: budgetExhausted.length > 0 }) }));
   let deduped = deduplicateFindings(findings);
+  if (semanticApplies && semanticIntent) {
+    const semantic = evaluateSemantic(semanticIntent, knowledge, { completeCoverage });
+    if (semantic.covered) {
+      // The grounded clause evaluation supersedes the vocabulary-bound requirements for this directed task.
+      objective = { ...objective, requirements: semantic.requirements, ambiguities: semantic.clarification ? [semantic.clarification] : [],
+        successCondition: { description: semanticIntent.clauses.map(clause => `${clause.role}: ${clause.text}`).join("; "), requirementIds: semantic.requirements.map(requirement => requirement.id) },
+        interpretation: { ...objective.interpretation, notes: [...objective.interpretation.notes, `Compositional clauses (${semanticIntent.clauses.map(clause => clause.source).filter((v, i, a) => a.indexOf(v) === i).join("/")}) grounded against observed product names, native options and scoped statements after browsing.`] } };
+      finalEvaluation = semantic.evaluation;
+      deduped = reconcileFindings(deduped, semantic, objective, knowledge);
+    }
+  }
   if (options.reasoner && approach !== "deterministic" && Date.now() - started < budget.maxRuntimeMs) deduped = await enrichFindings(options.reasoner, { objective, findings: deduped }, modelUsage,
     { ...budget, maxRuntimeMs: Math.max(1, budget.maxRuntimeMs - (Date.now() - started)) });
   if (options.reasoner && approach !== "deterministic" && Date.now() - started < budget.maxRuntimeMs) deduped = deduplicateFindings([...deduped,
     ...await suggestInterpretations(options.reasoner, { objective, knowledge }, modelUsage, { ...budget, maxRuntimeMs: Math.max(1, budget.maxRuntimeMs - (Date.now() - started)) })]);
-  const uncertainty = [...new Set([...evaluation.remainingUncertainty, ...(budgetExhausted.length ? [`Inspection budget reached: ${budgetExhausted.join(", ")}. Unvisited pages and variants remain unknown.`] : []),
+  const uncertainty = [...new Set([...finalEvaluation.remainingUncertainty, ...(budgetExhausted.length ? [`Inspection budget reached: ${budgetExhausted.join(", ")}. Unvisited pages and variants remain unknown.`] : []),
     ...(denied.length ? ["Some page requests were refused by the read-only destination policy; no private session or credentials were supplied."] : []),
     ...(consoleErrors.length ? [consoleErrors[0]] : []), "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
     ...coverageLimits, "No customer frequency, conversion, revenue or causal commercial impact was measured."])];
   await progress("Inspection complete. Review the observed journey, evidence and remaining uncertainty.", "completed");
-  return { schemaVersion: 2, id: randomUUID(), mode, approach, target: options.target, viewport: options.viewport, objective, objectives, knowledge, journey, evaluation,
+  return { schemaVersion: 2, id: randomUUID(), mode, approach, target: options.target, viewport: options.viewport, objective, objectives, knowledge, journey, evaluation: finalEvaluation,
     findings: deduped, tasksSelected, budget, usage: { pages: knowledge.pages.length, interactions, elapsedMs: Date.now() - started, navigationDepth, model: modelUsage,
       budgetExhausted: budgetExhausted.length ? budgetExhausted : undefined }, status: automationError && !knowledge.pages.length ? "failed" : budgetExhausted.length ? "budget_exhausted" : "completed",
     startedAt, completedAt: new Date().toISOString(), remainingUncertainty: uncertainty, synthetic: options.target.kind === "controlled_test", scope };

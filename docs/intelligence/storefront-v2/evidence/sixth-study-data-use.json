@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "promotedAt": "2026-12-16T21:04:59.937437+00:00",
+  "recordedBeforeReuse": true,
+  "study": "All previously disclosed Storefront V2 evaluations, including the fifth independent 24-task final holdout (F01-F24)",
+  "nowDevelopmentData": [
+    "original 48-task benchmark (c45fd061...) incl. its nine held-out tasks",
+    "second-study confirmation corpus",
+    "third fresh corpus",
+    "fourth next-holdout corpus (promoted 2026-12-12)",
+    "fifth final-holdout corpus F01-F24 (typed-v2 freeze 5e45a323..., study manifest sha256 3be8083a86b63cc3d2eb42f9ec3e12d4a8033e786459339150b73322f12d258d)"
+  ],
+  "completeTasksAtPromotion": {
+    "fifthHoldoutPublished35861f49": 0,
+    "fifthHoldoutCandidate106e8f7b": 0,
+    "total": 24
+  },
+  "newUse": "Development only. These corpora may now inform generalizable reasoning changes and regression tests; none may be presented as independent evidence again. All historical benchmarks, fixtures, oracles, raw outputs, audits, scores and manifests remain byte-for-byte unchanged.",
+  "newIndependentStudy": "Sixth holdout authored by an isolated sub-agent with fresh context and no implementation, prior fixture, prior task wording or prior result access, under lib/storefront-sixth-holdout and scripts/fixtures/storefront-v2-sixth-holdout. Implementation authors remain blind until both raw captures are persisted and hashed."
+}

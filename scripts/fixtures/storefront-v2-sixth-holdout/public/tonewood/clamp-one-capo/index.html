@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clamp One capo — Tonewood</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;color:#222;line-height:1.5}header,footer{padding:12px 20px;background:#eee}main{padding:20px;max-width:880px}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px;text-align:left}nav a{margin-right:14px}.related{margin-top:30px;padding:12px;background:#f6f6f6}</style>
+</head><body>
+<header><strong>Tonewood Strings &amp; Things</strong> <nav><a href="/tonewood/">Catalogue</a><a href="/tonewood/shipping/">Shipping</a><a href="/tonewood/returns/">Returns</a></nav></header>
+<main>
+
+<h1>Clamp One capo</h1>
+<p>A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.</p>
+<p><label>Finish <select id="finish"><option value="black">Black</option><option value="gold">Gold</option><option value="rosewood">Rosewood inlay</option></select></label></p>
+<p>Price: <span id="price">€19.00</span> · <span id="stock">In stock</span> · Weight: <span id="weight">38 g</span></p>
+<script>
+var C = {"black": {"price": "€19.00", "stock": "In stock", "weight": "38 g"}, "gold": {"price": "€24.00", "stock": "Only 3 left", "weight": "38 g"}, "rosewood": {"price": "€29.00", "stock": "Sold out", "weight": "45 g"}};
+document.getElementById('finish').addEventListener('change',function(e){var v=C[e.target.value];['price','stock','weight'].forEach(function(k){document.getElementById(k).textContent=v[k];});});
+</script>
+
+</main>
+</body></html>

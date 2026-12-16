@@ -13,6 +13,14 @@ export function storefrontProviderReadiness(grant?: StorefrontModelGrant) {
     reason: "A shared invoice/vision provider key does not authorize Storefront model spending. Supply a separately approved exact-scope grant and current pricing before evaluation." };
 }
 const schemas: Record<ReasoningRequest["phase"], unknown> = {
+  clauses: { type: "object", additionalProperties: false, required: ["clauses", "discovery"], properties: {
+    discovery: { type: "boolean" },
+    clauses: { type: "array", maxItems: 16, items: { type: "object", additionalProperties: false, required: ["role", "text", "terms"], properties: {
+      role: { type: "string", enum: ["question", "hard", "preference", "exclusion", "condition"] }, text: { type: "string" },
+      answer: { type: "string", enum: ["price", "availability", "value", "boolean", "selection", "eligibility", "delivery", "comparative"] },
+      terms: { type: "array", maxItems: 12, items: { type: "string" } }, alternatives: { type: "array", maxItems: 6, items: { type: "array", items: { type: "string" } } }, personal: { type: "string" },
+    } } },
+  } },
   diagnosis: { type: "object", additionalProperties: false, required: ["interpretations"], properties: { interpretations: { type: "array", maxItems: 5, items: { type: "object", additionalProperties: false, required: ["kind", "title", "explanation", "recommendation", "productIds", "pageIds", "citations"], properties: { kind: { type: "string", enum: ["interpretation", "comparison", "hypothesis"] }, title: { type: "string" }, explanation: { type: "string" }, recommendation: { type: "string" }, productIds: { type: "array", items: { type: "string" } }, pageIds: { type: "array", items: { type: "string" } }, citations: { type: "array", items: { type: "object", additionalProperties: false, required: ["evidenceId", "quote"], properties: { evidenceId: { type: "string" }, quote: { type: "string" } } } } } } } } },
   objective: { type: "object", additionalProperties: false, required: ["intent", "requirements", "ambiguities"], properties: {
     intent: { type: "string", enum: ["find", "assess", "compare", "information", "navigate", "campaign", "unsupported"] },

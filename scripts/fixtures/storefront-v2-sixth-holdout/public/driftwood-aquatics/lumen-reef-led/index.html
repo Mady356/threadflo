@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen Reef LED — Driftwood Aquatics</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;color:#222;line-height:1.5}header,footer{padding:12px 20px;background:#eee}main{padding:20px;max-width:880px}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px;text-align:left}nav a{margin-right:14px}.related{margin-top:30px;padding:12px;background:#f6f6f6}</style>
+</head><body>
+<header><strong>Driftwood Aquatics</strong> <nav><a href="/driftwood-aquatics/">Home</a><a href="/driftwood-aquatics/delivery-returns/">Delivery &amp; returns</a></nav></header>
+<main>
+
+<h1>Lumen Reef LED light</h1>
+<p>Full-spectrum marine LED with extendable brackets.</p>
+<fieldset><legend>Length</legend>
+<label><input type="radio" name="length" value="60" checked> 60 cm</label>
+<label><input type="radio" name="length" value="90"> 90 cm</label>
+<label><input type="radio" name="length" value="120"> 120 cm</label>
+</fieldset>
+<dl id="variant">
+<dt>Price</dt><dd id="price">£89.00</dd>
+<dt>Stock</dt><dd id="stock">In stock</dd>
+<dt>Power draw</dt><dd id="power">32 W</dd>
+<dt>Fits</dt><dd id="fits">Tanks 60–75 cm long</dd>
+</dl>
+<h2>All lengths</h2>
+<dl>
+<dt>Waterproof rating</dt><dd>IP67</dd>
+<dt>Colour channels</dt><dd>White, royal blue, violet</dd>
+<dt>Control</dt><dd>Smartphone app and manual dimmer knob</dd>
+<dt>Cable length</dt><dd>1.8 m</dd>
+</dl>
+<div class="related"><h3>Customers also viewed</h3><p>Coral Frag Glue 20 g — £6.50 — Available</p></div>
+<script>
+var V = {"60": {"price": "£89.00", "stock": "In stock", "power": "32 W", "fits": "Tanks 60–75 cm long"}, "90": {"price": "£129.00", "stock": "Only 2 left", "power": "48 W", "fits": "Tanks 90–105 cm long"}, "120": {"price": "£169.00", "stock": "Out of stock — restock expected 20 January", "power": "64 W", "fits": "Tanks 120–135 cm long"}};
+document.querySelectorAll('input[name=length]').forEach(function(r){r.addEventListener('change',function(){var v=V[r.value];['price','stock','power','fits'].forEach(function(k){document.getElementById(k).textContent=v[k];});});});
+</script>
+
+</main>
+</body></html>

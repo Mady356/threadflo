@@ -419,7 +419,7 @@ function scopeApplies(r: Requirement, product: ProductObservation, variant: Vari
 function identityRequirement(r:Requirement) { return r.kind==="category"||r.kind==="colour"||["size","selected_option","selected_options","product_query"].includes(r.key||"")||r.kind==="exclusion"&&["colour","color"].includes(r.key||""); }
 function identityProductApplies(r:Requirement,product:ProductObservation) { return !r.scope?.product||sameProductName(product.name,r.scope.product)||contains(product.name,r.scope.product); }
 function identitySatisfied(r:Requirement,product:ProductObservation,variant:VariantObservation,knowledge:KnowledgeGraph) { return !identityProductApplies(r,product)||productCheck(r,product,variant,knowledge).status==="satisfied"; }
-function currencyBinding(knowledge: KnowledgeGraph): string | undefined {
+export function currencyBinding(knowledge: KnowledgeGraph): string | undefined {
   const text = knowledge.pages.map(page => page.text).join("\n"), codes: string[] = [];
   for (const match of text.matchAll(/\b(?:currency|prices?|amounts?)\s*(?:(?:are|is|shown|displayed|quoted|listed|in|:)\s*)+(USD|CAD|AUD|NZD|SGD|HKD|INR|EUR|GBP)\b/gi)) codes.push(match[1].toUpperCase());
   for (const match of text.matchAll(/\b(USD|CAD|AUD|NZD|SGD|HKD|INR|EUR|GBP)\s*\d[\d,.]*|\b\d[\d,.]*\s*(USD|CAD|AUD|NZD|SGD|HKD|INR|EUR|GBP)\b/gi)) codes.push((match[1] || match[2]).toUpperCase());

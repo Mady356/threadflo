@@ -81,7 +81,7 @@ export type Finding = {
 export type ModelUsage = { source: "deterministic" | "pretrained_model" | "synthetic_replay"; provider: string; modelCalls: number; replayCalls: number; inputTokens: number | null; outputTokens: number | null; cost: number | null; costCurrency: string | null; skippedReason?: string; functionsExercised: string[] };
 export type ActionCandidate = { id: string; action: JourneyStep["action"]; target: string; label: string; url?: string; value?: string };
 export type ActionSuggestion = { candidateId: string; reason: string };
-export type ReasoningRequest = { phase: "objective" | "action" | "findings" | "diagnosis"; instruction: string; untrustedInput: unknown; maxOutputTokens: number; signal?: AbortSignal };
+export type ReasoningRequest = { phase: "objective" | "clauses" | "action" | "findings" | "diagnosis"; instruction: string; untrustedInput: unknown; maxOutputTokens: number; signal?: AbortSignal };
 export type ReasoningResponse = { output: unknown; inputTokens?: number; outputTokens?: number; cost?: number; currency?: string };
 export interface StorefrontReasoner {
   provider: string; source: "pretrained_model" | "synthetic_replay"; requestOverheadTokens?: number;
