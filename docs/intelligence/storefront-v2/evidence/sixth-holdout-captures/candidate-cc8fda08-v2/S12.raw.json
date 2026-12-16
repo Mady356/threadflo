@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 2,
+  "id": "2e4a0042-77e3-446f-9cfb-97860347e809",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "driftwood-aquatics",
+    "name": "driftwood-aquatics",
+    "origin": "http://127.0.0.1:54151",
+    "startUrl": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/driftwood-aquatics/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "mobile",
+  "objective": {
+    "text": "Comparing the 60 cm and 90 cm Lumen Reef: how many more watts does the 90 use, and what's the price gap between them?",
+    "intent": "assess",
+    "requirements": [
+      {
+        "id": "identity",
+        "kind": "category",
+        "key": "identity:native_options",
+        "operator": "is",
+        "value": "Lumen Reef LED light",
+        "hard": true,
+        "sourceText": "Comparing the 60 cm and 90 cm Lumen Reef: how many more watts does the 90 use, and what's the price gap between them?",
+        "evidenceRequired": [
+          "Native product/option identity of every answered or selected option"
+        ]
+      },
+      {
+        "id": "clause-1",
+        "kind": "attribute",
+        "key": "question:boolean:comparing cm lumen reef",
+        "operator": "is",
+        "value": 60,
+        "unit": "cm",
+        "hard": false,
+        "sourceText": "Comparing the 60 cm and 90 cm Lumen Reef",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      },
+      {
+        "id": "clause-2",
+        "kind": "information",
+        "key": "question:value:more watts",
+        "operator": "is",
+        "value": 90,
+        "unit": "use",
+        "hard": false,
+        "sourceText": "how many more watts does the 90 use",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      },
+      {
+        "id": "clause-3",
+        "kind": "price",
+        "key": "question:price",
+        "operator": "exists",
+        "value": "what's the price gap between them",
+        "hard": false,
+        "sourceText": "what's the price gap between them",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      },
+      {
+        "id": "clause-4",
+        "kind": "information",
+        "key": "question:value:what's gap",
+        "operator": "exists",
+        "value": "what's gap",
+        "hard": false,
+        "sourceText": "what's the price gap between them",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "question: Comparing the 60 cm and 90 cm Lumen Reef; question: how many more watts does the 90 use; question: what's the price gap between them; question: what's the price gap between them",
+      "requirementIds": [
+        "identity",
+        "clause-1",
+        "clause-2",
+        "clause-3",
+        "clause-4"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth.",
+        "Compositional clauses (deterministic) grounded against observed product names, native options and scoped statements after browsing."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "driftwood-aquatics",
+    "pages": [
+      {
+        "id": "page-a6bf6ba34821036f9e80",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+        "title": "Lumen Reef LED light",
+        "kind": "product",
+        "text": "Lumen Reef LED light\n\nFull-spectrum marine LED with extendable brackets.\n\nLength\n 60 cm 90 cm 120 cm\nPrice\n£89.00\nStock\nIn stock\nPower draw\n32 W\nFits\nTanks 60–75 cm long\nAll lengths\nWaterproof rating\nIP67\nColour channels\nWhite, royal blue, violet\nControl\nSmartphone app and manual dimmer knob\nCable length\n1.8 m\nCustomers also viewed\n\nCoral Frag Glue 20 g — £6.50 — Available",
+        "version": "eec732d151fa7c8f68bde9c3ce1c0200335ab0a0732ab67a16eca406e0d16666",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "radio",
+            "name": "60 cm",
+            "type": "radio",
+            "value": "60",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "length",
+            "group": "Length"
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "90 cm",
+            "type": "radio",
+            "value": "90",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "length",
+            "group": "Length"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "120 cm",
+            "type": "radio",
+            "value": "120",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "length",
+            "group": "Length"
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 10,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-a6bf6ba34821036f9e80",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+        "pageId": "page-a6bf6ba34821036f9e80",
+        "name": "Lumen Reef LED light",
+        "description": "Full-spectrum marine LED with extendable brackets.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-26e65c5393a845e665d2",
+            "label": "60 cm",
+            "options": {
+              "length": "60 cm"
+            },
+            "price": {
+              "amountMinor": 8900,
+              "currency": "GBP",
+              "evidenceIds": [
+                "display-1"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "price": "£89.00",
+              "stock": "In stock",
+              "power draw": "32 W",
+              "fits": "Tanks 60–75 cm long",
+              "waterproof rating": "IP67",
+              "colour channels": "White, royal blue, violet",
+              "control": "Smartphone app and manual dimmer knob",
+              "cable length": "1.8 m",
+              "availability": "In stock",
+              "length": "60 cm",
+              "description": "Full-spectrum marine LED with extendable brackets.",
+              "visible_facts": "Full-spectrum marine LED with extendable brackets.",
+              "colour": "White, royal blue, violet"
+            },
+            "measurements": [
+              {
+                "kind": "power_draw",
+                "min": 32,
+                "max": 32,
+                "unit": "w",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              },
+              {
+                "kind": "cable_length",
+                "min": 1.8,
+                "max": 1.8,
+                "unit": "m",
+                "evidenceIds": [
+                  "display-1"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-1"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-1"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+        "pageVersion": "eec732d151fa7c8f68bde9c3ce1c0200335ab0a0732ab67a16eca406e0d16666",
+        "kind": "browser_display",
+        "text": "Lumen Reef LED light\n\nFull-spectrum marine LED with extendable brackets.\n\nLength\n 60 cm 90 cm 120 cm\nPrice\n£89.00\nStock\nIn stock\nPower draw\n32 W\nFits\nTanks 60–75 cm long\nAll lengths\nWaterproof rating\nIP67\nColour channels\nWhite, royal blue, violet\nControl\nSmartphone app and manual dimmer knob\nCable length\n1.8 m\nCustomers also viewed\n\nCoral Frag Glue 20 g — £6.50 — Available",
+        "observedAt": "2026-12-16T21:46:57.570Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a6bf6ba34821036f9e80",
+        "variantId": "variant-26e65c5393a845e665d2"
+      }
+    ],
+    "inspectedAt": "2026-12-16T21:46:57.261Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "depth": 0,
+      "elapsedMs": 295,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Lumen Reef LED light",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "depth": 0,
+      "elapsedMs": 309,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "depth": 0,
+      "elapsedMs": 309,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "stop",
+      "target": "selected_product",
+      "reason": "No further decision-relevant public link or requested option remains for this selected product. Preserve missing or conflicting facts instead of searching unrelated products.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "depth": 0,
+      "elapsedMs": 310,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "partially_successful",
+    "summary": "Partly answered; some requested facts remain unestablished. Lumen Reef LED light · 60 cm: No statement applicable to 60 cm mentions comparing; the inspected page does not establish it. No statement applicable to 60 cm publishes a more watts value in use; the inspected product page leaves it missing. 60 cm is priced 89.00 GBP on its own selected state. No statement applicable to 60 cm states what's gap; the inspected product page leaves it missing.",
+    "candidates": [
+      {
+        "productId": "product-a6bf6ba34821036f9e80",
+        "variantId": "variant-26e65c5393a845e665d2",
+        "name": "Lumen Reef LED light · 60 cm",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity 60 cm matches the named product/options.",
+            "evidenceIds": [
+              "display-1"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "unknown",
+            "reason": "No statement applicable to 60 cm mentions comparing; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-2",
+            "status": "unknown",
+            "reason": "No statement applicable to 60 cm publishes a more watts value in use; the inspected product page leaves it missing.",
+            "evidenceIds": [
+              "display-1"
+            ]
+          },
+          {
+            "requirementId": "clause-3",
+            "status": "satisfied",
+            "reason": "60 cm is priced 89.00 GBP on its own selected state.",
+            "evidenceIds": [
+              "display-1"
+            ]
+          },
+          {
+            "requirementId": "clause-4",
+            "status": "unknown",
+            "reason": "No statement applicable to 60 cm states what's gap; the inspected product page leaves it missing.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [
+      "product-a6bf6ba34821036f9e80"
+    ],
+    "selectedVariantIds": [
+      "variant-26e65c5393a845e665d2"
+    ],
+    "evidenceIds": [
+      "display-1"
+    ],
+    "remainingUncertainty": [
+      "Unanswered: Comparing the 60 cm and 90 cm Lumen Reef",
+      "Named option not observed: Lumen Reef LED light 90 cm",
+      "Only pages reached within the inspection budget are covered; unseen products may qualify.",
+      "Public display observations do not establish actual internal sellable stock or independently verified measurements."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 1,
+    "interactions": 1,
+    "elapsedMs": 347,
+    "navigationDepth": 0,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-16T21:46:57.261Z",
+  "completedAt": "2026-12-16T21:46:57.608Z",
+  "remainingUncertainty": [
+    "Unanswered: Comparing the 60 cm and 90 cm Lumen Reef",
+    "Named option not observed: Lumen Reef LED light 90 cm",
+    "Only pages reached within the inspection budget are covered; unseen products may qualify.",
+    "Public display observations do not establish actual internal sellable stock or independently verified measurements.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "selected_product",
+    "variantSelection": "selected",
+    "reason": "Answer for the currently selected product and visible variant. Another colourway's fact cannot fill a missing fact for this selection."
+  }
+}

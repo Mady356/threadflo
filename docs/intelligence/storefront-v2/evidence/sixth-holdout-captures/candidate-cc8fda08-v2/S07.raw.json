@@ -1,0 +1,1634 @@
+{
+  "schemaVersion": 2,
+  "id": "49d3f6fa-5d3a-4979-ae64-ee6215f1a4e2",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "driftwood-aquatics",
+    "name": "driftwood-aquatics",
+    "origin": "http://127.0.0.1:54151",
+    "startUrl": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/driftwood-aquatics/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "I'm filtering a 400-litre tank. I want a canister that runs quieter than 36 dB, costs under £150 and can be dispatched straight away. Which one should I get?",
+    "intent": "find",
+    "requirements": [
+      {
+        "id": "identity",
+        "kind": "category",
+        "key": "identity:native_options",
+        "operator": "is",
+        "value": "Hydra H250 / Hydra H450 / Hydra H650 / Lumen Reef LED light",
+        "hard": true,
+        "sourceText": "I'm filtering a 400-litre tank. I want a canister that runs quieter than 36 dB, costs under £150 and can be dispatched straight away. Which one should I get?",
+        "evidenceRequired": [
+          "Native product/option identity of every answered or selected option"
+        ]
+      },
+      {
+        "id": "clause-1",
+        "kind": "attribute",
+        "key": "hard:quantity:filtering tank",
+        "operator": "gte",
+        "value": 400,
+        "unit": "litre",
+        "hard": true,
+        "sourceText": "I'm filtering a 400-litre tank",
+        "evidenceRequired": [
+          "Scoped browser-visible statement applicable to the exact option"
+        ]
+      },
+      {
+        "id": "clause-2",
+        "kind": "attribute",
+        "key": "hard:property:canister",
+        "operator": "contains",
+        "value": "canister",
+        "hard": true,
+        "sourceText": "I want a canister that runs quieter than 36 dB",
+        "evidenceRequired": [
+          "Scoped browser-visible statement applicable to the exact option"
+        ]
+      },
+      {
+        "id": "clause-3",
+        "kind": "attribute",
+        "key": "hard:quantity:runs quieter",
+        "operator": "gte",
+        "value": 36,
+        "unit": "dB",
+        "hard": true,
+        "sourceText": "I want a canister that runs quieter than 36 dB",
+        "evidenceRequired": [
+          "Scoped browser-visible statement applicable to the exact option"
+        ]
+      },
+      {
+        "id": "clause-4",
+        "kind": "price",
+        "key": "hard:property",
+        "operator": "lt",
+        "value": 15000,
+        "currency": "£",
+        "hard": true,
+        "sourceText": "costs under £150",
+        "evidenceRequired": [
+          "Scoped browser-visible statement applicable to the exact option"
+        ]
+      },
+      {
+        "id": "clause-5",
+        "kind": "attribute",
+        "key": "hard:property:dispatched straight away",
+        "operator": "contains",
+        "value": "dispatched straight away",
+        "hard": true,
+        "sourceText": "can be dispatched straight away",
+        "evidenceRequired": [
+          "Scoped browser-visible statement applicable to the exact option"
+        ]
+      },
+      {
+        "id": "clause-6",
+        "kind": "discovery",
+        "key": "hard:selection",
+        "operator": "contains",
+        "value": "Which one should I get",
+        "hard": true,
+        "sourceText": "Which one should I get",
+        "evidenceRequired": [
+          "Scoped browser-visible statement applicable to the exact option"
+        ]
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "hard: I'm filtering a 400-litre tank; hard: I want a canister that runs quieter than 36 dB; hard: I want a canister that runs quieter than 36 dB; hard: costs under £150; hard: can be dispatched straight away; hard: Which one should I get",
+      "requirementIds": [
+        "identity",
+        "clause-1",
+        "clause-2",
+        "clause-3",
+        "clause-4",
+        "clause-5",
+        "clause-6"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth.",
+        "Compositional clauses (deterministic) grounded against observed product names, native options and scoped statements after browsing."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "driftwood-aquatics",
+    "pages": [
+      {
+        "id": "page-0424e25d279a8de49b91",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+        "title": "Driftwood Aquatics",
+        "kind": "other",
+        "text": "Driftwood Aquatics\n\nLighting, filtration and substrate for planted and reef aquariums. Prices shown in pounds sterling (GBP) and include VAT.\n\nShop\nLumen Reef LED light\nHydra canister filters\nEmber Aqua Soil\n\nDelivery and returns",
+        "version": "29b1ecfa8c3a3ed80ddd0045627a6eadea72aee85496322297a6fd25d6d6f2e0",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          },
+          {
+            "id": "link-2",
+            "text": "Lumen Reef LED light",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+            "role": "link",
+            "context": "Lumen Reef LED light"
+          },
+          {
+            "id": "link-3",
+            "text": "Hydra canister filters",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+            "role": "link",
+            "context": "Hydra canister filters"
+          },
+          {
+            "id": "link-4",
+            "text": "Ember Aqua Soil",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/ember-aqua-soil/",
+            "role": "link",
+            "context": "Ember Aqua Soil"
+          },
+          {
+            "id": "link-5",
+            "text": "Delivery and returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery and returns"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 12,
+        "status": 200
+      },
+      {
+        "id": "page-e099c068dec16b64fa49",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+        "title": "Hydra canister filters",
+        "kind": "collection",
+        "text": "Hydra canister filters\n\nThree sizes of external canister filter, each with self-priming and quick-release taps. Choose a model to see its full specification:\n\nHydra H250 — from £94.00\nHydra H450 — from £139.00\nHydra H650 — from £179.00",
+        "version": "75405c970d15ec088e7c55a9e9bdc97be6019e91d858ef1dd82e7aa480c5abac",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          },
+          {
+            "id": "link-2",
+            "text": "Hydra H250",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+            "role": "link",
+            "context": "Hydra H250 — from £94.00"
+          },
+          {
+            "id": "link-3",
+            "text": "Hydra H450",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+            "role": "link",
+            "context": "Hydra H450 — from £139.00"
+          },
+          {
+            "id": "link-4",
+            "text": "Hydra H650",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h650/",
+            "role": "link",
+            "context": "Hydra H650 — from £179.00"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 8,
+        "status": 200
+      },
+      {
+        "id": "page-d4a4ff75a188c5afbd26",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+        "title": "Hydra H250",
+        "kind": "product",
+        "text": "All Hydra models\n\nHydra H250\nPrice\n£94.00\nAvailability\nAvailable — ships today\nFlow rate\n750 L/h\nRecommended tank volume\n80–250 litres\nOperating noise\n30 dB or less\nPower consumption\n9 W\nMedia capacity\n3.0 L\n\nOur compact canister is the natural choice for nano and mid-size planted tanks.\n\nPairs well with\n\nEmber Aqua Soil 9 L — £32.00",
+        "version": "236c43f715f14cae1682cfdb6b0f9e4e6bf401c13521ad39a291b3aff2e2a065",
+        "evidenceIds": [
+          "display-3"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          },
+          {
+            "id": "link-2",
+            "text": "All Hydra models",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+            "role": "link",
+            "context": "All Hydra models"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 10,
+        "status": 200
+      },
+      {
+        "id": "page-41b3f71187827257ec20",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+        "title": "Hydra H450",
+        "kind": "product",
+        "text": "All Hydra models\n\nHydra H450\nPrice\n£139.00\nAvailability\nAvailable — ships today\nFlow rate\n1,150 L/h\nRecommended tank volume\n150–450 litres\nOperating noise\n34 dB or less\nPower consumption\n15 W\nMedia capacity\n5.5 L\n\nThe H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear.\n\nPairs well with\n\nEmber Aqua Soil 9 L — £32.00",
+        "version": "1c1d300904eb68b1de61174e08378e81ca85e44282d2d891b1e0046d544159e7",
+        "evidenceIds": [
+          "display-4"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          },
+          {
+            "id": "link-2",
+            "text": "All Hydra models",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+            "role": "link",
+            "context": "All Hydra models"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      },
+      {
+        "id": "page-85b4b3d26cd6916c69df",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h650/",
+        "title": "Hydra H650",
+        "kind": "product",
+        "text": "All Hydra models\n\nHydra H650\nPrice\n£179.00\nAvailability\nBack-ordered — ships in 2–3 weeks\nFlow rate\n1,600 L/h\nRecommended tank volume\n300–650 litres\nOperating noise\n38 dB or less\nPower consumption\n22 W\nMedia capacity\n7.8 L\n\nFor large display tanks and heavy bio-loads.\n\nPairs well with\n\nEmber Aqua Soil 9 L — £32.00",
+        "version": "176d7e27081521f692fe393161d0922ff1695bf441dc34df98e852a561dbe987",
+        "evidenceIds": [
+          "display-5"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          },
+          {
+            "id": "link-2",
+            "text": "All Hydra models",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+            "role": "link",
+            "context": "All Hydra models"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 9,
+        "status": 200
+      },
+      {
+        "id": "page-a6bf6ba34821036f9e80",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+        "title": "Lumen Reef LED light",
+        "kind": "product",
+        "text": "Lumen Reef LED light\n\nFull-spectrum marine LED with extendable brackets.\n\nLength\n 60 cm 90 cm 120 cm\nPrice\n£169.00\nStock\nOut of stock — restock expected 20 January\nPower draw\n64 W\nFits\nTanks 120–135 cm long\nAll lengths\nWaterproof rating\nIP67\nColour channels\nWhite, royal blue, violet\nControl\nSmartphone app and manual dimmer knob\nCable length\n1.8 m\nCustomers also viewed\n\nCoral Frag Glue 20 g — £6.50 — Available",
+        "version": "eec732d151fa7c8f68bde9c3ce1c0200335ab0a0732ab67a16eca406e0d16666",
+        "evidenceIds": [
+          "display-6",
+          "display-7",
+          "display-8"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "radio",
+            "name": "60 cm",
+            "type": "radio",
+            "value": "60",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "length",
+            "group": "Length"
+          },
+          {
+            "id": "control-1",
+            "role": "radio",
+            "name": "90 cm",
+            "type": "radio",
+            "value": "90",
+            "checked": false,
+            "disabled": false,
+            "fieldName": "length",
+            "group": "Length"
+          },
+          {
+            "id": "control-2",
+            "role": "radio",
+            "name": "120 cm",
+            "type": "radio",
+            "value": "120",
+            "checked": true,
+            "disabled": false,
+            "fieldName": "length",
+            "group": "Length"
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      },
+      {
+        "id": "page-774498ce797976112050",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/ember-aqua-soil/",
+        "title": "Ember Aqua Soil",
+        "kind": "other",
+        "text": "Ember Aqua Soil\n\nNutrient-rich volcanic substrate for planted aquariums.\n\n3 L bag — £14.50 — In stock\n9 L bag — £32.00 — In stock\nGrain size: 2–4 mm\nColour: dark brown\nSoftens water and lowers carbonate hardness",
+        "version": "9273a64cd2af67da4d9fd819c45b0768f6d96a7b713ae6c978a57f496be806dd",
+        "evidenceIds": [
+          "display-9"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Home",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+            "role": "link",
+            "context": "Home"
+          },
+          {
+            "id": "link-1",
+            "text": "Delivery & returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/delivery-returns/",
+            "role": "link",
+            "context": "Delivery & returns"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 14,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-d4a4ff75a188c5afbd26",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+        "pageId": "page-d4a4ff75a188c5afbd26",
+        "name": "Hydra H250",
+        "description": "Our compact canister is the natural choice for nano and mid-size planted tanks.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-e4736c4215d4110b85a5",
+            "label": "Default",
+            "options": {},
+            "price": {
+              "amountMinor": 9400,
+              "currency": "GBP",
+              "evidenceIds": [
+                "display-3",
+                "display-1"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "price": "£94.00",
+              "availability": "Available — ships today",
+              "flow rate": "750 L/h",
+              "recommended tank volume": "80–250 litres",
+              "operating noise": "30 dB or less",
+              "power consumption": "9 W",
+              "media capacity": "3.0 L",
+              "description": "Our compact canister is the natural choice for nano and mid-size planted tanks.",
+              "visible_facts": "All Hydra models\nOur compact canister is the natural choice for nano and mid-size planted tanks."
+            },
+            "measurements": [
+              {
+                "kind": "flow_rate",
+                "min": 750,
+                "max": 750,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              },
+              {
+                "kind": "recommended_tank_volume",
+                "min": 80,
+                "max": 250,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              },
+              {
+                "kind": "power_consumption",
+                "min": 9,
+                "max": 9,
+                "unit": "w",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              },
+              {
+                "kind": "media_capacity",
+                "min": 3,
+                "max": 3,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-3"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-3"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-3"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-41b3f71187827257ec20",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+        "pageId": "page-41b3f71187827257ec20",
+        "name": "Hydra H450",
+        "description": "The H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-08cfb20126f92bec37bc",
+            "label": "Default",
+            "options": {},
+            "price": {
+              "amountMinor": 13900,
+              "currency": "GBP",
+              "evidenceIds": [
+                "display-4",
+                "display-1"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "price": "£139.00",
+              "availability": "Available — ships today",
+              "flow rate": "1,150 L/h",
+              "recommended tank volume": "150–450 litres",
+              "operating noise": "34 dB or less",
+              "power consumption": "15 W",
+              "media capacity": "5.5 L",
+              "description": "The H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear.",
+              "visible_facts": "All Hydra models\nThe H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear."
+            },
+            "measurements": [
+              {
+                "kind": "recommended_tank_volume",
+                "min": 150,
+                "max": 450,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-4"
+                ]
+              },
+              {
+                "kind": "power_consumption",
+                "min": 15,
+                "max": 15,
+                "unit": "w",
+                "evidenceIds": [
+                  "display-4"
+                ]
+              },
+              {
+                "kind": "media_capacity",
+                "min": 5.5,
+                "max": 5.5,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-4"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-4"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-4"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-85b4b3d26cd6916c69df",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h650/",
+        "pageId": "page-85b4b3d26cd6916c69df",
+        "name": "Hydra H650",
+        "description": "For large display tanks and heavy bio-loads.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-6e52b182dd289371deb4",
+            "label": "Default",
+            "options": {},
+            "price": {
+              "amountMinor": 17900,
+              "currency": "GBP",
+              "evidenceIds": [
+                "display-5",
+                "display-1"
+              ]
+            },
+            "availability": "unknown",
+            "attributes": {
+              "price": "£179.00",
+              "availability": "Back-ordered — ships in 2–3 weeks",
+              "flow rate": "1,600 L/h",
+              "recommended tank volume": "300–650 litres",
+              "operating noise": "38 dB or less",
+              "power consumption": "22 W",
+              "media capacity": "7.8 L",
+              "description": "For large display tanks and heavy bio-loads.",
+              "visible_facts": "All Hydra models\nFor large display tanks and heavy bio-loads."
+            },
+            "measurements": [
+              {
+                "kind": "recommended_tank_volume",
+                "min": 300,
+                "max": 650,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-5"
+                ]
+              },
+              {
+                "kind": "power_consumption",
+                "min": 22,
+                "max": 22,
+                "unit": "w",
+                "evidenceIds": [
+                  "display-5"
+                ]
+              },
+              {
+                "kind": "media_capacity",
+                "min": 7.8,
+                "max": 7.8,
+                "unit": "l",
+                "evidenceIds": [
+                  "display-5"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-5"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-5"
+        ],
+        "media": []
+      },
+      {
+        "id": "product-a6bf6ba34821036f9e80",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+        "pageId": "page-a6bf6ba34821036f9e80",
+        "name": "Lumen Reef LED light",
+        "description": "Full-spectrum marine LED with extendable brackets.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-26e65c5393a845e665d2",
+            "label": "60 cm",
+            "options": {
+              "length": "60 cm"
+            },
+            "price": {
+              "amountMinor": 8900,
+              "currency": "GBP",
+              "evidenceIds": [
+                "display-6",
+                "display-1"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "price": "£89.00",
+              "stock": "In stock",
+              "power draw": "32 W",
+              "fits": "Tanks 60–75 cm long",
+              "waterproof rating": "IP67",
+              "colour channels": "White, royal blue, violet",
+              "control": "Smartphone app and manual dimmer knob",
+              "cable length": "1.8 m",
+              "availability": "In stock",
+              "length": "60 cm",
+              "description": "Full-spectrum marine LED with extendable brackets.",
+              "visible_facts": "Full-spectrum marine LED with extendable brackets.",
+              "colour": "White, royal blue, violet"
+            },
+            "measurements": [
+              {
+                "kind": "power_draw",
+                "min": 32,
+                "max": 32,
+                "unit": "w",
+                "evidenceIds": [
+                  "display-6",
+                  "display-7",
+                  "display-8"
+                ]
+              },
+              {
+                "kind": "cable_length",
+                "min": 1.8,
+                "max": 1.8,
+                "unit": "m",
+                "evidenceIds": [
+                  "display-6",
+                  "display-7",
+                  "display-8"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8"
+            ]
+          },
+          {
+            "id": "variant-a12c816f9d8831b94e52",
+            "label": "90 cm",
+            "options": {
+              "length": "90 cm"
+            },
+            "price": {
+              "amountMinor": 12900,
+              "currency": "GBP",
+              "evidenceIds": [
+                "display-7",
+                "display-1"
+              ]
+            },
+            "availability": "unknown",
+            "attributes": {
+              "price": "£129.00",
+              "stock": "Only 2 left",
+              "power draw": "48 W",
+              "fits": "Tanks 90–105 cm long",
+              "waterproof rating": "IP67",
+              "colour channels": "White, royal blue, violet",
+              "control": "Smartphone app and manual dimmer knob",
+              "cable length": "1.8 m",
+              "availability": "Only 2 left",
+              "length": "90 cm",
+              "description": "Full-spectrum marine LED with extendable brackets.",
+              "visible_facts": "Full-spectrum marine LED with extendable brackets.",
+              "colour": "White, royal blue, violet"
+            },
+            "measurements": [
+              {
+                "kind": "power_draw",
+                "min": 48,
+                "max": 48,
+                "unit": "w",
+                "evidenceIds": [
+                  "display-7"
+                ]
+              },
+              {
+                "kind": "cable_length",
+                "min": 1.8,
+                "max": 1.8,
+                "unit": "m",
+                "evidenceIds": [
+                  "display-7"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-7"
+            ]
+          },
+          {
+            "id": "variant-1e9fe8ca816f101dee64",
+            "label": "120 cm",
+            "options": {
+              "length": "120 cm"
+            },
+            "price": {
+              "amountMinor": 16900,
+              "currency": "GBP",
+              "evidenceIds": [
+                "display-8",
+                "display-1"
+              ]
+            },
+            "availability": "sold_out",
+            "attributes": {
+              "price": "£169.00",
+              "stock": "Out of stock — restock expected 20 January",
+              "power draw": "64 W",
+              "fits": "Tanks 120–135 cm long",
+              "waterproof rating": "IP67",
+              "colour channels": "White, royal blue, violet",
+              "control": "Smartphone app and manual dimmer knob",
+              "cable length": "1.8 m",
+              "availability": "Out of stock — restock expected 20 January",
+              "length": "120 cm",
+              "description": "Full-spectrum marine LED with extendable brackets.",
+              "visible_facts": "Full-spectrum marine LED with extendable brackets.",
+              "colour": "White, royal blue, violet"
+            },
+            "measurements": [
+              {
+                "kind": "power_draw",
+                "min": 64,
+                "max": 64,
+                "unit": "w",
+                "evidenceIds": [
+                  "display-8"
+                ]
+              },
+              {
+                "kind": "cable_length",
+                "min": 1.8,
+                "max": 1.8,
+                "unit": "m",
+                "evidenceIds": [
+                  "display-8"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-8"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-6",
+          "display-7",
+          "display-8"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+        "pageVersion": "29b1ecfa8c3a3ed80ddd0045627a6eadea72aee85496322297a6fd25d6d6f2e0",
+        "kind": "browser_display",
+        "text": "Driftwood Aquatics\n\nLighting, filtration and substrate for planted and reef aquariums. Prices shown in pounds sterling (GBP) and include VAT.\n\nShop\nLumen Reef LED light\nHydra canister filters\nEmber Aqua Soil\n\nDelivery and returns",
+        "observedAt": "2026-12-16T21:46:53.220Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+        "pageVersion": "75405c970d15ec088e7c55a9e9bdc97be6019e91d858ef1dd82e7aa480c5abac",
+        "kind": "browser_display",
+        "text": "Hydra canister filters\n\nThree sizes of external canister filter, each with self-priming and quick-release taps. Choose a model to see its full specification:\n\nHydra H250 — from £94.00\nHydra H450 — from £139.00\nHydra H650 — from £179.00",
+        "observedAt": "2026-12-16T21:46:53.233Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+        "pageVersion": "236c43f715f14cae1682cfdb6b0f9e4e6bf401c13521ad39a291b3aff2e2a065",
+        "kind": "browser_display",
+        "text": "All Hydra models\n\nHydra H250\nPrice\n£94.00\nAvailability\nAvailable — ships today\nFlow rate\n750 L/h\nRecommended tank volume\n80–250 litres\nOperating noise\n30 dB or less\nPower consumption\n9 W\nMedia capacity\n3.0 L\n\nOur compact canister is the natural choice for nano and mid-size planted tanks.\n\nPairs well with\n\nEmber Aqua Soil 9 L — £32.00",
+        "observedAt": "2026-12-16T21:46:53.250Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-d4a4ff75a188c5afbd26",
+        "variantId": "variant-e4736c4215d4110b85a5"
+      },
+      {
+        "id": "display-4",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+        "pageVersion": "1c1d300904eb68b1de61174e08378e81ca85e44282d2d891b1e0046d544159e7",
+        "kind": "browser_display",
+        "text": "All Hydra models\n\nHydra H450\nPrice\n£139.00\nAvailability\nAvailable — ships today\nFlow rate\n1,150 L/h\nRecommended tank volume\n150–450 litres\nOperating noise\n34 dB or less\nPower consumption\n15 W\nMedia capacity\n5.5 L\n\nThe H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear.\n\nPairs well with\n\nEmber Aqua Soil 9 L — £32.00",
+        "observedAt": "2026-12-16T21:46:53.265Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-41b3f71187827257ec20",
+        "variantId": "variant-08cfb20126f92bec37bc"
+      },
+      {
+        "id": "display-5",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h650/",
+        "pageVersion": "176d7e27081521f692fe393161d0922ff1695bf441dc34df98e852a561dbe987",
+        "kind": "browser_display",
+        "text": "All Hydra models\n\nHydra H650\nPrice\n£179.00\nAvailability\nBack-ordered — ships in 2–3 weeks\nFlow rate\n1,600 L/h\nRecommended tank volume\n300–650 litres\nOperating noise\n38 dB or less\nPower consumption\n22 W\nMedia capacity\n7.8 L\n\nFor large display tanks and heavy bio-loads.\n\nPairs well with\n\nEmber Aqua Soil 9 L — £32.00",
+        "observedAt": "2026-12-16T21:46:53.280Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-85b4b3d26cd6916c69df",
+        "variantId": "variant-6e52b182dd289371deb4"
+      },
+      {
+        "id": "display-6",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+        "pageVersion": "eec732d151fa7c8f68bde9c3ce1c0200335ab0a0732ab67a16eca406e0d16666",
+        "kind": "browser_display",
+        "text": "Lumen Reef LED light\n\nFull-spectrum marine LED with extendable brackets.\n\nLength\n 60 cm 90 cm 120 cm\nPrice\n£89.00\nStock\nIn stock\nPower draw\n32 W\nFits\nTanks 60–75 cm long\nAll lengths\nWaterproof rating\nIP67\nColour channels\nWhite, royal blue, violet\nControl\nSmartphone app and manual dimmer knob\nCable length\n1.8 m\nCustomers also viewed\n\nCoral Frag Glue 20 g — £6.50 — Available",
+        "observedAt": "2026-12-16T21:46:53.297Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a6bf6ba34821036f9e80",
+        "variantId": "variant-26e65c5393a845e665d2"
+      },
+      {
+        "id": "display-7",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+        "pageVersion": "eec732d151fa7c8f68bde9c3ce1c0200335ab0a0732ab67a16eca406e0d16666",
+        "kind": "browser_display",
+        "text": "Lumen Reef LED light\n\nFull-spectrum marine LED with extendable brackets.\n\nLength\n 60 cm 90 cm 120 cm\nPrice\n£129.00\nStock\nOnly 2 left\nPower draw\n48 W\nFits\nTanks 90–105 cm long\nAll lengths\nWaterproof rating\nIP67\nColour channels\nWhite, royal blue, violet\nControl\nSmartphone app and manual dimmer knob\nCable length\n1.8 m\nCustomers also viewed\n\nCoral Frag Glue 20 g — £6.50 — Available",
+        "observedAt": "2026-12-16T21:46:53.467Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a6bf6ba34821036f9e80",
+        "variantId": "variant-a12c816f9d8831b94e52"
+      },
+      {
+        "id": "display-8",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+        "pageVersion": "eec732d151fa7c8f68bde9c3ce1c0200335ab0a0732ab67a16eca406e0d16666",
+        "kind": "browser_display",
+        "text": "Lumen Reef LED light\n\nFull-spectrum marine LED with extendable brackets.\n\nLength\n 60 cm 90 cm 120 cm\nPrice\n£169.00\nStock\nOut of stock — restock expected 20 January\nPower draw\n64 W\nFits\nTanks 120–135 cm long\nAll lengths\nWaterproof rating\nIP67\nColour channels\nWhite, royal blue, violet\nControl\nSmartphone app and manual dimmer knob\nCable length\n1.8 m\nCustomers also viewed\n\nCoral Frag Glue 20 g — £6.50 — Available",
+        "observedAt": "2026-12-16T21:46:53.616Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-a6bf6ba34821036f9e80",
+        "variantId": "variant-1e9fe8ca816f101dee64"
+      },
+      {
+        "id": "display-9",
+        "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/ember-aqua-soil/",
+        "pageVersion": "9273a64cd2af67da4d9fd819c45b0768f6d96a7b713ae6c978a57f496be806dd",
+        "kind": "browser_display",
+        "text": "Ember Aqua Soil\n\nNutrient-rich volcanic substrate for planted aquariums.\n\n3 L bag — £14.50 — In stock\n9 L bag — £32.00 — In stock\nGrain size: 2–4 mm\nColour: dark brown\nSoftens water and lowers carbonate hardness",
+        "observedAt": "2026-12-16T21:46:53.648Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "inspectedAt": "2026-12-16T21:46:52.893Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+      "depth": 0,
+      "elapsedMs": 317,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Driftwood Aquatics",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+      "depth": 0,
+      "elapsedMs": 327,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/",
+      "depth": 0,
+      "elapsedMs": 327,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+      "reason": "Follow the visible “Hydra canister filters” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+      "depth": 1,
+      "elapsedMs": 336,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Hydra canister filters",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/",
+      "depth": 1,
+      "elapsedMs": 340,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+      "reason": "Follow the visible “Hydra H250” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+      "depth": 2,
+      "elapsedMs": 351,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Hydra H250",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h250/",
+      "depth": 2,
+      "elapsedMs": 358,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+      "reason": "Follow the visible “Hydra H450” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+      "depth": 2,
+      "elapsedMs": 368,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-9",
+      "action": "observe",
+      "target": "Hydra H450",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h450/",
+      "depth": 2,
+      "elapsedMs": 372,
+      "evidenceIds": [
+        "display-4"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-10",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h650/",
+      "reason": "Follow the visible “Hydra H650” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h650/",
+      "depth": 2,
+      "elapsedMs": 383,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-11",
+      "action": "observe",
+      "target": "Hydra H650",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/hydra-canister/h650/",
+      "depth": 2,
+      "elapsedMs": 387,
+      "evidenceIds": [
+        "display-5"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-12",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "reason": "Follow the visible “Lumen Reef LED light” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "depth": 1,
+      "elapsedMs": 396,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-13",
+      "action": "observe",
+      "target": "Lumen Reef LED light",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "depth": 1,
+      "elapsedMs": 404,
+      "evidenceIds": [
+        "display-6"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-14",
+      "action": "select_option",
+      "target": "90 cm",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "depth": 1,
+      "elapsedMs": 570,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-15",
+      "action": "observe",
+      "target": "Lumen Reef LED light",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "depth": 1,
+      "elapsedMs": 575,
+      "evidenceIds": [
+        "display-7"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-16",
+      "action": "select_option",
+      "target": "120 cm",
+      "reason": "Inspect this native choice's own displayed facts without a purchase action.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "depth": 1,
+      "elapsedMs": 715,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-17",
+      "action": "observe",
+      "target": "Lumen Reef LED light",
+      "reason": "Record the full native choice combination and its own displayed facts.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/lumen-reef-led/",
+      "depth": 1,
+      "elapsedMs": 723,
+      "evidenceIds": [
+        "display-8"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-18",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/ember-aqua-soil/",
+      "reason": "Follow the visible “Ember Aqua Soil” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/ember-aqua-soil/",
+      "depth": 1,
+      "elapsedMs": 750,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-19",
+      "action": "observe",
+      "target": "Ember Aqua Soil",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/ember-aqua-soil/",
+      "depth": 1,
+      "elapsedMs": 755,
+      "evidenceIds": [
+        "display-9"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-20",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+      "url": "http://127.0.0.1:54151/storefront-lab/driftwood-aquatics/ember-aqua-soil/",
+      "depth": 1,
+      "elapsedMs": 762,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "evidence_unavailable",
+    "summary": "The inspected pages do not establish every requested fact.",
+    "candidates": [
+      {
+        "productId": "product-d4a4ff75a188c5afbd26",
+        "variantId": "variant-e4736c4215d4110b85a5",
+        "name": "Hydra H250 · Default",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity Default matches the named product/options.",
+            "evidenceIds": [
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "failed",
+            "reason": "Default: “recommended tank volume: 80–250 litres” does not meet gte 400 litre.",
+            "evidenceIds": [
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "clause-2",
+            "status": "satisfied",
+            "reason": "Default: yes for canister — “Our compact canister is the natural choice for nano and mid-size planted tanks.”.",
+            "evidenceIds": [
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "clause-3",
+            "status": "failed",
+            "reason": "Default: “operating noise: 30 dB or less” does not meet gte 36 dB.",
+            "evidenceIds": [
+              "display-3"
+            ]
+          },
+          {
+            "requirementId": "clause-4",
+            "status": "satisfied",
+            "reason": "Default costs 94.00 GBP; required lt 150.00 (£).",
+            "evidenceIds": [
+              "display-3",
+              "display-1"
+            ]
+          },
+          {
+            "requirementId": "clause-5",
+            "status": "unknown",
+            "reason": "No statement applicable to Default mentions dispatched straight away; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-6",
+            "status": "not_applicable",
+            "reason": "This clause only names the product/option subject; identity binding covers it.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-41b3f71187827257ec20",
+        "variantId": "variant-08cfb20126f92bec37bc",
+        "name": "Hydra H450 · Default",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity Default matches the named product/options.",
+            "evidenceIds": [
+              "display-4"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "conflict",
+            "reason": "Applicable statements for Default disagree: “recommended tank volume: 150–450 litres” vs “All Hydra models: The H450 pushes 1,350 litres per hour, keeping even heavily stocked community tanks crystal clear.”. The same option has conflicting published values.",
+            "evidenceIds": [
+              "display-4"
+            ]
+          },
+          {
+            "requirementId": "clause-2",
+            "status": "unknown",
+            "reason": "No statement applicable to Default mentions canister; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-3",
+            "status": "failed",
+            "reason": "Default: “operating noise: 34 dB or less” does not meet gte 36 dB.",
+            "evidenceIds": [
+              "display-4"
+            ]
+          },
+          {
+            "requirementId": "clause-4",
+            "status": "satisfied",
+            "reason": "Default costs 139.00 GBP; required lt 150.00 (£).",
+            "evidenceIds": [
+              "display-4",
+              "display-1"
+            ]
+          },
+          {
+            "requirementId": "clause-5",
+            "status": "unknown",
+            "reason": "No statement applicable to Default mentions dispatched straight away; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-6",
+            "status": "not_applicable",
+            "reason": "This clause only names the product/option subject; identity binding covers it.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-85b4b3d26cd6916c69df",
+        "variantId": "variant-6e52b182dd289371deb4",
+        "name": "Hydra H650 · Default",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity Default matches the named product/options.",
+            "evidenceIds": [
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "satisfied",
+            "reason": "Default: “recommended tank volume: 300–650 litres” meets gte 400 litre.",
+            "evidenceIds": [
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "clause-2",
+            "status": "unknown",
+            "reason": "No statement applicable to Default mentions canister; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-3",
+            "status": "satisfied",
+            "reason": "Default: “operating noise: 38 dB or less” meets gte 36 dB.",
+            "evidenceIds": [
+              "display-5"
+            ]
+          },
+          {
+            "requirementId": "clause-4",
+            "status": "failed",
+            "reason": "Default costs 179.00 GBP; required lt 150.00 (£).",
+            "evidenceIds": [
+              "display-5",
+              "display-1"
+            ]
+          },
+          {
+            "requirementId": "clause-5",
+            "status": "unknown",
+            "reason": "No statement applicable to Default mentions dispatched straight away; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-6",
+            "status": "not_applicable",
+            "reason": "This clause only names the product/option subject; identity binding covers it.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-a6bf6ba34821036f9e80",
+        "variantId": "variant-26e65c5393a845e665d2",
+        "name": "Lumen Reef LED light · 60 cm",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity 60 cm matches the named product/options.",
+            "evidenceIds": [
+              "display-6",
+              "display-7",
+              "display-8"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "unknown",
+            "reason": "No statement applicable to 60 cm publishes a filtering tank value in litre; the inspected product page leaves it missing.",
+            "evidenceIds": [
+              "display-6"
+            ]
+          },
+          {
+            "requirementId": "clause-2",
+            "status": "unknown",
+            "reason": "No statement applicable to 60 cm mentions canister; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-3",
+            "status": "unknown",
+            "reason": "No statement applicable to 60 cm publishes a runs quieter value in dB; the inspected product page leaves it missing.",
+            "evidenceIds": [
+              "display-6"
+            ]
+          },
+          {
+            "requirementId": "clause-4",
+            "status": "satisfied",
+            "reason": "60 cm costs 89.00 GBP; required lt 150.00 (£).",
+            "evidenceIds": [
+              "display-6",
+              "display-1"
+            ]
+          },
+          {
+            "requirementId": "clause-5",
+            "status": "unknown",
+            "reason": "No statement applicable to 60 cm mentions dispatched straight away; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-6",
+            "status": "not_applicable",
+            "reason": "This clause only names the product/option subject; identity binding covers it.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-a6bf6ba34821036f9e80",
+        "variantId": "variant-a12c816f9d8831b94e52",
+        "name": "Lumen Reef LED light · 90 cm",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity 90 cm matches the named product/options.",
+            "evidenceIds": [
+              "display-7"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "unknown",
+            "reason": "No statement applicable to 90 cm publishes a filtering tank value in litre; the inspected product page leaves it missing.",
+            "evidenceIds": [
+              "display-6"
+            ]
+          },
+          {
+            "requirementId": "clause-2",
+            "status": "unknown",
+            "reason": "No statement applicable to 90 cm mentions canister; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-3",
+            "status": "unknown",
+            "reason": "No statement applicable to 90 cm publishes a runs quieter value in dB; the inspected product page leaves it missing.",
+            "evidenceIds": [
+              "display-6"
+            ]
+          },
+          {
+            "requirementId": "clause-4",
+            "status": "satisfied",
+            "reason": "90 cm costs 129.00 GBP; required lt 150.00 (£).",
+            "evidenceIds": [
+              "display-7",
+              "display-1"
+            ]
+          },
+          {
+            "requirementId": "clause-5",
+            "status": "unknown",
+            "reason": "No statement applicable to 90 cm mentions dispatched straight away; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-6",
+            "status": "not_applicable",
+            "reason": "This clause only names the product/option subject; identity binding covers it.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      },
+      {
+        "productId": "product-a6bf6ba34821036f9e80",
+        "variantId": "variant-1e9fe8ca816f101dee64",
+        "name": "Lumen Reef LED light · 120 cm",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity 120 cm matches the named product/options.",
+            "evidenceIds": [
+              "display-8"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "unknown",
+            "reason": "No statement applicable to 120 cm publishes a filtering tank value in litre; the inspected product page leaves it missing.",
+            "evidenceIds": [
+              "display-6"
+            ]
+          },
+          {
+            "requirementId": "clause-2",
+            "status": "unknown",
+            "reason": "No statement applicable to 120 cm mentions canister; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-3",
+            "status": "unknown",
+            "reason": "No statement applicable to 120 cm publishes a runs quieter value in dB; the inspected product page leaves it missing.",
+            "evidenceIds": [
+              "display-6"
+            ]
+          },
+          {
+            "requirementId": "clause-4",
+            "status": "failed",
+            "reason": "120 cm costs 169.00 GBP; required lt 150.00 (£).",
+            "evidenceIds": [
+              "display-8",
+              "display-1"
+            ]
+          },
+          {
+            "requirementId": "clause-5",
+            "status": "unknown",
+            "reason": "No statement applicable to 120 cm mentions dispatched straight away; the inspected page does not establish it.",
+            "evidenceIds": []
+          },
+          {
+            "requirementId": "clause-6",
+            "status": "not_applicable",
+            "reason": "This clause only names the product/option subject; identity binding covers it.",
+            "evidenceIds": []
+          }
+        ],
+        "qualifies": false
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [
+      "display-3",
+      "display-1",
+      "display-4",
+      "display-5",
+      "display-6",
+      "display-7",
+      "display-8"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock or independently verified measurements."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 7,
+    "interactions": 9,
+    "elapsedMs": 811,
+    "navigationDepth": 2,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-16T21:46:52.893Z",
+  "completedAt": "2026-12-16T21:46:53.704Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock or independently verified measurements.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

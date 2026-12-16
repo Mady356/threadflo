@@ -1,0 +1,7 @@
+{
+  "captureException": {
+    "name": "Error",
+    "message": "Controlled tests require a registered loopback storefront-lab path",
+    "stack": "Error: Controlled tests require a registered loopback storefront-lab path\n    at admittedURL (/private/tmp/threadflo-storefront-agent-v2/.sixth-candidate-cc8fda08.cjs:3356:246)\n    at validateTarget (/private/tmp/threadflo-storefront-agent-v2/.sixth-candidate-cc8fda08.cjs:3365:3)\n    at Object.runGeneralInvestigation (/private/tmp/threadflo-storefront-agent-v2/.sixth-candidate-cc8fda08.cjs:4137:9)\n    at run (/private/tmp/threadflo-storefront-agent-v2/scripts/storefront-v2-sixth-holdout-benchmark.ts:29:28)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async main (/private/tmp/threadflo-storefront-agent-v2/scripts/storefront-v2-sixth-holdout-benchmark.ts:84:399)"
+  }
+}

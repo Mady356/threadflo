@@ -1,0 +1,14 @@
+{
+  "taskId": "S07",
+  "moduleSha256": "106e8f7bf7cdc4ff533290f333afeee00f0ef82c5e36d044e6cad8894e6f1755",
+  "freezeSha256": "b37b4c3d8daded176d11cc411a0a8fbb15bbdda224a89993d6e1947bca387d4c",
+  "tasksSha256": "f20fcef5ade4f1f7a13fdb027f6354135106c3ac9581f4a1f2dd7e133886c1e6",
+  "rawSha256": "903d02efb4e10ef21c7c5172e884ba231498501069fdce48e32ff97b91c09345",
+  "rawFile": "S07.raw.json",
+  "bytes": 20017,
+  "elapsedMs": 352,
+  "threw": false,
+  "capturedAt": "2026-12-16T21:46:37.382Z",
+  "rawFsynced": true,
+  "oracleLoaded": false
+}

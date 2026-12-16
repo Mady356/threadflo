@@ -1,0 +1,444 @@
+{
+  "schemaVersion": 2,
+  "id": "bc4a5414-9b78-4754-b1b7-ee513315e637",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "tonewood",
+    "name": "tonewood",
+    "origin": "http://127.0.0.1:54151",
+    "startUrl": "http://127.0.0.1:54151/storefront-lab/tonewood/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/tonewood/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "Will the Clamp One capo fit my guitar?",
+    "intent": "information",
+    "requirements": [
+      {
+        "id": "identity",
+        "kind": "category",
+        "key": "identity:native_options",
+        "operator": "is",
+        "value": "Clamp One capo",
+        "hard": true,
+        "sourceText": "Will the Clamp One capo fit my guitar?",
+        "evidenceRequired": [
+          "Native product/option identity of every answered or selected option"
+        ]
+      },
+      {
+        "id": "clause-1",
+        "kind": "attribute",
+        "key": "question:boolean:clamp capo fit guitar",
+        "operator": "exists",
+        "value": "clamp capo fit guitar",
+        "hard": false,
+        "sourceText": "Will the Clamp One capo fit my guitar",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "question: Will the Clamp One capo fit my guitar",
+      "requirementIds": [
+        "identity",
+        "clause-1"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth.",
+        "Compositional clauses (deterministic) grounded against observed product names, native options and scoped statements after browsing."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "tonewood",
+    "pages": [
+      {
+        "id": "page-728869451720f8046124",
+        "url": "http://127.0.0.1:54151/storefront-lab/tonewood/",
+        "title": "Tonewood Strings & Things",
+        "kind": "home",
+        "text": "Tonewood Strings & Things\n\nGuitar accessories from our Leipzig workshop. Prices in euros (€), incl. VAT.\n\nAurora acoustic guitar strings\nLong Haul leather strap\nClamp One capo\n\nShipping · Returns",
+        "version": "41ee56902a26817fc1188833607928fbf4ad4af050c772b4b2a357be2b0384db",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Catalogue",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/",
+            "role": "link",
+            "context": "Catalogue"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/returns/",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-3",
+            "text": "Aurora acoustic guitar strings",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/aurora-strings/",
+            "role": "link",
+            "context": "Aurora acoustic guitar strings"
+          },
+          {
+            "id": "link-4",
+            "text": "Long Haul leather strap",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/long-haul-strap/",
+            "role": "link",
+            "context": "Long Haul leather strap"
+          },
+          {
+            "id": "link-5",
+            "text": "Clamp One capo",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/clamp-one-capo/",
+            "role": "link",
+            "context": "Clamp One capo"
+          },
+          {
+            "id": "link-6",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-7",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/returns/",
+            "role": "link",
+            "context": "Returns"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 9,
+        "status": 200
+      },
+      {
+        "id": "page-c64c1b9b3a40b90c29c7",
+        "url": "http://127.0.0.1:54151/storefront-lab/tonewood/clamp-one-capo/",
+        "title": "Clamp One capo",
+        "kind": "product",
+        "text": "Clamp One capo\n\nA one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.\n\nFinish \nBlack\nGold\nRosewood inlay\n\nPrice: €19.00 · In stock · Weight: 38 g",
+        "version": "ce53a7d5c449349469223e419b000481a820d40d497e87e5a34bfba30950963f",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Catalogue",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/",
+            "role": "link",
+            "context": "Catalogue"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/tonewood/returns/",
+            "role": "link",
+            "context": "Returns"
+          }
+        ],
+        "controls": [
+          {
+            "id": "control-0",
+            "role": "combobox",
+            "name": "Finish",
+            "type": "select-one",
+            "options": [
+              {
+                "value": "black",
+                "label": "Black",
+                "disabled": false
+              },
+              {
+                "value": "gold",
+                "label": "Gold",
+                "disabled": false
+              },
+              {
+                "value": "rosewood",
+                "label": "Rosewood inlay",
+                "disabled": false
+              }
+            ],
+            "value": "black",
+            "disabled": false,
+            "group": ""
+          }
+        ],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-c64c1b9b3a40b90c29c7",
+        "url": "http://127.0.0.1:54151/storefront-lab/tonewood/clamp-one-capo/",
+        "pageId": "page-c64c1b9b3a40b90c29c7",
+        "name": "Clamp One capo",
+        "description": "A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-ba73d5e0314beb27d721",
+            "label": "Black",
+            "options": {
+              "finish": "Black"
+            },
+            "price": {
+              "amountMinor": 1900,
+              "currency": "EUR",
+              "evidenceIds": [
+                "display-2",
+                "display-1"
+              ]
+            },
+            "availability": "available",
+            "attributes": {
+              "price": "€19.00 · In stock · Weight: 38 g\n€19.00",
+              "availability": "In stock",
+              "finish": "Black",
+              "description": "A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.",
+              "visible_facts": "A one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.\nPrice: €19.00 · In stock · Weight: 38 g",
+              "colour": "Black"
+            },
+            "measurements": [],
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54151/storefront-lab/tonewood/",
+        "pageVersion": "41ee56902a26817fc1188833607928fbf4ad4af050c772b4b2a357be2b0384db",
+        "kind": "browser_display",
+        "text": "Tonewood Strings & Things\n\nGuitar accessories from our Leipzig workshop. Prices in euros (€), incl. VAT.\n\nAurora acoustic guitar strings\nLong Haul leather strap\nClamp One capo\n\nShipping · Returns",
+        "observedAt": "2026-12-16T21:47:04.247Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:54151/storefront-lab/tonewood/clamp-one-capo/",
+        "pageVersion": "ce53a7d5c449349469223e419b000481a820d40d497e87e5a34bfba30950963f",
+        "kind": "browser_display",
+        "text": "Clamp One capo\n\nA one-handed spring capo with a curved pad. It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm. It is not suitable for classical guitars, which have flat fretboards, or for 12-string guitars.\n\nFinish \nBlack\nGold\nRosewood inlay\n\nPrice: €19.00 · In stock · Weight: 38 g",
+        "observedAt": "2026-12-16T21:47:04.262Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-c64c1b9b3a40b90c29c7",
+        "variantId": "variant-ba73d5e0314beb27d721"
+      }
+    ],
+    "inspectedAt": "2026-12-16T21:47:03.937Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:54151/storefront-lab/tonewood/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:54151/storefront-lab/tonewood/",
+      "depth": 0,
+      "elapsedMs": 301,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Tonewood Strings & Things",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/tonewood/",
+      "depth": 0,
+      "elapsedMs": 310,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:54151/storefront-lab/tonewood/",
+      "depth": 0,
+      "elapsedMs": 310,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54151/storefront-lab/tonewood/clamp-one-capo/",
+      "reason": "Follow the visible “Clamp One capo” link to investigate the requested purchasing information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/tonewood/clamp-one-capo/",
+      "depth": 1,
+      "elapsedMs": 317,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Clamp One capo",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/tonewood/clamp-one-capo/",
+      "depth": 1,
+      "elapsedMs": 325,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "Every decomposed clause is answered or decided from scoped evidence for the exact option. Stop without visiting unrelated pages.",
+      "url": "http://127.0.0.1:54151/storefront-lab/tonewood/clamp-one-capo/",
+      "depth": 1,
+      "elapsedMs": 326,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    }
+  ],
+  "evaluation": {
+    "outcome": "successful",
+    "summary": "Answered from the inspected public pages. Clamp One capo · Black: Black: yes for fit guitar — “It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm.”.",
+    "candidates": [
+      {
+        "productId": "product-c64c1b9b3a40b90c29c7",
+        "variantId": "variant-ba73d5e0314beb27d721",
+        "name": "Clamp One capo · Black",
+        "checks": [
+          {
+            "requirementId": "identity",
+            "status": "satisfied",
+            "reason": "Native option identity Black matches the named product/options.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "clause-1",
+            "status": "satisfied",
+            "reason": "Black: yes for fit guitar — “It fits 6-string acoustic and electric guitars with neck widths from 40 mm to 56 mm.”.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "qualifies": true
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [
+      "product-c64c1b9b3a40b90c29c7"
+    ],
+    "selectedVariantIds": [
+      "variant-ba73d5e0314beb27d721"
+    ],
+    "evidenceIds": [
+      "display-2"
+    ],
+    "remainingUncertainty": [
+      "Only pages reached within the inspection budget are covered; unseen products may qualify.",
+      "Public display observations do not establish actual internal sellable stock or independently verified measurements."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 2,
+    "interactions": 2,
+    "elapsedMs": 361,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-16T21:47:03.937Z",
+  "completedAt": "2026-12-16T21:47:04.298Z",
+  "remainingUncertainty": [
+    "Only pages reached within the inspection budget are covered; unseen products may qualify.",
+    "Public display observations do not establish actual internal sellable stock or independently verified measurements.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

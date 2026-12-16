@@ -1,0 +1,14 @@
+{
+  "taskId": "S24",
+  "moduleSha256": "b5d0e8c18c612839f14a2de69a9e0de54462a028b224130cbc40130937d335e8",
+  "freezeSha256": "b37b4c3d8daded176d11cc411a0a8fbb15bbdda224a89993d6e1947bca387d4c",
+  "tasksSha256": "f20fcef5ade4f1f7a13fdb027f6354135106c3ac9581f4a1f2dd7e133886c1e6",
+  "rawSha256": "636c3ac4811520b223f6e4d0b8e46fd26a55ae25bef408db072c8ae3f28140a7",
+  "rawFile": "S24.raw.json",
+  "bytes": 22102,
+  "elapsedMs": 382,
+  "threw": false,
+  "capturedAt": "2026-12-16T21:47:04.687Z",
+  "rawFsynced": true,
+  "oracleLoaded": false
+}

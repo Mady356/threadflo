@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import type { AuditItem, AuditKind, Judgment, ManualAudit, Task } from '../lib/storefront-sixth-holdout/types';
-const root=process.cwd(), own=path.join(root,'lib/storefront-sixth-holdout'), fixtures=path.join(root,'scripts/fixtures/storefront-v2-sixth-holdout'), evidence=path.join(root,'docs/intelligence/storefront-v2/evidence'), captures=path.join(evidence,'sixth-holdout-captures'), frozen=path.join(evidence,'sixth-holdout-freeze.json');
+const root=process.cwd(), own=path.join(root,'lib/storefront-sixth-holdout'), fixtures=path.join(root,'scripts/fixtures/storefront-v2-sixth-holdout'), evidence=path.join(root,'docs/intelligence/storefront-v2/evidence'), captures=path.join(evidence,'sixth-holdout-captures'), frozen=path.join(evidence,'sixth-holdout-freeze-v2.json');
 const digest=(x:string|Buffer)=>crypto.createHash('sha256').update(x).digest('hex');
 const json=(x:unknown)=>JSON.stringify(x,null,2)+'\n';
 function exclusive(file:string,value:string){const fd=fs.openSync(file,'wx',0o444);try{fs.writeFileSync(fd,value);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}const dd=fs.openSync(path.dirname(file),'r');try{fs.fsyncSync(dd);}finally{fs.closeSync(dd);}}
@@ -12,6 +12,10 @@ function files(dir:string):string[]{return fs.readdirSync(dir,{withFileTypes:tru
 function sourceFiles(){return [...files(own),...files(fixtures),path.join(root,'scripts/storefront-v2-sixth-holdout-benchmark.ts')].sort().map(p=>({path:path.relative(root,p),sha256:digest(fs.readFileSync(p))}));}
 function verifyFreeze(){const f=JSON.parse(fs.readFileSync(frozen,'utf8'));if(JSON.stringify(f.files)!==JSON.stringify(sourceFiles()))throw Error('FROZEN SOURCE HAS CHANGED');return digest(fs.readFileSync(frozen));}
 function arg(name:string){const i=process.argv.indexOf(name);if(i<0||!process.argv[i+1])throw Error(`Missing ${name}`);return process.argv[i+1];}
+// The engine admits loopback controlled tests only under /storefront-lab/<shop>/. The frozen corpus is authored at /<shop>/,
+// so the transport mounts it there and rewrites root-relative href/action/src attributes; page text is untouched.
+const MOUNT='/storefront-lab';
+const mounted=(html:string)=>html.replace(/(\s(?:href|action|src)=["'])\/(?!\/)/g,`$1${MOUNT}/`);
 const tasks=()=>JSON.parse(fs.readFileSync(path.join(own,'tasks.json'),'utf8')) as Task[];
 function captured(label:string){if(!/^[a-zA-Z0-9_-]+$/.test(label))throw Error('Invalid label');return path.join(captures,label);}
 async function run(){
@@ -20,13 +24,13 @@ async function run(){
  const dir=captured(label);fs.mkdirSync(dir,{recursive:false});
  const taskBytes=fs.readFileSync(path.join(own,'tasks.json'));
  exclusive(path.join(dir,'started.json'),json({label,modulePath,moduleSha256:expected,freezeSha256:freezeSha,tasksSha256:digest(taskBytes),startedAt:new Date().toISOString(),oracleLoaded:false}));
- const publicDir=path.join(fixtures,'public');const server=http.createServer((req,res)=>{if(!['GET','HEAD'].includes(req.method||'')){res.writeHead(405);res.end();return;}let name;try{name=decodeURIComponent(new URL(req.url||'/', 'http://127.0.0.1').pathname);}catch{res.writeHead(400);res.end();return;}const rel=name.endsWith('/')?name+'index.html':name+'.html';const file=path.resolve(publicDir,'.'+rel);if(!file.startsWith(publicDir+path.sep)){res.writeHead(403);res.end();return;}if(!fs.existsSync(file)){res.writeHead(404);res.end('Not found');return;}res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(req.method==='HEAD'?undefined:fs.readFileSync(file));});
+ const publicDir=path.join(fixtures,'public');const server=http.createServer((req,res)=>{if(!['GET','HEAD'].includes(req.method||'')){res.writeHead(405);res.end();return;}let name;try{name=decodeURIComponent(new URL(req.url||'/', 'http://127.0.0.1').pathname);}catch{res.writeHead(400);res.end();return;}if(!name.startsWith(MOUNT+'/')){res.writeHead(404);res.end('Not found');return;}name=name.slice(MOUNT.length);const rel=name.endsWith('/')?name+'index.html':name+'.html';const file=path.resolve(publicDir,'.'+rel);if(!file.startsWith(publicDir+path.sep)){res.writeHead(403);res.end();return;}if(!fs.existsSync(file)){res.writeHead(404);res.end('Not found');return;}res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(req.method==='HEAD'?undefined:mounted(fs.readFileSync(file,'utf8')));});
  await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const address=server.address() as {port:number};const origin=`http://127.0.0.1:${address.port}`;const receipts=[];
  try{
  const require=createRequire(path.join(root,'package.json'));const engine=require(modulePath);if(typeof engine.runGeneralInvestigation!=='function')throw Error('Missing runGeneralInvestigation export');
  for(const task of tasks()){
  const began=Date.now();let returned:any;let threw=false;
- try{returned=await engine.runGeneralInvestigation({target:{id:task.shop,name:task.shop,origin,startUrl:origin+task.startPath,allowedPathPrefixes:[task.startPath],kind:'controlled_test',approval:{id:'independent-synthetic',expiresAt:'2099-01-01T00:00:00.000Z'},robotsPolicy:'allowed'},mode:'directed',objectiveText:task.objectiveText,viewport:task.viewport,approach:'deterministic',budget:{maxPages:8,maxInteractions:40,maxRuntimeMs:45000,maxModelCalls:0,maxModelTokens:0},internalEvidence:[]});}catch(e){threw=true;returned={captureException:{name:(e as Error).name,message:(e as Error).message,stack:(e as Error).stack}};}
+ try{returned=await engine.runGeneralInvestigation({target:{id:task.shop,name:task.shop,origin,startUrl:origin+MOUNT+task.startPath,allowedPathPrefixes:[`${MOUNT}/${task.startPath.split('/')[1]}/`],kind:'controlled_test',approval:{id:'independent-synthetic',expiresAt:'2099-01-01T00:00:00.000Z'},robotsPolicy:'allowed'},mode:'directed',objectiveText:task.objectiveText,viewport:task.viewport,approach:'deterministic',budget:{maxPages:8,maxInteractions:40,maxRuntimeMs:45000,maxModelCalls:0,maxModelTokens:0},internalEvidence:[]});}catch(e){threw=true;returned={captureException:{name:(e as Error).name,message:(e as Error).message,stack:(e as Error).stack}};}
  const bytes=json(returned);const rawPath=path.join(dir,task.id+'.raw.json');exclusive(rawPath,bytes);
  const receipt={taskId:task.id,moduleSha256:expected,freezeSha256:freezeSha,tasksSha256:digest(taskBytes),rawSha256:digest(bytes),rawFile:path.basename(rawPath),bytes:Buffer.byteLength(bytes),elapsedMs:Date.now()-began,threw,capturedAt:new Date().toISOString(),rawFsynced:true,oracleLoaded:false};exclusive(path.join(dir,task.id+'.receipt.json'),json(receipt));receipts.push(receipt);console.log(JSON.stringify({label,taskId:task.id,captured:true,rawSha256:receipt.rawSha256,threw}));
  }

@@ -1,0 +1,555 @@
+{
+  "schemaVersion": 2,
+  "id": "6de500a8-6d69-4903-9fdb-3335d0e55e46",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "spokewise",
+    "name": "spokewise",
+    "origin": "http://127.0.0.1:54095",
+    "startUrl": "http://127.0.0.1:54095/storefront-lab/spokewise/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/spokewise/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "I'd like to go two teeth bigger than the chainring I'm running now. Which Ridgeline should I order?",
+    "intent": "find",
+    "requirements": [
+      {
+        "id": "requirement-1",
+        "kind": "availability",
+        "operator": "is",
+        "value": true,
+        "hard": true,
+        "sourceText": "I'd like to go two teeth bigger than the chainring I'm running now. Which Ridgeline should I order?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "availability"
+      },
+      {
+        "id": "requirement-2",
+        "kind": "attribute",
+        "operator": "contains",
+        "value": "Ridgeline",
+        "hard": true,
+        "sourceText": "I'd like to go two teeth bigger than the chainring I'm running now. Which Ridgeline should I order?",
+        "evidenceRequired": [
+          "browser-visible evidence"
+        ],
+        "key": "product_query"
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "Required availability (availability): is true; Required attribute (product_query): contains Ridgeline",
+      "requirementIds": [
+        "requirement-1",
+        "requirement-2"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "spokewise",
+    "pages": [
+      {
+        "id": "page-438a0e935169cd0f0823",
+        "url": "http://127.0.0.1:54095/storefront-lab/spokewise/",
+        "title": "Drivetrain & braking parts",
+        "kind": "collection",
+        "text": "Drivetrain & braking parts\n\nWorkshop-tested components for mountain and gravel bikes. All prices in USD.\n\nRidgeline Narrow-Wide Chainring — from $49.00\nCascade Disc Brake Pads — from $19.00\n\nQuestions before you order? Read our shipping information and returns policy.",
+        "version": "71229228032a9c54f6798b355836c17ae02fedac9e15880850f7a15220cb9813",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Shop",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/",
+            "role": "link",
+            "context": "Shop"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/returns/",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-3",
+            "text": "Ridgeline Narrow-Wide Chainring",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/",
+            "role": "link",
+            "context": "Ridgeline Narrow-Wide Chainring — from $49.00"
+          },
+          {
+            "id": "link-4",
+            "text": "Cascade Disc Brake Pads",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/cascade-brake-pads/",
+            "role": "link",
+            "context": "Cascade Disc Brake Pads — from $19.00"
+          },
+          {
+            "id": "link-5",
+            "text": "shipping information",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/shipping/",
+            "role": "link",
+            "context": "shipping information"
+          },
+          {
+            "id": "link-6",
+            "text": "returns policy",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/returns/",
+            "role": "link",
+            "context": "returns policy"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 8,
+        "status": 200
+      },
+      {
+        "id": "page-5aa1c61827538fc6626c",
+        "url": "http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/",
+        "title": "Ridgeline Narrow-Wide Chainring",
+        "kind": "product",
+        "text": "Ridgeline Narrow-Wide Chainring\n\nA 1x chainring machined from 7075-T6 aluminium with a narrow-wide tooth profile that holds the chain on rough descents. 38T is offered in black only.\n\nSizes, finishes and availability\nTeeth Finish Weight Price Availability\n32T Black 68 g $54.00 In stock\n32T Silver 68 g $49.00 In stock\n34T Black 74 g $56.00 Back-ordered (ships in 3 weeks)\n34T Silver 74 g $51.00 In stock\n36T Black 81 g $58.00 In stock\n36T Silver 81 g $53.00 Sold out\n38T Black 88 g $60.00 In stock\nSpecifications\nBolt circle diameter (BCD) 104 mm, 4-bolt\nChain compatibility 10-, 11- and 12-speed\nChainring bolts Not included\nMaterial 7075-T6 aluminium, anodised\nRiders also bought\n\nTrailhead Bottle Cage — $22.00 — In stock\nLumber Grip Bar Tape (cork) — $18.00 — Sold out\n\nAll prices in USD.",
+        "version": "97bfd2e2fde368ecf65e2e7bf66a510ac041cd219f6e2c15f03664aef384f671",
+        "evidenceIds": [
+          "display-2"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Shop",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/",
+            "role": "link",
+            "context": "Shop"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/returns/",
+            "role": "link",
+            "context": "Returns"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 6,
+        "status": 200
+      },
+      {
+        "id": "page-a99f57c25c3c64dc5c97",
+        "url": "http://127.0.0.1:54095/storefront-lab/spokewise/cascade-brake-pads/",
+        "title": "Cascade Disc Brake Pads",
+        "kind": "home",
+        "text": "Cascade Disc Brake Pads\n\nReplacement pads for 2-piston Shimano-style calipers, sold per pair (one wheel). Choose the compound that suits your riding.\n\nSpecification Resin (organic) Sintered (metallic)\nPrice per pair $19.00 $24.00\nAvailability In stock Ships today\nMax continuous rotor temperature 350 °C 550 °C\nE-bike rated No Yes\nNoise Quiet Moderate\nFits Shimano Deore M6100, SLX M7100, XT M8100 (2-piston)\nAbout the compounds\n\nResin pads bite quickly and run quietly, which makes them a favourite for dry trail riding. Sintered pads last longer in wet, gritty conditions and shrug off heat on long descents. Please note that the sintered version is not e-bike rated; e-bike riders should wait for our upcoming E-series pads.\n\nYou might also like\n\nVentura Tubeless Sealant 500 ml — $16.00 — In stock\n\nAll prices in USD.",
+        "version": "5a27c860accf88cfb21387d8e52903eb4d2fff371128237843ecec877140a402",
+        "evidenceIds": [
+          "display-3"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Shop",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/",
+            "role": "link",
+            "context": "Shop"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54095/storefront-lab/spokewise/returns/",
+            "role": "link",
+            "context": "Returns"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 7,
+        "status": 200
+      }
+    ],
+    "products": [
+      {
+        "id": "product-5aa1c61827538fc6626c",
+        "url": "http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/",
+        "pageId": "page-5aa1c61827538fc6626c",
+        "name": "Ridgeline Narrow-Wide Chainring",
+        "description": "A 1x chainring machined from 7075-T6 aluminium with a narrow-wide tooth profile that holds the chain on rough descents. 38T is offered in black only.",
+        "attributes": {},
+        "variants": [
+          {
+            "id": "variant-5b724e25051b76729439",
+            "label": "Default",
+            "options": {},
+            "price": {
+              "amountMinor": 5400,
+              "currency": "USD",
+              "evidenceIds": [
+                "display-2"
+              ]
+            },
+            "availability": "unknown",
+            "attributes": {
+              "teeth": "32T\n34T\n36T\n38T",
+              "finish": "Black\nSilver",
+              "weight": "68 g\n74 g\n81 g\n88 g",
+              "price": "$54.00\n$49.00\n$56.00\n$51.00\n$58.00\n$53.00\n$60.00",
+              "availability": "In stock\nBack-ordered (ships in 3 weeks)\nSold out",
+              "bolt circle diameter (bcd)": "104 mm, 4-bolt",
+              "chain compatibility": "10-, 11- and 12-speed",
+              "chainring bolts": "Not included",
+              "material": "7075-T6 aluminium, anodised",
+              "description": "A 1x chainring machined from 7075-T6 aluminium with a narrow-wide tooth profile that holds the chain on rough descents. 38T is offered in black only.",
+              "visible_facts": "A 1x chainring machined from 7075-T6 aluminium with a narrow-wide tooth profile that holds the chain on rough descents. 38T is offered in black only.\nTrailhead Bottle Cage — $22.00 — In stock\nLumber Grip Bar Tape (cork) — $18.00 — Sold out\nAll prices in USD.",
+              "colour": "Black\nSilver"
+            },
+            "measurements": [
+              {
+                "kind": "weight",
+                "min": 68,
+                "max": 68,
+                "unit": "g",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              },
+              {
+                "kind": "bolt_circle_diameter_bcd",
+                "min": 104,
+                "max": 104,
+                "unit": "mm",
+                "evidenceIds": [
+                  "display-2"
+                ]
+              }
+            ],
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "evidenceIds": [
+          "display-2"
+        ],
+        "media": []
+      }
+    ],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54095/storefront-lab/spokewise/",
+        "pageVersion": "71229228032a9c54f6798b355836c17ae02fedac9e15880850f7a15220cb9813",
+        "kind": "browser_display",
+        "text": "Drivetrain & braking parts\n\nWorkshop-tested components for mountain and gravel bikes. All prices in USD.\n\nRidgeline Narrow-Wide Chainring — from $49.00\nCascade Disc Brake Pads — from $19.00\n\nQuestions before you order? Read our shipping information and returns policy.",
+        "observedAt": "2026-12-16T21:46:47.896Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      },
+      {
+        "id": "display-2",
+        "url": "http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/",
+        "pageVersion": "97bfd2e2fde368ecf65e2e7bf66a510ac041cd219f6e2c15f03664aef384f671",
+        "kind": "browser_display",
+        "text": "Ridgeline Narrow-Wide Chainring\n\nA 1x chainring machined from 7075-T6 aluminium with a narrow-wide tooth profile that holds the chain on rough descents. 38T is offered in black only.\n\nSizes, finishes and availability\nTeeth Finish Weight Price Availability\n32T Black 68 g $54.00 In stock\n32T Silver 68 g $49.00 In stock\n34T Black 74 g $56.00 Back-ordered (ships in 3 weeks)\n34T Silver 74 g $51.00 In stock\n36T Black 81 g $58.00 In stock\n36T Silver 81 g $53.00 Sold out\n38T Black 88 g $60.00 In stock\nSpecifications\nBolt circle diameter (BCD) 104 mm, 4-bolt\nChain compatibility 10-, 11- and 12-speed\nChainring bolts Not included\nMaterial 7075-T6 aluminium, anodised\nRiders also bought\n\nTrailhead Bottle Cage — $22.00 — In stock\nLumber Grip Bar Tape (cork) — $18.00 — Sold out\n\nAll prices in USD.",
+        "observedAt": "2026-12-16T21:46:47.908Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations",
+        "productId": "product-5aa1c61827538fc6626c",
+        "variantId": "variant-5b724e25051b76729439"
+      },
+      {
+        "id": "display-3",
+        "url": "http://127.0.0.1:54095/storefront-lab/spokewise/cascade-brake-pads/",
+        "pageVersion": "5a27c860accf88cfb21387d8e52903eb4d2fff371128237843ecec877140a402",
+        "kind": "browser_display",
+        "text": "Cascade Disc Brake Pads\n\nReplacement pads for 2-piston Shimano-style calipers, sold per pair (one wheel). Choose the compound that suits your riding.\n\nSpecification Resin (organic) Sintered (metallic)\nPrice per pair $19.00 $24.00\nAvailability In stock Ships today\nMax continuous rotor temperature 350 °C 550 °C\nE-bike rated No Yes\nNoise Quiet Moderate\nFits Shimano Deore M6100, SLX M7100, XT M8100 (2-piston)\nAbout the compounds\n\nResin pads bite quickly and run quietly, which makes them a favourite for dry trail riding. Sintered pads last longer in wet, gritty conditions and shrug off heat on long descents. Please note that the sintered version is not e-bike rated; e-bike riders should wait for our upcoming E-series pads.\n\nYou might also like\n\nVentura Tubeless Sealant 500 ml — $16.00 — In stock\n\nAll prices in USD.",
+        "observedAt": "2026-12-16T21:46:47.921Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "inspectedAt": "2026-12-16T21:46:47.594Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:54095/storefront-lab/spokewise/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:54095/storefront-lab/spokewise/",
+      "depth": 0,
+      "elapsedMs": 291,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Drivetrain & braking parts",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/spokewise/",
+      "depth": 0,
+      "elapsedMs": 302,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies.",
+      "url": "http://127.0.0.1:54095/storefront-lab/spokewise/",
+      "depth": 0,
+      "elapsedMs": 302,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/",
+      "reason": "Follow the visible “Ridgeline Narrow-Wide Chainring” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/",
+      "depth": 1,
+      "elapsedMs": 308,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-5",
+      "action": "observe",
+      "target": "Ridgeline Narrow-Wide Chainring",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/",
+      "depth": 1,
+      "elapsedMs": 315,
+      "evidenceIds": [
+        "display-2"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-6",
+      "action": "follow_link",
+      "target": "http://127.0.0.1:54095/storefront-lab/spokewise/cascade-brake-pads/",
+      "reason": "Follow the visible “Cascade Disc Brake Pads” link to investigate relevant products and shopping conditions.",
+      "url": "http://127.0.0.1:54095/storefront-lab/spokewise/cascade-brake-pads/",
+      "depth": 1,
+      "elapsedMs": 322,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-7",
+      "action": "observe",
+      "target": "Cascade Disc Brake Pads",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54095/storefront-lab/spokewise/cascade-brake-pads/",
+      "depth": 1,
+      "elapsedMs": 327,
+      "evidenceIds": [
+        "display-3"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-8",
+      "action": "stop",
+      "target": "catalogue",
+      "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+      "url": "http://127.0.0.1:54095/storefront-lab/spokewise/cascade-brake-pads/",
+      "depth": 1,
+      "elapsedMs": 327,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "blocked",
+    "summary": "The observed journey cannot satisfy the task without resolving a supported obstacle or conflict.",
+    "candidates": [
+      {
+        "productId": "product-5aa1c61827538fc6626c",
+        "variantId": "variant-5b724e25051b76729439",
+        "name": "Ridgeline Narrow-Wide Chainring · Default",
+        "checks": [
+          {
+            "requirementId": "requirement-1",
+            "status": "conflict",
+            "reason": "Conflicting source-bound public availability statements: “In stock” (http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/) / “Sold out” (http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/). No source was silently selected.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          },
+          {
+            "requirementId": "requirement-2",
+            "status": "satisfied",
+            "reason": "The visible product identity and selected options match the requested literal product terms “Ridgeline”.",
+            "evidenceIds": [
+              "display-2"
+            ]
+          }
+        ],
+        "qualifies": false
+      }
+    ],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [
+      "display-2"
+    ],
+    "remainingUncertainty": [
+      "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+      "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+      "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify."
+    ]
+  },
+  "findings": [
+    {
+      "id": "finding-public-conflict-http-127-0-0-1-54095-storefront-lab-spokewise-ridgeline-chainring-availability",
+      "category": "conflicting_information",
+      "classification": "missing_product_fact",
+      "title": "Conflicting public statements for Ridgeline Narrow-Wide Chainring",
+      "rootCauseKey": "public-conflict:http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring:availability",
+      "pageUrls": [
+        "http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/"
+      ],
+      "productIds": [
+        "product-5aa1c61827538fc6626c"
+      ],
+      "variantIds": [
+        "variant-5b724e25051b76729439"
+      ],
+      "objective": "I'd like to go two teeth bigger than the chainring I'm running now. Which Ridgeline should I order?",
+      "observedBehavior": "Conflicting source-bound public availability statements: “In stock” (http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/) / “Sold out” (http://127.0.0.1:54095/storefront-lab/spokewise/ridgeline-chainring/). No source was silently selected.",
+      "evidenceIds": [
+        "display-2"
+      ],
+      "internalEvidenceIds": [],
+      "whyItMayMatter": "A shopper pursuing this specific task may need another source or additional steps before deciding.",
+      "alternativeExplanations": [
+        "Relevant information may exist on an unvisited page or in a merchant channel.",
+        "This bounded browser journey may differ from an actual customer's path."
+      ],
+      "observationConfidence": "high",
+      "explanationConfidence": "low",
+      "potentialMerchantImpact": {
+        "status": "unmeasured",
+        "description": "Customer frequency and commercial effect require authorized behavioral evidence; no sales loss or uplift is established."
+      },
+      "recommendation": "Ask the merchant to verify the cited contradictory wording and its conditions, resolve the sources, then repeat the same product task.",
+      "feasibility": "merchant_evidence_required",
+      "missingInformation": [
+        "Which product statement is authoritative and under what conditions?"
+      ],
+      "verification": "Repeat the original task on mobile and desktop with the same hard requirements and current source evidence.",
+      "priority": {
+        "level": "medium",
+        "reasons": [
+          "Observed evidence supports this bounded task obstacle.",
+          "Commercial frequency, demand and financial impact are unknown.",
+          "1 inspected products and 1 inspected pages are affected; unseen coverage is unknown."
+        ],
+        "observedSeverity": "friction",
+        "measuredFrequency": null,
+        "demandEvidence": null,
+        "effort": "unknown",
+        "reversible": true,
+        "adverseEffects": [
+          "Changing wording or controls may obscure another valid shopping path; recheck existing journeys."
+        ]
+      }
+    }
+  ],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 3,
+    "interactions": 3,
+    "elapsedMs": 362,
+    "navigationDepth": 1,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-16T21:46:47.594Z",
+  "completedAt": "2026-12-16T21:46:47.956Z",
+  "remainingUncertainty": [
+    "Public display observations do not establish actual internal sellable stock, verified materials or physical fit.",
+    "A browser task result does not measure customer frequency, conversion, revenue or contribution margin.",
+    "Only the pages reached within the authorized inspection budget are covered; unseen products may qualify.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "A visible offered-product link did not yield a recognized product observation; complete negative catalogue coverage cannot be claimed.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "catalogue",
+    "variantSelection": "any",
+    "reason": "An existence task succeeds with a witnessed qualifying variant. Exhaustive relevant coverage is needed only before concluding that none qualifies."
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 2,
+  "id": "58944853-6ee4-4fa9-a8db-ae6e1d47411a",
+  "mode": "directed",
+  "approach": "deterministic",
+  "target": {
+    "id": "spokewise",
+    "name": "spokewise",
+    "origin": "http://127.0.0.1:54151",
+    "startUrl": "http://127.0.0.1:54151/storefront-lab/spokewise/",
+    "allowedPathPrefixes": [
+      "/storefront-lab/spokewise/"
+    ],
+    "kind": "controlled_test",
+    "approval": {
+      "id": "independent-synthetic",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    },
+    "robotsPolicy": "allowed"
+  },
+  "viewport": "desktop",
+  "objective": {
+    "text": "How much is the 38-tooth Ridgeline chainring in black, and is it actually in stock right now?",
+    "intent": "information",
+    "requirements": [
+      {
+        "id": "identity",
+        "kind": "category",
+        "key": "identity:native_options",
+        "operator": "is",
+        "value": "How much is the 38-tooth Ridgeline chainring in black, and is it actually in sto",
+        "hard": true,
+        "sourceText": "How much is the 38-tooth Ridgeline chainring in black, and is it actually in stock right now?",
+        "evidenceRequired": [
+          "Native product/option identity of every answered or selected option"
+        ]
+      },
+      {
+        "id": "clause-1",
+        "kind": "price",
+        "key": "question:price",
+        "operator": "is",
+        "value": 38,
+        "unit": "tooth",
+        "hard": false,
+        "sourceText": "How much is the 38-tooth Ridgeline chainring in black",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      },
+      {
+        "id": "clause-2",
+        "kind": "information",
+        "key": "question:value:ridgeline chainring black",
+        "operator": "is",
+        "value": 38,
+        "unit": "tooth",
+        "hard": false,
+        "sourceText": "How much is the 38-tooth Ridgeline chainring in black",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      },
+      {
+        "id": "clause-3",
+        "kind": "availability",
+        "key": "question:availability",
+        "operator": "exists",
+        "value": "is it actually in stock right now",
+        "hard": false,
+        "sourceText": "is it actually in stock right now",
+        "evidenceRequired": [
+          "Answer bound to the exact product/option or policy source"
+        ]
+      }
+    ],
+    "ambiguities": [],
+    "successCondition": {
+      "description": "question: How much is the 38-tooth Ridgeline chainring in black; question: How much is the 38-tooth Ridgeline chainring in black; question: is it actually in stock right now",
+      "requirementIds": [
+        "identity",
+        "clause-1",
+        "clause-2",
+        "clause-3"
+      ]
+    },
+    "interpretation": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "notes": [
+        "Success requirements are declared before browser actions.",
+        "Publicly displayed claims remain distinct from authorized internal product truth.",
+        "Compositional clauses (deterministic) grounded against observed product names, native options and scoped statements after browsing."
+      ]
+    }
+  },
+  "knowledge": {
+    "storefrontId": "spokewise",
+    "pages": [
+      {
+        "id": "page-9593903781cd1e33aa7c",
+        "url": "http://127.0.0.1:54151/storefront-lab/spokewise/",
+        "title": "Drivetrain & braking parts",
+        "kind": "collection",
+        "text": "Drivetrain & braking parts\n\nWorkshop-tested components for mountain and gravel bikes. All prices in USD.\n\nRidgeline Narrow-Wide Chainring — from $49.00\nCascade Disc Brake Pads — from $19.00\n\nQuestions before you order? Read our shipping information and returns policy.",
+        "version": "71229228032a9c54f6798b355836c17ae02fedac9e15880850f7a15220cb9813",
+        "evidenceIds": [
+          "display-1"
+        ],
+        "links": [
+          {
+            "id": "link-0",
+            "text": "Shop",
+            "url": "http://127.0.0.1:54151/storefront-lab/spokewise/",
+            "role": "link",
+            "context": "Shop"
+          },
+          {
+            "id": "link-1",
+            "text": "Shipping",
+            "url": "http://127.0.0.1:54151/storefront-lab/spokewise/shipping/",
+            "role": "link",
+            "context": "Shipping"
+          },
+          {
+            "id": "link-2",
+            "text": "Returns",
+            "url": "http://127.0.0.1:54151/storefront-lab/spokewise/returns/",
+            "role": "link",
+            "context": "Returns"
+          },
+          {
+            "id": "link-3",
+            "text": "Ridgeline Narrow-Wide Chainring",
+            "url": "http://127.0.0.1:54151/storefront-lab/spokewise/ridgeline-chainring/",
+            "role": "link",
+            "context": "Ridgeline Narrow-Wide Chainring — from $49.00"
+          },
+          {
+            "id": "link-4",
+            "text": "Cascade Disc Brake Pads",
+            "url": "http://127.0.0.1:54151/storefront-lab/spokewise/cascade-brake-pads/",
+            "role": "link",
+            "context": "Cascade Disc Brake Pads — from $19.00"
+          },
+          {
+            "id": "link-5",
+            "text": "shipping information",
+            "url": "http://127.0.0.1:54151/storefront-lab/spokewise/shipping/",
+            "role": "link",
+            "context": "shipping information"
+          },
+          {
+            "id": "link-6",
+            "text": "returns policy",
+            "url": "http://127.0.0.1:54151/storefront-lab/spokewise/returns/",
+            "role": "link",
+            "context": "returns policy"
+          }
+        ],
+        "controls": [],
+        "viewportIssues": [],
+        "loadMs": 12,
+        "status": 200
+      }
+    ],
+    "products": [],
+    "policies": [],
+    "evidence": [
+      {
+        "id": "display-1",
+        "url": "http://127.0.0.1:54151/storefront-lab/spokewise/",
+        "pageVersion": "71229228032a9c54f6798b355836c17ae02fedac9e15880850f7a15220cb9813",
+        "kind": "browser_display",
+        "text": "Drivetrain & braking parts\n\nWorkshop-tested components for mountain and gravel bikes. All prices in USD.\n\nRidgeline Narrow-Wide Chainring — from $49.00\nCascade Disc Brake Pads — from $19.00\n\nQuestions before you order? Read our shipping information and returns policy.",
+        "observedAt": "2026-12-16T21:46:48.753Z",
+        "locator": "Visible main document, native labels and controls, plus explicit visible storefront currency declarations"
+      }
+    ],
+    "inspectedAt": "2026-12-16T21:46:48.219Z"
+  },
+  "journey": [
+    {
+      "id": "step-1",
+      "action": "open",
+      "target": "http://127.0.0.1:54151/storefront-lab/spokewise/",
+      "reason": "Open the merchant-selected approved storefront page.",
+      "url": "http://127.0.0.1:54151/storefront-lab/spokewise/",
+      "depth": 0,
+      "elapsedMs": 524,
+      "evidenceIds": [],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-2",
+      "action": "observe",
+      "target": "Drivetrain & braking parts",
+      "reason": "Record the visible page, navigation, controls and displayed product information.",
+      "url": "http://127.0.0.1:54151/storefront-lab/spokewise/",
+      "depth": 0,
+      "elapsedMs": 534,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-3",
+      "action": "observe",
+      "target": "Investigation scope",
+      "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary.",
+      "url": "http://127.0.0.1:54151/storefront-lab/spokewise/",
+      "depth": 0,
+      "elapsedMs": 535,
+      "evidenceIds": [
+        "display-1"
+      ],
+      "outcome": "succeeded"
+    },
+    {
+      "id": "step-4",
+      "action": "stop",
+      "target": "page",
+      "reason": "The relevant reachable area was inspected without establishing every hard requirement. Record the bounded result and remaining uncertainty.",
+      "url": "http://127.0.0.1:54151/storefront-lab/spokewise/",
+      "depth": 0,
+      "elapsedMs": 536,
+      "evidenceIds": [],
+      "outcome": "blocked"
+    }
+  ],
+  "evaluation": {
+    "outcome": "evidence_unavailable",
+    "summary": "The inspected pages do not establish every requested fact.",
+    "candidates": [],
+    "checks": [],
+    "selectedProductIds": [],
+    "selectedVariantIds": [],
+    "evidenceIds": [],
+    "remainingUncertainty": [
+      "Unanswered: How much is the 38-tooth Ridgeline chainring in black",
+      "Unanswered: is it actually in stock right now",
+      "Only pages reached within the inspection budget are covered; unseen products may qualify.",
+      "Public display observations do not establish actual internal sellable stock or independently verified measurements."
+    ]
+  },
+  "findings": [],
+  "tasksSelected": [],
+  "budget": {
+    "maxPages": 8,
+    "maxInteractions": 40,
+    "maxRuntimeMs": 45000,
+    "maxModelCalls": 0,
+    "maxModelTokens": 0
+  },
+  "usage": {
+    "pages": 1,
+    "interactions": 1,
+    "elapsedMs": 582,
+    "navigationDepth": 0,
+    "model": {
+      "source": "deterministic",
+      "provider": "local-rules-v2",
+      "modelCalls": 0,
+      "replayCalls": 0,
+      "inputTokens": null,
+      "outputTokens": null,
+      "cost": null,
+      "costCurrency": null,
+      "functionsExercised": [
+        "deterministic objective interpretation",
+        "exact constraint verification"
+      ]
+    }
+  },
+  "status": "completed",
+  "startedAt": "2026-12-16T21:46:48.219Z",
+  "completedAt": "2026-12-16T21:46:48.801Z",
+  "remainingUncertainty": [
+    "Unanswered: How much is the 38-tooth Ridgeline chainring in black",
+    "Unanswered: is it actually in stock right now",
+    "Only pages reached within the inspection budget are covered; unseen products may qualify.",
+    "Public display observations do not establish actual internal sellable stock or independently verified measurements.",
+    "Browser-displayed product claims do not establish actual merchant sellable stock or independently verified measurements.",
+    "No customer frequency, conversion, revenue or causal commercial impact was measured."
+  ],
+  "synthetic": true,
+  "scope": {
+    "kind": "page",
+    "variantSelection": "selected",
+    "reason": "Find the requested public information through relevant policy navigation; unrelated catalogue coverage is unnecessary."
+  }
+}
